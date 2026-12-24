@@ -1,0 +1,184 @@
+// A value of a type with `Linear` goes to a function of the type on every
+// path: by an `else` of a `try`, in both sides of an `if`, by a function
+// that receives or returns it, in a field, in a `switch`, and in loops
+// (rules 22 to 28 of specs/027-pools-and-drop).
+// expect-exit: 0
+// expect-stdout:
+// sent 5
+// canceled 200
+// refused
+// sent 7
+// canceled 8
+// sent 9
+// sent 10
+// canceled 11
+// sent 12
+// refused
+// sent 20
+// sent 21
+// canceled 22
+// sent 30
+// sent 31
+// note
+// sent 32
+// sent 33
+// canceled 40
+// refused
+// last 50
+// sent 50
+import std.io;
+
+enum Error {
+    NoFunds,
+}
+
+struct Transfer : Linear {
+    u32 amount;
+
+    Transfer begin(u32 amount) {
+        return { .amount = amount };
+    }
+
+    void commit(Transfer transfer) {
+        io.println("sent {transfer.amount}");
+    }
+
+    void cancel(Transfer transfer) {
+        io.println("canceled {transfer.amount}");
+    }
+}
+
+struct Batch : Linear {
+    str note;
+    Transfer first;
+    Transfer second;
+
+    void send(Batch batch) {
+        take(batch.first).commit();
+        Transfer second = take(batch.second);
+        second.commit();
+        io.println("{batch.note}");
+    }
+
+    void swap_first(Batch batch, Transfer other) {
+        take(batch.first).commit();
+        batch.first = other;
+        batch.send();
+    }
+}
+
+void!Error check_balance(u32 amount) {
+    if (amount > 100) {
+        return Error.NoFunds;
+    }
+}
+
+void!Error pay(u32 amount) {
+    Transfer transfer = Transfer.begin(amount);
+    try check_balance(amount) else {
+        transfer.cancel();
+        return Error.NoFunds;
+    }
+    transfer.commit();
+}
+
+void choose(u32 amount, bool send) {
+    Transfer transfer = Transfer.begin(amount);
+    if (send) {
+        transfer.commit();
+    } else {
+        transfer.cancel();
+    }
+}
+
+Transfer!Error open(u32 amount) {
+    try check_balance(amount);
+    Transfer transfer = Transfer.begin(amount);
+    return transfer;
+}
+
+void finish(Transfer transfer) {
+    transfer.commit();
+}
+
+void opened(u32 amount) {
+    switch (open(amount)) {
+        case ok transfer:
+        transfer.commit();
+        case err _:
+        io.println("refused");
+    }
+}
+
+void!Error passed(u32 amount) {
+    Transfer transfer = try open(amount);
+    finish(transfer);
+}
+
+void turns() {
+    for (i in 20..u32(30)) {
+        Transfer transfer = Transfer.begin(i);
+        if (i == 22) {
+            transfer.cancel();
+            break;
+        }
+        transfer.commit();
+    }
+}
+
+void one_of_the_turns(u32 amount) {
+    Transfer transfer = Transfer.begin(amount);
+    while (true) {
+        if (amount > 3) {
+            transfer.cancel();
+            break;
+        }
+        amount += 1;
+    }
+}
+
+void later() {
+    Transfer transfer = Transfer.begin(50);
+    defer transfer.commit();
+    io.println("last {transfer.amount}");
+}
+
+void broken(u32 amount) {
+    Transfer transfer = Transfer.begin(amount);
+    if (amount > 0) {
+        transfer.commit();
+        return;
+    }
+    panic("nothing to send");
+}
+
+void main() {
+    _ = pay(5);
+    if (pay(200) is err _) {
+        io.println("refused");
+    }
+    choose(7, true);
+    choose(8, false);
+    Transfer again = Transfer.begin(9);
+    again.commit();
+    again = Transfer.begin(10);
+    again.commit();
+    again = Transfer.begin(11);
+    again.cancel();
+    opened(12);
+    opened(500);
+    turns();
+    Batch batch = {
+        .note = "note",
+        .first = Transfer.begin(30),
+        .second = Transfer.begin(31),
+    };
+    batch.send();
+    broken(32);
+    _ = passed(33);
+    one_of_the_turns(40);
+    if (passed(900) is err _) {
+        io.println("refused");
+    }
+    later();
+}

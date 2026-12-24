@@ -6,7 +6,7 @@ version: v0.6.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-24T19:26:11'
-updated_at: '2026-12-24T19:47:20'
+updated_at: '2026-12-24T19:55:46'
 session_id: null
 tags: []
 supersedes: null
@@ -23,6 +23,7 @@ backlog_items:
 - BUG-059
 - BUG-060
 - BUG-061
+- BUG-062
 spec_dir: specs/027-pools-and-drop
 milestones:
 - name: Book
@@ -38,7 +39,9 @@ milestones:
   done_at: '2026-12-24'
   by: LeviGuilherme
 - name: Linear
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 - name: Module pools
   done: false
 - name: What a function changes
@@ -63,6 +66,9 @@ status_log:
 - at: '2026-12-24T19:47:20'
   by: LeviGuilherme
   note: Milestone 'Drop' completed
+- at: '2026-12-24T19:55:46'
+  by: LeviGuilherme
+  note: Milestone 'Linear' completed
 ---
 
 The complete detail lives in `specs/027-pools-and-drop/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.

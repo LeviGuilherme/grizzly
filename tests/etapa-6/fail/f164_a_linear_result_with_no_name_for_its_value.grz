@@ -1,0 +1,36 @@
+// The case forgets the value (rule 27).
+// expect-error: E0510 @ 31
+import std.io;
+
+enum Error {
+    NoFunds,
+}
+
+struct Transfer : Linear {
+    u32 amount;
+
+    Transfer begin(u32 amount) {
+        return { .amount = amount };
+    }
+
+    void commit(Transfer transfer) {
+        io.println("sent {transfer.amount}");
+    }
+
+    void cancel(Transfer transfer) {
+        io.println("canceled {transfer.amount}");
+    }
+}
+
+Transfer!Error open() {
+    return Transfer.begin(1);
+}
+
+void main() {
+    switch (open()) {
+        case ok _:
+        io.println("opened");
+        case err _:
+        io.println("refused");
+    }
+}

@@ -100,6 +100,7 @@ Not in this plan:
 30. The editor offers the parameter of a closure before a line that goes on with the chain (BUG-059).
 31. What a deferred statement or a `drop` reads does not change before a `return`, a `break`, a `continue` or a `try` that leaves the block (BUG-060).
 32. A value moved out by `take` keeps what it refers to, and `take` changes the place (BUG-061).
+33. The block of an `else` after a `try` with no value follows the rules of any other block (BUG-062).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -146,7 +147,7 @@ Not in this plan:
 - **FR-002**: Module pools follow rules 1 to 7. **FR-003**: Growing pools, rule 8. **FR-004**: Pools in a struct, rules 9 to 11.
 - **FR-005**: References and what a function changes follow rules 12 to 15.
 - **FR-006**: `Drop` follows rules 16 to 21. **FR-007**: `Linear` follows rules 22 to 28.
-- **FR-008**: Rules 29 to 32.
+- **FR-008**: Rules 29 to 33.
 - **FR-009**: Each rule has a case in `pass/`, and one in `fail/` where it refuses something.
 - **FR-010**: `probe`, `ring_buffer` and `iter_chain` are measured, changed and measured again, with every check in place (IMP-075), and so is `list_ops` on the processors where it is slow (IMP-076).
 

@@ -1403,6 +1403,42 @@ impl Sigs {
         self.drops_through(ty, &mut Vec::new())
     }
 
+    /// Whether a value of the type has to be given to a function of the type:
+    /// one that declares `Linear`, or the result that may bring it
+    /// (Chapter 24).
+    pub fn is_linear(&self, ty: &Ty) -> bool {
+        match ty {
+            Ty::Struct(s) => self.structs[s.0].linear,
+            Ty::Res(t, _) => self.is_linear(t),
+            _ => false,
+        }
+    }
+
+    /// E0702: a template does not say what becomes of its values.
+    pub fn linear_arg(&self, ty: &Ty, span: Span) -> Option<Diagnostic> {
+        self.is_linear(ty).then(|| {
+            let name = self.type_name(ty);
+            Diagnostic::new(
+                "E0702",
+                span,
+                format!("`{name}` cannot be given to a template"),
+            )
+            .label(format!("`{name}` declares `Linear`"))
+            .note("a template may keep, replace or forget the values of its parameters")
+        })
+    }
+
+    /// E0510: a value of the type is written where the compiler could not
+    /// follow it.
+    fn linear_kept(&self, ty: &Ty, what: &str, span: Span) -> Option<Diagnostic> {
+        self.is_linear(ty).then(|| {
+            let name = self.type_name(ty);
+            Diagnostic::new("E0510", span, format!("a `{name}` is not kept in {what}"))
+                .label(format!("`{name}` declares `Linear`"))
+                .help("keep it in a variable, or in a field of a struct that declares `Linear`")
+        })
+    }
+
     /// Whether a `drop` of the program runs at the end of a value of the type
     /// and may read what the value refers to.
     pub fn drop_reads_refs(&self, ty: &Ty) -> bool {
@@ -2357,6 +2393,22 @@ fn check_decl_ifaces(sigs: &Sigs, diags: &mut Diags) {
             continue;
         }
         let me = Ty::Struct(StructId(si));
+        let held = info.fields.iter().filter(|f| sigs.is_linear(&f.ty));
+        for f in held.filter(|_| !info.linear && info.closure.is_none()) {
+            let ty = sigs.type_name(&f.ty);
+            diags.push(
+                Diagnostic::new(
+                    "E0510",
+                    f.span,
+                    format!(
+                        "`{}` holds a `{ty}` and does not declare `Linear`",
+                        info.name
+                    ),
+                )
+                .label("could be left behind with the struct")
+                .help(format!("declare `struct {} : Linear`", info.name)),
+            );
+        }
         let env = info
             .inst
             .map(|i| {
@@ -2767,6 +2819,9 @@ fn enum_variants(sigs: &mut Sigs, module: usize, id: EnumId, e: &ast::EnumDecl, 
                 false,
                 diags,
             );
+            if let Some(d) = sigs.linear_kept(&ty, "an enum", f.ty.span) {
+                diags.push(d);
+            }
             if fields.iter().any(|x| x.name == f.name) {
                 diags.error(
                     "E0102",
@@ -3099,6 +3154,10 @@ pub fn resolve_type(
             if t.is_error() {
                 return Ty::Error;
             }
+            if let Some(d) = sigs.linear_kept(&t, "a slice", te.span) {
+                diags.push(d);
+                return Ty::Error;
+            }
             Ty::Slice(Box::new(t), View::Mut)
         }
         TypeKind::Const(inner) => {
@@ -3121,6 +3180,10 @@ pub fn resolve_type(
                 return Ty::Error;
             }
             if t.is_error() {
+                return Ty::Error;
+            }
+            if let Some(d) = sigs.linear_kept(&t, "an optional", te.span) {
+                diags.push(d);
                 return Ty::Error;
             }
             Ty::Opt(Box::new(t))
@@ -3213,6 +3276,10 @@ pub fn resolve_type(
                 return Ty::Error;
             }
             if t.is_error() {
+                return Ty::Error;
+            }
+            if let Some(d) = sigs.linear_kept(&t, "an array", te.span) {
+                diags.push(d);
                 return Ty::Error;
             }
             Ty::Array(Box::new(t), n)
@@ -5275,6 +5342,10 @@ fn resolve_generic(
     // Each type must be what its parameter is bound by (E0702).
     for (i, a) in out.iter().enumerate() {
         let GenArg::Ty(ty) = a else { continue };
+        if let Some(d) = sigs.linear_arg(ty, args.get(i).map_or(te.span, |x| x.span)) {
+            diags.push(d);
+            return Ty::Error;
+        }
         for &need in &sigs.templates[t].params[i].bounds {
             let known: Vec<Option<GenArg>> = out.iter().cloned().map(Some).collect();
             let Some(need) = sigs.subst_iface(need, t, &known) else {

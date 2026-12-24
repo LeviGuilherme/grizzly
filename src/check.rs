@@ -992,6 +992,7 @@ impl<'a> Checker<'a> {
                         .error("E0201", e.span, "this expression has no value to discard");
                 }
                 let t = self.consume(t);
+                self.forgotten(&t, e.span);
                 TStmt::Discard(t, *span)
             }
             Stmt::ForEach {
@@ -1782,6 +1783,9 @@ impl<'a> Checker<'a> {
                 .help("use `is` with names in the condition of `if` or `while`, joined only with `&&`"),
             );
         }
+        if !Self::is_place(&v) {
+            self.forgotten(&v, span);
+        }
         let mut b = Vec::new();
         pat.binds(&mut b);
         for id in b {
@@ -2006,6 +2010,21 @@ impl<'a> Checker<'a> {
                 body,
                 span: c.span,
             });
+        }
+        // A case that gives no name to the value forgets it.
+        if self.sigs.is_linear(&ty) && (moved || !Self::is_place(&v)) {
+            let mut named = false;
+            for (c, w) in out.iter().zip(cases) {
+                for p in &c.pats {
+                    match p {
+                        TPat::Ok(p) if matches!(**p, TPat::Bind(_)) => named = true,
+                        TPat::Bind(_) => named = true,
+                        TPat::Ok(_) => self.forgotten(&v, w.span),
+                        TPat::Wild if !named => self.forgotten(&v, w.span),
+                        _ => {}
+                    }
+                }
+            }
         }
         let v = if moved {
             match &v.kind {
@@ -2468,6 +2487,18 @@ impl<'a> Checker<'a> {
                 texpr(kind, t.ty, t.span)
             }
             _ => t,
+        }
+    }
+
+    /// `E0510`: a value with no name whose type declares `Linear` ends here.
+    fn forgotten(&mut self, t: &TExpr, span: Span) {
+        if self.sigs.is_linear(&t.ty) {
+            let name = self.tyname(&t.ty);
+            self.diags.push(
+                Diagnostic::new("E0510", span, format!("a `{name}` is left behind here"))
+                    .label("must be given to a function of its type")
+                    .note(format!("`{name}` declares `Linear`")),
+            );
         }
     }
 
@@ -5665,6 +5696,11 @@ impl<'a> Checker<'a> {
         // the argument that gave it.
         for (i, ta) in targs.iter().enumerate() {
             let GenArg::Ty(ty) = ta else { continue };
+            if let Some(d) = self.sigs.linear_arg(ty, nspan) {
+                self.diags.push(d);
+                self.args_only(args);
+                return error_expr(span);
+            }
             for &need in &self.sigs.templates[t].params[i].bounds.clone() {
                 let known: Vec<_> = targs.iter().cloned().map(Some).collect();
                 let Some(need) = self.sigs.subst_iface(need, t, &known) else {

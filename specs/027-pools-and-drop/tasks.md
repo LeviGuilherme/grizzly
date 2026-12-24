@@ -19,8 +19,8 @@
 - [x] T009 The generated programs that count each `drop` (SC-006)
 
 ## Phase 4: Linear (M4)
-- [ ] T010 Cases of rules 22 to 28, seen failing
-- [ ] T011 `src/borrow.rs`, `src/check.rs` (R5)
+- [x] T010 Cases of rules 22 to 28, seen failing
+- [x] T011 `src/borrow.rs`, `src/check.rs` (R5)
 
 ## Phase 5: Module pools (M5)
 - [ ] T012 Cases of rules 1 to 7 and 20, seen failing; `task-graph` in the suite

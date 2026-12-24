@@ -109,7 +109,8 @@ enum Stmt {
     Say(u32),
     Defer(u32),
     Block(Vec<Stmt>),
-    If(usize, Vec<Stmt>, Vec<Stmt>),
+    /// The last is written as the block of a `try ... else`.
+    If(usize, Vec<Stmt>, Vec<Stmt>, bool),
     Loop(usize, Vec<Stmt>),
     LeaveAt(usize, usize, bool),
     Return(usize),
@@ -205,7 +206,8 @@ impl Gen {
                 let cond = self.rng.below(CONDS);
                 let then = self.body(4, depth - 1);
                 let after = std::mem::replace(&mut self.vars, before);
-                let els = if self.rng.below(2) == 0 {
+                let of_try = self.rng.below(3) == 0;
+                let els = if !of_try && self.rng.below(2) == 0 {
                     self.body(3, depth - 1)
                 } else {
                     Vec::new()
@@ -214,7 +216,7 @@ impl Gen {
                     v.whole &= a.whole;
                     (0..3).for_each(|k| v.parts[k] &= a.parts[k]);
                 }
-                return Some(Stmt::If(cond, then, els));
+                return Some(Stmt::If(cond, then, els, of_try));
             }
             12 | 13 if depth > 0 => {
                 self.names += 1;
@@ -344,15 +346,16 @@ fn write(out: &mut String, stmts: &[Stmt], indent: usize) {
             Stmt::Lend(id) => format!("look(make({id}));"),
             Stmt::Say(id) => format!("io.println(\"say {id}\");"),
             Stmt::Defer(id) => format!("defer io.println(\"defer {id}\");"),
-            Stmt::Block(b) | Stmt::If(_, b, _) | Stmt::Loop(_, b) => {
+            Stmt::Block(b) | Stmt::If(_, b, ..) | Stmt::Loop(_, b) => {
                 let head = match s {
+                    Stmt::If(c, .., true) => format!("try fails(c{c}) else "),
                     Stmt::If(c, ..) => format!("if (c{c}) "),
                     Stmt::Loop(n, _) => format!("for (i{n} in 0..3) "),
                     _ => String::new(),
                 };
                 let _ = writeln!(out, "{pad}{head}{{");
                 write(out, b, indent + 1);
-                if let Stmt::If(_, _, els) = s {
+                if let Stmt::If(_, _, els, _) = s {
                     if !els.is_empty() {
                         let _ = writeln!(out, "{pad}}} else {{");
                         write(out, els, indent + 1);
@@ -523,7 +526,7 @@ impl Model {
             Stmt::Say(id) => self.say("say", *id),
             Stmt::Defer(id) => exits.push(Exit::Defer(*id)),
             Stmt::Block(b) => return self.block(b),
-            Stmt::If(c, then, els) => {
+            Stmt::If(c, then, els, _) => {
                 let side = if self.conds[*c] { then } else { els };
                 return self.block(side);
             }

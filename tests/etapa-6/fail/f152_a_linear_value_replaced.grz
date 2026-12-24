@@ -1,0 +1,29 @@
+// The old value is lost (rule 22).
+// expect-error: E0510 @ 27
+import std.io;
+
+enum Error {
+    NoFunds,
+}
+
+struct Transfer : Linear {
+    u32 amount;
+
+    Transfer begin(u32 amount) {
+        return { .amount = amount };
+    }
+
+    void commit(Transfer transfer) {
+        io.println("sent {transfer.amount}");
+    }
+
+    void cancel(Transfer transfer) {
+        io.println("canceled {transfer.amount}");
+    }
+}
+
+void main() {
+    Transfer transfer = Transfer.begin(1);
+    transfer = Transfer.begin(2);
+    transfer.commit();
+}

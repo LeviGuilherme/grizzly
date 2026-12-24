@@ -135,6 +135,9 @@ struct State {
     loans: BTreeMap<LocalId, Held>,
     /// Variables that may have been moved out: where, and into what.
     moved: BTreeMap<LocalId, (u32, u32, String)>,
+    /// The places that may hold a value of a type with `Linear`, which has
+    /// to be given to a function of the type (Chapter 24).
+    owed: BTreeSet<(LocalId, Vec<usize>)>,
 }
 
 impl State {
@@ -146,6 +149,7 @@ impl State {
         for (k, v) in &other.moved {
             self.moved.entry(*k).or_insert_with(|| v.clone());
         }
+        self.owed.extend(other.owed.iter().cloned());
         *self != before
     }
 }
@@ -173,6 +177,18 @@ enum Step<'a> {
     /// that another variable still uses is `E0504` (BUG-008). The span is
     /// the last statement of the block.
     End(Vec<LocalId>, Span),
+    /// The variables that receive values of `Linear` types in a `case`.
+    Own(Vec<LocalId>),
+    /// The function ends here: by a `return`, by a `try` whose value is an
+    /// error, or at its end.
+    Left(Leaving, Span),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Leaving {
+    Return,
+    Try,
+    End,
 }
 
 /// A block being built.
@@ -188,12 +204,15 @@ struct Scope<'a> {
 struct Graph<'a> {
     steps: Vec<Step<'a>>,
     succ: Vec<Vec<usize>>,
-    /// For a step with a `try`, what runs when it leaves the function.
-    fails: Vec<Option<usize>>,
+    /// For a step with a `try`, what runs when its value is an error: what
+    /// leaves the function, or the block of the `else`.
+    fails: Vec<Vec<usize>>,
     exit: usize,
     loops: Vec<(usize, usize)>,
     /// The variables whose end reads them: `Step::Drop`.
     dropped: BTreeSet<LocalId>,
+    /// The variables that hold values of a `Linear` type.
+    linear: BTreeSet<LocalId>,
     /// The blocks being built, outermost first.
     scopes: Vec<Scope<'a>>,
     /// How many blocks were open when each loop started.
@@ -204,7 +223,7 @@ impl<'a> Graph<'a> {
     fn add(&mut self, s: Step<'a>, succ: Vec<usize>) -> usize {
         self.steps.push(s);
         self.succ.push(succ);
-        self.fails.push(None);
+        self.fails.push(Vec::new());
         self.steps.len() - 1
     }
 
@@ -298,18 +317,29 @@ impl<'a> Graph<'a> {
 
     /// A step that computes `e`, which leaves the function by a `try` in it.
     fn may_fail(&mut self, step: usize, e: &TExpr) {
-        fn tries(e: &TExpr) -> bool {
-            let mut found = matches!(e.kind, TExprKind::Try(_));
-            each_part(e, &mut |p| found = found || tries(p));
+        fn tries(e: &TExpr) -> Option<Span> {
+            if matches!(e.kind, TExprKind::Try(_)) {
+                return Some(e.span);
+            }
+            let mut found = None;
+            each_part(e, &mut |p| found = found.or_else(|| tries(p)));
             found
         }
-        if tries(e) {
-            let exit = self.leave(0, self.exit);
+        if let Some(span) = tries(e) {
+            let exit = self.left(Leaving::Try, span);
             if exit != self.exit {
-                self.fails[step] = Some(exit);
-                self.succ[step].push(exit);
+                self.fails[step].push(exit);
             }
         }
+    }
+
+    /// The way out of the function from here.
+    fn left(&mut self, how: Leaving, span: Span) -> usize {
+        let mut exit = self.exit;
+        if !self.linear.is_empty() {
+            exit = self.add(Step::Left(how, span), vec![exit]);
+        }
+        self.leave(0, exit)
     }
 
     fn stmt(&mut self, s: &'a TStmt, cont: usize) -> usize {
@@ -336,19 +366,36 @@ impl<'a> Graph<'a> {
                     let mut b = Vec::new();
                     c.pats.iter().for_each(|p| p.binds(&mut b));
                     names.extend(b.iter().copied());
-                    heads.push(self.scoped(&c.body, cont, b));
+                    let own = b.iter().filter(|i| self.linear.contains(i));
+                    let own: Vec<LocalId> = own.copied().collect();
+                    let mut head = self.scoped(&c.body, cont, b);
+                    if !own.is_empty() {
+                        head = self.add(Step::Own(own), vec![head]);
+                    }
+                    heads.push(head);
                 }
                 let step = self.add(Step::Switch(names, scrutinee, *span), heads);
                 self.may_fail(step, scrutinee);
                 step
             }
+            // The block of a `try` with no value may also reach its end, and
+            // the next statement runs.
             TStmt::Expr(e, _) | TStmt::Discard(e, _) => {
-                let step = self.add(Step::Eval(vec![e]), vec![cont]);
+                if let TExprKind::TryElseBlock(a, body) = &e.kind {
+                    let block = self.list(body, cont);
+                    return self.or_else(a, block, vec![cont]);
+                }
+                // Nothing comes after a `panic`.
+                let next = match &e.kind {
+                    TExprKind::Panic(_) => Vec::new(),
+                    _ => vec![cont],
+                };
+                let step = self.add(Step::Eval(vec![e]), next);
                 self.may_fail(step, e);
                 step
             }
-            TStmt::Return(e, _) => {
-                let exit = self.leave(0, self.exit);
+            TStmt::Return(e, sp) => {
+                let exit = self.left(Leaving::Return, *sp);
                 self.add(Step::Return(e.as_ref()), vec![exit])
             }
             TStmt::Break(_) => {
@@ -376,7 +423,11 @@ impl<'a> Graph<'a> {
                 let be = self.list(body, head);
                 self.loop_scopes.pop();
                 self.loops.pop();
-                self.succ[head].extend([be, cont]);
+                self.succ[head].push(be);
+                // `while (true)` ends only with a `break`.
+                if !matches!(c.kind, TExprKind::Bool(true)) {
+                    self.succ[head].push(cont);
+                }
                 head
             }
             TStmt::For {
@@ -441,14 +492,23 @@ impl<'a> Graph<'a> {
         self.leave(depth, target)
     }
 
-    /// A value given with `else { ... }`: the block may run before the
-    /// step that stores the value, and leaves from there.
+    /// The value of a statement given with `else { ... }`: the block runs
+    /// after what gives the value, instead of the step that stores it.
     fn or_else_block(&mut self, e: &'a TExpr, step: usize) -> usize {
-        let (TExprKind::OrElseBlock(_, body) | TExprKind::TryElseBlock(_, body)) = &e.kind else {
+        let (TExprKind::OrElseBlock(a, body) | TExprKind::TryElseBlock(a, body)) = &e.kind else {
             return step;
         };
-        let be = self.list(body, step);
-        self.add(Step::Nop, vec![step, be])
+        let block = self.list(body, step);
+        let other = self.or_else(a, block, Vec::new());
+        self.add(Step::Nop, vec![step, other])
+    }
+
+    /// The step of the value before an `else`, which gives it or runs `block`.
+    fn or_else(&mut self, a: &'a TExpr, block: usize, next: Vec<usize>) -> usize {
+        let step = self.add(Step::Eval(vec![a]), next);
+        self.may_fail(step, a);
+        self.fails[step].push(block);
+        step
     }
 }
 
@@ -617,7 +677,7 @@ fn uses_defs(s: &Step, f: &TFn) -> (Vec<(LocalId, Span)>, Option<LocalId>) {
             reads(e, &mut u);
             None
         }
-        Step::Nop | Step::Entry | Step::End(..) => None,
+        Step::Nop | Step::Entry | Step::End(..) | Step::Own(_) | Step::Left(..) => None,
     };
     (u, def)
 }
@@ -699,6 +759,8 @@ struct Checker<'a> {
     /// What the values already made refer to, while the rest of the
     /// expression that uses them is evaluated.
     pending: Vec<Held>,
+    /// The state at the `try`s of the step, when their value is an error.
+    failed: Option<State>,
     /// The instances checked again, and where the result of this one comes
     /// from.
     given: &'a Given<'a>,
@@ -719,11 +781,20 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap, given: &Given) -> (Diags,
             .filter(|(_, l)| sigs.drops_through_refs(&l.ty))
             .map(|(i, _)| i)
             .collect(),
+        linear: f
+            .locals
+            .iter()
+            .enumerate()
+            .filter(|(_, l)| !l.by_ref && sigs.is_linear(&l.ty))
+            .map(|(i, _)| i)
+            .collect(),
         scopes: Vec::new(),
         loop_scopes: Vec::new(),
     };
     g.exit = g.add(Step::Nop, vec![]);
-    let first = g.list(&f.body, g.exit);
+    let end = f.body.last().and_then(stmt_span).unwrap_or_default();
+    let end = g.left(Leaving::End, end);
+    let first = g.list(&f.body, end);
     let entry = g.add(Step::Entry, vec![first]);
     let n = g.steps.len();
 
@@ -747,7 +818,7 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap, given: &Given) -> (Diags,
         changed = false;
         for i in (0..n).rev() {
             let mut out = Live::new();
-            for &s in &g.succ[i] {
+            for &s in g.succ[i].iter().chain(&g.fails[i]) {
                 for (k, v) in &live_in[s] {
                     out.entry(*k).or_default().extend(v.iter().copied());
                 }
@@ -755,7 +826,10 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap, given: &Given) -> (Diags,
             // What the end of the old value of a variable reads, and what a
             // `try` that fails still does with it, come before the new one.
             let old = ud[i].1.filter(|_| matches!(g.steps[i], Step::Assign(..)));
-            let failing = |d: &LocalId| g.fails[i].and_then(|s| live_in[s].get(d)).cloned();
+            let failing = |d: &LocalId| {
+                let mut uses = g.fails[i].iter().filter_map(|s| live_in[*s].get(d));
+                uses.next().cloned()
+            };
             let kept = old.and_then(|d| match (&g.steps[i], failing(&d)) {
                 (_, Some(uses)) => Some((d, uses)),
                 (Step::Assign(.., sp), _) if g.dropped.contains(&d) => {
@@ -788,7 +862,7 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap, given: &Given) -> (Diags,
     // before the step ends.
     let still = |i: usize, d: LocalId| {
         matches!(g.steps[i], Step::Assign(..))
-            && (g.dropped.contains(&d) || g.fails[i].is_some_and(|s| live_in[s].contains_key(&d)))
+            && (g.dropped.contains(&d) || g.fails[i].iter().any(|s| live_in[*s].contains_key(&d)))
     };
     let defs = ud.iter().enumerate();
     let defs = defs.map(|(i, x)| x.1.filter(|d| !still(i, *d))).collect();
@@ -806,6 +880,7 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap, given: &Given) -> (Diags,
         step: 0,
         step_reads: Vec::new(),
         pending: Vec::new(),
+        failed: None,
         given,
         origins: Origins::default(),
     };
@@ -817,10 +892,15 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap, given: &Given) -> (Diags,
     while let Some(i) = work.pop() {
         let Some(st) = ins[i].clone() else { continue };
         c.step = i;
+        c.failed = None;
         let out = c.transfer(&g.steps[i], st);
-        for &s in &g.succ[i] {
+        // A `try` that fails leaves in the middle of its step.
+        let failed = c.failed.take();
+        let failed = failed.as_ref().unwrap_or(&out);
+        let next = g.succ[i].iter().map(|s| (*s, &out));
+        for (s, out) in next.chain(g.fails[i].iter().map(|s| (*s, failed))) {
             let grew = match &mut ins[s] {
-                Some(x) => x.merge(&out),
+                Some(x) => x.merge(out),
                 None => {
                     ins[s] = Some(out.clone());
                     true
@@ -1310,7 +1390,12 @@ impl Checker<'_> {
         match s {
             Step::Nop => {}
             Step::Drop(ids, all) => self.end_order(&st, ids, all),
-            Step::End(ids, end) => self.end_block(&mut st, ids, *end),
+            Step::End(ids, end) => {
+                self.still_owed(&st, Some(ids), Leaving::End, *end);
+                self.end_block(&mut st, ids, *end);
+            }
+            Step::Own(ids) => ids.iter().for_each(|id| self.owe(&mut st, *id)),
+            Step::Left(how, span) => self.still_owed(&st, None, *how, *span),
             Step::Entry => {
                 for (k, &p) in self.f.params.iter().enumerate() {
                     let l = &self.f.locals[p];
@@ -1334,6 +1419,7 @@ impl Checker<'_> {
                         }
                     }
                     let _ = info;
+                    self.owe(&mut st, p);
                 }
             }
             Step::Eval(es) => {
@@ -1347,6 +1433,7 @@ impl Checker<'_> {
                 st.moved.remove(id);
                 self.move_changing(e, &held, &mut st, &name);
                 self.store(&mut st, *id, Vec::new(), held, *sp, true);
+                self.owe(&mut st, *id);
             }
             Step::Assign(p, compound, v, sp) => {
                 let target = place_of(p);
@@ -1362,6 +1449,9 @@ impl Checker<'_> {
                 } else {
                     Held::new()
                 };
+                if self.sigs.is_linear(&p.ty) {
+                    self.replaced(&mut st, target.as_ref(), p.span);
+                }
                 match &target {
                     Some(t) => {
                         if *compound || !t.path.is_empty() {
@@ -1646,6 +1736,124 @@ impl Checker<'_> {
         for id in ids {
             st.moved.remove(id);
         }
+    }
+
+    /// A variable that now holds a value: of a `Linear` type, it is owed. In
+    /// a function of the type that receives it by value, the value may end,
+    /// and only its fields of `Linear` types are owed.
+    fn owe(&self, st: &mut State, id: LocalId) {
+        let l = &self.f.locals[id];
+        if l.by_ref || !self.sigs.is_linear(&l.ty) {
+            return;
+        }
+        match &l.ty {
+            Ty::Struct(s) if self.ends_here(id) => {
+                let fields = self.sigs.structs[s.0].fields.iter().enumerate();
+                let fields = fields.filter(|(_, f)| self.sigs.is_linear(&f.ty));
+                st.owed.extend(fields.map(|(i, _)| (id, vec![i])));
+            }
+            _ => {
+                st.owed.insert((id, Vec::new()));
+            }
+        }
+    }
+
+    /// Whether the variable is a parameter by value of a function of its type.
+    fn ends_here(&self, id: LocalId) -> bool {
+        self.f.params.contains(&id)
+            && self.sigs.fns[self.f.id].owner.as_ref() == Some(&self.f.locals[id].ty)
+    }
+
+    /// `E0510`: a value of a `Linear` type that nobody received where the
+    /// variables `ids`, or all of them, end.
+    fn still_owed(&mut self, st: &State, ids: Option<&[LocalId]>, how: Leaving, span: Span) {
+        for (root, path) in &st.owed {
+            if ids.is_some_and(|ids| !ids.contains(root)) {
+                continue;
+            }
+            let l = &self.f.locals[*root];
+            let place = Place {
+                root: *root,
+                path: path.clone(),
+            };
+            let mut ty = self.sigs.type_name(&l.ty);
+            if let (Ty::Struct(s), Some(i)) = (&l.ty, path.first()) {
+                ty = self.sigs.type_name(&self.sigs.structs[s.0].fields[*i].ty);
+            }
+            let hidden = l.name.starts_with('#');
+            let name = match hidden {
+                true => format!("a `{ty}` with no name"),
+                false => format!("`{}`", self.place_name(&place)),
+            };
+            let d = match how {
+                Leaving::End => {
+                    Diagnostic::new("E0510", l.span, format!("{name} must be consumed"))
+                        .label(format!("still there at the end of its block, after line {}", self.line((span.hi, span.hi))))
+                }
+                Leaving::Return => Diagnostic::new(
+                    "E0510",
+                    span,
+                    format!("{name} must be consumed, and this `return` leaves the function before that"),
+                )
+                .label("the function returns here"),
+                Leaving::Try => Diagnostic::new(
+                    "E0510",
+                    span,
+                    format!("{name} must be consumed, and this `try` can leave the function before that"),
+                )
+                .label("the function may return here"),
+            };
+            let d = d.note(format!("`{ty}` declares `Linear`"));
+            let d = match how {
+                Leaving::Try => d.help(format!(
+                    "handle the error with `else {{ ... }}`, and give {name} to a function of `{ty}` before leaving"
+                )),
+                _ => d.help(format!("give it to a function of `{ty}` that receives it by value")),
+            };
+            self.push(d);
+        }
+    }
+
+    /// `E0510`: a new value in the place of one that nobody received.
+    fn replaced(&mut self, st: &mut State, p: Option<&Place>, span: Span) {
+        let whole = p.filter(|p| p.path.is_empty() && !self.f.locals[p.root].by_ref);
+        let mine = p
+            .filter(|p| p.path.len() == 1 && self.ends_here(p.root))
+            .or(whole);
+        match mine.map(|p| (p.root, p.path.clone())) {
+            Some(place) if !st.owed.contains(&place) => {
+                st.owed.insert(place);
+            }
+            _ => self.push(
+                Diagnostic::new(
+                    "E0510",
+                    span,
+                    "the value that is here must be consumed first",
+                )
+                .label("a new value would replace it")
+                .help("give the old value to a function of its type"),
+            ),
+        }
+    }
+
+    /// `take` of a value of a `Linear` type: from a variable, as a move, or
+    /// from a field where the struct that holds it ends.
+    fn taken(&mut self, st: &mut State, p: &TExpr, span: Span) {
+        let place = place_of(p).map(|p| (p.root, p.path));
+        if let Some(place) = place {
+            if st.owed.remove(&place) {
+                if place.1.is_empty() {
+                    let desc = "away".to_string();
+                    st.moved.insert(place.0, (span.lo, span.hi, desc));
+                }
+                return;
+            }
+        }
+        self.push(
+            Diagnostic::new("E0510", span, "this value cannot be taken from its place")
+                .label("what holds it would go on without it")
+                .help("take it in a function that receives the struct by value, and only once"),
+        );
     }
 
     /// `E0504`: the end of a value reads what it refers to, and a variable
@@ -1938,12 +2146,16 @@ impl Checker<'_> {
                 let desc = moved.unwrap_or("away").to_string();
                 st.moved.insert(*id, (e.span.lo, e.span.hi, desc));
                 st.loans.remove(id);
+                st.owed.retain(|(root, _)| root != id);
                 held
             }
             // What the place holds leaves it with the value, and the place
             // changes: a zero is left there, which refers to nothing.
             TExprKind::Take(p) => {
                 let held = self.eval(p, st, None);
+                if self.sigs.is_linear(&p.ty) {
+                    self.taken(st, p, e.span);
+                }
                 match place_of(p) {
                     Some(place) => {
                         self.access(st, &place, true, p.span, false);
@@ -2344,15 +2556,32 @@ impl Checker<'_> {
             TExprKind::WrapSome(b)
             | TExprKind::WrapOk(b)
             | TExprKind::WrapErr(b)
-            | TExprKind::Try(b)
-            | TExprKind::Unwrap(b, _)
             | TExprKind::Checked(b)
             | TExprKind::Panic(b)
             | TExprKind::TryElseBlock(b, _)
             | TExprKind::OrElseBlock(b, _) => self.eval(b, st, moved),
+            TExprKind::Try(b) => self.eval(b, st, moved),
+            TExprKind::Unwrap(b, _) => {
+                let held = self.eval(b, st, moved);
+                match &mut self.failed {
+                    Some(f) => {
+                        f.merge(st);
+                    }
+                    None => self.failed = Some(st.clone()),
+                }
+                held
+            }
+            // The second value is made only when the first one is not there.
             TExprKind::OrElse(a, b) | TExprKind::TryElse(a, b) => {
+                let outer = self.failed.take();
                 let mut h = self.eval(a, st, moved);
-                h.extend(self.eval(b, st, moved));
+                let mut other = self.failed.clone().unwrap_or_else(|| st.clone());
+                if let (Some(f), Some(o)) = (&mut self.failed, &outer) {
+                    f.merge(o);
+                }
+                self.failed = self.failed.take().or(outer);
+                h.extend(self.eval(b, &mut other, moved));
+                st.merge(&other);
                 h
             }
             TExprKind::Is(x, pat) => {
@@ -2387,6 +2616,7 @@ impl Checker<'_> {
                 };
                 self.access(st, &whole, true, e.span, false);
                 self.store(st, *id, Vec::new(), held, e.span, true);
+                self.owe(st, *id);
             }
             _ => {}
         }

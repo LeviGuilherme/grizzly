@@ -1456,6 +1456,10 @@ fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut Defs) {
                     );
                     drops.insert(0, own);
                 }
+                // A type with `Linear` and nothing to release.
+                if drops.is_empty() {
+                    drops.push("(void)x;".into());
+                }
                 out.function(format!(
                     "static inline void grz_drop_{name}({name} *x) {{ {} }}",
                     drops.join(" ")

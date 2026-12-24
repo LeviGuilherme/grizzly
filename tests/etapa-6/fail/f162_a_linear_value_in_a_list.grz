@@ -1,0 +1,32 @@
+// Nor the values of a template (rule 27).
+// expect-error: E0702 @ 31
+import std.io;
+
+enum Error {
+    NoFunds,
+}
+
+struct Transfer : Linear {
+    u32 amount;
+
+    Transfer begin(u32 amount) {
+        return { .amount = amount };
+    }
+
+    void commit(Transfer transfer) {
+        io.println("sent {transfer.amount}");
+    }
+
+    void cancel(Transfer transfer) {
+        io.println("canceled {transfer.amount}");
+    }
+}
+
+struct Pair<T> {
+    T left;
+    T right;
+}
+
+void main() {
+    Pair<Transfer> pair = { .left = Transfer.begin(1), .right = Transfer.begin(2) };
+}
