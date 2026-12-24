@@ -1,0 +1,58 @@
+---
+plan_id: grizzly_closures_iterators_and_runes
+project: grizzly
+title: Closures, iterators and runes
+version: v0.6.0
+status: active
+author: LeviGuilherme
+created_at: '2026-12-24T03:41:58'
+updated_at: '2026-12-24T03:41:58'
+session_id: null
+tags: []
+supersedes: null
+superseded_by: null
+parent_plan_id: null
+backlog_items:
+- FEAT-031
+- FEAT-032
+- FEAT-096
+spec_dir: specs/024-closures-iterators-and-runes
+milestones:
+- name: Book
+  done: false
+- name: Functions as values
+  done: false
+- name: Closures
+  done: false
+- name: Closures that are kept
+  done: false
+- name: Interfaces
+  done: false
+- name: Iterators
+  done: false
+- name: Runes
+  done: false
+- name: hex-dump
+  done: false
+- name: Docs and close
+  done: false
+status_log:
+- at: '2026-12-24T03:41:58'
+  by: LeviGuilherme
+  status: active
+  note: Plan created
+---
+
+# Closures, iterators and runes
+
+The complete detail lives in `specs/024-closures-iterators-and-runes/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
+
+## Goal and decisions
+
+The second of the five plans of stage 6 (v0.6.0): functions as values, closures that borrow or carry what they capture, interfaces with parameters and methods with a body, the iterators of Chapter 22, a type for a letter of a text, and the reading by blocks and formats that complete `hex-dump`. It asks for no memory and gives no new error code.
+
+Proposed, for the owner to confirm with the approval: a `Closure<F, N>` is moved and what it carries is only read; `{b:c}` writes `�` for a byte from 128 up; letters are `'ã'`, `rune.from(n)` and `t.push(r)`.
+
+## Detail
+
+Nine milestones, in the order of the dependencies: the book first, then functions, closures, closures that are kept, interfaces, iterators, runes, `hex-dump`, and the documents. The cost of a chain of iterators is measured in its own milestone, not at the end.
