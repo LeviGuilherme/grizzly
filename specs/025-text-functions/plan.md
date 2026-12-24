@@ -37,7 +37,7 @@ The fourth of the five plans of stage 6. Two texts are compared and ordered (R2)
 | III. Architecture Style: pipeline | No new phase. |
 | IV. Development Cycle | The book, then failing cases, then code, by milestone. |
 | Product requirements (TECH_SPEC) | No hidden memory, linear time for any input, three systems. |
-| Architecture decisions | Follows ADR-0001 to ADR-0042. Adds ADR-0043 (searching and comparing texts) and ADR-0044 (the tables of Unicode). |
+| Architecture decisions | Follows ADR-0001 to ADR-0044. Adds ADR-0045 (searching and comparing texts) and ADR-0046 (the tables of Unicode). |
 
 ## Project Structure
 
@@ -74,7 +74,7 @@ BUG-056, FEAT-093, FEAT-095, FEAT-097, FEAT-098, FEAT-099, FEAT-100 and IMP-033,
 
 ### Documentation (architecture-docs, user-docs)
 
-- ADR-0043 and ADR-0044; `docs/architecture/compiler.md`, `runtime.md` and `benchmarks.md`; README.
+- ADR-0045 and ADR-0046; `docs/architecture/compiler.md`, `runtime.md` and `benchmarks.md`; README.
 - The book and its three translations.
 
 ### CI, release and observability (devops-release)

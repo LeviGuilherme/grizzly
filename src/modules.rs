@@ -72,10 +72,25 @@ pub const LETTERS_FNS: &[(On, &str, &str, &str)] = &[
     (On::Text, "find", "text", "usize? find(str what)"),
     (On::Text, "find_last", "text", "usize? find_last(str what)"),
     (On::Text, "contains", "text", "bool contains(str what)"),
-    (On::Text, "starts_with", "text", "bool starts_with(str what)"),
+    (
+        On::Text,
+        "starts_with",
+        "text",
+        "bool starts_with(str what)",
+    ),
     (On::Text, "ends_with", "text", "bool ends_with(str what)"),
-    (On::Text, "strip_prefix", "text", "str? strip_prefix(str what)"),
-    (On::Text, "strip_suffix", "text", "str? strip_suffix(str what)"),
+    (
+        On::Text,
+        "strip_prefix",
+        "text",
+        "str? strip_prefix(str what)",
+    ),
+    (
+        On::Text,
+        "strip_suffix",
+        "text",
+        "str? strip_suffix(str what)",
+    ),
     (On::Text, "trim", "text", "str trim()"),
     (On::Text, "trim_start", "text", "str trim_start()"),
     (On::Text, "trim_end", "text", "str trim_end()"),
@@ -108,8 +123,9 @@ pub const LETTERS_FNS: &[(On, &str, &str, &str)] = &[
 
 /// The functions of `LETTERS_FNS` for a value: a letter also has the ones of
 /// a byte.
-pub fn letters_fns(on: On) -> impl Iterator<Item = &'static (On, &'static str, &'static str, &'static str)>
-{
+pub fn letters_fns(
+    on: On,
+) -> impl Iterator<Item = &'static (On, &'static str, &'static str, &'static str)> {
     LETTERS_FNS
         .iter()
         .filter(move |f| f.0 == on || (on, f.0) == (On::Letter, On::Byte))
@@ -117,9 +133,7 @@ pub fn letters_fns(on: On) -> impl Iterator<Item = &'static (On, &'static str, &
 
 /// The module and the signature of one of them.
 pub fn letters_fn(on: On, name: &str) -> Option<(&'static str, &'static str)> {
-    letters_fns(on)
-        .find(|f| f.1 == name)
-        .map(|f| (f.2, f.3))
+    letters_fns(on).find(|f| f.1 == name).map(|f| (f.2, f.3))
 }
 
 /// The name a second declaration of a struct takes inside the compiler: its

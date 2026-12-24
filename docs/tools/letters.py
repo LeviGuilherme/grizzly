@@ -5,8 +5,9 @@
     python3 docs/tools/letters.py --check    fail when it is out of date
 
 The letters, the uppercase and the lowercase ones come from the `char` of the
-Rust compiler on the `PATH`, and the digits from `unicodedata2`; both must be
-of the version of Unicode below, which the book names in Chapter 22.
+Rust compiler on the `PATH`, and the digits from `unicodedata2`
+(`pip install unicodedata2==17.*`). Both must be of the version of Unicode
+below, which the book names in Chapter 22.
 """
 
 import subprocess

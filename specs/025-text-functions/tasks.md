@@ -34,5 +34,5 @@
 - [ ] T015 `src/complete.rs`, `src/lsp.rs`, `src/std/decl/`, `editors/` (rule 24)
 - [ ] T016 Translations; `tests/book-*/`; `src/explain/`
 - [ ] T017 The new program of `bench/` in the five languages (SC-006); `tests/fuzz/`
-- [ ] T018 ADR-0043 and ADR-0044, the constitution, architecture pages, README
+- [ ] T018 ADR-0045 and ADR-0046, the constitution, architecture pages, README
 - [ ] T019 `bench/` against `dev` (SC-004), `cargo test`, protocol checks, pull request into `dev`

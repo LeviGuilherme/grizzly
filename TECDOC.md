@@ -37,6 +37,8 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0046](docs/adr/0046-what-a-letter-is-comes-from-tables-of-unicode-that-only-the.md) | What a letter is comes from tables of Unicode that only the programs that ask carry | accepted | v0.6.0 | 2026-12-24 |
+| [ADR-0045](docs/adr/0045-texts-are-compared-and-searched-by-bytes-with-a-search-that.md) | Texts are compared and searched by bytes, with a search that never takes more than linear time | accepted | v0.6.0 | 2026-12-24 |
 | [ADR-0044](docs/adr/0044-a-map-keeps-the-place-of-a-key-that-left-and-its-hash-has-a.md) | A map keeps the place of a key that left, and its hash has a secret | accepted | v0.6.0 | 2026-12-24 |
 | [ADR-0043](docs/adr/0043-the-sums-of-a-loop-check-their-room-once-for-a-block-of-turn.md) | The sums of a loop check their room once for a block of turns | accepted | v0.6.0 | 2026-12-24 |
 | [ADR-0042](docs/adr/0042-a-reference-holds-inside-one-expression-and-a-value-with-no.md) | A reference holds inside one expression, and a value with no name lives until its block ends | accepted | v0.6.0 | 2026-12-24 |

@@ -257,8 +257,7 @@ impl Sigs {
         };
         let text = |t: &Ty| *t == Ty::str();
         // Both forms of `Text` compare by their letters, as a `str` does.
-        let textual =
-            |t: &Ty| text(t) || matches!(t, Ty::Struct(s) if self.structs[s.0].text);
+        let textual = |t: &Ty| text(t) || matches!(t, Ty::Struct(s) if self.structs[s.0].text);
         match core {
             Core::Eq | Core::Hash => match ty {
                 Ty::Int(_) | Ty::Ranged(_) | Ty::Bool | Ty::Rune => true,
@@ -271,10 +270,7 @@ impl Sigs {
                 _ => false,
             },
             Core::Ord => {
-                matches!(
-                    ty,
-                    Ty::Int(_) | Ty::Ranged(_) | Ty::Float(_) | Ty::Rune
-                ) || textual(ty)
+                matches!(ty, Ty::Int(_) | Ty::Ranged(_) | Ty::Float(_) | Ty::Rune) || textual(ty)
             }
             Core::Show => {
                 matches!(

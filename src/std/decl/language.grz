@@ -118,6 +118,90 @@ str utf8_prefix(const u8[] bytes);
 /// cut a letter (Chapter 16).
 str fit(usize max);
 
+/// The position of the first byte of the first `what`, or `none`. It is always
+/// the beginning of a letter (Chapter 16).
+usize? find(str what);
+
+/// The position of the first byte of the last `what`, or `none` (Chapter 16).
+usize? find_last(str what);
+
+/// Whether `what` appears in the text (Chapter 16).
+bool contains(str what);
+
+/// Whether the text starts with `what` (Chapter 16).
+bool starts_with(str what);
+
+/// Whether the text ends with `what` (Chapter 16).
+bool ends_with(str what);
+
+/// What comes after `what`, or `none` when the text does not start with it
+/// (Chapter 16).
+str? strip_prefix(str what);
+
+/// What comes before `what`, or `none` when the text does not end with it
+/// (Chapter 16).
+str? strip_suffix(str what);
+
+/// The text without the spaces of any language at both ends (Chapter 16).
+str trim();
+
+/// The text without the spaces at its beginning (Chapter 16).
+str trim_start();
+
+/// The text without the spaces at its end (Chapter 16).
+str trim_end();
+
+/// Whether two texts are the same, with `A` to `Z` taken as `a` to `z`
+/// (Chapter 16).
+bool eq_nocase_ascii(str other);
+
+/// The letters of the text, in order (Chapter 22).
+Iterator<rune> runes();
+
+/// The words of the text, the parts between spaces, none of them empty
+/// (Chapter 22).
+Iterator<str> words();
+
+/// The parts of the text between one `sep` and the next, the empty ones
+/// included (Chapter 22).
+Iterator<str> split(str sep);
+
+/// The lines of the text, without the `\n` or the `\r\n` at their end
+/// (Chapter 22).
+Iterator<str> lines();
+
+/// Whether it is a letter, in any language (Chapter 22).
+bool is_letter();
+
+/// Whether it is a capital letter, in any language (Chapter 22).
+bool is_upper();
+
+/// Whether it is a small letter, in any language (Chapter 22).
+bool is_lower();
+
+/// Whether it is a digit from 0 to 9, in the writing of any language
+/// (Chapter 22).
+bool is_digit();
+
+/// Whether it is a space, a tab or the end of a line, in any language
+/// (Chapter 22).
+bool is_space();
+
+/// Whether it is one of `A` to `Z` or `a` to `z` (Chapter 22).
+bool is_letter_ascii();
+
+/// Whether it is one of `A` to `Z` (Chapter 22).
+bool is_upper_ascii();
+
+/// Whether it is one of `a` to `z` (Chapter 22).
+bool is_lower_ascii();
+
+/// Whether it is one of `0` to `9` (Chapter 22).
+bool is_digit_ascii();
+
+/// Whether it is a space, a tab or the end of a line, in ASCII (Chapter 22).
+bool is_space_ascii();
+
 /// The count of elements of an array or a slice, of bytes of a text, or of
 /// the bytes a `rune` takes in a text.
 usize len();

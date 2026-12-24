@@ -195,13 +195,7 @@ fn expected(s: &str, x: &str, y: &str) -> String {
     );
     o += &part(s.strip_prefix(x));
     o += &part(s.strip_suffix(x));
-    let _ = write!(
-        o,
-        " <{}> <{}> <{}>",
-        s.trim(),
-        s.trim_start(),
-        s.trim_end()
-    );
+    let _ = write!(o, " <{}> <{}> <{}>", s.trim(), s.trim_start(), s.trim_end());
     // An empty text is in no place to change (rule 14).
     let (all, one) = match x {
         "" => (s.to_string(), s.to_string()),

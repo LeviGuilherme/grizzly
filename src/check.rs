@@ -5226,9 +5226,8 @@ impl<'a> Checker<'a> {
                             }
                             Some(ItemRef::Fn(f)) => {
                                 // The library calls its own functions.
-                                let std = |m: usize| {
-                                    crate::modules::is_std(&self.sigs.modules[m].key)
-                                };
+                                let std =
+                                    |m: usize| crate::modules::is_std(&self.sigs.modules[m].key);
                                 let own = std(self.module) && std(self.sigs.fns[f].module);
                                 if !self.sigs.fns[f].is_pub && !own {
                                     self.private_fn(f, method, &alias, span);
