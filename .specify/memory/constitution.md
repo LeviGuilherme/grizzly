@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 07f58206678f17d8c002a5aa6da7d1b40bb3ba875733cee66ecc6f4588742b44
-content-sha256: 205fbf199e3fbba611ae7acbaca6a9116e0d348eba3d82562e3b0b04ce708270
+sources-sha256: e0459a9b7639afafbf8c13d6c91d324269ba4c71d2d9c644d007212cf408318b
+content-sha256: 8adc4a4002a3a59a65b824098586c47075418a82a18c72b694180c6bcb93e48d
 -->
 # grizzly Constitution
 
@@ -208,6 +208,9 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0036: Integration tests are dependents of the package, and the fuzzing search is our own engine on Clang's coverage (`docs/adr/0036-integration-tests-are-dependents-of-the-package-and-the-fuzz.md`)
 - ADR-0037: A str is always valid UTF-8, checked where a text is cut (`docs/adr/0037-a-str-is-always-valid-utf-8-checked-where-a-text-is-cut.md`)
 - ADR-0038: The arguments of a program are a const slice of texts given to main (`docs/adr/0038-the-arguments-of-a-program-are-a-const-slice-of-texts-given.md`)
+- ADR-0039: A function as a value is two addresses and a closure is a struct of its captures (`docs/adr/0039-a-function-as-a-value-is-two-addresses-and-a-closure-is-a-st.md`)
+- ADR-0040: Interfaces take parameters, their methods with a body are templates, and iterators are written in Grizzly (`docs/adr/0040-interfaces-take-parameters-their-methods-with-a-body-are-tem.md`)
+- ADR-0041: A letter is a rune, a basic type that is always a valid code point (`docs/adr/0041-a-letter-is-a-rune-a-basic-type-that-is-always-a-valid-code.md`)
 
 ## Governance
 
@@ -215,4 +218,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.21.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-24
+**Version**: 1.22.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-24
