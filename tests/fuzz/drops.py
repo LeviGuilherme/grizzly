@@ -265,6 +265,7 @@ class Maker:
         self.next_name = 0
         self.vars = []
         self.loops = 0
+        self.turns = []  # the loops open: the name of the turn and how many
         self.budget = self.r.randint(6, 22)
 
     def id(self):
@@ -276,6 +277,12 @@ class Maker:
         return f"{base}{self.next_name}"
 
     def cond(self):
+        """A test the compiler cannot answer: of the input, or of the turn of
+        the loop."""
+        if self.turns and self.r.random() < 0.4:
+            name, turns = self.turns[-1]
+            at = self.r.randrange(turns)
+            return f"{name} == {at}", lambda w: w.vars[name] == at
         bit = 1 << self.r.randrange(3)
         if self.r.random() < 0.5:
             return f"(k & {bit}) != 0", lambda w: (w.k & bit) != 0
@@ -562,13 +569,15 @@ class Maker:
                     w.end(parts.pop())
             return Node(f"_ = {v.name}.pop();", pop)
 
+        at = r.randrange(2)
+
         def remove(w):
             parts = w.vars[v.name].parts
-            if parts:
-                got = parts.pop(0)
+            if len(parts) > at:
+                got = parts.pop(at)
                 w.say(f"e{got.id}")
                 w.end(got)
-        return Node(f"if ({v.name}.len() > 0) {{\n    eat({v.name}.remove(0));\n}}", remove)
+        return Node(f"if ({v.name}.len() > {at}) {{\n    eat({v.name}.remove({at}));\n}}", remove)
 
     # What each path leaves is joined: gone or empty on one is so for all,
     # but a path that leaves the block has no say.
@@ -663,9 +672,12 @@ class Maker:
             turns = r.randint(1, 3)
             before = self.state()
             self.loops += 1
+            name = self.name("t")
+            self.turns.append((name, turns))
             nodes, left, after = self.inner(deep + 1)
             if left:
                 nodes.pop()
+            self.turns.pop()
             self.loops -= 1
             self.join(before, [(False, after)])
             # A turn may leave before it fills a place again.
@@ -674,7 +686,8 @@ class Maker:
                 v.empty |= empty
 
             def loop(w):
-                for _ in range(turns):
+                for turn in range(turns):
+                    w.vars[name] = turn
                     try:
                         w.block(nodes)
                     except Leave as out:
@@ -682,7 +695,7 @@ class Maker:
                             break
                         if out.how != "continue":
                             raise
-            return Node(f"for (_ in 0..{turns}) {{\n{shift(nodes)}\n}}", loop)
+            return Node(f"for ({name} in 0..{turns}) {{\n    assert({name} < {turns});\n{shift(nodes)}\n}}", loop)
         return {"declare": self.declare, "handled": self.handled, "assign": self.assign, "call": self.call, "collect": self.collect}[kind]()
 
 

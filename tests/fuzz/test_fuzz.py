@@ -178,6 +178,10 @@ class Drops(unittest.TestCase):
         finally:
             shutil.rmtree(work, ignore_errors=True)
 
+    @unittest.skipUnless(os.path.exists(fuzz.grizzly_path()) and os.name != "nt", "needs cargo build and the sanitizers")
+    def test_each_value_ends_once_at_its_place(self):
+        self.assertEqual(drops.main(["--programs", "400"]), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

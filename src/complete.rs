@@ -695,19 +695,19 @@ pub fn of_file(sigs: &Sigs, m: usize) -> Vec<Item> {
 }
 
 /// What closes the brackets still open on the line of the cursor, the word
-/// `i`, when the next line goes on with a chain (`.filter(x => x|` before
-/// `.map(...)`): that line is not a part of the closure being written.
+/// `i`, where the next line is not a part of them: it goes on with a chain
+/// (`.filter(x => x|` before `.map(...)`), or it closes the block the line is
+/// in (`add({ .id|` before the `}` of an `if`).
 pub fn closers(toks: &[Token], i: usize, text: &str) -> String {
     let next = &toks[i + 1];
     let between = &text[toks[i].span.hi as usize..next.span.lo as usize];
-    if next.tok != Tok::Dot || !between.contains('\n') {
-        return String::new();
-    }
-    // In `{ .hour`, the next line gives another field, and no chain goes on.
+    // In `{ .hour`, a next line with a point gives another field, and no
+    // chain goes on.
     let field = i >= 2
         && toks[i - 1].tok == Tok::Dot
         && matches!(toks[i - 2].tok, Tok::LBrace | Tok::Comma);
-    if field {
+    let other = if field { Tok::RBrace } else { Tok::Dot };
+    if next.tok != other || !between.contains('\n') {
         return String::new();
     }
     let step = |t: &Tok| match t {
