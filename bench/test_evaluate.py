@@ -37,7 +37,7 @@ class Checks(unittest.TestCase):
         counts = evaluate.count_checks(evaluate.program_code(EMITTED))
         # Line 10 keeps two overflow checks in two forms; it is one line.
         self.assertEqual(counts, {"overflow": 1, "bounds": 1, "convert": 1, "division": 1, "shift": 0,
-                                  "contract": 1})
+                                  "contract": 1, "utf8": 0})
 
     def test_a_division_by_zero_constant_is_kept(self):
         code = '    x = grz_div_u32(n, ((uint32_t)0), "p.grz", 3);\n'

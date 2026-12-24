@@ -8,24 +8,52 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### BUG-028: An empty literal is accepted for a struct or an array that holds a file
 - **Severity**: low
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-22, v0.5.0, while fixing BUG-025
-- **Plan**: -
+- **Plan**: grizzly_text_promise_and_program_arguments
 - **Description**: fs.File f = {}; is refused with E0212, while {} is accepted for a struct with an fs.File field and for fs.File[2]. The value is an empty place, never invalid memory: using it is an error or a trap (Chapter 24). To decide: refuse it as the bare file, except in a type that declares Zero, such as a queue of files, or accept it and say so in Chapter 8.
 
 ### BUG-030: grizzly panics when the reader of its output closes the pipe
 - **Severity**: low
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-22, v0.5.0-rc.4, while testing the candidate
-- **Plan**: -
+- **Plan**: grizzly_text_promise_and_program_arguments
 - **Description**: Found while testing v0.5.0-rc.4: grizzly --version | head -1 printed the first line and then a panic, failed printing to stdout: Broken pipe (os error 32), because head had already exited. A command whose output is cut by its reader should end quietly, as other command-line tools do.
 
 ### BUG-040: A str can hold text that is not valid UTF-8
 - **Severity**: medium
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-22, v0.5.1-rc.1, while designing the text functions
-- **Plan**: -
+- **Plan**: grizzly_text_promise_and_program_arguments
 - **Description**: Chapter 6 promises that the bytes of a str form text in UTF-8, and two programs break it with no error and no trap. A slice that cuts a letter: str s = "ação"; str cut = s[0..2]; gives 2 bytes that print as a followed by an invalid character. Bytes that never were text: u8[2] raw = { 0xff, 0xfe }; str s = raw[0..2]; is accepted. To decide in the book: where the promise is checked (Rust traps on a slice that cuts a letter and converts bytes with a function that returns an error) or how the promise is worded. Walking a text by letters (FEAT-096) and the Unicode functions (FEAT-094) rely on it. In the book: the str section of Chapter 6.
+
+### BUG-041: On Windows, a file whose path has an accent is not found
+- **Severity**: medium
+- **Status**: in_progress
+- **Found**: 2026-12-24, v0.5.1, while specifying FEAT-101
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Description**: Read in the code, to be confirmed on Windows by the first task of its plan: grz_fs_open (src/rt/grz_rt.h) gives the UTF-8 bytes of the path to fopen, which on Windows reads them in the ANSI code page, so fs.open("ação.txt") looks for another name and fs.create writes a file with the wrong one. Fix: on Windows, turn the path into UTF-16 and open it with _wfopen, as the console already does for its text (BUG-024). FEAT-101 needs it, since a path arrives as an argument.
+
+### BUG-042: grizzly panics on an argument that is not valid UTF-8
+- **Severity**: low
+- **Status**: in_progress
+- **Found**: 2026-12-24, v0.5.1, while specifying FEAT-101
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Description**: On Linux, grizzly run a.grz followed by an argument with the byte 0xff stops with a panic of the Rust library (called Result::unwrap() on an Err value), because src/main.rs and src/bin/grz.rs read std::env::args. Fix: read the arguments as the system gives them (args_os), hand the ones of the program over untouched, and refuse with a usage error one that grizzly itself must read.
+
+### BUG-043: `try f() else panic(...)` on a function without a value stops at the C compiler
+- **Severity**: low
+- **Status**: in_progress
+- **Found**: 2026-12-24, v0.5.1, stage 6 plan 1
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Description**: `try t.set("abc") else panic("full");`, where `set` returns `void!text.Error`, is accepted by the checks and the C compiler then refuses a variable of type `void`. The form with a block, `else { panic("full"); }`, works.
+
+### BUG-044: The variants of `fs.Error` cannot be named
+- **Severity**: medium
+- **Status**: in_progress
+- **Found**: 2026-12-24, v0.5.1, stage 6 plan 1
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Description**: `case fs.Error.NotFound:` is E0201 and `fs.Error.NotFound` as a value is E0101, so a program that reads a file cannot tell one error from another; the same names work for the enums of every other module. Chapter 12 prints them, and stage 6 adds `NotText`, which a program must be able to test for.
 
 ## Features
 
@@ -43,7 +71,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-10
 - **Plan**: -
-- **Description**: Iterators.
+- **Description**: Iterators. From plan 023, for the plan of this item: {b:c} of Chapter 21 must write only valid text for a byte from 128 up, so that Text.format keeps the promise of str (ADR-0037), and the first program of Chapter 21 that needs only the arguments becomes a case of the suite once files are read in blocks (FR-009 of the spec).
 
 ### FEAT-033: Module, growing and struct pools with handles
 - **Priority**: medium
@@ -201,7 +229,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-10
 - **Plan**: -
-- **Description**: ADR-0007: grizzly build --target <chip> (first atmega328p and esp32s3) selects Clang with the target triple and C library (avr-libc; Espressif Clang build for Xtensa), downloads them when missing, and CI compiles the suite for each target without running it. Notes of 2026-12-20, to weigh with measurements at stage 8: Espressif's Clang is a second LLVM version next to the pinned one of ADR-0021, and whether upstream Clang builds for Xtensa by then is to be confirmed, with xtensa-esp-elf-gcc as the other way; the AVR code of LLVM is compared in size with avr-gcc before it is chosen, since the Uno acceptance of IMP-008 was measured with avr-gcc; the RISC-V ESP32-C3 and C6 are chips upstream Clang reaches, an alternative that would change Chapters 29 to 31. The GCC run of CI (test-gcc) keeps the generated C compiling with GCC until then.
+- **Description**: ADR-0007: grizzly build --target <chip> (first atmega328p and esp32s3) selects Clang with the target triple and C library (avr-libc; Espressif Clang build for Xtensa), downloads them when missing, and CI compiles the suite for each target without running it. Notes of 2026-12-20, to weigh with measurements at stage 8: Espressif's Clang is a second LLVM version next to the pinned one of ADR-0021, and whether upstream Clang builds for Xtensa by then is to be confirmed, with xtensa-esp-elf-gcc as the other way; the AVR code of LLVM is compared in size with avr-gcc before it is chosen, since the Uno acceptance of IMP-008 was measured with avr-gcc; the RISC-V ESP32-C3 and C6 are chips upstream Clang reaches, an alternative that would change Chapters 29 to 31. The GCC run of CI (test-gcc) keeps the generated C compiling with GCC until then. Decided by plan 023 (ADR-0038): main has no arguments to receive on a target with no operating system; this item decides the error of a main that asks for them there, and what a trap utf8 does.
 
 ### FEAT-060: Trap handler: on_trap and std.trap
 - **Priority**: medium
@@ -443,7 +471,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-22, owner's request
 - **Plan**: -
-- **Description**: A str is walked byte by byte today: for (c in s) gives each u8. Asked by the owner on 2026-12-22: a way to walk its letters, the code points of Unicode, as chars() does in Rust, such as for (c in s.chars()). It needs no table and no memory, since a str is valid UTF-8. To decide in the book: the type of a letter and the form, which depend on the iterators of FEAT-032. A letter the reader sees as one and is written as several code points, such as e followed by a combining accent, counts as several. Depends on BUG-040. Names decided with the owner on 2026-12-22: rune is the type of a letter, 32 bits wide, and s.runes() walks the letters; not char, which is a byte in C, as the u8 of a literal such as 'A' is here. In the book: Chapter 22, with the iterators, and Appendix A for the type rune.
+- **Description**: A str is walked byte by byte today: for (c in s) gives each u8. Asked by the owner on 2026-12-22: a way to walk its letters, the code points of Unicode, as chars() does in Rust, such as for (c in s.chars()). It needs no table and no memory, since a str is valid UTF-8. To decide in the book: the type of a letter and the form, which depend on the iterators of FEAT-032. A letter the reader sees as one and is written as several code points, such as e followed by a combining accent, counts as several. Depends on BUG-040. Names decided with the owner on 2026-12-22: rune is the type of a letter, 32 bits wide, and s.runes() walks the letters; not char, which is a byte in C, as the u8 of a literal such as 'A' is here. In the book: Chapter 22, with the iterators, and Appendix A for the type rune. Plan 023 (ADR-0037) settled the promise it depends on: a str is always valid UTF-8, so walking its letters needs no error.
 
 ### FEAT-097: Replace a text inside a text
 - **Priority**: medium
@@ -476,9 +504,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-101: Command line arguments as a parameter of main
 - **Priority**: high
 - **Epic**: EPIC-006
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-23, owner's request
-- **Plan**: -
+- **Plan**: grizzly_text_promise_and_program_arguments
 - **Description**: Decided with the owner on 2026-12-23. main may take the command line arguments as void main(const str[] args) or void!E main(const str[] args); void main() stays valid. The list holds what was typed after the name of the program, and the name is not in it, so args[0] is the first argument, as Chapter 21 says and as C# does. The parameter is const, by the rule of Chapter 6. Today main with a parameter stops with E0205 and grizzly run refuses anything after the file with 'unexpected argument'. To write in the spec: what happens to an argument that is not valid UTF-8 (Windows gives UTF-16, Linux and macOS give bytes), which depends on BUG-040; the separator -- of grizzly run, which Chapter 27 shows for a package; targets with no operating system. hex-dump (Chapter 21) needs it. In the book: Chapters 21 and 27, and Appendix F for argc and argv.
 
 ### FEAT-102: The path of the running program, process.executable()

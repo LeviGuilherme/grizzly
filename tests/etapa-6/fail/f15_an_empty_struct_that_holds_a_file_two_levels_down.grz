@@ -1,0 +1,24 @@
+// expect-error: E0212 @ 21
+
+import std.fs;
+
+struct Log {
+    fs.File file;
+}
+
+struct Rotation {
+    Log[2] logs;
+}
+
+enum State {
+    Open(Rotation all),
+    Closed,
+}
+
+void main() {
+    // The zero value of an enum is its first variant.
+    State a = State.Closed;
+    State b = {};
+    _ = a is State.Closed;
+    _ = b is State.Closed;
+}

@@ -10,7 +10,7 @@ struct Probe : Named {
     u8[3] label;
 
     str name(const ref Self p) {
-        return p.label[0..3];
+        return str.utf8_prefix(p.label[0..3]);
     }
 }
 

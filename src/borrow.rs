@@ -22,7 +22,7 @@ use crate::diag::{Diagnostic, Diags};
 use crate::sigs::Sigs;
 use crate::span::{SourceMap, Span};
 use crate::tast::*;
-use crate::types::Ty;
+use crate::types::{Ty, View};
 
 pub fn check_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Diags {
     let mut diags = Diags::default();
@@ -659,7 +659,7 @@ impl Checker<'_> {
             self.declared_store(root, &kept, at);
         }
         let mut roots = vec![root];
-        if matches!(self.f.locals[root].ty, Ty::Slice(_, true)) || is_ref_local(self.f, root) {
+        if matches!(self.f.locals[root].ty, Ty::Slice(_, View::Mut)) || is_ref_local(self.f, root) {
             if let Some(h) = st.loans.get(&root) {
                 for (_, l) in h {
                     if l.write && !l.external && !roots.contains(&l.place.root) {
@@ -947,9 +947,9 @@ impl Checker<'_> {
                                 .iter()
                                 .enumerate()
                                 .filter(|(_, f)| self.holds_refs(&f.ty))
-                                .map(|(i, f)| (vec![i], matches!(f.ty, Ty::Slice(_, true))))
+                                .map(|(i, f)| (vec![i], matches!(f.ty, Ty::Slice(_, View::Mut))))
                                 .collect(),
-                            _ => vec![(Vec::new(), matches!(l.ty, Ty::Slice(_, true)))],
+                            _ => vec![(Vec::new(), matches!(l.ty, Ty::Slice(_, View::Mut)))],
                         };
                         for (path, write) in parts {
                             let loan = Loan {
@@ -1392,6 +1392,7 @@ impl Checker<'_> {
                 base,
                 range,
                 mutable,
+                cut: _,
             } => {
                 if let Some((l, h)) = range {
                     self.eval(l, st, None);
@@ -1547,6 +1548,9 @@ impl Checker<'_> {
                     Builtin::FsReadLine => ("read_line", vec![ParamMode::Ref, ParamMode::Ref]),
                     Builtin::Hash => ("hash", vec![ParamMode::Value]),
                     Builtin::MemPad => ("pad", Vec::new()),
+                    Builtin::MemAsText => ("as_text", vec![ParamMode::Value]),
+                    Builtin::MemTextLen => ("text_len", Vec::new()),
+                    Builtin::MemTextBad => ("text_bad", Vec::new()),
                     Builtin::MemRenew => ("renew", Vec::new()),
                     Builtin::MemDiscard => ("discard", Vec::new()),
                     Builtin::MemDropEach => ("drop_each", Vec::new()),
@@ -1916,7 +1920,7 @@ impl Checker<'_> {
             return Held::new();
         }
         let write = match ret {
-            Ty::Slice(_, true) | Ty::Ref(_, true) => true,
+            Ty::Slice(_, View::Mut) | Ty::Ref(_, true) => true,
             Ty::Opt(r) => matches!(**r, Ty::Ref(_, true)),
             _ => false,
         };

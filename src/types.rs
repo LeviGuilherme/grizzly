@@ -150,6 +150,38 @@ pub fn param_of_len(n: u64) -> Option<(usize, usize)> {
     Some(((k / 64) as usize, (k % 64) as usize))
 }
 
+/// What a slice lets a program do with its elements.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum View {
+    /// `const T[]`: they can be read.
+    Const,
+    /// `T[]`: they can be changed.
+    Mut,
+    /// `str`: they are bytes that can be read, and always valid UTF-8
+    /// (ADR-0037). It is a `const u8[]` wherever one is expected; the way
+    /// back is a function that checks.
+    Text,
+}
+
+impl View {
+    /// The view of a slice made with `&` (`mutable`) or without it.
+    pub fn of(mutable: bool) -> View {
+        if mutable {
+            View::Mut
+        } else {
+            View::Const
+        }
+    }
+
+    /// The view that is left when the elements may only be read.
+    pub fn read_only(self) -> View {
+        match self {
+            View::Mut | View::Const => View::Const,
+            View::Text => View::Text,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Ty {
     Int(IntTy),
@@ -158,9 +190,8 @@ pub enum Ty {
     Void,
     Struct(StructId),
     Array(Box<Ty>, u64),
-    /// `T[]` (`true`: the elements can be changed) or `const T[]`. `str` is
-    /// `const u8[]`.
-    Slice(Box<Ty>, bool),
+    /// `T[]`, `const T[]` or `str`, whose elements are `u8`.
+    Slice(Box<Ty>, View),
     /// `fs.File`, an open file: the first resource of the language.
     File,
     /// An enum (Chapter 10).
@@ -206,9 +237,14 @@ impl Ty {
         matches!(self, Ty::Int(_) | Ty::Float(_))
     }
 
-    /// `str`, the read-only slice of bytes.
+    /// `str`, the slice of bytes that are text.
     pub fn str() -> Ty {
-        Ty::Slice(Box::new(Ty::Int(IntTy::U8)), false)
+        Ty::Slice(Box::new(Ty::Int(IntTy::U8)), View::Text)
+    }
+
+    /// `const u8[]`, bytes that may be anything.
+    pub fn bytes() -> Ty {
+        Ty::Slice(Box::new(Ty::Int(IntTy::U8)), View::Const)
     }
 
     pub fn is_slice(&self) -> bool {

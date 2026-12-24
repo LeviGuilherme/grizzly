@@ -1,0 +1,21 @@
+E0402: A constant text cut in the middle of a letter
+
+The Grizzly Language, Chapter 6, and Appendix C.
+
+An example of the error:
+
+    import std.io;
+
+    void main() {
+        str word = "ação";
+        io.println("{}", word[0..2]);
+    }
+
+The same program, fixed:
+
+    import std.io;
+
+    void main() {
+        str word = "ação";
+        io.println("{}", word[0..3]);
+    }

@@ -13,7 +13,7 @@ use crate::modules::{Program, Target};
 use crate::sigs::{ConstVal, Env, GenArg, ItemRef, ParamInfo, Sigs};
 use crate::span::{SourceMap, Span};
 use crate::tast::*;
-use crate::types::{EnumId, FloatTy, IntTy, RangeId, StructId, Ty};
+use crate::types::{EnumId, FloatTy, IntTy, RangeId, StructId, Ty, View};
 
 /// Checks every function of the program. Each body is checked independently.
 pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> (Vec<TFn>, Diags) {
@@ -256,6 +256,7 @@ fn check_fn(
     c.env = env.clone();
     let params = c.declare_params();
     let body = c.block(&f.body, false);
+    c.report_literal_cuts();
     let ends_ok = matches!(&info.ret, Ty::Res(t, _) if **t == Ty::Void);
     if info.ret != Ty::Void && !ends_ok && !info.ret.is_error() && !returns(&body) {
         c.diags.push(
@@ -296,6 +297,9 @@ fn is_mem_builtin(name: &str) -> bool {
             | "slide_down"
             | "slide_up"
             | "system_alloc"
+            | "as_text"
+            | "text_len"
+            | "text_bad"
             | "system_grow"
             | "system_free"
     )
@@ -311,6 +315,9 @@ fn builtin_name(b: Builtin) -> &'static str {
         Builtin::FsReadLine => "fs.read_line",
         Builtin::Hash => "hash",
         Builtin::MemPad => "mem.pad",
+        Builtin::MemAsText => "mem.as_text",
+        Builtin::MemTextLen => "mem.text_len",
+        Builtin::MemTextBad => "mem.text_bad",
         Builtin::MemRenew => "mem.renew",
         Builtin::MemDiscard => "mem.discard",
         Builtin::MemDropEach => "mem.drop_each",
@@ -421,6 +428,12 @@ struct Checker<'a> {
     /// For each parameter of the method of an instance being called, why it
     /// has its type: `T` is `u8` because `bytes` is a `Queue<u8, 4>`.
     arg_notes: Vec<(String, String)>,
+    /// The `str` variables that start with a text literal and were not
+    /// changed so far, with its bytes.
+    literals: HashMap<LocalId, Vec<u8>>,
+    /// The `E0402` of cuts of those variables, reported at the end of the
+    /// function for the ones it never changes.
+    literal_cuts: Vec<(LocalId, Span, Diagnostic)>,
 }
 
 /// What a `try` does with an error, and what it found so far.
@@ -504,6 +517,8 @@ impl<'a> Checker<'a> {
             env: Env::default(),
             want: None,
             arg_notes: Vec::new(),
+            literals: HashMap::new(),
+            literal_cuts: Vec::new(),
         }
     }
 
@@ -708,7 +723,7 @@ impl<'a> Checker<'a> {
                     );
                     // `const T[] x`: a slice that only reads.
                     match r {
-                        Ty::Slice(elem, _) if *is_const => Ty::Slice(elem, false),
+                        Ty::Slice(elem, v) if *is_const => Ty::Slice(elem, v.read_only()),
                         other => other,
                     }
                 });
@@ -774,7 +789,11 @@ impl<'a> Checker<'a> {
                     }
                 };
                 let t = declared.unwrap_or_else(|| value.ty.clone());
+                let is_str = t == Ty::str();
                 let id = self.declare_checked(name, *name_span, t, !*is_const);
+                if let (true, TExprKind::Str(text)) = (is_str, &value.kind) {
+                    self.literals.insert(id, text.clone());
+                }
                 TStmt::Let(id, value, *span)
             }
             Stmt::Assign {
@@ -867,8 +886,9 @@ impl<'a> Checker<'a> {
                                 base: Box::new(it.clone()),
                                 range: None,
                                 mutable: false,
+                                cut: false,
                             },
-                            Ty::Slice(t, false),
+                            Ty::Slice(t, View::Const),
                             it.span,
                         ),
                         _ => it.clone(),
@@ -1677,13 +1697,11 @@ impl<'a> Checker<'a> {
                 let (type_path, vname) = path.split_at(path.len() - 1);
                 let names_enum = match type_path {
                     [t] => t == &info.name || (t == "Self" && self.owner == Some(Ty::Enum(e))),
-                    [m, t] => {
-                        t == &info.name
-                            && matches!(
-                                self.sigs.modules[self.module].imports.get(m),
-                                Some(Target::Module(mi)) if *mi == info.module
-                            )
-                    }
+                    [m, t] => match self.sigs.modules[self.module].imports.get(m) {
+                        Some(Target::Module(mi)) => t == &info.name && *mi == info.module,
+                        Some(Target::StdFs) => t == "Error" && e == crate::sigs::FS_ERROR,
+                        _ => false,
+                    },
                     _ => false,
                 };
                 if !names_enum {
@@ -1977,6 +1995,8 @@ impl<'a> Checker<'a> {
                     );
                     return false;
                 }
+                // From here on it may hold another text than its first.
+                self.literals.remove(id);
                 true
             }
             TExprKind::Global(c) => {
@@ -2015,7 +2035,7 @@ impl<'a> Checker<'a> {
                 false
             }
             TExprKind::Index { base, .. } => match &base.ty {
-                Ty::Slice(_, true) => true,
+                Ty::Slice(_, View::Mut) => true,
                 Ty::Slice(..) => {
                     let what = self.root_name(base);
                     let mut d = Diagnostic::new(
@@ -2318,31 +2338,57 @@ impl<'a> Checker<'a> {
             let e = self.decay(e);
             return self.coerce(e, target, span);
         }
-        if let (Some(a), Ty::Slice(b, false)) = (self.seq_elem(&e.ty), target) {
-            if a == **b {
+        if *target == Ty::str() {
+            if self.is_text(&e.ty) {
                 return self.seq_view(e, false);
+            }
+            if self.is_bytes(&e.ty) {
+                self.diags.push(
+                    Diagnostic::new(
+                        "E0202",
+                        span,
+                        format!(
+                            "expected `str`, found `{}`: bytes may not be text",
+                            self.tyname(&e.ty)
+                        ),
+                    )
+                    .label("a `str` is always valid UTF-8")
+                    .help("check the bytes with `str.from_utf8(...)`"),
+                );
+                return error_expr(span);
+            }
+        }
+        if let (Some(a), Ty::Slice(b, View::Const)) = (self.seq_elem(&e.ty), target) {
+            if a == **b {
+                let mut v = self.seq_view(e, false);
+                v.ty = target.clone();
+                return v;
             }
         }
         match (&e.ty, target) {
-            // A slice that changes its elements is also one that reads them.
-            (Ty::Slice(a, true), Ty::Slice(b, false)) if a == b => {
+            // A slice that changes its elements is also one that reads them,
+            // and a text is also its bytes.
+            (Ty::Slice(a, View::Mut | View::Text), Ty::Slice(b, View::Const)) if a == b => {
                 let mut e = e;
                 e.ty = target.clone();
                 return e;
             }
             // An array where a read-only slice is expected: all its elements.
-            (Ty::Array(a, _), Ty::Slice(b, false)) if a == b => {
+            (Ty::Array(a, _), Ty::Slice(b, View::Const)) if a == b => {
                 return texpr(
                     TExprKind::SliceOf {
                         base: Box::new(e),
                         range: None,
                         mutable: false,
+                        cut: false,
                     },
                     target.clone(),
                     span,
                 );
             }
-            (Ty::Array(a, _) | Ty::Slice(a, false), Ty::Slice(b, true)) if a == b => {
+            (Ty::Array(a, _) | Ty::Slice(a, View::Const | View::Text), Ty::Slice(b, View::Mut))
+                if a == b =>
+            {
                 self.diags.push(
                     Diagnostic::new(
                         "E0201",
@@ -2607,6 +2653,66 @@ impl<'a> Checker<'a> {
             fields.iter().find_map(|f| inside(sigs, &f.ty, seen))
         }
         inside(self.sigs, ty, &mut Vec::new())
+    }
+
+    /// A part of a value of the type that has no zero value, as a file: its
+    /// type, and the field it is in, if any (Chapter 8). A struct that
+    /// declares `Zero` promises that its own is valid, so the search stops
+    /// there.
+    fn no_zero(&self, ty: &Ty) -> Option<(Option<String>, Ty)> {
+        fn inside(sigs: &Sigs, ty: &Ty, seen: &mut Vec<Ty>) -> Option<(Option<String>, Ty)> {
+            let (owner, fields) = match ty {
+                Ty::File | Ty::Dyn(..) | Ty::Ref(..) | Ty::Res(..) => {
+                    return Some((None, ty.clone()))
+                }
+                Ty::Array(t, _) => return inside(sigs, t, seen),
+                Ty::Struct(s) if !sigs.structs[s.0].zero => {
+                    (&sigs.structs[s.0].name, &sigs.structs[s.0].fields)
+                }
+                Ty::Enum(e) => {
+                    let info = &sigs.enums[e.0];
+                    (&info.name, &info.variants.first()?.fields)
+                }
+                _ => return None,
+            };
+            if seen.contains(ty) {
+                return None;
+            }
+            seen.push(ty.clone());
+            fields.iter().find_map(|f| {
+                let (at, held) = inside(sigs, &f.ty, seen)?;
+                let own = matches!(ty, Ty::Struct(_)).then(|| format!("{owner}.{}", f.name));
+                Some((at.or(own), held))
+            })
+        }
+        inside(self.sigs, ty, &mut Vec::new())
+    }
+
+    /// `E0212` for `{}`, or for the field `left` when it is left out, that
+    /// would make a file or a reference out of zeros.
+    fn refuse_no_zero(&mut self, ty: &Ty, left: Option<&str>, span: Span) -> bool {
+        let Some((at, held)) = self.no_zero(ty) else {
+            return false;
+        };
+        let (tn, held) = (self.tyname(ty), self.tyname(&held));
+        let mut d = match left {
+            Some(f) => Diagnostic::new(
+                "E0212",
+                span,
+                format!("field `{f}` needs a value: `{tn}` has no zero value"),
+            )
+            .label(format!("`{f}` is left out")),
+            None => Diagnostic::new("E0212", span, format!("`{tn}` has no zero value"))
+                .label("must be given a value"),
+        };
+        if tn != held {
+            d = d.note(match at {
+                Some(at) => format!("`{at}` is a `{held}`, which has no zero value"),
+                None => format!("it holds a `{held}`, which has no zero value"),
+            });
+        }
+        self.diags.push(d);
+        true
     }
 
     /// The simplest value a variable of the type can start with, as it is
@@ -3244,8 +3350,14 @@ impl<'a> Checker<'a> {
             }
             ExprKind::Field(m, name, nspan) => {
                 let (alias, target) = self.module_alias(m)?;
-                let Target::Module(mi) = target else {
-                    return None;
+                let mi = match target {
+                    Target::Module(mi) => mi,
+                    Target::StdFs if name == "Error" => {
+                        let e = crate::sigs::FS_ERROR;
+                        crate::names::record(*nspan, crate::names::Def::Enum(e));
+                        return Some(e);
+                    }
+                    _ => return None,
                 };
                 match self.sigs.lookup(mi, name) {
                     Some(ItemRef::Enum(e)) => {
@@ -3946,6 +4058,19 @@ impl<'a> Checker<'a> {
         matches!(ty, Ty::Struct(s) if self.sigs.structs[s.0].text)
     }
 
+    /// Bytes that may not be text: a slice, an array or a list of `u8`.
+    fn is_bytes(&self, ty: &Ty) -> bool {
+        let elem = match ty {
+            Ty::Slice(e, View::Const | View::Mut) | Ty::Array(e, _) => (**e).clone(),
+            _ if self.is_text(ty) => return false,
+            _ => match self.seq_elem(ty) {
+                Some(e) => e,
+                None => return false,
+            },
+        };
+        elem == Ty::Int(IntTy::U8)
+    }
+
     /// A text of the library or a `str`.
     fn textual(&self, ty: &Ty) -> bool {
         self.is_text(ty) || *ty == Ty::str()
@@ -4063,6 +4188,11 @@ impl<'a> Checker<'a> {
     /// The elements in use of a sequence, as a slice: `data[0..count]`.
     fn seq_view(&self, b: TExpr, mutable: bool) -> TExpr {
         let elem = self.walk_elem(&b.ty).expect("a sequence");
+        let view = if self.is_text(&b.ty) && !mutable {
+            Ty::str()
+        } else {
+            Ty::Slice(Box::new(elem), View::of(mutable))
+        };
         let span = b.span;
         let (data, count) = self.seq_parts(&b);
         let mut zero = texpr(TExprKind::Int(0), Ty::Int(IntTy::Usize), span);
@@ -4072,8 +4202,9 @@ impl<'a> Checker<'a> {
                 base: Box::new(data),
                 range: Some((Box::new(zero), Box::new(count))),
                 mutable,
+                cut: false,
             },
-            Ty::Slice(Box::new(elem), mutable),
+            view,
             span,
         )
     }
@@ -4094,6 +4225,7 @@ impl<'a> Checker<'a> {
             if mutable && (!self.text_unchanged(&b) || !self.writable(&b, false)) {
                 return error_expr(span);
             }
+            let cut = self.is_text(&b.ty) && !mutable;
             let (data, count) = self.seq_parts(&b);
             let hspan = h.span;
             let h = texpr(
@@ -4106,15 +4238,20 @@ impl<'a> Checker<'a> {
                     base: Box::new(data),
                     range: Some((Box::new(l), Box::new(h))),
                     mutable,
+                    cut,
                 },
-                Ty::Slice(Box::new(elem), mutable),
+                if cut {
+                    Ty::str()
+                } else {
+                    Ty::Slice(Box::new(elem), View::of(mutable))
+                },
                 span,
             );
         }
         let (elem, len) = match b.ty.clone() {
             Ty::Array(elem, n) => (*elem, Some(n)),
             Ty::Slice(elem, m) => {
-                if mutable && !m {
+                if mutable && m != View::Mut {
                     self.diags.push(
                         Diagnostic::new(
                             "E0505",
@@ -4169,15 +4306,92 @@ impl<'a> Checker<'a> {
                 return error_expr(span);
             }
         }
+        let cut = b.ty == Ty::str();
+        if cut {
+            self.constant_cut(&b, &l, &h, span);
+        }
         texpr(
             TExprKind::SliceOf {
                 base: Box::new(b),
                 range: Some((Box::new(l), Box::new(h))),
                 mutable,
+                cut,
             },
-            Ty::Slice(Box::new(elem), mutable),
+            if cut {
+                Ty::str()
+            } else {
+                Ty::Slice(Box::new(elem), View::of(mutable))
+            },
             span,
         )
+    }
+
+    /// `E0402`: a text known when compiling cut by constant positions in the
+    /// middle of a letter. The cut of a variable that starts with a literal
+    /// waits for the end of the function, as a later assignment gives it
+    /// another text.
+    fn constant_cut(&mut self, base: &TExpr, lo: &TExpr, hi: &TExpr, span: Span) {
+        let (Some(a), Some(b)) = (lo.cval, hi.cval) else {
+            return;
+        };
+        let (local, text) = match &base.kind {
+            TExprKind::Str(s) => (None, s),
+            TExprKind::Global(c) => match &self.sigs.consts[*c].value {
+                ConstVal::Str(s) => (None, s),
+                _ => return,
+            },
+            TExprKind::Local(id) => match self.literals.get(id) {
+                Some(s) => (Some(*id), s),
+                None => return,
+            },
+            _ => return,
+        };
+        let inside = |at: i128| {
+            usize::try_from(at)
+                .ok()
+                .filter(|&i| text.get(i).is_some_and(|c| c & 0xC0 == 0x80))
+        };
+        let Some(at) = inside(a).or(inside(b)) else {
+            return;
+        };
+        if b > text.len() as i128 {
+            return;
+        }
+        // The letter, and the nearest positions that do not cut it.
+        let start = (0..at).rev().find(|&i| text[i] & 0xC0 != 0x80).unwrap_or(0);
+        let end = (at..text.len())
+            .find(|&i| text[i] & 0xC0 != 0x80)
+            .unwrap_or(text.len());
+        let letter = String::from_utf8_lossy(&text[start..end]).into_owned();
+        let where_ = if inside(a).is_some() {
+            lo.span
+        } else {
+            hi.span
+        };
+        let d = Diagnostic::new(
+            "E0402",
+            where_,
+            format!("position {at} is in the middle of a letter"),
+        )
+        .label(format!("`{letter}` takes bytes {start} to {}", end - 1))
+        .help(format!(
+            "cut at {start}, before the letter, or at {end}, after it"
+        ));
+        match local {
+            None => self.diags.push(d),
+            Some(id) => self.literal_cuts.push((id, span, d)),
+        }
+    }
+
+    fn report_literal_cuts(&mut self) {
+        let mut seen = Vec::new();
+        for (id, span, d) in std::mem::take(&mut self.literal_cuts) {
+            // The arguments of a generic call are checked twice.
+            if self.literals.contains_key(&id) && !seen.contains(&span) {
+                seen.push(span);
+                self.diags.push(d);
+            }
+        }
     }
 
     fn call(&mut self, callee: &Expr, args: &[Expr], span: Span) -> TExpr {
@@ -4291,6 +4505,9 @@ impl<'a> Checker<'a> {
                                 if let Some(p) = self.parse_call(&t, method, *mspan, args, span) {
                                     return p;
                                 }
+                            }
+                            if t == Ty::str() {
+                                return self.str_call(method, *mspan, args, span);
                             }
                             if !matches!(t, Ty::Int(_)) {
                                 self.diags.error(
@@ -4431,6 +4648,14 @@ impl<'a> Checker<'a> {
                 if self.sigs.method_of(&b.ty, method).is_none() && !matches!(b.ty, Ty::Dyn(..)) {
                     let word = crate::names::Def::Member(b.ty.clone(), true, method.clone());
                     crate::names::record(*mspan, word);
+                }
+                if method == "fit" && self.textual(&b.ty) {
+                    if let Some(f) = self.text_fn("fit") {
+                        let s = self.coerce(b, &Ty::str(), base.span);
+                        return self.call_fn(f, Some(s), args, span);
+                    }
+                    self.args_only(args);
+                    return error_expr(span);
                 }
                 if method == "len" && matches!(b.ty, Ty::Array(..) | Ty::Slice(..) | Ty::Error) {
                     if !args.is_empty() {
@@ -4836,6 +5061,29 @@ impl<'a> Checker<'a> {
             self.private_fn(f, name, &sname, span);
         }
         self.call_fn(f, None, args, span)
+    }
+
+    /// A private function of `std.text`, which the loader brings in for the
+    /// calls the language makes to it.
+    fn text_fn(&self, name: &str) -> Option<usize> {
+        let m = self.sigs.modules.iter().position(|m| m.key == "std.text")?;
+        match self.sigs.lookup(m, name) {
+            Some(ItemRef::Fn(f)) => Some(f),
+            _ => None,
+        }
+    }
+
+    /// `str.from_utf8(bytes)` and `str.utf8_prefix(bytes)` (Chapter 6).
+    fn str_call(&mut self, name: &str, nspan: Span, args: &[Expr], span: Span) -> TExpr {
+        if matches!(name, "from_utf8" | "utf8_prefix") {
+            if let Some(f) = self.text_fn(name) {
+                return self.call_fn(f, None, args, span);
+            }
+        }
+        self.diags
+            .error("E0101", nspan, format!("`str` has no function `{name}`"));
+        self.args_only(args);
+        error_expr(span)
     }
 
     /// `T.parse(text)`, `T.parse_base(text, base)` and `bool.parse(text)`
@@ -5459,12 +5707,13 @@ impl<'a> Checker<'a> {
                                 base: Box::new(t),
                                 range: None,
                                 mutable: true,
+                                cut: false,
                             },
                             p.ty.clone(),
                             span,
                         )
                     }
-                    Ty::Slice(e, true) if e == elem => t,
+                    Ty::Slice(e, View::Mut) if e == elem => t,
                     other => {
                         self.diags.error(
                             "E0205",
@@ -5540,8 +5789,9 @@ impl<'a> Checker<'a> {
             // A number for a type with a range: `coerce` checks the range.
             let ok = matches!(p.ty, Ty::Ranged(_))
                 || matches!((&t.ty, &p.ty), (Ty::Int(x), Ty::Int(y)) if x.widens_to(*y))
-                || matches!((&t.ty, &p.ty), (Ty::Array(a, _) | Ty::Slice(a, _), Ty::Slice(b, false)) if a == b)
-                || matches!((self.seq_elem(&t.ty), &p.ty), (Some(a), Ty::Slice(b, false)) if a == **b)
+                || matches!((&t.ty, &p.ty), (Ty::Array(a, _) | Ty::Slice(a, _), Ty::Slice(b, View::Const)) if a == b)
+                || (p.ty == Ty::str() && (self.is_text(&t.ty) || self.is_bytes(&t.ty)))
+                || matches!((self.seq_elem(&t.ty), &p.ty), (Some(a), Ty::Slice(b, View::Const)) if a == **b)
                 || (matches!(t.kind, TExprKind::Str(_)) && self.is_text(&p.ty));
             if !ok {
                 let mut d = Diagnostic::new(
@@ -6090,7 +6340,7 @@ impl<'a> Checker<'a> {
             };
             return texpr(TExprKind::Ask(it, prompt), Ty::Int(it), span);
         }
-        let u8s = || Ty::Slice(Box::new(Ty::Int(IntTy::U8)), true);
+        let u8s = || Ty::Slice(Box::new(Ty::Int(IntTy::U8)), View::Mut);
         let (b, params) = match name {
             "read_line" => (
                 Builtin::ReadLine,
@@ -6118,7 +6368,7 @@ impl<'a> Checker<'a> {
 
     /// `fs.open`, `fs.create`, `fs.write` and `fs.read_line` (FR-023).
     fn fs_call(&mut self, name: &str, nspan: Span, args: &[Expr], span: Span) -> TExpr {
-        let u8s = || Ty::Slice(Box::new(Ty::Int(IntTy::U8)), true);
+        let u8s = || Ty::Slice(Box::new(Ty::Int(IntTy::U8)), View::Mut);
         // Opening and reading report an `fs.Error` (ADR-0015).
         let res = |t: Ty| Ty::Res(Box::new(t), Box::new(Ty::Enum(crate::sigs::FS_ERROR)));
         let (b, params, ret) = match name {
@@ -6171,7 +6421,7 @@ impl<'a> Checker<'a> {
     /// `system_free`.
     fn mem_call(&mut self, name: &str, nspan: Span, args: &[Expr], span: Span) -> TExpr {
         let usize_ty = Ty::Int(IntTy::Usize);
-        let u8s = || Ty::Slice(Box::new(Ty::Int(IntTy::U8)), true);
+        let u8s = || Ty::Slice(Box::new(Ty::Int(IntTy::U8)), View::Mut);
         let m = self.mem_module().expect("a call into `std.mem`");
         let error = match self.sigs.lookup(m, "Error") {
             Some(ItemRef::Enum(e)) => Ty::Enum(e),
@@ -6185,9 +6435,23 @@ impl<'a> Checker<'a> {
             "pad" => (
                 Builtin::MemPad,
                 vec![
-                    param("bytes", Ty::str(), ParamMode::Value),
+                    param("bytes", Ty::bytes(), ParamMode::Value),
                     param("align", usize_ty.clone(), ParamMode::Value),
                 ],
+                usize_ty,
+            ),
+            "as_text" => (
+                Builtin::MemAsText,
+                vec![param("bytes", Ty::bytes(), ParamMode::Value)],
+                Ty::str(),
+            ),
+            "text_len" | "text_bad" => (
+                if name == "text_len" {
+                    Builtin::MemTextLen
+                } else {
+                    Builtin::MemTextBad
+                },
+                vec![param("bytes", Ty::bytes(), ParamMode::Value)],
                 usize_ty,
             ),
             "system_alloc" => (
@@ -6225,7 +6489,7 @@ impl<'a> Checker<'a> {
                 if b.ty.is_error() {
                     return error_expr(span);
                 }
-                if !matches!(b.ty, Ty::Slice(_, true)) {
+                if !matches!(b.ty, Ty::Slice(_, View::Mut)) {
                     self.diags
                         .error("E0201", span, format!("`mem.{name}` takes a `T[]`"));
                     return error_expr(span);
@@ -6261,7 +6525,7 @@ impl<'a> Checker<'a> {
                     return error_expr(span);
                 }
                 if !matches!(targs[0].ty, Ty::Dyn(i, _) if i == alloc_iface)
-                    || !matches!(targs[1].ty, Ty::Slice(_, true))
+                    || !matches!(targs[1].ty, Ty::Slice(_, View::Mut))
                 {
                     self.diags.error(
                         "E0201",
@@ -6669,6 +6933,9 @@ impl<'a> Checker<'a> {
                 self.diags.push(d);
                 return error_expr(span);
             }
+            if self.refuse_no_zero(&target, None, span) {
+                return error_expr(span);
+            }
             return match target {
                 Ty::Int(_) | Ty::Ranged(_) => {
                     let mut z = texpr(TExprKind::Zero, target, span);
@@ -6819,6 +7086,9 @@ impl<'a> Checker<'a> {
                             )
                             .label(format!("`{}` is left out", f.name)),
                         );
+                        return error_expr(span);
+                    }
+                    if self.refuse_no_zero(&f.ty, Some(&f.name), span) {
                         return error_expr(span);
                     }
                 }

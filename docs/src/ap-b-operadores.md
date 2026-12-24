@@ -39,6 +39,7 @@ Pedem parênteses: operadores de bits diferentes entre si, um operador de bits c
 | `&x` | Numa chamada | Entrega `x` para ser alterado | 5 |
 | `a..b` | Num `for` ou numa posição | A faixa de `a` até antes de `b` | 4 |
 | `x[i]` | Depois de um array, slice ou pool | O valor daquela posição ou daquele handle | 4 e 24 |
+| `x[a..b]` | Depois de um array, slice ou texto | Um pedaço, de `a` até antes de `b`. Num `str`, não pode partir uma letra | 6 |
 | `x.campo` | Depois de um valor | Um campo ou um método | 8 |
 | `T(x)` | Com o nome de um tipo | Conversão conferida | 4 |
 | `{}` | Numa declaração | O valor zero do tipo | 8 |

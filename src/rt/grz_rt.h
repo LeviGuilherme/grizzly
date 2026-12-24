@@ -447,6 +447,70 @@ static inline void grz_slice_check(uint64_t lo, uint64_t hi, uint64_t n, const c
     if (lo > hi || hi > n) grz_trap("bounds", f, l);
 }
 
+/* The bytes at the start of `p` that begin one letter of UTF-8 (RFC 3629), as
+ * far as they go: the whole letter when `*whole`, else the piece that U+FFFD
+ * takes the place of, one byte at least. `n` is not 0. */
+static inline size_t grz_utf8_letter(const uint8_t *p, size_t n, bool *whole) {
+    uint8_t c = p[0];
+    size_t need = c < 0x80 ? 1 : c < 0xC2 ? 0 : c < 0xE0 ? 2 : c < 0xF0 ? 3 : c < 0xF5 ? 4 : 0;
+    /* The second byte excludes the long forms, the surrogates and what is
+     * past U+10FFFF. */
+    uint8_t lo = c == 0xE0 ? 0xA0 : c == 0xF0 ? 0x90 : 0x80;
+    uint8_t hi = c == 0xED ? 0x9F : c == 0xF4 ? 0x8F : 0xBF;
+    size_t i = 1;
+    while (i < need && i < n && p[i] >= lo && p[i] <= hi) {
+        lo = 0x80;
+        hi = 0xBF;
+        i++;
+    }
+    *whole = i == need;
+    return i;
+}
+/* The length of the longest beginning of the bytes that is valid UTF-8.
+ * Eight bytes of ASCII are looked at together. GCC, when it copies this into
+ * a caller with a short constant text, warns about a read past the text in
+ * the branch that never runs, so there it stays a function. */
+#if defined(__GNUC__) && !defined(__clang__)
+__attribute__((noinline, noclone))
+#endif
+static size_t grz_utf8_len(const uint8_t *p, size_t n) {
+    size_t i = 0;
+    while (i < n) {
+        uint64_t w;
+        if (p[i] < 0x80) {
+            while (n - i >= sizeof w) {
+                memcpy(&w, p + i, sizeof w);
+                if (w & UINT64_C(0x8080808080808080)) break;
+                i += sizeof w;
+            }
+            while (i < n && p[i] < 0x80) i++;
+            continue;
+        }
+        bool whole;
+        size_t k = grz_utf8_letter(p + i, n - i, &whole);
+        if (!whole) break;
+        i += k;
+    }
+    return i;
+}
+static inline size_t grz_utf8_bad(const uint8_t *p, size_t n) {
+    bool whole;
+    return n == 0 ? 0 : grz_utf8_letter(p, n, &whole);
+}
+
+/* Whether the `n` bytes, at least one, are the start of a letter that is
+ * missing its last bytes. */
+static inline bool grz_utf8_open(const uint8_t *p, size_t n) {
+    bool whole;
+    return p[0] >= 0xC2 && p[0] < 0xF5 && grz_utf8_letter(p, n, &whole) == n && !whole;
+}
+
+/* A position `at` where a text of `n` bytes is cut (trap `utf8`): the byte
+ * there must not be one that continues a letter. */
+static inline void grz_cut_check(const uint8_t *p, uint64_t at, uint64_t n, const char *f, int l) {
+    if (at < n && (p[at] & 0xC0) == 0x80) grz_trap("utf8", f, l);
+}
+
 /* Output used by `std.io`. Standard output keeps the C library's buffer;
  * `grz_out_pending` says something was written since the last flush, so
  * reading a line flushes only when there is a question or an answer to show
@@ -659,6 +723,15 @@ __declspec(dllimport) int GRZ_WINAPI WideCharToMultiByte(unsigned page, unsigned
                                                          const wchar_t *wide, int wide_n,
                                                          char *out, int out_n,
                                                          const char *fallback, int *used);
+__declspec(dllimport) int GRZ_WINAPI MultiByteToWideChar(unsigned page, unsigned long flags,
+                                                         const char *text, int text_n,
+                                                         wchar_t *wide, int wide_n);
+__declspec(dllimport) wchar_t *GRZ_WINAPI GetCommandLineW(void);
+__declspec(dllimport) wchar_t **GRZ_WINAPI CommandLineToArgvW(const wchar_t *line, int *n);
+__declspec(dllimport) void *GRZ_WINAPI LocalFree(void *block);
+#if defined(_MSC_VER)
+#pragma comment(lib, "shell32")
+#endif
 /* The state of the console, defined once, next to the C `main`: the code
  * page to put back (0 when nothing was changed), and the console's standard
  * input with the UTF-8 of the text read from it and not yet used. */
@@ -738,6 +811,60 @@ static void grz_start(void) {
     grz_console_start();
 #endif
 }
+/* The arguments of a `main` that takes them (Chapter 21): what was typed
+ * after the name of the program, each a valid text. They live until the
+ * program ends, and the block is kept in a static, so that it is never
+ * reported as a leak. An argument that is not valid text stops the program
+ * before its `main`. */
+static inline void grz_args_stop(const char *what, size_t at) {
+    fflush(stdout);
+    if (at > 0) {
+        fprintf(stderr, "error: argument %zu of the program %s\n", at, what);
+    } else {
+        fprintf(stderr, "error: %s\n", what);
+    }
+    fflush(stderr);
+    exit(1);
+}
+static inline grz_sl_u8 *grz_args(int argc, char **argv, size_t *n) {
+    static grz_sl_u8 *args = NULL;
+    *n = 0;
+#if defined(GRZ_CONSOLE)
+    /* `argv` is in the code page of the system, which has no place for most
+     * letters: the line is read in UTF-16. */
+    (void)argv;
+    wchar_t **wide = CommandLineToArgvW(GetCommandLineW(), &argc);
+    if (!wide) grz_args_stop("no memory for the arguments of the program", 0);
+#endif
+    if (argc > 1) {
+        size_t count = (size_t)argc - 1;
+        args = (grz_sl_u8 *)malloc(count * sizeof *args);
+        if (!args) grz_args_stop("no memory for the arguments of the program", 0);
+        for (size_t i = 0; i < count; i++) {
+#if defined(GRZ_CONSOLE)
+            /* 0x80: half of a surrogate pair is an error. The size counts
+             * the zero at the end, so only an error gives 0. */
+            int size = WideCharToMultiByte(GRZ_CP_UTF8, 0x80, wide[i + 1], -1, NULL, 0, NULL, NULL);
+            if (size <= 0) grz_args_stop("is not valid text", i + 1);
+            char *text = (char *)malloc((size_t)size);
+            if (!text) grz_args_stop("no memory for the arguments of the program", 0);
+            WideCharToMultiByte(GRZ_CP_UTF8, 0x80, wide[i + 1], -1, text, size, NULL, NULL);
+#else
+            char *text = argv[i + 1];
+#endif
+            args[i].ptr = (uint8_t *)text;
+            args[i].len = strlen(text);
+            if (grz_utf8_len(args[i].ptr, args[i].len) != args[i].len) {
+                grz_args_stop("is not valid UTF-8", i + 1);
+            }
+        }
+        *n = count;
+    }
+#if defined(GRZ_CONSOLE)
+    LocalFree(wide);
+#endif
+    return args;
+}
 static inline void grz_flush_pending(void) {
     if (grz_out_pending) {
         fflush(stdout);
@@ -746,8 +873,10 @@ static inline void grz_flush_pending(void) {
 }
 
 /* One line of `in` into `buf`, without the line break. A line longer than the
- * buffer is cut to its size; the rest of the line is skipped. At the end of
- * the input the line is empty. */
+ * buffer is cut to its size, with `*over` on; the rest of the line is skipped.
+ * At the end of the input the line is empty. `*ascii` says that no byte has
+ * its high bit: the line is then text, and is not looked at again, which a
+ * program that reads millions of short lines would pay for. */
 /* The stream is locked once per line, and its bytes are read without a lock
  * each, as fgets does inside the C library (IMP-011). Windows keeps getc. */
 #if defined(_WIN32)
@@ -763,21 +892,33 @@ static inline void grz_flush_pending(void) {
 #define GRZ_UNLOCK(in) funlockfile(in)
 #define GRZ_GETC(in) getc_unlocked(in)
 #endif
-static grz_sl_u8 grz_read_line_from(FILE *in, grz_sl_u8 buf) {
+static grz_sl_u8 grz_read_line_from(FILE *in, grz_sl_u8 buf, bool *over, bool *ascii) {
     size_t n = 0;
-    int c;
+    int c, all = 0;
     GRZ_LOCK(in);
     while ((c = GRZ_GETC(in)) != EOF && c != '\n') {
+        all |= c;
         if (n < buf.len) buf.ptr[n++] = (uint8_t)c;
+        else *over = true;
     }
     GRZ_UNLOCK(in);
+    *ascii = all < 0x80;
     if (n > 0 && buf.ptr[n - 1] == '\r') n--;
     grz_sl_u8 r = {buf.ptr, n};
     return r;
 }
 static grz_sl_u8 grz_read_line_sl(grz_sl_u8 buf) {
     grz_flush_pending();
-    return grz_read_line_from(stdin, buf);
+    bool over = false, ascii;
+    grz_sl_u8 r = grz_read_line_from(stdin, buf, &over, &ascii);
+    if (ascii) return r;
+    size_t i = 0;
+    /* A `str` is always valid UTF-8: a byte that is not becomes `?`. */
+    while ((i += grz_utf8_len(r.ptr + i, r.len - i)) < r.len) {
+        if (over && grz_utf8_open(r.ptr + i, r.len - i)) r.len = i;
+        else r.ptr[i++] = '?';
+    }
+    return r;
 }
 static grz_sl_u8 grz_ask_str(grz_sl_u8 q, grz_sl_u8 buf) {
     grz_print_str(q);
@@ -785,25 +926,44 @@ static grz_sl_u8 grz_ask_str(grz_sl_u8 q, grz_sl_u8 buf) {
 }
 
 /* `std.fs`: an open file, closed by the end of its owner. Opening and
- * reading report an `fs.Error` (ADR-0015) as a number: 0 is success, then
- * 1 NotFound, 2 Denied and 3 Other, in the order of the enum. A file that
- * cannot be written is trap `io`. */
+ * reading report an `fs.Error` (ADR-0015) as a number: 0 is success, then the
+ * ones below, in the order of the enum. A file that cannot be written is trap
+ * `io`. */
+enum { GRZ_FS_NOT_FOUND = 1, GRZ_FS_DENIED, GRZ_FS_NOT_TEXT, GRZ_FS_OTHER };
 typedef struct grz_file {
     FILE *f;
 } grz_file;
 static int grz_fs_code(int e) {
-    if (e == ENOENT || e == ENOTDIR) return 1;
-    if (e == EACCES || e == EPERM || e == EROFS) return 2;
-    return 3;
+    if (e == ENOENT || e == ENOTDIR) return GRZ_FS_NOT_FOUND;
+    if (e == EACCES || e == EPERM || e == EROFS) return GRZ_FS_DENIED;
+    return GRZ_FS_OTHER;
 }
+#if defined(GRZ_CONSOLE)
+/* `fopen` of Windows reads a path in the code page of the system: the text
+ * is turned into UTF-16 (BUG-041). */
+static FILE *grz_fopen(const char *name, const char *mode) {
+    wchar_t wide[4096], how[4];
+    size_t i = 0;
+    /* 0x08: bytes that are not UTF-8 are an error. */
+    if (MultiByteToWideChar(GRZ_CP_UTF8, 0x08, name, -1, wide, 4096) == 0) {
+        errno = ENOENT;
+        return NULL;
+    }
+    for (; mode[i] && i < 3; i++) how[i] = (wchar_t)mode[i];
+    how[i] = 0;
+    return _wfopen(wide, how);
+}
+#else
+#define grz_fopen fopen
+#endif
 static int grz_fs_open(grz_sl_u8 path, const char *mode, grz_file *out) {
     char name[4096];
     out->f = NULL;
-    if (path.len >= sizeof name) return 3;
+    if (path.len >= sizeof name) return GRZ_FS_OTHER;
     if (path.len > 0) memcpy(name, path.ptr, path.len);
     name[path.len] = '\0';
     errno = 0;
-    out->f = fopen(name, mode);
+    out->f = grz_fopen(name, mode);
     if (!out->f) return grz_fs_code(errno);
     /* A file written by the program has no buffer of its own: every
      * `fs.write` reaches the system at once, so a failure is reported at
@@ -811,7 +971,7 @@ static int grz_fs_open(grz_sl_u8 path, const char *mode, grz_file *out) {
     if (mode[0] != 'r' && setvbuf(out->f, NULL, _IONBF, 0) != 0) {
         fclose(out->f);
         out->f = NULL;
-        return 3;
+        return GRZ_FS_OTHER;
     }
     return 0;
 }
@@ -822,9 +982,17 @@ static void grz_fs_write(grz_file *file, grz_sl_u8 s, const char *f, int l) {
 static int grz_fs_read_line(grz_file *file, grz_sl_u8 buf, grz_sl_u8 *out) {
     out->ptr = buf.ptr;
     out->len = 0;
-    if (!file->f) return 3;
-    *out = grz_read_line_from(file->f, buf);
-    return ferror(file->f) ? 3 : 0;
+    if (!file->f) return GRZ_FS_OTHER;
+    bool over = false, ascii;
+    grz_sl_u8 r = grz_read_line_from(file->f, buf, &over, &ascii);
+    if (ferror(file->f)) return GRZ_FS_OTHER;
+    size_t n = ascii ? r.len : grz_utf8_len(r.ptr, r.len);
+    if (n < r.len) {
+        if (!over || !grz_utf8_open(r.ptr + n, r.len - n)) return GRZ_FS_NOT_TEXT;
+        r.len = n;
+    }
+    *out = r;
+    return 0;
 }
 static inline void grz_drop_grz_file(grz_file *file) {
     if (file->f) {

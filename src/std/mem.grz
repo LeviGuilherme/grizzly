@@ -58,7 +58,7 @@ pub ref struct Arena : Allocator {
         for (i in 0..s.len()) {
             bytes[i] = s[i];
         }
-        return bytes;
+        return as_text(bytes);
     }
 
     // Everything the arena gave becomes free again.

@@ -1,0 +1,24 @@
+// expect-stdout:
+// missing
+// true true
+// fs.Error.NotText
+
+import std.fs;
+import std.io;
+
+str told(fs.Error e) {
+    switch (e) {
+        case fs.Error.NotFound: return "missing";
+        case fs.Error.Denied: return "denied";
+        case fs.Error.NotText: return "not text";
+        case fs.Error.Other: return "other";
+    }
+}
+
+void main() {
+    if (fs.open("no such file") is err e) {
+        io.println("{}", told(e));
+        io.println("{} {}", e == fs.Error.NotFound, e is fs.Error.NotFound);
+    }
+    io.println("{}", fs.Error.NotText);
+}

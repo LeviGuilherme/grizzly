@@ -14,7 +14,7 @@ struct Queue<T, usize N> : Zero {
 Queue<str, 4> names() {
     u8[4] letters = { 'a', 'b', 'c', 'd' };
     Queue<str, 4> q = {};
-    q.push(letters[0..1]);
+    q.push(str.utf8_prefix(letters[0..1]));
     Queue<str, 4> out = q;
     letters[1] = 'y';
     return out;

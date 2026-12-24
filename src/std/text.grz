@@ -39,6 +39,26 @@ pub struct Text<usize N> : Zero, Show {
         text.count += s.len();
     }
 
+    // The bytes as text, with U+FFFD in place of each piece that is not
+    // UTF-8. Nothing changes when the result does not fit.
+    pub void!Error set_lossy(ref Self text, const u8[] bytes) {
+        if (lossy_len(bytes) > N) {
+            return Error.Full;
+        }
+        text.clear();
+        usize at = 0;
+        while (at < bytes.len()) {
+            const u8[] rest = bytes[at..bytes.len()];
+            usize good = mem.text_len(rest);
+            try text.append(mem.as_text(rest[0..good]));
+            at += good;
+            if (at < bytes.len()) {
+                try text.append("�");
+                at += mem.text_bad(rest[good..rest.len()]);
+            }
+        }
+    }
+
     pub void clear(ref Self text) {
         for (i in 0..text.count) {
             text.bytes[i] = 0;
@@ -92,6 +112,27 @@ pub ref struct Text : Show {
         text.count += s.len();
     }
 
+    // The bytes as text, with U+FFFD in place of each piece that is not
+    // UTF-8.
+    pub void!mem.Error set_lossy(ref Self text, const u8[] bytes) {
+        usize need = lossy_len(bytes);
+        if (need > text.bytes.len()) {
+            try text.grow(need);
+        }
+        text.clear();
+        usize at = 0;
+        while (at < bytes.len()) {
+            const u8[] rest = bytes[at..bytes.len()];
+            usize good = mem.text_len(rest);
+            try text.append(mem.as_text(rest[0..good]));
+            at += good;
+            if (at < bytes.len()) {
+                try text.append("�");
+                at += mem.text_bad(rest[good..rest.len()]);
+            }
+        }
+    }
+
     pub void clear(ref Self text) {
         for (i in 0..text.count) {
             text.bytes[i] = 0;
@@ -139,6 +180,53 @@ pub ref struct Text : Show {
 // An empty text that takes its memory from `alloc`.
 pub Text new(const ref dyn mem.Allocator alloc) {
     return { .bytes = {}, .count = 0, .alloc = alloc };
+}
+
+// How many bytes `set_lossy` writes for `bytes`: three for each U+FFFD.
+usize lossy_len(const u8[] bytes) {
+    usize total = 0;
+    usize at = 0;
+    while (at < bytes.len()) {
+        const u8[] rest = bytes[at..bytes.len()];
+        usize good = mem.text_len(rest);
+        total += good;
+        at += good;
+        if (at < bytes.len()) {
+            total += 3;
+            at += mem.text_bad(rest[good..rest.len()]);
+        }
+    }
+    return total;
+}
+
+// `str.from_utf8(bytes)`, `str.utf8_prefix(bytes)` and `s.fit(max)`
+// (Chapter 6) are calls to the three functions below, private for the same
+// reason as the ones of numbers.
+
+// The bytes as a text, when all of them are valid UTF-8.
+str!ParseError from_utf8(const u8[] bytes) {
+    if (mem.text_len(bytes) < bytes.len()) {
+        return ParseError.Invalid;
+    }
+    return mem.as_text(bytes);
+}
+
+// The longest beginning that is valid UTF-8.
+str utf8_prefix(const u8[] bytes) {
+    return mem.as_text(bytes[0..mem.text_len(bytes)]);
+}
+
+// The longest beginning of `s` with at most `max` bytes that ends between two
+// letters.
+str fit(str s, usize max) {
+    if (s.len() <= max) {
+        return s;
+    }
+    usize end = max;
+    while (end > 0 && s[end] >= 0x80 && s[end] < 0xc0) {
+        end -= 1;
+    }
+    return s[0..end];
 }
 
 // Text that becomes a number (Chapter 16). `u32.parse(s)` and the others are

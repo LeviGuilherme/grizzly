@@ -1,0 +1,18 @@
+// expect-error: E0601 @ 7
+
+import std.fs;
+import std.io;
+
+void tell(fs.Error e) {
+    switch (e) {
+        case fs.Error.NotFound: io.println("missing");
+        case fs.Error.Denied: io.println("denied");
+        case fs.Error.Other: io.println("other");
+    }
+}
+
+void main() {
+    if (fs.open("x") is err e) {
+        tell(e);
+    }
+}

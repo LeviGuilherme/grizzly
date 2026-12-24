@@ -256,7 +256,73 @@ O resultado aponta para `primes`, e por isso `primes` não pode ser alterado enq
 
 ### `str`
 
-O tipo `str` é um slice de bytes só para leitura, um `const u8[]`, com uma promessa a mais: os bytes formam texto em UTF-8.
+O tipo `str` é um slice de bytes só para leitura, com uma promessa a mais: os bytes sempre formam texto em UTF-8. Toda função que recebe um `str` pode contar com isso, sem conferir de novo.
+
+Em UTF-8, uma letra ocupa de um a quatro bytes. As letras sem acento ocupam um, `ç` e `ã` ocupam dois, e uma letra do japonês ocupa três. `"ação"` tem quatro letras e seis bytes:
+
+```text
+posição    0    1    2    3    4    5
+byte      61   c3   a7   c3   a3   6f
+letra     a    ç---------ã---------o
+```
+
+O tamanho, as posições e o `for` de um `str` contam bytes, como em qualquer slice: `"ação".len()` é 6. Um pedaço de um `str` também é um `str`, e por isso não pode começar nem terminar no meio de uma letra. Quando o compilador conhece o texto e as posições, um corte assim não compila:
+
+**Não compila**
+
+```c,grizzly
+import std.io;
+
+void main() {
+    str word = "ação";
+    io.println("{}", word[0..2]);
+}
+```
+
+```console
+error[E0402]: position 2 is in the middle of a letter
+ --> exemplo.grz:5:30
+  |
+5 |     io.println("{}", word[0..2]);
+  |                              ^ `ç` takes bytes 1 to 2
+  help: cut at 1, before the letter, or at 3, after it
+```
+
+Quando as posições só são conhecidas com o programa rodando, o mesmo corte é o trap `utf8`. A conferência olha um byte em cada ponta, e não o texto todo. Cortar numa posição que você encontrou procurando um espaço, uma vírgula ou um `=` está sempre certo, porque nenhum byte de uma letra acentuada é igual a uma letra sem acento.
+
+Todo `str` é aceito onde se espera um `const u8[]`: texto também são bytes. O contrário não vale, porque bytes podem ser qualquer coisa:
+
+**Não compila**
+
+```c,grizzly
+import std.io;
+
+void main() {
+    u8[4] bytes = { 0x61, 0xc3, 0xa7, 0xc3 };
+    str word = bytes[0..3];
+    io.println("{word}");
+}
+```
+
+```console
+error[E0202]: expected `str`, found `const u8[]`: bytes may not be text
+ --> exemplo.grz:5:16
+  |
+5 |     str word = bytes[0..3];
+  |                ^^^^^^^^^^^ a `str` is always valid UTF-8
+  help: check the bytes with `str.from_utf8(...)`
+```
+
+Duas funções fazem essa passagem, e nenhuma copia nada: o `str` que elas devolvem olha para os mesmos bytes.
+
+| Função | O que devolve | Use quando |
+| --- | --- | --- |
+| `str.from_utf8(bytes)` | O texto, ou o erro `ParseError.Invalid` | Os bytes deveriam ser um texto inteiro, e não ser é um erro. O Capítulo 12 mostra como tratar erros |
+| `str.utf8_prefix(bytes)` | O começo dos bytes que forma texto, sem nenhuma letra pela metade | Os bytes chegaram em partes, ou foram cortados por falta de espaço |
+
+No exemplo, `str.from_utf8(bytes)` devolve o erro, porque o último byte começa uma letra que não termina, e `str.utf8_prefix(bytes)` devolve `"aç"`.
+
+Em C, um texto é uma fila de `char` sem promessa nenhuma, e um corte errado aparece longe dali, como um símbolo estranho na tela ou um arquivo que outro programa recusa. Go se comporta como o C nesse ponto. Rust faz a mesma promessa que Grizzly, mas só descobre o corte errado com o programa rodando, mesmo quando o texto é constante.
 
 Um texto escrito entre aspas no programa, como `"Olá, mundo!"`, é um `str` que aponta para bytes guardados dentro do próprio executável. Esses bytes existem do começo ao fim do programa e nunca mudam, e por isso um `str` desses pode ser guardado em qualquer lugar sem preocupação. Era o caso de `str last = "";` no Capítulo 5, antes de `last` passar a apontar para o `buffer`.
 
@@ -276,7 +342,7 @@ Veja o que existe na memória depois destas duas linhas:
 
 ```c,grizzly
 u8[8] buffer = { 'b', 'o', 'm', ' ', 'd', 'i', 'a', 0 };
-str word = buffer[4..7];
+const u8[] word = buffer[4..7];
 ```
 
 ```text
@@ -285,7 +351,7 @@ buffer   (dono)         [ b ][ o ][ m ][   ][ d ][ i ][ a ][ 0 ]
 word     (referência)   começa aqui ----------+    tamanho: 3
 ```
 
-As letras existem uma única vez, dentro de `buffer`. A variável `word` tem só duas informações, onde começar e quantos bytes olhar, e é por isso que ela é barata: criar, copiar ou passar uma referência a uma função nunca copia os dados. Depois de `str other = word;` existem duas referências para as mesmas três letras.
+As letras existem uma única vez, dentro de `buffer`. A variável `word` tem só duas informações, onde começar e quantos bytes olhar, e é por isso que ela é barata: criar, copiar ou passar uma referência a uma função nunca copia os dados. Depois de `const u8[] other = word;` existem duas referências para as mesmas três letras.
 
 Isso explica também o risco. Como `word` depende de `buffer`, ela só faz sentido enquanto `buffer` existir e enquanto aquelas letras não forem trocadas por baixo dela. Em C, cuidar disso é tarefa de quem programa. Em Grizzly, é tarefa do compilador.
 
@@ -299,7 +365,7 @@ Para isso ele acompanha, para cada referência, de onde ela veio. Esse lugar é 
 str make_greeting() {
     u8[16] local = {};
     usize n = keep(&local, "Olá");
-    return local[0..n];
+    return str.utf8_prefix(local[0..n]);
 }
 ```
 
@@ -307,20 +373,20 @@ str make_greeting() {
 error[E0504]: the returned reference points to `local`, a variable of `make_greeting` that ends when the function returns
  --> exemplo.grz:4:12
   |
-4 |     return local[0..n];
-  |            ^^^^^^^^^^^ a slice of `local`
+4 |     return str.utf8_prefix(local[0..n]);
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a slice of `local`
   note: the caller would get a reference to memory that no longer exists
   help: let the caller own the space: take it as a `ref` parameter and return a slice of it
 ```
 
-O problema não está na chamada a `keep`. Ela só escreve em `local`, emprestada, e depois dela `local` continua existindo, com as letras dentro. O problema está no `return`. A variável `local` é de `make_greeting`, e o espaço dela é liberado quando a função termina. O `return local[0..n]` não devolve as letras: devolve uma janela, que diz onde começar e quantos bytes olhar. Quem chamasse a função receberia uma janela para um espaço que já não existe. Em C esse código compila e devolve um ponteiro para lixo. Em Grizzly vale a regra do título: uma referência não vive mais que a origem.
+O problema não está na chamada a `keep`. Ela só escreve em `local`, emprestada, e depois dela `local` continua existindo, com as letras dentro. O problema está no `return`. A variável `local` é de `make_greeting`, e o espaço dela é liberado quando a função termina. O `return` não devolve as letras: devolve uma janela, que diz onde começar e quantos bytes olhar. Quem chamasse a função receberia uma janela para um espaço que já não existe. Em C esse código compila e devolve um ponteiro para lixo. Em Grizzly vale a regra do título: uma referência não vive mais que a origem.
 
 A saída é a mesma do Capítulo 5: quem precisa do dado depois da função deve ser o dono do lugar. A função recebe o espaço emprestado e escreve nele.
 
 ```c,grizzly
 str make_greeting(ref u8[] space) {
     usize n = keep(&space, "Olá");
-    return space[0..n];
+    return str.utf8_prefix(space[0..n]);
 }
 ```
 

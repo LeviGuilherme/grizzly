@@ -1,0 +1,19 @@
+// The arguments of the program, without its name, an empty one included
+// (rules 11 and 12).
+// args: ação "" --watch -- 日本語
+// expect-stdout:
+// 5
+// [ação] 6
+// [] 0
+// [--watch] 7
+// [--] 2
+// [日本語] 9
+
+import std.io;
+
+void main(const str[] args) {
+    io.println("{}", args.len());
+    for (a in args) {
+        io.println("[{a}] {}", a.len());
+    }
+}

@@ -272,6 +272,9 @@ fn fields(sigs: &Sigs, module: usize, ty: &Ty) -> Vec<Item> {
 pub fn of_value(sigs: &Sigs, module: usize, ty: &Ty, env: &Env) -> Vec<Item> {
     let mut list = fields(sigs, module, ty);
     list.extend(fns(sigs, module, ty, env, true));
+    if *ty == Ty::str() || matches!(ty, Ty::Struct(s) if sigs.structs[s.0].text) {
+        list.push(item("fit", kind::METHOD, "str fit(usize max)"));
+    }
     match ty {
         // A value that may be missing has nothing until it is unwrapped.
         Ty::Opt(_) | Ty::Res(..) | Ty::Error | Ty::Void => return Vec::new(),
@@ -332,6 +335,17 @@ pub fn of_type(sigs: &Sigs, module: usize, ty: &Ty) -> Vec<Item> {
     }
     if matches!(ty, Ty::Int(_) | Ty::Ranged(_) | Ty::Float(_) | Ty::Bool) {
         list.push(item("parse", kind::FUNCTION, "parse(str text)"));
+    }
+    if *ty == Ty::str() {
+        for (n, sig) in [
+            (
+                "from_utf8",
+                "str!text.ParseError from_utf8(const u8[] bytes)",
+            ),
+            ("utf8_prefix", "str utf8_prefix(const u8[] bytes)"),
+        ] {
+            list.push(item(n, kind::FUNCTION, sig));
+        }
     }
     if let Ty::Enum(e) = ty {
         list.extend(variants(sigs, ty));

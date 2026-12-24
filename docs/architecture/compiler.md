@@ -35,6 +35,7 @@ flowchart LR
 | `span`, `diag` | Source positions and diagnostics; a diagnostic may carry the edits that fix it (`diag::Edit`), and a code starting with `W` is a warning |
 | `json`, `names` | The JSON of `--format json` and the language server, and the index of names the server reads ([tools](tools.md)) |
 | `sha256` | SHA-256 (FIPS 180-4), for the lock's content hashes and the build cache |
+| `out` | What the command writes: `out!` and `err!` in the place of `print!` and `eprint!`, which clippy refuses in `src/`. A closed standard output ends the command in silence with 141, after its temporary folders are removed; a closed standard error is ignored (BUG-030) |
 | `toml`, `project` | Packages: the TOML subset of the project file and the lock, with the position of every value, and the meaning of `grizzly.toml` (`[package]`, `[dependencies]`, `[mirror]`; later fields `E0306`), [ADR-0031](../adr/0031-packages-are-folders-with-a-project-file-git-dependencies-ar.md) |
 | `git`, `deps` | Packages: the Git cache through the installed `git`, the choice of versions, the lock, the mirror and `vendor/`; `deps::resolve` turns a package folder into a graph of packages before any file is read (`E0307` to `E0309`) |
 | `manage` | The commands `new`, `add`, `remove`, `update` and `vendor` |
@@ -55,7 +56,7 @@ flowchart LR
 | `explain`, `traps`, `fix`, `watch`, `markdown`, `doc`, `lsp`, `cursor`, `complete`, `library` | The commands `help`, `check --traps`, `fix`, `--watch`, `doc` and `lsp` ([tools](tools.md)) |
 | `rt/grz_rt.h` | The [C runtime](runtime.md), embedded in the binary |
 
-A module uses only modules of its own phase or of an earlier one (`span`, `diag`, `types` and `sha256` are the foundation every phase may use, the packages phase comes before reading, and the driver phase, `driver`, `manage`, `cache` and the [tools](tools.md), uses them all). `tests/architecture.rs` holds this phase table and fails on a module that breaks it or has no phase; a new module gets its phase there, with an ADR or an update of this page ([ADR-0013](../adr/0013-contributions-through-reviewed-pull-requests-and-the-protocol.md)).
+A module uses only modules of its own phase or of an earlier one (`span`, `diag`, `types`, `sha256` and `out` are the foundation every phase may use, the packages phase comes before reading, and the driver phase, `driver`, `manage`, `cache` and the [tools](tools.md), uses them all). `tests/architecture.rs` holds this phase table and fails on a module that breaks it or has no phase; a new module gets its phase there, with an ADR or an update of this page ([ADR-0013](../adr/0013-contributions-through-reviewed-pull-requests-and-the-protocol.md)).
 
 ## Behavior
 
@@ -118,3 +119,5 @@ A module uses only modules of its own phase or of an earlier one (`span`, `diag`
 - [ADR-0029](../adr/0029-proven-facts-are-given-to-clang-only-where-they-make-no-prog.md): proven facts are given to Clang only where they make no program slower.
 - [ADR-0035](../adr/0035-a-reference-to-one-value-is-a-result-or-a-local-and-a-map-re.md): a reference to one value is a result or a local, and a map removes without rehashing.
 - [ADR-0036](../adr/0036-integration-tests-are-dependents-of-the-package-and-the-fuzz.md): the files of `tests/` are dependents of the package, and a test may receive bytes.
+- [ADR-0037](../adr/0037-a-str-is-always-valid-utf-8-checked-where-a-text-is-cut.md): `str` is the slice of bytes with the view `Text`; a cut is checked, and refused with `E0402` when the text and the position are constant.
+- [ADR-0038](../adr/0038-the-arguments-of-a-program-are-a-const-slice-of-texts-given.md): the forms of `main`, and what `grizzly run` hands over.

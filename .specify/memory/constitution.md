@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: e8985f61bd9e6d588c834cca15533d67cc643fe809a0ad5860ba59c71b00ba31
-content-sha256: 5cfc3f40d1a2d2cf960b1b5a8acf072ef7409502f12287b26e1b6a5eb062b1aa
+sources-sha256: 07f58206678f17d8c002a5aa6da7d1b40bb3ba875733cee66ecc6f4588742b44
+content-sha256: 205fbf199e3fbba611ae7acbaca6a9116e0d348eba3d82562e3b0b04ce708270
 -->
 # grizzly Constitution
 
@@ -206,6 +206,8 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0034: The language server is the compiler, and the debuggers show Grizzly through Python formatters (`docs/adr/0034-the-language-server-is-the-compiler-and-the-debuggers-show-g.md`)
 - ADR-0035: A reference to one value is a result or a local, and a map removes without rehashing (`docs/adr/0035-a-reference-to-one-value-is-a-result-or-a-local-and-a-map-re.md`)
 - ADR-0036: Integration tests are dependents of the package, and the fuzzing search is our own engine on Clang's coverage (`docs/adr/0036-integration-tests-are-dependents-of-the-package-and-the-fuzz.md`)
+- ADR-0037: A str is always valid UTF-8, checked where a text is cut (`docs/adr/0037-a-str-is-always-valid-utf-8-checked-where-a-text-is-cut.md`)
+- ADR-0038: The arguments of a program are a const slice of texts given to main (`docs/adr/0038-the-arguments-of-a-program-are-a-const-slice-of-texts-given.md`)
 
 ## Governance
 
@@ -213,4 +215,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.20.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-20
+**Version**: 1.21.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-24

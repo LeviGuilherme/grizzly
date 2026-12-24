@@ -1,0 +1,5 @@
+// Not one of the four forms of `main` (rule 11).
+// expect-error: E0205 @ 4
+
+void main(str a) {
+}

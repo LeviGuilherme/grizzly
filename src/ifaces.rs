@@ -222,7 +222,7 @@ impl Sigs {
             }),
             _ => false,
         };
-        let text = |t: &Ty| matches!(t, Ty::Slice(e, false) if **e == Ty::Int(IntTy::U8));
+        let text = |t: &Ty| *t == Ty::str();
         match core {
             Core::Eq | Core::Hash => match ty {
                 Ty::Int(_) | Ty::Ranged(_) | Ty::Bool => true,

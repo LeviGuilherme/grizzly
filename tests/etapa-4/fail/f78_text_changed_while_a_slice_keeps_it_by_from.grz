@@ -6,7 +6,7 @@ void fill(ref str[] dst, str s) from(dst: s) {
 void main() {
     str[2] names = { "a", "b" };
     u8[2] b = { 'x', 'y' };
-    fill(&names[0..2], b[0..1]);
+    fill(&names[0..2], str.utf8_prefix(b[0..1]));
     b[0] = 'z';
     str n = names[0];
 }

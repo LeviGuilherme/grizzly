@@ -1,0 +1,9 @@
+// expect-trap: bounds
+
+import std.io;
+
+void main() {
+    str s = "ação";
+    usize n = s.len() + 1;
+    io.println("{}", s[0..n]);
+}

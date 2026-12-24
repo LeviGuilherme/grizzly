@@ -105,6 +105,18 @@ T!text.ParseError parse_base(str text, u32 base);
 /// The value of an enum with this number, or `none` (Chapter 10).
 T? from(number);
 
+/// The bytes as a text, or `Invalid` when they are not valid UTF-8, as
+/// `str.from_utf8(bytes)` (Chapter 6).
+str!text.ParseError from_utf8(const u8[] bytes);
+
+/// The longest beginning of the bytes that is valid UTF-8, as
+/// `str.utf8_prefix(bytes)` (Chapter 6).
+str utf8_prefix(const u8[] bytes);
+
+/// The longest beginning of the text with at most `max` bytes that does not
+/// cut a letter (Chapter 16).
+str fit(usize max);
+
 /// The count of elements of an array or a slice, or of bytes of a text.
 usize len();
 

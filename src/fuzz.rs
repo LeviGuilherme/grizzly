@@ -134,7 +134,7 @@ pub fn run(s: &Search) -> i32 {
     match search(s) {
         Ok(code) => code,
         Err(e) => {
-            eprintln!("error: the search stopped: {e}");
+            errln!("error: the search stopped: {e}");
             2
         }
     }
@@ -152,8 +152,8 @@ fn search(s: &Search) -> std::io::Result<i32> {
     }
     std::fs::write(&seeds, &all)?;
     match s.seconds {
-        Some(n) => println!("fuzzing {} for {n} s", s.test),
-        None => println!("fuzzing {}", s.test),
+        Some(n) => outln!("fuzzing {} for {n} s", s.test),
+        None => outln!("fuzzing {}", s.test),
     }
     let mut child = Command::new(s.exe)
         .arg("--grz-fuzz")
@@ -197,14 +197,20 @@ fn search(s: &Search) -> std::io::Result<i32> {
         let secs = start.elapsed().as_secs();
         if secs >= shown + 10 {
             shown = secs - secs % 10;
-            println!("  {shown} s: {runs} inputs, {corpus} in the corpus");
+            if let Err(e) = crate::out::try_write(format_args!(
+                "  {shown} s: {runs} inputs, {corpus} in the corpus\n"
+            )) {
+                let _ = child.kill();
+                let _ = child.wait();
+                crate::out::leave(&e);
+            }
         }
         if s.seconds
             .is_some_and(|n| start.elapsed() >= Duration::from_secs(n))
         {
             let _ = child.kill();
             let _ = child.wait();
-            println!(
+            outln!(
                 "no input made it fail: {runs} inputs in {} s, {corpus} in the corpus",
                 start.elapsed().as_secs()
             );
@@ -233,13 +239,13 @@ fn search(s: &Search) -> std::io::Result<i32> {
         (input, found)
     };
     let saved = save(s, &input)?;
-    println!("{}", end.report());
-    println!(
+    outln!("{}", end.report());
+    outln!(
         "  found after {runs} inputs, reduced to {} byte{}",
         input.len(),
         if input.len() == 1 { "" } else { "s" }
     );
-    println!("  input saved to {saved}");
+    outln!("  input saved to {saved}");
     Ok(1)
 }
 

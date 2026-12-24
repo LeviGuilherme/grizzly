@@ -4,7 +4,7 @@ import std.io;
 pub void red(str text) {
     u8[5] start = { 27, '[', '3', '1', 'm' };
     u8[4] end = { 27, '[', '0', 'm' };
-    str on = start[0..5];
-    str off = end[0..4];
+    str on = str.utf8_prefix(start[0..5]);
+    str off = str.utf8_prefix(end[0..4]);
     io.println("{on}{text}{off}");
 }

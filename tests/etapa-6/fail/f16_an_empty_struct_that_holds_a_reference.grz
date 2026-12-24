@@ -1,0 +1,17 @@
+// expect-error: E0212 @ 15
+
+interface Sink {
+    void put(ref Self sink, u8 b);
+}
+
+ref struct Writer {
+    ref dyn Sink out;
+    u32 count;
+}
+
+void main() {
+    // Made of zeros, the reference would point to nothing.
+    u32 n = 0;
+    Writer w = {};
+    w.out.put(u8(n));
+}

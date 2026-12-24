@@ -1,0 +1,7 @@
+// expect-error: E0402 @ 6
+
+import std.io;
+
+void main() {
+    io.println("{}", "ação"[0..2]);
+}

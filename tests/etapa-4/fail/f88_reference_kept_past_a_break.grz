@@ -7,7 +7,7 @@ void main() {
     while (true) {
         u8[3] word = { 111, 107, 33 };
         if (word[0] == 111) {
-            found = word[0..2];
+            found = str.utf8_prefix(word[0..2]);
             break;
         }
     }

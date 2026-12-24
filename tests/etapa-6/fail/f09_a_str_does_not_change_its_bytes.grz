@@ -1,0 +1,10 @@
+// expect-error: E0505 @ 9
+
+void clear(ref u8[] bytes) {
+    bytes[0] = 0;
+}
+
+void main() {
+    str s = "abc";
+    clear(&s[0..1]);
+}

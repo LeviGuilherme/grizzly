@@ -60,7 +60,7 @@ msgstr "'9'"
 msgid "Comando"
 msgstr "Commande"
 
-#: src/ch16-colecoes.md src/ch30-baixo-nivel.md src/ap-a-palavras.md
+#: src/ch06-dono-unico.md src/ch16-colecoes.md src/ch30-baixo-nivel.md src/ap-a-palavras.md
 msgid "Função"
 msgstr "Fonction"
 
@@ -100,7 +100,7 @@ msgstr "Situation"
 msgid "Generics"
 msgstr "Génériques"
 
-#: src/ch05-palavras.md src/ch06-dono-unico.md src/ch09-command-parser.md src/ch13-modulos-pratica.md src/ch18-generics.md src/ch27-counter-server.md src/ch33-biblioteca.md
+#: src/ch05-palavras.md src/ch06-dono-unico.md src/ch09-command-parser.md src/ch13-modulos-pratica.md src/ch16-colecoes.md src/ch18-generics.md src/ch27-counter-server.md src/ch33-biblioteca.md
 msgid "' '"
 msgstr "' '"
 
@@ -108,7 +108,7 @@ msgstr "' '"
 msgid "\"on\""
 msgstr "\"on\""
 
-#: src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch27-counter-server.md src/ch30-baixo-nivel.md src/ch33-biblioteca.md
+#: src/ch16-colecoes.md src/ch21-hex-dump.md src/ch22-closures-iteradores.md src/ch27-counter-server.md src/ch30-baixo-nivel.md src/ch33-biblioteca.md
 msgid "'\\n'"
 msgstr "'\\n'"
 
@@ -1916,10 +1916,6 @@ msgstr "Vérifiez ce qui a été tapé"
 msgid "Sim, e pergunta de novo se for inválido"
 msgstr "Oui, et demandez à nouveau s'il n'est pas valide"
 
-#: src/ch05-palavras.md
-msgid "Não, devolve a linha como veio"
-msgstr "Non, renvoie la ligne telle qu'elle est arrivée"
-
 #: src/ch05-palavras.md src/ch16-colecoes.md
 msgid "Devolve"
 msgstr "Retour"
@@ -2404,10 +2400,6 @@ msgstr "Il existe deux types de prêt. Le premier que vous avez déjà utilisé 
 msgid "Uma fila circular"
 msgstr "Une file d'attente circulaire"
 
-#: src/ch06-dono-unico.md
-msgid "O tipo `str` é um slice de bytes só para leitura, um `const u8[]`, com uma promessa a mais: os bytes formam texto em UTF-8."
-msgstr "Le type `str` est un slice d'octets en lecture seule, un `const u8[]`, avec une promesse supplémentaire : les octets forment du texte en UTF-8."
-
 #: src/ch07-ring-buffer.md
 msgid "Uma fila circular guarda um número fixo de valores e os devolve na ordem em que chegaram. Ela nunca pede memória nova: quando chega ao fim do seu array, volta a usar o começo."
 msgstr "Une file d'attente circulaire contient un nombre fixe de valeurs et les renvoie dans l'ordre de leur arrivée. Il ne demande jamais de nouvelle mémoire : lorsqu'il atteint la fin de son tableau, il utilise à nouveau le début."
@@ -2588,7 +2580,7 @@ msgstr "Voyez ce qu'il y a en mémoire après ces deux lignes :"
 msgid "'b'"
 msgstr "'b'"
 
-#: src/ch06-dono-unico.md
+#: src/ch06-dono-unico.md src/ch16-colecoes.md
 msgid "'o'"
 msgstr "'o'"
 
@@ -2604,7 +2596,7 @@ msgstr "'d'"
 msgid "'i'"
 msgstr "'i'"
 
-#: src/ch06-dono-unico.md
+#: src/ch06-dono-unico.md src/ch16-colecoes.md
 msgid "'a'"
 msgstr "'a'"
 
@@ -2623,10 +2615,6 @@ msgstr "Jusqu'à présent, vous avez vu trois choses qui donnent accès aux donn
 #: src/ch06-dono-unico.md
 msgid "É a mesma ideia que outras linguagens chamam por esse nome: o `ref` do C#, a referência do Rust ou do C++, e o papel que o ponteiro faz em C. Uma referência não guarda o dado. Guarda o endereço de onde o dado está. Um slice é uma referência a um pedaço de array, e por isso guarda também o tamanho."
 msgstr "C'est la même idée que d'autres langages l'appellent par ce nom : le `ref` de C#, la référence de Rust ou C++, et le rôle que joue le pointeur en C. Une référence ne stocke pas les données. Stocke l'adresse où se trouvent les données. Un slice est une référence à un morceau du tableau et stocke donc également la taille."
-
-#: src/ch06-dono-unico.md
-msgid "As letras existem uma única vez, dentro de `buffer`. A variável `word` tem só duas informações, onde começar e quantos bytes olhar, e é por isso que ela é barata: criar, copiar ou passar uma referência a uma função nunca copia os dados. Depois de `str other = word;` existem duas referências para as mesmas três letras."
-msgstr "Les lettres n'existent qu'une seule fois, dans `buffer`. La variable `word` n'a que deux informations, par où commencer et combien d'octets consulter, et c'est pourquoi elle est bon marché : créer, copier ou passer une référence à une fonction ne copie jamais les données. Après `str other = word;`, il y a deux références aux trois mêmes lettres."
 
 #: src/ch06-dono-unico.md
 msgid "Para isso ele acompanha, para cada referência, de onde ela veio. Esse lugar é a **origem** da referência: a origem de `word` é `buffer`. E ele garante duas coisas."
@@ -5946,7 +5934,7 @@ msgstr "Quand la règle est trop prudente"
 msgid "O resultado é sempre um pedaço de `text`. Só que a assinatura não diz isso, e quem chama paga pela cautela:"
 msgstr "Le résultat est toujours un morceau de `text`. Mais la signature ne le dit pas, et celui qui appelle paie la prudence :"
 
-#: src/ch18-generics.md
+#: src/ch16-colecoes.md src/ch18-generics.md
 msgid "','"
 msgstr "','"
 
@@ -7281,10 +7269,6 @@ msgstr "\"usage : hex-dump <fichier>\""
 #: src/ch21-hex-dump.md
 msgid "\"{offset} bytes\""
 msgstr "\"{offset} octets\""
-
-#: src/ch21-hex-dump.md
-msgid "O que vem depois do nome do arquivo `.grz` é entregue ao programa. Aqui `args` tem um elemento, `\"sample.txt\"`. O nome do próprio programa não faz parte da lista: `args[0]` é o primeiro argumento."
-msgstr "Ce qui vient après le nom de fichier `.grz` est transmis au programme. Ici, `args` a un élément, `\"sample.txt\"`. Le nom du programme lui-même ne fait pas partie de la liste : `args[0]` est le premier argument."
 
 #: src/ch21-hex-dump.md
 msgid "O método `read` enche o array com os próximos bytes do arquivo e devolve quantos leu. Quando devolve zero, o arquivo acabou. Um arquivo grande é lido em vários blocos de 4096 bytes, e o programa nunca precisa de mais memória do que isso."
@@ -12517,10 +12501,6 @@ msgid "**Um comando, e nenhuma outra ferramenta para instalar.** Formatador, tes
 msgstr "**Une seule commande, et aucun autre outil à installer.** Le formateur, les tests, la documentation et les dépendances en font partie, dans la même version du compilateur. Un projet Grizzly est construit de la même manière sur n'importe quelle machine."
 
 #: src/ch34-comando.md
-msgid "**O silêncio quer dizer que deu certo.** Um comando que não tem nada a dizer não escreve nada, e termina com o código 0. Qualquer erro termina com um código diferente de 0, e é isso que a integração contínua confere."
-msgstr "**Silence signifie que cela a fonctionné.** Une commande qui n'a rien à dire n'écrit rien et se termine par le code 0. Toute erreur se termine par un code autre que 0, et c'est ce que vérifie l'intégration continue."
-
-#: src/ch34-comando.md
 msgid "Sobre o que o comando age"
 msgstr "Sur quoi agit la commande"
 
@@ -12783,10 +12763,6 @@ msgstr "Le compilateur conserve un résumé de l'interface publique de chaque mo
 #: src/ch34-comando.md
 msgid "`grizzly run`"
 msgstr "`grizzly run`"
-
-#: src/ch34-comando.md
-msgid "Compila e roda. O que vier depois de `--` é entregue ao programa:"
-msgstr "Compilez et exécutez. Tout ce qui vient après `--` est livré au programme :"
 
 #: src/ch34-comando.md
 msgid "Com um alvo que não é o computador, `run` usa o que o pacote do alvo oferece: um emulador, ou a gravação na placa."
@@ -13392,7 +13368,7 @@ msgstr "Rendre un élément visible en dehors du module"
 msgid "Declarar uma constante, ou uma referência só de leitura"
 msgstr "Déclarez une constante ou une référence en lecture seule"
 
-#: src/ch35-encerramento.md src/ap-a-palavras.md
+#: src/ch35-encerramento.md src/ap-a-palavras.md src/ap-c-erros.md
 msgid "4 e 6"
 msgstr "4 et 6"
 
@@ -14077,10 +14053,6 @@ msgid "`E0202`"
 msgstr "`E0202`"
 
 #: src/ap-c-erros.md
-msgid "Uma conversão que precisa ser escrita"
-msgstr "Une conversion qui doit être écrite"
-
-#: src/ap-c-erros.md
 msgid "`E0203`"
 msgstr "`E0203`"
 
@@ -14159,10 +14131,6 @@ msgstr "16"
 #: src/ap-c-erros.md
 msgid "`E0212`"
 msgstr "`E0212`"
-
-#: src/ap-c-erros.md
-msgid "Um `{}` para um tipo sem valor zero"
-msgstr "Un `{}` pour un type de valeur nulle"
 
 #: src/ap-c-erros.md
 msgid "`E0213`"
@@ -15332,11 +15300,11 @@ msgstr "`bool!text.ParseError`"
 msgid "O erro diz o que houve, e é o `switch` de sempre que o examina:"
 msgstr "L'erreur dit ce qui s'est passé, et c'est l'habituel `switch` qui l'examine :"
 
-#: src/ch16-colecoes.md
+#: src/ch12-erros.md src/ch16-colecoes.md
 msgid "Variante"
 msgstr "Variante"
 
-#: src/ch16-colecoes.md
+#: src/ch12-erros.md src/ch16-colecoes.md
 msgid "Quando"
 msgstr "Quand"
 
@@ -16905,10 +16873,6 @@ msgid "`char *s` e `\"texto\"`"
 msgstr "`char *s` et `\"texto\"`"
 
 #: src/ap-f-vindo-do-c.md
-msgid "Um `str` sabe o seu tamanho, e não termina em zero"
-msgstr "Un `str` connaît sa taille et ne se termine pas par zéro"
-
-#: src/ap-f-vindo-do-c.md
 msgid "`bool`, com `stdbool.h`"
 msgstr "`bool`, avec `stdbool.h`"
 
@@ -17738,7 +17702,7 @@ msgstr "\"argument : {key}\""
 msgid "Com o texto `{\"tool\": \"search\", \"args\": {\"query\": \"urso\", \"limit\": 5}}`, a função escreve:"
 msgstr "Avec le texte `{\"tool\": \"search\", \"args\": {\"query\": \"urso\", \"limit\": 5}}`, la fonction écrit :"
 
-#: src/ch24-pools.md
+#: src/ch06-dono-unico.md src/ch24-pools.md
 msgid "O que devolve"
 msgstr "Ce qui redonne"
 
@@ -18278,7 +18242,7 @@ msgstr "Répéter la dernière commande"
 msgid "Quem testa um circuito repete muito o mesmo comando. O próximo passo parece pequeno: uma linha só com `!` roda de novo o comando anterior. A tentativa natural é uma variável `last`, que guarda a última linha:"
 msgstr "Celui qui teste un circuit répète souvent la même commande. L'étape suivante semble petite : une ligne contenant seulement `!` exécute à nouveau la commande précédente. La tentative naturelle est une variable `last`, qui stocke la dernière ligne :"
 
-#: src/ch05-palavras.md
+#: src/ch05-palavras.md src/ch16-colecoes.md
 msgid "'!'"
 msgstr "'!'"
 
@@ -19958,7 +19922,7 @@ msgstr "\"file pleine, {next} laissé de côté\""
 msgid "\"({pair.first}, {pair.second})\""
 msgstr "\"({pair.first}, {pair.second})\""
 
-#: src/ch18-generics.md
+#: src/ch06-dono-unico.md src/ch18-generics.md
 msgid "\"{word}\""
 msgstr "\"{word}\""
 
@@ -20001,10 +19965,6 @@ msgstr "\"fichier {done.index} : n'a pas tourné\""
 #: src/ap-f-vindo-do-c.md
 msgid "`io.println(\"{n}\")`"
 msgstr "`io.println(\"{n}\")`"
-
-#: src/ch06-dono-unico.md
-msgid "O problema não está na chamada a `keep`. Ela só escreve em `local`, emprestada, e depois dela `local` continua existindo, com as letras dentro. O problema está no `return`. A variável `local` é de `make_greeting`, e o espaço dela é liberado quando a função termina. O `return local[0..n]` não devolve as letras: devolve uma janela, que diz onde começar e quantos bytes olhar. Quem chamasse a função receberia uma janela para um espaço que já não existe. Em C esse código compila e devolve um ponteiro para lixo. Em Grizzly vale a regra do título: uma referência não vive mais que a origem."
-msgstr "Le problème n'est pas l'appel à `keep`. Il ne fait qu'écrire dans `local`, empruntée, et après lui `local` existe toujours, avec les lettres dedans. Le problème est le `return`. La variable `local` appartient à `make_greeting`, et son espace est libéré quand la fonction se termine. `return local[0..n]` ne renvoie pas les lettres : il renvoie une fenêtre, qui dit où commencer et combien d'octets regarder. Celui qui appellerait la fonction recevrait une fenêtre sur un espace qui n'existe plus. En C, ce code compile et renvoie un pointeur vers des déchets. En Grizzly, la règle du titre s'applique : une référence ne vit pas plus longtemps que son origine."
 
 #: src/ch06-dono-unico.md
 msgid "Para ver isso acontecer, crie um arquivo `exemplo.grz`, separado do `probe`:"
@@ -21307,3 +21267,359 @@ msgstr "Pour parcourir un tableau à l'envers, ne faites pas le calcul à la mai
 #: src/ch04-conceitos-comuns.md
 msgid "Posições e tamanhos são `usize`, que acompanha o tamanho da memória da máquina. Para os outros números, use um tipo de tamanho fixo."
 msgstr "Les positions et les tailles sont des `usize`, qui suit la taille de la mémoire de la machine. Pour les autres nombres, utilisez un type de taille fixe."
+
+#: src/ch05-palavras.md
+msgid "Não, devolve a linha. Só um byte que não forma letra nenhuma vira `?`"
+msgstr "Non, elle renvoie la ligne. Seul un octet qui ne forme aucune lettre devient `?`"
+
+#: src/ch05-palavras.md
+msgid "Uma parte daquela linha é nova: `str.utf8_prefix`. O `last` guarda bytes, e um byte pode ser qualquer número. Um `str` promete mais, que os seus bytes formam letras. A função confere essa promessa e devolve, como texto, o começo dos bytes que a cumpre. O Capítulo 6 explica a diferença entre os dois tipos."
+msgstr "Une partie de cette ligne est nouvelle : `str.utf8_prefix`. `last` contient des octets, et un octet peut être n'importe quel nombre. Un `str` promet davantage : ses octets forment des lettres. La fonction vérifie cette promesse et renvoie, sous forme de texte, le début des octets qui la tient. Le chapitre 6 explique la différence entre les deux types."
+
+#: src/ch06-dono-unico.md
+msgid "O tipo `str` é um slice de bytes só para leitura, com uma promessa a mais: os bytes sempre formam texto em UTF-8. Toda função que recebe um `str` pode contar com isso, sem conferir de novo."
+msgstr "Le type `str` est un slice d'octets en lecture seule, avec une promesse de plus : les octets forment toujours du texte en UTF-8. Toute fonction qui reçoit un `str` peut compter dessus, sans vérifier de nouveau."
+
+#: src/ch06-dono-unico.md
+msgid "Em UTF-8, uma letra ocupa de um a quatro bytes. As letras sem acento ocupam um, `ç` e `ã` ocupam dois, e uma letra do japonês ocupa três. `\"ação\"` tem quatro letras e seis bytes:"
+msgstr "En UTF-8, une lettre occupe de un à quatre octets. Les lettres sans accent en occupent un, `ç` et `ã` en occupent deux, et une lettre japonaise en occupe trois. `\"ação\"`, le mot portugais pour « action », a quatre lettres et six octets :"
+
+#: src/ch06-dono-unico.md
+msgid "O tamanho, as posições e o `for` de um `str` contam bytes, como em qualquer slice: `\"ação\".len()` é 6. Um pedaço de um `str` também é um `str`, e por isso não pode começar nem terminar no meio de uma letra. Quando o compilador conhece o texto e as posições, um corte assim não compila:"
+msgstr "La taille, les positions et le `for` d'un `str` comptent des octets, comme dans tout slice : `\"ação\".len()` vaut 6. Un morceau d'un `str` est aussi un `str` ; il ne peut donc ni commencer ni finir au milieu d'une lettre. Quand le compilateur connaît le texte et les positions, une telle coupe ne compile pas :"
+
+#: src/ch06-dono-unico.md
+msgid "\"ação\""
+msgstr "\"ação\""
+
+#: src/ch06-dono-unico.md
+msgid ""
+"```console\n"
+"error[E0402]: position 2 is in the middle of a letter\n"
+" --> exemplo.grz:5:30\n"
+"  |\n"
+"5 |     io.println(\"{}\", word[0..2]);\n"
+"  |                              ^ `ç` takes bytes 1 to 2\n"
+"  help: cut at 1, before the letter, or at 3, after it\n"
+"```"
+msgstr ""
+"```console\n"
+"error[E0402]: position 2 is in the middle of a letter\n"
+" --> exemplo.grz:5:30\n"
+"  |\n"
+"5 |     io.println(\"{}\", word[0..2]);\n"
+"  |                              ^ `ç` takes bytes 1 to 2\n"
+"  help: cut at 1, before the letter, or at 3, after it\n"
+"```"
+
+#: src/ch06-dono-unico.md
+msgid "Quando as posições só são conhecidas com o programa rodando, o mesmo corte é o trap `utf8`. A conferência olha um byte em cada ponta, e não o texto todo. Cortar numa posição que você encontrou procurando um espaço, uma vírgula ou um `=` está sempre certo, porque nenhum byte de uma letra acentuada é igual a uma letra sem acento."
+msgstr "Quand les positions ne sont connues que pendant l'exécution du programme, la même coupe est le trap `utf8`. La vérification regarde un octet à chaque extrémité, et non tout le texte. Couper à une position trouvée en cherchant une espace, une virgule ou un `=` est toujours correct, car aucun octet d'une lettre accentuée n'est égal à une lettre sans accent."
+
+#: src/ch06-dono-unico.md
+msgid "Todo `str` é aceito onde se espera um `const u8[]`: texto também são bytes. O contrário não vale, porque bytes podem ser qualquer coisa:"
+msgstr "Tout `str` est accepté là où un `const u8[]` est attendu : un texte, ce sont aussi des octets. L'inverse n'est pas vrai, car des octets peuvent être n'importe quoi :"
+
+#: src/ch06-dono-unico.md
+msgid "Duas funções fazem essa passagem, e nenhuma copia nada: o `str` que elas devolvem olha para os mesmos bytes."
+msgstr "Deux fonctions font ce passage, et aucune ne copie quoi que ce soit : le `str` qu'elles renvoient regarde les mêmes octets."
+
+#: src/ch06-dono-unico.md
+msgid "Use quando"
+msgstr "À utiliser quand"
+
+#: src/ch06-dono-unico.md src/ch16-colecoes.md
+msgid "`str.from_utf8(bytes)`"
+msgstr "`str.from_utf8(bytes)`"
+
+#: src/ch06-dono-unico.md
+msgid "O texto, ou o erro `ParseError.Invalid`"
+msgstr "Le texte, ou l'erreur `ParseError.Invalid`"
+
+#: src/ch06-dono-unico.md
+msgid "Os bytes deveriam ser um texto inteiro, e não ser é um erro. O Capítulo 12 mostra como tratar erros"
+msgstr "Les octets devraient être un texte entier, et ne pas l'être est une erreur. Le chapitre 12 montre comment traiter les erreurs"
+
+#: src/ch06-dono-unico.md src/ch16-colecoes.md
+msgid "`str.utf8_prefix(bytes)`"
+msgstr "`str.utf8_prefix(bytes)`"
+
+#: src/ch06-dono-unico.md
+msgid "O começo dos bytes que forma texto, sem nenhuma letra pela metade"
+msgstr "Le début des octets qui forme du texte, sans aucune lettre coupée en deux"
+
+#: src/ch06-dono-unico.md
+msgid "Os bytes chegaram em partes, ou foram cortados por falta de espaço"
+msgstr "Les octets sont arrivés en plusieurs parties, ou ont été coupés faute de place"
+
+#: src/ch06-dono-unico.md
+msgid "No exemplo, `str.from_utf8(bytes)` devolve o erro, porque o último byte começa uma letra que não termina, e `str.utf8_prefix(bytes)` devolve `\"aç\"`."
+msgstr "Dans l'exemple, `str.from_utf8(bytes)` renvoie l'erreur, car le dernier octet commence une lettre qui ne se termine pas, et `str.utf8_prefix(bytes)` renvoie `\"aç\"`."
+
+#: src/ch06-dono-unico.md
+msgid "Em C, um texto é uma fila de `char` sem promessa nenhuma, e um corte errado aparece longe dali, como um símbolo estranho na tela ou um arquivo que outro programa recusa. Go se comporta como o C nesse ponto. Rust faz a mesma promessa que Grizzly, mas só descobre o corte errado com o programa rodando, mesmo quando o texto é constante."
+msgstr "En C, un texte est une suite de `char` sans aucune promesse, et une mauvaise coupe apparaît loin de là, sous la forme d'un symbole étrange à l'écran ou d'un fichier qu'un autre programme refuse. Go se comporte comme le C sur ce point. Rust fait la même promesse que Grizzly, mais ne découvre la mauvaise coupe que pendant l'exécution du programme, même quand le texte est constant."
+
+#: src/ch06-dono-unico.md
+msgid "As letras existem uma única vez, dentro de `buffer`. A variável `word` tem só duas informações, onde começar e quantos bytes olhar, e é por isso que ela é barata: criar, copiar ou passar uma referência a uma função nunca copia os dados. Depois de `const u8[] other = word;` existem duas referências para as mesmas três letras."
+msgstr "Les lettres n'existent qu'une seule fois, dans `buffer`. La variable `word` n'a que deux informations, où commencer et combien d'octets regarder, et c'est pourquoi elle ne coûte pas cher : créer, copier ou passer une référence à une fonction ne copie jamais les données. Après `const u8[] other = word;`, il existe deux références aux trois mêmes lettres."
+
+#: src/ch06-dono-unico.md
+msgid "O problema não está na chamada a `keep`. Ela só escreve em `local`, emprestada, e depois dela `local` continua existindo, com as letras dentro. O problema está no `return`. A variável `local` é de `make_greeting`, e o espaço dela é liberado quando a função termina. O `return` não devolve as letras: devolve uma janela, que diz onde começar e quantos bytes olhar. Quem chamasse a função receberia uma janela para um espaço que já não existe. Em C esse código compila e devolve um ponteiro para lixo. Em Grizzly vale a regra do título: uma referência não vive mais que a origem."
+msgstr "Le problème n'est pas dans l'appel à `keep`. Elle ne fait qu'écrire dans `local`, qui est emprunté, et après elle `local` existe toujours, avec les lettres dedans. Le problème est dans le `return`. La variable `local` appartient à `make_greeting`, et son espace est libéré quand la fonction se termine. Le `return` ne renvoie pas les lettres : il renvoie une fenêtre, qui dit où commencer et combien d'octets regarder. Celui qui appellerait la fonction recevrait une fenêtre sur un espace qui n'existe plus. En C, ce code compile et renvoie un pointeur vers n'importe quoi. En Grizzly, c'est la règle du titre qui vaut : une référence ne vit pas plus longtemps que son origine."
+
+#: src/ch08-structs.md
+msgid "Uma struct assim também não pode nascer vazia. Um arquivo só existe depois de aberto, e zeros não são um arquivo:"
+msgstr "Une telle struct ne peut pas non plus naître vide. Un fichier n'existe qu'une fois ouvert, et des zéros ne sont pas un fichier :"
+
+#: src/ch08-structs.md
+msgid "\"{log.lines}\""
+msgstr "\"{log.lines}\""
+
+#: src/ch08-structs.md
+msgid "O mesmo vale para um array de arquivos criado com `{}`, e para o campo `file` deixado de fora em `{ .lines = 1 }`. Quando o arquivo pode faltar, o campo é um opcional, `fs.File?`, que nasce sem valor. O Capítulo 10 mostra como usá-lo."
+msgstr "Il en va de même pour un tableau de fichiers créé avec `{}`, et pour le champ `file` laissé de côté dans `{ .lines = 1 }`. Quand le fichier peut manquer, le champ est un optionnel, `fs.File?`, qui naît sans valeur. Le chapitre 10 montre comment l'utiliser."
+
+#: src/ch12-erros.md
+msgid "Os erros de um arquivo"
+msgstr "Les erreurs d'un fichier"
+
+#: src/ch12-erros.md
+msgid "O `fs.Error` tem quatro variantes:"
+msgstr "`fs.Error` a quatre variantes :"
+
+#: src/ch12-erros.md
+msgid "`fs.Error.NotFound`"
+msgstr "`fs.Error.NotFound`"
+
+#: src/ch12-erros.md
+msgid "Não há arquivo com esse caminho"
+msgstr "Il n'y a pas de fichier à ce chemin"
+
+#: src/ch12-erros.md
+msgid "`fs.Error.Denied`"
+msgstr "`fs.Error.Denied`"
+
+#: src/ch12-erros.md
+msgid "O sistema não permite"
+msgstr "Le système ne le permet pas"
+
+#: src/ch12-erros.md
+msgid "`fs.Error.NotText`"
+msgstr "`fs.Error.NotText`"
+
+#: src/ch12-erros.md
+msgid "A linha lida por `fs.read_line` não é texto em UTF-8"
+msgstr "La ligne lue par `fs.read_line` n'est pas du texte en UTF-8"
+
+#: src/ch12-erros.md
+msgid "`fs.Error.Other`"
+msgstr "`fs.Error.Other`"
+
+#: src/ch12-erros.md
+msgid "Qualquer outro motivo"
+msgstr "Toute autre raison"
+
+#: src/ch12-erros.md
+msgid "`NotText` existe porque `fs.read_line` devolve um `str`, e um arquivo pode conter qualquer coisa: uma imagem, ou um texto antigo gravado noutra codificação. A linha não é entregue, e a chamada seguinte lê a próxima. Uma linha maior que o `buffer` termina na última letra inteira que coube. O caminho dado a `fs.open` e a `fs.create` também é um `str`, em todos os sistemas, e por isso um arquivo cujo nome não é texto válido não pode ser aberto por ele."
+msgstr "`NotText` existe parce que `fs.read_line` renvoie un `str`, et qu'un fichier peut contenir n'importe quoi : une image, ou un vieux texte enregistré dans un autre encodage. La ligne n'est pas livrée, et l'appel suivant lit la prochaine. Une ligne plus longue que le `buffer` se termine à la dernière lettre entière qui a tenu. Le chemin donné à `fs.open` et à `fs.create` est aussi un `str`, sur tous les systèmes ; un fichier dont le nom n'est pas un texte valide ne peut donc pas être ouvert ainsi."
+
+#: src/ch16-colecoes.md
+msgid "`t.set_lossy(bytes)`"
+msgstr "`t.set_lossy(bytes)`"
+
+#: src/ch16-colecoes.md
+msgid "Troca o conteúdo por bytes que podem não ser texto, com `�` no lugar do que não for"
+msgstr "Remplace le contenu par des octets qui peuvent ne pas être du texte, avec `�` à la place de ce qui n'en est pas"
+
+#: src/ch16-colecoes.md
+msgid "Cortar um texto pelo tamanho"
+msgstr "Couper un texte selon sa taille"
+
+#: src/ch16-colecoes.md
+msgid "Todo limite de tamanho corta textos: o campo de um banco de dados, a linha de uma tela, o pedaço que cabe num pedido a um serviço. Contar bytes e cortar ali pode partir uma letra, e isso é um trap. `s.fit(n)` devolve o maior começo de `s` que cabe em `n` bytes sem partir nenhuma:"
+msgstr "Toute limite de taille coupe des textes : le champ d'une base de données, la ligne d'un écran, le morceau qui tient dans une requête à un service. Compter les octets et couper là peut partager une lettre en deux, et c'est un trap. `s.fit(n)` renvoie le plus long début de `s` qui tient dans `n` octets sans en partager aucune :"
+
+#: src/ch16-colecoes.md
+msgid "\"Olá, 世界! Até amanhã.\""
+msgstr "\"Olá, 世界! Até amanhã.\""
+
+#: src/ch16-colecoes.md
+msgid "\"[{piece}] {}\""
+msgstr "\"[{piece}] {}\""
+
+#: src/ch16-colecoes.md
+msgid "`fit` nunca para o programa. Quando nem a primeira letra cabe, o pedaço é vazio, e por isso um laço como este precisa de um limite de 4 bytes ou mais, o tamanho da maior letra."
+msgstr "`fit` n'arrête jamais le programme. Quand même la première lettre ne tient pas, le morceau est vide ; une boucle comme celle-ci a donc besoin d'une limite de 4 octets ou plus, la taille de la plus grande lettre."
+
+#: src/ch16-colecoes.md
+msgid "Texto que chega de fora"
+msgstr "Du texte qui vient de l'extérieur"
+
+#: src/ch16-colecoes.md
+msgid "Os bytes que vêm de um arquivo, da rede ou de outro programa não prometem ser texto. O Capítulo 6 mostrou `str.from_utf8` e `str.utf8_prefix`, e um `Text` tem uma terceira saída:"
+msgstr "Les octets qui viennent d'un fichier, du réseau ou d'un autre programme ne promettent pas d'être du texte. Le chapitre 6 a montré `str.from_utf8` et `str.utf8_prefix`, et un `Text` offre une troisième possibilité :"
+
+#: src/ch16-colecoes.md
+msgid "O que faz com bytes que não são texto"
+msgstr "Ce qu'elle fait des octets qui ne sont pas du texte"
+
+#: src/ch16-colecoes.md
+msgid "Recusa tudo"
+msgstr "Refuse tout"
+
+#: src/ch16-colecoes.md
+msgid "`str!text.ParseError`"
+msgstr "`str!text.ParseError`"
+
+#: src/ch16-colecoes.md
+msgid "Para antes do primeiro problema"
+msgstr "S'arrête avant le premier problème"
+
+#: src/ch16-colecoes.md
+msgid "Põe `�` no lugar de cada um, e guarda o resto"
+msgstr "Met `�` à la place de chacun, et garde le reste"
+
+#: src/ch16-colecoes.md
+msgid "O mesmo erro de `t.set`"
+msgstr "La même erreur que `t.set`"
+
+#: src/ch16-colecoes.md
+msgid "`utf8_prefix` serve a um texto que chega em blocos, porque o fim de um bloco pode cair no meio de uma letra. O que sobra é guardado e juntado ao bloco seguinte:"
+msgstr "`utf8_prefix` sert à un texte qui arrive par blocs, car la fin d'un bloc peut tomber au milieu d'une lettre. Ce qui reste est gardé et joint au bloc suivant :"
+
+#: src/ch16-colecoes.md
+msgid "// \"Olá, ação!\", em blocos de tamanho 4.\n"
+msgstr "// \"Olá, ação!\", en blocs de taille 4.\n"
+
+#: src/ch16-colecoes.md
+msgid "'O'"
+msgstr "'O'"
+
+#: src/ch16-colecoes.md
+msgid "'l'"
+msgstr "'l'"
+
+#: src/ch16-colecoes.md
+msgid "// O fim do bloco: escreve o que já é texto, e guarda o resto.\n"
+msgstr "// La fin du bloc : écrit ce qui est déjà du texte, et garde le reste.\n"
+
+#: src/ch16-colecoes.md
+msgid "\"{ready}\""
+msgstr "\"{ready}\""
+
+#: src/ch16-colecoes.md
+msgid "O segundo bloco termina no meio do `ç`, e o terceiro, depois do `ã`. Nenhuma letra aparece partida. Sobram no máximo 3 bytes a cada bloco; se `utf8_prefix` deixar mais do que isso, os dados não são texto, e esperar pelo bloco seguinte não vai consertá-los."
+msgstr "Le deuxième bloc se termine au milieu du `ç`, et le troisième, après le `ã`. Aucune lettre n'apparaît coupée. Il reste au plus 3 octets à chaque bloc ; si `utf8_prefix` en laisse davantage, les données ne sont pas du texte, et attendre le bloc suivant n'y changera rien."
+
+#: src/ch20-testes.md
+msgid "Os bytes podem ser qualquer coisa, e por isso não são um `str`. Uma função que recebe texto é testada com `str.utf8_prefix(data)`, ou com `str.from_utf8(data)` quando o teste só interessa para textos válidos."
+msgstr "Les octets peuvent être n'importe quoi, et ne sont donc pas un `str`. Une fonction qui reçoit du texte se teste avec `str.utf8_prefix(data)`, ou avec `str.from_utf8(data)` quand le test ne s'intéresse qu'aux textes valides."
+
+#: src/ch21-hex-dump.md
+msgid "O que vem depois do nome do arquivo `.grz` é entregue ao programa. Aqui `args` tem um elemento, `\"sample.txt\"`. O nome do próprio programa não faz parte da lista: `args[0]` é o primeiro argumento. Sem argumentos, `args` é vazio. Cada um é um `str`, e vive até o fim do programa."
+msgstr "Ce qui vient après le nom du fichier `.grz` est remis au programme. Ici, `args` a un élément, `\"sample.txt\"`. Le nom du programme lui-même ne fait pas partie de la liste : `args[0]` est le premier argument. Sans arguments, `args` est vide. Chacun est un `str`, et vit jusqu'à la fin du programme."
+
+#: src/ch21-hex-dump.md
+msgid "Só esta forma de parâmetro existe para a `main`, e ela pode ou não devolver um erro. Uma opção que começa com `-` seria lida pelo comando `grizzly`, e para que chegue ao programa escreva `--` antes dela, como no Capítulo 34. O executável feito por `grizzly build` recebe tudo o que vier depois do seu nome:"
+msgstr "C'est la seule forme de paramètre que `main` puisse avoir, et elle peut ou non renvoyer une erreur. Une option qui commence par `-` serait lue par la commande `grizzly` ; pour qu'elle parvienne au programme, écrivez `--` avant elle, comme au chapitre 34. L'exécutable produit par `grizzly build` reçoit tout ce qui vient après son nom :"
+
+#: src/ch21-hex-dump.md
+msgid "Um `str` é sempre texto, e o sistema permite argumentos que não são. Quando um deles não é texto válido, o programa nem começa: escreve a posição do argumento na saída de erros e termina com o código 1."
+msgstr "Un `str` est toujours du texte, et le système permet des arguments qui n'en sont pas. Quand l'un d'eux n'est pas un texte valide, le programme ne démarre même pas : il écrit la position de l'argument sur la sortie d'erreur et se termine avec le code 1."
+
+#: src/ch34-comando.md
+msgid "**O silêncio quer dizer que deu certo.** Um comando que não tem nada a dizer não escreve nada, e termina com o código 0. Qualquer erro termina com um código diferente de 0, e é isso que a integração contínua confere. A saída pode ser cortada por outro programa, como em `grizzly emit-c probe.grz | head`: o comando para ali, em silêncio, com o código 141."
+msgstr "**Le silence veut dire que tout s'est bien passé.** Une commande qui n'a rien à dire n'écrit rien, et se termine avec le code 0. Toute erreur se termine avec un code différent de 0, et c'est ce que vérifie l'intégration continue. La sortie peut être coupée par un autre programme, comme dans `grizzly emit-c probe.grz | head` : la commande s'arrête là, en silence, avec le code 141."
+
+#: src/ch34-comando.md
+msgid "Compila e roda. Os argumentos do programa vêm depois do arquivo ou da pasta:"
+msgstr "Compile et exécute. Les arguments du programme viennent après le fichier ou le dossier :"
+
+#: src/ch34-comando.md
+msgid "Uma opção que começa com `-` é do comando `grizzly`, em qualquer lugar da linha. O que vier depois de `--` é entregue ao programa sem ser olhado, opções também:"
+msgstr "Une option qui commence par `-` appartient à la commande `grizzly`, n'importe où sur la ligne. Ce qui vient après `--` est remis au programme sans être regardé, options comprises :"
+
+#: src/ch34-comando.md
+msgid "Dentro da pasta do pacote, `grizzly run -- a b` roda o pacote com `a` e `b`: sem o `--`, o primeiro nome seria o da pasta."
+msgstr "Dans le dossier du paquet, `grizzly run -- a b` exécute le paquet avec `a` et `b` : sans le `--`, le premier nom serait celui du dossier."
+
+#: src/ap-b-operadores.md
+msgid "`x[a..b]`"
+msgstr "`x[a..b]`"
+
+#: src/ap-b-operadores.md
+msgid "Depois de um array, slice ou texto"
+msgstr "Après un tableau, un slice ou un texte"
+
+#: src/ap-b-operadores.md
+msgid "Um pedaço, de `a` até antes de `b`. Num `str`, não pode partir uma letra"
+msgstr "Un morceau, de `a` jusqu'avant `b`. Dans un `str`, il ne peut pas couper une lettre"
+
+#: src/ap-c-erros.md
+msgid "Uma conversão que precisa ser escrita, também de bytes para texto"
+msgstr "Une conversion qui doit être écrite, y compris d'octets en texte"
+
+#: src/ap-c-erros.md
+msgid "Um `{}` para um tipo sem valor zero, ou que guarda um valor assim"
+msgstr "Un `{}` pour un type sans valeur zéro, ou qui contient une telle valeur"
+
+#: src/ap-c-erros.md
+msgid "8 e 22"
+msgstr "8 et 22"
+
+#: src/ap-c-erros.md
+msgid "`E0402`"
+msgstr "`E0402`"
+
+#: src/ap-c-erros.md
+msgid "Um texto constante cortado no meio de uma letra"
+msgstr "Un texte constant coupé au milieu d'une lettre"
+
+#: src/ap-c-erros.md
+msgid "`utf8`"
+msgstr "`utf8`"
+
+#: src/ap-c-erros.md
+msgid "Um texto cortado no meio de uma letra"
+msgstr "Un texte coupé au milieu d'une lettre"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Um `str` sabe o seu tamanho, não termina em zero e é sempre UTF-8 válido"
+msgstr "Un `str` connaît sa taille, ne se termine pas par zéro et est toujours de l'UTF-8 valide"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`const char *` com bytes quaisquer"
+msgstr "`const char *` avec des octets quelconques"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`const u8[]`"
+msgstr "`const u8[]`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`str.from_utf8(bytes)` confere se são texto"
+msgstr "`str.from_utf8(bytes)` vérifie s'ils sont du texte"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`s[n] = 0;` para cortar um texto"
+msgstr "`s[n] = 0;` pour couper un texte"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`s.fit(n)`"
+msgstr "`s.fit(n)`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Não parte uma letra acentuada"
+msgstr "Ne coupe pas une lettre accentuée"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`int main(int argc, char **argv)`"
+msgstr "`int main(int argc, char **argv)`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`void main(const str[] args)`"
+msgstr "`void main(const str[] args)`"
+
+#: src/ap-f-vindo-do-c.md
+msgid "`args.len()` no lugar de `argc`. O nome do programa não está na lista: `argv[1]` é `args[0]`"
+msgstr "`args.len()` à la place de `argc`. Le nom du programme n'est pas dans la liste : `argv[1]` est `args[0]`"

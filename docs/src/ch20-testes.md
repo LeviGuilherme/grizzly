@@ -267,6 +267,7 @@ Guarde a pasta junto com o código. Sem `--fuzz`, um teste desses roda só com a
 Algumas regras completam o quadro:
 
 - Um teste que recebe bytes tem exatamente o parâmetro `const u8[] data`, com o nome que você quiser, e devolve `void` ou `void!E`. Ele não pode ter `@trap`, porque o que ele afirma é que nada para com um trap; os dois juntos são o erro `E0217`.
+- Os bytes podem ser qualquer coisa, e por isso não são um `str`. Uma função que recebe texto é testada com `str.utf8_prefix(data)`, ou com `str.from_utf8(data)` quando o teste só interessa para textos válidos.
 - A procura gera entradas de até 4096 bytes, e `--max-len n` muda o limite. Uma entrada guardada maior que isso continua rodando.
 - Cada execução tem um segundo. Uma entrada que passa disso conta como falha, com a palavra `hang` no lugar do trap, e é guardada como as outras.
 - Com `--seconds n`, a procura tem hora para acabar, o que serve à integração contínua. O comando termina com 1 quando acha uma entrada que falha, e com 0 quando o tempo acaba sem achar.

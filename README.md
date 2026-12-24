@@ -14,7 +14,7 @@ The compiler translates Grizzly to C11 and calls a C compiler, so a program runs
 - Overflow, division by zero, out-of-range indexes and conversions stop the program with a trap; `wrap(...)` and `sat(...)` choose wrapping or saturating arithmetic where it is wanted.
 - Bits read and changed by name, with checked positions: `x.bit(3)`, `x.with_bit(3, true)`, `x.field(4, 3)`, `x.with_field(4, 3, 5)`.
 - Functions, `if`, `while`, `for` over ranges and over the elements of arrays, arrays and structs.
-- Slices and text (`u8[]`, `str`, `a[i..j]`), with checked positions; checks proven unnecessary are left out.
+- Slices and text (`u8[]`, `str`, `a[i..j]`), with checked positions; checks proven unnecessary are left out. A `str` is always valid UTF-8: a cut in the middle of a letter stops the program, or does not compile when the text is constant, and `str.from_utf8`, `str.utf8_prefix` and `s.fit(n)` make one from bytes or from a size.
 - `ref` and `const ref` parameters, marked with `&` at the call when the function changes the argument, and references to one value as results and locals (`ref Sensor top = busiest(&sensors);`, `ref? V` when it may be missing).
 - Single ownership checked at compile time: a reference never outlives its origin, its origin does not change while it is in use, and a resource such as an open file is moved, never copied, and closed exactly once.
 - Methods, functions called on the type, `Self`, named arguments (`set_alarm(&clock, .hour = 7, .minute = 30)`), results that must be used or discarded with `_ =`, struct equality and constant tables.
@@ -29,6 +29,7 @@ The compiler translates Grizzly to C11 and calls a C compiler, so a program runs
 - Interfaces declared on purpose (`struct Thermometer : Sensor`, or `extend u32 : Sensor` beside the interface), conditional ones (`Pair<T> : Show if T: Show`), the library's `Eq`, `Ord`, `Hash`, `Show`, `Add` and `Copy` behind the operators, and `ref dyn Sensor` for one copy of the code over values of several types.
 - `from(...)` in a signature to say where a returned reference comes from, or which parameter keeps a reference to another (`from(items: arena)`), when the default rule is too cautious.
 - `std.io` for output (`io.println("{x}")`), reading numbers (`io.ask_u32("...")`) and lines (`io.read_line(&buffer)`); `std.fs` to open, create, write and read files, where opening and reading give errors as values.
+- The arguments of the program in `void main(const str[] args)`, already checked as text.
 - Errors with a code, the source line and a mark under the problem, all reported in one run.
 - Debug information that points to the Grizzly lines, so `gdb` and `lldb` stop on them, and scripts for both that show `str`, slices, optionals, errors and enums as Grizzly writes them.
 - Tests in the language: functions marked `@test`, `assert(cond, "text {x}")`, `@trap(bounds)` for a test that must stop with a trap, and `grizzly test`, which runs each test in its own process, in parallel, with the sanitizers on Linux and macOS; tests never reach the executable. The files of a package's `tests/` folder are integration tests that import the package by its name, and a test that receives bytes (`const u8[] data`) runs with its saved inputs; `grizzly test --fuzz <test>` searches, guided by the paths the code takes, for an input that makes it trap, reduces it and saves it.
@@ -103,7 +104,7 @@ grizzly --version
 | Command | What it does |
 | --- | --- |
 | `grizzly build <file.grz or folder>` | Compiles to an executable next to the input; `-o <path>` chooses another place |
-| `grizzly run <input>` | Compiles and runs, without leaving the executable behind |
+| `grizzly run <input> [argument]... [-- <argument>...]` | Compiles and runs with these arguments, without leaving the executable behind; everything after `--` goes to the program, options too |
 | `grizzly check <input>` | Checks the program without generating C |
 | `grizzly emit-c <input>` | Writes the generated C to standard output |
 | `grizzly test <input> [text]` | Runs the `@test` functions whose full name (`module.name`) contains the text, or all of them; `--list` shows the names without running them |

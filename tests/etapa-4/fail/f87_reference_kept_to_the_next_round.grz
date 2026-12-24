@@ -9,6 +9,6 @@ void main() {
             io.println("{last}");
         }
         u8[2] pair = { 97, u8(98 + i) };
-        last = pair[0..2];
+        last = str.utf8_prefix(pair[0..2]);
     }
 }

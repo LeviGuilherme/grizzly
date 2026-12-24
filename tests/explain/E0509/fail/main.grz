@@ -1,6 +1,6 @@
 struct Parser {
     u8[64] buffer;
-    str current;
+    const u8[] current;
 }
 
 void main() {

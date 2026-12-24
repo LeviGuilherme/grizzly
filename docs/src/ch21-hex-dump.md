@@ -47,7 +47,17 @@ $ grizzly run hex-dump.grz sample.txt
 31 bytes
 ```
 
-O que vem depois do nome do arquivo `.grz` é entregue ao programa. Aqui `args` tem um elemento, `"sample.txt"`. O nome do próprio programa não faz parte da lista: `args[0]` é o primeiro argumento.
+O que vem depois do nome do arquivo `.grz` é entregue ao programa. Aqui `args` tem um elemento, `"sample.txt"`. O nome do próprio programa não faz parte da lista: `args[0]` é o primeiro argumento. Sem argumentos, `args` é vazio. Cada um é um `str`, e vive até o fim do programa.
+
+Só esta forma de parâmetro existe para a `main`, e ela pode ou não devolver um erro. Uma opção que começa com `-` seria lida pelo comando `grizzly`, e para que chegue ao programa escreva `--` antes dela, como no Capítulo 34. O executável feito por `grizzly build` recebe tudo o que vier depois do seu nome:
+
+```console
+$ grizzly build hex-dump.grz
+$ ./hex-dump sample.txt
+31 bytes
+```
+
+Um `str` é sempre texto, e o sistema permite argumentos que não são. Quando um deles não é texto válido, o programa nem começa: escreve a posição do argumento na saída de erros e termina com o código 1.
 
 O método `read` enche o array com os próximos bytes do arquivo e devolve quantos leu. Quando devolve zero, o arquivo acabou. Um arquivo grande é lido em vários blocos de 4096 bytes, e o programa nunca precisa de mais memória do que isso.
 

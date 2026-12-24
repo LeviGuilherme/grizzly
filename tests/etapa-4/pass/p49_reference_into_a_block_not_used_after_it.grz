@@ -8,15 +8,15 @@ void main() {
     str t = "ok";
     {
         u8[4] b = { 104, 105, 33, 33 };
-        str inner = b[0..4];
+        str inner = str.utf8_prefix(b[0..4]);
         io.println("{inner}");
-        t = b[0..4];
+        t = str.utf8_prefix(b[0..4]);
         t = "ok";
     }
     io.println("{t}");
     for (i in 0..2) {
         u8[1] one = { u8(48 + i) };
-        t = one[0..1];
+        t = str.utf8_prefix(one[0..1]);
         _ = t.len();
     }
 }
