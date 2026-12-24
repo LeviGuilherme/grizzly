@@ -1,0 +1,168 @@
+//! Iterators: values that give other values, one at a time (Chapter 22).
+//!
+//! The language brings this module in by itself: `Iterator` is known without
+//! an import, `for` walks any type that declares it, and `iter()` gives one
+//! over an array, a slice or a list. Nothing here asks for memory: each
+//! method that gives an iterator keeps the one before it inside.
+
+/// A value that gives others, one at a time.
+///
+/// A type writes `next` and has the other functions. The ones that take a
+/// function are generated for it, so a chain of them becomes one loop.
+pub interface Iterator<T> {
+    /// The next value, or `none` when there are no more.
+    T? next(ref Self it);
+
+    /// How many values are left.
+    usize count(Self it) {
+        usize total = 0;
+        while (it.next() is some _) {
+            total += 1;
+        }
+        return total;
+    }
+
+    /// Whether some value passes the test. Stops at the first that does.
+    bool any<F: bool fn(T)>(Self it, F test) {
+        for (x in it) {
+            if (test(x)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// Whether every value passes the test. Stops at the first that does not.
+    bool all<F: bool fn(T)>(Self it, F test) {
+        for (x in it) {
+            if (!test(x)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /// The first value that passes the test, or `none`.
+    T? find<F: bool fn(T)>(Self it, F test) where T: Copy {
+        for (x in it) {
+            if (test(x)) {
+                return x;
+            }
+        }
+        return none;
+    }
+
+    /// Only the values that pass the test.
+    Filter<Self, T, F> filter<F: bool fn(T)>(Self it, F test) where T: Copy {
+        return { .source = it, .test = test };
+    }
+
+    /// Each value changed by the function.
+    Map<Self, T, U, F> map<U, F: U fn(T)>(Self it, F change) {
+        return { .source = it, .change = change };
+    }
+
+    /// The first `n` values.
+    Limit<Self, T> limit(Self it, usize n) {
+        return { .source = it, .left = n };
+    }
+
+    /// The values after the first `n`.
+    Skip<Self, T> skip(Self it, usize n) {
+        return { .source = it, .left = n };
+    }
+}
+
+/// What `filter` gives.
+pub struct Filter<I: Iterator<T>, T: Copy, F: bool fn(T)> : Iterator<T> {
+    I source;
+    F test;
+
+    pub T? next(ref Self it) {
+        while (it.source.next() is some x) {
+            if (it.test(x)) {
+                return x;
+            }
+        }
+        return none;
+    }
+
+    // One loop, where asking for each value that passes would be two.
+    pub usize count(Self it) {
+        usize total = 0;
+        while (it.source.next() is some x) {
+            if (it.test(x)) {
+                total += 1;
+            }
+        }
+        return total;
+    }
+}
+
+/// What `map` gives.
+pub struct Map<I: Iterator<T>, T, U, F: U fn(T)> : Iterator<U> {
+    I source;
+    F change;
+
+    pub U? next(ref Self it) {
+        switch (it.source.next()) {
+            case some x:
+                return it.change(x);
+            case none:
+                return none;
+        }
+    }
+}
+
+/// What `limit` gives.
+pub struct Limit<I: Iterator<T>, T> : Iterator<T> {
+    I source;
+    usize left;
+
+    pub T? next(ref Self it) {
+        if (it.left == 0) {
+            return none;
+        }
+        it.left -= 1;
+        return it.source.next();
+    }
+}
+
+/// What `skip` gives.
+pub struct Skip<I: Iterator<T>, T> : Iterator<T> {
+    I source;
+    usize left;
+
+    pub T? next(ref Self it) {
+        while (it.left > 0) {
+            it.left -= 1;
+            if (it.source.next() == none) {
+                return none;
+            }
+        }
+        return it.source.next();
+    }
+}
+
+/// What `iter()` gives: a copy of each element of a slice.
+pub ref struct Items<T: Copy> : Copy, Iterator<T> {
+    const T[] rest;
+
+    pub T? next(ref Self it) {
+        if (it.rest.len() == 0) {
+            return none;
+        }
+        T x = it.rest[0];
+        it.rest = it.rest[1..it.rest.len()];
+        return x;
+    }
+
+    pub usize count(Self it) {
+        return it.rest.len();
+    }
+}
+
+/// `items.iter()`: a copy of each element, in order.
+pub Items<T> iter<T: Copy>(const T[] items) {
+    return { .rest = items };
+}

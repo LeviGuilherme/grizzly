@@ -27,8 +27,8 @@
 - [x] T014 `src/parser.rs`, `src/sigs.rs`, `src/ifaces.rs`, `src/check.rs`: methods with parameters, interfaces with parameters, functions with a body, `dyn` (R5)
 
 ## Phase 6: Iterators (M6)
-- [ ] T015 Cases of rules 17 to 19, seen failing
-- [ ] T016 `src/check.rs`, `src/modules.rs`, `src/std/iter.grz`, `src/std/list.grz`: `for`, the methods, `iter`, `add_all` (R6)
+- [x] T015 Cases of rules 17 to 19, seen failing
+- [x] T016 `src/check.rs`, `src/modules.rs`, `src/std/iter.grz`, `src/std/list.grz`: `for`, the methods, `iter`, `add_all` (R6)
 - [ ] T017 The chain against the loop written by hand in `bench/`, and its C read for indirect calls (SC-002)
 
 ## Phase 7: Runes (M7)

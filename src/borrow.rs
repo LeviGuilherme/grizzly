@@ -46,11 +46,13 @@ pub fn check_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Diags {
             continue;
         }
         sigs.enter(f.id);
-        let (mut found, _) = check_fn(sigs, f, sources, &given);
+        let (mut found, origins) = check_fn(sigs, f, sources, &given);
         if again {
-            // One of the library is told where it is called.
+            // A reference that outlives a variable of a function of the
+            // library is told where it is called.
             let info = &sigs.fns[f.id];
-            if crate::modules::is_std(&sigs.modules[info.module].key) {
+            let std = crate::modules::is_std(&sigs.modules[info.module].key);
+            if std && (origins.gone || origins.kept) {
                 continue;
             }
             for d in &mut found.list {
@@ -76,6 +78,8 @@ struct Origins {
     from: BTreeSet<(usize, Vec<usize>)>,
     /// The result refers to a variable of the function itself.
     gone: bool,
+    /// So does what the function stores in a parameter.
+    kept: bool,
 }
 
 impl Given<'_> {
@@ -512,6 +516,15 @@ fn uses_defs(s: &Step, f: &TFn) -> (Vec<(LocalId, Span)>, Option<LocalId>) {
     (u, def)
 }
 
+/// The names the patterns of a condition give values to, in its step.
+fn binds_of(s: &Step) -> Vec<LocalId> {
+    let mut ids = Vec::new();
+    if let Step::Eval(es) = s {
+        es.iter().for_each(|e| condition_binds(e, &mut ids));
+    }
+    ids
+}
+
 type Live = BTreeMap<LocalId, BTreeSet<(u32, u32)>>;
 
 struct Checker<'a> {
@@ -575,7 +588,10 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap, given: &Given) -> (Diags,
             if let Some(d) = ud[i].1 {
                 inn.remove(&d);
             }
-            for (id, sp) in &ud[i].0 {
+            // The names of `x is some v` take a new value before any use.
+            let taken = binds_of(&g.steps[i]);
+            inn.retain(|id, _| !taken.contains(id));
+            for (id, sp) in ud[i].0.iter().filter(|u| !taken.contains(&u.0)) {
                 inn.entry(*id).or_default().insert((sp.lo, sp.hi));
             }
             if out != live_out[i] || inn != live_in[i] {
@@ -845,6 +861,7 @@ impl Checker<'_> {
                 // A variable of this function, stored where the caller sees
                 // it, would be gone when the caller looks (`E0504`).
                 if !l.external && !self.f.locals[l.place.root].by_ref {
+                    self.origins.kept = true;
                     let (dn, on) = (self.name(dest).to_string(), self.place_name(&l.place));
                     self.push(
                         Diagnostic::new(
@@ -881,7 +898,10 @@ impl Checker<'_> {
                 );
                 return;
             }
-            if o == d || self.generic_param(o) || stores.contains(&(d, o)) {
+            // The callers of an instance take it as able to store whatever
+            // it receives.
+            let instance = self.sigs.concrete_inst(self.f.id);
+            if o == d || instance || self.generic_param(o) || stores.contains(&(d, o)) {
                 continue;
             }
             let (dn, on) = (
@@ -1086,6 +1106,9 @@ impl Checker<'_> {
                 }
             }
             Step::Eval(es) => {
+                for id in binds_of(s) {
+                    st.loans.remove(&id);
+                }
                 for e in es {
                     self.eval(e, &mut st, None);
                 }
@@ -1329,6 +1352,18 @@ impl Checker<'_> {
                 "#closure" => "the closure".to_string(),
                 _ => origin,
             };
+            if origin == "#for" {
+                // Told where the next turn takes the place of the item.
+                let told = self.diags.list.iter();
+                if self.report
+                    && !told
+                        .clone()
+                        .any(|d| d.message.contains("of the `for` in the next turn"))
+                {
+                    self.item_outlives(&hn, l.since, at, end);
+                }
+                continue;
+            }
             let span = Span {
                 file: self.f_file(),
                 lo: l.since.0,
@@ -1413,7 +1448,13 @@ impl Checker<'_> {
                 let pn = self.place_name(p);
                 let origin = self.place_name(&l.place);
                 let hn = self.name(*h).to_string();
-                let (msg, lab) = if write {
+                let turn = write && self.name(p.root) == "#for";
+                let (msg, lab) = if turn {
+                    (
+                        format!("`{hn}` still refers to an item of the `for` in the next turn"),
+                        "the next item may take its place".to_string(),
+                    )
+                } else if write {
                     (
                         format!("`{pn}` is changed while a reference to it is still in use"),
                         label
@@ -1437,16 +1478,51 @@ impl Checker<'_> {
                         self.line((whole.hi, whole.hi))
                     ))
                 } else {
+                    let what = match origin.as_str() {
+                        "#for" => "the item",
+                        _ => &format!("`{origin}`"),
+                    };
                     d.note(format!(
-                        "`{hn}` has been a reference to `{origin}` since line {}",
+                        "`{hn}` has been a reference to {what} since line {}",
                         self.line(l.since)
                     ))
                     .note(format!("`{hn}` is used again on line {}", self.line(at)))
+                };
+                let d = if turn {
+                    d.help("copy what must last, or declare where the items come from, with `from(it.field)` in `next`")
+                } else {
+                    d
                 };
                 self.push(d);
                 return;
             }
         }
+    }
+
+    /// `E0504`: an item that lives inside its iterator is still used after
+    /// the `for` that walks it.
+    fn item_outlives(&mut self, holder: &str, since: (u32, u32), at: (u32, u32), end: Span) {
+        let span = Span {
+            file: self.f_file(),
+            lo: since.0,
+            hi: since.1,
+        };
+        self.push(
+            Diagnostic::new(
+                "E0504",
+                span,
+                format!(
+                    "`{holder}` refers to an item of the `for`, whose iterator ends after line {}",
+                    self.line((end.hi, end.hi))
+                ),
+            )
+            .label(format!("`{holder}` takes a reference to the item here"))
+            .note(format!(
+                "`{holder}` is used again on line {}",
+                self.line(at)
+            ))
+            .help("copy what must last"),
+        );
     }
 
     /// The parts of a place written through a slice: the slice and the
@@ -2188,18 +2264,22 @@ impl Checker<'_> {
     /// value it took: `find` on an iterator whose items are inside it.
     fn gone_with_call(&mut self, f: usize, fname: &str, at: Span) {
         let module = self.sigs.fns[f].module;
-        let origins = self.given.origins(self.sigs, f, self.sources);
-        if !crate::modules::is_std(&self.sigs.modules[module].key)
-            || !origins.is_some_and(|o| o.gone)
-        {
+        if !crate::modules::is_std(&self.sigs.modules[module].key) {
             return;
         }
+        let msg = match self.given.origins(self.sigs, f, self.sources) {
+            Some(o) if o.gone => {
+                self.origins.gone = true;
+                format!("the result of `{fname}` refers to the iterator, which ends with the call")
+            }
+            Some(o) if o.kept => {
+                self.origins.kept = true;
+                format!("`{fname}` would keep items that refer to the iterator, which ends with the call")
+            }
+            _ => return,
+        };
         self.push(
-            Diagnostic::new(
-                "E0504",
-                at,
-                format!("the result of `{fname}` refers to the value it is called on, which ends with the call"),
-            )
+            Diagnostic::new("E0504", at, msg)
             .label("the reference would outlive what it refers to")
             .note("an item lasts until the next call of `next`, unless `next` says `from(it.field)`")
             .help("walk through it with a `for`, and copy what must last"),

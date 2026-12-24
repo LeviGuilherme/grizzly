@@ -1,0 +1,17 @@
+// expect-error: E0503 @ 13
+
+import std.closure: Closure;
+
+struct Calls : Iterator<u32> {
+    Closure<u32 fn(), 1> make;
+
+    u32? next(ref Self it) { return it.make(); }
+}
+
+void run(Calls c) {
+    for (x in c) { if (x > 0) { break; } }
+    for (x in c) { if (x > 0) { break; } }
+}
+
+void main() {
+}

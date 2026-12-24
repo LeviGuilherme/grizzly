@@ -1657,6 +1657,18 @@ impl Parser<'_> {
                         body,
                     });
                 }
+                if rev && self.peek() == &Tok::RParen {
+                    self.diags.push(
+                        Diagnostic::new(
+                            "E0201",
+                            start_e.span,
+                            "`rev` goes over a range, as `rev 0..n`",
+                        )
+                        .label("not a range")
+                        .help("for the elements of `xs` from the last one, write `for (i in rev 0..xs.len())`"),
+                    );
+                    return Err(Bail);
+                }
                 self.expect(Tok::DotDot)?;
                 let end_e = self.binary(4)?;
                 let step = if self.eat(&Tok::By) {

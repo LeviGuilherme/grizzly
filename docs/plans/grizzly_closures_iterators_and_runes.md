@@ -6,7 +6,7 @@ version: v0.6.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-24T03:41:58'
-updated_at: '2026-12-24T04:41:00'
+updated_at: '2026-12-24T04:55:27'
 session_id: null
 tags: []
 supersedes: null
@@ -39,7 +39,9 @@ milestones:
   done_at: '2026-12-24'
   by: LeviGuilherme
 - name: Iterators
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 - name: Runes
   done: false
 - name: hex-dump
@@ -66,6 +68,9 @@ status_log:
 - at: '2026-12-24T04:41:00'
   by: LeviGuilherme
   note: Milestone 'Interfaces' completed
+- at: '2026-12-24T04:55:27'
+  by: LeviGuilherme
+  note: 'Milestone ''Iterators'' completed: The chain costs the same as the hand-written loop with the same state; against a loop that leaves with break instead of the done flag it is about 10% slower, a weak point for the fifth plan.'
 ---
 
 # Closures, iterators and runes

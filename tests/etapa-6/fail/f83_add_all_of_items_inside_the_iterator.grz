@@ -1,0 +1,26 @@
+// expect-error: E0504 @ 24
+
+import std.io;
+import std.list: List;
+
+/// Each line is in the same buffer, and the next one takes its place.
+struct Lines : Iterator<const u8[]> {
+    u8[4] buf;
+    u8 n;
+
+    const u8[]? next(ref Self it) {
+        if (it.n == 3) {
+            return none;
+        }
+        it.n += 1;
+        it.buf[0] = it.n;
+        return it.buf[0..1];
+    }
+}
+
+void main() {
+    Lines l = {};
+    List<const u8[], 4> all = {};
+    try all.add_all(l) else panic("full");
+    io.println("{}", all.len());
+}

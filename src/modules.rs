@@ -43,6 +43,7 @@ pub struct Program {
 /// compiler (R9 of `specs/015-generics-and-collections`): `std.<name>`.
 pub const STD_MODULES: &[(&str, &str)] = &[
     ("closure", include_str!("std/closure.grz")),
+    ("iter", include_str!("std/iter.grz")),
     ("list", include_str!("std/list.grz")),
     ("text", include_str!("std/text.grz")),
     ("map", include_str!("std/map.grz")),
@@ -275,6 +276,7 @@ pub fn load_package(
         prefixes: Default::default(),
         parse_on: Default::default(),
         text_used: false,
+        iter_used: false,
     };
     let display = entry.display().to_string();
     let first = loader.add(0, name.clone(), name.clone(), name, display, text);
@@ -290,19 +292,25 @@ pub fn load_package(
         if loader.add_also() {
             continue;
         }
-        if loader.by_key.contains_key(&(STD, "text".into())) || !loader.wants_text() {
+        // The modules the language brings in by itself.
+        let missing = |l: &Loader, m: &str| !l.by_key.contains_key(&(STD, m.into()));
+        let name = if loader.iter_used && missing(&loader, "iter") {
+            "iter"
+        } else if loader.wants_text() && missing(&loader, "text") {
+            "text"
+        } else {
             break;
-        }
+        };
         let (_, text) = STD_MODULES
             .iter()
-            .find(|(m, _)| *m == "text")
-            .expect("std.text is embedded");
+            .find(|(m, _)| *m == name)
+            .expect("the module is embedded");
         loader.add(
             STD,
-            "text".into(),
-            "std.text".into(),
-            "grz_text".into(),
-            "std/text.grz".into(),
+            name.into(),
+            format!("std.{name}"),
+            format!("grz_{name}"),
+            format!("std/{name}.grz"),
             text.to_string(),
         );
     }
@@ -369,6 +377,9 @@ struct Loader<'a> {
     parse_on: std::collections::HashSet<String>,
     /// Whether a module calls a function of `str` that `std.text` provides.
     text_used: bool,
+    /// Whether a module names `Iterator` or asks for one with `iter()`, both
+    /// of `std.iter`, imported or not.
+    iter_used: bool,
 }
 
 impl Loader<'_> {
@@ -422,6 +433,11 @@ impl Loader<'_> {
         self.text_used |= toks.windows(3).any(|w| {
             matches!((&w[0].tok, &w[1].tok, &w[2].tok),
                 (Tok::Dot, Tok::Ident(n), Tok::LParen) if n == "fit")
+        });
+        self.iter_used |= toks.windows(3).any(|w| {
+            matches!(&w[0].tok, Tok::Ident(n) if n == "Iterator")
+                || matches!((&w[0].tok, &w[1].tok, &w[2].tok),
+                    (Tok::Dot, Tok::Ident(n), Tok::LParen) if n == "iter")
         });
         let mut ast = parse(toks, self.diags);
         if key.starts_with("std.") {

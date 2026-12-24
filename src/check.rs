@@ -954,6 +954,9 @@ impl<'a> Checker<'a> {
                 span,
             } => {
                 let it = self.expr(iter, None);
+                if let Some(elem) = self.item_of(&it.ty) {
+                    return self.for_items((var, *var_span), it, elem, body, *span);
+                }
                 // A `for` over a list walks a view of it that a hidden
                 // variable holds until the loop ends, so the list is frozen
                 // for the whole loop (Chapter 16).
@@ -1011,7 +1014,7 @@ impl<'a> Checker<'a> {
                                 "E0201",
                                 iter.span,
                                 format!(
-                                    "`for` goes through an array or a slice, found `{}`",
+                                    "`for` goes through an array, a slice or an iterator, found `{}`",
                                     self.tyname(other)
                                 ),
                             )
@@ -4360,6 +4363,131 @@ impl<'a> Checker<'a> {
         ))
     }
 
+    /// What the iterator gives, when the type is one.
+    fn item_of(&self, ty: &Ty) -> Option<Ty> {
+        let base = self.sigs.iterator()?;
+        let args = match ty {
+            Ty::Dyn(i, true) => {
+                let (b, args) = self.sigs.iface_parts(*i);
+                (b == base).then(|| args.to_vec())?
+            }
+            _ => self.sigs.declared_args(ty, base, &self.env)?,
+        };
+        match args.into_iter().next()? {
+            GenArg::Ty(t) => Some(t),
+            GenArg::Val(_) => None,
+        }
+    }
+
+    /// What an array, a slice, a text or a list has inside.
+    fn elem_of(&self, ty: &Ty) -> Option<Ty> {
+        match ty {
+            Ty::Array(t, _) | Ty::Slice(t, _) => Some((**t).clone()),
+            _ => self.walk_elem(ty),
+        }
+    }
+
+    /// `items.iter()`: the function of `std.iter` that walks a slice, for
+    /// what is accepted as one. An element that is not copied is `E0701`.
+    fn iter_of(&mut self, base: &Expr, ty: &Ty, at: Span, span: Span) -> TExpr {
+        let elem = self.elem_of(ty).expect("a type with elements");
+        let copy = crate::ifaces::core_id(crate::ifaces::Core::Copy);
+        if !self.sigs.implements(&elem, copy, &self.env) {
+            let shown = self.tyname(&elem);
+            self.diags.push(
+                Diagnostic::new(
+                    "E0701",
+                    at,
+                    format!("`iter` gives a copy of each element, and `{shown}` is not copied"),
+                )
+                .label(format!("elements of type `{shown}`"))
+                .help("walk the positions, with `for (i in 0..n)`"),
+            );
+            return error_expr(span);
+        }
+        let m = self.sigs.modules.iter().find(|m| m.key == "std.iter");
+        let Some(ItemRef::Template(t)) = m.and_then(|m| m.items.get("iter")).copied() else {
+            unreachable!("the loader brings `std.iter` in for a call of `iter`")
+        };
+        let made = self.sigs.instance(t, &[GenArg::Ty(elem)], span);
+        match made.and_then(|i| self.sigs.instances[i].fid) {
+            Some(f) => self.call_fn(f, None, std::slice::from_ref(base), span),
+            // Made in the next round (research.md R1).
+            None => error_expr(span),
+        }
+    }
+
+    /// `for (x in it)` over an iterator, as the book writes it: a variable
+    /// that keeps the iterator, and `while (it.next() is some x) { ... }`.
+    /// An item that may be a resource is taken by a `switch`, which keeps
+    /// it.
+    fn for_items(
+        &mut self,
+        (var, var_span): (&str, Span),
+        it: TExpr,
+        elem: Ty,
+        body: &ast::Block,
+        span: Span,
+    ) -> Option<TStmt> {
+        let at = it.span;
+        let node = |kind: ExprKind| Expr {
+            kind,
+            span: at,
+            paren: false,
+        };
+        self.scopes.push(Vec::new());
+        let ty = it.ty.clone();
+        let it = self.consume(it);
+        let id = self.declare("#for", ty, true, span);
+        self.locals[id].c_name = format!("grz_for{id}");
+        let name = node(ExprKind::Name("#for".into()));
+        let next = node(ExprKind::Field(Box::new(name), "next".into(), at));
+        let next = node(ExprKind::Call(Box::new(next), Vec::new()));
+        let pat = |kind: ast::PatKind| ast::Pattern {
+            kind,
+            span: var_span,
+        };
+        let some = pat(ast::PatKind::Some(Some(Box::new(pat(match var {
+            "_" => ast::PatKind::Wild,
+            _ => ast::PatKind::Bind(var.into()),
+        })))));
+        let walk = if self.sigs.is_resource(&elem) {
+            let case = |p: ast::Pattern, body: ast::Block| ast::Case {
+                patterns: vec![p],
+                body,
+                span: var_span,
+            };
+            let end = ast::Block {
+                stmts: vec![Stmt::Break(at)],
+                span: at,
+            };
+            let pick = Stmt::Switch {
+                scrutinee: next,
+                cases: vec![case(some, body.clone()), case(pat(ast::PatKind::None), end)],
+                span,
+            };
+            Stmt::While {
+                cond: node(ExprKind::Bool(true)),
+                body: ast::Block {
+                    stmts: vec![pick],
+                    span: body.span,
+                },
+                span,
+            }
+        } else {
+            Stmt::While {
+                cond: node(ExprKind::Is(Box::new(next), Box::new(some))),
+                body: body.clone(),
+                span,
+            }
+        };
+        let walk = self.stmt(&walk);
+        self.scopes.pop();
+        let mut all = vec![TStmt::Let(id, it, span)];
+        all.extend(walk);
+        Some(TStmt::Block(all, span))
+    }
+
     /// The element type of a struct with `@sequence`.
     fn seq_elem(&self, ty: &Ty) -> Option<Ty> {
         let Ty::Struct(s) = ty else { return None };
@@ -4921,6 +5049,9 @@ impl<'a> Checker<'a> {
                         let f = self.expr(callee, None);
                         return self.call_value(f, args, span);
                     }
+                }
+                if method == "iter" && args.is_empty() && self.elem_of(&b.ty).is_some() {
+                    return self.iter_of(base, &b.ty, *mspan, span);
                 }
                 let has = self.sigs.has_method(&b.ty, method, &self.env);
                 if !has && !matches!(b.ty, Ty::Dyn(..)) {
@@ -5698,7 +5829,9 @@ impl<'a> Checker<'a> {
         }
         // In an instance, what the interface of a `T` requires is called on
         // the type that has it: the template says what it may call.
-        let instance = self.sigs.concrete_inst(self.fn_id);
+        // So is the `next` a `for` calls.
+        let instance = self.sigs.concrete_inst(self.fn_id)
+            || matches!(recv.kind, TExprKind::Local(id) if self.locals[id].name == "#for");
         if module != self.module && !self.sigs.fns[f].is_pub && !instance {
             self.private_fn(f, name, &sname, span);
         }

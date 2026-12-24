@@ -28,6 +28,13 @@ pub struct List<T, usize N> : Zero {
         list.count += 1;
     }
 
+    /// Adds each value of an iterator, until one does not fit.
+    pub void!Error add_all<I: Iterator<T>>(ref Self list, I it) {
+        for (x in it) {
+            try list.push(x);
+        }
+    }
+
     pub T? pop(ref Self list) {
         if (list.count == 0) {
             return none;
@@ -97,6 +104,13 @@ pub ref struct List<T> {
         }
         list.data[list.count] = value;
         list.count += 1;
+    }
+
+    /// Adds each value of an iterator, until one does not fit.
+    pub void!mem.Error add_all<I: Iterator<T>>(ref Self list, I it) {
+        for (x in it) {
+            try list.push(x);
+        }
     }
 
     pub T? pop(ref Self list) {

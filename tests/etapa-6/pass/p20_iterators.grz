@@ -1,0 +1,159 @@
+// expect-stdout:
+// 6 3 10 5 16 8 4 2 1 
+// 112 true true
+// 27 41 31 47 
+// 27 2
+// 7288
+// true 82
+// 55 110
+// 55 0
+// 3
+// 551
+// 2 3
+// 2
+// 1 3 
+// 3 true
+// 4 6
+// 3 2
+// 9
+
+import std.io;
+import std.list: List;
+
+/// The sequence of Chapter 3.
+struct Hailstone : Copy, Iterator<u64> {
+    u64 n;
+    bool done;
+
+    Hailstone start(u64 n) {
+        return { .n = n };
+    }
+
+    u64? next(ref Self it) {
+        if (it.done) {
+            return none;
+        }
+        u64 value = it.n;
+        if (value == 1) {
+            it.done = true;
+        } else if (value % 2 == 0) {
+            it.n = value / 2;
+        } else {
+            it.n = 3 * value + 1;
+        }
+        return value;
+    }
+}
+
+bool printable(u8 b) {
+    return b >= 32 && b < 127;
+}
+
+u64 sum<I: Iterator<u64>>(I it) {
+    u64 total = 0;
+    for (x in it) {
+        total += x;
+    }
+    return total;
+}
+
+u64 through(ref dyn Iterator<u64> it) {
+    u64 total = 0;
+    for (x in it) {
+        total += x;
+    }
+    return total;
+}
+
+T? last<T: Copy, I: Iterator<T>>(I it) {
+    T? found = none;
+    for (x in it) {
+        found = x;
+    }
+    return found;
+}
+
+u64 first_even(Hailstone h) {
+    for (x in h) {
+        if (x % 2 == 0) {
+            return x;
+        }
+    }
+    return 0;
+}
+
+void main() {
+    for (n in Hailstone.start(6)) {
+        io.print("{n} ");
+    }
+    io.println("");
+
+    Hailstone h = Hailstone.start(27);
+    u64 ceiling = 1000;
+    io.println("{} {} {}", h.count(), h.any(n => n > ceiling), h.all(n => n > 0));
+    for (n in h.filter(n => n % 2 == 1).limit(4)) {
+        io.print("{n} ");
+    }
+    io.println("");
+    // The variable did not walk: the loop took a copy.
+    io.println("{} {}", h.n, h.skip(110).map(n => n * 10).count());
+    if (h.find(n => n > 5000) is some n) {
+        io.println("{n}");
+    }
+    io.println("{} {}", h.find(n => n == 0) == none, first_even(h));
+
+    Hailstone six = Hailstone.start(6);
+    io.println("{} {}", sum(six), sum(six.map(n => n * 2)));
+    io.println("{} {}", through(&six), six.count());
+    if (last(Hailstone.start(12).limit(3)) is some n) {
+        io.println("{n}");
+    }
+
+    // break, continue, defer and a loop in another.
+    u64 total = 0;
+    for (a in Hailstone.start(5)) {
+        defer total += 100;
+        if (a == 16) {
+            continue;
+        }
+        if (a == 2) {
+            break;
+        }
+        for (b in Hailstone.start(2)) {
+            total += a * b;
+        }
+    }
+    io.println("{total}");
+
+    // Over what has elements: an array, a slice, a text and a list.
+    u8[5] data = { 1, 65, 200, 32, 10 };
+    io.println("{} {}", data.iter().filter(printable).count(), data[1..4].iter().count());
+    io.println("{}", "a b c".iter().filter(b => b == ' ').count());
+    str[2] names = { "a", "bcd" };
+    for (size in names.iter().map(s => s.len())) {
+        io.print("{size} ");
+    }
+    io.println("");
+
+    List<u64, 4> odd = {};
+    try odd.add_all(h.filter(n => n % 2 == 1).limit(3)) else panic("full");
+    io.println("{} {}", odd.len(), odd.iter().all(n => n % 2 == 1));
+    try odd.add_all(Hailstone.start(6)) else {
+        io.println("{} {}", odd.len(), odd[3]);
+    }
+
+    // A closure that changes what is around it.
+    u32 calls = 0;
+    usize kept = data.iter().filter(b => {
+            calls += 1;
+            return b > 20;
+        }).limit(2).count();
+    io.println("{calls} {kept}");
+
+    // A loop that does not use the value.
+    usize turns = 0;
+    for (_ in Hailstone.start(6)) {
+        turns += 1;
+    }
+    io.println("{turns}");
+}

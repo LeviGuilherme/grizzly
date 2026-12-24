@@ -983,6 +983,16 @@ impl Sigs {
         })
     }
 
+    /// `Iterator<T>`, of `std.iter`, known without an import, when the
+    /// program uses it.
+    pub fn iterator(&self) -> Option<usize> {
+        let m = self.modules.iter().find(|m| m.key == "std.iter")?;
+        match m.items.get("Iterator") {
+            Some(ItemRef::Iface(i)) => Some(*i),
+            _ => None,
+        }
+    }
+
     /// The functions declared inside a struct or an enum.
     pub fn fns_of(&self, ty: &Ty) -> Option<&HashMap<String, usize>> {
         match ty {
@@ -3880,7 +3890,10 @@ pub fn resolve_iface(
                 diags.error("E0103", span, format!("`{name}` is not an interface"));
                 return None;
             }
-            None => crate::ifaces::CORE.iter().position(|(_, n)| *n == name),
+            None => crate::ifaces::CORE
+                .iter()
+                .position(|(_, n)| *n == name)
+                .or_else(|| sigs.iterator().filter(|_| name == "Iterator")),
         },
     };
     if found.is_none() {
