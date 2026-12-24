@@ -27,8 +27,8 @@ In the performance suite, the programs that add in a loop or walk a chain of ite
 
 - **One check at the end of the loop**, for unsigned sums: as fast, and allowed only when nothing else in the loop can trap, print or be read, so that nobody sees that the trap came late. The test before the block has no such limits and serves signed numbers too.
 - **A flag kept at each turn**: it still stops the vector instructions.
-- **Aligning loops by default** (IMP-063): measured in `bench/flags.py` with 32 and 64 bytes. It gains up to 40% in some programs on one processor and loses 20% in others on another one, and changes nothing on arm64. Left out.
+- **Aligning loops by default** (IMP-063): measured in `bench/flags.py` with 32 and 64 bytes. On x86_64 it gains 36% in one program and loses 27% in another, which change from one machine to the next, and the mean stays at 1.01; on arm64 and on Windows it changes nothing. Left out.
 
 ## Consequences
 
-`list_ops`, `letters` and `iter_chain` are faster than Rust, with every check in place. `list_ops` grew by a few hundred bytes. Checked by `tests/etapa-6/`: `p34`, `p35` and `t13`.
+`list_ops`, `letters` and `iter_chain` went from 1.4 times the time of Rust to about the same or less, with every check in place. The executables grew by 1%. Checked by `tests/etapa-6/`: `p34`, `p35` and `t13`.

@@ -18,6 +18,7 @@ Every number is from 2026-12-24, on one x86_64 machine with Clang 18 and Rust wi
 
 ## R3. One loop for a chain (IMP-073, IMP-066, IMP-068)
 
+- **Found while implementing** (2026-12-24): with the Clang 23 of the installer, `iter_chain` took 2.7 times as long as Rust when the values to skip were asked with `next`: the C compiler unrolled the whole chain once for each of them and had no registers left for the main loop. Each `skip` is now a loop over the source too, and the ratio is 1.00.
 - **Decision**: a `for` over the iterators of the library is written as the loop of its source, with the other steps inside it: `filter` goes to the next turn, `map` changes the value, `skip` is a loop before the main one, and `limit` leaves as soon as it has enough. An iterator of the program is asked with `next`, as today, and may be the source.
 - **Evidence**: `iter_chain`: 304 with `next`, 223 as one loop, 208 with `skip` before it, Rust 228. `letters` with the walk as one loop and R2: 152, Rust 194.
 
@@ -36,7 +37,7 @@ Every number is from 2026-12-24, on one x86_64 machine with Clang 18 and Rust wi
 ## R6. The alignment of loops (IMP-063)
 
 - **Observed**: the same machine code moved by a few bytes changes `letters` by 20% and `iter_chain` by 15%. Aligned at 32 bytes, `letters` goes from 371 to 253, `probe` from 139 to 132 and `ring_buffer` from 137 to 148; at 64, `iter_chain` from 308 to 401.
-- **Measured** (2026-12-24, `bench/flags.py`, geometric mean of 14 programs, 32 and 64 bytes): 0.96 and 0.90 on the first x86_64 machine, 1.02 and 1.00 on a GitHub runner of the same architecture, 1.00 and 1.00 on Linux arm64. `generic_queue` loses 22% on the runner with either.
+- **Measured** (2026-12-24, `bench/flags.py`, geometric mean of 14 programs with 32 and with 64 bytes): 1.01 and 1.01 on x86_64 with the Clang 23 of the installer, 1.02 and 1.00 on a GitHub runner with Linux x86_64, 1.00 and 1.00 on Linux arm64, 0.99 and 0.99 on Windows. One program gains 36% where another loses 27%, and they are not the same ones on two machines. The measure on macOS did not finish.
 - **Decision**: no alignment by default. Where a loop falls is luck, and a flag moves it without making it better. `GRIZZLY_CFLAGS` is there for who measured the machine the program runs on.
 
 ## R7. Keys chosen by an attacker (IMP-074)
