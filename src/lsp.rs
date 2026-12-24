@@ -329,6 +329,7 @@ fn tell(sigs: &Sigs, prog: &Program, sources: &SourceMap, def: &Def) -> Option<T
             };
             let file = match ty {
                 Ty::Struct(s) if *s == crate::sigs::WRITER => "io",
+                Ty::File => "fs",
                 _ => "language",
             };
             listed(list, name, file, true)?

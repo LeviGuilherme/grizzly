@@ -5154,6 +5154,8 @@ impl<'a> Checker<'a> {
                     return self.iter_of(base, &b.ty, *mspan, span);
                 }
                 if method == "read" && b.ty == Ty::File {
+                    let word = crate::names::Def::Member(Ty::File, true, method.clone());
+                    crate::names::record(*mspan, word);
                     return self.read_block(base, args, *mspan, span);
                 }
                 if method == "runes" && args.is_empty() && self.textual(&b.ty) {
