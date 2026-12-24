@@ -1040,6 +1040,7 @@ impl Sigs {
             Ty::Float(crate::types::FloatTy::F32) => "f32".into(),
             Ty::Float(crate::types::FloatTy::F64) => "f64".into(),
             Ty::Bool => "bool".into(),
+            Ty::Rune => "rune".into(),
             Ty::Void => "void".into(),
             Ty::Struct(s) => self.structs[s.0].name.clone(),
             Ty::Array(t, n) if crate::types::is_unknown_len(*n) => {
@@ -3527,8 +3528,10 @@ impl ConstEval<'_, '_> {
                 _ => self.mismatch(sigs, e.span, ty, "an integer"),
             },
             ExprKind::Char(c) => match ty {
-                Ty::Int(IntTy::U8) => Some(ConstVal::Int(*c as i128)),
-                _ => self.mismatch(sigs, e.span, ty, "`u8`"),
+                Ty::Int(IntTy::U8) if c.is_ascii() => Some(ConstVal::Int(*c as i128)),
+                Ty::Rune => Some(ConstVal::Int(*c as i128)),
+                _ if c.is_ascii() => self.mismatch(sigs, e.span, ty, "`u8`"),
+                _ => self.mismatch(sigs, e.span, ty, "`rune`"),
             },
             ExprKind::Float(f) => match ty {
                 Ty::Float(_) => Some(ConstVal::Float(*f)),
@@ -3675,7 +3678,7 @@ impl ConstEval<'_, '_> {
     ) -> Option<ConstVal> {
         if items.is_empty() {
             return match ty {
-                Ty::Struct(_) | Ty::Array(..) | Ty::Int(_) | Ty::Float(_) | Ty::Bool => {
+                Ty::Struct(_) | Ty::Array(..) | Ty::Int(_) | Ty::Float(_) | Ty::Bool | Ty::Rune => {
                     Some(ConstVal::Zero)
                 }
                 _ => self.mismatch(sigs, span, ty, "`{}`"),
@@ -4811,6 +4814,7 @@ fn mangle_args(sigs: &Sigs, args: &[GenArg]) -> String {
             Ty::Float(crate::types::FloatTy::F32) => "f32".into(),
             Ty::Float(crate::types::FloatTy::F64) => "f64".into(),
             Ty::Bool => "bool".into(),
+            Ty::Rune => "rune".into(),
             Ty::Void => "void".into(),
             Ty::Struct(s) => sigs.structs[s.0].c_name.clone(),
             Ty::Enum(e) => sigs.enums[e.0].c_name.clone(),

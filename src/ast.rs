@@ -428,8 +428,10 @@ pub enum PatKind {
     Wild,
     /// A name: any value, kept in a new variable.
     Bind(String),
-    /// A fixed integer or character.
+    /// A fixed integer.
     Int(i128),
+    /// A fixed letter: a `rune`, or a number when it is of ASCII.
+    Char(char),
     /// A fixed text.
     Str(Vec<u8>),
     /// `Type.Variant`, with the patterns of its data when written.
@@ -550,7 +552,7 @@ pub enum ExprKind {
     Int(u128),
     Float(f64),
     Bool(bool),
-    Char(u8),
+    Char(char),
     Str(Vec<u8>),
     Name(String),
     Field(Box<Expr>, String, Span),

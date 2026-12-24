@@ -57,6 +57,7 @@ pub fn emit_program(
         name: PROGRAM_HEADER.into(),
         text: header(sigs, fns),
     });
+    let (library, silent) = library_fns(sigs, fns, fields, sources);
     for (mi, m) in sigs.modules.iter().enumerate() {
         let mut text = String::new();
         let _ = writeln!(
@@ -127,10 +128,13 @@ pub fn emit_program(
         }
         for f in fns.iter().filter(|f| sigs.fns[f.id].module == mi) {
             text.push('\n');
-            text += &function(sigs, f, fields, sources);
+            match library.get(&f.id) {
+                Some(t) => text += t,
+                None => text += &function(sigs, f, fields, sources, &silent),
+            }
             if let Some(c) = &f.contract {
                 text.push('\n');
-                text += &contract_fn(sigs, f, c, sources);
+                text += &contract_fn(sigs, f, c, sources, &silent);
             }
         }
         files.push(CFile {
@@ -139,6 +143,62 @@ pub fn emit_program(
         });
     }
     files
+}
+
+/// The functions of the library in C, and the ones that never read
+/// `grz_site`, themselves or through the ones they call: the program does not
+/// write it before calling them, which is two writes less in each turn of a
+/// loop over an iterator.
+fn library_fns(
+    sigs: &Sigs,
+    fns: &[TFn],
+    fields: &FieldRanges,
+    sources: &SourceMap,
+) -> (HashMap<usize, String>, HashSet<usize>) {
+    let none = HashSet::new();
+    let is_std = |f: usize| crate::modules::is_std(&sigs.modules[sigs.fns[f].module].key);
+    let texts: HashMap<usize, String> = fns
+        .iter()
+        .filter(|f| is_std(f.id))
+        .map(|f| (f.id, function(sigs, f, fields, sources, &none)))
+        .collect();
+    let by_name: HashMap<&str, usize> = texts
+        .keys()
+        .map(|&f| (sigs.fns[f].c_name.as_str(), f))
+        .collect();
+    let mut silent = HashSet::new();
+    let mut calls: HashMap<usize, Vec<usize>> = HashMap::new();
+    for f in fns.iter().filter(|f| is_std(f.id) && f.contract.is_none()) {
+        // What a call through an address, a drop or a derived function
+        // reaches is not looked for.
+        let mut reads = false;
+        let mut called = Vec::new();
+        for line in texts[&f.id].lines() {
+            // Kept around a call of the program's code, and put back.
+            let l = line.trim_start();
+            if l.starts_with("grz_site_t ") || l.starts_with("grz_site = ") {
+                continue;
+            }
+            reads |= ["grz_site", ".call(", "->", "grz_drop_", "grz_hash_grz_"]
+                .iter()
+                .any(|w| l.contains(w))
+                || l.replace("grz_eq_grz_sl_u8", "").contains("grz_eq_grz_");
+            let words = l.split(|c: char| !c.is_ascii_alphanumeric() && c != '_');
+            called.extend(words.filter_map(|w| by_name.get(w)).filter(|c| **c != f.id));
+        }
+        if !reads {
+            silent.insert(f.id);
+            calls.insert(f.id, called);
+        }
+    }
+    loop {
+        let before = silent.len();
+        let kept = silent.clone();
+        silent.retain(|f| calls[f].iter().all(|c| kept.contains(c)));
+        if silent.len() == before {
+            return (texts, silent);
+        }
+    }
 }
 
 /// The script of `src/rt/debug/grizzly_gdb.py` in the program's
@@ -204,6 +264,7 @@ fn mangle(sigs: &Sigs, ty: &Ty) -> String {
         Ty::Float(FloatTy::F32) => "f32".into(),
         Ty::Float(FloatTy::F64) => "f64".into(),
         Ty::Bool => "bool".into(),
+        Ty::Rune => "rune".into(),
         Ty::Struct(s) => sigs.structs[s.0].c_name.clone(),
         Ty::Array(t, n) => format!("arr_{}_{n}", mangle(sigs, t)),
         Ty::Slice(t, _) => format!("sl_{}", mangle(sigs, t)),
@@ -241,6 +302,8 @@ pub fn c_type(sigs: &Sigs, ty: &Ty) -> String {
         Ty::Float(FloatTy::F32) => "float".into(),
         Ty::Float(FloatTy::F64) => "double".into(),
         Ty::Bool => "bool".into(),
+        // A name of its own, so a debugger shows the letter.
+        Ty::Rune => "grz_rune".into(),
         Ty::Struct(s) => sigs.structs[s.0].c_name.clone(),
         Ty::Array(..) | Ty::Slice(..) => format!("grz_{}", mangle(sigs, ty)),
         Ty::File => "grz_file".into(),
@@ -603,7 +666,7 @@ fn hash_expr(sigs: &Sigs, ty: &Ty, v: &str) -> String {
             format!("grz_hash_{}({v})", c_type(sigs, ty))
         }
         Ty::Enum(e) if sigs.enums[e.0].has_data() => format!("grz_hash_{}({v})", c_type(sigs, ty)),
-        Ty::Int(_) | Ty::Ranged(_) | Ty::Bool | Ty::Enum(_) => {
+        Ty::Int(_) | Ty::Ranged(_) | Ty::Bool | Ty::Rune | Ty::Enum(_) => {
             format!("grz_hash_int((uint64_t)({v}))")
         }
         _ => {
@@ -1461,7 +1524,7 @@ fn define_enum(
 /// Whether `{}` writes values of the type.
 fn printable(sigs: &Sigs, ty: &Ty) -> bool {
     match ty {
-        Ty::Int(_) | Ty::Float(_) | Ty::Bool => true,
+        Ty::Int(_) | Ty::Float(_) | Ty::Bool | Ty::Rune => true,
         Ty::Slice(..) => *ty == Ty::str(),
         Ty::Enum(e) => sigs.enums[e.0]
             .variants
@@ -1482,6 +1545,7 @@ fn print_call_to(sigs: &Sigs, ty: &Ty, s: &str, w: &str) -> String {
         Ty::Int(it) if it.signed() => format!("grz_{w}_s((int64_t){s});"),
         Ty::Int(_) => format!("grz_{w}_u((uint64_t){s});"),
         Ty::Bool => format!("grz_{w}_bool({s});"),
+        Ty::Rune => format!("grz_{w}_rune({s});"),
         Ty::Slice(..) => format!("grz_{w}_str({s});"),
         Ty::Enum(_) => format!("grz_{w}_{}({s});", c_type(sigs, ty)),
         _ => format!("grz_{w}_f((double){s});"),
@@ -1783,7 +1847,13 @@ fn is_place(e: &TExpr) -> bool {
     }
 }
 
-fn function(sigs: &Sigs, f: &TFn, fields: &FieldRanges, sources: &SourceMap) -> String {
+fn function(
+    sigs: &Sigs,
+    f: &TFn,
+    fields: &FieldRanges,
+    sources: &SourceMap,
+    silent: &HashSet<usize>,
+) -> String {
     let info = &sigs.fns[f.id];
     let head = format!(
         "#line {} {}",
@@ -1794,6 +1864,7 @@ fn function(sigs: &Sigs, f: &TFn, fields: &FieldRanges, sources: &SourceMap) -> 
         sigs,
         f,
         sources,
+        silent,
         out: String::new(),
         indent: 1,
         tmp: 0,
@@ -1844,7 +1915,13 @@ fn function(sigs: &Sigs, f: &TFn, fields: &FieldRanges, sources: &SourceMap) -> 
     )
 }
 
-fn contract_fn(sigs: &Sigs, f: &TFn, contract: &TExpr, sources: &SourceMap) -> String {
+fn contract_fn(
+    sigs: &Sigs,
+    f: &TFn,
+    contract: &TExpr,
+    sources: &SourceMap,
+    silent: &HashSet<usize>,
+) -> String {
     let info = &sigs.fns[f.id];
     let head = format!(
         "#line {} {}",
@@ -1855,6 +1932,7 @@ fn contract_fn(sigs: &Sigs, f: &TFn, contract: &TExpr, sources: &SourceMap) -> S
         sigs,
         f,
         sources,
+        silent,
         out: String::new(),
         indent: 1,
         tmp: 0,
@@ -1901,6 +1979,8 @@ struct FnEmitter<'a> {
     sigs: &'a Sigs,
     f: &'a TFn,
     sources: &'a SourceMap,
+    /// The functions of the library that never read `grz_site`.
+    silent: &'a HashSet<usize>,
     out: String,
     indent: usize,
     tmp: usize,
@@ -1952,7 +2032,7 @@ struct Choice<'t> {
 fn pure(e: &TExpr) -> bool {
     match &e.kind {
         TExprKind::Int(_) | TExprKind::Bool(_) | TExprKind::Local(_) => {
-            matches!(e.ty, Ty::Int(_) | Ty::Bool)
+            matches!(e.ty, Ty::Int(_) | Ty::Bool | Ty::Rune)
         }
         TExprKind::Widen(x) => pure(x),
         TExprKind::Unary(_, x, _) => pure(x),
@@ -2041,7 +2121,7 @@ impl FnEmitter<'_> {
     /// Before a call from the program into the standard library: the place
     /// its checks report.
     fn site(&mut self, callee: usize, span: Span) {
-        if self.in_std(callee) && !self.in_std(self.f.id) {
+        if self.in_std(callee) && !self.in_std(self.f.id) && !self.silent.contains(&callee) {
             self.set_site(span);
         }
     }
@@ -2077,7 +2157,7 @@ impl FnEmitter<'_> {
         operand: &TExpr,
         later: impl IntoIterator<Item = &'e TExpr>,
     ) -> String {
-        let scalar = matches!(operand.ty, Ty::Int(_) | Ty::Bool | Ty::Float(_));
+        let scalar = matches!(operand.ty, Ty::Int(_) | Ty::Bool | Ty::Rune | Ty::Float(_));
         let constant = matches!(
             operand.kind,
             TExprKind::Int(_) | TExprKind::Bool(_) | TExprKind::Float(_)
@@ -2153,7 +2233,7 @@ impl FnEmitter<'_> {
             }
             _ => return None,
         };
-        let simple = |e: &TExpr| matches!(e.ty, Ty::Int(_) | Ty::Bool) && pure(e);
+        let simple = |e: &TExpr| matches!(e.ty, Ty::Int(_) | Ty::Bool | Ty::Rune) && pure(e);
         if !simple(then_v) || !simple(els_v) {
             return None;
         }
@@ -2636,7 +2716,7 @@ impl FnEmitter<'_> {
             Ty::Struct(s) if !kept => self.sigs.structs[s.0]
                 .closure
                 .as_ref()
-                .is_some_and(|c| self.in_std(c.f)),
+                .is_some_and(|c| self.in_std(c.f) && !self.silent.contains(&c.f)),
             _ => true,
         };
         if std && !self.in_std(self.f.id) {
@@ -3125,6 +3205,21 @@ impl FnEmitter<'_> {
                         let v = self.temp(&args[0].ty, &vals[0]);
                         format!("grz_utf8_bad({v}.ptr, {v}.len)")
                     }
+                    Builtin::MemNextRune => {
+                        let v = self.temp(&args[0].ty, &vals[0]);
+                        format!("grz_next_rune({v}.ptr, {})", vals[1])
+                    }
+                    Builtin::MemPutRune => {
+                        let v = self.temp(&args[0].ty, &vals[0]);
+                        self.line(&format!("grz_put_rune({v}.ptr, {});", vals[1]));
+                        return String::new();
+                    }
+                    Builtin::RuneFrom => {
+                        let n = self.temp(&args[0].ty, &vals[0]);
+                        let t = c_type(self.sigs, &e.ty);
+                        format!("(({t}){{ .some = grz_is_rune({n}), .value = grz_is_rune({n}) ? {n} : 0 }})")
+                    }
+                    Builtin::RuneLen => format!("grz_rune_len({})", vals[0]),
                     Builtin::MemPad => format!("grz_pad({}, {})", vals[0], vals[1]),
                     Builtin::SysAlloc => format!("grz_sys_alloc({}, {})", vals[0], vals[1]),
                     Builtin::SysGrow => {

@@ -1,0 +1,6 @@
+// expect-error: E0001 @ 3
+
+const rune[1] MARKS = { 'é' };
+
+void main() {
+}

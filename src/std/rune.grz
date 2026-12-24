@@ -1,0 +1,35 @@
+//! The letters of a text (Chapter 22).
+//!
+//! The language brings this module in by itself, for `runes()`. A `str` is
+//! always valid UTF-8, so walking it needs no error and no memory.
+
+import std.mem;
+
+/// What `runes()` gives: each letter of a text, in order.
+pub ref struct Runes : Copy, Iterator<rune> {
+    str text;
+    usize at;
+
+    pub rune? next(ref Self it) {
+        if (it.at >= it.text.len()) {
+            return none;
+        }
+        return mem.next_rune(it.text, &it.at);
+    }
+
+    // Every byte starts a letter, but the ones that continue it.
+    pub usize count(Self it) {
+        usize total = 0;
+        for (b in it.text[it.at..it.text.len()]) {
+            if (b & 0xC0 != 0x80) {
+                total += 1;
+            }
+        }
+        return total;
+    }
+}
+
+/// `text.runes()`: the letters of a text, in order.
+pub Runes runes(str text) {
+    return { .text = text, .at = 0 };
+}

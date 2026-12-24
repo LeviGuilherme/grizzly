@@ -329,6 +329,8 @@ fn is_mem_builtin(name: &str) -> bool {
             | "as_text"
             | "text_len"
             | "text_bad"
+            | "next_rune"
+            | "put_rune"
             | "system_grow"
             | "system_free"
     )
@@ -347,6 +349,10 @@ fn builtin_name(b: Builtin) -> &'static str {
         Builtin::MemAsText => "mem.as_text",
         Builtin::MemTextLen => "mem.text_len",
         Builtin::MemTextBad => "mem.text_bad",
+        Builtin::MemNextRune => "mem.next_rune",
+        Builtin::MemPutRune => "mem.put_rune",
+        Builtin::RuneFrom => "rune.from",
+        Builtin::RuneLen => "len",
         Builtin::MemRenew => "mem.renew",
         Builtin::MemDiscard => "mem.discard",
         Builtin::MemDropEach => "mem.drop_each",
@@ -1261,14 +1267,14 @@ impl<'a> Checker<'a> {
 
     /// Whether `{}` writes a value of the type by itself, with no `show`.
     fn printable_plain(&self, ty: &Ty) -> bool {
-        ty.is_numeric() || *ty == Ty::Bool || *ty == Ty::str() || self.printable(ty)
+        ty.is_numeric() || *ty == Ty::str() || self.printable(ty)
     }
 
-    /// Whether `{}` can write a value of the type: numbers, `bool`, text,
-    /// and enums whose data is all of these.
+    /// Whether `{}` can write a value of the type: numbers, `bool`, letters,
+    /// text, and enums whose data is all of these.
     fn printable(&self, ty: &Ty) -> bool {
         match ty {
-            Ty::Int(_) | Ty::Float(_) | Ty::Bool => true,
+            Ty::Int(_) | Ty::Float(_) | Ty::Bool | Ty::Rune => true,
             Ty::Slice(..) => *ty == Ty::str(),
             Ty::Enum(e) => self.sigs.enums[e.0]
                 .variants
@@ -1764,6 +1770,17 @@ impl<'a> Checker<'a> {
                     TPat::Int(*v)
                 }
                 _ => self.wrong_pattern(p, ty, "a number"),
+            },
+            PatKind::Char(c) => match ty {
+                Ty::Rune => TPat::Int(*c as i128),
+                Ty::Int(_) if c.is_ascii() => {
+                    let number = ast::Pattern {
+                        kind: PatKind::Int(*c as i128),
+                        span: p.span,
+                    };
+                    self.pattern(&number, ty)
+                }
+                _ => self.wrong_pattern(p, ty, if c.is_ascii() { "a number" } else { "a `rune`" }),
             },
             PatKind::Str(bytes) => {
                 if *ty == Ty::str() {
@@ -2725,6 +2742,24 @@ impl<'a> Checker<'a> {
     fn pair(&mut self, l: &Expr, r: &Expr, hint: Option<&Ty>) -> (TExpr, TExpr) {
         let (lf, rf) = (flexible(l), flexible(r));
         let span = l.span.to(r.span);
+        // `r == 'a'`: the letter is a `rune` next to another.
+        let letter = |e: &Expr| match e.kind {
+            ExprKind::Char(c) => Some(c.is_ascii()),
+            _ => None,
+        };
+        match (letter(l), letter(r)) {
+            (Some(true), other) if other != Some(true) => {
+                let b = self.expr(r, None);
+                let a = self.expr(l, Some(&b.ty));
+                return self.unify(a, b, span);
+            }
+            (_, Some(true)) => {
+                let a = self.expr(l, None);
+                let b = self.expr(r, Some(&a.ty));
+                return self.unify(a, b, span);
+            }
+            _ => {}
+        }
         match (lf, rf) {
             (false, false) => {
                 let a = self.expr(l, None);
@@ -2916,6 +2951,7 @@ impl<'a> Checker<'a> {
             Ty::Int(_) => "0".into(),
             Ty::Float(_) => "0.0".into(),
             Ty::Bool => "false".into(),
+            Ty::Rune => "'\\0'".into(),
             Ty::Opt(_) => "none".into(),
             Ty::Ranged(r) => {
                 let info = &self.sigs.ranges[r.0];
@@ -2946,7 +2982,7 @@ impl<'a> Checker<'a> {
         let fields =
             |fs: &[crate::sigs::FieldInfo]| fs.iter().all(|f| self.all_zero(&f.ty, depth + 1));
         match ty {
-            Ty::Int(_) | Ty::Float(_) | Ty::Bool | Ty::Opt(_) | Ty::Slice(..) => true,
+            Ty::Int(_) | Ty::Float(_) | Ty::Bool | Ty::Rune | Ty::Opt(_) | Ty::Slice(..) => true,
             Ty::Ranged(r) => self.sigs.ranges[r.0].holds(0),
             Ty::Array(t, _) => self.all_zero(t, depth + 1),
             Ty::Struct(s) => {
@@ -3051,7 +3087,13 @@ impl<'a> Checker<'a> {
             },
             ExprKind::Int(v) => self.int_literal(*v as i128, expected, e.span),
             ExprKind::Char(c) => {
-                let mut t = texpr(TExprKind::Int(*c as i128), Ty::Int(IntTy::U8), e.span);
+                // A letter of ASCII is a number, unless a `rune` goes here.
+                let ty = match expected {
+                    Some(Ty::Rune) => Ty::Rune,
+                    _ if !c.is_ascii() => Ty::Rune,
+                    _ => Ty::Int(IntTy::U8),
+                };
+                let mut t = texpr(TExprKind::Int(*c as i128), ty, e.span);
                 t.cval = Some(*c as i128);
                 t
             }
@@ -3496,10 +3538,10 @@ impl<'a> Checker<'a> {
             match op {
                 BinOp::Eq | BinOp::Ne => {
                     ty.is_numeric()
-                        || ty == Ty::Bool
+                        || matches!(ty, Ty::Bool | Ty::Rune)
                         || (matches!(ty, Ty::Struct(_) | Ty::Enum(_)) && self.comparable(&ty))
                 }
-                _ => ty.is_numeric(),
+                _ => ty.is_numeric() || ty == Ty::Rune,
             }
         } else if op.is_bitwise() || op == BinOp::Rem {
             matches!(ty, Ty::Int(_))
@@ -4068,7 +4110,7 @@ impl<'a> Checker<'a> {
 
     fn comparable(&self, ty: &Ty) -> bool {
         match ty {
-            Ty::Int(_) | Ty::Float(_) | Ty::Bool => true,
+            Ty::Int(_) | Ty::Float(_) | Ty::Bool | Ty::Rune => true,
             Ty::Slice(t, _) | Ty::Array(t, _) => self.comparable(t),
             Ty::Struct(s) => self.sigs.structs[s.0]
                 .fields
@@ -4831,6 +4873,15 @@ impl<'a> Checker<'a> {
                 if let Some(t @ Ty::Float(_)) = Ty::from_primitive(n) {
                     return self.convert_float(t, args, span);
                 }
+                if n == "rune" {
+                    self.diags.push(
+                        Diagnostic::new("E0202", span, "not every number is a letter")
+                            .label("a conversion to `rune`")
+                            .help("`rune.from(n)` gives the letter, or `none`"),
+                    );
+                    self.args_only(args);
+                    return error_expr(span);
+                }
                 match self.sigs.lookup(self.module, n) {
                     Some(ItemRef::Fn(f)) => self.call_fn(f, None, args, span),
                     Some(ItemRef::Range(r)) => {
@@ -4898,6 +4949,13 @@ impl<'a> Checker<'a> {
                             }
                             if t == Ty::str() {
                                 return self.str_call(method, *mspan, args, span);
+                            }
+                            if t == Ty::Rune && method == "from" {
+                                let params =
+                                    [param("number", Ty::Int(IntTy::U32), ParamMode::Value)];
+                                let ret = Ty::Opt(Box::new(Ty::Rune));
+                                let (b, name) = (Builtin::RuneFrom, "rune.from");
+                                return self.builtin(b, name, &params, ret, args, span);
                             }
                             if !matches!(t, Ty::Int(_)) {
                                 self.diags.error(
@@ -5053,6 +5111,13 @@ impl<'a> Checker<'a> {
                 if method == "iter" && args.is_empty() && self.elem_of(&b.ty).is_some() {
                     return self.iter_of(base, &b.ty, *mspan, span);
                 }
+                if method == "runes" && args.is_empty() && self.textual(&b.ty) {
+                    let m = self.sigs.modules.iter().position(|m| m.key == "std.rune");
+                    let Some(ItemRef::Fn(f)) = m.and_then(|m| self.sigs.lookup(m, "runes")) else {
+                        unreachable!("the loader brings `std.rune` in for a call of `runes`")
+                    };
+                    return self.call_fn(f, None, std::slice::from_ref(base), span);
+                }
                 let has = self.sigs.has_method(&b.ty, method, &self.env);
                 if !has && !matches!(b.ty, Ty::Dyn(..)) {
                     let word = crate::names::Def::Member(b.ty.clone(), true, method.clone());
@@ -5096,6 +5161,15 @@ impl<'a> Checker<'a> {
                 }
                 if let Some(h) = self.builtin_hash(&b, method, args, span) {
                     return h;
+                }
+                if method == "len" && b.ty == Ty::Rune {
+                    if !args.is_empty() {
+                        self.diags
+                            .error("E0205", span, "`len()` takes no arguments");
+                        self.args_only(args);
+                    }
+                    let len = TExprKind::Builtin(Builtin::RuneLen, vec![b]);
+                    return texpr(len, Ty::Int(IntTy::Usize), span);
                 }
                 if let Ty::Int(it) = b.ty {
                     return self.bit_method(it, b, method, *mspan, args, span);
@@ -6757,6 +6831,20 @@ impl<'a> Checker<'a> {
                     return error_expr(span);
                 }
             },
+            // The number of a letter.
+            Ty::Rune => {
+                let cval = a.cval;
+                let mut n = texpr(
+                    TExprKind::EnumNumber(Box::new(a)),
+                    Ty::Int(IntTy::U32),
+                    span,
+                );
+                n.cval = cval;
+                if kind == ConvKind::Checked && IntTy::U32.widens_to(to) {
+                    return self.coerce(n, &Ty::Int(to), span);
+                }
+                n
+            }
             _ => a,
         };
         if matches!(a.ty, Ty::Opt(_) | Ty::Res(..)) {
@@ -7023,6 +7111,22 @@ impl<'a> Checker<'a> {
                 vec![param("bytes", Ty::bytes(), ParamMode::Value)],
                 usize_ty,
             ),
+            "next_rune" => (
+                Builtin::MemNextRune,
+                vec![
+                    param("text", Ty::str(), ParamMode::Value),
+                    param("at", usize_ty, ParamMode::Ref),
+                ],
+                Ty::Rune,
+            ),
+            "put_rune" => (
+                Builtin::MemPutRune,
+                vec![
+                    param("bytes", u8s(), ParamMode::Ref),
+                    param("letter", Ty::Rune, ParamMode::Value),
+                ],
+                Ty::Void,
+            ),
             "system_alloc" => (
                 Builtin::SysAlloc,
                 vec![
@@ -7258,7 +7362,7 @@ impl<'a> Checker<'a> {
                     continue;
                 }
                 if !(v.ty.is_numeric()
-                    || v.ty == Ty::Bool
+                    || matches!(v.ty, Ty::Bool | Ty::Rune)
                     || v.ty == Ty::str()
                     || (matches!(v.ty, Ty::Enum(_)) && self.printable(&v.ty))
                     || v.ty.is_error())
@@ -7507,6 +7611,7 @@ impl<'a> Checker<'a> {
                 | Ty::Array(..)
                 | Ty::Float(_)
                 | Ty::Bool
+                | Ty::Rune
                 | Ty::Enum(_)
                 | Ty::Opt(_) => texpr(TExprKind::Zero, target, span),
                 // The empty slice: the zero value of a view is one with no

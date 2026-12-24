@@ -70,7 +70,7 @@ pub fn language() -> Vec<Item> {
         .map(|k| item(*k, kind::KEYWORD, ""))
         .collect();
     list.extend(ALL_INTS.iter().map(|t| item(t.name(), kind::KEYWORD, "")));
-    list.extend(["f32", "f64", "bool", "str"].map(|t| item(t, kind::KEYWORD, "")));
+    list.extend(["f32", "f64", "bool", "rune", "str"].map(|t| item(t, kind::KEYWORD, "")));
     list.extend(BUILTINS.iter().map(|(n, d)| item(*n, kind::FUNCTION, *d)));
     list.extend(
         crate::ifaces::CORE

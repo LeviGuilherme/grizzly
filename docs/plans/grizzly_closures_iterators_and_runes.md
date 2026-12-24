@@ -6,7 +6,7 @@ version: v0.6.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-24T03:41:58'
-updated_at: '2026-12-24T04:55:27'
+updated_at: '2026-12-24T05:04:12'
 session_id: null
 tags: []
 supersedes: null
@@ -43,7 +43,9 @@ milestones:
   done_at: '2026-12-24'
   by: LeviGuilherme
 - name: Runes
-  done: false
+  done: true
+  done_at: '2026-12-24'
+  by: LeviGuilherme
 - name: hex-dump
   done: false
 - name: Docs and close
@@ -71,6 +73,9 @@ status_log:
 - at: '2026-12-24T04:55:27'
   by: LeviGuilherme
   note: 'Milestone ''Iterators'' completed: The chain costs the same as the hand-written loop with the same state; against a loop that leaves with break instead of the done flag it is about 10% slower, a weak point for the fifth plan.'
+- at: '2026-12-24T05:04:12'
+  by: LeviGuilherme
+  note: 'Milestone ''Runes'' completed: in a first measure, a walk of 100 MB takes from 8% less to 9% more than chars() of Rust, which is the noise of the machine; the library no longer writes grz_site before a call that cannot trap'
 ---
 
 # Closures, iterators and runes

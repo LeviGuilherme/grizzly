@@ -44,6 +44,7 @@ pub struct Program {
 pub const STD_MODULES: &[(&str, &str)] = &[
     ("closure", include_str!("std/closure.grz")),
     ("iter", include_str!("std/iter.grz")),
+    ("rune", include_str!("std/rune.grz")),
     ("list", include_str!("std/list.grz")),
     ("text", include_str!("std/text.grz")),
     ("map", include_str!("std/map.grz")),
@@ -277,6 +278,7 @@ pub fn load_package(
         parse_on: Default::default(),
         text_used: false,
         iter_used: false,
+        runes_used: false,
     };
     let display = entry.display().to_string();
     let first = loader.add(0, name.clone(), name.clone(), name, display, text);
@@ -298,6 +300,8 @@ pub fn load_package(
             "iter"
         } else if loader.wants_text() && missing(&loader, "text") {
             "text"
+        } else if loader.runes_used && missing(&loader, "rune") {
+            "rune"
         } else {
             break;
         };
@@ -380,6 +384,9 @@ struct Loader<'a> {
     /// Whether a module names `Iterator` or asks for one with `iter()`, both
     /// of `std.iter`, imported or not.
     iter_used: bool,
+    /// Whether a module asks for the letters of a text with `runes()`, of
+    /// `std.rune`.
+    runes_used: bool,
 }
 
 impl Loader<'_> {
@@ -438,6 +445,10 @@ impl Loader<'_> {
             matches!(&w[0].tok, Tok::Ident(n) if n == "Iterator")
                 || matches!((&w[0].tok, &w[1].tok, &w[2].tok),
                     (Tok::Dot, Tok::Ident(n), Tok::LParen) if n == "iter")
+        });
+        self.runes_used |= toks.windows(3).any(|w| {
+            matches!((&w[0].tok, &w[1].tok, &w[2].tok),
+                (Tok::Dot, Tok::Ident(n), Tok::LParen) if n == "runes")
         });
         let mut ast = parse(toks, self.diags);
         if key.starts_with("std.") {

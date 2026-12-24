@@ -205,6 +205,8 @@ pub enum Ty {
     Int(IntTy),
     Float(FloatTy),
     Bool,
+    /// A letter: a code point of Unicode, never a surrogate.
+    Rune,
     Void,
     Struct(StructId),
     Array(Box<Ty>, u64),
@@ -299,6 +301,7 @@ impl Ty {
             "f32" => Ty::Float(FloatTy::F32),
             "f64" => Ty::Float(FloatTy::F64),
             "bool" => Ty::Bool,
+            "rune" => Ty::Rune,
             "str" => Ty::str(),
             _ => return None,
         })

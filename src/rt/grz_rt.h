@@ -52,6 +52,8 @@
 /* The `u8` and `i8` of Grizzly, by their own names: a debugger shows them as
    numbers, not as characters. */
 typedef uint8_t grz_u8;
+/* A letter of Unicode. */
+typedef uint32_t grz_rune;
 typedef int8_t grz_i8;
 #include <stdio.h>
 #include <stdlib.h>
@@ -505,6 +507,52 @@ static inline bool grz_utf8_open(const uint8_t *p, size_t n) {
     return p[0] >= 0xC2 && p[0] < 0xF5 && grz_utf8_letter(p, n, &whole) == n && !whole;
 }
 
+/* A letter of Unicode: a number up to U+10FFFF that is not a surrogate. */
+static inline bool grz_is_rune(uint32_t n) { return n < 0xD800 || (n > 0xDFFF && n <= 0x10FFFF); }
+/* How many bytes a letter takes in UTF-8. */
+static inline size_t grz_rune_len(grz_rune r) {
+    return r < 0x80 ? 1 : r < 0x800 ? 2 : r < 0x10000 ? 3 : 4;
+}
+/* The letter that starts at `p + *at`, in bytes known to be valid UTF-8. `*at`
+ * goes past it. */
+static inline grz_rune grz_next_rune(const uint8_t *p, size_t *at) {
+    p += *at;
+    uint32_t c = p[0];
+    if (c < 0x80) {
+        *at += 1;
+        return c;
+    }
+    if (c < 0xE0) {
+        *at += 2;
+        return (c & 0x1F) << 6 | (p[1] & 0x3F);
+    }
+    uint32_t low = (uint32_t)(p[1] & 0x3F) << 6 | (p[2] & 0x3F);
+    if (c < 0xF0) {
+        *at += 3;
+        return (c & 0x0F) << 12 | low;
+    }
+    *at += 4;
+    return (c & 0x07) << 18 | low << 6 | (p[3] & 0x3F);
+}
+/* The letter in UTF-8, in `grz_rune_len(r)` bytes at `p`. */
+static inline void grz_put_rune(uint8_t *p, grz_rune r) {
+    if (r < 0x80) {
+        p[0] = (uint8_t)r;
+    } else if (r < 0x800) {
+        p[0] = (uint8_t)(0xC0 | r >> 6);
+        p[1] = (uint8_t)(0x80 | (r & 0x3F));
+    } else if (r < 0x10000) {
+        p[0] = (uint8_t)(0xE0 | r >> 12);
+        p[1] = (uint8_t)(0x80 | (r >> 6 & 0x3F));
+        p[2] = (uint8_t)(0x80 | (r & 0x3F));
+    } else {
+        p[0] = (uint8_t)(0xF0 | r >> 18);
+        p[1] = (uint8_t)(0x80 | (r >> 12 & 0x3F));
+        p[2] = (uint8_t)(0x80 | (r >> 6 & 0x3F));
+        p[3] = (uint8_t)(0x80 | (r & 0x3F));
+    }
+}
+
 /* A position `at` where a text of `n` bytes is cut (trap `utf8`): the byte
  * there must not be one that continues a letter. */
 static inline void grz_cut_check(const uint8_t *p, uint64_t at, uint64_t n, const char *f, int l) {
@@ -635,6 +683,11 @@ static inline void grz_print_u(uint64_t v) {
 static inline void grz_print_bool(bool v) {
     if (v) grz_out("true", 4); else grz_out("false", 5);
 }
+static inline void grz_print_rune(grz_rune r) {
+    uint8_t b[4];
+    grz_put_rune(b, r);
+    grz_out(b, grz_rune_len(r));
+}
 static inline void grz_print_f(double v) {
     char b[64];
     int n = snprintf(b, sizeof b, "%g", v);
@@ -647,6 +700,11 @@ static inline void grz_print_str(grz_sl_u8 s) { grz_out(s.ptr, s.len); }
 static inline void grz_eprint_s(int64_t v) { fprintf(stderr, "%lld", (long long)v); }
 static inline void grz_eprint_u(uint64_t v) { fprintf(stderr, "%llu", (unsigned long long)v); }
 static inline void grz_eprint_bool(bool v) { fputs(v ? "true" : "false", stderr); }
+static inline void grz_eprint_rune(grz_rune r) {
+    uint8_t b[4];
+    grz_put_rune(b, r);
+    fwrite(b, 1, grz_rune_len(r), stderr);
+}
 static inline void grz_eprint_f(double v) { fprintf(stderr, "%g", v); }
 static inline void grz_eprint_text(const char *s, size_t n) { fwrite(s, 1, n, stderr); }
 static inline void grz_eprint_str(grz_sl_u8 s) {

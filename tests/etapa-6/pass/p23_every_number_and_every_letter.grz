@@ -1,0 +1,59 @@
+// expect-stdout:
+// 1112064 4382592 0
+// true true 30
+// Error.Full abc 3
+// abcd
+
+import std.io;
+import std.mem;
+import std.text;
+
+void main() {
+    // What the standard says: up to U+10FFFF, without the surrogates.
+    u32 letters = 0;
+    u32 wrong = 0;
+    usize bytes = 0;
+    for (n in u32(0)..0x110100) {
+        bool is_letter = n <= 0x10FFFF && !(n >= 0xD800 && n <= 0xDFFF);
+        if (rune.from(n) is some r) {
+            letters += 1;
+            text.Text<4> t = {};
+            try t.push(r) else panic("a letter takes four bytes at most");
+            bytes += t.len();
+            str s = t;
+            // It comes back as it was, and is valid for whoever checks it.
+            bool same = false;
+            for (back in s.runes()) {
+                same = back == r;
+            }
+            bool valid = str.utf8_prefix(s).len() == t.len();
+            if (!is_letter || u32(r) != n || t.len() != r.len() || !same || !valid) {
+                wrong += 1;
+            }
+        } else {
+            if (is_letter) {
+                wrong += 1;
+            }
+        }
+    }
+    io.println("{letters} {bytes} {wrong}");
+
+    // A text rebuilt letter by letter is the same text.
+    str source = "Olá, mundo! 你好，世界！ Привет 😀 é";
+    text.Text whole = text.new(mem.heap);
+    usize sum = 0;
+    for (r in source.runes()) {
+        try whole.push(r) else panic("sem memória");
+        sum += r.len();
+    }
+    io.println("{} {} {}", whole == source, sum == source.len(), whole.runes().count());
+
+    // A letter that does not fit changes nothing.
+    text.Text<4> small = {};
+    try small.append("abc") else panic("cheio");
+    if (small.push('ã') is err e) {
+        io.println("{e} {small} {}", small.len());
+    }
+    try small.push('d') else panic("cheio");
+    io.println("{small}");
+}

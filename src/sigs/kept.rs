@@ -94,6 +94,7 @@ impl Sigs {
             Ty::Float(FloatTy::F64) => bytes(8),
             Ty::Ranged(r) => self.layout(&Ty::Int(self.ranges[r.0].base)),
             Ty::Bool => bytes(1),
+            Ty::Rune => bytes(4),
             Ty::File | Ty::Ref(..) => bytes(8),
             Ty::Slice(..) | Ty::Dyn(..) | Ty::Fn(_) => Some((16, 8)),
             Ty::Array(t, n) => {

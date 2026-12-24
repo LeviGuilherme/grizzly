@@ -1942,7 +1942,7 @@ impl Parser<'_> {
             }
             Tok::Char(c) => {
                 self.bump();
-                PatKind::Int(c as i128)
+                PatKind::Char(c)
             }
             Tok::Str(s) => {
                 self.bump();

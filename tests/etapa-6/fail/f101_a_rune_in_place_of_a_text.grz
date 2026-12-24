@@ -1,0 +1,8 @@
+// expect-error: E0205 @ 7
+
+import std.text;
+
+void main() {
+    text.Text<8> t = {};
+    try t.append('ã') else panic("cheio");
+}

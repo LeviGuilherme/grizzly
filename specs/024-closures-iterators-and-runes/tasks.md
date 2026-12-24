@@ -32,8 +32,8 @@
 - [ ] T017 The chain against the loop written by hand in `bench/`, and its C read for indirect calls (SC-002)
 
 ## Phase 7: Runes (M7)
-- [ ] T018 Cases of rules 20 to 24, seen failing; the test over every number
-- [ ] T019 `src/lexer.rs`, `src/types.rs`, `src/check.rs`, `src/emit.rs`, `src/std/text.grz`, `src/rt/grz_rt.h` (R7)
+- [x] T018 Cases of rules 20 to 24, seen failing; the test over every number
+- [x] T019 `src/lexer.rs`, `src/types.rs`, `src/check.rs`, `src/emit.rs`, `src/std/text.grz`, `src/rt/grz_rt.h` (R7)
 - [ ] T020 `runes()` against `chars()` of Rust in `bench/` (SC-005)
 
 ## Phase 8: hex-dump (M8)

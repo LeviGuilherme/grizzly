@@ -275,6 +275,16 @@ pub enum Builtin {
     /// `mem.text_bad(bytes)`: how many bytes at the start, one at least, are
     /// the piece that `Text.set_lossy` replaces.
     MemTextBad,
+    /// `mem.next_rune(text, &at)`: the letter that starts at the byte `at` of
+    /// a text, trusted to be there and whole; `at` goes to the next one.
+    MemNextRune,
+    /// `mem.put_rune(bytes, letter)`: the letter in UTF-8 at the start of the
+    /// bytes, trusted to have room for it.
+    MemPutRune,
+    /// `rune.from(n)`: the letter of a number, or `none`.
+    RuneFrom,
+    /// `r.len()`: how many bytes a letter takes in UTF-8.
+    RuneLen,
     /// `mem.renew(const ref dyn Allocator alloc, T[] block, usize count)`: a
     /// block of `count` elements from `alloc` that keeps the elements of
     /// `block` (taken with `allocate` when it is empty, `grow` otherwise), with

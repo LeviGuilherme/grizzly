@@ -1,0 +1,5 @@
+// expect-error: E0602 @ 4
+
+void main() {
+    rune r = rune.from(0xE3);
+}

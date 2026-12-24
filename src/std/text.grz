@@ -39,6 +39,16 @@ pub struct Text<usize N> : Zero, Show {
         text.count += s.len();
     }
 
+    // One letter more, of 1 to 4 bytes.
+    pub void!Error push(ref Self text, rune letter) {
+        usize size = letter.len();
+        if (size > N - text.count) {
+            return Error.Full;
+        }
+        mem.put_rune(&text.bytes[text.count..text.count + size], letter);
+        text.count += size;
+    }
+
     // The bytes as text, with U+FFFD in place of each piece that is not
     // UTF-8. Nothing changes when the result does not fit.
     pub void!Error set_lossy(ref Self text, const u8[] bytes) {
@@ -110,6 +120,16 @@ pub ref struct Text : Show {
             text.bytes[text.count + i] = s[i];
         }
         text.count += s.len();
+    }
+
+    // One letter more, of 1 to 4 bytes.
+    pub void!mem.Error push(ref Self text, rune letter) {
+        usize size = letter.len();
+        if (size > text.bytes.len() - text.count) {
+            try text.grow(text.count + size);
+        }
+        mem.put_rune(&text.bytes[text.count..text.count + size], letter);
+        text.count += size;
     }
 
     // The bytes as text, with U+FFFD in place of each piece that is not

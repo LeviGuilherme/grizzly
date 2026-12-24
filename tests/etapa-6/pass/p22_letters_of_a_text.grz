@@ -1,0 +1,105 @@
+// expect-stdout:
+// a 1 97
+// ç 2 231
+// ã 2 227
+// o 1 111
+// 4 6
+// 1 2
+// a 97
+// a 97 true true
+// true true false true
+// a a com til outra
+// 1 0
+// 0 true
+// true false
+// a1 。3 😀4 
+// 2 158735 界
+// b
+// ? 63
+
+import std.io;
+
+struct Mark {
+    rune letter;
+    u32 times;
+}
+
+const rune DOT = '•';
+const rune[3] MARKS = { 'a', '。', '😀' };
+
+str kind(rune r) {
+    switch (r) {
+        case 'a':
+        return "a";
+        case 'ã':
+        return "a com til";
+        case _:
+        return "outra";
+    }
+}
+
+u32 kind_of_number(u8 b) {
+    switch (b) {
+        case 'a':
+        return 1;
+        case _:
+        return 0;
+    }
+}
+
+rune last(str s) {
+    rune seen = '\0';
+    for (r in s.runes()) {
+        seen = r;
+    }
+    return seen;
+}
+
+void main() {
+    for (r in "ação".runes()) {
+        io.println("{r} {} {}", r.len(), u32(r));
+    }
+    io.println("{} {}", "ação".runes().count(), "ação".len());
+
+    // The same letter with one code point and with two.
+    io.println("{} {}", "é".runes().count(), "é".runes().count());
+
+    // A literal of ASCII takes the type that the place asks for.
+    rune a = 'a';
+    u8 b = 'a';
+    both('a', 'a');
+    io.println("{a} {b} {} {}", 'a' == a, a == 'a');
+
+    // In the order of the numbers.
+    io.println("{} {} {} {}", a < 'ã', 'z' < 'ã', 'ã' >= '界', '\n' < a);
+    io.println("{} {} {}", kind(a), kind('ã'), kind(DOT));
+    io.println("{} {}", kind_of_number('a'), kind_of_number('b'));
+
+    // The zero value is U+0000.
+    Mark m = {};
+    Mark n = { .letter = '\0', .times = 0 };
+    io.println("{} {}", u32(m.letter), m == n);
+    io.println("{} {}", a.hash() == 'a'.hash(), DOT.hash() == a.hash());
+
+    // Every width, and the chains of iterators.
+    for (r in MARKS) {
+        io.print("{r}{} ", r.len());
+    }
+    io.println("");
+    usize wide = "a界b😀".runes().filter(r => r.len() > 2).count();
+    u32 most = 0;
+    for (n in "a界b😀".runes().map<u32>(r => u32(r))) {
+        most += n;
+    }
+    io.println("{wide} {most} {}", last("fim 界"));
+    if ("abc".runes().find(r => r > 'a') is some found) {
+        io.println("{found}");
+    }
+    rune? none_yet = none;
+    rune x = none_yet else '?';
+    io.println("{x} {}", u8(x));
+}
+
+void both(rune r, u32 n) {
+    io.println("{r} {n}");
+}

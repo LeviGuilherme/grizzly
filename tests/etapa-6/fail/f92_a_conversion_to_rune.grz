@@ -1,0 +1,6 @@
+// expect-error: E0202 @ 5
+
+void main() {
+    u32 n = 65;
+    rune r = rune(n);
+}

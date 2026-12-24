@@ -258,7 +258,7 @@ impl Sigs {
         let text = |t: &Ty| *t == Ty::str();
         match core {
             Core::Eq | Core::Hash => match ty {
-                Ty::Int(_) | Ty::Ranged(_) | Ty::Bool => true,
+                Ty::Int(_) | Ty::Ranged(_) | Ty::Bool | Ty::Rune => true,
                 Ty::Float(_) => core == Core::Eq,
                 Ty::Array(t, _) | Ty::Opt(t) => self.implements_in(t, iface, env, depth + 1),
                 Ty::Struct(_) | Ty::Enum(_) => all_fields(self, iface),
@@ -266,9 +266,12 @@ impl Sigs {
                 // the derived comparison already compares the bytes.
                 t => text(t) && depth > 0,
             },
-            Core::Ord => matches!(ty, Ty::Int(_) | Ty::Ranged(_) | Ty::Float(_)),
+            Core::Ord => matches!(ty, Ty::Int(_) | Ty::Ranged(_) | Ty::Float(_) | Ty::Rune),
             Core::Show => {
-                matches!(ty, Ty::Int(_) | Ty::Ranged(_) | Ty::Float(_) | Ty::Bool) || text(ty)
+                matches!(
+                    ty,
+                    Ty::Int(_) | Ty::Ranged(_) | Ty::Float(_) | Ty::Bool | Ty::Rune
+                ) || text(ty)
             }
             Core::Add | Core::Sub | Core::Mul => matches!(ty, Ty::Int(_) | Ty::Float(_)),
             Core::Copy => {

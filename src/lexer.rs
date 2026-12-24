@@ -9,7 +9,7 @@ pub enum Tok {
     /// An integer literal; the value does not depend on a type yet.
     Int(u128),
     Float(f64),
-    Char(u8),
+    Char(char),
     Str(Vec<u8>),
     // Keywords.
     Import,
@@ -398,17 +398,24 @@ fn escape(c: u8) -> Option<u8> {
     })
 }
 
-fn char_lit(b: &[u8], start: usize) -> (Result<u8, String>, usize) {
+/// `'a'`: one letter, or an escape. The source is valid UTF-8, so a letter
+/// outside ASCII is the bytes up to the next one that starts another.
+fn char_lit(b: &[u8], start: usize) -> (Result<char, String>, usize) {
     let mut i = start + 1;
     let value = match b.get(i) {
         Some(b'\\') => {
             let e = b.get(i + 1).and_then(|&c| escape(c));
             i += 2;
-            e
+            e.map(char::from)
         }
-        Some(&c) if c != b'\'' && c != b'\n' && c.is_ascii() => {
+        Some(&c) if c != b'\'' && c != b'\n' => {
+            let from = i;
             i += 1;
-            Some(c)
+            while b.get(i).is_some_and(|c| c & 0xC0 == 0x80) {
+                i += 1;
+            }
+            let letter = std::str::from_utf8(&b[from..i]).ok();
+            letter.and_then(|s| s.chars().next())
         }
         _ => None,
     };
@@ -423,6 +430,10 @@ fn char_lit(b: &[u8], start: usize) -> (Result<u8, String>, usize) {
     }
     if b.get(i) == Some(&b'\'') {
         i += 1;
+        if value.is_some() {
+            let what = "one letter goes between `'`, and a text between `\"`";
+            return (Err(what.into()), i);
+        }
     }
     (Err("invalid character literal".into()), i)
 }
@@ -554,16 +565,18 @@ mod tests {
 
     #[test]
     fn character_literals_and_escapes() {
-        let (t, e) = toks(r"'a' '\n' '\0' '\\' '\''");
+        let (t, e) = toks(r"'a' '\n' '\0' '\\' '\'' 'ã' '界'");
         assert_eq!(e, 0);
         assert_eq!(
             t,
             vec![
-                Tok::Char(b'a'),
-                Tok::Char(b'\n'),
-                Tok::Char(0),
-                Tok::Char(b'\\'),
-                Tok::Char(b'\''),
+                Tok::Char('a'),
+                Tok::Char('\n'),
+                Tok::Char('\0'),
+                Tok::Char('\\'),
+                Tok::Char('\''),
+                Tok::Char('ã'),
+                Tok::Char('界'),
                 Tok::Eof
             ]
         );
