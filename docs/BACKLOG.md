@@ -624,6 +624,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The fuzzer of the integration round changes programs that exist, and never found the defects of BUG-050 to BUG-055. A generator that writes lists, texts, slices, closures, iterators and values with no name, drops the lines the compiler refuses and runs what is left with the sanitizers found them in minutes. Bring it to tests/fuzz.
 
+### IMP-078: ring_buffer behind Rust on AMD and arm64, and hailstone on one arm64 machine
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-25, bench/places.py on GitHub runners, v0.6.0
+- **Plan**: -
+- **Description**: With the code at four places, ring_buffer takes 1.10 to 1.15 times Rust on two AMD EPYC processors with the Clang of the installer and 1.14 to 1.33 on arm64, while it is ahead on Intel. Its version in C, which has no checks, is behind Rust too, and one check for all its sums does not change it: compare the machine code of Rust with that of the C compiler on those processors. hailstone and modules take 1.14 on one of the two arm64 machines, and print_heavy 1.07 or 1.08 on arm64, where the cost is the check of the sums.
+
 ## Adjustments
 
 ### ADJ-003: Chapter 26: indirect calls, recursion through them and C callbacks in the stack rule
