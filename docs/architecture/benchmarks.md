@@ -18,7 +18,7 @@ Measures the programs Grizzly builds against the same programs written in C, C++
 - `bench/safety/<defect>/`: one folder per classic defect (overflow, index, use_after_free, null, uninitialized, div_zero, narrowing), a program per language with `// defect` at the end of each line that holds it, and `input.py`; `bench/safety/many_errors/` holds three mistakes a compiler can see.
 - `bench/run.py`: the suite's runner, standard-library Python. `bench/measure.c`: the launcher that times each run and reads its peak memory on Linux and macOS.
 - `bench/flags.py`: the programs of the suite with other flags of the C compiler, against the same build without them.
-- `bench/places.py`: Grizzly, C and Rust, each linked four times with its functions 0, 16, 32 and 48 bytes further on, and the means compared. It takes away what the address of a loop does to its time, which one build of each version cannot tell from what the compiler does.
+- `bench/places.py`: Grizzly, C and Rust, each linked four times with its functions 0, 16, 32 and 48 bytes further on, and the means compared. It takes away what the address of a loop does to its time, which one build of each version cannot tell from what the compiler does. With `--against`, it times the programs of this compiler and of the previous release's in turns, which is how a release candidate is judged (`MT-PERF-001`): the noise of the machine falls on both.
 - `bench/safety.py`: builds, runs and classifies the safety set.
 - `bench/evaluate.py`: the evaluation of a stage, on top of both.
 - `bench/test_*.py`: unit tests of the statistics, the regression rule, the sources of each language, the line counter, the launcher, the safety classification, the count of checks, the weak point rule and the report.
