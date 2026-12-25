@@ -19,7 +19,7 @@ void main() {
         }
         if (make() is some w) {
             // `w` ends with the round of the loop.
-            t = w.letters[0..4];
+            t = str.utf8_prefix(w.letters[0..4]);
         }
     }
 }

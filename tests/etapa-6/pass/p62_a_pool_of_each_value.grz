@@ -1,0 +1,56 @@
+// Each value of a struct has its own pool (rules 9 to 11 of
+// specs/027-pools-and-drop).
+// expect-stdout:
+// 3
+// 111 2 false
+// 111 1
+// 8 false
+import std.io;
+import std.mem;
+
+struct Node {
+    u32 value;
+    Document.Nodes.Id? last_child;
+}
+
+struct Document {
+    pool Nodes : Node[] in mem.heap;
+    Nodes.Id? root;
+
+    void!Nodes.Error add_child(ref Document doc, Nodes.Id parent, Node child) {
+        Nodes.Id id = try doc.Nodes.add(child);
+        doc.Nodes[parent].last_child = id;
+    }
+}
+
+void!Document.Nodes.Error main() {
+    Document a = {};
+    Document b = { .root = none };
+    Document.Nodes.Id x = try a.Nodes.add({ .value = 1, .last_child = none });
+    Document.Nodes.Id y = try b.Nodes.add({ .value = 2, .last_child = none });
+    a.root = x;
+    try a.add_child(x, { .value = 3, .last_child = none });
+    if (a.Nodes[x].last_child is some c) {
+        u32 v = a.Nodes[c].value;
+        io.println("{v}");
+    }
+    for (id in a.Nodes.ids()) {
+        a.Nodes[id].value += 10;
+    }
+    if (a.Nodes.edit(x) is some n) {
+        n.value += 100;
+    }
+    u32 v = a.Nodes[x].value;
+    usize n = a.Nodes.len();
+    bool has = a.Nodes.has(y);
+    io.println("{v} {n} {has}");
+    Document c = a;
+    v = c.Nodes[x].value;
+    c.Nodes.clear();
+    Document.Nodes.Id z = try c.Nodes.add({ .value = 8, .last_child = none });
+    n = c.Nodes.len();
+    io.println("{v} {n}");
+    v = c.Nodes[z].value;
+    has = c.Nodes.has(x);
+    io.println("{v} {has}");
+}

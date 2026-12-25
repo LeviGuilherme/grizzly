@@ -35,19 +35,20 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 - **Items**: FEAT-024, FEAT-025, FEAT-026, FEAT-027, FEAT-028, FEAT-029, FEAT-030, FEAT-057, FEAT-058, IMP-044, FEAT-082, FEAT-083, ADJ-012, IMP-046, FEAT-084, IMP-047, FEAT-089, IMP-052, FEAT-091, ADJ-014, BUG-020, BUG-021, BUG-022, BUG-023, IMP-059, BUG-024, BUG-025, BUG-026, BUG-027, BUG-029
 
 ## v0.5.1: The editor
-- **Status**: in_progress
+- **Status**: released
+- **Released**: 2026-12-23
 - **Goal**: The language server answers for every name of every program: completion, hover, definition and rename without a failure.
 - **Items**: BUG-031, BUG-032, BUG-033, BUG-034, BUG-035, BUG-036, BUG-037, BUG-038, BUG-039
 
 ## v0.6.0: Closures and pools
 - **Status**: planned
 - **Goal**: Use closures, iterators and pools with handles; hex-dump and task-graph run.
-- **Items**: FEAT-031, FEAT-032, FEAT-033, FEAT-034, ADJ-002, IMP-006, BUG-028, BUG-030, IMP-060, IMP-061, IMP-036, IMP-037, IMP-053, IMP-062, FEAT-093, FEAT-095, FEAT-096, BUG-040, IMP-033, FEAT-097, FEAT-098, FEAT-099, FEAT-100
+- **Items**: FEAT-031, FEAT-032, FEAT-033, FEAT-034, ADJ-002, IMP-006, BUG-028, BUG-030, IMP-060, IMP-061, IMP-036, IMP-037, IMP-053, IMP-062, FEAT-093, FEAT-095, FEAT-096, BUG-040, IMP-033, FEAT-097, FEAT-098, FEAT-099, FEAT-100, FEAT-101, BUG-041, BUG-042, BUG-043, BUG-044, IMP-063, BUG-045, BUG-046, BUG-047, BUG-048, BUG-049, IMP-066, BUG-050, BUG-051, BUG-052, BUG-053, BUG-054, BUG-055, IMP-068, BUG-056, BUG-057, IMP-069, IMP-070, IMP-071, IMP-072, IMP-073, IMP-074, BUG-059, IMP-075, IMP-076, BUG-058, BUG-060, BUG-061, BUG-062, BUG-063, IMP-077, BUG-065
 
 ## v0.7.0: Tasks
 - **Status**: planned
 - **Goal**: Split work into tasks and channels with data races and lock-order errors refused; sensor-pipeline and counter-server run.
-- **Items**: FEAT-035, FEAT-036, FEAT-037, FEAT-038, FEAT-039, ADJ-003, IMP-007, IMP-022, FEAT-092
+- **Items**: FEAT-035, FEAT-036, FEAT-037, FEAT-038, FEAT-039, ADJ-003, IMP-007, IMP-022, FEAT-092, FEAT-102, FEAT-105, IMP-080, IMP-081, IMP-055, IMP-067
 
 ## v0.8.0: Hardware and C
 - **Status**: planned
@@ -57,17 +58,17 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 ## v0.9.0: Library and publishing
 - **Status**: planned
 - **Goal**: Publish packages and write network services; ranger drives counter-server and the board demonstration runs.
-- **Items**: FEAT-045, FEAT-046, FEAT-047, FEAT-048, FEAT-049, IMP-023, FEAT-087, IMP-050, FEAT-088, ADJ-013
+- **Items**: FEAT-045, FEAT-046, FEAT-047, FEAT-048, FEAT-049, IMP-023, FEAT-087, IMP-050, FEAT-088, ADJ-013, FEAT-103, FEAT-104, FEAT-106
 
 ## v1.0.0: The complete language
 - **Status**: planned
 - **Goal**: The nine stages of the book accepted together on Linux, macOS and Windows, built by the compiler written in Rust on the C output; the first step of the performance goal is measured and reported.
-- **Items**: IMP-024, IMP-048
+- **Items**: IMP-024, IMP-048, ADJ-016
 
 ## v1.1.0: The compiler in Grizzly
 - **Status**: planned
 - **Goal**: The compiler translated faithfully to Grizzly: the same C and diagnostics as the Rust compiler for every case, a fixed point building itself, and the bootstrap C published.
-- **Items**: FEAT-061, FEAT-062, FEAT-063, FEAT-064
+- **Items**: FEAT-061, FEAT-062, FEAT-063, FEAT-064, IMP-079
 
 ## v1.2.0: Intermediate representation
 - **Status**: planned

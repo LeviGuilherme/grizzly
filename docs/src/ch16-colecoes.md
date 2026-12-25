@@ -128,6 +128,8 @@ error[E0211]: the text has 9 bytes, and a `Text<8>` holds 8
 | --- | --- | --- |
 | `t.set(s)` | Troca o conteúdo por `s` | `void!text.Error` |
 | `t.append(s)` | Acrescenta `s` no fim | `void!text.Error` |
+| `t.push(r)` | Acrescenta uma letra, uma `rune`, que o Capítulo 22 apresenta | `void!text.Error` |
+| `t.set_lossy(bytes)` | Troca o conteúdo por bytes que podem não ser texto, com `�` no lugar do que não for | `void!text.Error` |
 | `t.format("{a}-{b}")` | Troca o conteúdo por um texto montado, como em `io.println` | `void!text.Error` |
 | `t.clear()` | Esvazia | |
 | `t.len()` | Quantos bytes há | `usize` |
@@ -159,6 +161,188 @@ Os dois tipos de texto têm papéis diferentes, e a escolha é sempre a mesma:
 Um `Text` é aceito onde se espera um `str`. Por isso as funções recebem `str`, e servem para literais, para pedaços de um `buffer` e para um `Text` de qualquer capacidade.
 
 O caminho inverso é sempre explícito, com `set`. Guardar um `str` copia as letras, e a cópia aparece escrita no programa.
+
+### Cortar um texto pelo tamanho
+
+Todo limite de tamanho corta textos: o campo de um banco de dados, a linha de uma tela, o pedaço que cabe num pedido a um serviço. Contar bytes e cortar ali pode partir uma letra, e isso é um trap. `s.fit(n)` devolve o maior começo de `s` que cabe em `n` bytes sem partir nenhuma:
+
+```c,grizzly
+import std.io;
+
+void main() {
+    str rest = "Olá, 世界! Até amanhã.";
+    while (rest.len() > 0) {
+        str piece = rest.fit(8);
+        io.println("[{piece}] {}", piece.len());
+        rest = rest[piece.len()..rest.len()];
+    }
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+[Olá, ] 6
+[世界! ] 8
+[Até am] 7
+[anhã.] 6
+```
+
+`fit` nunca para o programa. Quando nem a primeira letra cabe, o pedaço é vazio, e por isso um laço como este precisa de um limite de 4 bytes ou mais, o tamanho da maior letra.
+
+### Texto que chega de fora
+
+Os bytes que vêm de um arquivo, da rede ou de outro programa não prometem ser texto. O Capítulo 6 mostrou `str.from_utf8` e `str.utf8_prefix`, e um `Text` tem uma terceira saída:
+
+| Função | O que faz com bytes que não são texto | Devolve |
+| --- | --- | --- |
+| `str.from_utf8(bytes)` | Recusa tudo | `str!text.ParseError` |
+| `str.utf8_prefix(bytes)` | Para antes do primeiro problema | `str` |
+| `t.set_lossy(bytes)` | Põe `�` no lugar de cada um, e guarda o resto | O mesmo erro de `t.set` |
+
+`utf8_prefix` serve a um texto que chega em blocos, porque o fim de um bloco pode cair no meio de uma letra. O que sobra é guardado e juntado ao bloco seguinte:
+
+```c,grizzly
+import std.io;
+
+void main() {
+    // "Olá, ação!", em blocos de tamanho 4.
+    u8[14] data = { 'O', 'l', 0xc3, 0xa1, ',', ' ', 'a', 0xc3, 0xa7, 0xc3, 0xa3, 'o', '!', '\n' };
+    u8[8] held = {};
+    usize kept = 0;
+
+    for (i in 0..data.len()) {
+        held[kept] = data[i];
+        kept += 1;
+        if (i % 4 != 3 && i != data.len() - 1) {
+            continue;
+        }
+        // O fim do bloco: escreve o que já é texto, e guarda o resto.
+        str ready = str.utf8_prefix(held[0..kept]);
+        usize n = ready.len();
+        io.print("{ready}");
+        for (j in n..kept) {
+            held[j - n] = held[j];
+        }
+        kept -= n;
+    }
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+Olá, ação!
+```
+
+O segundo bloco termina no meio do `ç`, e o terceiro, depois do `ã`. Nenhuma letra aparece partida. Sobram no máximo 3 bytes a cada bloco; se `utf8_prefix` deixar mais do que isso, os dados não são texto, e esperar pelo bloco seguinte não vai consertá-los.
+
+### Comparar textos
+
+`==` e `!=` comparam dois textos pelos bytes, e aceitam qualquer par: dois `str`, dois `Text` de capacidades diferentes, ou um de cada. `<`, `<=`, `>` e `>=` aceitam os mesmos pares e dão a ordem:
+
+```c,grizzly
+import std.io;
+import std.text: Text;
+
+void main() {
+    Text<16> name = "Ana";
+    str other = "Anabela";
+    io.println("{} {}", name == "Ana", name == other);
+    io.println("{} {}", name < other, "zebra" < "água");
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+true false
+true true
+```
+
+Um texto vem antes de outro que começa por ele. Entre letras diferentes, vale o número delas no Unicode, e por isso `"água"` fica depois de `"zebra"`: a letra `á` tem um número maior que o de qualquer letra sem acento. É a mesma ordem do C e do Rust, e serve para guardar e encontrar. A ordem do dicionário muda de um idioma para outro, e a biblioteca não a traz.
+
+### Procurar num texto
+
+As funções de busca servem para um `str`, para um literal e para um `Text`, e nenhuma copia nada:
+
+| Função | O que faz | Devolve |
+| --- | --- | --- |
+| `s.contains(x)` | Diz se `x` aparece em `s` | `bool` |
+| `s.starts_with(x)` | Diz se `s` começa com `x` | `bool` |
+| `s.ends_with(x)` | Diz se `s` termina com `x` | `bool` |
+| `s.find(x)` | A posição do primeiro `x`, ou `none` | `usize?` |
+| `s.find_last(x)` | A posição do último `x`, ou `none` | `usize?` |
+| `s.strip_prefix(x)` | O que vem depois de `x`, ou `none` se `s` não começa com ele | `str?` |
+| `s.strip_suffix(x)` | O que vem antes de `x`, ou `none` se `s` não termina com ele | `str?` |
+
+A posição é contada em bytes, e é sempre o começo de uma letra. Cortar o texto ali nunca é um trap:
+
+```c,grizzly
+import std.io;
+
+void main() {
+    str path = "fotos/verão/praia.jpg";
+    if (path.find_last("/") is some at) {
+        io.println("{}", path[at + 1..path.len()]);
+    }
+    if (path.strip_suffix(".jpg") is some name) {
+        io.println("{name}");
+    }
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+praia.jpg
+fotos/verão/praia
+```
+
+O texto vazio está no começo e no fim de qualquer texto. `s.find("")` é 0, e nenhuma dessas funções para o programa, seja qual for o texto procurado. O tempo de uma busca cresce com o tamanho do texto, mesmo quando alguém escolhe os dois textos para que ela demore.
+
+### Espaços, maiúsculas e trocas
+
+`trim` devolve um pedaço do texto, sem os espaços das pontas. As outras funções da tabela alteram um `Text` ou criam um novo:
+
+| Função | O que faz | Devolve |
+| --- | --- | --- |
+| `s.trim()` | O texto sem os espaços das duas pontas | `str` |
+| `s.trim_start()`, `s.trim_end()` | O mesmo, só no começo ou só no fim | `str` |
+| `s.eq_nocase_ascii(x)` | Compara sem distinguir `A` de `a` | `bool` |
+| `t.lower_ascii()`, `t.upper_ascii()` | Troca maiúsculas por minúsculas, ou o contrário, no próprio texto | |
+| `t.to_lower_ascii()`, `t.to_upper_ascii()` | O mesmo numa cópia, e `t` fica como está | `Text<N>` |
+| `t.replace(from, to)` | Troca cada `from` por `to` | `void!text.Error` |
+| `t.replace_first(from, to)` | Troca só o primeiro | `void!text.Error` |
+
+O nome diz o que cada uma faz. `to_` no começo é uma cópia, e sem ele a função altera o próprio texto. `_ascii` no fim quer dizer que só as letras de `A` a `Z` contam, e que `Ã` fica como está. Uma função sem essa marca conhece todos os idiomas: para `trim`, a tabulação, a quebra de linha e o espaço largo do japonês são espaços.
+
+```c,grizzly
+import std.io;
+import std.text: Text;
+
+void main() {
+    str line = "  Nome =  José da Silva \n";
+    if (line.find("=") is some at) {
+        str key = line[0..at].trim();
+        str value = line[at + 1..line.len()].trim();
+        io.println("[{key}] [{value}]");
+        io.println("{}", key.eq_nocase_ascii("NOME"));
+    }
+
+    Text<32> text = "um dois um";
+    try text.replace("um", "três") else {
+        io.println("não coube");
+        return;
+    }
+    io.println("{} {}", text, text.to_upper_ascii());
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+[Nome] [José da Silva]
+true
+três dois três TRêS DOIS TRêS
+```
+
+`replace` anda da esquerda para a direita e não olha de novo o que escreveu. Quando o resultado não cabe, ele devolve o erro antes de mudar qualquer coisa, e o texto fica como estava. Num `Text` com alocador, a memória que faltar é pedida uma vez só, e as cópias podem falhar: lá, `to_lower_ascii()` devolve `Text!mem.Error`.
 
 ### Texto que vira número
 
@@ -304,6 +488,8 @@ error[E0501]: `limits` is changed while a reference to it is still in use
 O `for` percorre os pares na ordem em que foram guardados. O resultado é o mesmo em toda execução, o que facilita testar o programa.
 
 Os números, `bool`, `Text` e os enums simples servem de chave. O Capítulo 18 mostra o que um tipo seu precisa oferecer para servir também.
+
+As chaves podem vir de fora do programa, como os nomes dos campos de um pedido que chega pela rede. Quem as escolhe não consegue deixar o mapa lento: o lugar de cada chave depende de um número secreto, que o programa sorteia ao começar. A ordem do `for` não depende dele. Numa placa sem uma fonte de números aleatórios, o número é sempre o mesmo, e essa proteção não existe.
 
 ## Alocadores
 
@@ -485,6 +671,7 @@ A verificação de que uma coleção não vive mais que o seu alocador, e de que
 - Uma coleção fica congelada enquanto é percorrida ou enquanto um slice ou uma referência para dentro dela está em uso.
 - `Map.get` copia o valor. `find` e `edit` devolvem uma referência para ele, que trava o mapa enquanto está em uso.
 - `str` é uma referência para um texto, e `Text` é o lugar onde o texto mora. Funções recebem `str`.
+- `find`, `trim`, `strip_prefix` e as outras funções de busca devolvem uma posição ou um pedaço do texto, sem copiar. `to_` no nome é uma cópia, e `_ascii` limita a função às letras de `A` a `Z`.
 - `T.parse(text)` converte um texto em número, e devolve um erro quando o texto não é um número ou não cabe no tipo.
 - Um alocador é um valor entregue como argumento. Nenhuma memória é alocada às escondidas.
 - A arena entrega pedaços em sequência e devolve tudo de uma vez. Pedir memória não exige `&`, e reiniciar exige.

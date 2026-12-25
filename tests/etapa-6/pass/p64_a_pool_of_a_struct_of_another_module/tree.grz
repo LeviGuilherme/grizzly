@@ -1,0 +1,19 @@
+import std.mem;
+
+pub struct Tree {
+    pub pool Nodes : u32[] in mem.heap;
+    pool Marks : u8[2];
+    pub Nodes.Id? root;
+
+    pub Nodes.Id!Nodes.Error plant(ref Self tree, u32 value) {
+        Nodes.Id id = try tree.Nodes.add(value);
+        tree.root = id;
+        return id;
+    }
+}
+
+pub Tree one(u32 value) {
+    Tree tree = {};
+    _ = tree.plant(value);
+    return tree;
+}

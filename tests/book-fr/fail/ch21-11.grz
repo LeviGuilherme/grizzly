@@ -1,0 +1,89 @@
+// Extracted from the fr book, docs/src/ch21-hex-dump.md. Do not edit: run docs/tools/book.py cases.
+// expect-error: E0205 @ 30
+
+import std.fs;
+import std.io;
+
+void!fs.Error main(const str[] args) {
+    if (args.len() != 1) {
+        io.println("usage : hex-dump <fichier>");
+        return;
+    }
+    fs.File file = try fs.open(args[0]);
+    u8[4096] block = {};
+    usize offset = 0;
+    usize text = 0;
+    usize lines = 0;
+    u8 newline = '\n';
+
+    while (true) {
+        usize n = try file.read(&block);
+        if (n == 0) {
+            break;
+        }
+        const u8[] data = block[0..n];
+        for (row in Chunks.over(data, 16)) {
+            print_row(offset, row);
+            offset += row.len();
+        }
+        text += count(data, printable);
+        lines += count(data, b => b + 1);
+    }
+
+    io.println("{offset} octets, {text} de texte, {lines} sauts de ligne");
+}
+
+struct Chunks : Iterator<const u8[]> {
+    const u8[] rest;
+    usize size;
+
+    Chunks over(const u8[] bytes, usize size) {
+        return { .rest = bytes, .size = size };
+    }
+
+    const u8[]? next(ref Self it) {
+        if (it.rest.len() == 0) {
+            return none;
+        }
+        usize n = it.size;
+        if (n > it.rest.len()) {
+            n = it.rest.len();
+        }
+        const u8[] row = it.rest[0..n];
+        it.rest = it.rest[n..it.rest.len()];
+        return row;
+    }
+}
+
+void print_row(usize offset, const u8[] row) {
+    io.print("{offset:08x} ");
+    for (b in row) {
+        io.print(" {b:02x}");
+    }
+    for (i in row.len()..16) {
+        io.print("   ");
+    }
+    io.print("  |");
+    for (b in row) {
+        if (printable(b)) {
+            io.print("{b:c}");
+        } else {
+            io.print(".");
+        }
+    }
+    io.println("|");
+}
+
+bool printable(u8 b) {
+    return b >= 32 && b < 127;
+}
+
+usize count(const u8[] bytes, bool fn(u8) test) {
+    usize total = 0;
+    for (b in bytes) {
+        if (test(b)) {
+            total += 1;
+        }
+    }
+    return total;
+}

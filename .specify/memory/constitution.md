@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: e8985f61bd9e6d588c834cca15533d67cc643fe809a0ad5860ba59c71b00ba31
-content-sha256: 5cfc3f40d1a2d2cf960b1b5a8acf072ef7409502f12287b26e1b6a5eb062b1aa
+sources-sha256: 82d04dcd72fba805f00abbf2790a816b4e0e2ca05ad19475e2c6ffafbbab28b1
+content-sha256: e5c1c962c1b34b2f1a2102f1d3a2a596c4c74699bdb33605bce28464d3d91c10
 -->
 # grizzly Constitution
 
@@ -206,6 +206,18 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0034: The language server is the compiler, and the debuggers show Grizzly through Python formatters (`docs/adr/0034-the-language-server-is-the-compiler-and-the-debuggers-show-g.md`)
 - ADR-0035: A reference to one value is a result or a local, and a map removes without rehashing (`docs/adr/0035-a-reference-to-one-value-is-a-result-or-a-local-and-a-map-re.md`)
 - ADR-0036: Integration tests are dependents of the package, and the fuzzing search is our own engine on Clang's coverage (`docs/adr/0036-integration-tests-are-dependents-of-the-package-and-the-fuzz.md`)
+- ADR-0037: A str is always valid UTF-8, checked where a text is cut (`docs/adr/0037-a-str-is-always-valid-utf-8-checked-where-a-text-is-cut.md`)
+- ADR-0038: The arguments of a program are a const slice of texts given to main (`docs/adr/0038-the-arguments-of-a-program-are-a-const-slice-of-texts-given.md`)
+- ADR-0039: A function as a value is two addresses and a closure is a struct of its captures (`docs/adr/0039-a-function-as-a-value-is-two-addresses-and-a-closure-is-a-st.md`)
+- ADR-0040: Interfaces take parameters, their methods with a body are templates, and iterators are written in Grizzly (`docs/adr/0040-interfaces-take-parameters-their-methods-with-a-body-are-tem.md`)
+- ADR-0041: A letter is a rune, a basic type that is always a valid code point (`docs/adr/0041-a-letter-is-a-rune-a-basic-type-that-is-always-a-valid-code.md`)
+- ADR-0042: A reference holds inside one expression, and a value with no name lives until its block ends (`docs/adr/0042-a-reference-holds-inside-one-expression-and-a-value-with-no.md`)
+- ADR-0043: The sums of a loop check their room once for a block of turns (`docs/adr/0043-the-sums-of-a-loop-check-their-room-once-for-a-block-of-turn.md`)
+- ADR-0044: A map keeps the place of a key that left, and its hash has a secret (`docs/adr/0044-a-map-keeps-the-place-of-a-key-that-left-and-its-hash-has-a.md`)
+- ADR-0045: Texts are compared and searched by bytes, with a search that never takes more than linear time (`docs/adr/0045-texts-are-compared-and-searched-by-bytes-with-a-search-that.md`)
+- ADR-0046: What a letter is comes from tables of Unicode that only the programs that ask carry (`docs/adr/0046-what-a-letter-is-comes-from-tables-of-unicode-that-only-the.md`)
+- ADR-0047: A pool is written as a struct of the library and the compiler notes what each function changes (`docs/adr/0047-a-pool-is-written-as-a-struct-of-the-library-and-the-compile.md`)
+- ADR-0048: A type says how its values end and a place left empty says so (`docs/adr/0048-a-type-says-how-its-values-end-and-a-place-left-empty-says-s.md`)
 
 ## Governance
 
@@ -213,4 +225,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.20.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-20
+**Version**: 1.26.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-24

@@ -1,5 +1,6 @@
 //! The command line. Runs the phases in order and calls the C compiler.
 
+use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -11,13 +12,14 @@ use crate::diag::Diags;
 use crate::emit::{self, CFile};
 use crate::span::SourceMap;
 use crate::{
-    borrow, bounds, cache, check, doc, fields, fix, manage, modules, project, sigs, watch,
+    borrow, bounds, cache, check, doc, fields, fix, manage, modules, project, sigs, temps, watch,
 };
 
 const USAGE: &str = "\
 usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
                          [--format json] [--watch]
-       grizzly check [file.grz | folder] --traps
+       grizzly run [file.grz | folder] [argument]... [-- <argument>...]
+       grizzly check [file.grz | folder] --temps, traps
        grizzly check [file.grz | folder] --docs [--deny-warnings]
        grizzly fix [file.grz | folder] [--dry-run]
        grizzly doc [folder] [--list] [--open]
@@ -39,7 +41,9 @@ folder: the nearest folder, going up, with a grizzly.toml.
 commands:
   build    compile the program: a package into its build folder, a program
            of one file into an executable next to it
-  run      compile and run the program
+  run      compile and run the program, with the arguments after the file or
+           folder; every argument after -- goes to the program as it is, an
+           option too
   check    check the program without generating C; --traps lists the places
            where it can still stop with a trap; --docs warns about public
            items without documentation (W0001), an error with
@@ -101,7 +105,7 @@ fn json_mode() -> bool {
 
 /// One line of the JSON form on standard error.
 fn emit_json(v: &Json) {
-    eprintln!("{}", v.text());
+    errln!("{}", v.text());
 }
 
 /// An error that is not a diagnostic of the program: text, or a JSON object.
@@ -114,7 +118,7 @@ fn error_line(msg: &str) {
             ("message", Json::str(msg)),
         ]));
     } else {
-        eprintln!("error: {msg}");
+        errln!("error: {msg}");
     }
 }
 
@@ -129,7 +133,7 @@ fn warning_line(msg: &str) {
             ("message", Json::str(msg)),
         ]));
     } else {
-        eprintln!("warning: {msg}");
+        errln!("warning: {msg}");
     }
 }
 
@@ -155,12 +159,22 @@ fn trap_json(line: &str) -> Option<Json> {
     Some(Json::Obj(members))
 }
 
-/// Runs a program; in the JSON form its trap line becomes an object and
+/// The exit code to give for a program that ended with `status`. One that a
+/// closed pipe stopped (`SIGPIPE`, 13) gives the code of the shells.
+fn exit_code(status: std::process::ExitStatus) -> i32 {
+    #[cfg(unix)]
+    if std::os::unix::process::ExitStatusExt::signal(&status) == Some(13) {
+        return crate::out::CLOSED;
+    }
+    status.code().unwrap_or(101)
+}
+
+/// Runs a program with its arguments; in the JSON form its trap line becomes an object and
 /// every other line of its standard error passes through.
-fn run_program(exe: &Path) -> i32 {
+fn run_program(exe: &Path, args: &[OsString]) -> i32 {
     if !json_mode() {
-        return match Command::new(exe).status() {
-            Ok(status) => status.code().unwrap_or(101),
+        return match Command::new(exe).args(args).status() {
+            Ok(status) => exit_code(status),
             Err(e) => {
                 error_line(&format!("cannot run the program: {e}"));
                 1
@@ -169,6 +183,7 @@ fn run_program(exe: &Path) -> i32 {
     }
     use std::io::BufRead;
     let child = Command::new(exe)
+        .args(args)
         .stderr(std::process::Stdio::piped())
         .spawn();
     let mut child = match child {
@@ -182,12 +197,12 @@ fn run_program(exe: &Path) -> i32 {
         for line in std::io::BufReader::new(err).lines().map_while(Result::ok) {
             match trap_json(&line) {
                 Some(v) => emit_json(&v),
-                None => eprintln!("{line}"),
+                None => errln!("{line}"),
             }
         }
     }
     match child.wait() {
-        Ok(status) => status.code().unwrap_or(101),
+        Ok(status) => exit_code(status),
         Err(e) => {
             error_line(&format!("cannot run the program: {e}"));
             1
@@ -195,9 +210,74 @@ fn run_program(exe: &Path) -> i32 {
     }
 }
 
+/// The whole command: reads the arguments of the process, runs what they
+/// say and gives the exit code.
+pub fn main() -> i32 {
+    let code = match Args::split(std::env::args_os().skip(1).collect()) {
+        Ok(a) => run(&a),
+        Err(msg) => usage_error(&msg),
+    };
+    crate::out::finish(code)
+}
+
+/// The arguments of the command, apart from those of the program that
+/// `grizzly run` starts (Chapter 34).
+#[derive(Debug, Clone, Default, PartialEq)]
+struct Args {
+    own: Vec<String>,
+    program: Vec<OsString>,
+}
+
+impl Args {
+    /// What comes after the first `--` is for the program, untouched, and so
+    /// is each argument of `run` after the file or folder that does not
+    /// start with `-`.
+    fn split(mut all: Vec<OsString>) -> Result<Args, String> {
+        let mut rest = Vec::new();
+        let mut marked = false;
+        if let Some(i) = all.iter().position(|a| a == "--") {
+            rest = all.split_off(i + 1);
+            all.pop();
+            marked = true;
+        }
+        let mut out = Args::default();
+        let mut plain = 0;
+        // The value of an option is never the program's.
+        let mut value = false;
+        for a in all {
+            let option = a.as_encoded_bytes().starts_with(b"-") && a != "-";
+            if !value && !option {
+                plain += 1;
+                if plain > 2 && out.runs() {
+                    out.program.push(a);
+                    continue;
+                }
+            }
+            let a = a
+                .into_string()
+                .map_err(|a| format!("the argument `{}` is not valid UTF-8", a.display()))?;
+            value = !value && VALUED.contains(&a.as_str());
+            out.own.push(a);
+        }
+        if marked && !out.runs() {
+            return Err("`--` goes with `run`: what follows it is for the program".into());
+        }
+        out.program.extend(rest);
+        Ok(out)
+    }
+
+    /// Whether the command is `run`.
+    fn runs(&self) -> bool {
+        positional(&self.own).first().is_some_and(|c| c == "run")
+    }
+}
+
+/// The options followed by a value.
+const VALUED: [&str; 5] = ["-o", "--format", "--fuzz", "--seconds", "--max-len"];
+
 /// Runs one command and returns the process exit code.
-pub fn run(args: &[String]) -> i32 {
-    let mut args: Vec<String> = args.to_vec();
+fn run(all: &Args) -> i32 {
+    let mut args: Vec<String> = all.own.clone();
     if let Some(i) = args.iter().position(|a| a == "--format") {
         match args.get(i + 1).map(String::as_str) {
             Some("json") => JSON.store(true, Ordering::Relaxed),
@@ -213,13 +293,13 @@ pub fn run(args: &[String]) -> i32 {
         }
     }
     if !json_mode() {
-        return run_command(&args);
+        return run_command(&args, &all.program);
     }
     emit_json(&Json::obj([
         ("kind", Json::str("start")),
         ("version", Json::int(1)),
     ]));
-    let code = run_command(&args);
+    let code = run_command(&args, &all.program);
     emit_json(&Json::obj([
         ("kind", Json::str("end")),
         ("errors", Json::int(ERRORS.load(Ordering::Relaxed))),
@@ -228,7 +308,7 @@ pub fn run(args: &[String]) -> i32 {
     code
 }
 
-fn run_command(args: &[String]) -> i32 {
+fn run_command(args: &[String], program: &[OsString]) -> i32 {
     if let (Some("help"), Some(topic)) = (args.first().map(String::as_str), args.get(1)) {
         return help(topic);
     }
@@ -240,7 +320,7 @@ fn run_command(args: &[String]) -> i32 {
         ) {
             return usage_error("`--watch` goes with `check`, `run` or `test`");
         }
-        return watch::run(|| watch_roots(&rest), || run_command(&rest));
+        return watch::run(|| watch_roots(&rest), || run_command(&rest, program));
     }
     match args.first().map(String::as_str) {
         Some("fmt") => return fmt_command(&args[1..]),
@@ -291,13 +371,16 @@ fn run_command(args: &[String]) -> i32 {
             "--open" => open = true,
             "--deny-warnings" => deny_warnings = true,
             "-h" | "--help" | "help" => {
-                print!("{USAGE}");
+                out!("{USAGE}");
                 return 0;
             }
             "-V" | "--version" | "version" => {
-                println!("grizzly {}", env!("CARGO_PKG_VERSION"));
-                println!("{}", c_compiler_line());
+                outln!("grizzly {}", env!("CARGO_PKG_VERSION"));
+                outln!("{}", c_compiler_line());
                 return 0;
+            }
+            o if o.starts_with('-') && o != "-" => {
+                return usage_error(&format!("unknown option `{a}`"))
             }
             _ if command.is_none() => command = Some(a.clone()),
             _ if input.is_none() => input = Some(PathBuf::from(a)),
@@ -306,7 +389,7 @@ fn run_command(args: &[String]) -> i32 {
         }
     }
     let Some(command) = command else {
-        eprint!("{USAGE}");
+        err!("{USAGE}");
         return 2;
     };
     if !matches!(
@@ -373,7 +456,7 @@ fn run_command(args: &[String]) -> i32 {
         (input.clone(), false)
     };
     if library && command == "run" {
-        eprintln!(
+        errln!(
             "error: `{}` is a library: it has no `main` to run",
             graph.root().name
         );
@@ -425,7 +508,7 @@ fn run_command(args: &[String]) -> i32 {
             &mut sources,
             mode,
             release,
-            command == "run",
+            (command == "run").then_some(program),
         );
     }
     let (files, tests) = match compile(&entry, &graph, &mut sources, mode, for_tests) {
@@ -445,7 +528,7 @@ fn run_command(args: &[String]) -> i32 {
                 .collect();
             if list {
                 for t in &tests {
-                    println!("{}", t.name);
+                    outln!("{}", t.name);
                 }
                 return 0;
             }
@@ -463,8 +546,8 @@ fn run_command(args: &[String]) -> i32 {
         }
         "emit-c" => {
             for f in &files {
-                println!("/* ==== {} ==== */", f.name);
-                print!("{}", f.text);
+                outln!("/* ==== {} ==== */", f.name);
+                out!("{}", f.text);
             }
             0
         }
@@ -476,7 +559,7 @@ fn run_command(args: &[String]) -> i32 {
                     // A package builds into its `build` folder (FR-010).
                     let dir = graph.root().root.join("build");
                     if let Err(e) = std::fs::create_dir_all(&dir) {
-                        eprintln!("error: cannot create `{}`: {e}", dir.display());
+                        errln!("error: cannot create `{}`: {e}", dir.display());
                         return 1;
                     }
                     dir.join(format!(
@@ -499,7 +582,7 @@ fn run_command(args: &[String]) -> i32 {
             let dir = scratch_dir();
             let exe = dir.join(format!("program{}", std::env::consts::EXE_SUFFIX));
             let code = match build(&files, &exe, release) {
-                Ok(()) => run_program(&exe),
+                Ok(()) => run_program(&exe, program),
                 Err(msg) => {
                     error_line(&msg);
                     1
@@ -511,14 +594,13 @@ fn run_command(args: &[String]) -> i32 {
     }
 }
 
-/// The arguments that are not options, nor the values of `-o`, up to `--`.
+/// The arguments that are not options, nor the values of options.
 fn positional(args: &[String]) -> Vec<String> {
     let mut out = Vec::new();
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
-            "--" => break,
-            "-o" => {
+            o if VALUED.contains(&o) => {
                 it.next();
             }
             _ if a.starts_with('-') => {}
@@ -592,7 +674,7 @@ fn fix_command(entry: &Path, graph: &Graph, for_tests: bool, dry_run: bool) -> i
             for (line, code) in r.dropped {
                 let place = (display.clone(), line, code);
                 if !dropped.contains(&place) {
-                    println!("{display}:{line}  {code}  not fixed: the file would not parse");
+                    outln!("{display}:{line}  {code}  not fixed: the file would not parse");
                     dropped.push(place);
                 }
             }
@@ -600,12 +682,12 @@ fn fix_command(entry: &Path, graph: &Graph, for_tests: bool, dry_run: bool) -> i
                 continue;
             }
             for a in &r.applied {
-                println!("{display}:{}  {}  {}", a.line, a.code, a.what);
+                outln!("{display}:{}  {}  {}", a.line, a.code, a.what);
             }
             fixes += r.applied.len();
             if !dry_run {
                 if let Err(e) = std::fs::write(&path, &r.text) {
-                    eprintln!("error: cannot write `{display}`: {e}");
+                    errln!("error: cannot write `{display}`: {e}");
                     return 1;
                 }
             }
@@ -616,7 +698,7 @@ fn fix_command(entry: &Path, graph: &Graph, for_tests: bool, dry_run: bool) -> i
         }
     }
     if dry_run {
-        println!("{fixes} fix{} to apply", if fixes == 1 { "" } else { "es" });
+        outln!("{fixes} fix{} to apply", if fixes == 1 { "" } else { "es" });
         return 0;
     }
     let mut sources = SourceMap::default();
@@ -631,10 +713,10 @@ fn fix_command(entry: &Path, graph: &Graph, for_tests: bool, dry_run: bool) -> i
     let errors = left
         .as_ref()
         .map_or(0, |d| d.list.iter().filter(|x| !x.is_warning()).count());
-    println!("{}", fix::summary(fixes, errors));
+    outln!("{}", fix::summary(fixes, errors));
     match left {
         Some(d) => {
-            eprint!("{}", d.render(&sources));
+            err!("{}", d.render(&sources));
             i32::from(errors > 0)
         }
         None => 0,
@@ -698,13 +780,14 @@ fn doc_command(entry: &Path, graph: &Graph, for_tests: bool, what: DocWhat) -> i
             return 1;
         }
     };
+    let notes = crate::changes::take_kept();
     match what {
         DocWhat::List => {
-            print!("{}", doc::list(&prog, &sources));
+            out!("{}", doc::list(&prog, &sources, &notes));
             0
         }
         DocWhat::Check(deny) => {
-            let warnings = doc::missing(&prog, &sources);
+            let warnings = doc::missing(&prog, &sources, &notes);
             let n = warnings.list.len();
             if json_mode() {
                 for w in warnings.sorted() {
@@ -712,9 +795,9 @@ fn doc_command(entry: &Path, graph: &Graph, for_tests: bool, what: DocWhat) -> i
                     emit_json(&w.json(&sources));
                 }
             } else {
-                eprint!("{}", warnings.render(&sources));
+                err!("{}", warnings.render(&sources));
                 if n > 0 {
-                    eprintln!(
+                    errln!(
                         "warning: {n} public item{} without documentation",
                         if n == 1 { "" } else { "s" }
                     );
@@ -734,14 +817,14 @@ fn doc_command(entry: &Path, graph: &Graph, for_tests: bool, what: DocWhat) -> i
             } else {
                 root.name.clone()
             };
-            let files = match doc::write_pages(&prog, &sources, &name, &dir) {
+            let files = match doc::write_pages(&prog, &sources, &notes, &name, &dir) {
                 Ok(f) => f,
                 Err(e) => {
-                    eprintln!("error: cannot write `{}`: {e}", dir.display());
+                    errln!("error: cannot write `{}`: {e}", dir.display());
                     return 1;
                 }
             };
-            println!("wrote {} pages in {}", files.len(), dir.display());
+            outln!("wrote {} pages in {}", files.len(), dir.display());
             if open {
                 return open_page(&files[0]);
             }
@@ -764,7 +847,7 @@ fn open_page(page: &Path) -> i32 {
     match cmd.arg(page).status() {
         Ok(s) if s.success() => 0,
         _ => {
-            eprintln!("error: cannot open `{}`", page.display());
+            errln!("error: cannot open `{}`", page.display());
             1
         }
     }
@@ -823,13 +906,13 @@ fn list_traps(entry: &Path, graph: &Graph, sources: &mut SourceMap, for_tests: b
         .unwrap_or(0);
     for s in &left {
         let place = format!("{}:{}", s.file, s.line);
-        println!("{place:<width$}   {:<9}  {}", s.kind, text_of(s));
+        outln!("{place:<width$}   {:<9}  {}", s.kind, text_of(s));
     }
     if !left.is_empty() {
-        println!();
+        outln!();
     }
     let n = left.len();
-    println!(
+    outln!(
         "{n} place{} can trap, {proven} {} proven safe",
         if n == 1 { "" } else { "s" },
         if proven == 1 { "was" } else { "were" }
@@ -840,11 +923,11 @@ fn list_traps(entry: &Path, graph: &Graph, sources: &mut SourceMap, for_tests: b
 /// `grizzly help <code>` and `grizzly help <command>` (Chapter 34).
 fn help(topic: &str) -> i32 {
     if let Some(text) = crate::explain::explain(topic) {
-        print!("{text}");
+        out!("{text}");
         return 0;
     }
     if topic.len() == 5 && topic.starts_with(['E', 'W']) {
-        eprintln!(
+        errln!(
             "error: `{topic}` is not an error code of Grizzly; Appendix C of the book lists them"
         );
         return 1;
@@ -854,7 +937,7 @@ fn help(topic: &str) -> i32 {
         .iter()
         .position(|l| l.starts_with(&format!("  {topic} ")))
     else {
-        eprintln!("error: `{topic}` is not a command of grizzly; `grizzly help` lists them");
+        errln!("error: `{topic}` is not a command of grizzly; `grizzly help` lists them");
         return 1;
     };
     let mut keep = false;
@@ -866,19 +949,19 @@ fn help(topic: &str) -> i32 {
                 || (form.starts_with("grizzly <command>")
                     && matches!(topic, "build" | "run" | "check" | "emit-c"));
             if keep {
-                println!("{form}");
+                outln!("{form}");
             }
         } else if keep {
-            println!("{l}");
+            outln!("{l}");
         }
     }
-    println!();
-    println!("{}", lines[start]);
+    outln!();
+    outln!("{}", lines[start]);
     for l in &lines[start + 1..] {
         if !l.starts_with("           ") {
             break;
         }
-        println!("{l}");
+        outln!("{l}");
     }
     0
 }
@@ -897,9 +980,9 @@ fn report(d: &Diags, sources: &SourceMap, what: &Path) -> i32 {
         }
         return 1;
     }
-    eprint!("{}", d.render(sources));
+    err!("{}", d.render(sources));
     let n = d.list.len();
-    eprintln!(
+    errln!(
         "error: could not compile `{}` due to {n} error{}",
         what.display(),
         if n == 1 { "" } else { "s" }
@@ -958,7 +1041,7 @@ fn fmt_command(args: &[String]) -> i32 {
         let text = match std::fs::read_to_string(f) {
             Ok(t) => t,
             Err(e) => {
-                eprintln!("error: cannot read `{}`: {e}", f.display());
+                errln!("error: cannot read `{}`: {e}", f.display());
                 code = 1;
                 continue;
             }
@@ -967,8 +1050,8 @@ fn fmt_command(args: &[String]) -> i32 {
         let id = sources.add(f.display().to_string(), text.clone());
         match crate::fmt::format(id, &text) {
             Err(d) => {
-                eprint!("{}", d.render(&sources));
-                eprintln!(
+                err!("{}", d.render(&sources));
+                errln!(
                     "error: `{}` does not parse; it was not formatted",
                     f.display()
                 );
@@ -976,7 +1059,7 @@ fn fmt_command(args: &[String]) -> i32 {
             }
             Ok(styled) if styled == text => {}
             Ok(_) if check => {
-                println!("{}", f.display());
+                outln!("{}", f.display());
                 code = 1;
             }
             Ok(styled) => {
@@ -984,7 +1067,7 @@ fn fmt_command(args: &[String]) -> i32 {
                 let written = std::fs::write(&tmp, &styled).and_then(|()| std::fs::rename(&tmp, f));
                 if let Err(e) = written {
                     let _ = std::fs::remove_file(&tmp);
-                    eprintln!("error: cannot write `{}`: {e}", f.display());
+                    errln!("error: cannot write `{}`: {e}", f.display());
                     code = 1;
                 }
             }
@@ -1010,8 +1093,8 @@ fn grz_files(dir: &Path, out: &mut Vec<PathBuf>) {
 }
 
 fn usage_error(msg: &str) -> i32 {
-    eprintln!("error: {msg}\n");
-    eprint!("{USAGE}");
+    errln!("error: {msg}\n");
+    err!("{USAGE}");
     2
 }
 
@@ -1058,8 +1141,9 @@ fn compile_saving(
         modules::load_package(entry, graph, sources, &mut load_diags).map_err(Failure::Io)?;
     // Rounds: each one finds the uses of templates the one before did not
     // make yet, until a round finds none (research.md R1).
-    let mut known: Vec<sigs::InstKey> = Vec::new();
+    let mut known = sigs::Known::default();
     let mut rounds = 0;
+    let (mut rising, mut last) = (0, 0);
     let (table, mut fns, mut diags) = loop {
         rounds += 1;
         // The names of the language server come from the last round.
@@ -1073,27 +1157,58 @@ fn compile_saving(
             .requests
             .borrow()
             .iter()
-            .filter(|(k, _)| !known.contains(k))
+            .filter(|(k, _)| !known.instances.contains(k))
             .cloned()
             .collect();
-        if new.is_empty() || rounds > MAX_INSTANCE_DEPTH {
+        let more = !new.is_empty() || table.counted_more(&known);
+        // A template that uses itself twice, each time with something new,
+        // doubles what is made at each level: it stops long before the last.
+        rising = if new.len() > last { rising + 1 } else { 0 };
+        last = new.len();
+        let doubles = rising > 3 && last > MAX_NEW_INSTANCES;
+        if !more || rounds > MAX_INSTANCE_DEPTH || doubles {
             if !new.is_empty() {
+                // What the call that was not made leads to is not an error.
+                let inside = |d: &crate::diag::Diagnostic| {
+                    let hides = |s: crate::span::Span| {
+                        s.file == d.span.file && s.lo <= d.span.lo && d.span.hi <= s.hi
+                    };
+                    new.iter().any(|(_, s)| hides(*s))
+                };
+                diags.list.retain(|d| !inside(d));
                 diags.push(crate::diag::Diagnostic::new(
                     "E0707",
                     new[0].1,
                     format!(
-                        "`{}` is used inside itself more than {MAX_INSTANCE_DEPTH} levels deep",
+                        "`{}` is used inside itself with other types, without end",
                         table.templates[new[0].0 .0].name
                     ),
                 ));
             }
+            // A `Closure<F, auto>` with nothing to count, as in two functions
+            // that give what the other one does.
+            if diags.is_empty() {
+                for span in table.autos.borrow().missing.iter() {
+                    diags.push(
+                        crate::diag::Diagnostic::new(
+                            "E0216",
+                            *span,
+                            "the size of this closure cannot be counted here",
+                        )
+                        .label("no closure is given in the body")
+                        .help("write the number"),
+                    );
+                }
+            }
             break (table, fns, diags);
         }
-        known.extend(new.into_iter().map(|(k, _)| k));
+        table.found(&mut known);
     };
     if crate::names::is_on() {
         crate::uses::note(&table, &program, sources);
-        crate::lsp::keep(&table, &program, sources, crate::names::take());
+        let changes = crate::changes::Changes::find(&table, &fns);
+        let notes = crate::changes::notes(&table, &fns, &changes);
+        crate::lsp::keep(&table, &program, sources, &notes, crate::names::take());
     }
     let mut all = load_diags;
     all.extend(diags);
@@ -1105,14 +1220,8 @@ fn compile_saving(
         return Err(Failure::Diagnostics(diags));
     }
     // The rules of ownership and references, on bodies whose types are right.
-    // A concrete instance of a template is not checked again: its template
-    // was, on its own (research.md R1).
-    let own: Vec<_> = fns
-        .iter()
-        .filter(|f| !table.concrete_inst(f.id))
-        .cloned()
-        .collect();
-    let rules = borrow::check_program(&table, &own, sources);
+    temps::keep(&table, &mut fns);
+    let rules = borrow::check_program(&table, &fns, sources);
     // The instance that checks a template on its own is never emitted.
     fns.retain(|f| !table.abstract_inst(f.id));
     if !rules.is_empty() || !diags.is_empty() {
@@ -1134,6 +1243,8 @@ fn compile_saving(
         })
         .collect();
     if mode == Mode::Check {
+        let changes = crate::changes::Changes::find(&table, &fns);
+        crate::changes::keep(crate::changes::notes(&table, &fns, &changes));
         return Ok((Vec::new(), tests));
     }
     // The tests are checked with the program, but a build leaves them out,
@@ -1154,7 +1265,10 @@ fn compile_saving(
         fields::FieldRanges::default()
     };
     if let Some((dir, release)) = summaries {
-        cache::save_summaries(dir, &program, sources, release).map_err(Failure::Io)?;
+        let changes = crate::changes::Changes::find(&table, &fns);
+        let notes = crate::changes::notes(&table, &fns, &changes);
+        cache::save_summaries(dir, &program, sources, &table, &notes, release)
+            .map_err(Failure::Io)?;
     }
     Ok((
         emit::emit_program(&table, &fns, &ranges, sources, mode == Mode::Test),
@@ -1165,6 +1279,10 @@ fn compile_saving(
 /// How many rounds of instances a program may need: a template used inside
 /// itself with ever larger arguments stops here (research.md R21).
 const MAX_INSTANCE_DEPTH: usize = 64;
+
+/// How many new instances a level may ask for, when each of the ones before
+/// it asked for more than the last.
+const MAX_NEW_INSTANCES: usize = 256;
 
 /// A test of the program: its full name and the trap it expects.
 struct TestCase {
@@ -1196,7 +1314,7 @@ fn run_tests(files: &[CFile], tests: &[TestCase], release: bool, root: &Path) ->
         return 1;
     }
     let n = tests.len();
-    println!("running {n} test{}", if n == 1 { "" } else { "s" });
+    outln!("running {n} test{}", if n == 1 { "" } else { "s" });
     let results: Vec<std::sync::Mutex<Option<Result<(), String>>>> =
         tests.iter().map(|_| std::sync::Mutex::new(None)).collect();
     let next = std::sync::atomic::AtomicUsize::new(0);
@@ -1222,12 +1340,12 @@ fn run_tests(files: &[CFile], tests: &[TestCase], release: bool, root: &Path) ->
             .unwrap_or_else(|e| e.into_inner())
             .unwrap_or_else(|| Err("did not run".into()));
         match r {
-            Ok(()) => println!("  {} ... ok", t.name),
+            Ok(()) => outln!("  {} ... ok", t.name),
             Err(why) => {
                 failed += 1;
-                println!("  {} ... FAILED", t.name);
+                outln!("  {} ... FAILED", t.name);
                 for line in why.lines() {
-                    println!("    {line}");
+                    outln!("    {line}");
                     if let Some(Json::Obj(mut m)) = json_mode().then(|| trap_json(line)).flatten() {
                         m.push(("test".to_string(), Json::str(t.name.clone())));
                         emit_json(&Json::Obj(m));
@@ -1236,7 +1354,7 @@ fn run_tests(files: &[CFile], tests: &[TestCase], release: bool, root: &Path) ->
             }
         }
     }
-    println!("{} passed, {failed} failed", n - failed);
+    outln!("{} passed, {failed} failed", n - failed);
     i32::from(failed > 0)
 }
 
@@ -1416,6 +1534,7 @@ fn scratch_dir() -> PathBuf {
         .unwrap_or(0);
     let dir = std::env::temp_dir().join(format!("grizzly-{}-{nanos}", std::process::id()));
     let _ = std::fs::create_dir_all(&dir);
+    crate::out::keep_track(dir.clone());
     dir
 }
 
@@ -1620,7 +1739,7 @@ fn build_package(
     sources: &mut SourceMap,
     mode: Mode,
     release: bool,
-    run: bool,
+    run: Option<&[OsString]>,
 ) -> i32 {
     let out = graph.root().root.join("build").join(format!(
         "{}{}",
@@ -1651,10 +1770,10 @@ fn build_package(
             return 1;
         }
     }
-    if !run {
-        return 0;
+    match run {
+        Some(args) => run_program(&out, args),
+        None => 0,
     }
-    run_program(&out)
 }
 
 /// The build of a package's program through its cache (research.md R7):
@@ -1770,11 +1889,39 @@ fn build_cached(files: &[CFile], out: &Path, release: bool, dir: &Path) -> Resul
 }
 #[cfg(test)]
 mod tests {
-    use super::{find_c_compiler, CCompiler, Origin};
+    use super::{find_c_compiler, Args, CCompiler, Origin};
     use std::ffi::OsString;
     use std::path::{Path, PathBuf};
 
     const EXE: &str = std::env::consts::EXE_SUFFIX;
+
+    /// The arguments of the command and those of the program.
+    fn split(line: &str) -> Result<(String, String), String> {
+        let a = Args::split(line.split_whitespace().map(OsString::from).collect())?;
+        let program: Vec<_> = a.program.iter().map(|a| a.to_str().unwrap()).collect();
+        Ok((a.own.join(" "), program.join(" ")))
+    }
+
+    #[test]
+    fn run_shares_its_arguments_with_the_program() {
+        for (line, own, program) in [
+            ("run p.grz", "run p.grz", ""),
+            ("run p.grz a b", "run p.grz", "a b"),
+            ("run p.grz a --release b", "run p.grz --release", "a b"),
+            ("run -o out p.grz a", "run -o out p.grz", "a"),
+            ("run p.grz a -o out b", "run p.grz -o out", "a b"),
+            ("--format json run p.grz a", "--format json run p.grz", "a"),
+            ("run -- p.grz", "run", "p.grz"),
+            ("run p.grz -- -- --watch", "run p.grz", "-- --watch"),
+            ("run p.grz -o -- a", "run p.grz -o", "a"),
+            ("run p.grz --port a", "run p.grz --port", "a"),
+            ("build p.grz a", "build p.grz a", ""),
+        ] {
+            assert_eq!(split(line), Ok((own.into(), program.into())), "{line}");
+        }
+        assert!(split("build p.grz -- a").is_err());
+        assert!(split("--").is_err());
+    }
 
     fn install() -> PathBuf {
         std::env::temp_dir().join("grizzly-install")

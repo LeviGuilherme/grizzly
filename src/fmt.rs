@@ -404,8 +404,13 @@ impl<'a> Printer<'a> {
             (Tok::LParen | Tok::LBracket, _) | (_, Tok::RParen | Tok::RBracket) => return false,
             // `enum Baud : u32`, unlike `case X:`.
             (Tok::Ident(_), Tok::Colon) if p > 0 && *self.tok(p - 1) == Tok::Enum => return true,
-            // `struct Ring : Zero`, `struct Queue<T, usize N> : Zero`.
-            (Tok::Ident(_), Tok::Colon) if p > 0 && *self.tok(p - 1) == Tok::Struct => return true,
+            // `struct Ring : Zero`, `struct Queue<T, usize N> : Zero`,
+            // `pool Tasks : Task[16]`.
+            (Tok::Ident(_), Tok::Colon)
+                if p > 0 && matches!(self.tok(p - 1), Tok::Struct | Tok::Pool) =>
+            {
+                return true
+            }
             (Tok::Gt, Tok::Colon) if self.angle[p] => return true,
             // `extend u32 : Sensor`, `extend clock.Tick : Sensor`.
             (_, Tok::Colon) if self.in_extend(p) => return true,
@@ -432,9 +437,11 @@ impl<'a> Printer<'a> {
             return false;
         }
         match t {
+            // A piece of a constant text: `"ação"[0..2]`.
+            Tok::LBracket if matches!(prev, Tok::Str(_)) => false,
             Tok::LParen | Tok::LBracket => !matches!(
                 prev,
-                Tok::Ident(_) | Tok::RParen | Tok::RBracket | Tok::Void
+                Tok::Ident(_) | Tok::RParen | Tok::RBracket | Tok::Void | Tok::Fn
             ),
             _ => true,
         }
@@ -457,6 +464,12 @@ mod tests {
         let again = format(FileId(0), &out).expect("its own output parses");
         assert_eq!(out, again, "not idempotent");
         out
+    }
+
+    #[test]
+    fn a_piece_of_a_constant_text_has_no_space() {
+        let src = "void main() {\n    str s = \"one\"[0..2];\n}\n";
+        assert_eq!(fmt(src), src);
     }
 
     #[test]

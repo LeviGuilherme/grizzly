@@ -298,7 +298,7 @@ A leitura da saída e a espera são funções comuns, que cedem a thread enquant
 import std.process;
 import std.time;
 
-process.Exit!process.Error run_tool(str[] command) {
+process.Exit!process.Error run_tool(const str[] command) {
     process.Limits limits = {
         .dir = "work",
         .read = { "work", "tools" },
@@ -577,7 +577,7 @@ error[E0501]: `rule.test` may change `Tasks` while a reference to it is still in
   help: declare the field as `@pure bool fn(Tasks.Id) test`
 ```
 
-O atributo `@pure` num tipo `fn`, ou numa função de uma interface, é uma promessa conferida: a função não altera pools, não pega travas e não espera. O compilador a exige de toda função guardada ali, e passa a confiar nela nas chamadas. A maior parte das funções pequenas, como testes e comparações, cumpre a promessa sem esforço.
+O atributo `@pure` num tipo `fn`, ou numa função de uma interface, é uma promessa conferida: a função não altera pools, não pega travas e não espera. O compilador a exige de toda função guardada ali, e passa a confiar nela nas chamadas. A maior parte das funções pequenas, como testes e comparações, cumpre a promessa sem esforço. O `@changes` do Capítulo 24 promete menos: diz quais pools a função pode alterar, e nada sobre travas e esperas.
 
 ## Quando uma tarefa falha
 
@@ -713,7 +713,7 @@ A tabela tem um limite que precisa ser dito. Go tem um escalonador maduro, ajust
 - `Atomic<T>` serve para um número, e `Mutex<T>` para qualquer valor, alcançado só dentro de `lock`.
 - Travas pegas em ordens opostas não compilam.
 - O escalonador troca as tarefas por tempo, e uma tarefa pode ter prioridade.
-- O compilador anota o que cada função faz com pools, travas, esperas e pilha. Numa chamada por `fn` guardado ou por `dyn` ele supõe o pior, a não ser que o tipo prometa `@pure`.
+- O compilador anota o que cada função faz com pools, travas, esperas e pilha. Numa chamada por `fn` guardado ou por `dyn` ele supõe o pior, a não ser que o tipo prometa `@pure` ou `@changes`.
 - Num grupo supervisionado, o trap de uma tarefa encerra só ela, e quem criou o grupo decide o que fazer.
 - Uma global é `const`, um tipo de `std.sync` ou um pool.
 - Tarefas que se esperam para sempre são o trap `deadlock`. Erros de ordem são procurados com `grizzly test --schedules`.

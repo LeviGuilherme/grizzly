@@ -1,0 +1,14 @@
+// expect-error: E0508 @ 12
+
+import std.io;
+
+void each(const str[] words, void fn(str) f) {
+    for (w in words) { f(w); }
+}
+
+void main() {
+    str last = "";
+    str[2] words = { "a", "b" };
+    each(words, w => { last = w; });
+    io.println("{last}");
+}

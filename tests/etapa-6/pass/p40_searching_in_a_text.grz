@@ -1,0 +1,132 @@
+// Searching gives a position between two letters or a part of the text, and
+// never stops the program (rules 5 to 8 of specs/025-text-functions).
+// expect-exit: 0
+// expect-stdout:
+// 1 8 0 7 6 none none none 5
+// 0 13 0 0 none 7
+// true true false false true false
+// true true true true false false
+// [4 1] [none] [write 4 1] [] [none]
+// [um.tar] [none] [um.tar.gz] [] [none]
+// 38 45 none 5
+// true true true 7 true
+// Nome is José da Silva
+// praia.jpg
+// 12
+
+import std.io;
+import std.mem;
+import std.text;
+
+interface Search {
+    u32 contains(Self it, u32 more);
+}
+
+// A function the program gives a type with one of the names is the one called.
+extend str : Search {
+    u32 contains(Self it, u32 more) {
+        return u32(it.len()) + more;
+    }
+}
+
+void place(usize? at) {
+    if (at is some n) {
+        io.print("{n} ");
+    } else {
+        io.print("none ");
+    }
+}
+
+void part(str? found) {
+    if (found is some s) {
+        io.print("[{s}] ");
+    } else {
+        io.print("[none] ");
+    }
+}
+
+void main() {
+    // `ç` and `í` have two bytes.
+    str s = "açaí açaí";
+    place(s.find("ç"));
+    place(s.find_last("ç"));
+    place(s.find("açaí"));
+    place(s.find_last("açaí"));
+    place(s.find(" "));
+    place(s.find("açaí  "));
+    place(s.find("x"));
+    place(s.find("açaí açaí açaí"));
+    place("aaaaaa".find_last("a"));
+    io.println("");
+
+    // The empty text is at the beginning and at the end of any text.
+    place(s.find(""));
+    place(s.find_last(""));
+    place("".find(""));
+    place("".find_last(""));
+    place("".find("a"));
+    place("🐻 = 熊".find("熊"));
+    io.println("");
+
+    text.Text<16> t = "açaí açaí";
+    text.Text<2> two = "ab";
+    text.Text<2> zero = "";
+    bool a = t.contains("í a");
+    bool b = t.contains("");
+    bool c = t.contains("ã");
+    bool d = zero.contains("a");
+    io.println("{a} {b} {c} {d} {} {}", two.contains("b"), two.contains("ba"));
+    bool e = s.starts_with("aç");
+    bool f = s.ends_with("í");
+    bool g = s.starts_with("");
+    bool h = s.ends_with("");
+    // `é` and `è` begin with the same byte.
+    io.println("{e} {f} {g} {h} {} {}", "é".starts_with("è"), "a".ends_with("aa"));
+
+    str line = "write 4 1";
+    part(line.strip_prefix("write "));
+    part(line.strip_prefix("read "));
+    part(line.strip_prefix(""));
+    part(line.strip_prefix(line));
+    part(line.strip_prefix("write 4 1 0"));
+    io.println("");
+    str file = "um.tar.gz";
+    part(file.strip_suffix(".gz"));
+    part(file.strip_suffix(".tar"));
+    part(file.strip_suffix(""));
+    part(file.strip_suffix(file));
+    part(file.strip_suffix("oum.tar.gz"));
+    io.println("");
+
+    // A text longer than what is compared at a time.
+    str long = "o rato roeu a roupa do rei de Roma, e a rainha roeu o resto";
+    place(long.find("a rainha"));
+    place(long.find_last("a r"));
+    place(long.find("a rainha roeu a"));
+    place(long.find("o roeu"));
+    io.println("");
+
+    // Both forms of `Text`.
+    text.Text<16> small = "açaí";
+    u8[32] space = {};
+    mem.Arena arena = mem.arena(&space);
+    text.Text large = text.new(arena);
+    bool none_yet = large.find("a") is none && large.contains("");
+    try large.set("um dois") else {
+        return;
+    }
+    io.print("{none_yet} {} {} ", small.contains("ç"), large.ends_with(small) == false);
+    place(large.find_last(""));
+    io.println("{}", small.starts_with("aç"));
+
+    str setting = "Nome=José da Silva";
+    if (setting.find("=") is some at) {
+        io.println("{} is {}", setting[0..at], setting[at + 1..setting.len()]);
+    }
+    str path = "fotos/verão/praia.jpg";
+    if (path.find_last("/") is some at) {
+        io.println("{}", path[at + 1..path.len()]);
+    }
+
+    io.println("{}", "ab".contains(10));
+}

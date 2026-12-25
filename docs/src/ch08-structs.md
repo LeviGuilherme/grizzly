@@ -113,6 +113,36 @@ Este trecho escreve `9 10`. As duas variáveis são independentes, cada uma dona
 
 Uma struct que tenha entre os campos um recurso, como um arquivo aberto, passa a ser um recurso também. Ela é movida, e não copiada, pelos motivos que você já conhece.
 
+Uma struct assim também não pode nascer vazia. Um arquivo só existe depois de aberto, e zeros não são um arquivo:
+
+**Não compila**
+
+```c,grizzly
+import std.fs;
+import std.io;
+
+struct Log {
+    fs.File file;
+    u32 lines;
+}
+
+void main() {
+    Log log = {};
+    io.println("{log.lines}");
+}
+```
+
+```console
+error[E0212]: `Log` has no zero value
+ --> exemplo.grz:10:15
+   |
+10 |     Log log = {};
+   |               ^^ must be given a value
+  note: `Log.file` is a `fs.File`, which has no zero value
+```
+
+O mesmo vale para um array de arquivos criado com `{}`, e para o campo `file` deixado de fora em `{ .lines = 1 }`. Quando o arquivo pode faltar, o campo é um opcional, `fs.File?`, que nasce sem valor. O Capítulo 10 mostra como usá-lo.
+
 Duas structs do mesmo tipo podem ser comparadas com `==` e `!=`. Elas são iguais quando todos os campos são iguais:
 
 ```c,grizzly
@@ -253,7 +283,7 @@ void main() {
 
 struct Parser {
     u8[64] buffer;
-    str current;
+    const u8[] current;
 }
 ```
 
@@ -268,6 +298,8 @@ error[E0509]: `p.current` cannot refer to `p.buffer`, a field of the same struct
 
 O motivo é a cópia. Uma struct é copiada, devolvida e guardada em arrays, e a cada vez o `buffer` vai para um lugar novo enquanto `current` continuaria apontando para o antigo. Em C isso compila e falha longe dali. Rust também recusa, e as saídas que oferece são complicadas.
 
+Pelo mesmo motivo, o valor novo de uma struct não pode apontar para o que ele substitui. Em `p = { .buffer = {}, .current = p.buffer[0..4] };`, `current` apontaria para um `buffer` que acabou de ser trocado, e o erro é o mesmo `E0509`.
+
 A saída aqui é simples. Guarde a posição e o tamanho, que são números e acompanham qualquer cópia, e peça o trecho na hora de usar:
 
 ```c,grizzly
@@ -279,7 +311,7 @@ struct Parser {
 ```
 
 ```c,grizzly
-str current = p.buffer[p.start..p.start + p.len];
+const u8[] current = p.buffer[p.start..p.start + p.len];
 ```
 
 ## Structs e funções

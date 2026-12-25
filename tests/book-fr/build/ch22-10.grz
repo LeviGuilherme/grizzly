@@ -1,0 +1,15 @@
+// Extracted from the fr book, docs/src/ch22-closures-iteradores.md. Do not edit: run docs/tools/book.py cases.
+// expect-build
+
+import std.io;
+
+import std.closure: Closure;
+
+void main() {
+    Closure<u32 fn(u32), 4> add5 = adder(5);
+    io.println("{}", add5(10));
+}
+
+Closure<u32 fn(u32), 4> adder(u32 n) {
+    return [n] x => x + n;
+}

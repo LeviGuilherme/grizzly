@@ -1,0 +1,11 @@
+// expect-error: E0504 @ 10
+
+import std.io;
+
+void each(void fn(u8) f) { f(1); }
+
+void main() {
+    u8 n = 1;
+    u8 m = 2;
+    each([n] x => { io.println("{}", n + m + x); });
+}

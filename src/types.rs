@@ -1,5 +1,16 @@
 //! Types, and the rules for widening and conversion between them.
 
+/// How a parameter receives its argument (Chapter 6).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ParamMode {
+    /// A copy, or the ownership of a resource.
+    Value,
+    /// `ref T`: the caller's variable, lent for reading and writing.
+    Ref,
+    /// `const ref T`: the caller's value, lent for reading.
+    ConstRef,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum IntTy {
     I8,
@@ -106,7 +117,7 @@ pub enum FloatTy {
 }
 
 /// Index of a struct in the signature table.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct StructId(pub usize);
 
 /// Index of a ranged type in the signature table.
@@ -150,17 +161,57 @@ pub fn param_of_len(n: u64) -> Option<(usize, usize)> {
     Some(((k / 64) as usize, (k % 64) as usize))
 }
 
+/// What a slice lets a program do with its elements.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum View {
+    /// `const T[]`: they can be read.
+    Const,
+    /// `T[]`: they can be changed.
+    Mut,
+    /// `str`: they are bytes that can be read, and always valid UTF-8
+    /// (ADR-0037). It is a `const u8[]` wherever one is expected; the way
+    /// back is a function that checks.
+    Text,
+}
+
+impl View {
+    /// The view of a slice made with `&` (`mutable`) or without it.
+    pub fn of(mutable: bool) -> View {
+        if mutable {
+            View::Mut
+        } else {
+            View::Const
+        }
+    }
+
+    /// The view that is left when the elements may only be read.
+    pub fn read_only(self) -> View {
+        match self {
+            View::Mut | View::Const => View::Const,
+            View::Text => View::Text,
+        }
+    }
+}
+
+/// `R fn(A, B)`: the parameters, each with its mode, and the result.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct FnTy {
+    pub params: Vec<(ParamMode, Ty)>,
+    pub ret: Ty,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Ty {
     Int(IntTy),
     Float(FloatTy),
     Bool,
+    /// A letter: a code point of Unicode, never a surrogate.
+    Rune,
     Void,
     Struct(StructId),
     Array(Box<Ty>, u64),
-    /// `T[]` (`true`: the elements can be changed) or `const T[]`. `str` is
-    /// `const u8[]`.
-    Slice(Box<Ty>, bool),
+    /// `T[]`, `const T[]` or `str`, whose elements are `u8`.
+    Slice(Box<Ty>, View),
     /// `fs.File`, an open file: the first resource of the language.
     File,
     /// An enum (Chapter 10).
@@ -185,12 +236,26 @@ pub enum Ty {
     /// holds `T` behind a pointer, as a `ref` parameter does. `ref? T` is
     /// `Opt(Ref(..))`, whose `none` is the null address (Chapter 10).
     Ref(Box<Ty>, bool),
+    /// `R fn(A)`: a function, with what it captured when it is a closure
+    /// (Chapter 22). It holds a reference to that, as a slice does.
+    Fn(Box<FnTy>),
     /// The type of an expression that already has an error; it matches
     /// everything, so one mistake does not cause a cascade.
     Error,
 }
 
 impl Ty {
+    /// The type with its slice, alone or under `?` or `!E`, read only:
+    /// `const u8[]?`.
+    pub fn read_only(self) -> Ty {
+        match self {
+            Ty::Slice(e, v) => Ty::Slice(e, v.read_only()),
+            Ty::Opt(x) => Ty::Opt(Box::new(x.read_only())),
+            Ty::Res(x, e) => Ty::Res(Box::new(x.read_only()), e),
+            other => other,
+        }
+    }
+
     pub fn is_error(&self) -> bool {
         matches!(self, Ty::Error)
     }
@@ -206,9 +271,14 @@ impl Ty {
         matches!(self, Ty::Int(_) | Ty::Float(_))
     }
 
-    /// `str`, the read-only slice of bytes.
+    /// `str`, the slice of bytes that are text.
     pub fn str() -> Ty {
-        Ty::Slice(Box::new(Ty::Int(IntTy::U8)), false)
+        Ty::Slice(Box::new(Ty::Int(IntTy::U8)), View::Text)
+    }
+
+    /// `const u8[]`, bytes that may be anything.
+    pub fn bytes() -> Ty {
+        Ty::Slice(Box::new(Ty::Int(IntTy::U8)), View::Const)
     }
 
     pub fn is_slice(&self) -> bool {
@@ -231,6 +301,7 @@ impl Ty {
             "f32" => Ty::Float(FloatTy::F32),
             "f64" => Ty::Float(FloatTy::F64),
             "bool" => Ty::Bool,
+            "rune" => Ty::Rune,
             "str" => Ty::str(),
             _ => return None,
         })

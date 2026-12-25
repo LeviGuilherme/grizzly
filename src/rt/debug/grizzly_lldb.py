@@ -1,15 +1,19 @@
 # Shows the values of a Grizzly program in LLDB as Grizzly writes them
 # (Chapter 34 of the book): u8 and i8 as numbers, str as text, slices and
 # arrays as [a, b, c], optionals as `none` or their value, error unions as
-# their value or `error(Variant)`, enums by their variant.
+# their value or `error(Variant)`, enums by their variant, a rune as the
+# letter, a function by its name and a closure by where it is.
 #
 # Load it with `command script import <path>/grizzly_lldb.py`, in
 # `~/.lldbinit` or in the `initCommands` of a debug configuration; the
 # Grizzly extension of VS Code does it for its configurations.
 
+import re
+
 import lldb
 
 MAX_ELEMENTS = 100
+OWN = ("grz_sl_", "grz_arr_", "grz_opt_", "grz_res_", "grz_fn", "grz_closure_")
 _tables = {}
 
 
@@ -47,6 +51,21 @@ def _table(name):
     return found
 
 
+def _letter(n):
+    """A `rune` as it is written: `'a'`, or `rune 7` for one with no shape."""
+    c = chr(n) if n <= 0x10FFFF else ""
+    return f"'{c}'" if c and c.isprintable() else f"rune {n}"
+
+
+def _function(symbol):
+    """A function held as a value, by the name of its entry in the C."""
+    name = symbol.removesuffix("_env_call")
+    if name.endswith("_value"):
+        return "fn " + name.removesuffix("_value")
+    owner = re.sub(r"_fn\d+$", "", name)
+    return "closure of " + ("main" if owner == "grz_main" else owner)
+
+
 def _name(valobj):
     return valobj.GetType().GetName() or ""
 
@@ -63,6 +82,12 @@ def show(v):
     name = _name(v)
     if name in ("grz_u8", "grz_i8"):
         return str(_int(v))
+    if name == "grz_rune":
+        return _letter(v.GetValueAsUnsigned())
+    if name.startswith(("grz_fn", "grz_closure_")):
+        call = v.GetChildMemberWithName("call").GetValueAsUnsigned()
+        symbol = _target().ResolveLoadAddress(call).GetSymbol()
+        return _function(symbol.GetName()) if symbol.IsValid() else "fn"
     if name.startswith("grz_sl_"):
         ptr = v.GetChildMemberWithName("ptr")
         n = v.GetChildMemberWithName("len").GetValueAsUnsigned()
@@ -83,7 +108,11 @@ def show(v):
         n = data.GetNumChildren()
         return _list([data.GetChildAtIndex(i) for i in range(min(n, MAX_ELEMENTS))], n)
     if name.startswith("grz_opt_"):
-        if v.GetChildMemberWithName("some").GetValueAsUnsigned():
+        # The optional of a handle is the handle, with zeros for `none`.
+        there = v.GetChildMemberWithName("some")
+        if not there.IsValid():
+            there = v.GetChildMemberWithName("value").GetChildMemberWithName("grz_bits")
+        if there.GetValueAsUnsigned():
             return show(v.GetChildMemberWithName("value"))
         return "none"
     if name.startswith("grz_res_"):
@@ -120,7 +149,7 @@ def _list(items, n):
 
 def is_grizzly(sbtype, internal_dict):
     name = sbtype.GetName() or ""
-    if name in ("grz_u8", "grz_i8") or name.startswith(("grz_sl_", "grz_arr_", "grz_opt_", "grz_res_")):
+    if name in ("grz_u8", "grz_i8", "grz_rune") or name.startswith(OWN):
         return True
     return bool(name) and not name.startswith("grz_") and _table(name) is not None
 

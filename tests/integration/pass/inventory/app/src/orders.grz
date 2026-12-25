@@ -1,0 +1,144 @@
+// The orders that wait for stock: a linked list in a pool, where each order
+// has the handle of the next one, and a hold on the goods that has to be
+// taken or given back.
+
+import std.io;
+import std.text: Text;
+import stock: Count, Item, Shelf;
+
+pub pool Waiting : Order[4];
+
+/// An order that nobody served yet.
+pub struct Order : Drop {
+    pub Text<16> name;
+    pub Count count;
+    Waiting.Id? next;
+
+    void drop(ref Self order) {
+        io.println("fim do pedido de {order.count} {order.name}");
+    }
+}
+
+/// The line of orders: the first and the last one.
+pub struct Line : Zero {
+    Waiting.Id? first;
+    Waiting.Id? last;
+}
+
+/// Goods set aside: they go out with `ship` or go back with `give_back`.
+pub struct Hold : Linear {
+    usize at;
+    Count count;
+
+    /// Takes the goods off the shelf, when there are enough.
+    pub Hold!stock.Error begin(ref Shelf<Item, 8> shelf, usize at, Count count) {
+        Count have = shelf.items[at].count;
+        if (count > have) {
+            return stock.Error.NotEnough(have);
+        }
+        shelf.items[at].count = stock.left(have, count);
+        Hold hold = { .at = at, .count = count };
+        return hold;
+    }
+
+    pub void ship(Hold hold, const ref Shelf<Item, 8> shelf) {
+        io.println("saem {hold.count} de {}", shelf.items[hold.at].name);
+    }
+
+    pub void give_back(Hold hold, ref Shelf<Item, 8> shelf) {
+        shelf.items[hold.at].count = Count(shelf.items[hold.at].count + hold.count);
+    }
+}
+
+/// Puts an order at the end of the line.
+pub void!Waiting.Error wait(ref Line line, Text<16> name, Count count) {
+    Waiting.Id id = try Waiting.add({ .name = name, .count = count });
+    if (line.last is some last) {
+        Waiting[last].next = id;
+    } else {
+        line.first = id;
+    }
+    line.last = id;
+}
+
+/// Serves, in the order they came, the orders the shelf has goods for, and
+/// takes them out of the line. The others keep their place.
+pub u32 serve(ref Line line, ref Shelf<Item, 8> shelf) {
+    u32 served = 0;
+    Waiting.Id? before = none;
+    Waiting.Id? now = line.first;
+    while (now is some id) {
+        Waiting.Id? next = Waiting[id].next;
+        if (goes_out(id, &shelf)) {
+            if (before is some b) {
+                Waiting[b].next = next;
+            } else {
+                line.first = next;
+            }
+            if (line.last is some last && last == id) {
+                line.last = before;
+            }
+            _ = Waiting.remove(id);
+            served += 1;
+        } else {
+            before = now;
+        }
+        now = next;
+    }
+    return served;
+}
+
+bool goes_out(Waiting.Id id, ref Shelf<Item, 8> shelf) {
+    usize at = stock.find(shelf, Waiting[id].name) else {
+        return false;
+    }
+    Hold hold = try Hold.begin(&shelf, at, Waiting[id].count) else {
+        return false;
+    }
+    // The last one of a kind stays on the shelf.
+    if (shelf.items[at].count == 0) {
+        hold.give_back(&shelf);
+        return false;
+    }
+    hold.ship(shelf);
+    return true;
+}
+
+@test
+void the_middle_of_the_line_is_served_first() {
+    Shelf<Item, 8> shelf = {};
+    Item bolt = { .name = "bolt", .count = 10, .cents = 1 };
+    Item nut = { .name = "nut", .count = 5, .cents = 1 };
+    try shelf.put(bolt) else {
+        assert(false);
+    }
+    try shelf.put(nut) else {
+        assert(false);
+    }
+    Line line = {};
+    assert(wait(&line, "bolt", 50) is ok _);
+    assert(wait(&line, "nut", 2) is ok _);
+    assert(wait(&line, "bolt", 4) is ok _);
+    assert(serve(&line, &shelf) == 2);
+    assert(Waiting.len() == 1);
+    if (line.first is some first && line.last is some last) {
+        assert(first == last);
+        assert(Waiting[first].count == 50);
+    } else {
+        assert(false);
+    }
+    assert(shelf.items[0].count == 6);
+    assert(wait(&line, "nut", 3) is ok _);
+    // It would leave no nut on the shelf.
+    assert(serve(&line, &shelf) == 0);
+    assert(shelf.items[1].count == 3);
+}
+
+@test
+void a_full_line_refuses_an_order() {
+    Line line = {};
+    for (i in 0..4) {
+        assert(wait(&line, "bolt", 1) is ok _);
+    }
+    assert(wait(&line, "bolt", 1) is err Waiting.Error.Full);
+}

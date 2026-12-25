@@ -1,0 +1,9 @@
+// expect-error: E0402 @ 8
+
+import std.io;
+
+const str WORD = "ação";
+
+void main() {
+    io.println("{}", WORD[2..6]);
+}

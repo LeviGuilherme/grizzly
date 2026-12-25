@@ -1,0 +1,6 @@
+// expect-error: E0201 @ 5
+
+void main() {
+    u8[2] bytes = {};
+    usize n = bytes.runes().count();
+}

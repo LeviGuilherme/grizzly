@@ -1,0 +1,10 @@
+// expect-error: E0216 @ 6
+
+import std.closure: Closure;
+import std.io;
+
+pub Closure<u32 fn(u32), auto> adder(u32 n) {
+    return [n] x => x + n;
+}
+
+void main() { io.println("{}", adder(2)(3)); }

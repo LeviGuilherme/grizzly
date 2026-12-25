@@ -1,0 +1,163 @@
+// The elements of an array, a list, a map, an optional, an enum and an error
+// union end with what holds them, and each value ends once: what is removed
+// and kept ends with who keeps it, and a value with no name with its block
+// (rules 17 and 18 of
+// specs/027-pools-and-drop).
+// expect-exit: 0
+// expect-stdout:
+// array
+// - 1
+// - 2
+// list
+// - 12
+// kept 11
+// - 11
+// - 10
+// - 13
+// cleared
+// map
+// - 20
+// - 21
+// - 22
+// optional
+// - 30
+// enum
+// - 40
+// - 41
+// result
+// - 50
+// refused
+// heap
+// - 60
+// - 61
+// - 62
+// temporary
+// 70
+// - 71
+// returned
+// - 80
+// done
+// - 70
+import std.io;
+import std.list;
+import std.map;
+import std.mem;
+
+struct Guard : Drop {
+    u32 id;
+
+    void drop(ref Self guard) {
+        io.println("- {guard.id}");
+    }
+}
+
+enum Shape {
+    Empty,
+    One(Guard one),
+    Named(Guard who, u32 size),
+}
+
+enum Error {
+    Bad,
+}
+
+Guard make(u32 id) {
+    return { .id = id };
+}
+
+Guard!Error try_make(u32 id) {
+    if (id == 0) {
+        return Error.Bad;
+    }
+    return make(id);
+}
+
+void!list.Error lists() {
+    list.List<Guard, 4> all = {};
+    try all.push(make(10));
+    try all.push(make(11));
+    try all.push(make(12));
+    try all.push(make(13));
+    _ = all.remove(2);
+    Guard kept = all.remove(1);
+    io.println("kept {kept.id}");
+}
+
+void!mem.Error heaps() {
+    list.List<Guard> all = list.new(mem.heap);
+    for (i in 0..u32(3)) {
+        try all.push(make(60 + i));
+    }
+}
+
+void!map.Error maps() {
+    map.Map<u32, Guard, 4> all = {};
+    try all.put(1, make(20));
+    try all.put(1, make(21));
+    try all.put(2, make(22));
+}
+
+u32 id_of(const ref Guard guard) {
+    return guard.id;
+}
+
+void results(u32 id) {
+    switch (try_make(id)) {
+        case ok guard:
+        assert(guard.id == 50);
+        case err _:
+        io.println("refused");
+    }
+}
+
+void main() {
+    io.println("array");
+    {
+        Guard[2] both = { make(1), make(2) };
+        assert(both[0].id == 1);
+    }
+    io.println("list");
+    if (lists() is err _) {
+        io.println("full");
+    }
+    {
+        list.List<Guard, 2> none_left = {};
+        none_left.clear();
+        io.println("cleared");
+    }
+    io.println("map");
+    if (maps() is err _) {
+        io.println("full");
+    }
+    io.println("optional");
+    {
+        Guard? some = make(30);
+        assert(some is some _);
+        some = none;
+    }
+    io.println("enum");
+    {
+        Shape shape = Shape.One(make(40));
+        shape = Shape.Named(make(41), 2);
+        shape = Shape.Empty;
+    }
+    io.println("result");
+    for (id in 50..u32(51)) {
+        results(id);
+    }
+    results(0);
+    io.println("heap");
+    if (heaps() is err _) {
+        io.println("no memory");
+    }
+    io.println("temporary");
+    u32 id = id_of(make(70));
+    io.println("{id}");
+    _ = make(71);
+    io.println("returned");
+    {
+        Guard last = make(80);
+        assert(last.id == 80);
+    }
+    io.println("done");
+}

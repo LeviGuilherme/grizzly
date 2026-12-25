@@ -1,0 +1,11 @@
+// expect-error: E0208 @ 9
+
+import std.io;
+
+void each(void fn(u8) f) { f(1); }
+
+void main() {
+    const u8 n = 1;
+    each(x => { n = x; });
+    io.println("{n}");
+}

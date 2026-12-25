@@ -1,0 +1,9 @@
+// A pool with a number of places asks for no memory (rule 8 of
+// specs/027-pools-and-drop).
+// expect-error: E0002 @ 6
+import std.mem;
+
+pool Nodes : u32[4] in mem.heap;
+
+void main() {
+}

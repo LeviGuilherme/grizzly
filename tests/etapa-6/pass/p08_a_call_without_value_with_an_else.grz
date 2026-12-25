@@ -1,0 +1,17 @@
+// expect-stdout:
+// kept 2
+// used: 2
+
+import std.io;
+import std.text;
+
+void tell(usize used) {
+    io.println("used: {used}");
+}
+
+void main() {
+    text.Text<2> t = {};
+    try t.set("ab") else panic("it fits");
+    io.println("kept {}", t.len());
+    try t.set("abc") else tell(t.len());
+}

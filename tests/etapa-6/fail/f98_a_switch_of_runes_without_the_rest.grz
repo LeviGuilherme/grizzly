@@ -1,0 +1,14 @@
+// expect-error: E0601 @ 4
+
+u32 kind(rune r) {
+    switch (r) {
+        case 'a':
+        return 1;
+        case 'ã':
+        return 2;
+    }
+}
+
+void main() {
+    u32 k = kind('a');
+}

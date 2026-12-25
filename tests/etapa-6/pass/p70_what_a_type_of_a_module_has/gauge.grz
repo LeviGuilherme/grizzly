@@ -1,0 +1,27 @@
+pub enum Error {
+    Empty,
+    Low(u32 level),
+
+    pub Error of(u32 level) {
+        if (level == 0) {
+            return Error.Empty;
+        }
+        return Error.Low(level);
+    }
+}
+
+pub type Level = u32 in 0..1001;
+
+pub struct Point {
+    pub u32 x;
+
+    pub Point new(u32 x) {
+        return { .x = x };
+    }
+
+    pub Point largest<T: Show>(u32 x, T note) {
+        return { .x = x + 1000 };
+    }
+}
+
+pub pool Points : Point[1];

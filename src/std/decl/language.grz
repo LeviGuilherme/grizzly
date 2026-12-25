@@ -74,7 +74,14 @@ interface Copy {}
 /// (Chapter 18).
 interface Zero {}
 
-/// A value of the type cannot be left behind (Chapter 18).
+/// A value of the type runs `drop` when its owner ends (Chapter 24).
+interface Drop {
+    /// What the value does before it ends.
+    void drop(ref Self value);
+}
+
+/// A value of the type has to be given to someone: it is never left behind
+/// (Chapter 24).
 interface Linear {}
 
 /// Before a function: `grizzly test` runs it (Chapter 20).
@@ -83,6 +90,12 @@ interface Linear {}
 /// Before `@test`: the test passes when it stops with this trap
 /// (Chapter 20).
 @trap(kind)
+
+/// Before a stored function: it changes no pool (Chapter 24).
+@pure
+
+/// Before a stored function: the pools it may change (Chapter 24).
+@changes(Pool)
 
 /// The least value of a type of number, as `u8.min` (Chapter 4).
 T min;
@@ -102,10 +115,108 @@ T!text.ParseError parse(str text);
 /// Reads an integer written in a base from 2 to 36 (Chapter 16).
 T!text.ParseError parse_base(str text, u32 base);
 
-/// The value of an enum with this number, or `none` (Chapter 10).
+/// The value of an enum with this number, or `none` (Chapter 10). For a
+/// `rune`, the letter with this number (Chapter 22).
 T? from(number);
 
-/// The count of elements of an array or a slice, or of bytes of a text.
+/// The bytes as a text, or `Invalid` when they are not valid UTF-8, as
+/// `str.from_utf8(bytes)` (Chapter 6).
+str!text.ParseError from_utf8(const u8[] bytes);
+
+/// The longest beginning of the bytes that is valid UTF-8, as
+/// `str.utf8_prefix(bytes)` (Chapter 6).
+str utf8_prefix(const u8[] bytes);
+
+/// The longest beginning of the text with at most `max` bytes that does not
+/// cut a letter (Chapter 16).
+str fit(usize max);
+
+/// The position of the first byte of the first `what`, or `none`. It is always
+/// the beginning of a letter (Chapter 16).
+usize? find(str what);
+
+/// The position of the first byte of the last `what`, or `none` (Chapter 16).
+usize? find_last(str what);
+
+/// Whether `what` appears in the text (Chapter 16).
+bool contains(str what);
+
+/// Whether the text starts with `what` (Chapter 16).
+bool starts_with(str what);
+
+/// Whether the text ends with `what` (Chapter 16).
+bool ends_with(str what);
+
+/// What comes after `what`, or `none` when the text does not start with it
+/// (Chapter 16).
+str? strip_prefix(str what);
+
+/// What comes before `what`, or `none` when the text does not end with it
+/// (Chapter 16).
+str? strip_suffix(str what);
+
+/// The text without the spaces of any language at both ends (Chapter 16).
+str trim();
+
+/// The text without the spaces at its beginning (Chapter 16).
+str trim_start();
+
+/// The text without the spaces at its end (Chapter 16).
+str trim_end();
+
+/// Whether two texts are the same, with `A` to `Z` taken as `a` to `z`
+/// (Chapter 16).
+bool eq_nocase_ascii(str other);
+
+/// The letters of the text, in order (Chapter 22).
+Iterator<rune> runes();
+
+/// The words of the text, the parts between spaces, none of them empty
+/// (Chapter 22).
+Iterator<str> words();
+
+/// The parts of the text between one `sep` and the next, the empty ones
+/// included (Chapter 22).
+Iterator<str> split(str sep);
+
+/// The lines of the text, without the `\n` or the `\r\n` at their end
+/// (Chapter 22).
+Iterator<str> lines();
+
+/// Whether it is a letter, in any language (Chapter 22).
+bool is_letter();
+
+/// Whether it is a capital letter, in any language (Chapter 22).
+bool is_upper();
+
+/// Whether it is a small letter, in any language (Chapter 22).
+bool is_lower();
+
+/// Whether it is a digit from 0 to 9, in the writing of any language
+/// (Chapter 22).
+bool is_digit();
+
+/// Whether it is a space, a tab or the end of a line, in any language
+/// (Chapter 22).
+bool is_space();
+
+/// Whether it is one of `A` to `Z` or `a` to `z` (Chapter 22).
+bool is_letter_ascii();
+
+/// Whether it is one of `A` to `Z` (Chapter 22).
+bool is_upper_ascii();
+
+/// Whether it is one of `a` to `z` (Chapter 22).
+bool is_lower_ascii();
+
+/// Whether it is one of `0` to `9` (Chapter 22).
+bool is_digit_ascii();
+
+/// Whether it is a space, a tab or the end of a line, in ASCII (Chapter 22).
+bool is_space_ascii();
+
+/// The count of elements of an array or a slice, of bytes of a text, or of
+/// the bytes a `rune` takes in a text.
 usize len();
 
 /// Whether the bit is on; bit 0 is the lowest (Chapter 4).

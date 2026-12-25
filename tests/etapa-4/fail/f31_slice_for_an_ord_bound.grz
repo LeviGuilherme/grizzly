@@ -1,0 +1,11 @@
+// expect-error: E0702 @ 10
+
+bool before<T: Ord>(T a, T b) {
+    return a < b;
+}
+
+void main() {
+    u32[2] numbers = { 1, 2 };
+    const u32[] all = numbers;
+    bool x = before(all, all);
+}

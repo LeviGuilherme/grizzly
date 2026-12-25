@@ -5,7 +5,8 @@
 //! breaking the program. No failure is accepted.
 //!
 //! `cargo test` asks about a part of the names of each program, always the
-//! same; with `GRIZZLY_EDITOR_ALL=1` it asks about all of them.
+//! same; with `GRIZZLY_EDITOR_ALL=1` it asks about all of them, and
+//! `GRIZZLY_EDITOR_ONLY=etapa-6/pass/p20` keeps the programs whose path has it.
 
 use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -68,7 +69,11 @@ fn programs(kinds: &[&str], bench: bool) -> Vec<PathBuf> {
         files_in(&root().join("bench").join("programs"), &mut out);
     }
     let base = root();
+    let only = std::env::var("GRIZZLY_EDITOR_ONLY").unwrap_or_default();
     out.retain(|p| {
+        if !p.to_string_lossy().contains(&only) {
+            return false;
+        }
         let rel: Vec<String> = p
             .strip_prefix(&base)
             .unwrap()
@@ -89,7 +94,8 @@ fn programs(kinds: &[&str], bench: bool) -> Vec<PathBuf> {
 
 /// Runs `job` on each file, one server for each, on every core.
 fn each(files: &[PathBuf], job: impl Fn(usize, &Path) -> Vec<String> + Sync) {
-    assert!(files.len() > 20, "only {} programs", files.len());
+    let some = std::env::var_os("GRIZZLY_EDITOR_ONLY").is_some();
+    assert!(some || files.len() > 20, "only {} programs", files.len());
     let next = AtomicUsize::new(0);
     let failed: Mutex<Vec<String>> = Mutex::default();
     let threads = std::thread::available_parallelism().map_or(2, usize::from);
@@ -189,7 +195,7 @@ impl Program {
             let word = matches!(
                 n.as_str(),
                 "_" | "u8" | "u16" | "u32" | "u64" | "usize" | "i8" | "i16" | "i32" | "i64" | "f32"
-                    | "f64" | "bool" | "str" | "Self" | "some" | "ok" | "err" | "as" | "from"
+                    | "f64" | "bool" | "rune" | "str" | "Self" | "some" | "ok" | "err" | "as" | "from"
             );
             if after_dot || !word {
                 out.push((i, n.clone(), t.span.lo as usize));
@@ -263,6 +269,11 @@ fn of_library(uri: &str) -> bool {
 
 const RIGHT: &[&str] = &["pass", "trap", "build", "test"];
 
+/// Whether the name at an offset is the one a pool is declared with.
+fn text_of_pool(text: &str, o: usize) -> bool {
+    text[..o].trim_end().ends_with("pool")
+}
+
 /// Each name has a hover, and a declaration with the same name.
 #[test]
 fn every_name_says_what_it_is() {
@@ -297,8 +308,10 @@ fn every_name_says_what_it_is() {
             let module = (lo, hi) == (0, 0);
             if !module && target[lo..hi] != name {
                 // An attribute's argument, or a module named with `as`.
+                // What every pool has is declared by the pool.
                 let line = line_of(&text, o);
-                if !line.starts_with("@trap") && !line.starts_with("import") {
+                let pool = text_of_pool(&target, lo);
+                if !line.starts_with("@trap") && !line.starts_with("import") && !pool {
                     wrong(&format!("goes to `{}`", &target[lo..hi]));
                 }
             }
@@ -316,7 +329,7 @@ fn every_rename_keeps_the_program_right() {
     #[rustfmt::skip]
     const FIXED: &[&str] = &[
         "main", "eq", "less", "hash", "show", "add", "sub", "mul", "allocate", "grow",
-        "release", "free",
+        "release", "free", "next", "drop",
     ];
     each(&programs(RIGHT, true), |file, path| {
         let mut p = Program::open(path);
@@ -335,6 +348,15 @@ fn every_rename_keeps_the_program_right() {
             let uri = str_of(to, "uri").to_string();
             let r = to.get("range").unwrap();
             let module = r.get("start") == r.get("end");
+            // `Id`, `add` and the others are of every pool.
+            let target = match uri == p.uri {
+                true => text.clone(),
+                false => read(&path_of(&uri)),
+            };
+            let (lo, hi) = range(&target, r);
+            if text_of_pool(&target, lo) && target[lo..hi] != name {
+                continue;
+            }
             if of_library(&uri) || module || !done.insert(place) {
                 continue;
             }

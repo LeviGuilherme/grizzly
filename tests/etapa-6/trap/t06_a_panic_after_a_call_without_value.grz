@@ -1,0 +1,8 @@
+// expect-trap: panic
+
+import std.text;
+
+void main() {
+    text.Text<2> t = {};
+    try t.set("abc") else panic("it does not fit");
+}

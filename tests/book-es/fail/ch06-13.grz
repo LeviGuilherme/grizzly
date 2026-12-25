@@ -1,0 +1,9 @@
+// Extracted from the es book, docs/src/ch06-dono-unico.md. Do not edit: run docs/tools/book.py cases.
+// expect-error: E0402 @ 8
+
+import std.io;
+
+void main() {
+    str word = "ação";
+    io.println("{}", word[0..2]);
+}

@@ -1,0 +1,10 @@
+// expect-error: E0701 @ 6
+
+import std.closure: Closure;
+
+usize size(const Closure<u8 fn(), 1>[] all) {
+    return all.iter().count();
+}
+
+void main() {
+}

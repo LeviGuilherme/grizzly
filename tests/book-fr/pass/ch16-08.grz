@@ -1,28 +1,15 @@
 // Extracted from the fr book, docs/src/ch16-colecoes.md. Do not edit: run docs/tools/book.py cases.
 // expect-exit: 0
 // expect-stdout:
-// lire : 1 appels, 1 fois
+// true false
+// true true
 
 import std.io;
-import std.list: List;
-import std.map: Map;
 import std.text: Text;
 
-struct Stats {
-    u32 calls;
-    List<u32, 8> times;
-}
-
 void main() {
-    Map<Text<16>, Stats, 8> tools = {};
-    try tools.put("read", {}) else { return; }
-
-    if (tools.edit("read") is some stats) {
-        stats.calls += 1;
-        try stats.times.push(12) else { return; }
-    }
-
-    if (tools.find("read") is some stats) {
-        io.println("lire : {} appels, {} fois", stats.calls, stats.times.len());
-    }
+    Text<16> name = "Ana";
+    str other = "Anabela";
+    io.println("{} {}", name == "Ana", name == other);
+    io.println("{} {}", name < other, "zèbre" < "été");
 }

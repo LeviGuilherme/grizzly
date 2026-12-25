@@ -1,6 +1,6 @@
 # Appendix E: the grammar
 
-This appendix is ​​for anyone who is going to write a tool that reads Grizzly, or wants to answer a question about what is accepted. It describes the form of the code, not its meaning: a program can follow the grammar and be rejected by a rule of types or references.
+This appendix is for anyone who is going to write a tool that reads Grizzly, or wants to answer a question about what is accepted. It describes the form of the code, not its meaning: a program can follow the grammar and be rejected by a rule of types or references.
 
 ## Six reading rules
 
@@ -41,7 +41,7 @@ attr: ATTR ("(" [value ("," value)*] ")")?
 
 import_decl: "import" (NAME STRING "as" NAME | path ("as" NAME)?) (":" NAME ("," NAME)*)? ";"
 type_decl: "type" NAME "=" type "in" range ";"
-pool_decl: "pool" NAME ":" type_name "[" expr? "]" ("in" expr)? ";"
+pool_decl: "pool" NAME ":" type_name "[" (expr "]" | "]" "in" NAME ("." NAME)*) ";"
 
 struct_decl: REF? "struct" NAME generic_params? implements? where? "{" member* "}"
 implements: ":" type_name ("," type_name)* ("if" constraint)?
@@ -52,7 +52,7 @@ variant: NAME ("(" variant_field ("," variant_field)* ")")? ("=" expr)?
 variant_field: type NAME?
 enum_member: attr* PUB? func_decl
 
-interface_decl: "interface" NAME generic_params? "{" (signature ";" | func_decl)* "}"
+interface_decl: "interface" NAME generic_params? "{" (attr* signature ";" | attr* func_decl)* "}"
 extend_decl: "extend" type ":" type_name ("," type_name)* "{" func_decl* "}"
 
 func_decl: signature block

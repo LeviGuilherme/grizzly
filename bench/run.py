@@ -257,8 +257,8 @@ def build_all(program: Path, versions: list[Version], tools: dict[str, list[str]
 def make_input(program: Path, quick: bool) -> bytes:
     """The program's standard input; the quick mode shrinks every number in it
     and keeps the first lines only."""
-    text = subprocess.run([sys.executable, str(program / "input.py")], capture_output=True,
-                          check=True).stdout
+    text = subprocess.run([sys.executable, "-X", "utf8", str(program / "input.py")],
+                          capture_output=True, check=True).stdout
     if not quick:
         return text
     lines = text.split(b"\n")
@@ -438,6 +438,19 @@ def table(results: list[dict], compare: dict | None) -> str:
     return "\n".join(lines)
 
 
+def processor():
+    """The model of the processor: two runners of one service may differ in it,
+    and so do the times."""
+    try:
+        with open("/proc/cpuinfo", encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("model name"):
+                    return line.split(":", 1)[1].strip()
+    except OSError:
+        pass
+    return platform.processor() or "unknown processor"
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--runs", type=int, default=30)
@@ -477,12 +490,13 @@ def main(argv: list[str]) -> int:
     report = {
         "version": args.save or "unsaved",
         "date": datetime.date.today().isoformat(),
-        "machine": f"{platform.machine()}, {platform.processor() or 'unknown processor'}",
+        "machine": f"{platform.machine()}, {processor()}",
         "os": platform.platform(),
         "tools": tools_report(tools),
         "runs": args.runs,
         "programs": results,
     }
+    print(f"machine: {report['machine']}")
     text = table(results, compare)
     print(text)
     if args.save:

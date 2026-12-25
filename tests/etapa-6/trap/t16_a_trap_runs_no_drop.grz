@@ -1,0 +1,23 @@
+// A trap runs no `drop` and no `defer` (rule 20 of
+// specs/027-pools-and-drop).
+// expect-trap: bounds
+// expect-stdout:
+// before
+import std.io;
+
+struct Guard : Drop {
+    u32 id;
+
+    void drop(ref Self guard) {
+        io.println("- {guard.id}");
+    }
+}
+
+void main() {
+    Guard guard = { .id = 1 };
+    defer io.println("never");
+    u32[2] all = { 1, 2 };
+    io.println("before");
+    usize at = usize(guard.id) + 1;
+    io.println("{}", all[at]);
+}

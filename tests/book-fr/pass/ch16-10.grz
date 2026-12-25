@@ -1,0 +1,26 @@
+// Extracted from the fr book, docs/src/ch16-colecoes.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// [Nom] [José da Silva]
+// true
+// été deux été éTé DEUX éTé
+
+import std.io;
+import std.text: Text;
+
+void main() {
+    str line = "  Nom =  José da Silva \n";
+    if (line.find("=") is some at) {
+        str key = line[0..at].trim();
+        str value = line[at + 1..line.len()].trim();
+        io.println("[{key}] [{value}]");
+        io.println("{}", key.eq_nocase_ascii("NOM"));
+    }
+
+    Text<32> text = "un deux un";
+    try text.replace("un", "été") else {
+        io.println("cela ne tient pas");
+        return;
+    }
+    io.println("{} {}", text, text.to_upper_ascii());
+}

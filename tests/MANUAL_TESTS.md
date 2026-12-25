@@ -27,6 +27,7 @@ The tests that once lived here and a program decides now run in the Candidate wo
 | MT-RUN-014: `fix` on a file, the pages of `doc` and the debugger's scripts where the installation put them | `programs` (`tests/candidate/cli_checks.py tools`) |
 | MT-RUN-015: `grizzly test --fuzz` with the Clang of the installation: the book's defect of Chapter 20 found and reduced, a hang saved, `--seconds` | `programs` (`tests/fuzz.rs`, with `GRIZZLY_BIN`) |
 | MT-RUN-016: accented text in a real Windows console, written and typed, and the console's code page kept | `programs` (`tests/console.rs`, with `GRIZZLY_BIN`; Windows) |
+| MT-RUN-017: arguments of a program, text that is not valid UTF-8 and the command in a pipe that closes, with the installed `grizzly` | `programs` (`tests/args.rs`, `tests/lines.rs` and `tests/pipe.rs`, with `GRIZZLY_BIN`) |
 | MT-DBG-001: the debugger, with the values shown as Grizzly by the installed scripts | `programs` (`tests/debugger.rs`: `gdb`, or `lldb` on macOS) |
 | MT-EDIT-001: VS Code, with the language client inside the `.vsix` | `editor` (`tests/candidate/vsix_checks.py`) |
 | MT-GOV-001: the rulesets of `dev` and `main` | `rules` (`tests/candidate/rules_check.py`, the live rulesets against `.github/rulesets/`) |
@@ -43,8 +44,8 @@ The tests that once lived here and a program decides now run in the Candidate wo
 - **Expected**:
   - The index lists the module with its summary; the module's page shows each public item with its signature in code, its text in paragraphs and its examples as code blocks.
   - No text overflows the page at 390 pixels, and the pages need no script and no file outside `build/doc`.
-- **Result** (v0.5.1-rc.1): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: The published Linux archive wrote `wrote 2 pages in build/doc`. In Chromium at 1280 and 390 pixels, `index` and `wire` are as wide as the window, have no script and ask nothing of another host; the page of `wire` shows the signatures, the comments and the two examples as code. Screenshots of both pages at both widths were looked at.
+- **Result** (v0.6.0-rc.1): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**: The published Linux archive wrote `wrote 2 pages in build/doc`. In Chromium at 1280 and 390 pixels, `index` and `wire` are as wide as the window, have no script and ask nothing outside `build/doc`; the signatures, the comments and the examples as code were looked at in the screenshots. The module of the sample has no `//!` comment, so its line of the index is only the name; with one added, the index shows its summary.
 
 ### MT-EDIT-002: VS Code checks, completes and fixes while you type
 
@@ -60,24 +61,24 @@ The tests that once lived here and a program decides now run in the Candidate wo
   - The missing `;` is underlined with `E0002` within a second, without saving; completion after `io.` lists the functions of `std.io`, and after the `str`, `len`.
   - Hover shows the signature, definition jumps to the declaration (for `println`, in a read-only file of the standard library), rename changes every use, and the quick fix inserts the `;` and clears the error.
   - Saving formats the file with `grizzly fmt`: the indentation is back in the editor and on disk.
-- **Result** (v0.5.1-rc.1): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: code-server 4.151.0 (the VS Code editor in a browser) with the published `.vsix` and Linux archive: the lists after `io.`, a `str` and a `for` variable; a missing `;` underlined after 292 ms with E0002 at line 13, column 26; the quick fix Fix/Explain; the hover `u32 twice(u32 n)`; the definition at line 3 and the read-only `io.grz` for `println`; the rename of `count` to `total`; the format on save. The candidate is not accepted: BUG-038, found in CI after this run.
+- **Result** (v0.6.0-rc.1): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**: code-server 4.151.0 (the VS Code editor in a browser) with the published `.vsix` and Linux archive, 12 steps of 12: a missing `;` underlined after 297 ms with E0002 at line 4, column 17, without saving; the quick fix that inserts it and clears the error; the lists after `io.` and after a `str` on the last line of a `for`, with `len`; the hover `u32 twice(u32 n)`; the definition at line 3 and `io.grz` of the standard library for `println`, a file with mode 444; the rename of `count` to `total` in its three places; the format on save, in the editor and on disk.
 
 ## Performance
 
 ### MT-PERF-001: Measure a release candidate against C, Rust and Go
 
 - **Covers**: `bench/`, `grizzly build --release`
-- **Prerequisites**: Linux with Clang, `rustc` and Go installed; a clone at the candidate's tag, built with `cargo build --release`; no other heavy work running on the machine
+- **Prerequisites**: Linux with Clang, `rustc` and Go installed; a clone at the candidate's tag, built with `cargo build --release`; the `grizzly` of the previous release, from its archive or built at its tag; no other heavy work running on the machine
 - **Steps**:
-  1. Run `python3 bench/run.py --compare bench/results/<previous release>.json`.
-  2. Run it a second time.
+  1. Run `python3 bench/run.py`.
+  2. Run `python3 bench/places.py --against <the previous release's grizzly>`.
 - **Expected**:
   - Every program prints a row for `c`, `grizzly`, `cpp`, `rust`, `rust-checked` and `go`, and no `error:` line appears.
-  - The two runs give Grizzly to C ratios within 5% of each other.
-  - No `grizzly` row is marked `slower`, or each one marked is explained in the release notes.
-- **Result** (v0.5.1-rc.1): [ ] Pass [ ] Fail [x] Blocked
-- **Notes**: Blocked on the 5% criterion only, by the noise of the sandbox. Two runs of `python3 bench/run.py --compare bench/results/v0.5.0-evaluation.json` on Linux with Clang 18 at the candidate's commit printed every row, no `error:` line and no `slower` mark. Between the two runs the Grizzly to C ratio moved more than 5% in generic_queue (0.89, 0.97), list_ops (1.62, 1.73), loop_proven (0.76, 1.03), loop_runtime (1.04, 1.10) and ring_buffer (0.90, 1.00), and less in the other eight. The C that `grizzly emit-c` writes for the programs of `bench/programs/` is byte-identical to that of v0.5.0, so their speed did not change.
+  - The second command names only programs that use what the previous release does not have as not in it.
+  - It marks no program `slower`, or each one marked is explained in the release notes.
+- **Result** (v0.6.0-rc.1): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**: At the candidate's commit on Linux with Clang 18 (Intel Xeon at 2.30 GHz). `python3 bench/run.py` exited 0 in 16 minutes with a row for each of the six versions of the 17 programs and no `error:` line. `python3 bench/places.py --against <grizzly built at v0.5.1>` marked no program `slower`: the highest ratio is 1.03 (loop_runtime), text_build takes 0.41 of the time, map_lookup 0.38, list_ops 0.69, and the geometric mean of the 11 programs is 0.78. It names graph, iter_chain, letters, probe and text_parts as not in the previous release; all five use what v0.6.0 brings.
 
 ### MT-PERF-002: Evaluate a stage
 
@@ -92,5 +93,5 @@ The tests that once lived here and a program decides now run in the Candidate wo
   - The report has the sections Speed, Memory and size, Start-up, Safety, Diagnostics, Cost of the checks, Compile time, Predictability, Code size, Not measured yet and Weak points, with a column for `c`, `grizzly`, `cpp`, `rust`, `rust-checked` and `go`.
   - The `grizzly` column of the safety table has no `silent`.
   - The second safety run gives the same table as the report.
-- **Result** (v0.5.1-rc.1): [ ] Pass [ ] Fail [x] Blocked
-- **Notes**: Blocked on the last criterion only, by the C column. `python3 bench/evaluate.py --save v0.5.1-rc.1` on Linux at the candidate's commit exited 0 in 891 s and wrote the `.md` and the `.json`, with every section listed above and a column for each language. The `grizzly` column of the safety table has no `silent`: div_zero, index and overflow trap at run time with the line; narrowing, null, uninitialized and use_after_free are refused at compile time. Four more runs of `python3 bench/safety.py` gave the same table in every language but C, whose use_after_free was `run` in the report and `silent` in the four runs: it is undefined behaviour in C, and what it does changes between runs.
+- **Result** (v0.6.0-rc.1): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**: `python3 bench/evaluate.py --save v0.6.0-rc.1` on Linux at the candidate's commit exited 0 in 16 min 38 s and wrote the `.md` and the `.json`, with every section listed above and a column for each language. The `grizzly` column of the safety table has no `silent`, and the second run of `python3 bench/safety.py` gave the same table. The stage's committed evaluation is `bench/results/v0.6.0-evaluation.md`.

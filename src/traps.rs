@@ -22,6 +22,7 @@ const CALLS: &[(&str, &str)] = &[
     ("index_s", "bounds"),
     ("index_u", "bounds"),
     ("slice_check", "bounds"),
+    ("cut_check", "utf8"),
     ("bit_", "bounds"),
     ("field_", "bounds"),
     ("with_field_", "bounds"),
@@ -30,6 +31,8 @@ const CALLS: &[(&str, &str)] = &[
     ("rem_", "div"),
     ("shl_", "shift"),
     ("shr_", "shift"),
+    ("here_is", "empty"),
+    ("pool_place", "handle"),
 ];
 
 /// The kinds of `grz_trap("<kind>", ...)` the compiler writes out itself.

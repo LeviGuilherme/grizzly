@@ -1,0 +1,12 @@
+// expect-error: E0504 @ 9
+
+import std.text;
+
+void main() {
+    auto it = "".runes();
+    if (true) {
+        text.Text<8> t = {};
+        it = t.runes();
+    }
+    usize n = it.count();
+}

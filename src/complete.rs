@@ -2,13 +2,13 @@
 //! checks say what is there ([`Place`]), and this module lists what the
 //! language and the program let the person write in that place.
 
-use crate::ast::ParamMode;
+use crate::ast::{Owner, ParamMode};
 use crate::cursor::{Cursor, Place};
 use crate::ifaces::{core_id, Core, IfaceFn};
 use crate::lexer::{Tok, Token};
-use crate::modules::Target;
+use crate::modules::{plain_name, On, Target};
 use crate::names::CURSOR;
-use crate::sigs::{Env, FnInfo, ItemRef, ParamInfo, Sigs, WRITER};
+use crate::sigs::{abstract_args, Env, FnInfo, ItemRef, ParamInfo, Sigs, WRITER};
 use crate::tast::BitOp;
 use crate::types::{IntTy, Ty, ALL_INTS};
 
@@ -47,7 +47,7 @@ fn item(label: impl Into<String>, kind: u32, detail: impl Into<String>) -> Item 
 /// The words of the language that start or continue a statement or an item.
 #[rustfmt::skip]
 const KEYWORDS: &[&str] = &[
-    "auto", "break", "by", "case", "const", "continue", "default", "defer", "dyn", "else", "enum",
+    "auto", "break", "by", "case", "const", "continue", "default", "defer", "dyn", "else", "enum", "fn",
     "extend", "false", "for", "if", "import", "in", "interface", "is", "none", "pub", "ref",
     "return", "rev", "struct", "switch", "true", "try", "type", "void", "where", "while",
 ];
@@ -70,20 +70,26 @@ pub fn language() -> Vec<Item> {
         .map(|k| item(*k, kind::KEYWORD, ""))
         .collect();
     list.extend(ALL_INTS.iter().map(|t| item(t.name(), kind::KEYWORD, "")));
-    list.extend(["f32", "f64", "bool", "str"].map(|t| item(t, kind::KEYWORD, "")));
+    list.extend(["f32", "f64", "bool", "rune", "str"].map(|t| item(t, kind::KEYWORD, "")));
     list.extend(BUILTINS.iter().map(|(n, d)| item(*n, kind::FUNCTION, *d)));
     list.extend(
         crate::ifaces::CORE
             .iter()
             .map(|(_, n)| item(*n, kind::INTERFACE, format!("interface {n}"))),
     );
+    list.push(item("Iterator", kind::INTERFACE, "interface Iterator<T>"));
     list
 }
 
 /// The attributes a program writes before a function (Appendix D).
 pub fn attributes() -> Vec<Item> {
-    [("test", "@test"), ("trap", "@trap(kind)")]
-        .iter()
+    let all = [
+        ("test", "@test"),
+        ("trap", "@trap(kind)"),
+        ("pure", "@pure"),
+        ("changes", "@changes(Pool)"),
+    ];
+    all.iter()
         .map(|(n, d)| item(*n, kind::KEYWORD, *d))
         .collect()
 }
@@ -152,7 +158,13 @@ fn header_params(toks: &[Token], out: &mut Vec<Item>) {
         let opens = is(i + 1, &Tok::Lt) || is(i + 1, &Tok::LParen);
         let typed = matches!(
             toks[i - 1].tok,
-            Tok::Struct | Tok::Void | Tok::Ident(_) | Tok::RBracket | Tok::Question | Tok::Gt
+            Tok::Struct
+                | Tok::Interface
+                | Tok::Void
+                | Tok::Ident(_)
+                | Tok::RBracket
+                | Tok::Question
+                | Tok::Gt
         );
         opens && typed && name(i).is_some()
     }) else {
@@ -160,8 +172,18 @@ fn header_params(toks: &[Token], out: &mut Vec<Item>) {
     };
     let mut i = at + 1;
     if is(i, &Tok::Lt) {
-        while i < toks.len() && !is(i, &Tok::Gt) {
+        // Inside of `<S: Source<T>, T>`, the list of the bound is skipped.
+        let mut depth = 1;
+        while i < toks.len() && depth > 0 {
             i += 1;
+            if is(i, &Tok::Lt) {
+                depth += 1;
+            } else if is(i, &Tok::Gt) {
+                depth -= 1;
+            }
+            if depth != 1 {
+                continue;
+            }
             let ends = is(i + 1, &Tok::Comma) || is(i + 1, &Tok::Gt) || is(i + 1, &Tok::Colon);
             // After a `:` come the interfaces, not a parameter.
             let first = is(i - 1, &Tok::Lt) || is(i - 1, &Tok::Comma) || name(i - 1).is_some();
@@ -255,6 +277,40 @@ fn fns(sigs: &Sigs, module: usize, ty: &Ty, env: &Env, methods: bool) -> Vec<Ite
     list
 }
 
+/// The functions of a type that are templates: the ones with parameters of
+/// their own, and the ones an interface gives (Chapter 22). They are the
+/// methods, on a value, or the others, on the type.
+fn generated(sigs: &Sigs, module: usize, ty: &Ty, env: &Env, methods: bool) -> Vec<Item> {
+    let near = sigs.module_of(ty).is_none_or(|m| m == module);
+    let mut list = Vec::new();
+    for t in 0..sigs.templates.len() {
+        let info = &sigs.templates[t];
+        let name = plain_name(&info.name);
+        let found = match &info.owner {
+            Some(Owner::Method(..)) if near || info.is_pub => sigs.own_template(ty, name),
+            Some(Owner::Given(_)) => sigs.given(ty, name, env),
+            _ => None,
+        };
+        if found.is_none_or(|(k, _)| k != t) {
+            continue;
+        }
+        let own = sigs.inst_index.get(&(t, abstract_args(info, t)));
+        let Some(f) = own.and_then(|i| sigs.instances[*i].fid) else {
+            continue;
+        };
+        let method = sigs.fns[f].is_method() || matches!(info.owner, Some(Owner::Given(_)));
+        if method == methods {
+            let k = if methods {
+                kind::METHOD
+            } else {
+                kind::FUNCTION
+            };
+            list.push(item(name, k, fn_sig(sigs, &sigs.fns[f])));
+        }
+    }
+    list
+}
+
 /// The fields of a struct that `module` can use.
 fn fields(sigs: &Sigs, module: usize, ty: &Ty) -> Vec<Item> {
     let Ty::Struct(s) = ty else {
@@ -264,14 +320,122 @@ fn fields(sigs: &Sigs, module: usize, ty: &Ty) -> Vec<Item> {
     info.fields
         .iter()
         .filter(|f| *s != WRITER && (info.module == module || f.is_pub))
-        .map(|f| item(f.name.clone(), kind::FIELD, sigs.type_name(&f.ty)))
+        .map(|f| item(f.name.clone(), kind::FIELD, sigs.field_type(f)))
         .collect()
+}
+
+/// Whether an item is a pool of a struct, which goes after its name too.
+fn is_pool(sigs: &Sigs, ty: &Ty, i: &Item) -> bool {
+    let Ty::Struct(s) = ty else { return false };
+    let mut fields = sigs.structs[s.0].fields.iter();
+    fields.any(|f| f.name == i.label && matches!(f.ty, Ty::Struct(p) if sigs.structs[p.0].inner))
+}
+
+/// The pools of a struct, and its other fields.
+pub fn pools_and_fields(sigs: &Sigs, module: usize, ty: &Ty) -> (Vec<Item>, Vec<Item>) {
+    fields(sigs, module, ty)
+        .into_iter()
+        .partition(|i| is_pool(sigs, ty, i))
+}
+
+/// Whether the word at `i` is the allocator of a pool, after its `in`.
+pub fn is_allocator(toks: &[Token], i: usize) -> bool {
+    let ends = |t: &Token| matches!(t.tok, Tok::Semi | Tok::LBrace | Tok::RBrace);
+    let start = toks[..i].iter().rposition(ends).map_or(0, |p| p + 1);
+    let decl = &toks[start..i];
+    decl.iter().any(|t| t.tok == Tok::Pool) && decl.last().is_some_and(|t| t.tok == Tok::In)
+}
+
+/// The name of the struct whose body the word at `i` is in.
+pub fn struct_around(toks: &[Token], i: usize) -> Option<&str> {
+    let mut depth = 0;
+    for p in (0..i).rev() {
+        match &toks[p].tok {
+            Tok::RBrace => depth += 1,
+            Tok::LBrace if depth > 0 => depth -= 1,
+            Tok::LBrace => {
+                // The header: from the last `}` or `;` to this brace.
+                let start = (0..p)
+                    .rev()
+                    .find(|q| matches!(toks[*q].tok, Tok::Semi | Tok::LBrace | Tok::RBrace))
+                    .map_or(0, |q| q + 1);
+                let at = (start..p).find(|q| toks[*q].tok == Tok::Struct);
+                if let Some(Tok::Ident(n)) = at.map(|q| &toks[q + 1].tok) {
+                    return Some(n);
+                }
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+/// What goes after the `.` of a pool (Chapter 24).
+fn of_pool(sigs: &Sigs, pool: &Ty) -> Option<Vec<Item>> {
+    let info = match pool {
+        Ty::Struct(s) => &sigs.structs[s.0],
+        _ => return None,
+    };
+    if !(info.pool || info.inner) {
+        return None;
+    }
+    let values = &info
+        .fields
+        .iter()
+        .find(|f| f.name == crate::pools::VALUES)?
+        .ty;
+    let (name, value) = (&info.name, sigs.type_name(values.elem()?));
+    let fns = [
+        ("add", format!("{name}.Id!{name}.Error add({value} value)")),
+        ("cap", "usize cap()".into()),
+        ("clear", "void clear()".into()),
+        ("edit", format!("ref? {value} edit({name}.Id id)")),
+        ("find", format!("const ref? {value} find({name}.Id id)")),
+        ("has", format!("bool has({name}.Id id)")),
+        ("ids", format!("Iterator<{name}.Id> ids()")),
+        ("len", "usize len()".into()),
+        ("remove", format!("{value}? remove({name}.Id id)")),
+    ];
+    // The types go after the name of the pool, and not after a value.
+    let mut list = match info.pool {
+        true => types_of_pool(name),
+        false => Vec::new(),
+    };
+    list.extend(fns.map(|(n, sig)| item(n, kind::METHOD, sig)));
+    Some(list)
+}
+
+fn types_of_pool(name: &str) -> Vec<Item> {
+    vec![
+        item("Id", kind::STRUCT, format!("struct {name}.Id")),
+        item("Error", kind::ENUM, format!("enum {name}.Error")),
+    ]
 }
 
 /// What goes after the `.` of a value.
 pub fn of_value(sigs: &Sigs, module: usize, ty: &Ty, env: &Env) -> Vec<Item> {
+    if let Some(list) = of_pool(sigs, ty) {
+        return list;
+    }
     let mut list = fields(sigs, module, ty);
     list.extend(fns(sigs, module, ty, env, true));
+    for i in generated(sigs, module, ty, env, true) {
+        if !list.iter().any(|x| x.label == i.label) {
+            list.push(i);
+        }
+    }
+    let on = match ty {
+        Ty::Rune => Some(On::Letter),
+        Ty::Int(IntTy::U8) => Some(On::Byte),
+        Ty::Struct(s) if sigs.structs[s.0].text => Some(On::Text),
+        t if *t == Ty::str() => Some(On::Text),
+        _ => None,
+    };
+    for (_, name, _, sig) in on.into_iter().flat_map(crate::modules::letters_fns) {
+        if !list.iter().any(|x| x.label == *name) {
+            list.push(item(*name, kind::METHOD, *sig));
+        }
+    }
     match ty {
         // A value that may be missing has nothing until it is unwrapped.
         Ty::Opt(_) | Ty::Res(..) | Ty::Error | Ty::Void => return Vec::new(),
@@ -279,7 +443,7 @@ pub fn of_value(sigs: &Sigs, module: usize, ty: &Ty, env: &Env) -> Vec<Item> {
         Ty::Int(it) => list.extend(bit_methods(*it)),
         // The library alone calls an allocator.
         Ty::Dyn(i, _) if !sigs.is_mem_allocator(*i) => {
-            let fns = sigs.ifaces[*i].fns.iter();
+            let fns = sigs.table_fns(*i).iter();
             list.extend(fns.map(|f| item(f.name.clone(), kind::METHOD, iface_fn_sig(sigs, f))));
         }
         Ty::Struct(s) if *s == WRITER => {
@@ -290,7 +454,24 @@ pub fn of_value(sigs: &Sigs, module: usize, ty: &Ty, env: &Env) -> Vec<Item> {
         Ty::Struct(s) if sigs.structs[s.0].text => {
             list.push(item("format", kind::METHOD, "format(str format, ...)"));
         }
+        Ty::Rune => list.push(item("len", kind::METHOD, "usize len()")),
+        Ty::File => {
+            let sig = "usize!fs.Error read(ref u8[] block)";
+            list.push(item("read", kind::METHOD, sig));
+        }
         _ => {}
+    }
+    let elem = match ty {
+        Ty::Array(t, _) | Ty::Slice(t, _) => Some((**t).clone()),
+        Ty::Struct(s) => sigs.structs[s.0].sequence.and_then(|(d, _)| {
+            let data = &sigs.structs[s.0].fields[d].ty;
+            data.elem().cloned()
+        }),
+        _ => None,
+    };
+    if let Some(t) = elem.filter(|t| sigs.implements(t, core_id(Core::Copy), env)) {
+        let sig = format!("Iterator<{}> iter()", sigs.type_name(&t));
+        list.push(item("iter", kind::METHOD, sig));
     }
     let hashes = !matches!(ty, Ty::Dyn(..) | Ty::File)
         && sigs.implements(ty, core_id(Core::Hash), env)
@@ -315,8 +496,17 @@ fn bit_methods(it: IntTy) -> impl Iterator<Item = Item> {
 
 /// What goes after the `.` of the name of a type.
 pub fn of_type(sigs: &Sigs, module: usize, ty: &Ty) -> Vec<Item> {
+    if let Ty::Struct(s) = ty {
+        if sigs.structs[s.0].inner {
+            return types_of_pool(&sigs.structs[s.0].name);
+        }
+    }
+    if let Some(list) = of_pool(sigs, ty) {
+        return list;
+    }
     let name = sigs.type_name(ty);
-    let mut list = Vec::new();
+    let mut list = fields(sigs, module, ty);
+    list.retain(|i| is_pool(sigs, ty, i));
     if matches!(ty, Ty::Int(_) | Ty::Float(_)) {
         list.push(item("min", kind::CONSTANT, name.clone()));
         list.push(item("max", kind::CONSTANT, name.clone()));
@@ -333,6 +523,20 @@ pub fn of_type(sigs: &Sigs, module: usize, ty: &Ty) -> Vec<Item> {
     if matches!(ty, Ty::Int(_) | Ty::Ranged(_) | Ty::Float(_) | Ty::Bool) {
         list.push(item("parse", kind::FUNCTION, "parse(str text)"));
     }
+    if *ty == Ty::Rune {
+        list.push(item("from", kind::FUNCTION, "rune? from(u32 number)"));
+    }
+    if *ty == Ty::str() {
+        for (n, sig) in [
+            (
+                "from_utf8",
+                "str!text.ParseError from_utf8(const u8[] bytes)",
+            ),
+            ("utf8_prefix", "str utf8_prefix(const u8[] bytes)"),
+        ] {
+            list.push(item(n, kind::FUNCTION, sig));
+        }
+    }
     if let Ty::Enum(e) = ty {
         list.extend(variants(sigs, ty));
         if let (Some(r), false) = (
@@ -344,6 +548,7 @@ pub fn of_type(sigs: &Sigs, module: usize, ty: &Ty) -> Vec<Item> {
         }
     }
     list.extend(fns(sigs, module, ty, &Env::default(), false));
+    list.extend(generated(sigs, module, ty, &Env::default(), false));
     list
 }
 
@@ -434,7 +639,8 @@ fn declared(sigs: &Sigs, m: usize, only_pub: bool) -> Vec<Item> {
     let mut list: Vec<Item> = sigs.modules[m]
         .items
         .iter()
-        .filter(|(_, i)| !only_pub || sigs.item_is_pub(**i))
+        // `Tasks.Id` goes after the name of its pool.
+        .filter(|(name, i)| !name.contains('.') && (!only_pub || sigs.item_is_pub(**i)))
         .map(|(name, i)| of_item(sigs, name, *i))
         .collect();
     // A type with two forms, as `List`, is one name.
@@ -447,6 +653,7 @@ fn of_item(sigs: &Sigs, name: &str, i: ItemRef) -> Item {
     let name = crate::modules::plain_name(name);
     let (k, detail) = match i {
         ItemRef::Fn(f) => (kind::FUNCTION, fn_sig(sigs, &sigs.fns[f])),
+        ItemRef::Struct(s) if sigs.structs[s.0].pool => (kind::STRUCT, format!("pool {name}")),
         ItemRef::Struct(_) => (kind::STRUCT, format!("struct {name}")),
         ItemRef::Enum(_) => (kind::ENUM, format!("enum {name}")),
         ItemRef::Const(c) => {
@@ -458,6 +665,7 @@ fn of_item(sigs: &Sigs, name: &str, i: ItemRef) -> Item {
             let k = match sigs.templates[t].kind {
                 crate::sigs::TemplKind::Struct => kind::STRUCT,
                 crate::sigs::TemplKind::Fn => kind::FUNCTION,
+                crate::sigs::TemplKind::Iface => kind::INTERFACE,
             };
             (k, name.to_string())
         }
@@ -486,6 +694,46 @@ pub fn of_file(sigs: &Sigs, m: usize) -> Vec<Item> {
     list
 }
 
+/// What closes the brackets still open on the line of the cursor, the word
+/// `i`, where the next line is not a part of them: it goes on with a chain
+/// (`.filter(x => x|` before `.map(...)`), or it closes the block the line is
+/// in (`add({ .id|` before the `}` of an `if`).
+pub fn closers(toks: &[Token], i: usize, text: &str) -> String {
+    let next = &toks[i + 1];
+    let between = &text[toks[i].span.hi as usize..next.span.lo as usize];
+    // In `{ .hour`, a next line with a point gives another field, and no
+    // chain goes on.
+    let field = i >= 2
+        && toks[i - 1].tok == Tok::Dot
+        && matches!(toks[i - 2].tok, Tok::LBrace | Tok::Comma);
+    let other = if field { Tok::RBrace } else { Tok::Dot };
+    if next.tok != other || !between.contains('\n') {
+        return String::new();
+    }
+    let step = |t: &Tok| match t {
+        Tok::LParen | Tok::LBracket | Tok::LBrace => 1,
+        Tok::RParen | Tok::RBracket | Tok::RBrace => -1,
+        _ => 0,
+    };
+    let start = text[..toks[i].span.lo as usize].rfind('\n').unwrap_or(0) as u32;
+    let mut open: Vec<char> = Vec::new();
+    for t in toks[..i].iter().filter(|t| t.span.lo >= start) {
+        match t.tok {
+            Tok::LParen => open.push(')'),
+            Tok::LBracket => open.push(']'),
+            Tok::LBrace => open.push('}'),
+            Tok::RParen | Tok::RBracket | Tok::RBrace => {
+                open.pop();
+            }
+            _ => {}
+        }
+    }
+    // The ones that a later line closes stay as they are.
+    let missing: i32 = toks.iter().map(|t| step(&t.tok)).sum();
+    let count = usize::try_from(missing).unwrap_or(0);
+    open.iter().rev().take(count).collect()
+}
+
 fn variables(sigs: &Sigs, names: &[(String, Ty)]) -> Vec<Item> {
     names
         .iter()
@@ -495,19 +743,28 @@ fn variables(sigs: &Sigs, names: &[(String, Ty)]) -> Vec<Item> {
         .collect()
 }
 
-/// What goes at the cursor the checks found.
-pub fn at(sigs: &Sigs, cursor: &Cursor) -> Vec<Item> {
+/// What goes at the cursor the checks found. `None` where the names of the
+/// last check say more: a pattern of the error of a pool, whose type has a
+/// name of two or three words, of which the cursor may be at any.
+pub fn at(sigs: &Sigs, cursor: &Cursor) -> Option<Vec<Item>> {
     let m = cursor.module;
     let mut list = match &cursor.place {
         Place::Value(ty) => of_value(sigs, m, ty, &cursor.env),
         Place::Type(ty) => of_type(sigs, m, ty),
+        // `Point.closer`, a method held as a function (Chapter 22).
+        Place::Held(ty) => {
+            let mut list = of_type(sigs, m, ty);
+            list.extend(fns(sigs, m, ty, &cursor.env, true));
+            list
+        }
         Place::Module(t) => of_module(sigs, *t),
         Place::Names(names) => {
             let mut list = variables(sigs, names);
             let params = cursor.env.names.iter();
             list.extend(params.map(|n| item(n.clone(), kind::TYPE_PARAM, "")));
-            if cursor.owner.is_some() {
+            if let Some(owner) = &cursor.owner {
                 list.push(item("Self", kind::KEYWORD, ""));
+                list.extend(pools_and_fields(sigs, m, owner).0);
             }
             list.extend(of_file(sigs, m));
             list.extend(language());
@@ -522,7 +779,7 @@ pub fn at(sigs: &Sigs, cursor: &Cursor) -> Vec<Item> {
         Place::FormatField(ty) => fields(sigs, m, ty),
         Place::Field(ty, given) => fields(sigs, m, ty)
             .into_iter()
-            .filter(|i| !given.contains(&i.label))
+            .filter(|i| !given.contains(&i.label) && !is_pool(sigs, ty, i))
             .collect(),
         Place::Param(names) => variables(sigs, names),
         Place::Pattern(ty) => {
@@ -533,7 +790,9 @@ pub fn at(sigs: &Sigs, cursor: &Cursor) -> Vec<Item> {
             };
             let mut list: Vec<Item> = words.iter().map(|w| item(*w, kind::KEYWORD, "")).collect();
             if let Ty::Enum(_) = ty {
-                list.push(item(sigs.type_name(ty), kind::ENUM, ""));
+                let name = sigs.type_name(ty);
+                let first = name.split('.').next().unwrap_or_default();
+                list.push(item(first, kind::ENUM, ""));
                 list.extend(
                     of_file(sigs, m)
                         .into_iter()
@@ -542,12 +801,13 @@ pub fn at(sigs: &Sigs, cursor: &Cursor) -> Vec<Item> {
             }
             list
         }
+        Place::Variant(Ty::Enum(e)) if sigs.pool_error(*e) => return None,
         Place::Variant(ty) => variants(sigs, ty),
     };
     // The innermost name hides the others.
     let mut seen = std::collections::HashSet::new();
     list.retain(|i| seen.insert(i.label.clone()));
-    list
+    Some(list)
 }
 
 /// Whether the word at `i` is the name of something being declared, which

@@ -1,0 +1,16 @@
+// expect-error: E0501 @ 14
+
+import std.io;
+import std.list: List;
+import std.mem;
+
+void end(List<u32> xs) {
+    io.println("{}", xs.len());
+}
+
+void main() {
+    List<u32> xs = list.new(mem.heap);
+    usize fn() size = () => xs.len();
+    end(xs);
+    io.println("{}", size());
+}

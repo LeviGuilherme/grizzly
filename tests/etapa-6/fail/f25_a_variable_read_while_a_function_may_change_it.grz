@@ -1,0 +1,11 @@
+// expect-error: E0501 @ 9
+
+import std.io;
+
+void main() {
+    u32 sum = 0;
+    void fn(u32) add = x => { sum += x; };
+    add(1);
+    io.println("{sum}");
+    add(2);
+}

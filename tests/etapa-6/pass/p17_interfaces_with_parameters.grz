@@ -1,0 +1,144 @@
+// expect-stdout:
+// 5 10
+// 6
+// 7 3
+// false 2
+// 3 5
+// 1 3
+// 3 2
+// 4 10
+
+import std.io;
+
+/// A source of values, one at a time.
+interface Source<T> {
+    T? next(ref Self it);
+
+    usize count(Self it) {
+        usize total = 0;
+        while (it.next() is some _) {
+            total += 1;
+        }
+        return total;
+    }
+
+    U fold<U: Copy, F: U fn(U, T)>(Self it, U start, F join) {
+        U acc = start;
+        while (true) {
+            switch (it.next()) {
+                case some x:
+                acc = join(acc, x);
+                case none:
+                return acc;
+            }
+        }
+    }
+
+    bool done(ref Self it) {
+        return !(it.next() is some _);
+    }
+
+    T? peek(ref Self it) {
+        return it.next();
+    }
+}
+
+struct Down : Copy, Source<u64> {
+    u64 at;
+
+    u64? next(ref Self it) {
+        if (it.at == 0) {
+            return none;
+        }
+        it.at -= 1;
+        return it.at;
+    }
+}
+
+/// Knows its size without a walk: its own `count` wins.
+struct Chunks : Copy, Source<const u8[]> {
+    const u8[] rest;
+    usize size;
+
+    const u8[]? next(ref Self it) from(it.rest) {
+        if (it.rest.len() == 0) {
+            return none;
+        }
+        usize n = it.size;
+        if (it.rest.len() < n) {
+            n = it.rest.len();
+        }
+        const u8[] chunk = it.rest[0..n];
+        it.rest = it.rest[n..it.rest.len()];
+        return chunk;
+    }
+
+    usize count(Self it) {
+        return (it.rest.len() + it.size - 1) / it.size;
+    }
+}
+
+/// The first values of another source.
+struct First<S: Source<T>, T> : Source<T> {
+    S from_it;
+    usize left;
+
+    T? next(ref Self it) {
+        if (it.left == 0) {
+            return none;
+        }
+        it.left -= 1;
+        return it.from_it.next();
+    }
+}
+
+First<S, T> first<S: Source<T>, T>(S s, usize n) {
+    return { .from_it = s, .left = n };
+}
+
+extend u16 : Source<bool> {
+    bool? next(ref Self it) {
+        if (it == 0) {
+            return none;
+        }
+        bool bit = it % 2 == 1;
+        it = it / 2;
+        return bit;
+    }
+}
+
+u64 two(ref dyn Source<u64> s) {
+    u64 a = 0;
+    if (s.next() is some x) {
+        a = x;
+    }
+    if (s.peek() is some y) {
+        a += y;
+    }
+    return a;
+}
+
+void main() {
+    Down d = { .at = 5 };
+    io.println("{} {}", d.count(), d.fold(u64(0), (a, x) => a + x));
+    io.println("{}", d.fold<u8>(1, (a, x) => a + 1));
+    io.println("{} {}", two(&d), d.at);
+    io.println("{} {}", d.done(), d.at);
+
+    u8[5] data = { 1, 2, 3, 4, 5 };
+    Chunks c = { .rest = data, .size = 2 };
+    io.println("{} {}", c.count(), c.fold(usize(0), (a, x) => a + x.len()));
+
+    // Two items at once: they are in `data`, and not in the iterator.
+    const u8[]? a = c.peek();
+    const u8[]? b = c.peek();
+    if (a is some x && b is some y) {
+        io.println("{} {}", x[0], y[0]);
+    }
+
+    Chunks all = { .rest = data, .size = 1 };
+    io.println("{} {}", first(all, 3).count(), first(first(d, 4), 9).count());
+
+    u16 bits = 10;
+    io.println("{} {bits}", bits.count());
+}

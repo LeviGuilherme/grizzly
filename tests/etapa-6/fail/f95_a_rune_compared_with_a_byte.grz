@@ -1,0 +1,7 @@
+// expect-error: E0201 @ 6
+
+void main() {
+    rune r = 'a';
+    u8 b = 'a';
+    bool same = r == b;
+}

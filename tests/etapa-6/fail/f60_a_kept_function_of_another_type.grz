@@ -1,0 +1,11 @@
+// expect-error: E0201 @ 9
+
+import std.closure: Closure;
+import std.io;
+
+bool nul(u8 b) { return b == 0; }
+
+void main() {
+    Closure<u32 fn(u32), 4> add = nul;
+    io.println("{}", add(1));
+}

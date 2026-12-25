@@ -1,6 +1,6 @@
 # Appendix F: Coming from C
 
-This appendix is ​​for anyone who has C code and wants to take it to Grizzly. It has four parts: the recommended path, the translation of each construction, what has no direct translation and asks for a decision, and an example from beginning to end.
+This appendix is for anyone who has C code and wants to take it to Grizzly. It has four parts: the recommended path, the translation of each construction, what has no direct translation and asks for a decision, and an example from beginning to end.
 
 ## One module at a time
 
@@ -39,7 +39,15 @@ Most C has an equivalent form, and often the same.
 | `typedef` | `type` |  |
 | `struct point p = { .x = 1 };` | `Point p = { .x = 1 };` | Without the word `struct` in use |
 | `enum` | `enum` | The names are within the type: `Color.Red` |
-| `char *s` and `"texto"` | `str` | A `str` knows its size, and does not end in zero |
+| `char *s` and `"texto"` | `str` | A `str` knows its size, does not end in zero and is always valid UTF-8 |
+| `char32_t` | `rune` | Always a letter that exists: `'ã'` |
+| `const char *` with arbitrary bytes | `const u8[]` | `str.from_utf8(bytes)` checks whether they are text |
+| `strcmp(a, b) == 0`, `strcmp(a, b) < 0` | `a == b`, `a < b` |  |
+| `strstr(s, x)`, `strchr(s, ',')` | `s.find(x)`, `s.find(",")` | The position, or `none` |
+| `strncmp(s, "read ", 5) == 0` | `s.starts_with("read ")` | `s.strip_prefix("read ")` gives the rest |
+| `strtok(s, ",")` | `s.split(",")` | Does not change the text, and gives the empty parts |
+| `isdigit(c)`, `isalpha(c)` | `c.is_digit_ascii()`, `c.is_letter_ascii()` | Without `_ascii`, they work for any language |
+| `s[n] = 0;` to cut a text | `s.fit(n)` | Does not split an accented letter |
 | `bool`, with `stdbool.h` | `bool` | A number does not serve as a condition: write `n != 0` |
 
 ### Commands
@@ -54,6 +62,8 @@ Most C has an equivalent form, and often the same.
 | `while`, `if`, `break`, `continue`, `return` | Equal | Keys are mandatory |
 | `switch` with `break` in each case | `switch` without `break` | One case never falls into the next, and no case can be missing |
 | `x = a ? b : c;` | `if` and `else` common | There is no short form |
+| `int (*f)(int)` | `i32 fn(i32)` | The name of the variable comes after the type |
+| A function pointer with a `void *ctx` | A closure | It carries the variables it uses |
 | `printf("%d\n", n)` | `io.println("{n}")` | The type comes from the value, not the format |
 
 ### Organization
@@ -66,6 +76,7 @@ Most C has an equivalent form, and often the same.
 | `static`, in a function or global variable | Nothing | Everything is private in the file, except what takes `pub` |
 | A function declared in the header | `pub` |  |
 | Makefile or CMake | `grizzly.toml` |  |
+| `int main(int argc, char **argv)` | `void main(const str[] args)` | `args.len()` in the place of `argc`. The program's name is not in the list: `argv[1]` is `args[0]` |
 | `#ifdef` | `if` with constant condition | Both sides are checked, and only one enters the program. Chapter 32 |
 
 ## What calls for a decision
@@ -161,7 +172,7 @@ running 1 test
 0 passed, 1 failed
 ```
 
-What in C was a wrong average on the client's equipment is now a trap on your table, with the file and the line. The fix is ​​to add it to a larger type:
+What in C was a wrong average on the client's equipment is now a trap on your table, with the file and the line. The fix is to add it to a larger type:
 
 ```c,grizzly
 pub u16? average(const u16[] samples) {
@@ -183,6 +194,6 @@ This usually happens during migration. C code that has been running for years ha
 - **Translate the behavior, not the lines.** A loop with an advancing pointer becomes a `for` over a slice. Trying to keep the pointer leads to `unsafe`, and loses what the migration came for.
 - **Don't start with `unsafe`.** If the translation of a common module asks for `unsafe`, the owner question has not yet been answered.
 - **Accounts that went around on purpose need to say this.** Checksums, number generators, and time counters use `wrap(...)`. The other accounts are now checked.
-- **A `char` is not a small number.** For letters, `u8`. For beads, the right size type.
+- **A `char` is not a small number.** For ASCII letters, `u8`. For any letter, `rune`. For arithmetic, the type of the right size.
 - **Keep the old tests running.** While the module is called by C with the same names, the project's tests continue to be valid, and compare the new module with the old one.
 - **Use `grizzly check --unsafe` as a measure.** The number of `unsafe` in a migrated project should drop with each module, and stay focused on the drivers and the conversation with C.

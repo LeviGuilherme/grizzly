@@ -37,16 +37,107 @@ pub struct Program {
     pub modules: Vec<LoadedModule>,
     /// The module that holds `main`.
     pub entry: usize,
+    /// The file of the text the types of the pools come from, in a program
+    /// that has one.
+    pub pool_file: Option<FileId>,
 }
 
 /// The modules of the standard library written in Grizzly, embedded in the
 /// compiler (R9 of `specs/015-generics-and-collections`): `std.<name>`.
 pub const STD_MODULES: &[(&str, &str)] = &[
+    ("closure", include_str!("std/closure.grz")),
+    ("iter", include_str!("std/iter.grz")),
+    ("rune", include_str!("std/rune.grz")),
     ("list", include_str!("std/list.grz")),
     ("text", include_str!("std/text.grz")),
+    ("parts", include_str!("std/parts.grz")),
+    ("letters", include_str!("std/letters.grz")),
     ("map", include_str!("std/map.grz")),
     ("mem", include_str!("std/mem.grz")),
 ];
+
+/// What a function of `LETTERS_FNS` is called on.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum On {
+    /// A `str` or a `Text`.
+    Text,
+    /// A `rune`.
+    Letter,
+    /// A `u8`, for the functions that know only ASCII.
+    Byte,
+}
+
+/// The functions the language gives a text, a letter and a byte, each with
+/// the module of the library that has it and its signature (Chapters 16 and
+/// 22). Their modules come in by themselves, for the programs that call them.
+pub const LETTERS_FNS: &[(On, &str, &str, &str)] = &[
+    (On::Text, "fit", "text", "str fit(usize max)"),
+    (On::Text, "find", "text", "usize? find(str what)"),
+    (On::Text, "find_last", "text", "usize? find_last(str what)"),
+    (On::Text, "contains", "text", "bool contains(str what)"),
+    (
+        On::Text,
+        "starts_with",
+        "text",
+        "bool starts_with(str what)",
+    ),
+    (On::Text, "ends_with", "text", "bool ends_with(str what)"),
+    (
+        On::Text,
+        "strip_prefix",
+        "text",
+        "str? strip_prefix(str what)",
+    ),
+    (
+        On::Text,
+        "strip_suffix",
+        "text",
+        "str? strip_suffix(str what)",
+    ),
+    (On::Text, "trim", "text", "str trim()"),
+    (On::Text, "trim_start", "text", "str trim_start()"),
+    (On::Text, "trim_end", "text", "str trim_end()"),
+    (
+        On::Text,
+        "eq_nocase_ascii",
+        "text",
+        "bool eq_nocase_ascii(str other)",
+    ),
+    (On::Text, "runes", "rune", "Iterator<rune> runes()"),
+    (On::Text, "words", "parts", "Iterator<str> words()"),
+    (On::Text, "split", "parts", "Iterator<str> split(str sep)"),
+    (On::Text, "lines", "parts", "Iterator<str> lines()"),
+    (On::Letter, "is_letter", "letters", "bool is_letter()"),
+    (On::Letter, "is_upper", "letters", "bool is_upper()"),
+    (On::Letter, "is_lower", "letters", "bool is_lower()"),
+    (On::Letter, "is_digit", "letters", "bool is_digit()"),
+    (On::Letter, "is_space", "rune", "bool is_space()"),
+    (
+        On::Byte,
+        "is_letter_ascii",
+        "rune",
+        "bool is_letter_ascii()",
+    ),
+    (On::Byte, "is_upper_ascii", "rune", "bool is_upper_ascii()"),
+    (On::Byte, "is_lower_ascii", "rune", "bool is_lower_ascii()"),
+    (On::Byte, "is_digit_ascii", "rune", "bool is_digit_ascii()"),
+    (On::Byte, "is_space_ascii", "rune", "bool is_space_ascii()"),
+];
+
+/// The functions of `LETTERS_FNS` for a value: a letter also has the ones of
+/// a byte.
+pub fn letters_fns(
+    on: On,
+) -> impl Iterator<Item = &'static (On, &'static str, &'static str, &'static str)> {
+    LETTERS_FNS
+        .iter()
+        .filter(move |f| f.0 == on || (on, f.0) == (On::Letter, On::Byte))
+}
+
+/// The module and the signature of one of them.
+pub fn letters_fn(on: On, name: &str) -> Option<(&'static str, &'static str)> {
+    letters_fns(on).find(|f| f.1 == name).map(|f| (f.2, f.3))
+}
 
 /// The name a second declaration of a struct takes inside the compiler: its
 /// own name, `#` and its number of parameters, as `List#1` for `List<T>`
@@ -59,6 +150,79 @@ pub fn form_name(name: &str, arity: usize) -> String {
 /// The name a program writes for a struct: `List` for `List#1`.
 pub fn plain_name(name: &str) -> &str {
     name.split('#').next().unwrap_or(name)
+}
+
+/// The name inside the compiler of a function written in a struct or an
+/// interface that is a template of its own: `count#Iterator`.
+pub fn owned_name(name: &str, owner: &str) -> String {
+    format!("{name}#{owner}")
+}
+
+/// Makes a template of each function with a body in an interface, whose
+/// first parameter is `Self`, and of each method with parameters of its own,
+/// which start with those of the struct (ADR-0040).
+fn owned_templates(ast: &mut ast::Module) {
+    let named = |g: &ast::GenericParam| ast::TypeExpr {
+        kind: ast::TypeKind::Named(None, g.name.clone()),
+        span: g.span,
+    };
+    // Takes the methods with parameters of their own out of the others.
+    let with_own = |fns: &mut Vec<ast::FnDecl>| -> Vec<ast::FnDecl> {
+        let every = std::mem::take(fns);
+        let (own, others) = every.into_iter().partition(|f| !f.generics.is_empty());
+        *fns = others;
+        own
+    };
+    let mut made = Vec::new();
+    for item in &mut ast.items {
+        match item {
+            ast::Item::Interface(i) => {
+                let given = i.fns.iter().zip(&i.required).filter(|(_, r)| !**r);
+                for (f, _) in given {
+                    let mut f = f.clone();
+                    let me = ast::GenericParam {
+                        name: "Self".into(),
+                        span: i.name_span,
+                        value_ty: None,
+                        bounds: vec![ast::BoundTy {
+                            name: i.name.clone(),
+                            span: i.name_span,
+                            args: i.generics.iter().map(named).collect(),
+                            func: None,
+                        }],
+                    };
+                    let own = std::mem::take(&mut f.generics);
+                    f.generics.push(me);
+                    f.generics.extend(i.generics.iter().cloned());
+                    f.generics.extend(own);
+                    f.name = owned_name(&f.name, &i.name);
+                    f.is_pub = true;
+                    f.owner = Some(ast::Owner::Given(i.name.clone()));
+                    made.push(f);
+                }
+            }
+            ast::Item::Struct(s) => {
+                for mut f in with_own(&mut s.fns) {
+                    let own = std::mem::take(&mut f.generics);
+                    f.generics.extend(s.generics.iter().cloned());
+                    f.generics.extend(own);
+                    f.bounds.extend(s.bounds.iter().cloned());
+                    f.name = owned_name(&f.name, &s.name);
+                    f.owner = Some(ast::Owner::Method(s.name.clone(), s.generics.len()));
+                    made.push(f);
+                }
+            }
+            ast::Item::Enum(e) => {
+                for mut f in with_own(&mut e.fns) {
+                    f.name = owned_name(&f.name, &e.name);
+                    f.owner = Some(ast::Owner::Method(e.name.clone(), 0));
+                    made.push(f);
+                }
+            }
+            _ => {}
+        }
+    }
+    ast.items.extend(made.into_iter().map(ast::Item::Fn));
 }
 
 /// Gives a struct declared a second time, with another number of
@@ -200,6 +364,10 @@ pub fn load_package(
         by_key: HashMap::new(),
         prefixes: Default::default(),
         parse_on: Default::default(),
+        text_used: false,
+        iter_used: false,
+        letters_used: Default::default(),
+        pool: None,
     };
     let display = entry.display().to_string();
     let first = loader.add(0, name.clone(), name.clone(), name, display, text);
@@ -215,19 +383,29 @@ pub fn load_package(
         if loader.add_also() {
             continue;
         }
-        if loader.by_key.contains_key(&(STD, "text".into())) || !loader.wants_text() {
-            break;
-        }
+        // The modules the language brings in by itself.
+        let missing = |l: &Loader, m: &str| !l.by_key.contains_key(&(STD, m.into()));
+        let name = if loader.iter_used && missing(&loader, "iter") {
+            "iter"
+        } else if loader.wants_text() && missing(&loader, "text") {
+            "text"
+        } else {
+            let letters = loader.letters_used.iter();
+            match letters.copied().find(|m| missing(&loader, m)) {
+                Some(m) => m,
+                None => break,
+            }
+        };
         let (_, text) = STD_MODULES
             .iter()
-            .find(|(m, _)| *m == "text")
-            .expect("std.text is embedded");
+            .find(|(m, _)| *m == name)
+            .expect("the module is embedded");
         loader.add(
             STD,
-            "text".into(),
-            "std.text".into(),
-            "grz_text".into(),
-            "std/text.grz".into(),
+            name.into(),
+            format!("std.{name}"),
+            format!("grz_{name}"),
+            format!("std/{name}.grz"),
             text.to_string(),
         );
     }
@@ -235,6 +413,7 @@ pub fn load_package(
     Ok(Program {
         modules: loader.modules,
         entry: first,
+        pool_file: loader.pool.map(|(f, _)| f),
     })
 }
 
@@ -255,7 +434,7 @@ fn distinct_c_names(modules: &mut [LoadedModule]) {
                     ast::Item::Const(c) => &c.name,
                     ast::Item::Range(r) => &r.name,
                     ast::Item::Interface(f) => &f.name,
-                    ast::Item::Extend(_) => continue,
+                    ast::Item::Extend(_) | ast::Item::Pool(_) => continue,
                 };
                 let c = format!("{}_{name}", m.c_prefix);
                 match seen.get(&c) {
@@ -292,6 +471,15 @@ struct Loader<'a> {
     /// The names `parse` or `parse_base` is called on, as `u32` in
     /// `u32.parse(...)`.
     parse_on: std::collections::HashSet<String>,
+    /// Whether a module calls a function of `str` that `std.text` provides.
+    text_used: bool,
+    /// Whether a module names `Iterator` or asks for one with `iter()`, both
+    /// of `std.iter`, imported or not.
+    iter_used: bool,
+    /// The modules behind the functions of `LETTERS_FNS` that are called.
+    letters_used: std::collections::BTreeSet<&'static str>,
+    /// The file and the text of the types of a pool, once a module has one.
+    pool: Option<(FileId, Vec<crate::lexer::Token>)>,
 }
 
 impl Loader<'_> {
@@ -338,12 +526,27 @@ impl Loader<'_> {
                 if n == "parse" || n == "parse_base" {
                     self.parse_on.insert(t.clone());
                 }
+                self.text_used |= t == "str" && (n == "from_utf8" || n == "utf8_prefix");
             }
         }
+        // So do `s.fit(n)` and the others, on an expression of any kind.
+        for w in toks.windows(3) {
+            if let (Tok::Dot, Tok::Ident(n), Tok::LParen) = (&w[0].tok, &w[1].tok, &w[2].tok) {
+                let found = LETTERS_FNS.iter().find(|f| f.1 == n);
+                self.letters_used.extend(found.map(|f| f.2));
+            }
+        }
+        self.iter_used |= toks.windows(3).any(|w| {
+            matches!(&w[0].tok, Tok::Ident(n) if n == "Iterator")
+                || matches!((&w[0].tok, &w[1].tok, &w[2].tok),
+                    (Tok::Dot, Tok::Ident(n), Tok::LParen) if n == "iter")
+        });
         let mut ast = parse(toks, self.diags);
         if key.starts_with("std.") {
             second_forms(&mut ast);
         }
+        self.pool_types(&mut ast);
+        owned_templates(&mut ast);
         self.modules.push(LoadedModule {
             key,
             c_prefix,
@@ -355,6 +558,69 @@ impl Loader<'_> {
         let id = self.modules.len() - 1;
         self.by_key.insert((package, path), id);
         id
+    }
+
+    /// Adds the types of each pool of a module after its declaration, or
+    /// after the struct it is in.
+    fn pool_types(&mut self, ast: &mut ast::Module) {
+        let mut asks = None;
+        let mut found = false;
+        for item in &mut ast.items {
+            let (pools, inner) = match item {
+                ast::Item::Pool(p) => (std::slice::from_ref(p), false),
+                ast::Item::Struct(s) => {
+                    if let (Some(p), false) = (s.pools.first(), s.generics.is_empty()) {
+                        self.diags.push(
+                            Diagnostic::new(
+                                "E0201",
+                                p.span,
+                                "a struct with parameters has no pool of its own",
+                            )
+                            .label(format!("`{}` has parameters", s.name))
+                            .help("declare the pool in a struct without them"),
+                        );
+                        let gone = std::mem::take(&mut s.pools);
+                        let names: Vec<_> = gone.iter().map(|p| &p.name).collect();
+                        s.fields.retain(|f| !names.contains(&&f.name));
+                    }
+                    (s.pools.as_slice(), true)
+                }
+                _ => continue,
+            };
+            for p in pools {
+                found = true;
+                if inner || matches!(p.size, ast::PoolSize::Grows(_)) {
+                    asks = asks.or(Some(p.span));
+                }
+            }
+        }
+        if !found {
+            return;
+        }
+        if let Some(span) = asks {
+            ast.imports.push(crate::pools::import(span));
+        }
+        self.iter_used = true;
+        if self.pool.is_none() {
+            let text = crate::pools::TEXT.to_string();
+            let file = self.sources.add(crate::pools::FILE.into(), text);
+            self.pool = Some((file, crate::pools::text(file)));
+        }
+        let Some((_, text)) = &self.pool else { return };
+        for item in std::mem::take(&mut ast.items) {
+            let types = match &item {
+                ast::Item::Pool(p) => crate::pools::types(p, None, text, self.diags),
+                ast::Item::Struct(s) => {
+                    let pools = s.pools.iter();
+                    pools
+                        .flat_map(|p| crate::pools::types(p, Some(s), text, self.diags))
+                        .collect()
+                }
+                _ => Vec::new(),
+            };
+            ast.items.push(item);
+            ast.items.extend(types);
+        }
     }
 
     /// Adds every `.grz` file of the package's `tests/` folder, in the order
@@ -446,17 +712,19 @@ impl Loader<'_> {
     }
 
     /// Whether a module calls `parse` on a number type, primitive or with a
-    /// range, which `std.text` provides (Chapter 16).
+    /// range, or a function of `str`, which `std.text` provides (Chapters 6
+    /// and 16).
     fn wants_text(&self) -> bool {
-        self.parse_on.iter().any(|t| {
-            matches!(crate::types::Ty::from_primitive(t), Some(ty) if !ty.is_slice())
-                || self.modules.iter().any(|m| {
-                    m.ast
-                        .items
-                        .iter()
-                        .any(|i| matches!(i, crate::ast::Item::Range(r) if r.name == *t))
-                })
-        })
+        self.text_used
+            || self.parse_on.iter().any(|t| {
+                matches!(crate::types::Ty::from_primitive(t), Some(ty) if !ty.is_slice())
+                    || self.modules.iter().any(|m| {
+                        m.ast
+                            .items
+                            .iter()
+                            .any(|i| matches!(i, crate::ast::Item::Range(r) if r.name == *t))
+                    })
+            })
     }
 
     fn resolve_imports(&mut self, id: usize) {

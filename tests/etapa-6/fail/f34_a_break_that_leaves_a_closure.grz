@@ -1,0 +1,16 @@
+// expect-error: E0201 @ 13
+
+import std.io;
+
+void each(const u8[] bytes, void fn(u8) f) {
+    for (b in bytes) { f(b); }
+}
+
+void main() {
+    for (i in 0..3) {
+        each("ab", b => {
+                io.println("{b}");
+                break;
+            });
+    }
+}

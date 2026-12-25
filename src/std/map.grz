@@ -5,8 +5,8 @@
 // of twice as many slots finds them by the hash of the key, with linear
 // probing: slot 0 is empty, and slot `i + 1` is the pair at position `i`.
 // `remove` keeps the order of the others: its slot leaves the table by
-// backward-shift deletion, and the slots of the pairs after it are lowered
-// by one (IMP-052).
+// backward-shift deletion, and in the form with a capacity the pairs after it
+// move one place and their slots are lowered by one (IMP-052).
 
 import std.mem;
 
@@ -95,9 +95,7 @@ pub struct Map<K, V, usize N> : Zero where N > 0, K: Eq + Hash {
         usize i = usize(s) - 1;
         _ = take(map.entries[i].key);
         V value = take(map.entries[i].value);
-        for (j in i + 1..map.count) {
-            map.entries[j - 1] = take(map.entries[j]);
-        }
+        mem.slide_down(&map.entries[i..map.count]);
         map.count -= 1;
         for (j in 0..N * 2) {
             if (map.slots[j] > s) {
@@ -132,32 +130,39 @@ pub struct Map<K, V, usize N> : Zero where N > 0, K: Eq + Hash {
     }
 }
 
-// The form with an allocator: the pairs and the slots live in blocks from
-// `alloc`, which double when the pairs fill, from 4 pairs (R11). The map is
-// a reference to its allocator, and gives its blocks back when its owner
-// ends.
-@walk(entries, count)
+// The form with an allocator: the pairs live in a block from `alloc`, which
+// doubles when they fill it, from 4 pairs (R11). The map is a reference to its
+// allocator, and gives its blocks back when its owner ends.
+//
+// The second block, `table`, begins with one bit for each place of `entries`,
+// in its first `homes` numbers, and the slots come after them; their number is
+// a power of two. A pair that leaves gives its place up without moving the
+// others: its bit is set, and the walk goes over it. When the places end, the
+// map packs the pairs if at least half of the places are empty, and grows if
+// not, so `put` and `remove` take the same time in a map of any size
+// (specs/026-performance, R4).
+@walk(entries, count, table, homes)
 @release(release)
 pub ref struct Map<K, V> where K: Eq + Hash {
     Entry<K, V>[] entries;
+    // The places in use, the empty ones among them included.
     usize count;
-    u32[] slots;
+    usize empty;
+    u32[] table;
+    usize homes;
     const ref dyn mem.Allocator alloc;
 
-    // The slot of `key`, or the empty slot where it would go. The map has
-    // slots.
+    // The position in the table of the slot of `key`, or of the empty slot
+    // where it would go. The map has slots.
     usize slot(const ref Self map, const ref K key) {
-        usize n = map.slots.len();
-        usize at = usize(key.hash() % u64(n));
+        usize mask = wrap(map.table.len() - map.homes - 1);
+        usize at = usize(key.hash() & u64(mask));
         while (true) {
-            u32 s = map.slots[at];
-            if (s == 0) {
-                return at;
+            u32 s = map.table[wrap(map.homes + at)];
+            if (s == 0 || map.entries[usize(wrap(s - 1))].key == key) {
+                return wrap(map.homes + at);
             }
-            if (map.entries[usize(s) - 1].key == key) {
-                return at;
-            }
-            at = (at + 1) % n;
+            at = wrap(at + 1) & mask;
         }
     }
 
@@ -166,35 +171,39 @@ pub ref struct Map<K, V> where K: Eq + Hash {
         if (map.count == 0) {
             return none;
         }
-        u32 s = map.slots[map.slot(key)];
+        u32 s = map.table[map.slot(key)];
         if (s == 0) {
             return none;
         }
         return usize(s) - 1;
     }
 
-    // The key is hashed once, and again only when the table grows.
+    // The key is hashed once, and again only when the table is built again.
     pub void!mem.Error put(ref Self map, K key, V value) {
         usize at = 0;
-        if (map.slots.len() > 0) {
+        if (map.table.len() > 0) {
             at = map.slot(key);
-            u32 s = map.slots[at];
+            u32 s = map.table[at];
             if (s != 0) {
                 map.entries[usize(s) - 1].value = value;
                 return;
             }
         }
         if (map.count == map.entries.len()) {
-            usize cap = map.entries.len() * 2;
-            if (cap < 4) {
-                cap = 4;
+            if (map.empty > 0 && map.empty >= map.entries.len() / 2) {
+                map.pack();
+            } else {
+                usize cap = map.entries.len() * 2;
+                if (cap < 4) {
+                    cap = 4;
+                }
+                try map.resize(cap);
             }
-            try map.resize(cap);
             at = map.slot(key);
         }
         map.entries[map.count] = { .key = key, .value = value };
         map.count += 1;
-        map.slots[at] = u32(map.count);
+        map.table[at] = u32(map.count);
     }
 
     pub V? get(const ref Self map, const ref K key) where V: Copy {
@@ -229,7 +238,7 @@ pub ref struct Map<K, V> where K: Eq + Hash {
             return none;
         }
         usize hole = map.slot(key);
-        u32 s = map.slots[hole];
+        u32 s = map.table[hole];
         if (s == 0) {
             return none;
         }
@@ -237,77 +246,125 @@ pub ref struct Map<K, V> where K: Eq + Hash {
         usize i = usize(s) - 1;
         _ = take(map.entries[i].key);
         V value = take(map.entries[i].value);
-        for (j in i + 1..map.count) {
-            map.entries[j - 1] = take(map.entries[j]);
-        }
-        map.count -= 1;
-        for (j in 0..map.slots.len()) {
-            if (map.slots[j] > s) {
-                map.slots[j] -= 1;
-            }
+        map.table[i / 32] = map.table[i / 32].with_bit(i % 32, true);
+        map.empty += 1;
+        // The empty places at the end are free again.
+        while (map.count > 0 && map.is_empty(map.count - 1)) {
+            map.count -= 1;
+            map.table[map.count / 32] = map.table[map.count / 32].with_bit(map.count % 32, false);
+            map.empty -= 1;
         }
         return value;
+    }
+
+    // Whether the place `i` was left by a pair.
+    bool is_empty(const ref Self map, usize i) {
+        return map.table[i / 32].bit(i % 32);
     }
 
     // Empties slot `hole`. Each later slot of its cluster moves back into
     // the hole unless the home of its key lies between the hole and it, so
     // every key stays reachable from its home.
-    void unslot(ref Self map, usize hole) {
-        usize n = map.slots.len();
-        usize at = (hole + 1) % n;
-        while (map.slots[at] != 0) {
-            u32 t = map.slots[at];
-            usize home = usize(map.entries[usize(t) - 1].key.hash() % u64(n));
+    void unslot(ref Self map, usize position) {
+        usize mask = map.table.len() - map.homes - 1;
+        usize hole = position - map.homes;
+        usize at = (hole + 1) & mask;
+        while (map.table[map.homes + at] != 0) {
+            u32 t = map.table[map.homes + at];
+            usize home = usize(map.entries[usize(t) - 1].key.hash() & u64(mask));
             bool stays = (hole < home && home <= at)
                 || (at < hole && (hole < home || home <= at));
             if (!stays) {
-                map.slots[hole] = t;
+                map.table[map.homes + hole] = t;
                 hole = at;
             }
-            at = (at + 1) % n;
+            at = (at + 1) & mask;
         }
-        map.slots[hole] = 0;
+        map.table[map.homes + hole] = 0;
     }
 
     pub usize len(const ref Self map) {
-        return map.count;
+        return map.count - map.empty;
     }
 
     // Room for `more` pairs after the ones the map holds, asked at once.
     pub void!mem.Error reserve(ref Self map, usize more) {
-        if (more > map.entries.len() - map.count) {
-            try map.resize(map.count + more);
+        if (more <= map.entries.len() - map.count) {
+            return;
         }
+        if (more <= map.entries.len() - map.len()) {
+            map.pack();
+            return;
+        }
+        try map.resize(map.len() + more);
     }
 
-    // Blocks for `cap` pairs and `2 * cap` slots, with the slots built again.
+    // A block for `cap` pairs, and a table for them.
     void!mem.Error resize(ref Self map, usize cap) {
-        map.entries = try mem.renew(map.alloc, map.entries, cap);
+        usize slots = 8;
+        while (slots / 2 < cap) {
+            slots *= 2;
+        }
+        usize homes = (cap + 31) / 32;
+        // The table first: when there is no memory for the pairs, the map is
+        // what it was.
         u32[] none_yet = {};
-        u32[] slots = try mem.renew(map.alloc, none_yet, cap * 2);
-        mem.discard(map.alloc, map.slots);
-        map.slots = slots;
-        map.rebuild();
+        u32[] table = try mem.renew(map.alloc, none_yet, homes + slots);
+        map.entries = try mem.renew(map.alloc, map.entries, cap) else {
+            mem.discard(map.alloc, table);
+            return mem.Error.OutOfMemory;
+        }
+        map.close_up();
+        mem.discard(map.alloc, map.table);
+        map.table = table;
+        map.homes = homes;
+        map.build();
     }
 
-    void rebuild(ref Self map) {
-        for (j in 0..map.slots.len()) {
-            map.slots[j] = 0;
+    // The pairs together again, in the same places of memory.
+    void pack(ref Self map) {
+        map.close_up();
+        map.build();
+    }
+
+    // Moves the pairs over the empty places, in order. The table is wrong
+    // until `build`.
+    void close_up(ref Self map) {
+        if (map.empty == 0) {
+            return;
+        }
+        usize to = 0;
+        for (i in 0..map.count) {
+            if (!map.is_empty(i)) {
+                if (to < i) {
+                    map.entries[to] = take(map.entries[i]);
+                }
+                to += 1;
+            }
+        }
+        map.count = to;
+        map.empty = 0;
+    }
+
+    // The table of the pairs, which have no empty place among them.
+    void build(ref Self map) {
+        for (j in 0..map.table.len()) {
+            map.table[j] = 0;
         }
         for (j in 0..map.count) {
             usize at = map.slot(map.entries[j].key);
-            map.slots[at] = u32(j + 1);
+            map.table[at] = u32(j + 1);
         }
     }
 
     void release(ref Self map) {
         mem.drop_each(&map.entries[0..map.count]);
         mem.discard(map.alloc, map.entries);
-        mem.discard(map.alloc, map.slots);
+        mem.discard(map.alloc, map.table);
     }
 }
 
 // An empty map that takes its memory from `alloc`.
 pub Map<K, V> new<K, V>(const ref dyn mem.Allocator alloc) where K: Eq + Hash {
-    return { .entries = {}, .count = 0, .slots = {}, .alloc = alloc };
+    return { .entries = {}, .count = 0, .empty = 0, .table = {}, .homes = 0, .alloc = alloc };
 }

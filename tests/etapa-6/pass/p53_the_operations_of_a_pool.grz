@@ -1,0 +1,80 @@
+// Every operation of a pool of a module (rules 2 to 5 of
+// specs/027-pools-and-drop): a place left is used again with another handle,
+// `ids` goes by place and a handle is a key.
+// expect-stdout:
+// 0 of 4
+// 22
+// 4
+// out 22
+// old handle: false
+// none
+// found 7
+// same handle: false
+// 3
+// 7
+// 2 of 4
+// key 9
+// full
+// after clear: 0, false
+// 5
+import std.io;
+import std.map: Map;
+
+struct Task {
+    u32 n;
+    Tasks.Id? next;
+}
+
+pool Tasks : Task[4];
+
+enum Error {
+    Pool(Tasks.Error cause),
+    Map(map.Error cause),
+}
+
+void!Error main() {
+    io.println("{} of {}", Tasks.len(), Tasks.cap());
+    Tasks.Id a = try Tasks.add({ .n = 1 });
+    Tasks.Id b = try Tasks.add({ .n = 2, .next = a });
+    Tasks[a].n += 10;
+    for (id in Tasks.ids()) {
+        Tasks[id].n *= 2;
+        io.println("{}", Tasks[id].n);
+    }
+    if (Tasks.remove(a) is some t) {
+        io.println("out {t.n}");
+    }
+    io.println("old handle: {}", Tasks.has(a));
+    if (Tasks.remove(a) is none && Tasks.find(a) is none && Tasks.edit(a) is none) {
+        io.println("none");
+    }
+    if (Tasks.edit(b) is some t) {
+        t.n = 7;
+    }
+    if (Tasks.find(b) is some t) {
+        io.println("found {t.n}");
+    }
+    Tasks.Id c = try Tasks.add({ .n = 3 });
+    io.println("same handle: {}", c == a);
+    for (id in Tasks.ids()) {
+        io.println("{}", Tasks[id].n);
+    }
+    io.println("{} of {}", Tasks.len(), Tasks.cap());
+    Map<Tasks.Id, u32, 8> keys = {};
+    try keys.put(c, 9);
+    if (keys.get(c) is some k) {
+        io.println("key {k}");
+    }
+    _ = try Tasks.add({});
+    _ = try Tasks.add({});
+    if (Tasks.add({}) is err e) {
+        switch (e) {
+            case Tasks.Error.Full:
+            io.println("full");
+        }
+    }
+    Tasks.clear();
+    io.println("after clear: {}, {}", Tasks.len(), Tasks.has(b));
+    Tasks.Id d = try Tasks.add({ .n = 5 });
+    io.println("{}", Tasks[d].n);
+}

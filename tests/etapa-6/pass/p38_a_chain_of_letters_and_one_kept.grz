@@ -1,0 +1,58 @@
+// A chain in a `for` calls the same closures, in the same order and as many
+// times, as asking it for each value (specs/026-performance): letters,
+// a chain in a variable, and texts. Each line has
+// what the closures saw, and what the loop got after `=`.
+// expect-exit: 0
+// expect-stdout:
+// -- letters
+// =O =l =á =, =  =熊 =😀 =! .
+// =l =á =  =熊 .
+// .
+// -- a chain kept, and one started before
+// m2 m3 =36 m4 =46 m5 =56 m6 =66 .
+// m1 m2 m3 true
+// =8 =9 5
+
+import std.io;
+import std.list: List;
+
+u32 tenfold(u32 x) {
+    io.print("m{x} ");
+    return x * 10;
+}
+
+void main() {
+    u32[6] data = { 1, 2, 3, 4, 5, 6 };
+
+    io.println("-- letters");
+    str text = "Olá, 熊😀!";
+    for (r in text.runes()) { io.print("={r} "); }
+    io.println(".");
+    for (r in text.runes().skip(1).filter(r => r != ',').limit(4)) { io.print("={r} "); }
+    io.println(".");
+    for (r in "".runes()) { io.print("={r} "); }
+    io.println(".");
+
+    io.println("-- a chain kept, and one started before");
+    auto it = data.iter();
+    _ = it.next();
+    auto chain = it.map<u32>(x => tenfold(x));
+    _ = chain.next();
+    for (a in chain) {
+        for (b in data.iter().skip(5)) { io.print("={}", a + b); }
+        io.print(" ");
+    }
+    io.println(".");
+    io.println("{}", data.iter().map<u32>(x => tenfold(x)).skip(1).any(x => x > 20));
+    kept();
+}
+
+// Values with memory of their own go through the chain one at a time.
+void kept() {
+    List<u32, 4> items = { 7, 8, 9 };
+    for (x in items.iter().skip(1)) { io.print("={x} "); }
+    str[3] words = { "a", "bc", "def" };
+    usize total = 0;
+    for (n in words.iter().map<usize>(w => w.len()).filter(n => n > 1)) { total += n; }
+    io.println("{total}");
+}

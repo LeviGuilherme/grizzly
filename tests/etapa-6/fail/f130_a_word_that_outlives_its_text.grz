@@ -1,0 +1,17 @@
+// The items of `words`, `split` and `lines` live as long as the text, and no
+// longer (rule 16 of specs/025-text-functions).
+// expect-error: E0504 @ 12
+// expect-errors: 1
+
+import std.io;
+import std.text: Text;
+
+str? first() {
+    Text<8> t = "a b";
+    auto words = t.words();
+    return words.next();
+}
+
+void main() {
+    io.println("{}", first() is none);
+}

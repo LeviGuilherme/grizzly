@@ -1,0 +1,10 @@
+// expect-error: E0501 @ 8
+
+import std.list: List;
+
+void main() {
+    List<u8, 4> l = { 1, 2 };
+    for (x in l.iter()) {
+        try l.push(x) else panic("full");
+    }
+}

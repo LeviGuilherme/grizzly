@@ -6,7 +6,7 @@ Duas ideias valem para o comando inteiro.
 
 **Um comando, e nenhuma outra ferramenta para instalar.** Formatador, testes, documentação e dependências fazem parte dele, na mesma versão do compilador. Um projeto de Grizzly se constrói do mesmo jeito em qualquer máquina.
 
-**O silêncio quer dizer que deu certo.** Um comando que não tem nada a dizer não escreve nada, e termina com o código 0. Qualquer erro termina com um código diferente de 0, e é isso que a integração contínua confere.
+**O silêncio quer dizer que deu certo.** Um comando que não tem nada a dizer não escreve nada, e termina com o código 0. Qualquer erro termina com um código diferente de 0, e é isso que a integração contínua confere. A saída pode ser cortada por outro programa, como em `grizzly emit-c probe.grz | head`: o comando para ali, em silêncio, com o código 141.
 
 ## Sobre o que o comando age
 
@@ -89,11 +89,19 @@ O compilador guarda um resumo da interface pública de cada módulo. Uma mudanç
 
 ### `grizzly run`
 
-Compila e roda. O que vier depois de `--` é entregue ao programa:
+Compila e roda. Os argumentos do programa vêm depois do arquivo ou da pasta:
+
+```console
+$ grizzly run hex-dump.grz sample.txt
+```
+
+Uma opção que começa com `-` é do comando `grizzly`, em qualquer lugar da linha. O que vier depois de `--` é entregue ao programa sem ser olhado, opções também:
 
 ```console
 $ grizzly run counter-server -- --port 8080
 ```
+
+Dentro da pasta do pacote, `grizzly run -- a b` roda o pacote com `a` e `b`: sem o `--`, o primeiro nome seria o da pasta.
 
 Com um alvo que não é o computador, `run` usa o que o pacote do alvo oferece: um emulador, ou a gravação na placa.
 

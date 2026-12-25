@@ -10,6 +10,10 @@
 "u8[8] buffer = { 'b', 'o', 'm', ' ', 'd', 'i', 'a', 0 };" = "u8[8] buffer = { 'h', 'e', 'y', ' ', 'y', 'o', 'u', 0 };"
 "buffer   (dono)         [ b ][ o ][ m ][   ][ d ][ i ][ a ][ 0 ]" = "buffer   (owner)        [ h ][ e ][ y ][   ][ y ][ o ][ u ][ 0 ]"
 "word     (referência)   começa aqui ----------+    tamanho: 3" = "word     (reference)    starts here ----------+    length: 3"
+"[Nome] [José da Silva]" = "[Name] [José da Silva]"
+"três dois três TRêS DOIS TRêS" = "café two café CAFé TWO CAFé"
+"praia.jpg" = "beach.jpg"
+"fotos/verão/praia" = "photos/été/beach"
 
 [fr]
 "{\"answer\": \"Os pinos 4 e 6 estão ligados por um fio.\"}" = "{\"answer\": \"Les broches 4 et 6 sont reliées par un fil.\"}"
@@ -18,6 +22,10 @@
 "u8[8] buffer = { 'b', 'o', 'm', ' ', 'd', 'i', 'a', 0 };" = "u8[8] buffer = { 'b', 'o', 'n', ' ', 'v', 'i', 'n', 0 };"
 "buffer   (dono)         [ b ][ o ][ m ][   ][ d ][ i ][ a ][ 0 ]" = "buffer   (propriétaire) [ b ][ o ][ n ][   ][ v ][ i ][ n ][ 0 ]"
 "word     (referência)   começa aqui ----------+    tamanho: 3" = "word     (référence)    commence ici ---------+    taille : 3"
+"[Nome] [José da Silva]" = "[Nom] [José da Silva]"
+"três dois três TRêS DOIS TRêS" = "été deux été éTé DEUX éTé"
+"praia.jpg" = "plage.jpg"
+"fotos/verão/praia" = "photos/été/plage"
 
 [es]
 "{\"answer\": \"Os pinos 4 e 6 estão ligados por um fio.\"}" = "{\"answer\": \"Los pines 4 y 6 están conectados por un cable.\"}"
@@ -26,3 +34,7 @@
 "u8[8] buffer = { 'b', 'o', 'm', ' ', 'd', 'i', 'a', 0 };" = "u8[8] buffer = { 'u', 'n', 'a', ' ', 'l', 'u', 'z', 0 };"
 "buffer   (dono)         [ b ][ o ][ m ][   ][ d ][ i ][ a ][ 0 ]" = "buffer   (dueño)        [ u ][ n ][ a ][   ][ l ][ u ][ z ][ 0 ]"
 "word     (referência)   começa aqui ----------+    tamanho: 3" = "word     (referencia)   empieza aquí ---------+    tamaño: 3"
+"[Nome] [José da Silva]" = "[Nombre] [José da Silva]"
+"três dois três TRêS DOIS TRêS" = "café dos café CAFé DOS CAFé"
+"praia.jpg" = "playa.jpg"
+"fotos/verão/praia" = "fotos/otoño/playa"

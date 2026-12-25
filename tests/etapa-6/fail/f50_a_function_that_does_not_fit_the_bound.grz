@@ -1,0 +1,15 @@
+// expect-error: E0205 @ 14
+
+import std.io;
+
+usize count<F: bool fn(u8)>(const u8[] bytes, F test) {
+    usize n = 0;
+    for (b in bytes) { if (test(b)) { n += 1; } }
+    return n;
+}
+
+u32 wide(u32 n) { return n; }
+
+void main() {
+    io.println("{}", count("abc", wide));
+}

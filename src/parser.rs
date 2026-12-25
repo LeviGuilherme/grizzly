@@ -22,6 +22,8 @@ pub fn parse_with_angles(tokens: Vec<Token>, diags: &mut Diags) -> (Module, Vec<
         has_cursor: crate::names::has_cursor(),
         forgive: false,
         passed: false,
+        no_fn_type: false,
+        inner: None,
     };
     let m = p.module();
     (m, p.angles)
@@ -42,6 +44,11 @@ struct Parser<'d> {
     /// The cursor was read: a brace that is still missing after it may leave
     /// the rest of the file inside the item that has it.
     passed: bool,
+    /// Inside the error of a `T!E`, where `fn` starts the type of a function
+    /// that gives the `T!E` and not one the error is.
+    no_fn_type: bool,
+    /// The struct being read and the names of the pools declared in it.
+    inner: Option<(String, Vec<String>)>,
 }
 
 /// A syntax error already reported; the caller recovers.
@@ -132,8 +139,11 @@ fn token_text(t: &Tok) -> &'static str {
         Tok::Defer => "defer",
         Tok::Type => "type",
         Tok::Interface => "interface",
+        Tok::Pool => "pool",
         Tok::Extend => "extend",
         Tok::Dyn => "dyn",
+        Tok::Fn => "fn",
+        Tok::Arrow => "=>",
         Tok::Where => "where",
         Tok::None => "none",
         Tok::Question => "?",
@@ -427,13 +437,35 @@ impl Parser<'_> {
                 self.expect(Tok::LBrace)?;
                 let mut fields = Vec::new();
                 let mut fns = Vec::new();
+                let mut pools = Vec::new();
+                self.inner = Some((name.clone(), self.pools_ahead()));
                 while self.peek() != &Tok::RBrace && self.peek() != &Tok::Eof {
+                    if self.peek() == &Tok::Pool
+                        || self.peek() == &Tok::Pub && self.peek_at(1) == &Tok::Pool
+                    {
+                        let is_pub = self.eat(&Tok::Pub);
+                        let pool = self.pool_decl(is_pub)?;
+                        fields.push(FieldDecl {
+                            is_pub,
+                            ty: TypeExpr {
+                                kind: TypeKind::Named(None, format!("{name}.{}", pool.name)),
+                                span: pool.name_span,
+                            },
+                            name: pool.name.clone(),
+                            span: pool.name_span,
+                            mode: ParamMode::Value,
+                            attrs: Vec::new(),
+                        });
+                        pools.push(pool);
+                        continue;
+                    }
                     match self.struct_member(&mut fields, &mut fns) {
                         Ok(()) => {}
                         Err(Bail) if self.passed => break,
                         Err(Bail) => return Err(Bail),
                     }
                 }
+                self.inner = None;
                 self.end_of_members()?;
                 Ok(Item::Struct(StructDecl {
                     is_pub,
@@ -445,6 +477,7 @@ impl Parser<'_> {
                     conds,
                     bounds,
                     fields,
+                    pools,
                     fns,
                     attrs,
                 }))
@@ -453,13 +486,20 @@ impl Parser<'_> {
             Tok::Interface => {
                 self.bump();
                 let (name, name_span) = self.ident("an interface name")?;
+                let generics = if self.peek() == &Tok::Lt {
+                    self.generic_params()?
+                } else {
+                    Vec::new()
+                };
                 self.expect(Tok::LBrace)?;
                 let mut fns = Vec::new();
                 let mut required = Vec::new();
                 while self.peek() != &Tok::RBrace && self.peek() != &Tok::Eof {
+                    let attrs = self.attrs()?;
                     let ret = self.type_expr()?;
                     let (fname, span) = self.ident("a function name")?;
-                    let (f, has_body) = self.fn_rest_or_decl(false, ret, fname, span, true)?;
+                    let (mut f, has_body) = self.fn_rest_or_decl(false, ret, fname, span, true)?;
+                    f.attrs = attrs;
                     fns.push(f);
                     required.push(!has_body);
                 }
@@ -468,10 +508,12 @@ impl Parser<'_> {
                     is_pub,
                     name,
                     name_span,
+                    generics,
                     fns,
                     required,
                 }))
             }
+            Tok::Pool => Ok(Item::Pool(self.pool_decl(is_pub)?)),
             Tok::Extend => {
                 let start = self.bump().span;
                 let ty = self.type_expr()?;
@@ -596,7 +638,8 @@ impl Parser<'_> {
         let ty = self.type_expr()?;
         let (fname, span) = self.ident("a field name")?;
         // `ref T name(...)`: a function that returns a reference.
-        if self.peek() == &Tok::LParen && (mode != ParamMode::Value) {
+        let is_fn = matches!(self.peek(), Tok::LParen | Tok::Lt);
+        if is_fn && mode != ParamMode::Value {
             let rspan = mstart.to(ty.span);
             let ret = TypeExpr {
                 kind: TypeKind::Ref(Box::new(ty), mode == ParamMode::Ref, optional),
@@ -617,7 +660,7 @@ impl Parser<'_> {
                 .label("`ref?` is only a result or a local"),
             );
         }
-        if self.peek() == &Tok::LParen && mode == ParamMode::Value {
+        if is_fn {
             let mut f = self.fn_rest(fpub, ty, fname, span)?;
             f.attrs = fattrs;
             fns.push(f);
@@ -649,6 +692,119 @@ impl Parser<'_> {
             return Ok(self.prev_span());
         }
         self.expect(Tok::RBrace)
+    }
+
+    /// `pool Name : T[N];` or `pool Name : T[] in mem.heap;`: the last
+    /// brackets are the length.
+    fn pool_decl(&mut self, is_pub: bool) -> PResult<PoolDecl> {
+        let start = self.bump().span;
+        let (name, name_span) = self.ident("a pool name")?;
+        self.expect(Tok::Colon)?;
+        let first = self.pos;
+        self.type_expr()?;
+        let last = self.pos;
+        let mut open = last;
+        let mut depth = 0;
+        for k in (first..last).rev() {
+            match self.toks[k].tok {
+                Tok::RBracket => depth += 1,
+                Tok::LBracket => depth -= 1,
+                _ => {}
+            }
+            if depth == 0 {
+                open = k;
+                break;
+            }
+        }
+        if self.toks[open].tok != Tok::LBracket {
+            let span = self.toks[first].span.to(self.prev_span());
+            self.diags.push(
+                Diagnostic::new("E0002", span, "a pool needs its number of places")
+                    .label("no length after the type")
+                    .help(format!(
+                        "write it in brackets, as in `pool {name} : Task[16];`"
+                    )),
+            );
+            return Err(Bail);
+        }
+        let brackets = self.toks[open].span.to(self.toks[last - 1].span);
+        let len = self.toks[open + 1..last - 1].to_vec();
+        let size = match (len.is_empty(), self.eat(&Tok::In)) {
+            (false, false) => PoolSize::Fixed(len),
+            (true, true) => PoolSize::Grows(self.allocator()?),
+            (true, false) => {
+                self.diags.push(
+                    Diagnostic::new(
+                        "E0002",
+                        brackets,
+                        "a pool that grows says where its memory comes from",
+                    )
+                    .label("no number of places")
+                    .help(format!(
+                        "write `pool {name} : Task[] in mem.heap;`, or a number in the brackets"
+                    )),
+                );
+                return Err(Bail);
+            }
+            (false, true) => {
+                self.diags.push(
+                    Diagnostic::new(
+                        "E0002",
+                        self.prev_span(),
+                        "a pool with a number of places asks for no memory",
+                    )
+                    .label("only a pool that grows has an allocator")
+                    .help("leave out the number, or the allocator"),
+                );
+                return Err(Bail);
+            }
+        };
+        let end = self.expect(Tok::Semi)?;
+        Ok(PoolDecl {
+            is_pub,
+            name,
+            name_span,
+            value: self.toks[first..open].to_vec(),
+            size,
+            span: start.to(end),
+        })
+    }
+
+    /// The allocator of a pool that grows, by its name: `alloc` or
+    /// `mem.heap`.
+    fn allocator(&mut self) -> PResult<Vec<Token>> {
+        let first = self.pos;
+        self.ident("the name of an allocator")?;
+        while self.eat(&Tok::Dot) {
+            self.ident("the name of an allocator")?;
+        }
+        Ok(self.toks[first..self.pos].to_vec())
+    }
+
+    /// The names of the pools declared in the struct whose fields begin here.
+    fn pools_ahead(&self) -> Vec<String> {
+        let mut out = Vec::new();
+        let mut depth = 0;
+        for w in self.toks[self.pos..].windows(2) {
+            match (&w[0].tok, &w[1].tok) {
+                (Tok::LBrace, _) => depth += 1,
+                (Tok::RBrace, _) if depth == 0 => break,
+                (Tok::RBrace, _) => depth -= 1,
+                (Tok::Pool, Tok::Ident(n)) if depth == 0 => out.push(n.clone()),
+                _ => {}
+            }
+        }
+        out
+    }
+
+    /// The struct whose pool a name is, where the name is followed by the
+    /// one of a type of the pool: `Nodes.Id` inside `struct Document` is
+    /// `Document.Nodes.Id`.
+    fn owner_of_pool(&self, name: &str) -> Option<String> {
+        let (owner, pools) = self.inner.as_ref()?;
+        let of_type = matches!((self.peek(), self.peek_at(1)),
+            (Tok::Dot, Tok::Ident(t)) if crate::pools::is_type(t));
+        (of_type && pools.iter().any(|p| p == name)).then(|| owner.clone())
     }
 
     fn enum_decl(&mut self, is_pub: bool) -> PResult<Item> {
@@ -734,6 +890,7 @@ impl Parser<'_> {
             } else {
                 (None, first, sp)
             };
+            let args = self.iface_args()?;
             let mut cond = Vec::new();
             if self.eat(&Tok::If) {
                 loop {
@@ -747,6 +904,7 @@ impl Parser<'_> {
                 module,
                 name,
                 span,
+                args,
                 cond,
             });
             if !self.eat(&Tok::Comma) {
@@ -798,6 +956,7 @@ impl Parser<'_> {
         if decl_only && self.peek() == &Tok::Semi {
             let end = self.bump().span;
             let f = FnDecl {
+                owner: None,
                 is_pub,
                 ret,
                 name,
@@ -821,6 +980,7 @@ impl Parser<'_> {
         let body = self.block();
         Ok((
             FnDecl {
+                owner: None,
                 is_pub,
                 ret,
                 name,
@@ -874,21 +1034,59 @@ impl Parser<'_> {
     }
 
     /// `Eq + Show`, or `mem.Allocator`.
-    fn bound_list(&mut self) -> PResult<Vec<(String, Span)>> {
+    fn bound_list(&mut self) -> PResult<Vec<BoundTy>> {
         let mut out = Vec::new();
         loop {
-            let (first, sp) = self.ident("an interface name")?;
-            if self.eat(&Tok::Dot) {
-                let (second, sp2) = self.ident("an interface name")?;
-                out.push((format!("{first}.{second}"), sp.to(sp2)));
-            } else {
-                out.push((first, sp));
+            if self.starts_fn_type() {
+                let ty = self.type_expr()?;
+                out.push(BoundTy {
+                    name: String::new(),
+                    span: ty.span,
+                    args: Vec::new(),
+                    func: Some(Box::new(ty)),
+                });
+                if !self.eat(&Tok::Plus) {
+                    break;
+                }
+                continue;
             }
+            let (first, sp) = self.ident("an interface name")?;
+            let (name, span) = if self.eat(&Tok::Dot) {
+                let (second, sp2) = self.ident("an interface name")?;
+                (format!("{first}.{second}"), sp.to(sp2))
+            } else {
+                (first, sp)
+            };
+            let args = self.iface_args()?;
+            out.push(BoundTy {
+                name,
+                span,
+                args,
+                func: None,
+            });
             if !self.eat(&Tok::Plus) {
                 break;
             }
         }
         Ok(out)
+    }
+
+    /// `<u64>` after the name of an interface.
+    fn iface_args(&mut self) -> PResult<Vec<TypeExpr>> {
+        if self.peek() == &Tok::Lt {
+            return self.generic_args();
+        }
+        Ok(Vec::new())
+    }
+
+    /// Whether the tokens start the type of a function, `bool fn(u8)`.
+    fn starts_fn_type(&self) -> bool {
+        let start = match self.peek() {
+            Tok::Const => 1,
+            _ => 0,
+        };
+        self.type_end(start)
+            .is_some_and(|end| self.peek_at(end - 1) == &Tok::RParen)
     }
 
     /// `T: Eq + Show`.
@@ -1077,6 +1275,8 @@ impl Parser<'_> {
                 | Tok::Auto
                 | Tok::Const
                 | Tok::Ref
+                | Tok::Fn
+                | Tok::Void
                 | Tok::True
                 | Tok::False
                 | Tok::Minus => {}
@@ -1126,16 +1326,7 @@ impl Parser<'_> {
                         arg = Some((n.clone(), self.toks[first].span));
                     }
                 }
-                for (k, t) in self.toks[first..self.pos - 1].iter().enumerate() {
-                    match (&t.tok, k % 2) {
-                        (Tok::Ident(n), 0) => names.push((n.clone(), t.span)),
-                        (Tok::Comma, 1) => {}
-                        _ => {
-                            names.clear();
-                            break;
-                        }
-                    }
-                }
+                names = attr_names(&self.toks[first..self.pos - 1]);
             }
             attrs.push(Attr {
                 name,
@@ -1151,7 +1342,7 @@ impl Parser<'_> {
     /// `T x`, `ref T x`, `const ref T x` or `const T[] x`.
     fn param(&mut self) -> PResult<Param> {
         let start = self.span();
-        let is_const = self.eat(&Tok::Const);
+        let mut is_const = self.eat(&Tok::Const);
         let is_ref = self.eat(&Tok::Ref);
         if is_ref && self.peek() == &Tok::Question {
             let at = start.to(self.bump().span);
@@ -1171,7 +1362,10 @@ impl Parser<'_> {
             (false, true) => ParamMode::Ref,
             (true, true) => ParamMode::ConstRef,
         };
-        let ty = self.type_expr()?;
+        let mut ty = self.type_expr()?;
+        if !is_ref {
+            ty = self.read_only_result(start, ty, &mut is_const)?;
+        }
         let (name, span) = self.ident("a parameter name")?;
         Ok(Param {
             mode,
@@ -1218,16 +1412,34 @@ impl Parser<'_> {
             } else {
                 (None, first, sp)
             };
+            let args = self.iface_args()?;
+            let end = if args.is_empty() {
+                end
+            } else {
+                self.prev_span()
+            };
             TypeExpr {
-                kind: TypeKind::Dyn(module, name),
+                kind: TypeKind::Dyn(module, name, args),
                 span: start.to(end),
             }
         } else {
             let (first, sp) = self.ident("a type")?;
+            let owner = self.owner_of_pool(&first);
             let (module, name, span) = if self.peek() == &Tok::Dot {
                 self.bump();
-                let (second, sp2) = self.ident("a type name")?;
-                (Some(first), second, sp.to(sp2))
+                let (mut name, mut end) = self.ident("a type name")?;
+                // `sched.Tasks.Id`, the handle of a pool of a module, and
+                // `doc.Document.Nodes.Id`, of one of a struct.
+                while self.peek() == &Tok::Dot && matches!(self.peek_at(1), Tok::Ident(_)) {
+                    self.bump();
+                    let (next, at) = self.ident("a type name")?;
+                    name = format!("{name}.{next}");
+                    end = at;
+                }
+                match owner {
+                    Some(owner) => (Some(owner), format!("{first}.{name}"), sp.to(end)),
+                    None => (Some(first), name, sp.to(end)),
+                }
             } else {
                 (None, first, sp)
             };
@@ -1245,7 +1457,31 @@ impl Parser<'_> {
                 }
             }
         };
-        while matches!(self.peek(), Tok::LBracket | Tok::Question) {
+        loop {
+            if self.peek() == &Tok::Fn && !self.no_fn_type {
+                ty = self.fn_type(ty)?;
+                continue;
+            }
+            if self.peek() == &Tok::Bang && matches!(self.peek_at(1), Tok::Ident(_)) {
+                self.bump();
+                // The error is a name: `u32!Error fn()` is a function.
+                let outer = std::mem::replace(&mut self.no_fn_type, true);
+                let err = self.type_expr();
+                self.no_fn_type = outer;
+                let err = err?;
+                let span = ty.span.to(err.span);
+                ty = TypeExpr {
+                    kind: TypeKind::Res(Box::new(ty), Box::new(err)),
+                    span,
+                };
+                if self.peek() == &Tok::Fn && !self.no_fn_type {
+                    continue;
+                }
+                break;
+            }
+            if !matches!(self.peek(), Tok::LBracket | Tok::Question) {
+                break;
+            }
             if self.peek() == &Tok::Question {
                 let end = self.bump().span;
                 let span = ty.span.to(end);
@@ -1282,14 +1518,56 @@ impl Parser<'_> {
                 span,
             };
         }
-        if self.peek() == &Tok::Bang && matches!(self.peek_at(1), Tok::Ident(_)) {
-            self.bump();
-            let err = self.type_expr()?;
-            let span = ty.span.to(err.span);
-            ty = TypeExpr {
-                kind: TypeKind::Res(Box::new(ty), Box::new(err)),
-                span,
+        Ok(ty)
+    }
+
+    /// `fn(u8, ref Wave)` after the type of the result.
+    fn fn_type(&mut self, ret: TypeExpr) -> PResult<TypeExpr> {
+        self.bump();
+        self.expect(Tok::LParen)?;
+        let outer = std::mem::replace(&mut self.no_fn_type, false);
+        let params = self.fn_type_params();
+        self.no_fn_type = outer;
+        let params = params?;
+        let end = self.expect(Tok::RParen)?;
+        let span = ret.span.to(end);
+        Ok(TypeExpr {
+            kind: TypeKind::Fn(Box::new(FnTypeExpr { ret, params })),
+            span,
+        })
+    }
+
+    fn fn_type_params(&mut self) -> PResult<Vec<(ParamMode, TypeExpr)>> {
+        let mut params = Vec::new();
+        while self.peek() != &Tok::RParen {
+            let konst = self.peek() == &Tok::Const && self.peek_at(1) == &Tok::Ref;
+            if konst {
+                self.bump();
+            }
+            let mode = match (konst, self.eat(&Tok::Ref)) {
+                (true, _) => ParamMode::ConstRef,
+                (false, true) => ParamMode::Ref,
+                _ => ParamMode::Value,
             };
+            params.push((mode, self.type_expr()?));
+            if !self.eat(&Tok::Comma) {
+                break;
+            }
+        }
+        Ok(params)
+    }
+
+    /// `const u8[] fn(u32) next`: the `const` is of the slice the function
+    /// gives, and not of the variable.
+    fn read_only_result(
+        &mut self,
+        start: Span,
+        ty: TypeExpr,
+        is_const: &mut bool,
+    ) -> PResult<TypeExpr> {
+        let slice = matches!(&ty.kind, TypeKind::Fn(f) if slice_at_top(&f.ret));
+        if slice && std::mem::take(is_const) {
+            return self.read_only(start, ty);
         }
         Ok(ty)
     }
@@ -1297,13 +1575,6 @@ impl Parser<'_> {
     /// `const` written at `start` before `inner`: only a slice, alone or
     /// under `?` or `!E`, can be read only.
     fn read_only(&mut self, start: Span, inner: TypeExpr) -> PResult<TypeExpr> {
-        fn slice_at_top(t: &TypeExpr) -> bool {
-            match &t.kind {
-                TypeKind::Slice(_) => true,
-                TypeKind::Opt(x) | TypeKind::Res(x, _) => slice_at_top(x),
-                _ => false,
-            }
-        }
         if !slice_at_top(&inner) {
             self.diags.push(
                 Diagnostic::new("E0002", start, "`const` before a type that is not a slice")
@@ -1312,6 +1583,13 @@ impl Parser<'_> {
             return Err(Bail);
         }
         let span = start.to(inner.span);
+        if let TypeKind::Fn(f) = inner.kind {
+            let ret = self.read_only(start, f.ret)?;
+            return Ok(TypeExpr {
+                kind: TypeKind::Fn(Box::new(FnTypeExpr { ret, ..*f })),
+                span,
+            });
+        }
         Ok(TypeExpr {
             kind: TypeKind::Const(Box::new(inner)),
             span,
@@ -1345,7 +1623,6 @@ impl Parser<'_> {
 
     /// `T x`, `a.T x` or `T[N] x` at the start of a statement.
     fn looks_like_decl(&self) -> bool {
-        let mut i = 0;
         // `ring.` before a line that starts with a name is not a type.
         if self.has_cursor {
             let end = if self.peek_at(1) == &Tok::Dot { 2 } else { 0 };
@@ -1353,13 +1630,45 @@ impl Parser<'_> {
                 return false;
             }
         }
-        match self.peek_at(i) {
-            Tok::Auto | Tok::Const | Tok::Ref => return true,
-            Tok::Ident(_) => i += 1,
-            _ => return false,
+        if matches!(self.peek(), Tok::Auto | Tok::Const | Tok::Ref) {
+            return true;
         }
-        if self.peek_at(i) == &Tok::Dot && matches!(self.peek_at(i + 1), Tok::Ident(_)) {
-            i += 2;
+        let Some(i) = self.type_end(0) else {
+            return false;
+        };
+        if !matches!(self.peek_at(i), Tok::Ident(_)) {
+            return false;
+        }
+        // `u32 primes[5] = ...`, the C way: parsed as a declaration so that
+        // the error can show the Grizzly way.
+        let mut j = i + 1;
+        while self.peek_at(j) == &Tok::LBracket
+            && matches!(self.peek_at(j + 1), Tok::Int(_))
+            && self.peek_at(j + 2) == &Tok::RBracket
+        {
+            j += 3;
+        }
+        matches!(self.peek_at(j), Tok::Eq | Tok::Semi)
+    }
+
+    /// The position after the type that the tokens from `i` may be, when
+    /// they may be one.
+    fn type_end(&self, mut i: usize) -> Option<usize> {
+        match self.peek_at(i) {
+            Tok::Void if self.peek_at(i + 1) == &Tok::Fn => i += 1,
+            Tok::Void
+                if self.peek_at(i + 1) == &Tok::Bang
+                    && matches!(self.peek_at(i + 2), Tok::Ident(_)) =>
+            {
+                i += 1
+            }
+            Tok::Ident(_) => i += 1,
+            _ => return None,
+        }
+        for _ in 0..3 {
+            if self.peek_at(i) == &Tok::Dot && matches!(self.peek_at(i + 1), Tok::Ident(_)) {
+                i += 2;
+            }
         }
         if let Some(end) = self.angle_args_end(i) {
             i = end;
@@ -1374,26 +1683,33 @@ impl Parser<'_> {
             } else if self.peek_at(i) == &Tok::Bang && matches!(self.peek_at(i + 1), Tok::Ident(_))
             {
                 i += 2;
-                if self.peek_at(i) == &Tok::Dot && matches!(self.peek_at(i + 1), Tok::Ident(_)) {
-                    i += 2;
+                for _ in 0..2 {
+                    if self.peek_at(i) == &Tok::Dot && matches!(self.peek_at(i + 1), Tok::Ident(_))
+                    {
+                        i += 2;
+                    }
                 }
+            } else if self.peek_at(i) == &Tok::Fn && self.peek_at(i + 1) == &Tok::LParen {
+                i = self.group_end(i + 1)?;
             } else {
-                break;
+                return Some(i);
             }
         }
-        if !matches!(self.peek_at(i), Tok::Ident(_)) {
-            return false;
+    }
+
+    /// The position after the `)` that closes the `(` at `i`.
+    fn group_end(&self, mut i: usize) -> Option<usize> {
+        let mut depth = 0usize;
+        loop {
+            match self.peek_at(i) {
+                Tok::LParen => depth += 1,
+                Tok::RParen if depth == 1 => return Some(i + 1),
+                Tok::RParen => depth -= 1,
+                Tok::Eof | Tok::Semi | Tok::LBrace | Tok::RBrace => return None,
+                _ => {}
+            }
+            i += 1;
         }
-        // `u32 primes[5] = ...`, the C way: parsed as a declaration so that
-        // the error can show the Grizzly way.
-        let mut j = i + 1;
-        while self.peek_at(j) == &Tok::LBracket
-            && matches!(self.peek_at(j + 1), Tok::Int(_))
-            && self.peek_at(j + 2) == &Tok::RBracket
-        {
-            j += 3;
-        }
-        matches!(self.peek_at(j), Tok::Eq | Tok::Semi)
     }
 
     /// A block. Errors inside are reported and the block still comes back.
@@ -1492,6 +1808,18 @@ impl Parser<'_> {
                         body,
                     });
                 }
+                if rev && self.peek() == &Tok::RParen {
+                    self.diags.push(
+                        Diagnostic::new(
+                            "E0201",
+                            start_e.span,
+                            "`rev` goes over a range, as `rev 0..n`",
+                        )
+                        .label("not a range")
+                        .help("for the elements of `xs` from the last one, write `for (i in rev 0..xs.len())`"),
+                    );
+                    return Err(Bail);
+                }
                 self.expect(Tok::DotDot)?;
                 let end_e = self.binary(4)?;
                 let step = if self.eat(&Tok::By) {
@@ -1574,11 +1902,12 @@ impl Parser<'_> {
 
     fn decl(&mut self) -> PResult<Stmt> {
         let start = self.span();
-        let is_const = self.peek_at(1) != &Tok::Ref && self.eat(&Tok::Const);
+        let mut is_const = self.peek_at(1) != &Tok::Ref && self.eat(&Tok::Const);
         let ty = if self.eat(&Tok::Auto) {
             None
         } else {
-            Some(self.type_expr()?)
+            let ty = self.type_expr()?;
+            Some(self.read_only_result(start, ty, &mut is_const)?)
         };
         let (name, name_span) = self.ident("a variable name")?;
         let mut ty = ty;
@@ -1764,7 +2093,7 @@ impl Parser<'_> {
             }
             Tok::Char(c) => {
                 self.bump();
-                PatKind::Int(c as i128)
+                PatKind::Char(c)
             }
             Tok::Str(s) => {
                 self.bump();
@@ -1840,7 +2169,9 @@ impl Parser<'_> {
                 PatKind::Some(inner)
             }
             Tok::Ident(_) => {
-                let mut path = vec![self.ident("a name")?.0];
+                let first = self.ident("a name")?.0;
+                let mut path: Vec<String> = self.owner_of_pool(&first).into_iter().collect();
+                path.push(first);
                 while self.peek() == &Tok::Dot {
                     self.bump();
                     path.push(self.ident("a variant name")?.0);
@@ -1902,7 +2233,92 @@ impl Parser<'_> {
     }
 
     pub fn expr(&mut self) -> PResult<Expr> {
+        if self.starts_closure() {
+            return self.closure();
+        }
         self.binary(1)
+    }
+
+    /// Whether the tokens are `b =>`, `(a, b) =>`, `() =>` or `[n]` before
+    /// one of these (Chapter 22). No other value starts with `[`.
+    fn starts_closure(&self) -> bool {
+        match self.peek() {
+            Tok::LBracket => true,
+            Tok::Ident(_) => self.peek_at(1) == &Tok::Arrow,
+            Tok::LParen => {
+                let mut i = 1;
+                while matches!(self.peek_at(i), Tok::Ident(_) | Tok::Comma) {
+                    i += 1;
+                }
+                self.peek_at(i) == &Tok::RParen && self.peek_at(i + 1) == &Tok::Arrow
+            }
+            _ => false,
+        }
+    }
+
+    fn closure(&mut self) -> PResult<Expr> {
+        let start = self.span();
+        let mut carried = None;
+        if self.eat(&Tok::LBracket) {
+            let mut names = Vec::new();
+            loop {
+                names.push(self.ident("a variable")?);
+                if !self.eat(&Tok::Comma) {
+                    break;
+                }
+            }
+            let closed = self.peek() == &Tok::RBracket;
+            self.expect(Tok::RBracket)?;
+            // `[k` with the cursor, and nothing written after it yet.
+            if self.forgive && !closed {
+                let span = start.to(self.prev_span());
+                let closure = Closure {
+                    carried: Some(names),
+                    params: Vec::new(),
+                    body: ClosureBody::Block(self.no_block()),
+                };
+                return Ok(Expr {
+                    kind: ExprKind::Closure(Box::new(closure)),
+                    span,
+                    paren: false,
+                });
+            }
+            carried = Some(names);
+        }
+        let mut params = Vec::new();
+        if self.eat(&Tok::LParen) {
+            while self.peek() != &Tok::RParen {
+                params.push(self.ident("a parameter name")?);
+                if !self.eat(&Tok::Comma) {
+                    break;
+                }
+            }
+            self.expect(Tok::RParen)?;
+        } else {
+            params.push(self.ident("a parameter name")?);
+        }
+        self.expect(Tok::Arrow)?;
+        let (body, end) = if self.peek() == &Tok::LBrace {
+            let passed = self.passed;
+            let b = self.block();
+            // The cursor is in the body: the call around may not be closed.
+            self.forgive |= self.passed && !passed;
+            let end = b.span;
+            (ClosureBody::Block(b), end)
+        } else {
+            let e = self.expr()?;
+            let end = e.span;
+            (ClosureBody::Expr(e), end)
+        };
+        Ok(Expr {
+            kind: ExprKind::Closure(Box::new(Closure {
+                carried,
+                params,
+                body,
+            })),
+            span: start.to(end),
+            paren: false,
+        })
     }
 
     fn binary(&mut self, min_prec: u8) -> PResult<Expr> {
@@ -2175,7 +2591,18 @@ impl Parser<'_> {
                         paren: false,
                     });
                 }
-                ExprKind::Name(name)
+                match self.owner_of_pool(&name) {
+                    // `Nodes.Error.OutOfMemory`, in the struct of the pool.
+                    Some(owner) => {
+                        let owner = Expr {
+                            kind: ExprKind::Name(owner),
+                            span,
+                            paren: false,
+                        };
+                        ExprKind::Field(Box::new(owner), name, span)
+                    }
+                    None => ExprKind::Name(name),
+                }
             }
             Tok::LParen => {
                 self.bump();
@@ -2219,6 +2646,40 @@ impl Parser<'_> {
             paren: false,
         })
     }
+}
+
+/// Whether a type is a slice, alone or under `?` or `!E`, or a function that
+/// gives one.
+fn slice_at_top(t: &TypeExpr) -> bool {
+    match &t.kind {
+        TypeKind::Slice(_) => true,
+        TypeKind::Opt(x) | TypeKind::Res(x, _) => slice_at_top(x),
+        TypeKind::Fn(f) => slice_at_top(&f.ret),
+        _ => false,
+    }
+}
+
+/// The names between the parentheses of an attribute, separated by commas,
+/// each with its module if it has one (`sched.Tasks`). Empty for anything
+/// else.
+fn attr_names(toks: &[Token]) -> Vec<(String, Span)> {
+    let mut names = Vec::new();
+    for one in toks.split(|t| t.tok == Tok::Comma) {
+        match one {
+            [a] => match &a.tok {
+                Tok::Ident(n) => names.push((n.clone(), a.span)),
+                _ => return Vec::new(),
+            },
+            [m, dot, a] => match (&m.tok, &dot.tok, &a.tok) {
+                (Tok::Ident(m1), Tok::Dot, Tok::Ident(n)) => {
+                    names.push((format!("{m1}.{n}"), m.span.to(a.span)));
+                }
+                _ => return Vec::new(),
+            },
+            _ => return Vec::new(),
+        }
+    }
+    names
 }
 
 #[cfg(test)]

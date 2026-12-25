@@ -1,0 +1,15 @@
+// expect-error: E0212 @ 13
+
+import std.io;
+
+struct Test {
+    bool fn(u8) run;
+}
+
+bool nul(u8 b) { return b == 0; }
+
+void main() {
+    Test t = { .run = nul };
+    bool fn(u8) old = take(t.run);
+    if (old(0)) { io.println("nul"); }
+}

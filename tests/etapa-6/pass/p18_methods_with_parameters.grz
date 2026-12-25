@@ -1,0 +1,80 @@
+// expect-stdout:
+// true
+// 7000
+// 16
+// 7 1
+// 4 6
+// 3 b
+// 2 high
+
+import std.io;
+
+struct Box<T: Copy> : Copy {
+    T value;
+
+    /// The value changed into another type.
+    Box<U> map<U: Copy, F: U fn(T)>(Self it, F change) {
+        return { .value = change(it.value) };
+    }
+
+    T or<N: Copy>(Self it, bool keep, T other, N note) {
+        if (keep) {
+            return it.value;
+        }
+        return other;
+    }
+
+    /// Takes no `Self`: called on the type.
+    U same<U: Copy>(U x) {
+        return x;
+    }
+}
+
+struct Tools {
+    u8 uses;
+
+    void repeat<F: void fn(u8)>(ref Self t, u8 n, F act) {
+        for (i in 0..n) {
+            act(i);
+            t.uses += 1;
+        }
+    }
+
+    T pick<T: Copy>(bool first, T a, T b) {
+        if (first) {
+            return a;
+        }
+        return b;
+    }
+}
+
+enum Level {
+    low,
+    high,
+
+    T either<T: Copy>(Self l, T a, T b) {
+        switch (l) {
+            case Level.low:
+            return a;
+            case Level.high:
+            return b;
+        }
+    }
+}
+
+void main() {
+    Box<u8> b = { .value = 7 };
+    io.println("{}", b.map(x => x > 5).value);
+    io.println("{}", b.map<u32>(x => u32(x) * 1000).value);
+    io.println("{}", b.map(x => x + 1).map(x => x * 2).value);
+    io.println("{} {}", b.or(true, 1, "kept"), b.or(false, 1, 2));
+
+    Tools t = {};
+    u32 sum = 0;
+    t.repeat(4, i => { sum += i; });
+    io.println("{} {sum}", t.uses);
+    io.println("{} {}", Tools.pick(true, 3, 4), Tools.pick<str>(false, "a", "b"));
+
+    Level l = Level.high;
+    io.println("{} {}", l.either(1, 2), l.either("low", "high"));
+}

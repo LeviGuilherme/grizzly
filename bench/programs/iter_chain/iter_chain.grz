@@ -1,0 +1,25 @@
+// A chain of iterators (Chapter 22): each round goes over 4096 numbers,
+// keeps the ones above a limit, mixes each with the round, leaves the first
+// eight out and adds up at most two thousand.
+import std.io;
+
+void main() {
+    u32[4096] data = {};
+    u32 seed = 1;
+    for (i in 0..data.len()) {
+        seed = wrap(seed * 1664525 + 1013904223);
+        data[i] = seed >> 16;
+    }
+
+    u64 sum = 0;
+    u32 rounds = io.ask_u32("");
+    for (round in 0..rounds) {
+        u32 limit = round % 32768;
+        auto chain = data.iter().filter(x => x > limit).map<u32>(x => x ^ round);
+        for (v in chain.skip(8).limit(2000)) {
+            sum += v;
+        }
+    }
+
+    io.println("{sum}");
+}

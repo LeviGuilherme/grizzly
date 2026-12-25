@@ -1,0 +1,11 @@
+// No argument was typed: `args` is empty (rule 12).
+// expect-stdout:
+// none
+
+import std.io;
+
+void main(const str[] args) {
+    if (args.len() == 0) {
+        io.println("none");
+    }
+}

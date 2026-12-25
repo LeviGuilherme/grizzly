@@ -1,0 +1,7 @@
+// A pool with no number of places says where its memory comes from (rule 8 of
+// specs/027-pools-and-drop).
+// expect-error: E0002 @ 4
+pool Nodes : u32[];
+
+void main() {
+}

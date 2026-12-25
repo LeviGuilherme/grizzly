@@ -1,0 +1,6 @@
+import std.io;
+
+void main() {
+    str word = "ação";
+    io.println("{}", word[0..3]);
+}

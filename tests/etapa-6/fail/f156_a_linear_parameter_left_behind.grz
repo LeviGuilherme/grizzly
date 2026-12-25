@@ -1,0 +1,31 @@
+// A function that is not of the type passes the duty on (rule 24).
+// expect-error: E0510 @ 25
+import std.io;
+
+enum Error {
+    NoFunds,
+}
+
+struct Transfer : Linear {
+    u32 amount;
+
+    Transfer begin(u32 amount) {
+        return { .amount = amount };
+    }
+
+    void commit(Transfer transfer) {
+        io.println("sent {transfer.amount}");
+    }
+
+    void cancel(Transfer transfer) {
+        io.println("canceled {transfer.amount}");
+    }
+}
+
+void look(Transfer transfer) {
+    io.println("{transfer.amount}");
+}
+
+void main() {
+    look(Transfer.begin(1));
+}

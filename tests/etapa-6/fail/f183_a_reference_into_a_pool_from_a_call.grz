@@ -1,0 +1,22 @@
+// A result may refer into a pool with no `from` (rule 12 of
+// specs/027-pools-and-drop).
+// expect-error: E0501 @ 20
+import std.io;
+
+struct Task {
+    u32 n;
+    str name;
+}
+
+pool Tasks : Task[4];
+
+const ref Task get(Tasks.Id id) {
+    return Tasks[id];
+}
+
+void!Tasks.Error main() {
+    Tasks.Id id = try Tasks.add({ .n = 1 });
+    const ref Task t = get(id);
+    Tasks.clear();
+    io.println("{}", t.n);
+}

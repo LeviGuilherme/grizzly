@@ -1,0 +1,49 @@
+// A `pub pool` of another module, reached by the module's name and brought by
+// its own (rule 6 of specs/027-pools-and-drop). The pools of a module end
+// before those of the modules it imports.
+// expect-stdout:
+// 2 tasks
+// b
+// - d
+// full
+// b
+// - own
+// - b
+// - c
+import std.io;
+import sched: Tasks;
+
+struct Own : Drop {
+    u32 id;
+
+    void drop(ref Self own) {
+        io.println("- own");
+    }
+}
+
+pool Owned : Own[1];
+
+void name(sched.Tasks.Id id) {
+    io.println("{}", Tasks[id].name);
+}
+
+void!Error main() {
+    sched.Tasks.Id b = try sched.Tasks.add({ .name = "b" });
+    Tasks.Id c = try Tasks.add({ .name = "c" });
+    _ = try Owned.add({ .id = 1 });
+    io.println("{} tasks", sched.Tasks.len());
+    name(b);
+    if (sched.Tasks.add({ .name = "d" }) is err sched.Tasks.Error.Full) {
+        io.println("full");
+    }
+    for (id in sched.Tasks.ids()) {
+        if (id != c) {
+            io.println("{}", sched.Tasks[id].name);
+        }
+    }
+}
+
+enum Error {
+    Tasks(sched.Tasks.Error cause),
+    Owned(Owned.Error cause),
+}

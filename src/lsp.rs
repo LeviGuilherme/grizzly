@@ -93,22 +93,51 @@ impl Index {
     ) -> Option<Vec<Item>> {
         let file = self.file_of(path)?;
         let (module, here) = self.items.get(&file)?;
+        // Inside of a struct its pools need no name before theirs.
+        let owner = complete::struct_around(toks, i);
         if i == 0 || toks[i - 1].tok != Tok::Dot {
-            let mut list = here.clone();
+            // The allocator of a pool may be a field of the struct.
+            let own = if complete::is_allocator(toks, i) {
+                "f"
+            } else {
+                "p"
+            };
+            let own = owner.map(|o| format!("{own}{module}:{o}"));
+            let mut list = own
+                .and_then(|k| self.members.get(&k))
+                .cloned()
+                .unwrap_or_default();
+            list.extend(here.iter().cloned());
             list.extend(complete::language());
             return Some(list);
         }
-        let Tok::Ident(base) = &toks.get(i.checked_sub(2)?)?.tok else {
-            return None;
-        };
-        if i >= 3 && toks[i - 3].tok == Tok::Dot {
-            return None;
+        // The name of a type with what it is in before it, as
+        // `Document.Nodes` and `sched.Tasks`.
+        let mut path = String::new();
+        let mut p = i;
+        while p > 0 && toks[p - 1].tok == Tok::Dot {
+            let Tok::Ident(n) = &toks.get(p.checked_sub(2)?)?.tok else {
+                return None;
+            };
+            path = match path.is_empty() {
+                true => n.clone(),
+                false => format!("{n}.{path}"),
+            };
+            p -= 2;
         }
+        let of_owner = owner.and_then(|o| self.members.get(&format!("t{module}:{o}.{path}")));
+        let base = match path.contains('.') || of_owner.is_some() {
+            true => {
+                let found = of_owner.or_else(|| self.members.get(&format!("t{module}:{path}")));
+                return found.cloned();
+            }
+            false => &path,
+        };
         let text = &self.texts[file];
         let value = self
             .names
             .iter()
-            .filter(|n| n.file == file && text.get(n.lo..n.hi) == Some(base))
+            .filter(|n| n.file == file && text.get(n.lo..n.hi) == Some(base.as_str()))
             .filter_map(|n| Some((n.lo.abs_diff(at), n.members.as_ref()?)))
             .min_by_key(|(far, _)| *far)
             .and_then(|(_, key)| self.members.get(key));
@@ -186,19 +215,34 @@ fn tell(sigs: &Sigs, prog: &Program, sources: &SourceMap, def: &Def) -> Option<T
                     Some(decl) => told(decl, sig),
                     None => given("language", &info.name, sig),
                 },
+                // The functions of a pool are declared by the pool.
+                None if sigs.of_pool(*f) => match &info.owner {
+                    Some(Ty::Struct(s)) => told(sigs.structs[s.0].span, sig),
+                    _ => return None,
+                },
                 None => told(info.span, sig),
             }
         }
         Def::Field(s, i) => {
             let fi = &sigs.structs[s.0].fields[*i];
+            let text = match fi.ty {
+                Ty::Struct(p) if sigs.structs[p.0].inner => {
+                    format!("pool {} : {}", fi.name, sigs.pool_type(p))
+                }
+                _ => format!("{} {}", sigs.type_name(&fi.ty), fi.name),
+            };
             Told {
                 value: Some(fi.ty.clone()),
-                ..told(fi.span, format!("{} {}", sigs.type_name(&fi.ty), fi.name))
+                ..told(fi.span, text)
             }
         }
         Def::Struct(s) => {
             let info = &sigs.structs[s.0];
-            let text = format!("struct {}", info.name);
+            let text = if info.pool {
+                format!("pool {} : {}", info.name, sigs.pool_type(*s))
+            } else {
+                format!("struct {}", info.name)
+            };
             if *s == crate::sigs::WRITER {
                 given("io", "Writer", text)
             } else {
@@ -220,6 +264,9 @@ fn tell(sigs: &Sigs, prog: &Program, sources: &SourceMap, def: &Def) -> Option<T
             let shown = list.into_iter().find(|x| x.label == v.name)?;
             if *e == crate::sigs::FS_ERROR {
                 given("fs", &v.name, shown.detail)
+            } else if sigs.pool_error(*e) {
+                // The error of a pool, declared by the pool.
+                told(sigs.enums[e.0].span, shown.detail)
             } else {
                 told(v.span, shown.detail)
             }
@@ -239,7 +286,7 @@ fn tell(sigs: &Sigs, prog: &Program, sources: &SourceMap, def: &Def) -> Option<T
         }
         Def::Template(t) => {
             let info = &sigs.templates[*t];
-            let own = sigs.fns.iter().enumerate();
+            let own = sigs.fns.all();
             let on_its_own = own
                 .filter(|(i, f)| f.span == info.span && sigs.abstract_inst(*i))
                 .map(|(_, f)| f)
@@ -279,7 +326,7 @@ fn tell(sigs: &Sigs, prog: &Program, sources: &SourceMap, def: &Def) -> Option<T
         }
         Def::Iface(i) => {
             let info = &sigs.ifaces[*i];
-            let text = format!("interface {}", info.name);
+            let text = format!("interface {}", sigs.iface_name(*i));
             if info.core.is_some() {
                 given("language", &info.name, text)
             } else {
@@ -287,7 +334,7 @@ fn tell(sigs: &Sigs, prog: &Program, sources: &SourceMap, def: &Def) -> Option<T
             }
         }
         Def::IfaceFn(i, k) => {
-            let f = &sigs.ifaces[*i].fns[*k];
+            let f = &sigs.table_fns(*i)[*k];
             let decl = iface_fn(sigs, prog, *i, &f.name).unwrap_or_default();
             told(decl, complete::iface_fn_sig(sigs, f))
         }
@@ -329,6 +376,7 @@ fn tell(sigs: &Sigs, prog: &Program, sources: &SourceMap, def: &Def) -> Option<T
             };
             let file = match ty {
                 Ty::Struct(s) if *s == crate::sigs::WRITER => "io",
+                Ty::File => "fs",
                 _ => "language",
             };
             listed(list, name, file, true)?
@@ -375,7 +423,7 @@ fn iface_fn(sigs: &Sigs, prog: &Program, iface: usize, name: &str) -> Option<Spa
 fn shared_decls(sigs: &Sigs, prog: &Program) -> HashMap<Span, Span> {
     let mut out: HashMap<Span, Span> = HashMap::new();
     let mut share = |iface: usize, fns: &HashMap<String, usize>| {
-        for f in &sigs.ifaces[iface].fns {
+        for f in sigs.iface_fns(iface) {
             let Some(id) = fns.get(&f.name) else {
                 continue;
             };
@@ -397,7 +445,7 @@ fn shared_decls(sigs: &Sigs, prog: &Program) -> HashMap<Span, Span> {
             }
         }
     };
-    for s in &sigs.structs {
+    for s in sigs.structs.iter() {
         for i in &s.ifaces {
             share(i.iface, &s.fns);
         }
@@ -408,11 +456,62 @@ fn shared_decls(sigs: &Sigs, prog: &Program) -> HashMap<Span, Span> {
     out
 }
 
+/// Whether a name is one that every pool has: `Tasks.Id`, `Tasks.Error` and
+/// the functions, as `Tasks.add`.
+fn of_pool(sigs: &Sigs, def: &Def) -> bool {
+    match def {
+        Def::Struct(s) => sigs.structs[s.0].name.contains('.'),
+        Def::Enum(e) | Def::Variant(e, _) => sigs.pool_error(*e),
+        Def::Fn(f) => sigs.of_pool(*f),
+        _ => false,
+    }
+}
+
+/// Keeps what goes after the `.` of a type, by the name the module `m` gives
+/// it, and after the ones of its pools and of their errors.
+fn keep_type(members: &mut HashMap<String, Vec<Item>>, sigs: &Sigs, m: usize, name: &str, ty: &Ty) {
+    members.insert(format!("t{m}:{name}"), complete::of_type(sigs, m, ty));
+    let Ty::Struct(s) = ty else { return };
+    let info = &sigs.structs[s.0];
+    let mut error_of = |pool: &str, shown: &str| {
+        let error = sigs.lookup(info.module, &format!("{pool}.Error"));
+        if let Some(ItemRef::Enum(e)) = error {
+            let list = complete::of_type(sigs, m, &Ty::Enum(e));
+            members.insert(format!("t{m}:{shown}.Error"), list);
+        }
+    };
+    if info.pool {
+        error_of(&info.name, name);
+    }
+    let pools: Vec<_> = info
+        .fields
+        .iter()
+        .filter(|f| matches!(f.ty, Ty::Struct(p) if sigs.structs[p.0].inner))
+        .collect();
+    for f in &pools {
+        let shown = format!("{name}.{}", f.name);
+        error_of(&format!("{}.{}", info.name, f.name), &shown);
+    }
+    for f in &pools {
+        let list = complete::of_type(sigs, m, &f.ty);
+        members.insert(format!("t{m}:{name}.{}", f.name), list);
+    }
+    let (own, rest) = complete::pools_and_fields(sigs, m, ty);
+    members.insert(format!("p{m}:{name}"), own);
+    members.insert(format!("f{m}:{name}"), rest);
+}
+
 /// Called by the checks when names are recorded: keeps what the requests
 /// need from the signatures and the names.
-pub fn keep(sigs: &Sigs, prog: &Program, sources: &SourceMap, records: Vec<(Span, Def)>) {
+pub fn keep(
+    sigs: &Sigs,
+    prog: &Program,
+    sources: &SourceMap,
+    notes: &crate::changes::Notes,
+    records: Vec<(Span, Def)>,
+) {
     let mut ix = Index {
-        cursor: crate::cursor::take().map(|c| complete::at(sigs, &c)),
+        cursor: crate::cursor::take().and_then(|c| complete::at(sigs, &c)),
         ..Index::default()
     };
     let module_in: HashMap<FileId, usize> = sigs
@@ -467,7 +566,13 @@ pub fn keep(sigs: &Sigs, prog: &Program, sources: &SourceMap, records: Vec<(Span
                 doc = crate::docs::comment_before(&ix.texts[f], lo);
             }
         }
-        let mut hover = format!("```grizzly\n{}\n```", told.text);
+        let mut hover = format!("```grizzly\n{}", told.text);
+        if let (Def::Fn(_) | Def::Template(_), Some(d)) = (&def, told.decl) {
+            for line in notes.get(&d).into_iter().flat_map(|n| n.lines()) {
+                hover.push_str(&format!("\n  {line}"));
+            }
+        }
+        hover.push_str("\n```");
         if let Some(d) = doc {
             hover.push_str("\n\n");
             hover.push_str(&d);
@@ -478,6 +583,8 @@ pub fn keep(sigs: &Sigs, prog: &Program, sources: &SourceMap, records: Vec<(Span
         let key = shared
             .filter(|d| *d != Span::default())
             .map(|d| (d.file.0 as usize, d.lo as usize, d.hi as usize))
+            // The names that every pool has have the place of the pool.
+            .filter(|_| !of_pool(sigs, &def))
             .filter(|(f, ..)| !ix.library[*f] && ix.paths[*f].is_some());
         let members = told.value.and_then(|ty| {
             let m = *module_in.get(&span.file)?;
@@ -509,8 +616,7 @@ pub fn keep(sigs: &Sigs, prog: &Program, sources: &SourceMap, records: Vec<(Span
                 Some(ItemRef::Range(r)) => Ty::Ranged(r),
                 _ => continue,
             };
-            ix.members
-                .insert(format!("t{i}:{name}"), complete::of_type(sigs, i, &ty));
+            keep_type(&mut ix.members, sigs, i, name, &ty);
         }
         for t in crate::types::ALL_INTS {
             let ty = Ty::Int(t);
@@ -522,6 +628,19 @@ pub fn keep(sigs: &Sigs, prog: &Program, sources: &SourceMap, records: Vec<(Span
         for (alias, target) in &m.imports {
             ix.members
                 .insert(format!("m{i}:{alias}"), complete::of_module(sigs, *target));
+            let Target::Module(t) = target else {
+                continue;
+            };
+            for (name, item) in &sigs.modules[*t].items {
+                let ty = match item {
+                    ItemRef::Struct(s) => Ty::Struct(*s),
+                    ItemRef::Enum(e) => Ty::Enum(*e),
+                    _ => continue,
+                };
+                if sigs.item_is_pub(*item) && !name.contains('.') {
+                    keep_type(&mut ix.members, sigs, i, &format!("{alias}.{name}"), &ty);
+                }
+            }
         }
         ix.items.insert(m.file.0 as usize, (i, here));
     }
@@ -1151,11 +1270,18 @@ impl Server {
         if text[lo..].starts_with(|c: char| c.is_ascii_digit()) {
             return None;
         }
-        let text = format!("{}{CURSOR}{}", &text[..lo], &text[hi..]);
-        let toks = crate::lexer::lex(FileId(0), &text, &mut Diags::default());
+        let mut text = format!("{}{CURSOR}{}", &text[..lo], &text[hi..]);
+        let mut toks = crate::lexer::lex(FileId(0), &text, &mut Diags::default());
         let word = toks
             .iter()
             .position(|t| matches!(&t.tok, Tok::Ident(n) if n == CURSOR));
+        if let Some(i) = word {
+            let closers = complete::closers(&toks, i, &text);
+            if !closers.is_empty() {
+                text.insert_str(lo + CURSOR.len(), &closers);
+                toks = crate::lexer::lex(FileId(0), &text, &mut Diags::default());
+            }
+        }
         let (folder, entry, graph) = target_of(&path)?;
         match word {
             Some(i) => {
@@ -1195,7 +1321,9 @@ impl Server {
         crate::modules::set_open_files(files);
         crate::modules::set_also(vec![path.clone()]);
         let mut now = crate::driver::check_at_cursor(&entry, &graph);
-        if let Some(list) = now.cursor.take() {
+        // The checks see the allocator of a pool only where it is used.
+        let allocator = word.is_some_and(|i| complete::is_allocator(&toks, i));
+        if let Some(list) = now.cursor.take().filter(|_| !allocator) {
             return Some(list);
         }
         let i = word?;

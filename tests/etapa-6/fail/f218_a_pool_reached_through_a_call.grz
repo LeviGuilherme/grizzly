@@ -1,0 +1,23 @@
+// The value that has the pool needs a name to be indexed (rule 9 of
+// specs/027-pools-and-drop).
+// expect-error: E0201 @ 22
+import std.mem;
+
+struct Node {
+    u32 value;
+}
+
+struct Document {
+    pool Nodes : Node[] in mem.heap;
+    pool Marks : u32[8];
+}
+
+usize one() {
+    return 1;
+}
+
+void!Document.Marks.Error main() {
+    Document[2] all = {};
+    Document.Marks.Id x = try all[one()].Marks.add(1);
+    all[one()].Marks[x] = 1;
+}

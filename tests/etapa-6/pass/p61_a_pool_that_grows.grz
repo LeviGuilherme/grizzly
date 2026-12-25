@@ -1,0 +1,41 @@
+// A pool of a module that grows (rule 8 of specs/027-pools-and-drop).
+// expect-stdout:
+// 1000 499500
+// false false 7 1000
+import std.io;
+import std.mem;
+
+struct Node {
+    u32 value;
+    Nodes.Id? next;
+}
+
+pool Nodes : Node[] in mem.heap;
+
+void!Nodes.Error main() {
+    Nodes.Id? last = none;
+    for (i in 0..1000) {
+        Nodes.Id id = try Nodes.add({ .value = u32(i), .next = last });
+        last = id;
+    }
+    u64 total = 0;
+    Nodes.Id? at = last;
+    while (at is some id) {
+        total += u64(Nodes[id].value);
+        at = Nodes[id].next;
+    }
+    usize n = Nodes.len();
+    io.println("{n} {total}");
+    for (id in Nodes.ids()) {
+        Nodes[id].value += 1;
+    }
+    if (last is some id) {
+        Node? gone = Nodes.remove(id);
+        bool there = Nodes.has(id);
+        Nodes.Id again = try Nodes.add({ .value = 7, .next = none });
+        bool old = Nodes.has(id);
+        u32 v = Nodes[again].value;
+        usize k = Nodes.len();
+        io.println("{there} {old} {v} {k}");
+    }
+}

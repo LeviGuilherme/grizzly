@@ -1,0 +1,13 @@
+// expect-error: E0205 @ 10
+
+import std.io;
+
+bool one(bool fn(u8) test) { return test(1); }
+
+bool wide(u32 n) { return n > 255; }
+
+void main() {
+    if (one(wide)) {
+        io.println("one");
+    }
+}

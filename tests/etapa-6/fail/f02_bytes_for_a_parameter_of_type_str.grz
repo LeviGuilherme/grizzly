@@ -1,0 +1,12 @@
+// expect-error: E0202 @ 11
+
+import std.io;
+
+void show(str s) {
+    io.println("{s}");
+}
+
+void main() {
+    u8[2] raw = { 104, 105 };
+    show(raw);
+}

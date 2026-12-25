@@ -1,0 +1,33 @@
+// What a parameter keeps is not known (rule 14 of
+// specs/027-pools-and-drop).
+// expect-error: E0205 @ 28
+import std.io;
+
+pool Tasks : u32[4];
+pool Later : u32[4];
+
+struct Rule {
+    @pure bool fn(Tasks.Id) test;
+    @changes(Later) void fn(Tasks.Id) act;
+}
+
+bool first(Tasks.Id id) {
+    return Tasks[id] == 1;
+}
+
+bool bad(Tasks.Id id) {
+    Tasks[id] = 1;
+    return true;
+}
+
+void act(Tasks.Id id) {
+    Later.clear();
+}
+
+Rule make(bool fn(Tasks.Id) test) {
+    return { .test = test, .act = act };
+}
+
+void main() {
+    Rule rule = make(first);
+}

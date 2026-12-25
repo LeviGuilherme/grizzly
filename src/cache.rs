@@ -7,11 +7,13 @@
 
 use std::path::{Path, PathBuf};
 
+use crate::changes::Notes;
 use crate::deps::Graph;
 use crate::diag::Diags;
 use crate::lexer::lex;
 use crate::modules::Program;
 use crate::sha256::{self, Sha256};
+use crate::sigs::Sigs;
 use crate::span::{SourceMap, Span};
 
 /// The version of the summary format; a summary of another is not read.
@@ -111,7 +113,7 @@ pub fn write(path: &Path, text: &str) -> Result<(), String> {
 fn interface_text(m: &crate::modules::LoadedModule, sources: &SourceMap) -> String {
     let mut bodies: Vec<Span> = Vec::new();
     let mut add = |f: &crate::ast::FnDecl, generic: bool| {
-        if !generic && f.generics.is_empty() {
+        if !generic && f.generics.is_empty() && f.body.span.file == m.file {
             bodies.push(f.body.span);
         }
     };
@@ -153,16 +155,35 @@ pub fn save_summaries(
     dir: &Path,
     program: &Program,
     sources: &SourceMap,
+    sigs: &Sigs,
+    notes: &Notes,
     release: bool,
 ) -> Result<(), String> {
+    // What the public functions of each module do to pools.
+    let mut changes: Vec<Vec<String>> = vec![Vec::new(); program.modules.len()];
+    for (_, f) in sigs.fns.all().filter(|(_, f)| f.is_pub) {
+        if let Some(note) = notes.get(&f.span) {
+            let owner = f.owner.as_ref().map(|t| sigs.type_name(t) + ".");
+            let line = format!(
+                "{}{} {}",
+                owner.unwrap_or_default(),
+                f.name,
+                note.replace('\n', " ")
+            );
+            changes[f.module].push(line);
+        }
+    }
+    for list in &mut changes {
+        list.sort();
+        list.dedup();
+    }
     let hashes: Vec<String> = program
         .modules
         .iter()
-        .map(|m| {
-            format!(
-                "sha256:{}",
-                sha256::hex(interface_text(m, sources).as_bytes())
-            )
+        .zip(&changes)
+        .map(|(m, changes)| {
+            let text = interface_text(m, sources) + &changes.join("\n");
+            format!("sha256:{}", sha256::hex(text.as_bytes()))
         })
         .collect();
     for (i, m) in program.modules.iter().enumerate() {
@@ -188,13 +209,14 @@ pub fn save_summaries(
                 .join(", ")
         };
         let text = format!(
-            "# The interface of a module, for the builds that follow.\nformat = {SUMMARY_FORMAT}\ncompiler = {}\nprofile = {}\nmodule = {}\nsource = {}\ninterface = {}\nimports = [{}]\n# Filled in Grizzly 0.6.0: the pools each public function changes.\nchanges = []\n",
+            "# The interface of a module, for the builds that follow.\nformat = {SUMMARY_FORMAT}\ncompiler = {}\nprofile = {}\nmodule = {}\nsource = {}\ninterface = {}\nimports = [{}]\n# The pools each public function changes.\nchanges = [{}]\n",
             crate::toml::quote(env!("CARGO_PKG_VERSION")),
             crate::toml::quote(if release { "release" } else { "development" }),
             crate::toml::quote(&m.key),
             crate::toml::quote(&format!("sha256:{source}")),
             crate::toml::quote(&hashes[i]),
             list(&imports),
+            list(&changes[i]),
         );
         write(
             &dir.join("summaries").join(format!("{}.sum", m.c_prefix)),

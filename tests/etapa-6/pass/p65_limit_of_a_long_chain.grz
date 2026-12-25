@@ -1,0 +1,89 @@
+// A chain with `limit` whose sum is added in blocks of turns (Chapter 22):
+// the count of values left is tested between the blocks, and the loop still
+// stops at the right value.
+// expect-stdout:
+// wrong 0
+// true
+// 0
+// 2332
+// 0
+// 9000
+import std.io;
+
+u64 total(const u32[] xs, u32 above, usize most) {
+    u64 sum = 0;
+    for (x in xs.iter().filter(x => x > above).limit(most)) {
+        sum += x;
+    }
+    return sum;
+}
+
+u64 plain(const u32[] xs, u32 above, usize most) {
+    u64 sum = 0;
+    usize left = most;
+    for (x in xs) {
+        if (left == 0) {
+            break;
+        }
+        if (x > above) {
+            sum += x;
+            left -= 1;
+        }
+    }
+    return sum;
+}
+
+// The same shape written by hand, with more than one way out.
+u64 by_hand(const u32[] xs, usize most, u32 stop) {
+    u64 sum = 0;
+    usize left = most;
+    for (x in xs) {
+        if (!(left > 0)) {
+            break;
+        }
+        if (x == stop) {
+            break;
+        }
+        if (x % 3 == 0) {
+            continue;
+        }
+        left = wrap(left - 1);
+        sum += x;
+    }
+    return sum * 100_000 + u64(left);
+}
+
+void main() {
+    u32[10_000] data = {};
+    for (i in 0..data.len()) {
+        data[i] = wrap(u32(i * 7919 % 10_007));
+    }
+
+    const usize[9] most = { 0, 1, 2, 17, 4095, 4096, 4097, 9999, 20_000 };
+    const u32[4] above = { 0, 5000, 9990, 20_000 };
+    u32 wrong = 0;
+    for (m in most) {
+        for (a in above) {
+            if (total(data, a, m) != plain(data, a, m)) {
+                wrong += 1;
+            }
+        }
+    }
+    io.println("wrong {wrong}");
+
+    // Two limits, one of them after a skip.
+    u64 sum = 0;
+    for (x in data.iter().limit(6000).skip(10).limit(5000)) {
+        sum += x;
+    }
+    u64 again = 0;
+    for (x in data[10..5010]) {
+        again += x;
+    }
+    io.println("{}", sum == again);
+
+    io.println("{}", by_hand(data, 5000, 20_000) % 100_000);
+    io.println("{}", by_hand(data, 9000, 20_000) % 100_000);
+    io.println("{}", by_hand(data, 0, 20_000));
+    io.println("{}", by_hand(data, 9000, 7919));
+}

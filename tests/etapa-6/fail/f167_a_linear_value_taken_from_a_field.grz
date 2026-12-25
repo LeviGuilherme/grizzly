@@ -1,0 +1,37 @@
+// What holds it would go on without it (rule 26).
+// expect-error: E0510 @ 35
+import std.io;
+
+enum Error {
+    NoFunds,
+}
+
+struct Transfer : Linear {
+    u32 amount;
+
+    Transfer begin(u32 amount) {
+        return { .amount = amount };
+    }
+
+    void commit(Transfer transfer) {
+        io.println("sent {transfer.amount}");
+    }
+
+    void cancel(Transfer transfer) {
+        io.println("canceled {transfer.amount}");
+    }
+}
+
+struct Order : Linear {
+    Transfer transfer;
+
+    void close(Order order) {
+        take(order.transfer).commit();
+    }
+}
+
+void main() {
+    Order order = { .transfer = Transfer.begin(1) };
+    take(order.transfer).commit();
+    order.close();
+}

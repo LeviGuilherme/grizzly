@@ -1,0 +1,67 @@
+// Once a value left its variable, what it referred to may change, and a
+// deferred statement does not stop a change that no way out reads
+// (BUG-060, BUG-061 and rule 18 of specs/027-pools-and-drop).
+// expect-exit: 0
+// expect-stdout:
+// - 7
+// taken 0
+// - 8
+// given 0
+// - 9
+// block 0
+// end 1
+import std.io;
+import std.list;
+import std.mem;
+
+ref struct Note : Drop {
+    const u32[] some;
+
+    void drop(ref Self note) {
+        io.println("- {}", note.some[0]);
+    }
+}
+
+void keep(Note note) {
+    assert(note.some.len() == 1);
+}
+
+void!mem.Error taken() {
+    list.List<u32> all = list.new(mem.heap);
+    try all.push(7);
+    Note note = { .some = all[0..1] };
+    _ = take(note);
+    all.clear();
+    io.println("taken {}", all.len());
+}
+
+void!mem.Error given() {
+    list.List<u32> all = list.new(mem.heap);
+    try all.push(8);
+    Note note = { .some = all[0..1] };
+    keep(note);
+    all.clear();
+    io.println("given {}", all.len());
+}
+
+void!mem.Error block() {
+    list.List<u32> all = list.new(mem.heap);
+    defer io.println("end {}", all.len());
+    try all.push(9);
+    {
+        Note note = { .some = all[0..1] };
+        assert(note.some[0] == 9);
+    }
+    all.clear();
+    io.println("block {}", all.len());
+    try all.push(10);
+}
+
+void main() {
+    if (taken() is err _) {
+    }
+    if (given() is err _) {
+    }
+    if (block() is err _) {
+    }
+}

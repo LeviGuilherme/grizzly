@@ -1,0 +1,11 @@
+// The block of a list is a part of it: who only reads the list does not
+// change its elements (BUG-063).
+// expect-error: E0505 @ 7
+import std.list: List;
+
+void f(const ref List<u32> numbers) {
+    numbers[0] = 1;
+}
+
+void main() {
+}

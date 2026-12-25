@@ -376,6 +376,39 @@ fn completion_in_every_place() {
         ("/*1*/", "text.|", "len", "main"),
         ("/*2*/", "text.|", "len", "main"),
         ("/*1*/", "\"some text\".|", "len", "main"),
+        // What a text and a letter are asked (Chapters 16 and 22).
+        (
+            "/*1*/",
+            "text.|",
+            "find find_last contains starts_with ends_with strip_prefix strip_suffix trim \
+             trim_start trim_end eq_nocase_ascii words split lines runes hash",
+            "replace lower_ascii is_letter main",
+        ),
+        (
+            "/*2*/",
+            "inner.|",
+            "is_letter_ascii is_upper_ascii is_lower_ascii is_digit_ascii is_space_ascii",
+            "is_letter is_digit is_space main",
+        ),
+        (
+            "/*1*/",
+            "for (r in text.runes()) {\n        r.|\n    }",
+            "len is_letter is_upper is_lower is_digit is_space is_letter_ascii is_digit_ascii",
+            "main",
+        ),
+        // A closure still being written, before a line that goes on.
+        (
+            "/*1*/",
+            "for (y in text.runes()\n        .filter(big => b|\n        .map<u32>(z => {\n            return z.len();\n        })) {\n        total = 1;\n    }",
+            "big",
+            "len",
+        ),
+        (
+            "/*1*/",
+            "for (y in text.runes()\n        .filter(big => big.|\n        .map<u32>(z => {\n            return z.len();\n        })) {\n        total = 1;\n    }",
+            "is_letter",
+            "main",
+        ),
         ("/*1*/", "ring.data.|", "len", "main"),
         ("/*1*/", "ring.data[0..2].|", "len", "main"),
         // Numbers and types.
@@ -556,6 +589,65 @@ fn completion_in_every_place() {
         cases.len(),
         failed.join("\n")
     );
+}
+
+/// The hover on a function the language gives a text or a letter says what it
+/// takes, what it gives and what it is for.
+#[test]
+fn hover_on_the_functions_of_a_text() {
+    let dir = std::env::temp_dir().join(format!("grizzly-lsp-text-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let main = dir.join("main.grz");
+    let program = "import std.io;
+import std.text: Text;
+
+void main() {
+    Text<16> t = \"a = b\";
+    if (t.find(\"=\") is some at) {
+        io.println(\"{at}\");
+    }
+    for (r in t.trim().runes()) {
+        io.println(\"{}\", r.is_letter());
+    }
+    t.lower_ascii();
+    io.println(\"{} {}\", t.words().count(), t[0].is_digit_ascii());
+}
+";
+    std::fs::write(&main, program).unwrap();
+    let uri = uri_of(&main);
+    let mut c = Client::start();
+    c.request(
+        "initialize",
+        Json::obj([("processId", Json::Null), ("capabilities", Json::obj([]))]),
+    );
+    c.notify("initialized", Json::obj([]));
+    c.open(&uri, program);
+    assert_eq!(c.diagnostics(&uri), vec![], "the program checks");
+    for (name, sig, doc) in [
+        ("find(", "usize? find(str what)", "The position"),
+        ("trim(", "str trim()", "without the spaces"),
+        ("runes(", "Iterator<rune> runes()", "The letters"),
+        ("is_letter(", "bool is_letter()", "in any language"),
+        (
+            "lower_ascii(",
+            "void lower_ascii(ref Text<16> text)",
+            "nothing else changes",
+        ),
+        ("words(", "Iterator<str> words()", "The words"),
+        ("is_digit_ascii(", "bool is_digit_ascii()", "`0` to `9`"),
+    ] {
+        let (line, column) = program
+            .lines()
+            .enumerate()
+            .find_map(|(l, text)| text.find(name).map(|at| (l, at)))
+            .unwrap();
+        let hover = c.request("textDocument/hover", at(&uri, line, column + 1));
+        let text = format!("{hover:?}");
+        assert!(text.contains(sig) && text.contains(doc), "{name}: {text}");
+    }
+    c.stop();
+    let _ = std::fs::remove_dir_all(&dir);
 }
 
 /// Completion with more than one file: only what is `pub` in the others,
@@ -773,6 +865,251 @@ fn a_file_the_program_does_not_import_is_answered() {
         &test.replace("tool.apart", "tool.|"),
     );
     assert_eq!(got, ["apart"]);
+    c.stop();
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A name in the braces of a text with escapes is renamed where it is written:
+/// an escape is two letters in the source and one in the text.
+#[test]
+fn rename_in_a_text_with_escapes() {
+    let dir = std::env::temp_dir().join(format!("grizzly-lsp-escape-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let main = dir.join("main.grz");
+    let program = "import std.io;
+
+void main() {
+    u32 total = 1;
+    io.println(\"\\\"{total}\\\\r {{ã}} {total}\");
+}
+";
+    std::fs::write(&main, program).unwrap();
+    let uri = uri_of(&main);
+    let mut c = Client::start();
+    c.request(
+        "initialize",
+        Json::obj([("processId", Json::Null), ("capabilities", Json::obj([]))]),
+    );
+    c.notify("initialized", Json::obj([]));
+    c.open(&uri, program);
+    assert!(c.diagnostics(&uri).is_empty());
+    let mut params = at(&uri, 3, 9);
+    if let Json::Obj(m) = &mut params {
+        m.push(("newName".into(), Json::str("count")));
+    }
+    let edit = c.request("textDocument/rename", params);
+    let edits = edit
+        .get("result")
+        .and_then(|r| r.get("changes"))
+        .and_then(|c| c.get(&uri))
+        .and_then(Json::as_array)
+        .unwrap()
+        .len();
+    assert_eq!(edits, 3);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// What the editor says of a pool and of a function that changes one
+/// A pool of a struct: hover, what goes after its name and after a value, and
+/// a new name for it in all the types that have it.
+#[test]
+fn a_pool_of_a_struct_in_the_editor() {
+    let dir = std::env::temp_dir().join(format!("grizzly-lsp-inner-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let main = dir.join("main.grz");
+    let program = "import std.io;
+import std.mem;
+
+struct Doc {
+    const ref dyn mem.Allocator memory;
+    /// The nodes of the tree.
+    pool Nodes : u32[] in memory;
+    Nodes.Id? root;
+
+    void!Nodes.Error plant(ref Self doc, u32 n) {
+        doc.root = try doc.Nodes.add(n);
+    }
+}
+
+bool full(Doc.Nodes.Error e) {
+    return e == Doc.Nodes.Error.OutOfMemory;
+}
+
+void main() {
+    Doc doc = { .memory = mem.heap };
+    _ = doc.plant(3);
+    if (doc.root is some id) {
+        io.println(\"{}\", doc.Nodes[id]);
+    }
+    /*1*/
+}
+";
+    std::fs::write(&main, program).unwrap();
+    let uri = uri_of(&main);
+    let mut c = Client::start();
+    c.request(
+        "initialize",
+        Json::obj([("processId", Json::Null), ("capabilities", Json::obj([]))]),
+    );
+    c.notify("initialized", Json::obj([]));
+    c.open(&uri, program);
+    assert_eq!(c.diagnostics(&uri), vec![], "the program checks");
+    let place = |name: &str| {
+        program
+            .lines()
+            .enumerate()
+            .find_map(|(l, text)| text.find(name).map(|at| (l, at)))
+            .unwrap()
+    };
+    let (line, column) = place("Nodes[id]");
+    let hover = c.request("textDocument/hover", at(&uri, line, column + 1));
+    let text = format!("{hover:?}");
+    assert!(
+        text.contains("pool Nodes : u32[]\\n```\\n\\nThe nodes"),
+        "{text}"
+    );
+    for (after, has, not) in [
+        ("doc.|", "Nodes", "Id"),
+        ("doc.Nodes.|", "add", "Id"),
+        ("Doc.|", "Nodes", "root"),
+        ("Doc.Nodes.|", "Id", "add"),
+        ("Doc other = { .|", "memory", "Nodes"),
+    ] {
+        let edited = program.replace("/*1*/", after);
+        let list = complete(&mut c, &uri, program, &edited);
+        assert!(list.iter().any(|x| x == has), "{after}: {list:?}");
+        assert!(
+            !list.iter().any(|x| x == not || x.contains('#')),
+            "{after}: {list:?}"
+        );
+    }
+    c.change(&uri, program);
+    for (name, new) in [("Nodes[id]", "Parts"), ("memory;", "source")] {
+        let (line, column) = place(name);
+        let mut params = at(&uri, line, column + 1);
+        if let Json::Obj(m) = &mut params {
+            m.push(("newName".into(), Json::str(new)));
+        }
+        let answer = c.request("textDocument/rename", params);
+        let edits = answer
+            .get("result")
+            .and_then(|r| r.get("changes"))
+            .and_then(|c| c.get(&uri))
+            .and_then(Json::as_array)
+            .map(|e| e.len());
+        let old: String = name.chars().take_while(|c| c.is_alphabetic()).collect();
+        let written = program.matches(&old).count();
+        assert_eq!(edits, Some(written), "{name}: {answer:?}");
+    }
+    c.stop();
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// (Chapter 24), and a rename of the pool.
+#[test]
+fn a_pool_in_the_editor() {
+    let dir = std::env::temp_dir().join(format!("grizzly-lsp-pool-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let main = dir.join("main.grz");
+    let program = "import std.io;
+
+struct Task {
+    u32 n;
+}
+
+/// What is left to do.
+pool Tasks : Task[4];
+
+/// Takes the small ones out.
+void sweep(u32 low) {
+    if (first() is some id && Tasks[id].n < low) {
+        _ = Tasks.remove(id);
+    }
+}
+
+void raise(Tasks.Id id) {
+    Tasks[id].n += 1;
+}
+
+Tasks.Id? first() {
+    for (id in Tasks.ids()) {
+        return id;
+    }
+    return none;
+}
+
+void main() {
+    sweep(3);
+    if (first() is some id) {
+        raise(id);
+        io.println(\"{}\", Tasks.has(id));
+    }
+    /*1*/
+}
+";
+    std::fs::write(&main, program).unwrap();
+    let uri = uri_of(&main);
+    let mut c = Client::start();
+    c.request(
+        "initialize",
+        Json::obj([("processId", Json::Null), ("capabilities", Json::obj([]))]),
+    );
+    c.notify("initialized", Json::obj([]));
+    c.open(&uri, program);
+    assert_eq!(c.diagnostics(&uri), vec![], "the program checks");
+    let place = |name: &str| {
+        program
+            .lines()
+            .enumerate()
+            .find_map(|(l, text)| text.find(name).map(|at| (l, at)))
+            .unwrap()
+    };
+    for (name, says, not) in [
+        ("sweep(3", "void sweep(u32 low)\\n  changes Tasks", "edits"),
+        ("raise(id", "raise(Tasks.Id id)\\n  edits Tasks", "changes"),
+        ("first() is", "Tasks.Id? first()", "changes"),
+        (
+            "Tasks.remove",
+            "pool Tasks : Task[4]\\n```\\n\\nWhat is left",
+            "struct",
+        ),
+        ("Task[4]", "struct Task", "pool"),
+    ] {
+        let (line, column) = place(name);
+        let hover = c.request("textDocument/hover", at(&uri, line, column + 1));
+        let text = format!("{hover:?}");
+        assert!(text.contains(says) && !text.contains(not), "{name}: {text}");
+    }
+    let edited = program.replace("/*1*/", "Tasks.|");
+    let list = complete(&mut c, &uri, program, &edited);
+    for name in [
+        "Id", "Error", "add", "has", "find", "edit", "remove", "ids", "len", "cap", "clear",
+    ] {
+        assert!(list.iter().any(|x| x == name), "{name}: {list:?}");
+    }
+    assert!(!list.iter().any(|x| x.starts_with('#')), "{list:?}");
+    let edited = program.replace("/*1*/", "Tas|");
+    let list = complete(&mut c, &uri, program, &edited);
+    assert!(list.iter().any(|x| x == "Tasks"), "{list:?}");
+    assert!(!list.iter().any(|x| x.contains('.')), "{list:?}");
+    c.change(&uri, program);
+    let (line, column) = place("Tasks.remove");
+    let mut params = at(&uri, line, column + 1);
+    if let Json::Obj(m) = &mut params {
+        m.push(("newName".into(), Json::str("Jobs")));
+    }
+    let answer = c.request("textDocument/rename", params);
+    let edits = answer
+        .get("result")
+        .and_then(|r| r.get("changes"))
+        .and_then(|c| c.get(&uri))
+        .and_then(Json::as_array)
+        .map(|e| e.len());
+    let written = program.matches("Tasks").count();
+    assert_eq!(edits, Some(written), "{answer:?}");
     c.stop();
     let _ = std::fs::remove_dir_all(&dir);
 }

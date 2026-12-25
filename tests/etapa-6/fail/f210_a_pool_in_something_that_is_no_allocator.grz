@@ -1,0 +1,19 @@
+// The memory comes from an allocator, by its name (rules 8 and 9 of
+// specs/027-pools-and-drop).
+// expect-error: E0702 @ 10
+// expect-error: E0101 @ 11
+// expect-error: E0205 @ 15
+import std.mem;
+
+const u32 ROOM = 3;
+
+pool A : u32[] in ROOM;
+pool B : u32[] in nothing;
+
+struct Box {
+    u32 room;
+    pool C : u32[] in room;
+}
+
+void main() {
+}

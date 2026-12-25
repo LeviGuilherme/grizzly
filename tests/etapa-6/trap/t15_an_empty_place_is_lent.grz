@@ -1,0 +1,30 @@
+// A place that never had a value is empty, and is not lent (rule 21 of
+// specs/027-pools-and-drop).
+// expect-trap: empty
+// expect-stdout:
+// lending
+import std.io;
+
+struct Guard : Drop {
+    u32 id;
+
+    void drop(ref Self guard) {
+        io.println("- {guard.id}");
+    }
+}
+
+struct Slot {
+    Guard guard;
+    bool busy;
+}
+
+u32 id_of(const ref Guard guard) {
+    return 7;
+}
+
+void main() {
+    Slot slot = { .busy = false };
+    io.println("lending");
+    u32 id = id_of(slot.guard);
+    io.println("{id}");
+}

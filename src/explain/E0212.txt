@@ -1,6 +1,6 @@
-E0212: A `{}` for a zero-valued type
+E0212: A `{}` for a type with no zero value, or that holds such a value
 
-The Grizzly Language, Chapter 22, and Appendix C.
+The Grizzly Language, Chapters 8 and 22, and Appendix C.
 
 An example of the error:
 

@@ -6,60 +6,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-### BUG-028: An empty literal is accepted for a struct or an array that holds a file
-- **Severity**: low
-- **Status**: open
-- **Found**: 2026-12-22, v0.5.0, while fixing BUG-025
-- **Plan**: -
-- **Description**: fs.File f = {}; is refused with E0212, while {} is accepted for a struct with an fs.File field and for fs.File[2]. The value is an empty place, never invalid memory: using it is an error or a trap (Chapter 24). To decide: refuse it as the bare file, except in a type that declares Zero, such as a queue of files, or accept it and say so in Chapter 8.
-
-### BUG-030: grizzly panics when the reader of its output closes the pipe
-- **Severity**: low
-- **Status**: open
-- **Found**: 2026-12-22, v0.5.0-rc.4, while testing the candidate
-- **Plan**: -
-- **Description**: Found while testing v0.5.0-rc.4: grizzly --version | head -1 printed the first line and then a panic, failed printing to stdout: Broken pipe (os error 32), because head had already exited. A command whose output is cut by its reader should end quietly, as other command-line tools do.
-
-### BUG-040: A str can hold text that is not valid UTF-8
-- **Severity**: medium
-- **Status**: open
-- **Found**: 2026-12-22, v0.5.1-rc.1, while designing the text functions
-- **Plan**: -
-- **Description**: Chapter 6 promises that the bytes of a str form text in UTF-8, and two programs break it with no error and no trap. A slice that cuts a letter: str s = "ação"; str cut = s[0..2]; gives 2 bytes that print as a followed by an invalid character. Bytes that never were text: u8[2] raw = { 0xff, 0xfe }; str s = raw[0..2]; is accepted. To decide in the book: where the promise is checked (Rust traps on a slice that cuts a letter and converts bytes with a function that returns an error) or how the promise is worded. Walking a text by letters (FEAT-096) and the Unicode functions (FEAT-094) rely on it. In the book: the str section of Chapter 6.
-
 ## Features
-
-### FEAT-031: fn types, closures and Closure<F, N>
-- **Priority**: medium
-- **Epic**: EPIC-006
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: fn types, closures and Closure<F, N>. To design in Chapter 22: the result of a call through a fn type follows the rule of Chapter 6 (it may come from any reference the function received), which is exact when the fn type takes one reference; whether a fn type may carry from(...) to name one of two or more, as a function of an interface already can.
-
-### FEAT-032: Iterators
-- **Priority**: medium
-- **Epic**: EPIC-006
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: Iterators.
-
-### FEAT-033: Module, growing and struct pools with handles
-- **Priority**: medium
-- **Epic**: EPIC-006
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: Module, growing and struct pools with handles.
-
-### FEAT-034: Drop and Linear
-- **Priority**: medium
-- **Epic**: EPIC-006
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: Drop and Linear.
 
 ### FEAT-035: Task groups with spawn and start
 - **Priority**: medium
@@ -201,7 +148,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-10
 - **Plan**: -
-- **Description**: ADR-0007: grizzly build --target <chip> (first atmega328p and esp32s3) selects Clang with the target triple and C library (avr-libc; Espressif Clang build for Xtensa), downloads them when missing, and CI compiles the suite for each target without running it. Notes of 2026-12-20, to weigh with measurements at stage 8: Espressif's Clang is a second LLVM version next to the pinned one of ADR-0021, and whether upstream Clang builds for Xtensa by then is to be confirmed, with xtensa-esp-elf-gcc as the other way; the AVR code of LLVM is compared in size with avr-gcc before it is chosen, since the Uno acceptance of IMP-008 was measured with avr-gcc; the RISC-V ESP32-C3 and C6 are chips upstream Clang reaches, an alternative that would change Chapters 29 to 31. The GCC run of CI (test-gcc) keeps the generated C compiling with GCC until then.
+- **Description**: ADR-0007: grizzly build --target <chip> (first atmega328p and esp32s3) selects Clang with the target triple and C library (avr-libc; Espressif Clang build for Xtensa), downloads them when missing, and CI compiles the suite for each target without running it. Notes of 2026-12-20, to weigh with measurements at stage 8: Espressif's Clang is a second LLVM version next to the pinned one of ADR-0021, and whether upstream Clang builds for Xtensa by then is to be confirmed, with xtensa-esp-elf-gcc as the other way; the AVR code of LLVM is compared in size with avr-gcc before it is chosen, since the Uno acceptance of IMP-008 was measured with avr-gcc; the RISC-V ESP32-C3 and C6 are chips upstream Clang reaches, an alternative that would change Chapters 29 to 31. The GCC run of CI (test-gcc) keeps the generated C compiling with GCC until then. Decided by plan 023 (ADR-0038): main has no arguments to receive on a target with no operating system; this item decides the error of a main that asks for them there, and what a trap utf8 does.
 
 ### FEAT-060: Trap handler: on_trap and std.trap
 - **Priority**: medium
@@ -417,13 +364,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Chapter 26 lets several tasks read a variable or one task change it, so two tasks cannot change the two halves of one array. A function of the standard library divides a slice for writing into two parts that do not overlap; the origin stays frozen until both end, and each part can be captured for writing by a different task of a group. Starts in the book, Chapter 26; the form of the result is part of the design.
 
-### FEAT-093: Trim, compare and change the case of text in ASCII
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-22, owner's request, 2026-12-22
-- **Plan**: -
-- **Description**: Eight functions of the standard library, decided with the owner on 2026-12-22, starting in Chapter 16 of the book; none of them returns an error, except the copies of a Text with an allocator. On str and Text, with no copy: trim, trim_start and trim_end return a slice of the text without the spaces, tabs and line breaks at its ends, and a.eq_nocase_ascii(b) compares two texts ignoring the case of A to Z. On Text only, in place: lower_ascii and upper_ascii, which change only A to Z or a to z. On Text only, returning a new Text and leaving the original as it is: to_lower_ascii and to_upper_ascii, with the capacity of the original, where the copy always fits, or with its allocator, where the copy asks for memory and returns mem.Error. The rule of the names, shared with FEAT-094: no prefix changes the text itself and to_ returns a copy; _ascii limits the function to A to Z and no mark means Unicode. A str only reads, so it has no lower or upper: it is stored in a Text with set first. Left out: mappings of one language, such as Turkish, and UTF-16, since a str is always UTF-8. Related: IMP-033. In the book: the Text section of Chapter 16, which may become a section of its own on working with text, with the rule of the names (to_, _ascii, _full); no new chapter, since the stages count by chapter.
-
 ### FEAT-094: Compare and change the case of text in any language
 - **Priority**: medium
 - **Status**: open
@@ -431,47 +371,43 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The Unicode forms of FEAT-093, decided with the owner on 2026-12-22, after it and with the size of the table in a program measured first. On str and Text: a.eq_nocase(b). On Text only: lower and upper in place, and to_lower and to_upper, which return a copy as in FEAT-093. The conversion goes letter by letter and never makes the text grow, so it returns no error and needs no trap: a letter whose other case takes more bytes in UTF-8 stays as it is (2 letters in lower, U+023A and U+023E, and 18 phonetic letters in upper, counted in Unicode 15.1), and so does a letter that would become several, such as the sharp s, as in the simple mapping of Unicode. The list of those letters goes into an appendix of the book. The table enters only the programs that call one of these five functions. To decide in the book: the rule of eq_nocase for the letters left as they are. Also, asked by the owner on 2026-12-22 so that nothing Rust converts is left out: lower_full and upper_full on Text, with the full mapping of Unicode, where a letter may become several and the text may grow; they return an error when the result does not fit a Text<N>, and grow a Text with an allocator. The final sigma of Greek keeps its size and may enter lower itself. Names decided with the owner on 2026-12-22: lower_full, upper_full, to_lower_full and to_upper_full for the full mapping; the four may return an error. In the book: Chapter 16, and a new appendix with the letters that lower and upper leave as they are.
 
-### FEAT-095: Search in text: find, contains, starts_with and ends_with
+### FEAT-102: The path of the running program, process.executable()
 - **Priority**: medium
+- **Epic**: EPIC-007
 - **Status**: open
-- **Found**: 2026-12-22, owner's request
+- **Found**: 2026-12-23, owner's question
 - **Plan**: -
-- **Description**: Four functions of the standard library on str and Text, asked by the owner on 2026-12-22 so that text stands level with C and Rust, starting in Chapter 16 of the book: find gives the position of the first occurrence of a text inside another, or none; contains says whether it occurs; starts_with and ends_with compare the beginning and the end. None copies or returns an error. Chapter 33 writes starts by hand today. Related: FEAT-093, IMP-033. Names decided with the owner on 2026-12-22: s.find(x) gives usize?, and s.contains(x), s.starts_with(x) and s.ends_with(x) give bool. In the book: Chapter 16; the starts written by hand in Chapter 33 becomes starts_with, and the count_words of Chapter 5 stays, since it teaches how to walk a text.
+- **Description**: Decided with the owner on 2026-12-23: a function of std.process that asks the operating system for the path of the running program, instead of argv[0], which whoever started the program chooses. Rust (env::current_exe) and Go (os.Executable) leave to the system whether a symbolic link is followed; Rust may return a path ending in ' (deleted)' on Linux. The form is str!process.Error executable(): the path is always absolute and with links resolved, an error when the file is gone or the path is not UTF-8, and no allocator. The path is for finding files next to the program, not for a security decision, since the file can be replaced after the call. Only on targets with an operating system. In the book: Chapter 26, with std.process. Depends on BUG-040.
 
-### FEAT-096: Walk a text letter by letter
+### FEAT-103: Settings file read into a struct: std.config
 - **Priority**: medium
+- **Epic**: EPIC-009
 - **Status**: open
-- **Found**: 2026-12-22, owner's request
+- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
 - **Plan**: -
-- **Description**: A str is walked byte by byte today: for (c in s) gives each u8. Asked by the owner on 2026-12-22: a way to walk its letters, the code points of Unicode, as chars() does in Rust, such as for (c in s.chars()). It needs no table and no memory, since a str is valid UTF-8. To decide in the book: the type of a letter and the form, which depend on the iterators of FEAT-032. A letter the reader sees as one and is written as several code points, such as e followed by a combining accent, counts as several. Depends on BUG-040. Names decided with the owner on 2026-12-22: rune is the type of a letter, 32 bits wide, and s.runes() walks the letters; not char, which is a byte in C, as the u8 of a literal such as 'A' is here. In the book: Chapter 22, with the iterators, and Appendix A for the type rune.
+- **Description**: An optional module of the standard library that reads a settings file into a struct the developer declares, only when the program asks for it, as the AppSettings of .NET does. A missing key, a key the struct does not have and a value that does not fit the type of its field, ranges included, are errors that name the file, the line and the key. The file is TOML, the format of grizzly.toml, so it takes comments. The layers are written in the program, in order: the file, the file of the environment, environment variables. It is not part of every project: firmware has no file system. Builds on type reflection (FEAT-043) and on what std.json does to fill a struct (FEAT-048), and finds the file next to the program with process.executable() (FEAT-102). In the book first; the chapter is chosen in the plan.
 
-### FEAT-097: Replace a text inside a text
+### FEAT-104: grizzly new creates the settings file from a standard template
 - **Priority**: medium
+- **Epic**: EPIC-009
 - **Status**: open
-- **Found**: 2026-12-22, owner's request
+- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
 - **Plan**: -
-- **Description**: Asked by the owner on 2026-12-22, so that text stands level with Rust, which has replace: a function of Text that replaces every occurrence of a text by another. The result may be longer than the original, so a Text<N> returns an error when it does not fit and a Text with an allocator grows. To decide in the book: the form in place, the form that returns a copy with to_, as in FEAT-093, and one that replaces only the first occurrence. Names decided with the owner on 2026-12-22: t.replace(from, to) replaces every occurrence and t.replace_first(from, to) the first, both in place on Text and returning an error when the result does not fit; no form with to_. In the book: Chapter 16.
+- **Description**: Owner's request: the settings file has one standard shape, so the command writes it and the developer does not start it by hand. An option of grizzly new adds to the new package the settings file from the standard template, the struct that mirrors it and the lines of main that load it. How a package that already exists gets the same files is decided in the plan. Depends on std.config (FEAT-103). In the book first: Chapter 34, with the options of grizzly new.
 
-### FEAT-098: Order two texts with <, <=, > and >=
+### FEAT-105: grizzly.toml names the version of Grizzly the project needs
 - **Priority**: medium
 - **Status**: open
-- **Found**: 2026-12-22, owner's request
+- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
 - **Plan**: -
-- **Description**: Asked by the owner on 2026-12-22, so that text stands level with C (strcmp) and Rust: a < b between two str is refused today with E0201, and == is accepted. The order is the one of the bytes, which in UTF-8 is the order of the code points, and it makes str and Text Ord, so that a List of texts can be sorted with sort(). Starts in the book. No new name: the four operators. In the book: the str section of Chapter 6, and Appendix B.
+- **Description**: A field of the project file, as grizzly = "0.7", read with the rule of a dependency's version (ADR-0031). A command run by a version that does not meet it stops with one error that names the version asked, the version running and how to get the right one, instead of the errors another version of the language would give. The first of two deliveries; the second (FEAT-106) keeps several versions side by side and downloads the one the project asks. In the book first: Chapter 34, the project file.
 
-### FEAT-099: Search from the end and take a prefix or a suffix off a text
+### FEAT-106: Several versions of Grizzly side by side, the project's one downloaded on first use
 - **Priority**: medium
 - **Status**: open
-- **Found**: 2026-12-22, owner's request
+- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
 - **Plan**: -
-- **Description**: Asked by the owner on 2026-12-22, so that text stands level with Rust (rfind, strip_prefix, strip_suffix), on str and Text with no copy: the position of the last occurrence of a text inside another, or none; and the text without a given beginning or end, or none when it does not begin or end with it. The names follow FEAT-095 and are decided in the book. Names decided with the owner on 2026-12-22: s.find_last(x) gives usize?; s.strip_prefix(x) and s.strip_suffix(x) give str?, none when the text does not begin or end with x, so that if (line.strip_prefix("write ") is some rest) reads a command. In the book: Chapter 16.
-
-### FEAT-100: Say what a letter is: digit, letter, space, upper or lower case
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-22, owner's request
-- **Plan**: -
-- **Description**: Asked by the owner on 2026-12-22, so that text stands level with C (ctype.h) and Rust (is_ascii_digit, is_alphabetic and the others): functions that classify one byte in ASCII, with no table, and one letter of FEAT-096 in Unicode, with a table that enters only the programs that call them. The rule of the names is the one of FEAT-093: _ascii limits, no mark means Unicode. Starts in the book. Names decided with the owner on 2026-12-22: is_digit, is_letter, is_space, is_upper and is_lower on a rune, in Unicode; the same five with _ascii on a rune and on a u8, with no table. In the book: Chapter 16 for a u8 and Chapter 22 for a rune.
+- **Description**: Each project uses the version its grizzly.toml names (FEAT-105) with nothing installed or removed by hand, as Go does with its toolchain line. grizzly becomes a small and stable launcher that reads the project's version and runs the grizzly of that version; the versions stay side by side under the installation (as versions/<version>), and the exact version used is recorded in grizzly.lock. A version that is missing is downloaded by the system's curl, as dependencies are fetched by the installed git (ADR-0031), because ADR-0002 leaves the compiler without an HTTP client, and it is refused unless its SHA-256 matches; a setting turns the download off. The Clang is shared by the versions that pin the same LLVM, since each copy takes 100 to 720 MB. Both installers install the launcher and one version. Needs a decision record that amends ADR-0008, ADR-0009 and ADR-0021. Planned with grizzly publish (FEAT-045).
 
 ## Improvements
 
@@ -564,11 +500,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Description**: module.Percent(x) and module.Percent.sat(x) are not accepted yet; a public type with a range from another module can be named as a type but converted to only inside its own module.
 
 ### IMP-030: Emit only the part of the runtime a program uses
-- **Priority**: low
+- **Priority**: high
 - **Status**: open
 - **Found**: 2026-12-15, v0.3.0-evaluation
 - **Plan**: -
-- **Description**: Weak point of the v0.3.0 evaluation (build time): a Grizzly build takes 0.07 s against 0.04 s for the same program in C. The Grizzly front end takes about 2 ms; the rest is Clang compiling the roughly 600 lines of grz_rt.h embedded in every program. Proposal: emit only the runtime functions the program calls, or ship the runtime precompiled with the installation.
+- **Description**: Weak point of the v0.3.0 evaluation (build time): a Grizzly build takes 0.07 s against 0.04 s for the same program in C. The Grizzly front end takes about 2 ms; the rest is Clang compiling the roughly 600 lines of grz_rt.h embedded in every program. Proposal: emit only the runtime functions the program calls, or ship the runtime precompiled with the installation. In the v0.6.0 evaluation a build takes 0.11 to 0.50 s against 0.06 to 0.12 s for C, and more than Rust in 6 of the 17 programs (graph, letters, list_ops, probe, registry, text_parts). Measured on 2026-12-25 with Clang 18 at -O2: the object of a C file with only stdio.h takes 36 ms, with grz_rt.h (1,572 lines) 67 ms, that of registry 280 ms and that of text_parts 552 ms, while grizzly check takes 4 to 19 ms. So the time is in Clang, and most of it in optimizing the library functions the program brings. Do it with IMP-040 and IMP-058, starting with a profile of Clang (-ftime-trace) on text_parts and registry.
 
 ### IMP-031: Find why the modules program is slower than hailstone
 - **Priority**: medium
@@ -584,13 +520,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Weak point of the v0.3.0 evaluation (time): print_heavy takes 0.224 s in Grizzly, 0.215 s in C and 0.183 s in Rust. Grizzly formats numbers with printf, as C does; Rust has its own formatting. Proposal: the runtime writes integer digits straight into its output buffer, without printf.
 
-### IMP-033: Split text into words, by a separator and into lines
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-15, v0.3.0-evaluation
-- **Plan**: -
-- **Description**: Weak point of the v0.3.0 evaluation (lines of code): probe takes 48 lines in Grizzly against 39 in C++, which splits words with a stream. Proposal: a way to walk the words of a str in the standard library, starting in the book. Extended by the owner on 2026-12-22, so that text stands level with Rust: the same way of walking the parts of a str serves a separator given by the program and the lines of a text; each part is a slice of the original, with no copy. Names decided with the owner on 2026-12-22: s.words() walks the words between spaces, s.split(sep) the parts between a separator and s.lines() the lines. In the book: Chapter 22, with the iterators.
-
 ### IMP-034: grizzly fmt breaks long lines
 - **Priority**: low
 - **Status**: open
@@ -605,26 +534,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Weak point of the v0.4.0 evaluation (over the target): map_lookup runs at 1.58 times C. std.map finds a slot with % by the number of slots (std/map.grz lines 28, 37, 111, 120), a division per lookup and per probe step, where the C version keeps a power of two and masks with & (cap - 1). Proposal: keep the slot count a power of two and probe with & (n - 1); extend the bounds proof of i & (N - 1) to a block whose length is a power of two by an invariant of its module, as the field ranges of IMP-013 do. No check is dropped. Measured on 2026-12-20: on this program remove, which builds the table again, costs more than the % (IMP-052).
 
-### IMP-036: A for over a collection's len proves the position
-- **Priority**: high
-- **Status**: open
-- **Found**: 2026-12-18, v0.4.0-evaluation
-- **Plan**: -
-- **Description**: Weak point of the v0.4.0 evaluation (over the target): list_ops runs at 1.81 times C; sum += list[i] inside for (i in 0..list.len()) still checks i against the count each round, since the for proves i < s.len() only for slices. Rust with checks is at 1.78, so the cost is in the checks. Proposal: the for over 0..xs.len() of a collection gives the fact i < xs.count while the collection does not change, so the Within of list[i] needs no check there.
-
-### IMP-037: Find where text_build spends its time
+### IMP-038: One write for the constant parts of a println
 - **Priority**: medium
 - **Status**: open
 - **Found**: 2026-12-18, v0.4.0-evaluation
 - **Plan**: -
-- **Description**: Weak point of the v0.4.0 evaluation (time): text_build runs at 1.35 times C and 3.3 times C++. Hypothesis, not measured: Text.format writes value by value through the runtime's sink and, in a Text with an allocator, measures first and writes again when it grows. Proposal: profile it before proposing a change. A candidate found on 2026-12-20: the byte-by-byte copies of set and append (IMP-053).
-
-### IMP-038: One write for the constant parts of a println
-- **Priority**: low
-- **Status**: open
-- **Found**: 2026-12-18, v0.4.0-evaluation
-- **Plan**: -
-- **Description**: Weak point of the v0.4.0 evaluation (time): print_heavy runs at 1.20 times C; every value printed goes through grz_out and marks grz_out_pending. Proposal: measure, and if the cost is the call per part, join the constant parts of a println into one fwrite. Complements IMP-032.
+- **Description**: Weak point of the v0.4.0 evaluation (time): print_heavy runs at 1.20 times C; every value printed goes through grz_out and marks grz_out_pending. Proposal: measure, and if the cost is the call per part, join the constant parts of a println into one fwrite. Complements IMP-032. In the v0.6.0 evaluation print_heavy takes 0.98 of C and 1.18 times Rust. Measured with callgrind: about 17% of the instructions are in the C library's writes, one call for each part of the println, and nearly all the rest is the arithmetic of hailstone, which belongs to IMP-078.
 
 ### IMP-039: Find why proving count -= 1 makes the queue slower
 - **Priority**: medium
@@ -634,11 +549,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Description**: Weak point of the v0.4.0 evaluation (time): proving the count -= 1 of the queue's pop (grz_sub_usize to grz_wsub_usize, nothing else changed in the C) made generic_queue about 60% slower with Clang (0.29 s to 0.47 s, run alternately); loop alignment did not change it. GRZ_ASSUME showed the same effect (ADR-0029). The proof was reverted and the check kept. Proposal: find the cause in the machine code before trying again.
 
 ### IMP-040: Time the compiler's phases and clone less in fields
-- **Priority**: low
+- **Priority**: high
 - **Status**: open
 - **Found**: 2026-12-18, v0.4.0-evaluation
 - **Plan**: -
-- **Description**: Weak point of the v0.4.0 evaluation (build time): every program builds in about twice the time of C, the compiler's phases plus Clang on the single unit with the runtime and library embedded (see IMP-030). Proposal: a --timings option in the driver to measure the phases before optimizing; the fixed point of fields clones every function on each round and can clone only those that write candidate fields.
+- **Description**: Weak point of the v0.4.0 evaluation (build time): every program builds in about twice the time of C, the compiler's phases plus Clang on the single unit with the runtime and library embedded (see IMP-030). Proposal: a --timings option in the driver to measure the phases before optimizing; the fixed point of fields clones every function on each round and can clone only those that write candidate fields. Part of the build time work of IMP-030.
 
 ### IMP-041: Give standard input its buffer on the first read
 - **Priority**: low
@@ -682,13 +597,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: A small neural network running on the ESP32-S3 using its vector instructions, with size and time against the same program in C.
 
-### IMP-053: A block copy with one check in std.mem, used by Text and the arena
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-20, review of an external analysis of v0.4.0
-- **Plan**: -
-- **Description**: std/text.grz copies byte by byte in set and append, with a check per byte, and std/mem.grz does the same in the grow and the copy of the arena; clear of a Text with an allocator zeroes every byte it held. Proposal: a copy of one slice into another in std.mem that compares the lengths once and becomes one memcpy, used in those places; and find out whether clear of the form with an allocator can only set the count, since its comparison and its hash read only what the text holds. A candidate answer to IMP-037 (text_build at 1.35 times C).
-
 ### IMP-055: Split check.rs, sigs.rs and emit.rs into folders before the translation
 - **Priority**: low
 - **Status**: open
@@ -711,37 +619,71 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Chapter 14 says the compiler checks each function on its own, on every core, and that a module whose summary is current is not checked again. The packages plan saves the build's time in the C compiler, which is 99% of it (research R7): the front end still checks the whole program, in one thread, on every build that is not up to date. Start from the interface summaries of build/cache, when large programs or the language server make the check matter.
 
-### IMP-006: Module interfaces carry pool sets
-- **Priority**: medium
-- **Epic**: EPIC-005
-- **Status**: open
-- **Found**: 2026-12-13, risk prototype report
-- **Plan**: -
-- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 5: a module's public interface records the pools each public function changes, and a change to them recompiles its dependents (with FEAT-030). The second set of that change, the fn types the module stores values into, is no longer needed: since ADJ-002 was rewritten on 2026-12-20, an indirect call is checked from its type alone. Stage 5 (FEAT-030) left the place for it: every module summary has a `changes` set, empty until stage 6 fills it.
-
 ### IMP-058: A precompiled runtime header in the build cache
-- **Priority**: low
+- **Priority**: high
 - **Status**: open
 - **Found**: 2026-12-21, v0.5.0-evaluation
 - **Plan**: -
-- **Description**: Weak point of the v0.5.0 evaluation (incremental build time): the development build of bench/programs/modules after a change to its second module takes 0.08 s against 0.05 s for C. Each module's object compiles the whole runtime header again (about 800 lines, about 20 ms of the 45 ms of one module with Clang at -O0). Proposal: build the runtime header once per cache key as a precompiled header in build/cache and compile each module with it (clang -include-pch); measured by hand, one module goes from 42 ms to 24 ms. Complements IMP-030.
+- **Description**: Weak point of the v0.5.0 evaluation (incremental build time): the development build of bench/programs/modules after a change to its second module takes 0.08 s against 0.05 s for C. Each module's object compiles the whole runtime header again (about 800 lines, about 20 ms of the 45 ms of one module with Clang at -O0). Proposal: build the runtime header once per cache key as a precompiled header in build/cache and compile each module with it (clang -include-pch); measured by hand, one module goes from 42 ms to 24 ms. Complements IMP-030. In the v0.6.0 evaluation it takes 0.11 s against 0.06 s, with a header of 1,572 lines. Part of the build time work of IMP-030.
 
-### IMP-062: Time a candidate side by side with the previous release
+### IMP-064: panic as the fallback of a try in a declaration
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-24
+- **Plan**: -
+- **Description**: u32 x = try f() else panic("no"); is E0201, because panic gives no value, while the form with a block, else { panic("no"); }, works. A call that never returns could stand for any type.
+
+### IMP-065: Call a function of a type through the name of its module, and of a type of a template
 - **Priority**: medium
 - **Status**: open
-- **Found**: 2026-12-22, v0.5.0-rc.4, MT-PERF-001
+- **Found**: 2026-12-24
 - **Plan**: -
-- **Description**: MT-PERF-001 compares a candidate with a table saved on another day and asks two runs to agree within 5%. On v0.5.0-rc.4 it ended Blocked on that criterion alone: the C programs themselves varied by up to 18% between runs, and five Grizzly to C ratios moved by more than 5%. Timing the programs built by two compilers side by side is what settled BUG-029. Proposal: the performance test of a candidate builds each program with the new compiler and with the previous release's, runs them alternately on the same machine and judges the candidate by the ratio between the two, so the noise falls on both alike; MT-PERF-001 then follows it.
+- **Description**: module.Type.function(...) is E0201 and needs the type imported by name; Box<u32>.make(...) has no way to be written. Both are the natural form of a constructor.
+
+### IMP-067: The compiler fuzzer writes programs that mix owners and references
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-24
+- **Plan**: -
+- **Description**: The fuzzer of the integration round changes programs that exist, and never found the defects of BUG-050 to BUG-055. A generator that writes lists, texts, slices, closures, iterators and values with no name, drops the lines the compiler refuses and runs what is left with the sanitizers found them in minutes. Bring it to tests/fuzz.
+
+### IMP-078: ring_buffer behind Rust on AMD and arm64, and hailstone on some machines
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-25, bench/places.py on GitHub runners, v0.6.0
+- **Plan**: -
+- **Description**: With the code at four places, ring_buffer takes 1.15 times Rust on one AMD EPYC processor with the Clang of the installer and 1.14 to 1.33 on arm64, while it is ahead on Intel. Its version in C, which has no checks, is behind Rust too, and one check for all its sums does not change it: compare the machine code of Rust with that of the C compiler on those processors. hailstone and modules take 1.14 on one of the two arm64 machines, and print_heavy 1.07 or 1.08 on arm64, where the cost is the check of the sums. In the v0.6.0 evaluation, on an Intel Ice Lake server, hailstone takes 1.24 times C and Rust with the code at four places, the same as with v0.5.1, and modules 1.24 times Rust; on the Intel and AMD machines of GitHub they tie or win. Two compares with a jump are left in each turn: the one of 3 * n + 1 and the one of total += 1.
+
+### IMP-079: The compiler in Grizzly is split into packages with their own versions, released as one
+- **Priority**: low
+- **Epic**: EPIC-010
+- **Status**: open
+- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
+- **Plan**: -
+- **Description**: The owner asked whether grizzly should be a shell over separate programs (the compiler, fmt, the language server) with separate versions. Decided: one version for the user, because they are the same code (the language server is the compiler, ADR-0034, and fmt uses its parser) and separate releases make a table of which works with which; the launcher of the side-by-side versions (FEAT-106) is the only shell. For those who contribute, when the compiler is translated to Grizzly (FEAT-061) it is organized as packages (reading, checks, emission, fmt, language server, command), each with its own grizzly.toml and version, built and released together under one version of Grizzly. Until then IMP-055 splits the large files by phase.
+
+### IMP-080: With no C compiler, grizzly says where it looked and offers to download its Clang
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
+- **Plan**: -
+- **Description**: The Clang task of setup.exe can be unchecked and its download can fail, and the first build then stops with one line that sends the person back to the installer. Grizzly does not need Clang on the PATH: the driver finds the toolchain of its own installation, so the task that adds Clang to the PATH stays unchecked (ADR-0009). When there is no C compiler, the command says where it looked and offers to download the pinned Clang into the installation, with the system's curl and refused unless its SHA-256 matches, the same files and checks as the installers (ADR-0021); without a terminal it prints the command that does it. The same download serves the versions side by side (FEAT-106) and FEAT-075.
+
+### IMP-081: gcc and cc on the PATH as the last C compilers tried, without support
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
+- **Plan**: -
+- **Description**: The driver tries CC, the Clang of the installation and clang on the PATH, and stops when none exists; ADR-0021 took gcc and cc out of that search. They come back as the last ones tried, with the warning CC already gives (only the C compiler of the installation is supported) naming the one used, and grizzly --version says it is not supported. CI already runs the whole suite with GCC on Linux (job test-gcc). --fuzz stays with Clang. On Windows it helps little: the runtime uses forms MSVC does not have. Amends ADR-0021; IMP-026 stays the way GCC becomes a supported compiler. In the book first: Chapters 2 and 34, where CC is explained.
+
+### IMP-082: The search for a short text and the walk of words cost text_parts its target
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-25, v0.6.0-evaluation
+- **Plan**: -
+- **Description**: Weak point of the v0.6.0 evaluation (over the target): text_parts runs at 1.58 times C, over its target of 1.5, and at 0.88 of Rust. Measured with callgrind: 1.9 times the instructions of C; 25% are in grz_find, the search for a text of a few bytes in a short line, and about 40% in finding words and trimming, where the C version knows only the spaces of its input. Proposal: a search of its own for short texts, which goes to the first byte with memchr while it is rare, and a path for ASCII spaces before the other spaces of Unicode. No check is dropped.
 
 ## Adjustments
-
-### ADJ-002: Chapters 24 and 26: an indirect call may change any pool unless its type says @pure or @changes
-- **Priority**: medium
-- **Epic**: EPIC-006
-- **Status**: open
-- **Found**: 2026-12-13, risk prototype report
-- **Plan**: -
-- **Description**: Replaces change 4 of the risk prototype report (specs/008-risk-prototype/report.md), which counted the pools of every function the program stores in a fn type or implements for an interface: a library would compile or not depending on what the whole program stores there, and the error would appear in code its user cannot change. The rule stays local, as Chapter 26 already says: a call through a stored fn value or a dyn is taken to change any pool; @pure on the fn type or on the function of the interface promises none; and the new attribute @changes(Jobs, Stats), written in the same two places, promises only those pools. The compiler asks the promise of every function stored there or written for the interface, and a caller counts only the pools named. @changes speaks of pools only; locks and waiting stay with @pure. There is no inference for private fn types for now; it can be added later, since it only accepts more programs. The stack rule of ADJ-003 still looks at the whole program, because it runs at the final build. Chapter 33 says that @pure and @changes are part of a public interface (adding @pure breaks who implements it, removing it breaks who calls it) and advises a library to choose on purpose for its public interfaces and fn parameters; Appendix D lists @changes. Decided by the owner on 2026-12-20; the decision record is written with the plan.
 
 ### ADJ-003: Chapter 26: indirect calls, recursion through them and C callbacks in the stack rule
 - **Priority**: medium
@@ -780,6 +722,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-22, while writing the section on usize
 - **Plan**: -
 - **Description**: u8, u16 and u32 convert to usize implicitly (IntTy::widens_to in src/types.rs), and Chapter 4 says the only implicit conversion is to a type that holds every value of the source. On the Arduino Uno usize has 16 bits (Chapter 30), so a u32 does not always fit there. Decide before the Uno target (FEAT-040 and IMP-008): the conversion is checked and traps on that target, or it must be written there. The book, the checker and the runtime then follow the decision.
+
+### ADJ-016: The language has its own version, carried by the book, from v1.0.0
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
+- **Plan**: -
+- **Description**: The releases v1.1.0 to v1.5.0 change the compiler and nothing in the language, so from then on the version of the command no longer says which language a program is written in. From v1.0.0 the book, which defines the language (ADR-0004), carries the version of the language, apart from the version of the command, and grizzly --version shows both. Needs a decision record, which also decides whether grizzly.toml names the version of the language.
 
 ## Epics
 
@@ -1818,3 +1767,482 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-22, PR #141
 - **Description**: a_long_file_is_answered_in_time ran beside the tests that start a server on every core, and its median went over two seconds twice on a runner of two or four cores, while alone it takes about a third of a second for each answer. It is now in tests/editor_time.rs, which cargo test runs alone, with the same limit.
+
+### BUG-040: A str can hold text that is not valid UTF-8
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.1-rc.1, while designing the text functions
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Closed**: 2026-12-24, plan grizzly_text_promise_and_program_arguments
+- **Description**: Chapter 6 promises that the bytes of a str form text in UTF-8, and two programs break it with no error and no trap. A slice that cuts a letter: str s = "ação"; str cut = s[0..2]; gives 2 bytes that print as a followed by an invalid character. Bytes that never were text: u8[2] raw = { 0xff, 0xfe }; str s = raw[0..2]; is accepted. To decide in the book: where the promise is checked (Rust traps on a slice that cuts a letter and converts bytes with a function that returns an error) or how the promise is worded. Walking a text by letters (FEAT-096) and the Unicode functions (FEAT-094) rely on it. In the book: the str section of Chapter 6.
+
+### BUG-041: On Windows, a file whose path has an accent is not found
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while specifying FEAT-101
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Closed**: 2026-12-24, plan grizzly_text_promise_and_program_arguments
+- **Description**: Read in the code, to be confirmed on Windows by the first task of its plan: grz_fs_open (src/rt/grz_rt.h) gives the UTF-8 bytes of the path to fopen, which on Windows reads them in the ANSI code page, so fs.open("ação.txt") looks for another name and fs.create writes a file with the wrong one. Fix: on Windows, turn the path into UTF-16 and open it with _wfopen, as the console already does for its text (BUG-024). FEAT-101 needs it, since a path arrives as an argument.
+
+### BUG-028: An empty literal is accepted for a struct or an array that holds a file
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.0, while fixing BUG-025
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Closed**: 2026-12-24, plan grizzly_text_promise_and_program_arguments
+- **Description**: fs.File f = {}; is refused with E0212, while {} is accepted for a struct with an fs.File field and for fs.File[2]. The value is an empty place, never invalid memory: using it is an error or a trap (Chapter 24). To decide: refuse it as the bare file, except in a type that declares Zero, such as a queue of files, or accept it and say so in Chapter 8.
+
+### BUG-030: grizzly panics when the reader of its output closes the pipe
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.0-rc.4, while testing the candidate
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Closed**: 2026-12-24, plan grizzly_text_promise_and_program_arguments
+- **Description**: Found while testing v0.5.0-rc.4: grizzly --version | head -1 printed the first line and then a panic, failed printing to stdout: Broken pipe (os error 32), because head had already exited. A command whose output is cut by its reader should end quietly, as other command-line tools do.
+
+### BUG-042: grizzly panics on an argument that is not valid UTF-8
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while specifying FEAT-101
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Closed**: 2026-12-24, plan grizzly_text_promise_and_program_arguments
+- **Description**: On Linux, grizzly run a.grz followed by an argument with the byte 0xff stops with a panic of the Rust library (called Result::unwrap() on an Err value), because src/main.rs and src/bin/grz.rs read std::env::args. Fix: read the arguments as the system gives them (args_os), hand the ones of the program over untouched, and refuse with a usage error one that grizzly itself must read.
+
+### FEAT-101: Command line arguments as a parameter of main
+- **Priority**: high
+- **Epic**: EPIC-006
+- **Status**: done
+- **Found**: 2026-12-23, owner's request
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Closed**: 2026-12-24, plan grizzly_text_promise_and_program_arguments
+- **Description**: Decided with the owner on 2026-12-23. main may take the command line arguments as void main(const str[] args) or void!E main(const str[] args); void main() stays valid. The list holds what was typed after the name of the program, and the name is not in it, so args[0] is the first argument, as Chapter 21 says and as C# does. The parameter is const, by the rule of Chapter 6. Today main with a parameter stops with E0205 and grizzly run refuses anything after the file with 'unexpected argument'. To write in the spec: what happens to an argument that is not valid UTF-8 (Windows gives UTF-16, Linux and macOS give bytes), which depends on BUG-040; the separator -- of grizzly run, which Chapter 27 shows for a package; targets with no operating system. hex-dump (Chapter 21) needs it. In the book: Chapters 21 and 27, and Appendix F for argc and argv.
+
+### BUG-043: `try f() else panic(...)` on a function without a value stops at the C compiler
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, stage 6 plan 1
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Closed**: 2026-12-24, plan grizzly_text_promise_and_program_arguments
+- **Description**: `try t.set("abc") else panic("full");`, where `set` returns `void!text.Error`, is accepted by the checks and the C compiler then refuses a variable of type `void`. The form with a block, `else { panic("full"); }`, works.
+
+### BUG-044: The variants of `fs.Error` cannot be named
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, stage 6 plan 1
+- **Plan**: grizzly_text_promise_and_program_arguments
+- **Closed**: 2026-12-24, plan grizzly_text_promise_and_program_arguments
+- **Description**: `case fs.Error.NotFound:` is E0201 and `fs.Error.NotFound` as a value is E0101, so a program that reads a file cannot tell one error from another; the same names work for the enums of every other module. Chapter 12 prints them, and stage 6 adds `NotText`, which a program must be able to test for.
+
+### FEAT-031: fn types, closures and Closure<F, N>
+- **Priority**: medium
+- **Epic**: EPIC-006
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: fn types, closures and Closure<F, N>. To design in Chapter 22: the result of a call through a fn type follows the rule of Chapter 6 (it may come from any reference the function received), which is exact when the fn type takes one reference; whether a fn type may carry from(...) to name one of two or more, as a function of an interface already can.
+
+### FEAT-032: Iterators
+- **Priority**: medium
+- **Epic**: EPIC-006
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: Iterators. From plan 023, for the plan of this item: {b:c} of Chapter 21 must write only valid text for a byte from 128 up, so that Text.format keeps the promise of str (ADR-0037), and the first program of Chapter 21 that needs only the arguments becomes a case of the suite once files are read in blocks (FR-009 of the spec).
+
+### FEAT-096: Walk a text letter by letter
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-22, owner's request
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: A str is walked byte by byte today: for (c in s) gives each u8. Asked by the owner on 2026-12-22: a way to walk its letters, the code points of Unicode, as chars() does in Rust, such as for (c in s.chars()). It needs no table and no memory, since a str is valid UTF-8. To decide in the book: the type of a letter and the form, which depend on the iterators of FEAT-032. A letter the reader sees as one and is written as several code points, such as e followed by a combining accent, counts as several. Depends on BUG-040. Names decided with the owner on 2026-12-22: rune is the type of a letter, 32 bits wide, and s.runes() walks the letters; not char, which is a byte in C, as the u8 of a literal such as 'A' is here. In the book: Chapter 22, with the iterators, and Appendix A for the type rune. Plan 023 (ADR-0037) settled the promise it depends on: a str is always valid UTF-8, so walking its letters needs no error.
+
+### BUG-045: grizzly panics on a Text with no room, as Text<0>
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, compiler fuzzer, stage 6 plan 2
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: A collection of the library whose instance is refused (u8[0] is E0201) is used as a sequence by the check that follows, which panics. The error also named a line of the library instead of the line that writes the type.
+
+### BUG-046: A Text literal takes memory for its whole capacity while compiling
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, compiler fuzzer, stage 6 plan 2
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: Text<N> t = "..." made one node per byte of N, so a large N ended the compiler for lack of memory and a common one wrote N assignments of zero in the C.
+
+### BUG-047: grizzly panics when {} receives a call that gives no value
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, compiler fuzzer, stage 6 plan 2
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: io.println("{}", f()) with a void f was accepted by the checks and panicked in the emission; it is E0201, as for the other uses of a void value.
+
+### BUG-048: A template that uses itself twice with new types never ends
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, compiler fuzzer, stage 6 plan 2
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: The limit of 64 levels of E0707 is reached only after 2^64 instances when each level asks for two. Seen with two closures in a recursive template.
+
+### BUG-050: A value changes or moves while the same line still uses a reference to it
+- **Severity**: critical
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: The checker looked at the references used on later lines only. A value moved to another owner while a reference to it was in use, and a change made by a later part of the same expression ('{}, {}' with v[0..1] and grow(&v), or xs[f(&xs)]), were accepted, and the program read freed memory. Every part of an expression now waits for the next ones with its references held (E0501).
+
+### BUG-051: A reference to a value with no name reads memory that was released, or the value is never released
+- **Severity**: critical
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: A slice or a reference taken from the result of a call, as mk()[0..2] or word().runes(), pointed to a copy that ended before it, or to a resource nobody released. The value is now kept until the end of its block and released there, and a reference that would live longer is E0504. A switch over a call or over a moved variable also lost where its parts come from.
+
+### BUG-052: The new value of a variable refers to the value it replaces
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: w = { .l = {}, .s = w.l[0..1] } was accepted and left w.s pointing to the old field. It is E0509 now.
+
+### BUG-053: The order in which the parts of an expression are computed depends on the C compiler
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: Chapter 4 promises left to right. A plain variable was read after the calls that come later in the same line, so f(x, change(&x)) could give the new x. Every part is now stored before the next one is computed.
+
+### BUG-054: Formatting a text into itself reads memory that was released
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: t.format('{} {}', t[0..1], n) on a text with an allocator read the old block after the text grew. The old block now stays until everything is written, and the text's end is read after the values are computed.
+
+### BUG-055: A cut at the end of a text stops the program with the utf8 trap
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while testing the closures of v0.6.0
+- **Plan**: grizzly_closures_iterators_and_runes
+- **Closed**: 2026-12-24, plan grizzly_closures_iterators_and_runes
+- **Description**: The check looked at the byte after the last one of the text, which the text never wrote, so t[0..t.len()] of a text with an allocator could stop with 'trap: utf8' depending on what was in memory.
+
+### BUG-049: A type that holds itself nested twice takes exponential time to refuse
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, compiler fuzzer, stage 6 plan 2
+- **Plan**: grizzly_performance_against_rust
+- **Closed**: 2026-12-24, plan grizzly_performance_against_rust
+- **Description**: struct Node<T> { T a; T b; } used inside itself by a recursive template reaches the limit of E0707, but each level doubles the time of every walk over the type (copy, drop, zero, size). Remember the answer of each type, instead of walking it again.
+
+### BUG-057: Taking a key out of a Map costs the size of the map
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-24, 2026-12-24, diagnosis of the performance plan of v0.6.0
+- **Plan**: grizzly_performance_against_rust
+- **Closed**: 2026-12-24, plan grizzly_performance_against_rust
+- **Description**: remove moves every pair after the key and walks every slot, in both forms of Map. Taking the keys out one by one, 5,000 keys take 0.05 s, 10,000 take 0.28 s and 20,000 take 1.80 s in a release build: twice the keys, more than six times the time. The book promises the order of insertion, which must stay.
+
+### IMP-036: A for over a collection's len proves the position
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-18, v0.4.0-evaluation
+- **Plan**: grizzly_performance_against_rust
+- **Closed**: 2026-12-24, plan grizzly_performance_against_rust
+- **Description**: Weak point of the v0.4.0 evaluation (over the target): list_ops runs at 1.81 times C; sum += list[i] inside for (i in 0..list.len()) still checks i against the count each round, since the for proves i < s.len() only for slices. Rust with checks is at 1.78, so the cost is in the checks. Proposal: the for over 0..xs.len() of a collection gives the fact i < xs.count while the collection does not change, so the Within of list[i] needs no check there.
+
+### IMP-037: Find where text_build spends its time
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-18, v0.4.0-evaluation
+- **Plan**: grizzly_performance_against_rust
+- **Closed**: 2026-12-24, plan grizzly_performance_against_rust
+- **Description**: Weak point of the v0.4.0 evaluation (time): text_build runs at 1.35 times C and 3.3 times C++. Hypothesis, not measured: Text.format writes value by value through the runtime's sink and, in a Text with an allocator, measures first and writes again when it grows. Proposal: profile it before proposing a change. A candidate found on 2026-12-20: the byte-by-byte copies of set and append (IMP-053).
+
+### IMP-063: Decide whether grizzly build --release aligns loops by default
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, PR #147
+- **Plan**: grizzly_performance_against_rust
+- **Closed**: 2026-12-24, plan grizzly_performance_against_rust
+- **Description**: Asked by the owner on 2026-12-23, for the performance plan of v0.6.0. In the first plan of v0.6.0 the program probe of the performance suite measured 16% slower than dev with the flags of grizzly build --release, and 1.3% with -falign-loops=64 -falign-functions=64 in both builds: the difference found was where Clang places a short loop, not added work. The owner accepted it until this item. To do: measure every program of bench/ with no alignment, 32 and 64 bytes, on x86_64 and arm64, with the time, its spread and the size of the executable; check that Clang and GCC take the flags on the three systems; and make it the default of the release build if it pays, or write why not.
+
+### IMP-066: A chain with limit leaves the loop as soon as it has enough
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-24
+- **Plan**: grizzly_performance_against_rust
+- **Closed**: 2026-12-24, plan grizzly_performance_against_rust
+- **Description**: Measured in stage 6, plan 2: a for over a chain with limit takes about 10% more than a loop by hand that leaves with break, because limit asks once more and answers none. Proposal for the performance plan of the stage: read the C and find a form in which Clang joins the two tests.
+
+### IMP-068: Walking the letters of a text that mixes languages costs what it costs in Rust
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-24
+- **Plan**: grizzly_performance_against_rust
+- **Closed**: 2026-12-24, plan grizzly_performance_against_rust
+- **Description**: The program letters of the performance suite, with five languages in one line, takes 1.57 times the C version and about 1.45 times chars() of Rust (0.302 s, 0.193 s and 0.209 s). With one language at a time the walk is level with Rust. Compare the machine code of mem.next_rune with the decoding of Rust, where the kind of letter changes at each step, and bring it to the same cost.
+
+### IMP-069: The slot of a key without a division
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-24, 2026-12-24, diagnosis of the performance plan of v0.6.0
+- **Plan**: grizzly_performance_against_rust
+- **Closed**: 2026-12-24, plan grizzly_performance_against_rust
+- **Description**: The Map with an allocator finds the slot with the remainder of a division, and goes to the next slot with another. Its number of slots is always a power of two, so a mask gives the same slot.
+
+### IMP-070: A number is written without snprintf
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-24, 2026-12-24, diagnosis of the performance plan of v0.6.0
+- **Plan**: grizzly_performance_against_rust
+- **Closed**: 2026-12-24, plan grizzly_performance_against_rust
+- **Description**: print, println, show and Text.format write an integer through snprintf, which reads its format at each number: about 65% of text_build. Two digits at a time from a table give the same text.
+
+### IMP-071: The line a library trap reports travels as a parameter
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-24, 2026-12-24, diagnosis of the performance plan of v0.6.0
+- **Plan**: grizzly_performance_against_rust
+- **Closed**: 2026-12-24, plan grizzly_performance_against_rust
+- **Description**: Before each call into the library, the program writes the file and the line to a global variable, and the library reads them if a check fails. Two writes to memory in each turn of a loop, which also keep the C compiler from simplifying it: list_ops takes about 25% less without them.
+
+### IMP-072: One overflow check for a whole sum
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-24, 2026-12-24, diagnosis of the performance plan of v0.6.0
+- **Plan**: grizzly_performance_against_rust
+- **Closed**: 2026-12-24, plan grizzly_performance_against_rust
+- **Description**: A loop that only adds to an unsigned variable checks the overflow at each turn, with a jump. An unsigned sum only grows, so one check at the end finds the same overflow at the same line. The walk of letters goes from 1.24 to 0.8 times the time of Rust.
+
+### IMP-073: A for over a chain of the library's iterators is one loop
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-24, 2026-12-24, diagnosis of the performance plan of v0.6.0
+- **Plan**: grizzly_performance_against_rust
+- **Closed**: 2026-12-24, plan grizzly_performance_against_rust
+- **Description**: The for asks next through each step of the chain, and tests at each item whether skip is over and whether limit asks again. Written as one loop, iter_chain goes from 1.35 to 0.91 times the time of Rust. It answers IMP-066.
+
+### IMP-074: Keys chosen by an attacker do not make a Map slow
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-24, 2026-12-24, asked by the owner
+- **Plan**: grizzly_performance_against_rust
+- **Closed**: 2026-12-24, plan grizzly_performance_against_rust
+- **Description**: The hash of a key is the same in every run, so whoever chooses the keys a program receives can make all of them fall in the same slot, and each lookup walks all the others. A secret number drawn when the program starts enters every hash, as in Rust. The walk of a Map stays in the order of insertion, so the output of a program does not change.
+
+### BUG-056: == between two str is refused, and a str is not Eq
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while planning the text functions of v0.6.0
+- **Plan**: grizzly_text_functions
+- **Closed**: 2026-12-24, plan grizzly_text_functions
+- **Description**: Chapters 15, 17, 27 and 31 compare texts with ==, and Chapter 17 says that texts are Eq. The compiler accepts it between two Text of one type and with a literal, and refuses a == b between two str, a Text with a str, and a str where T: Eq is asked, so a str is no key of a Map. Seen in v0.5.1 and in every version since the type exists.
+
+### FEAT-093: Trim, compare and change the case of text in ASCII
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-22, owner's request, 2026-12-22
+- **Plan**: grizzly_text_functions
+- **Closed**: 2026-12-24, plan grizzly_text_functions
+- **Description**: Eight functions of the standard library, decided with the owner on 2026-12-22, starting in Chapter 16 of the book; none of them returns an error, except the copies of a Text with an allocator. On str and Text, with no copy: trim, trim_start and trim_end return a slice of the text without the spaces, tabs and line breaks at its ends, and a.eq_nocase_ascii(b) compares two texts ignoring the case of A to Z. On Text only, in place: lower_ascii and upper_ascii, which change only A to Z or a to z. On Text only, returning a new Text and leaving the original as it is: to_lower_ascii and to_upper_ascii, with the capacity of the original, where the copy always fits, or with its allocator, where the copy asks for memory and returns mem.Error. The rule of the names, shared with FEAT-094: no prefix changes the text itself and to_ returns a copy; _ascii limits the function to A to Z and no mark means Unicode. A str only reads, so it has no lower or upper: it is stored in a Text with set first. Left out: mappings of one language, such as Turkish, and UTF-16, since a str is always UTF-8. Related: IMP-033. In the book: the Text section of Chapter 16, which may become a section of its own on working with text, with the rule of the names (to_, _ascii, _full); no new chapter, since the stages count by chapter.
+
+### FEAT-095: Search in text: find, contains, starts_with and ends_with
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-22, owner's request
+- **Plan**: grizzly_text_functions
+- **Closed**: 2026-12-24, plan grizzly_text_functions
+- **Description**: Four functions of the standard library on str and Text, asked by the owner on 2026-12-22 so that text stands level with C and Rust, starting in Chapter 16 of the book: find gives the position of the first occurrence of a text inside another, or none; contains says whether it occurs; starts_with and ends_with compare the beginning and the end. None copies or returns an error. Chapter 33 writes starts by hand today. Related: FEAT-093, IMP-033. Names decided with the owner on 2026-12-22: s.find(x) gives usize?, and s.contains(x), s.starts_with(x) and s.ends_with(x) give bool. In the book: Chapter 16; the starts written by hand in Chapter 33 becomes starts_with, and the count_words of Chapter 5 stays, since it teaches how to walk a text.
+
+### FEAT-097: Replace a text inside a text
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-22, owner's request
+- **Plan**: grizzly_text_functions
+- **Closed**: 2026-12-24, plan grizzly_text_functions
+- **Description**: Asked by the owner on 2026-12-22, so that text stands level with Rust, which has replace: a function of Text that replaces every occurrence of a text by another. The result may be longer than the original, so a Text<N> returns an error when it does not fit and a Text with an allocator grows. To decide in the book: the form in place, the form that returns a copy with to_, as in FEAT-093, and one that replaces only the first occurrence. Names decided with the owner on 2026-12-22: t.replace(from, to) replaces every occurrence and t.replace_first(from, to) the first, both in place on Text and returning an error when the result does not fit; no form with to_. In the book: Chapter 16.
+
+### FEAT-098: Order two texts with <, <=, > and >=
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-22, owner's request
+- **Plan**: grizzly_text_functions
+- **Closed**: 2026-12-24, plan grizzly_text_functions
+- **Description**: Asked by the owner on 2026-12-22, so that text stands level with C (strcmp) and Rust: a < b between two str is refused today with E0201, and so is == (BUG-056). The order is the one of the bytes, which in UTF-8 is the order of the code points, and it makes str and Text Ord, so that a List of texts can be sorted with sort(). Starts in the book. No new name: the four operators. In the book: the str section of Chapter 6, and Appendix B.
+
+### FEAT-099: Search from the end and take a prefix or a suffix off a text
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-22, owner's request
+- **Plan**: grizzly_text_functions
+- **Closed**: 2026-12-24, plan grizzly_text_functions
+- **Description**: Asked by the owner on 2026-12-22, so that text stands level with Rust (rfind, strip_prefix, strip_suffix), on str and Text with no copy: the position of the last occurrence of a text inside another, or none; and the text without a given beginning or end, or none when it does not begin or end with it. The names follow FEAT-095 and are decided in the book. Names decided with the owner on 2026-12-22: s.find_last(x) gives usize?; s.strip_prefix(x) and s.strip_suffix(x) give str?, none when the text does not begin or end with x, so that if (line.strip_prefix("write ") is some rest) reads a command. In the book: Chapter 16.
+
+### FEAT-100: Say what a letter is: digit, letter, space, upper or lower case
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-22, owner's request
+- **Plan**: grizzly_text_functions
+- **Closed**: 2026-12-24, plan grizzly_text_functions
+- **Description**: Asked by the owner on 2026-12-22, so that text stands level with C (ctype.h) and Rust (is_ascii_digit, is_alphabetic and the others): functions that classify one byte in ASCII, with no table, and one letter of FEAT-096 in Unicode, with a table that enters only the programs that call them. The rule of the names is the one of FEAT-093: _ascii limits, no mark means Unicode. Starts in the book. Names decided with the owner on 2026-12-22: is_digit, is_letter, is_space, is_upper and is_lower on a rune, in Unicode; the same five with _ascii on a rune and on a u8, with no table. In the book: Chapter 16 for a u8 and Chapter 22 for a rune.
+
+### IMP-033: Split text into words, by a separator and into lines
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-15, v0.3.0-evaluation
+- **Plan**: grizzly_text_functions
+- **Closed**: 2026-12-24, plan grizzly_text_functions
+- **Description**: Weak point of the v0.3.0 evaluation (lines of code): probe takes 48 lines in Grizzly against 39 in C++, which splits words with a stream. Proposal: a way to walk the words of a str in the standard library, starting in the book. Extended by the owner on 2026-12-22, so that text stands level with Rust: the same way of walking the parts of a str serves a separator given by the program and the lines of a text; each part is a slice of the original, with no copy. Names decided with the owner on 2026-12-22: s.words() walks the words between spaces, s.split(sep) the parts between a separator and s.lines() the lines. In the book: Chapter 22, with the iterators.
+
+### IMP-053: A block copy with one check in std.mem, used by Text and the arena
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: grizzly_text_functions
+- **Closed**: 2026-12-24, plan grizzly_text_functions
+- **Description**: std/text.grz copies byte by byte in set and append, with a check per byte, and std/mem.grz does the same in the grow and the copy of the arena; clear of a Text with an allocator zeroes every byte it held. Proposal: a copy of one slice into another in std.mem that compares the lengths once and becomes one memcpy, used in those places; and find out whether clear of the form with an allocator can only set the count, since its comparison and its hash read only what the text holds. A candidate answer to IMP-037 (text_build at 1.35 times C).
+
+### FEAT-033: Module, growing and struct pools with handles
+- **Priority**: medium
+- **Epic**: EPIC-006
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_pools_and_drop
+- **Closed**: 2026-12-24, plan grizzly_pools_and_drop
+- **Description**: Module, growing and struct pools with handles.
+
+### FEAT-034: Drop and Linear
+- **Priority**: medium
+- **Epic**: EPIC-006
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_pools_and_drop
+- **Closed**: 2026-12-24, plan grizzly_pools_and_drop
+- **Description**: Drop and Linear.
+
+### ADJ-002: Chapters 24 and 26: an indirect call may change any pool unless its type says @pure or @changes
+- **Priority**: medium
+- **Epic**: EPIC-006
+- **Status**: done
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: grizzly_pools_and_drop
+- **Closed**: 2026-12-24, plan grizzly_pools_and_drop
+- **Description**: Replaces change 4 of the risk prototype report (specs/008-risk-prototype/report.md), which counted the pools of every function the program stores in a fn type or implements for an interface: a library would compile or not depending on what the whole program stores there, and the error would appear in code its user cannot change. The rule stays local, as Chapter 26 already says: a call through a stored fn value or a dyn is taken to change any pool; @pure on the fn type or on the function of the interface promises none; and the new attribute @changes(Jobs, Stats), written in the same two places, promises only those pools. The compiler asks the promise of every function stored there or written for the interface, and a caller counts only the pools named. @changes speaks of pools only; locks and waiting stay with @pure. There is no inference for private fn types for now; it can be added later, since it only accepts more programs. The stack rule of ADJ-003 still looks at the whole program, because it runs at the final build. Chapter 33 says that @pure and @changes are part of a public interface (adding @pure breaks who implements it, removing it breaks who calls it) and advises a library to choose on purpose for its public interfaces and fn parameters; Appendix D lists @changes. Decided by the owner on 2026-12-20; the decision record is written with the plan.
+
+### IMP-006: Module interfaces carry pool sets
+- **Priority**: medium
+- **Epic**: EPIC-005
+- **Status**: done
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: grizzly_pools_and_drop
+- **Closed**: 2026-12-24, plan grizzly_pools_and_drop
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 5: a module's public interface records the pools each public function changes, and a change to them recompiles its dependents (with FEAT-030). The second set of that change, the fn types the module stores values into, is no longer needed: since ADJ-002 was rewritten on 2026-12-20, an indirect call is checked from its type alone. Stage 5 (FEAT-030) left the place for it: every module summary has a `changes` set, empty until stage 6 fills it.
+
+### IMP-075: The last three programs behind Rust: probe, ring_buffer and iter_chain
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-24, v0.6.0, plan 3
+- **Plan**: grizzly_pools_and_drop
+- **Closed**: 2026-12-24, plan grizzly_pools_and_drop
+- **Description**: Measured on a GitHub runner with 30 runs, with Clang 18 and with the Clang 23 of the installer: probe 1.23 times Rust, ring_buffer 1.15 and iter_chain 1.09, all of them faster than C with the same Clang. probe reads its lines one byte at a time, and Rust looks for the line break by blocks: to try, a buffer of the runtime for the input. In ring_buffer, removing the two overflow checks changes nothing: to find out what Rust writes in another way. In iter_chain, the test of limit is made at each turn.
+
+### IMP-076: list_ops takes 2.3 times Rust on some processors
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-24, 2026-12-24, PR #150
+- **Plan**: grizzly_pools_and_drop
+- **Closed**: 2026-12-24, plan grizzly_pools_and_drop
+- **Description**: On two GitHub runners of the same day, with the same machine code, list_ops takes 0.129 s on one and 0.445 s on the other, where C goes from 0.104 to 0.128 and Rust from 0.154 to 0.190. The branch and dev give the same. Hypothesis, not measured: push writes the count of the list in memory at each turn and reads it back in the next, and the processors differ in how much that costs; or the read by vectors of numbers written one by one. To do: write the name of the processor in the report of bench/, reproduce it, and keep the count in a register in the loop. With IMP-075.
+
+### BUG-058: A struct with a slice of itself does not compile
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while testing BUG-049
+- **Plan**: grizzly_pools_and_drop
+- **Closed**: 2026-12-24, plan grizzly_pools_and_drop
+- **Description**: ref struct Tree { u32 value; const Tree[] kids; } is accepted by the checks. Until the performance plan of v0.6.0 the compiler ended with a stack overflow; now it gets to the C compiler, which refuses the header: the struct of the slice is written after the struct that has it, and its comparison is not declared. Trees and lists of nodes that borrow each other need it. To do: write the struct of a slice, which has only a pointer and a length, before what it points to, declare the comparisons before their bodies, and add cases that build, walk and compare a tree, in optionals and enums too.
+
+### BUG-059: The editor does not offer the parameter of a closure before a line that goes on with the chain
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, editor tests of PR #149
+- **Plan**: grizzly_pools_and_drop
+- **Closed**: 2026-12-24, plan grizzly_pools_and_drop
+- **Description**: With .filter(x => x still being written at the end of a line, and .map<u32>(x => { on the next one, the list of names does not have x: the next line is read as a part of the closure. Offer the names of the closure where the cursor is, whatever comes after.
+
+### BUG-060: A deferred statement reads what a return left changed
+- **Severity**: critical
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while writing Drop
+- **Plan**: grizzly_pools_and_drop
+- **Closed**: 2026-12-24, plan grizzly_pools_and_drop
+- **Description**: const u32[] s = all[0..1]; defer show(s); if (stop) { all.clear(); return; } compiles, and show reads memory that was given back. The borrow checker runs the deferred statements only at the end of the block, not at a return, a break, a continue or a try that fails. The end of a list whose elements own memory has the same gap.
+
+### BUG-061: take loses what the value it moves refers to
+- **Severity**: critical
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while writing Drop
+- **Plan**: grizzly_pools_and_drop
+- **Closed**: 2026-12-24, plan grizzly_pools_and_drop
+- **Description**: str[1] kept = { typed }; out = take(kept[0]); compiles when typed refers to a buffer of an inner block, and out is read after the buffer ends. take also changes a place while a reference to it is in use. The borrow checker does not look inside take.
+
+### BUG-062: The block of a try with else is not checked by the borrow checker
+- **Severity**: critical
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, while writing Linear
+- **Plan**: grizzly_pools_and_drop
+- **Closed**: 2026-12-24, plan grizzly_pools_and_drop
+- **Description**: keep(guard); try fails() else { io.println("{guard.id}"); } compiles, and the block uses a value that moved. When the try is a statement with no value, the block is never walked: moves, changes under a reference and references that outlive their value pass.
+
+### BUG-063: A list received as const ref can have its elements changed
+- **Severity**: critical
+- **Status**: done
+- **Found**: 2026-12-24, 2026-12-24, v0.5.1, while writing the pools of a struct
+- **Plan**: grizzly_pools_and_drop
+- **Closed**: 2026-12-24, plan grizzly_pools_and_drop
+- **Description**: void f(const ref List<List<u32>> all, const ref List<u32> first) { all[0] = other; first[0] } compiles: the block of a list with an allocator is taken for a slice that points elsewhere, so replacing an element frees memory that another reference still reads.
+
+### BUG-064: What was made for an expression is lost when a later try leaves it
+- **Severity**: high
+- **Status**: done
+- **Found**: 2026-12-24, v0.5.1, by the generated programs of moves (SC-006)
+- **Plan**: grizzly_pools_and_drop
+- **Closed**: 2026-12-24, plan grizzly_pools_and_drop
+- **Description**: f(make(1), try g()) with g failing never ends the value of make(1): the drop of a type with Drop does not run, and the memory of a list or a file is not given back. The same for the fields of a struct, the elements of an array and the value of an assignment whose place has a try.
+
+### IMP-077: A loop over a range counts in 64 bits what the program counts in 32, and one place of the code decides a comparison
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-24, bench/ on two GitHub runners, v0.6.0
+- **Plan**: -
+- **Closed**: 2026-12-25, pull request 152
+- **Description**: With the Clang of the installation, letters is 1.08 and ring_buffer 1.23 of Rust on one runner while they are 0.77 and 0.92 on another. In letters, the for over a range counts its turns in 64 bits and narrows the variable at every turn: let the variable count, in its own type. In ring_buffer the machine code is that of Rust and only the address of the loop differs: compare the versions with the code at several places (bench/places.py) before calling one of them slower.
+
+### BUG-065: What a type of another module has cannot be called through the module
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-25, v0.5.1, writing the integration program of v0.6.0
+- **Plan**: -
+- **Closed**: 2026-12-25, pull request 152
+- **Description**: import gauge; and then gauge.Error.Low(3), gauge.Point.new(3), gauge.Level(n), gauge.Level.sat(n) and gauge.Level.parse(text) are refused with E0201 or E0101, though Chapter 13 says that the items of a module are reached with its name in front. The same names work once the type is imported, and in a pattern or in a variant without data.
+
+### IMP-062: Time a candidate side by side with the previous release
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-22, v0.5.0-rc.4, MT-PERF-001
+- **Plan**: -
+- **Closed**: 2026-12-25, bench/places.py --against
+- **Description**: MT-PERF-001 compares a candidate with a table saved on another day and asks two runs to agree within 5%. On v0.5.0-rc.4 it ended Blocked on that criterion alone: the C programs themselves varied by up to 18% between runs, and five Grizzly to C ratios moved by more than 5%. Timing the programs built by two compilers side by side is what settled BUG-029. Proposal: the performance test of a candidate builds each program with the new compiler and with the previous release's, runs them alternately on the same machine and judges the candidate by the ratio between the two, so the noise falls on both alike; MT-PERF-001 then follows it.

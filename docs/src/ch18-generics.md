@@ -150,7 +150,8 @@ A declaração e os métodos ficam no mesmo lugar. Quem lê a struct vê o que e
 
 ```c,grizzly
 void log<S: Sensor>(ref S sensor) {
-    io.println("{}: {}", sensor.name(), sensor.read());
+    i32 value = sensor.read();
+    io.println("{}: {value}", sensor.name());
 }
 ```
 
@@ -158,6 +159,8 @@ void log<S: Sensor>(ref S sensor) {
 Thermometer probe = { .pin = 3 };
 log(&probe);
 ```
+
+A leitura tem uma linha só dela. O texto que `name` devolve pode ser uma parte do próprio sensor, e `read` altera o sensor. Com as duas chamadas no mesmo `println`, o texto ainda estaria esperando para ser escrito quando o sensor mudasse, e o compilador recusa isso (Capítulo 6).
 
 A declaração é obrigatória, por dois motivos.
 
@@ -301,6 +304,8 @@ Estas interfaces vêm com a linguagem, e os operadores e as coleções se apoiam
 
 Os tipos primitivos satisfazem as que fazem sentido para eles. Três delas são a única exceção à declaração obrigatória, porque o compilador as deduz dos campos, pela regra que você viu no Capítulo 8 para o `==`: uma struct ou um enum é `Eq`, `Hash` ou `Copy` quando todos os seus campos são. Elas não dependem de função nenhuma escrita por você, e portanto não há coincidência possível. É por isso que uma struct só de números já serve de chave num `Map`.
 
+Durante uma execução, dois valores iguais dão sempre o mesmo `hash()`. De uma execução para outra o número muda, porque depende do número secreto do Capítulo 16. Por isso, não guarde um `hash()` num arquivo nem o mande para outro programa.
+
 As outras você declara e escreve, e com isso os operadores passam a valer para o seu tipo:
 
 ```c,grizzly
@@ -380,7 +385,8 @@ Um molde gera uma cópia por tipo. Num programa com trinta tipos de sensor, `log
 
 ```c,grizzly
 void log(ref dyn Sensor sensor) {
-    io.println("{}: {}", sensor.name(), sensor.read());
+    i32 value = sensor.read();
+    io.println("{}: {value}", sensor.name());
 }
 ```
 

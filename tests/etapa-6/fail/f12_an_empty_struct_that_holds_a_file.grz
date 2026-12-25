@@ -1,0 +1,13 @@
+// expect-error: E0212 @ 11
+
+import std.fs;
+
+struct Log {
+    fs.File file;
+    u32 lines;
+}
+
+void main() {
+    Log log = {};
+    fs.write(&log.file, "a");
+}

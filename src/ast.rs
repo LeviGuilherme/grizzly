@@ -1,5 +1,6 @@
 //! The untyped syntax tree that the parser produces, one per module.
 
+use crate::lexer::Token;
 use crate::span::Span;
 
 #[derive(Debug, Clone)]
@@ -40,6 +41,31 @@ pub enum Item {
     Range(RangeDecl),
     Interface(InterfaceDecl),
     Extend(ExtendDecl),
+    /// The declaration itself: the types it makes come after it, as items
+    /// of the same module (`src/pools.rs`).
+    Pool(PoolDecl),
+}
+
+/// `pool Name : T[N];` (Chapter 24). The type and the length are kept as
+/// written, for the text of `src/std/pool.grz`.
+#[derive(Debug, Clone)]
+pub struct PoolDecl {
+    pub is_pub: bool,
+    pub name: String,
+    pub name_span: Span,
+    pub value: Vec<Token>,
+    pub size: PoolSize,
+    pub span: Span,
+}
+
+/// How many values a pool may have.
+#[derive(Debug, Clone)]
+pub enum PoolSize {
+    /// The number between the brackets.
+    Fixed(Vec<Token>),
+    /// As many as fit in the memory the allocator after `in` gives: a
+    /// constant, or a field of the struct the pool is in.
+    Grows(Vec<Token>),
 }
 
 /// `interface Name { functions }` (Chapter 18): the functions a type needs,
@@ -49,6 +75,9 @@ pub struct InterfaceDecl {
     pub is_pub: bool,
     pub name: String,
     pub name_span: Span,
+    /// The parameters between `<` and `>`, as `T` in `Iterator<T>`
+    /// (Chapter 22).
+    pub generics: Vec<GenericParam>,
     pub fns: Vec<FnDecl>,
     /// For each function: written without a body, so every type needs it.
     pub required: Vec<bool>,
@@ -121,6 +150,19 @@ pub struct FnDecl {
     /// result come from, and what the function stores in a parameter
     /// (Chapter 18).
     pub from: Option<Origins>,
+    /// For a function made a template by the loader: what it was written in.
+    pub owner: Option<Owner>,
+}
+
+/// Where a function that the loader made a template was written.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Owner {
+    /// With a body, in the interface of this name: `Self` is its first
+    /// parameter, and those of the interface follow.
+    Given(String),
+    /// A method with parameters of its own, in the struct or the enum of this
+    /// name and this number of parameters, which come first.
+    Method(String, usize),
 }
 
 /// A parameter, or a field reached from it, named in `from`: `text`,
@@ -148,7 +190,8 @@ pub struct Attr {
     /// The argument when it is one name, as `bounds` in `@trap(bounds)`.
     pub arg: Option<(String, Span)>,
     /// The arguments when they are names separated by commas, as
-    /// `data, count` in `@sequence(data, count)`.
+    /// `data, count` in `@sequence(data, count)`. A name of another module
+    /// has its module, `sched.Tasks`.
     pub names: Vec<(String, Span)>,
     /// Whether it was written with parentheses at all.
     pub has_args: bool,
@@ -167,16 +210,7 @@ pub struct Param {
     pub mode_span: Option<Span>,
 }
 
-/// How a parameter receives its argument (Chapter 6).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ParamMode {
-    /// A copy, or the ownership of a resource.
-    Value,
-    /// `ref T`: the caller's variable, lent for reading and writing.
-    Ref,
-    /// `const ref T`: the caller's value, lent for reading.
-    ConstRef,
-}
+pub use crate::types::ParamMode;
 
 #[derive(Debug, Clone)]
 pub struct StructDecl {
@@ -195,6 +229,9 @@ pub struct StructDecl {
     /// The `where T: I` conditions on its type parameters.
     pub bounds: Vec<Bound>,
     pub fields: Vec<FieldDecl>,
+    /// The pools declared inside the struct, one for each value of it. Each
+    /// one is a field too, of the type `Struct.Pool`.
+    pub pools: Vec<PoolDecl>,
     /// The functions written inside the struct, after the fields.
     pub fns: Vec<FnDecl>,
     /// The attributes written before it; only the standard library has
@@ -210,7 +247,19 @@ pub struct GenericParam {
     /// The type of a value parameter; `None` for a type parameter.
     pub value_ty: Option<TypeExpr>,
     /// `T: Eq + Show`, written in the list.
-    pub bounds: Vec<(String, Span)>,
+    pub bounds: Vec<BoundTy>,
+}
+
+/// What a type parameter must be: an interface, `Show` or `Iterator<T>`, or
+/// a function, `bool fn(u8)` (Chapters 18 and 22).
+#[derive(Debug, Clone)]
+pub struct BoundTy {
+    /// The interface, as `Show` or `mem.Allocator`; empty for a function.
+    pub name: String,
+    pub span: Span,
+    /// The arguments of an interface with parameters.
+    pub args: Vec<TypeExpr>,
+    pub func: Option<Box<TypeExpr>>,
 }
 
 /// `T: Eq + Show`, in a `where` or a conditional interface.
@@ -218,7 +267,7 @@ pub struct GenericParam {
 pub struct Bound {
     pub param: String,
     pub span: Span,
-    pub ifaces: Vec<(String, Span)>,
+    pub ifaces: Vec<BoundTy>,
 }
 
 /// An interface a struct declares: `Show`, or `Show if T: Show`.
@@ -227,6 +276,8 @@ pub struct IfaceDecl {
     pub module: Option<String>,
     pub name: String,
     pub span: Span,
+    /// The arguments of an interface with parameters.
+    pub args: Vec<TypeExpr>,
     pub cond: Vec<Bound>,
 }
 
@@ -273,11 +324,20 @@ pub enum TypeKind {
     Res(Box<TypeExpr>, Box<TypeExpr>),
     /// `dyn Sensor`: a value of any type that is a `Sensor`, behind a
     /// reference (Chapter 18).
-    Dyn(Option<String>, String),
+    Dyn(Option<String>, String, Vec<TypeExpr>),
+    /// `bool fn(u8)`: a function (Chapter 22).
+    Fn(Box<FnTypeExpr>),
     /// `ref T` (`true`: it writes) or `const ref T`, and `ref? T` and
     /// `const ref? T` (`true`: it may be `none`): a reference to one value,
     /// as a result or a local (Chapters 6 and 10).
     Ref(Box<TypeExpr>, bool, bool),
+}
+
+/// The type of a function: its result and the types of its parameters.
+#[derive(Debug, Clone)]
+pub struct FnTypeExpr {
+    pub ret: TypeExpr,
+    pub params: Vec<(ParamMode, TypeExpr)>,
 }
 
 /// The length of an array type: a number, or a constant expression over the
@@ -398,8 +458,10 @@ pub enum PatKind {
     Wild,
     /// A name: any value, kept in a new variable.
     Bind(String),
-    /// A fixed integer or character.
+    /// A fixed integer.
     Int(i128),
+    /// A fixed letter: a `rune`, or a number when it is of ASCII.
+    Char(char),
     /// A fixed text.
     Str(Vec<u8>),
     /// `Type.Variant`, with the patterns of its data when written.
@@ -520,7 +582,7 @@ pub enum ExprKind {
     Int(u128),
     Float(f64),
     Bool(bool),
-    Char(u8),
+    Char(char),
     Str(Vec<u8>),
     Name(String),
     Field(Box<Expr>, String, Span),
@@ -546,8 +608,25 @@ pub enum ExprKind {
     None,
     /// `try e`: every error union in `e` is unwrapped, and an error leaves.
     Try(Box<Expr>),
+    /// `b => b == 10`, `(a, b) => { ... }` or `[n] x => x + n`: a closure
+    /// (Chapter 22).
+    Closure(Box<Closure>),
     /// Stands in for an expression that failed to parse.
     Error,
+}
+
+#[derive(Debug, Clone)]
+pub struct Closure {
+    /// The names in brackets, copied into the closure.
+    pub carried: Option<Vec<(String, Span)>>,
+    pub params: Vec<(String, Span)>,
+    pub body: ClosureBody,
+}
+
+#[derive(Debug, Clone)]
+pub enum ClosureBody {
+    Expr(Expr),
+    Block(Block),
 }
 
 #[derive(Debug, Clone)]

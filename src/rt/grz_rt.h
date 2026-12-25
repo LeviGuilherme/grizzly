@@ -52,29 +52,78 @@
 /* The `u8` and `i8` of Grizzly, by their own names: a debugger shows them as
    numbers, not as characters. */
 typedef uint8_t grz_u8;
+/* A letter of Unicode. */
+typedef uint32_t grz_rune;
 typedef int8_t grz_i8;
+/* `rand_s`, the random numbers of Windows. */
+#if defined(_WIN32) && !defined(_CRT_RAND_S)
+#define _CRT_RAND_S
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-/* FNV-1a, the hash of `Hash` (Chapter 18): over the bytes of a value, and
-   over the hashes of the parts of a struct, one after another. */
-#define GRZ_FNV0 UINT64_C(14695981039346656037)
-static inline uint64_t grz_fnv(uint64_t h, const void *p, size_t n) {
-    const unsigned char *b = (const unsigned char *)p;
-    for (size_t i = 0; i < n; i++) {
-        h ^= b[i];
-        h *= UINT64_C(1099511628211);
-    }
-    return h;
+/* The hash of `Hash` (Chapter 18). Two secret numbers, drawn from the system
+ * when the program starts, enter every hash: whoever chooses the keys that a
+ * program receives cannot tell which ones fall in the same slot of a `Map`
+ * (ADR-0044). Without a system, as on a board, they stay the ones written in
+ * the program. */
+extern uint64_t grz_key[2];
+#define GRZ_KEY { UINT64_C(0x243F6A8885A308D3), UINT64_C(0x13198A2E03707345) }
+
+/* The product of two numbers, its high half folded into the low one. */
+static inline uint64_t grz_fold(uint64_t a, uint64_t b) {
+#if defined(__SIZEOF_INT128__)
+    __extension__ typedef unsigned __int128 grz_u128;
+    grz_u128 p = (grz_u128)a * b;
+    return (uint64_t)p ^ (uint64_t)(p >> 64);
+#else
+    uint64_t al = (uint32_t)a, ah = a >> 32, bl = (uint32_t)b, bh = b >> 32;
+    uint64_t ll = al * bl, lh = al * bh, hl = ah * bl;
+    uint64_t mid = (ll >> 32) + (uint32_t)lh + (uint32_t)hl;
+    uint64_t high = ah * bh + (lh >> 32) + (hl >> 32) + (mid >> 32);
+    return (mid << 32 | (uint32_t)ll) ^ high;
+#endif
 }
-static inline uint64_t grz_hash_mix(uint64_t h, uint64_t x) { return grz_fnv(h, &x, sizeof x); }
-/* The hash of an integer, a `bool` or an enum without data: one multiply by
-   the golden ratio of SplitMix64, and the high half folded into the low one,
-   which the slot of a map keeps (IMP-052). */
-static inline uint64_t grz_hash_int(uint64_t x) {
-    x *= UINT64_C(0x9E3779B97F4A7C15);
-    return x ^ (x >> 32);
+/* The hash of an integer, a `bool`, a letter or an enum without data. */
+static inline uint64_t grz_hash_int(uint64_t x) { return grz_fold(x ^ grz_key[0], grz_key[1]); }
+/* The hash of the parts of a value: `h` has the ones before `x`. */
+#define GRZ_HASH0 UINT64_C(0xA4093822299F31D0)
+static inline uint64_t grz_hash_mix(uint64_t h, uint64_t x) {
+    return grz_hash_int((h << 23 | h >> 41) ^ x);
+}
+/* The hash of bytes: SipHash-1-3, made for keys that come from outside. */
+static uint64_t grz_hash_bytes(const void *p, size_t n) {
+#define GRZ_ROTL(x, b) ((x) << (b) | (x) >> (64 - (b)))
+#define GRZ_SIP_ROUND                                                         \
+    a += b; b = GRZ_ROTL(b, 13); b ^= a; a = GRZ_ROTL(a, 32);                 \
+    c += d; d = GRZ_ROTL(d, 16); d ^= c;                                      \
+    a += d; d = GRZ_ROTL(d, 21); d ^= a;                                      \
+    c += b; b = GRZ_ROTL(b, 17); b ^= c; c = GRZ_ROTL(c, 32)
+    const unsigned char *s = (const unsigned char *)p;
+    uint64_t a = grz_key[0] ^ UINT64_C(0x736F6D6570736575);
+    uint64_t b = grz_key[1] ^ UINT64_C(0x646F72616E646F6D);
+    uint64_t c = grz_key[0] ^ UINT64_C(0x6C7967656E657261);
+    uint64_t d = grz_key[1] ^ UINT64_C(0x7465646279746573);
+    uint64_t last = (uint64_t)n << 56;
+    for (; n >= 8; s += 8, n -= 8) {
+        uint64_t m;
+        memcpy(&m, s, 8);
+        d ^= m;
+        GRZ_SIP_ROUND;
+        a ^= m;
+    }
+    for (size_t i = 0; i < n; i++) last |= (uint64_t)s[i] << (8 * i);
+    d ^= last;
+    GRZ_SIP_ROUND;
+    a ^= last;
+    c ^= 0xFF;
+    GRZ_SIP_ROUND;
+    GRZ_SIP_ROUND;
+    GRZ_SIP_ROUND;
+    return a ^ b ^ c ^ d;
+#undef GRZ_SIP_ROUND
+#undef GRZ_ROTL
 }
 
 /* A trap ends the program: `noreturn` lets the C compiler drop everything
@@ -93,13 +142,28 @@ static _Noreturn GRZ_COLD void grz_trap(const char *kind, const char *file, int 
     exit(101);
 }
 
+/* On arm64 an unsigned sum is checked by comparing it with a part of it: the C
+ * compiler uses the carry of the sum itself, and the builtin leaves a second sum
+ * in a loop. On x86-64 the builtin gives the better loop. */
+#if defined(__aarch64__)
+#define GRZ_CARRY 1
+#else
+#define GRZ_CARRY 0
+#endif
+
 /* Arithmetic for one integer type: checked (trap `overflow`), wrapping and
  * saturating variants of +, -, * and unary -, plus division, remainder and
  * shifts, which trap the same way in every variant. */
 #define GRZ_INT_OPS(N, T, U, MIN, MAX, SIGNED, WIDTH)                                  \
+    /* Whether adding or taking `n` in all cannot overflow. */                         \
+    static inline bool grz_room_##N(T a, uint64_t n) {                                 \
+        return n <= (uint64_t)(MAX) / 2 && a <= (T)((MAX) - (T)n) &&                   \
+               (!(SIGNED) || a >= (T)((MIN) + (T)n));                                  \
+    }                                                                                  \
     static inline T grz_add_##N(T a, T b, const char *f, int l) {                      \
-        T r;                                                                           \
-        if (__builtin_add_overflow(a, b, &r)) grz_trap("overflow", f, l);              \
+        T r = (T)((U)a + (U)b);                                                        \
+        if ((SIGNED) || !GRZ_CARRY ? __builtin_add_overflow(a, b, &r) : r < b)         \
+            grz_trap("overflow", f, l);                                                \
         return r;                                                                      \
     }                                                                                  \
     static inline T grz_sub_##N(T a, T b, const char *f, int l) {                      \
@@ -352,6 +416,41 @@ static inline size_t grz_index_u(uint64_t i, uint64_t n, const char *f, int l) {
     return (size_t)i;
 }
 
+/* A value of a type with `Drop` that is used: `take` leaves an empty place
+ * (trap `empty`). */
+static inline void grz_here_is(bool live, const char *f, int l) {
+    if (!live) grz_trap("empty", f, l);
+}
+
+/* The place of a handle in a pool, whose use must be the one the place has now
+ * (trap `handle`). */
+static inline size_t grz_pool_place(const uint64_t *uses, uint64_t bits, const char *f, int l) {
+    size_t at = (size_t)(bits & 0xffff);
+    if (uses[at] != bits >> 16) grz_trap("handle", f, l);
+    return at;
+}
+
+/* The same for a pool that grows, whose handle has 32 bits for each part. */
+static inline size_t grz_pool_place_wide(const uint64_t *uses, uint64_t bits, const char *f, int l) {
+    size_t at = (size_t)(bits & 0xffffffff);
+    if (uses[at] != bits >> 32) grz_trap("handle", f, l);
+    return at;
+}
+
+/* The same for a pool of a struct, whose number the handle has. A pool with no
+ * number never had a value. */
+static inline size_t grz_pool_place_of(const uint64_t *uses, uint64_t pool, uint64_t of,
+                                       uint64_t bits, const char *f, int l) {
+    if (pool != of || of == 0) grz_trap("handle", f, l);
+    return grz_pool_place_wide(uses, bits, f, l);
+}
+
+/* The number of a pool of a struct, never the same twice in a program. */
+static inline uint64_t grz_pool_number(void) {
+    static uint64_t last;
+    return ++last;
+}
+
 /* A slice: a pointer to the first element and the number of elements. `str`
  * is a slice of bytes. */
 typedef struct grz_sl_u8 {
@@ -447,6 +546,292 @@ static inline void grz_slice_check(uint64_t lo, uint64_t hi, uint64_t n, const c
     if (lo > hi || hi > n) grz_trap("bounds", f, l);
 }
 
+/* The bytes of `from` over the beginning of `to` (trap `bounds` when they do
+ * not fit). */
+static inline void grz_copy(grz_sl_u8 to, grz_sl_u8 from, const char *f, int l) {
+    if (from.len > to.len) grz_trap("bounds", f, l);
+    if (from.len > 0) memmove(to.ptr, from.ptr, from.len);
+}
+
+/* Whether `n` bytes are the same. Most texts that are compared are short, and
+ * up to 16 bytes two reads, which may share bytes, cost less than the call. */
+static inline bool grz_same(const uint8_t *a, const uint8_t *b, size_t n) {
+    if (n > 16) return a[0] == b[0] && memcmp(a, b, n) == 0;
+    if (n >= 8) {
+        uint64_t p, q, r, s;
+        memcpy(&p, a, 8);
+        memcpy(&q, b, 8);
+        memcpy(&r, a + n - 8, 8);
+        memcpy(&s, b + n - 8, 8);
+        return ((p ^ q) | (r ^ s)) == 0;
+    }
+    if (n >= 4) {
+        uint32_t p, q, r, s;
+        memcpy(&p, a, 4);
+        memcpy(&q, b, 4);
+        memcpy(&r, a + n - 4, 4);
+        memcpy(&s, b + n - 4, 4);
+        return ((p ^ q) | (r ^ s)) == 0;
+    }
+    return n == 0 || (a[0] == b[0] && a[n / 2] == b[n / 2] && a[n - 1] == b[n - 1]);
+}
+
+/* The order of two texts, which in UTF-8 is that of the numbers of their
+ * letters: below 0 when `a` comes first. */
+static inline int grz_order(grz_sl_u8 a, grz_sl_u8 b) {
+    size_t n = a.len < b.len ? a.len : b.len;
+    int r = n == 0 ? 0 : memcmp(a.ptr, b.ptr, n);
+    return r != 0 ? r : (a.len > b.len) - (a.len < b.len);
+}
+
+/* Two-Way (Crochemore and Perrin): the search whose time grows with the text
+ * whatever is searched, with no memory. From the end when `rev`. */
+static size_t grz_two_way(const uint8_t *s, size_t n, const uint8_t *x, size_t m, bool rev) {
+#define GRZ_S(i) s[rev ? n - 1 - (i) : (i)]
+#define GRZ_X(i) x[rev ? m - 1 - (i) : (i)]
+    size_t cut = 0, period = 1;
+    for (int order = 0; order < 2; order++) {
+        /* `at` is one past the beginning of the largest end of `x` so far. */
+        size_t at = 0, next = 1, k = 0, p = 1;
+        while (next + k < m) {
+            uint8_t a = GRZ_X(at + k), b = GRZ_X(next + k);
+            if (a == b) {
+                if (++k == p) {
+                    next += p;
+                    k = 0;
+                }
+            } else if (order == 0 ? a > b : a < b) {
+                next += k + 1;
+                k = 0;
+                p = next - at;
+            } else {
+                at = next++;
+                k = 0;
+                p = 1;
+            }
+        }
+        if (order == 0 || at > cut) {
+            cut = at;
+            period = p;
+        }
+    }
+    bool repeats = cut + period <= m;
+    for (size_t i = 0; repeats && i < cut; i++) repeats = GRZ_X(i) == GRZ_X(i + period);
+    if (!repeats) period = (cut > m - cut ? cut : m - cut) + 1;
+    size_t known = 0;
+    for (size_t at = 0; at <= n - m;) {
+        size_t k = cut > known ? cut : known;
+        while (k < m && GRZ_X(k) == GRZ_S(at + k)) k++;
+        if (k < m) {
+            at += k - cut + 1;
+            known = 0;
+        } else {
+            k = cut;
+            while (k > known && GRZ_X(k - 1) == GRZ_S(at + k - 1)) k--;
+            if (k <= known) return at;
+            at += period;
+            known = repeats ? m - period : 0;
+        }
+    }
+    return SIZE_MAX;
+#undef GRZ_S
+#undef GRZ_X
+}
+/* Whether some of the 8 bytes of `v` is 0. */
+static inline bool grz_some_zero(uint64_t v) {
+    return ((v - UINT64_C(0x0101010101010101)) & ~v & UINT64_C(0x8080808080808080)) != 0;
+}
+/* The first of 8 positions from `s` on, or the last when `rev`, where `x` is,
+ * or 8. `cost` grows with the bytes compared in vain. */
+static inline size_t grz_among_8(const uint8_t *s, const uint8_t *x, size_t last, bool rev,
+                                 size_t *cost) {
+    uint64_t ones = UINT64_C(0x0101010101010101), low = ones * 0x7F, u, v;
+    memcpy(&u, s, 8);
+    memcpy(&v, s + last, 8);
+    /* A byte of `v` is 0 where the first and the last byte of `x` both are,
+     * and only the high bit of that byte is 1 in `hits`. */
+    v = (u ^ x[0] * ones) | (v ^ x[last] * ones);
+    uint64_t hits = ~(((v & low) + low) | v | low);
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+    bool up = rev;
+#else
+    bool up = !rev;
+#endif
+    while (hits != 0) {
+        int bit = up ? __builtin_ctzll(hits) : 63 - __builtin_clzll(hits);
+        size_t at = (size_t)(up == rev ? 7 - bit / 8 : bit / 8), k = 1;
+        while (k + 8 <= last && memcmp(s + at + k, x + k, 8) == 0) k += 8;
+        while (k < last && s[at + k] == x[k]) k++;
+        if (k >= last) return at;
+        *cost += k;
+        hits &= ~(UINT64_C(1) << bit);
+    }
+    return 8;
+}
+/* The position of the first `x` in `s`, or of the last when `rev`, and
+ * SIZE_MAX when there is none. The first and the last byte of `x` are
+ * compared at 32 positions at a time, in a loop the C compiler turns into
+ * vectors, then at 8, and the others only where both are there. When these
+ * comparisons cost more than the walk, `grz_two_way` goes on. */
+static inline size_t grz_search(const uint8_t *s, size_t n, const uint8_t *x, size_t m, bool rev) {
+    if (m > n) return SIZE_MAX;
+    if (m == 0) return rev ? n : 0;
+    size_t last = m - 1, places = n - last, done = 0, cost = 0;
+    if (places < 8) {
+        for (; done < places; done++) {
+            size_t at = rev ? places - 1 - done : done;
+            if (s[at] == x[0] && s[at + last] == x[last] && memcmp(s + at, x, m) == 0) return at;
+        }
+        return SIZE_MAX;
+    }
+    while (done < places) {
+        size_t left = places - done, width = left >= 32 ? 32 : 8;
+        if (width == 32) {
+            const uint8_t *p = s + (rev ? left - 32 : done);
+            uint8_t any = 0;
+            for (size_t i = 0; i < 32; i++) any |= (uint8_t)((p[i] == x[0]) & (p[last + i] == x[last]));
+            if (!any) {
+                done += 32;
+                continue;
+            }
+        }
+        for (size_t end = done + width; done < end; done += 8) {
+            /* The last 8 positions may have some already seen. */
+            size_t seen = places - done < 8 ? places - 8 : done;
+            size_t from = rev ? places - 8 - seen : seen;
+            size_t at = grz_among_8(s + from, x, last, rev, &cost);
+            if (at < 8) return from + at;
+        }
+        if (cost > 4096 && cost / 8 > done && done < places) {
+            size_t at = grz_two_way(rev ? s : s + done, n - done, x, m, rev);
+            if (at == SIZE_MAX) return at;
+            return rev ? n - done - at - m : done + at;
+        }
+    }
+    return SIZE_MAX;
+}
+static size_t grz_find_text(const uint8_t *s, size_t n, const uint8_t *x, size_t m) {
+    return grz_search(s, n, x, m, false);
+}
+static size_t grz_find_last(grz_sl_u8 s, grz_sl_u8 x) {
+    return grz_search(s.ptr, s.len, x.ptr, x.len, true);
+}
+static inline size_t grz_find(grz_sl_u8 s, grz_sl_u8 x) {
+    if (x.len != 1) return grz_find_text(s.ptr, s.len, x.ptr, x.len);
+    const uint8_t *p = s.len == 0 ? NULL : (const uint8_t *)memchr(s.ptr, x.ptr[0], s.len);
+    return p == NULL ? SIZE_MAX : (size_t)(p - s.ptr);
+}
+
+/* The bytes at the start of `p` that begin one letter of UTF-8 (RFC 3629), as
+ * far as they go: the whole letter when `*whole`, else the piece that U+FFFD
+ * takes the place of, one byte at least. `n` is not 0. */
+static inline size_t grz_utf8_letter(const uint8_t *p, size_t n, bool *whole) {
+    uint8_t c = p[0];
+    size_t need = c < 0x80 ? 1 : c < 0xC2 ? 0 : c < 0xE0 ? 2 : c < 0xF0 ? 3 : c < 0xF5 ? 4 : 0;
+    /* The second byte excludes the long forms, the surrogates and what is
+     * past U+10FFFF. */
+    uint8_t lo = c == 0xE0 ? 0xA0 : c == 0xF0 ? 0x90 : 0x80;
+    uint8_t hi = c == 0xED ? 0x9F : c == 0xF4 ? 0x8F : 0xBF;
+    size_t i = 1;
+    while (i < need && i < n && p[i] >= lo && p[i] <= hi) {
+        lo = 0x80;
+        hi = 0xBF;
+        i++;
+    }
+    *whole = i == need;
+    return i;
+}
+/* The length of the longest beginning of the bytes that is valid UTF-8.
+ * Eight bytes of ASCII are looked at together. GCC, when it copies this into
+ * a caller with a short constant text, warns about a read past the text in
+ * the branch that never runs, so there it stays a function. */
+#if defined(__GNUC__) && !defined(__clang__)
+__attribute__((noinline, noclone))
+#endif
+static size_t grz_utf8_len(const uint8_t *p, size_t n) {
+    size_t i = 0;
+    while (i < n) {
+        uint64_t w;
+        if (p[i] < 0x80) {
+            while (n - i >= sizeof w) {
+                memcpy(&w, p + i, sizeof w);
+                if (w & UINT64_C(0x8080808080808080)) break;
+                i += sizeof w;
+            }
+            while (i < n && p[i] < 0x80) i++;
+            continue;
+        }
+        bool whole;
+        size_t k = grz_utf8_letter(p + i, n - i, &whole);
+        if (!whole) break;
+        i += k;
+    }
+    return i;
+}
+static inline size_t grz_utf8_bad(const uint8_t *p, size_t n) {
+    bool whole;
+    return n == 0 ? 0 : grz_utf8_letter(p, n, &whole);
+}
+
+/* Whether the `n` bytes, at least one, are the start of a letter that is
+ * missing its last bytes. */
+static inline bool grz_utf8_open(const uint8_t *p, size_t n) {
+    bool whole;
+    return p[0] >= 0xC2 && p[0] < 0xF5 && grz_utf8_letter(p, n, &whole) == n && !whole;
+}
+
+/* A letter of Unicode: a number up to U+10FFFF that is not a surrogate. */
+static inline bool grz_is_rune(uint32_t n) { return n < 0xD800 || (n > 0xDFFF && n <= 0x10FFFF); }
+/* How many bytes a letter takes in UTF-8. */
+static inline size_t grz_rune_len(grz_rune r) {
+    return r < 0x80 ? 1 : r < 0x800 ? 2 : r < 0x10000 ? 3 : 4;
+}
+/* The letter that starts at `p + *at`, in bytes known to be valid UTF-8. `*at`
+ * goes past it. */
+static inline grz_rune grz_next_rune(const uint8_t *p, size_t *at) {
+    p += *at;
+    uint32_t c = p[0];
+    if (c < 0x80) {
+        *at += 1;
+        return c;
+    }
+    if (c < 0xE0) {
+        *at += 2;
+        return (c & 0x1F) << 6 | (p[1] & 0x3F);
+    }
+    uint32_t low = (uint32_t)(p[1] & 0x3F) << 6 | (p[2] & 0x3F);
+    if (c < 0xF0) {
+        *at += 3;
+        return (c & 0x0F) << 12 | low;
+    }
+    *at += 4;
+    return (c & 0x07) << 18 | low << 6 | (p[3] & 0x3F);
+}
+/* The letter in UTF-8, in `grz_rune_len(r)` bytes at `p`. */
+static inline void grz_put_rune(uint8_t *p, grz_rune r) {
+    if (r < 0x80) {
+        p[0] = (uint8_t)r;
+    } else if (r < 0x800) {
+        p[0] = (uint8_t)(0xC0 | r >> 6);
+        p[1] = (uint8_t)(0x80 | (r & 0x3F));
+    } else if (r < 0x10000) {
+        p[0] = (uint8_t)(0xE0 | r >> 12);
+        p[1] = (uint8_t)(0x80 | (r >> 6 & 0x3F));
+        p[2] = (uint8_t)(0x80 | (r & 0x3F));
+    } else {
+        p[0] = (uint8_t)(0xF0 | r >> 18);
+        p[1] = (uint8_t)(0x80 | (r >> 12 & 0x3F));
+        p[2] = (uint8_t)(0x80 | (r >> 6 & 0x3F));
+        p[3] = (uint8_t)(0x80 | (r & 0x3F));
+    }
+}
+
+/* A position `at` where a text of `n` bytes is cut (trap `utf8`): the byte
+ * there must not be one that continues a letter. */
+static inline void grz_cut_check(const uint8_t *p, uint64_t at, uint64_t n, const char *f, int l) {
+    if (at < n && (p[at] & 0xC0) == 0x80) grz_trap("utf8", f, l);
+}
+
 /* Output used by `std.io`. Standard output keeps the C library's buffer;
  * `grz_out_pending` says something was written since the last flush, so
  * reading a line flushes only when there is a question or an answer to show
@@ -536,9 +921,11 @@ static inline bool grz_parse_f32(grz_sl_u8 s, float *out) {
     *out = v;
     return (v - v) == (v - v);
 }
-/* The place in the program of the last call into the standard library: a
- * check that fails inside `std.list`, `std.text` or `std.map` reports the
- * line that called it, which is where the defect is (Chapter 16). */
+/* The place in the program of a call into the standard library: a check that
+ * fails inside `std.list`, `std.text` or `std.map` reports the line that called
+ * it, which is where the defect is (Chapter 16). A call that names its function
+ * gives the place as a parameter. The variable holds it for the others: a call
+ * through an address, a drop, and a derived `==` or hash. */
 typedef struct grz_site {
     const char *file;
     int line;
@@ -558,19 +945,65 @@ static inline void grz_out(const void *p, size_t n) {
     grz_out_pending = true;
     if (n > 0) fwrite(p, 1, n, stdout);
 }
-static inline void grz_print_s(int64_t v) {
-    char b[32];
-    int n = snprintf(b, sizeof b, "%lld", (long long)v);
-    grz_out(b, (size_t)n);
+/* The decimal digits of a number, two at a time, at the end of `b`, and
+ * where they start. */
+static inline size_t grz_digits(char b[20], uint64_t v) {
+    static const char two[201] =
+        "0001020304050607080910111213141516171819"
+        "2021222324252627282930313233343536373839"
+        "4041424344454647484950515253545556575859"
+        "6061626364656667686970717273747576777879"
+        "8081828384858687888990919293949596979899";
+    size_t at = 20;
+    while (v >= 100) {
+        at -= 2;
+        memcpy(b + at, two + v % 100 * 2, 2);
+        v /= 100;
+    }
+    if (v >= 10) {
+        at -= 2;
+        memcpy(b + at, two + v * 2, 2);
+    } else {
+        b[--at] = (char)('0' + v);
+    }
+    return at;
 }
 static inline void grz_print_u(uint64_t v) {
-    char b[32];
-    int n = snprintf(b, sizeof b, "%llu", (unsigned long long)v);
-    grz_out(b, (size_t)n);
+    char b[20];
+    size_t at = grz_digits(b, v);
+    grz_out(b + at, 20 - at);
+}
+static inline void grz_print_s(int64_t v) {
+    char b[21];
+    size_t at = 1 + grz_digits(b + 1, v < 0 ? 0 - (uint64_t)v : (uint64_t)v);
+    if (v < 0) b[--at] = '-';
+    grz_out(b + at, 21 - at);
 }
 static inline void grz_print_bool(bool v) {
     if (v) grz_out("true", 4); else grz_out("false", 5);
 }
+static inline void grz_print_rune(grz_rune r) {
+    uint8_t b[4];
+    grz_put_rune(b, r);
+    grz_out(b, grz_rune_len(r));
+}
+/* A number in hexadecimal, with at least `n` digits, at the end of `b`, and
+ * where it starts. */
+static inline size_t grz_hex(uint8_t b[64], uint64_t v, size_t n) {
+    size_t at = 64;
+    while (v != 0 || 64 - at < n) {
+        b[--at] = (uint8_t)"0123456789abcdef"[v & 15];
+        v >>= 4;
+    }
+    return at;
+}
+static inline void grz_print_x(uint64_t v, size_t n) {
+    uint8_t b[64];
+    size_t at = grz_hex(b, v, n);
+    grz_out(b + at, 64 - at);
+}
+/* A byte as a letter: from 128 up it is none, and U+FFFD takes its place. */
+static inline void grz_print_c(uint8_t c) { grz_print_rune(c < 0x80 ? c : 0xFFFD); }
 static inline void grz_print_f(double v) {
     char b[64];
     int n = snprintf(b, sizeof b, "%g", v);
@@ -580,9 +1013,27 @@ static inline void grz_print_text(const char *s, size_t n) { grz_out(s, n); }
 static inline void grz_print_nl(void) { grz_out("\n", 1); }
 static inline void grz_print_str(grz_sl_u8 s) { grz_out(s.ptr, s.len); }
 /* The same writers for standard error, used when `main` returns an error. */
-static inline void grz_eprint_s(int64_t v) { fprintf(stderr, "%lld", (long long)v); }
-static inline void grz_eprint_u(uint64_t v) { fprintf(stderr, "%llu", (unsigned long long)v); }
+static inline void grz_eprint_u(uint64_t v) {
+    char b[20];
+    size_t at = grz_digits(b, v);
+    fwrite(b + at, 1, 20 - at, stderr);
+}
+static inline void grz_eprint_s(int64_t v) {
+    if (v < 0) fputc('-', stderr);
+    grz_eprint_u(v < 0 ? 0 - (uint64_t)v : (uint64_t)v);
+}
 static inline void grz_eprint_bool(bool v) { fputs(v ? "true" : "false", stderr); }
+static inline void grz_eprint_rune(grz_rune r) {
+    uint8_t b[4];
+    grz_put_rune(b, r);
+    fwrite(b, 1, grz_rune_len(r), stderr);
+}
+static inline void grz_eprint_x(uint64_t v, size_t n) {
+    uint8_t b[64];
+    size_t at = grz_hex(b, v, n);
+    fwrite(b + at, 1, 64 - at, stderr);
+}
+static inline void grz_eprint_c(uint8_t c) { grz_eprint_rune(c < 0x80 ? c : 0xFFFD); }
 static inline void grz_eprint_f(double v) { fprintf(stderr, "%g", v); }
 static inline void grz_eprint_text(const char *s, size_t n) { fwrite(s, 1, n, stderr); }
 static inline void grz_eprint_str(grz_sl_u8 s) {
@@ -659,6 +1110,15 @@ __declspec(dllimport) int GRZ_WINAPI WideCharToMultiByte(unsigned page, unsigned
                                                          const wchar_t *wide, int wide_n,
                                                          char *out, int out_n,
                                                          const char *fallback, int *used);
+__declspec(dllimport) int GRZ_WINAPI MultiByteToWideChar(unsigned page, unsigned long flags,
+                                                         const char *text, int text_n,
+                                                         wchar_t *wide, int wide_n);
+__declspec(dllimport) wchar_t *GRZ_WINAPI GetCommandLineW(void);
+__declspec(dllimport) wchar_t **GRZ_WINAPI CommandLineToArgvW(const wchar_t *line, int *n);
+__declspec(dllimport) void *GRZ_WINAPI LocalFree(void *block);
+#if defined(_MSC_VER)
+#pragma comment(lib, "shell32")
+#endif
 /* The state of the console, defined once, next to the C `main`: the code
  * page to put back (0 when nothing was changed), and the console's standard
  * input with the UTF-8 of the text read from it and not yet used. */
@@ -727,16 +1187,100 @@ static int grz_console_getc(void) {
 #define GRZ_CONSOLE_IN(f) ((f) == stdin && grz_console.in != NULL)
 #endif
 
+/* Draws the secret of the hashes (`grz_key`). The fuzzer keeps the ones of the
+ * program, so that an input always takes the same path. */
+#if defined(_WIN32)
+static bool grz_random(void *p, size_t n) {
+    unsigned char *b = (unsigned char *)p;
+    for (size_t i = 0; i < n; i += sizeof(unsigned)) {
+        unsigned v;
+        if (rand_s(&v) != 0) return false;
+        memcpy(b + i, &v, sizeof v);
+    }
+    return true;
+}
+#elif defined(__unix__) || defined(__APPLE__)
+/* In every C library of today, and hidden by strict POSIX. */
+extern int getentropy(void *, size_t);
+static bool grz_random(void *p, size_t n) { return getentropy(p, n) == 0; }
+#else
+static bool grz_random(void *p, size_t n) { return (void)p, (void)n, false; }
+#endif
+static void grz_draw_key(void) {
+#if !defined(GRZ_FUZZ)
+    uint64_t key[2];
+    if (!grz_random(key, sizeof key)) return;
+    grz_key[0] = key[0];
+    /* Odd, so that no product loses the low bits. */
+    grz_key[1] = key[1] | 1;
+#endif
+}
+
 /* Called first by the C `main`. Standard input gets a 64 KiB buffer instead
  * of the C library's few KiB, so a program that reads a lot makes few read
  * calls; a read from a terminal or a pipe still returns what is there, so an
  * interactive program does not wait for the buffer to fill (IMP-017). */
 static void grz_start(void) {
+    grz_draw_key();
     static char in[1 << 16];
     setvbuf(stdin, in, _IOFBF, sizeof in);
 #if defined(GRZ_CONSOLE)
     grz_console_start();
 #endif
+}
+/* The arguments of a `main` that takes them (Chapter 21): what was typed
+ * after the name of the program, each a valid text. They live until the
+ * program ends, and the block is kept in a static, so that it is never
+ * reported as a leak. An argument that is not valid text stops the program
+ * before its `main`. */
+static inline void grz_args_stop(const char *what, size_t at) {
+    fflush(stdout);
+    if (at > 0) {
+        fprintf(stderr, "error: argument %zu of the program %s\n", at, what);
+    } else {
+        fprintf(stderr, "error: %s\n", what);
+    }
+    fflush(stderr);
+    exit(1);
+}
+static inline grz_sl_u8 *grz_args(int argc, char **argv, size_t *n) {
+    static grz_sl_u8 *args = NULL;
+    *n = 0;
+#if defined(GRZ_CONSOLE)
+    /* `argv` is in the code page of the system, which has no place for most
+     * letters: the line is read in UTF-16. */
+    (void)argv;
+    wchar_t **wide = CommandLineToArgvW(GetCommandLineW(), &argc);
+    if (!wide) grz_args_stop("no memory for the arguments of the program", 0);
+#endif
+    if (argc > 1) {
+        size_t count = (size_t)argc - 1;
+        args = (grz_sl_u8 *)malloc(count * sizeof *args);
+        if (!args) grz_args_stop("no memory for the arguments of the program", 0);
+        for (size_t i = 0; i < count; i++) {
+#if defined(GRZ_CONSOLE)
+            /* 0x80: half of a surrogate pair is an error. The size counts
+             * the zero at the end, so only an error gives 0. */
+            int size = WideCharToMultiByte(GRZ_CP_UTF8, 0x80, wide[i + 1], -1, NULL, 0, NULL, NULL);
+            if (size <= 0) grz_args_stop("is not valid text", i + 1);
+            char *text = (char *)malloc((size_t)size);
+            if (!text) grz_args_stop("no memory for the arguments of the program", 0);
+            WideCharToMultiByte(GRZ_CP_UTF8, 0x80, wide[i + 1], -1, text, size, NULL, NULL);
+#else
+            char *text = argv[i + 1];
+#endif
+            args[i].ptr = (uint8_t *)text;
+            args[i].len = strlen(text);
+            if (grz_utf8_len(args[i].ptr, args[i].len) != args[i].len) {
+                grz_args_stop("is not valid UTF-8", i + 1);
+            }
+        }
+        *n = count;
+    }
+#if defined(GRZ_CONSOLE)
+    LocalFree(wide);
+#endif
+    return args;
 }
 static inline void grz_flush_pending(void) {
     if (grz_out_pending) {
@@ -746,8 +1290,10 @@ static inline void grz_flush_pending(void) {
 }
 
 /* One line of `in` into `buf`, without the line break. A line longer than the
- * buffer is cut to its size; the rest of the line is skipped. At the end of
- * the input the line is empty. */
+ * buffer is cut to its size, with `*over` on; the rest of the line is skipped.
+ * At the end of the input the line is empty. `*ascii` says that no byte has
+ * its high bit: the line is then text, and is not looked at again, which a
+ * program that reads millions of short lines would pay for. */
 /* The stream is locked once per line, and its bytes are read without a lock
  * each, as fgets does inside the C library (IMP-011). Windows keeps getc. */
 #if defined(_WIN32)
@@ -759,25 +1305,92 @@ static inline void grz_flush_pending(void) {
 #define GRZ_GETC(in) getc(in)
 #endif
 #else
-#define GRZ_LOCK(in) flockfile(in)
-#define GRZ_UNLOCK(in) funlockfile(in)
+/* The two calls cost as much as a short line, so a program that never had a
+ * second thread, which glibc tells, makes none (IMP-075). */
+#if defined(__GLIBC__) && defined(__has_include)
+#if __has_include(<sys/single_threaded.h>)
+#include <sys/single_threaded.h>
+#define GRZ_ALONE (__libc_single_threaded != 0)
+#endif
+#endif
+#if !defined(GRZ_ALONE)
+#define GRZ_ALONE false
+#endif
+#define GRZ_LOCK(in) const bool grz_alone = GRZ_ALONE; if (!grz_alone) flockfile(in)
+#define GRZ_UNLOCK(in) if (!grz_alone) funlockfile(in)
 #define GRZ_GETC(in) getc_unlocked(in)
 #endif
-static grz_sl_u8 grz_read_line_from(FILE *in, grz_sl_u8 buf) {
+/* The bytes a file already has in its buffer, where the C library shows them
+ * in its headers for its own `getc`. */
+#if defined(__GLIBC__)
+#define GRZ_AHEAD(in) ((size_t)((in)->_IO_read_end - (in)->_IO_read_ptr))
+#define GRZ_AHEAD_AT(in) ((const uint8_t *)(in)->_IO_read_ptr)
+#define GRZ_AHEAD_SKIP(in, n) ((in)->_IO_read_ptr += (n))
+#elif defined(__APPLE__)
+#define GRZ_AHEAD(in) ((size_t)((in)->_r > 0 ? (in)->_r : 0))
+#define GRZ_AHEAD_AT(in) ((const uint8_t *)(in)->_p)
+#define GRZ_AHEAD_SKIP(in, n) ((in)->_p += (n), (in)->_r -= (int)(n))
+#endif
+#if defined(GRZ_AHEAD)
+/* The start of a line that is in the buffer of the file, until the line, the
+ * buffer or the space ends: `getc` would change the file at each byte. The
+ * end of the line stays in the file. */
+static inline size_t grz_read_ahead(FILE *in, grz_sl_u8 buf, int *all) {
+    const uint8_t *from = GRZ_AHEAD_AT(in);
+    size_t n = 0, most = GRZ_AHEAD(in);
+    if (most > buf.len) most = buf.len;
+    /* An unread file has no buffer: no step from a null pointer. */
+    if (most == 0) return 0;
+    uint64_t seen = 0;
+    while (most - n >= 8) {
+        uint64_t w;
+        memcpy(&w, from + n, 8);
+        /* A byte of `x` is zero where `w` has the end of a line. */
+        uint64_t x = w ^ UINT64_C(0x0a0a0a0a0a0a0a0a);
+        if ((x - UINT64_C(0x0101010101010101)) & ~x & UINT64_C(0x8080808080808080)) break;
+        memcpy(buf.ptr + n, &w, 8);
+        seen |= w;
+        n += 8;
+    }
+    if (seen & UINT64_C(0x8080808080808080)) *all = 0x80;
+    for (; n < most && from[n] != '\n'; n++) {
+        *all |= from[n];
+        buf.ptr[n] = from[n];
+    }
+    GRZ_AHEAD_SKIP(in, n);
+    return n;
+}
+#endif
+static grz_sl_u8 grz_read_line_from(FILE *in, grz_sl_u8 buf, bool *over, bool *ascii) {
     size_t n = 0;
-    int c;
+    int c, all = 0;
     GRZ_LOCK(in);
+#if defined(GRZ_AHEAD)
+    n = grz_read_ahead(in, buf, &all);
+#endif
     while ((c = GRZ_GETC(in)) != EOF && c != '\n') {
+        all |= c;
         if (n < buf.len) buf.ptr[n++] = (uint8_t)c;
+        else *over = true;
     }
     GRZ_UNLOCK(in);
+    *ascii = all < 0x80;
     if (n > 0 && buf.ptr[n - 1] == '\r') n--;
     grz_sl_u8 r = {buf.ptr, n};
     return r;
 }
 static grz_sl_u8 grz_read_line_sl(grz_sl_u8 buf) {
     grz_flush_pending();
-    return grz_read_line_from(stdin, buf);
+    bool over = false, ascii;
+    grz_sl_u8 r = grz_read_line_from(stdin, buf, &over, &ascii);
+    if (ascii) return r;
+    size_t i = 0;
+    /* A `str` is always valid UTF-8: a byte that is not becomes `?`. */
+    while ((i += grz_utf8_len(r.ptr + i, r.len - i)) < r.len) {
+        if (over && grz_utf8_open(r.ptr + i, r.len - i)) r.len = i;
+        else r.ptr[i++] = '?';
+    }
+    return r;
 }
 static grz_sl_u8 grz_ask_str(grz_sl_u8 q, grz_sl_u8 buf) {
     grz_print_str(q);
@@ -785,25 +1398,44 @@ static grz_sl_u8 grz_ask_str(grz_sl_u8 q, grz_sl_u8 buf) {
 }
 
 /* `std.fs`: an open file, closed by the end of its owner. Opening and
- * reading report an `fs.Error` (ADR-0015) as a number: 0 is success, then
- * 1 NotFound, 2 Denied and 3 Other, in the order of the enum. A file that
- * cannot be written is trap `io`. */
+ * reading report an `fs.Error` (ADR-0015) as a number: 0 is success, then the
+ * ones below, in the order of the enum. A file that cannot be written is trap
+ * `io`. */
+enum { GRZ_FS_NOT_FOUND = 1, GRZ_FS_DENIED, GRZ_FS_NOT_TEXT, GRZ_FS_OTHER };
 typedef struct grz_file {
     FILE *f;
 } grz_file;
 static int grz_fs_code(int e) {
-    if (e == ENOENT || e == ENOTDIR) return 1;
-    if (e == EACCES || e == EPERM || e == EROFS) return 2;
-    return 3;
+    if (e == ENOENT || e == ENOTDIR) return GRZ_FS_NOT_FOUND;
+    if (e == EACCES || e == EPERM || e == EROFS) return GRZ_FS_DENIED;
+    return GRZ_FS_OTHER;
 }
+#if defined(GRZ_CONSOLE)
+/* `fopen` of Windows reads a path in the code page of the system: the text
+ * is turned into UTF-16 (BUG-041). */
+static FILE *grz_fopen(const char *name, const char *mode) {
+    wchar_t wide[4096], how[4];
+    size_t i = 0;
+    /* 0x08: bytes that are not UTF-8 are an error. */
+    if (MultiByteToWideChar(GRZ_CP_UTF8, 0x08, name, -1, wide, 4096) == 0) {
+        errno = ENOENT;
+        return NULL;
+    }
+    for (; mode[i] && i < 3; i++) how[i] = (wchar_t)mode[i];
+    how[i] = 0;
+    return _wfopen(wide, how);
+}
+#else
+#define grz_fopen fopen
+#endif
 static int grz_fs_open(grz_sl_u8 path, const char *mode, grz_file *out) {
     char name[4096];
     out->f = NULL;
-    if (path.len >= sizeof name) return 3;
+    if (path.len >= sizeof name) return GRZ_FS_OTHER;
     if (path.len > 0) memcpy(name, path.ptr, path.len);
     name[path.len] = '\0';
     errno = 0;
-    out->f = fopen(name, mode);
+    out->f = grz_fopen(name, mode);
     if (!out->f) return grz_fs_code(errno);
     /* A file written by the program has no buffer of its own: every
      * `fs.write` reaches the system at once, so a failure is reported at
@@ -811,7 +1443,7 @@ static int grz_fs_open(grz_sl_u8 path, const char *mode, grz_file *out) {
     if (mode[0] != 'r' && setvbuf(out->f, NULL, _IONBF, 0) != 0) {
         fclose(out->f);
         out->f = NULL;
-        return 3;
+        return GRZ_FS_OTHER;
     }
     return 0;
 }
@@ -822,9 +1454,25 @@ static void grz_fs_write(grz_file *file, grz_sl_u8 s, const char *f, int l) {
 static int grz_fs_read_line(grz_file *file, grz_sl_u8 buf, grz_sl_u8 *out) {
     out->ptr = buf.ptr;
     out->len = 0;
-    if (!file->f) return 3;
-    *out = grz_read_line_from(file->f, buf);
-    return ferror(file->f) ? 3 : 0;
+    if (!file->f) return GRZ_FS_OTHER;
+    bool over = false, ascii;
+    grz_sl_u8 r = grz_read_line_from(file->f, buf, &over, &ascii);
+    if (ferror(file->f)) return GRZ_FS_OTHER;
+    size_t n = ascii ? r.len : grz_utf8_len(r.ptr, r.len);
+    if (n < r.len) {
+        if (!over || !grz_utf8_open(r.ptr + n, r.len - n)) return GRZ_FS_NOT_TEXT;
+        r.len = n;
+    }
+    *out = r;
+    return 0;
+}
+/* The next bytes of the file, as many as fit in `buf`: 0 only at its end. */
+static int grz_fs_read(grz_file *file, grz_sl_u8 buf, size_t *out) {
+    *out = 0;
+    if (!file->f) return GRZ_FS_OTHER;
+    if (buf.len == 0) return 0;
+    *out = fread(buf.ptr, 1, buf.len, file->f);
+    return *out == 0 && ferror(file->f) ? GRZ_FS_OTHER : 0;
 }
 static inline void grz_drop_grz_file(grz_file *file) {
     if (file->f) {

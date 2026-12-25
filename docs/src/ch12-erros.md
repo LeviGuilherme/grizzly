@@ -222,6 +222,19 @@ void!ConfigError load(ref Settings settings, str path) {
 
 Quando não há uma variante assim, o `try` não compila, e você converte à mão com `try ... else` ou `switch`.
 
+### Os erros de um arquivo
+
+O `fs.Error` tem quatro variantes:
+
+| Variante | Quando |
+| --- | --- |
+| `fs.Error.NotFound` | Não há arquivo com esse caminho |
+| `fs.Error.Denied` | O sistema não permite |
+| `fs.Error.NotText` | A linha lida por `fs.read_line` não é texto em UTF-8 |
+| `fs.Error.Other` | Qualquer outro motivo |
+
+`NotText` existe porque `fs.read_line` devolve um `str`, e um arquivo pode conter qualquer coisa: uma imagem, ou um texto antigo gravado noutra codificação. A linha não é entregue, e a chamada seguinte lê a próxima. Uma linha maior que o `buffer` termina na última letra inteira que coube. O caminho dado a `fs.open` e a `fs.create` também é um `str`, em todos os sistemas, e por isso um arquivo cujo nome não é texto válido não pode ser aberto por ele.
+
 ## Erros que chegam à `main`
 
 A `main` também pode devolver um erro:

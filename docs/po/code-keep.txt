@@ -69,3 +69,7 @@
 "a"
 "b"
 "baud={} bits={} echo={}"
+
+# Texts of examples that count or cut the bytes of the letters
+"ação"
+"Olá, 世界! Até amanhã."

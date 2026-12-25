@@ -1,0 +1,22 @@
+// A call reads a pool with a ref in use (rules 12 and 13 of
+// specs/027-pools-and-drop).
+// expect-error: E0501 @ 20
+import std.io;
+
+struct Task {
+    u32 n;
+    str name;
+}
+
+pool Tasks : Task[4];
+
+u32 look(Tasks.Id id) {
+    return Tasks[id].n;
+}
+
+void!Tasks.Error main() {
+    Tasks.Id id = try Tasks.add({ .n = 1 });
+    ref Task t = &Tasks[id];
+    u32 n = look(id);
+    t.n = n + 1;
+}

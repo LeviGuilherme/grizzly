@@ -6,7 +6,7 @@ Two ideas apply to the entire command.
 
 **One command, and no other tool to install.** Formatter, tests, documentation and dependencies are part of it, in the same compiler version. A Grizzly project is built the same way on any machine.
 
-**Silence means it worked.** A command that has nothing to say doesn't write anything, and ends with code 0. Any error ends with a code other than 0, and that's what continuous integration checks.
+**Silence means it worked.** A command that has nothing to say writes nothing, and ends with code 0. Any error ends with a code other than 0, and that is what continuous integration checks. The output can be cut short by another program, as in `grizzly emit-c probe.grz | head`: the command stops there, in silence, with code 141.
 
 ## What the command acts on
 
@@ -89,11 +89,19 @@ The compiler keeps a summary of each module's public interface. A change within 
 
 ### `grizzly run`
 
-Compile and run. Whatever comes after `--` is delivered to the program:
+Compiles and runs. The program's arguments come after the file or the folder:
+
+```console
+$ grizzly run hex-dump.grz sample.txt
+```
+
+An option that starts with `-` belongs to the `grizzly` command, anywhere on the line. What comes after `--` is handed to the program without being looked at, options included:
 
 ```console
 $ grizzly run counter-server -- --port 8080
 ```
+
+Inside the package's folder, `grizzly run -- a b` runs the package with `a` and `b`: without the `--`, the first name would be the folder's.
 
 With a target that is not the computer, `run` uses what the target package offers: an emulator, or writing to the board.
 
@@ -235,7 +243,7 @@ wire = { git = "https://example.com/voce/wire.git", version = "1.2", options = {
 | `path` | A folder on your computer |
 | `git` | The address of a repository |
 | `version` | The accepted version. `"1.2"` accepts any `1.x` from `1.2` |
-| `options` | Values ​​for dependency options |
+| `options` | Values for dependency options |
 
 ### `[mirror]`
 

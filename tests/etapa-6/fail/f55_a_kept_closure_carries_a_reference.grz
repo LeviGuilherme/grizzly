@@ -1,0 +1,10 @@
+// expect-error: E0504 @ 7
+
+import std.closure: Closure;
+import std.io;
+
+Closure<usize fn(), 16> size(const u8[] bytes) {
+    return [bytes]() => bytes.len();
+}
+
+void main() { io.println("{}", size("abc")()); }

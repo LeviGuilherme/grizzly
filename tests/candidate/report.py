@@ -43,6 +43,7 @@ EXPECTED = {
     "MT-RUN-014": ALL,
     "MT-RUN-015": ALL,
     "MT-RUN-016": (WINDOWS,),
+    "MT-RUN-017": ALL,
     "MT-DBG-001": ALL,
     "MT-EDIT-001": (LINUX,),
     "MT-GOV-001": (LINUX,),

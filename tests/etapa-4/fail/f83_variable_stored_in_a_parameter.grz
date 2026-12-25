@@ -5,7 +5,7 @@ ref struct Label {
 
 void keep(ref Label label) {
     u8[4] b = { 'a', 'b', 'c', 'd' };
-    label.name = b[0..4];
+    label.name = str.utf8_prefix(b[0..4]);
 }
 
 void main() {

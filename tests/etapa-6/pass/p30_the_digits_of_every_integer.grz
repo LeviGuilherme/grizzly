@@ -1,0 +1,54 @@
+// A number is written with its digits and nothing else, in every type and at
+// every length (rule 1 of specs/026-performance): the limits of each type,
+// each power of ten and the number before it.
+// expect-exit: 0
+// expect-stdout:
+// -128 -32768 -2147483648 -9223372036854775808
+// 127 32767 2147483647 9223372036854775807
+// 255 65535 4294967295 18446744073709551615
+// 0 -1 -9 -10
+// 0 1 9 10 99 100 999 1000 9999 10000 99999 100000 999999 1000000 9999999 10000000 99999999 100000000 999999999 1000000000 9999999999 10000000000 99999999999 100000000000 999999999999 1000000000000 9999999999999 10000000000000 99999999999999 100000000000000 999999999999999 1000000000000000 9999999999999999 10000000000000000 99999999999999999 100000000000000000 999999999999999999 1000000000000000000 9999999999999999999 10000000000000000000 
+// 18446744073709551615 []
+
+import std.io;
+import std.text: Text;
+
+const i8 I8_MIN = -128;
+const i8 I8_MAX = 127;
+const u8 U8_MAX = 255;
+const i16 I16_MIN = -32768;
+const i16 I16_MAX = 32767;
+const u16 U16_MAX = 65535;
+const i32 I32_MIN = -2147483648;
+const i32 I32_MAX = 2147483647;
+const u32 U32_MAX = 4294967295;
+const i64 I64_MIN = -9223372036854775808;
+const i64 I64_MAX = 9223372036854775807;
+const u64 U64_MAX = 18446744073709551615;
+
+void main() {
+    io.println("{} {} {} {}", I8_MIN, I16_MIN, I32_MIN, I64_MIN);
+    io.println("{} {} {} {}", I8_MAX, I16_MAX, I32_MAX, I64_MAX);
+    io.println("{} {} {} {}", U8_MAX, U16_MAX, U32_MAX, U64_MAX);
+    io.println("{} {} {} {}", 0, -1, -9, -10);
+
+    u64 power = 1;
+    for (i in 0..20) {
+        io.print("{} {} ", power - 1, power);
+        if (i < 19) {
+            power *= 10;
+        }
+    }
+    io.println("");
+
+    // Into a text that they fill, and one that is a byte too short.
+    Text<20> full = {};
+    try full.format("{}", U64_MAX) else {
+        return;
+    }
+    Text<19> tight = {};
+    try tight.format("{}", I64_MIN) else {
+        io.println("{full} [{tight}]");
+        return;
+    }
+}

@@ -104,7 +104,7 @@ module.exports = grammar({
 
     interface_declaration: ($) =>
       seq("interface", field("name", $.type_identifier_def), optional($.generic_params), "{",
-        repeat(choice(seq($.signature, ";"), $.function_declaration)), "}"),
+        repeat(seq(repeat($.attribute), choice(seq($.signature, ";"), $.function_declaration))), "}"),
 
     extend_declaration: ($) =>
       seq("extend", $.type, ":", commaSep1($.type_name), "{", repeat($.function_declaration), "}"),

@@ -1,0 +1,25 @@
+// The `drop` may read what the value refers to, which lives longer (rule 17).
+// expect-error: E0504 @ 24
+import std.io;
+
+struct Guard : Drop {
+    u32 id;
+
+    void drop(ref Self guard) {
+        io.println("- {guard.id}");
+    }
+}
+
+ref struct Note : Drop {
+    const u8[] text;
+
+    void drop(ref Self note) {
+        io.println("- {}", note.text.len());
+    }
+}
+
+void main() {
+    Note note = { .text = {} };
+    u8[2] bytes = { 65, 66 };
+    note.text = bytes[0..2];
+}

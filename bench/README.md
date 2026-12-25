@@ -12,7 +12,12 @@ python3 bench/run.py --quick                 # build and check outputs only
 python3 bench/run.py --only probe --runs 10
 python3 bench/run.py --compare bench/results/v0.3.0-base.json
 python3 bench/run.py --save v0.3.0
+python3 bench/flags.py -- "-falign-loops=32"   # compare flags of the C compiler
+python3 bench/places.py                      # Grizzly, C and Rust with the code at four places (Linux)
+python3 bench/places.py --against <grizzly>  # a candidate and the previous release, in turns (Linux)
 ```
+
+The time of a small loop can change by a fifth with the address where the linker puts it, and any change to a program or a compiler moves it. A difference that small between two versions is settled with `places.py`, which compares the means of four places, not with one build of each.
 
 `--grizzly PATH` measures another build of the compiler; by default `target/release/grizzly` is used, and built when missing.
 
@@ -43,7 +48,11 @@ Each row reports the median time and its interquartile range, the ratio to C, th
 | `generic_queue` | the generic queue of Chapter 17 with two element types: one copy of the code per type |
 | `list_ops` | a `List<u32>` on the heap: growing, reading every position and taking from the middle |
 | `text_build` | a `Text` on the heap built from words and numbers written with `format` |
+| `iter_chain` | a chain of iterators over an array, with `filter`, `map`, `skip` and `limit`; C and Go write the loop by hand |
+| `letters` | walking the letters of a text in several languages; C and C++ read each one by hand |
 | `map_lookup` | a `Map<u32, u32>` on the heap: putting, looking up present and missing keys, and removing |
+| `text_parts` | a text of settings in several languages, cut in lines and parts, trimmed, searched and changed with the functions of the library; C and C++ write the ones they do not have |
+| `graph` | a graph in a pool that grows (Chapter 24): nodes that point to others by handle, walked, removed and walked again; the other languages write the handles by hand |
 
 ## The evaluation of a stage
 

@@ -1,0 +1,32 @@
+// A pool is not given, taken or compared: the struct that has it is (rules 9
+// and 11 of
+// specs/027-pools-and-drop).
+// expect-error: E0201 @ 21
+// expect-error: E0201 @ 24
+// expect-error: E0201 @ 28
+// expect-error: E0201 @ 30
+import std.mem;
+
+struct Node {
+    u32 value;
+}
+
+struct Document {
+    pool Nodes : Node[] in mem.heap;
+    pool Marks : u32[8];
+}
+
+pool Tasks : u32[4];
+
+void f(const ref Document.Nodes nodes) {
+}
+
+void g(ref Tasks tasks) {
+}
+
+void main() {
+    Document a = { .Marks = {} };
+    Document b = {};
+    if (a == b) {
+    }
+}

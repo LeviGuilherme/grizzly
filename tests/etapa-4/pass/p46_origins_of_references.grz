@@ -77,7 +77,7 @@ struct Queue<T, usize N> : Zero {
 void main() {
     u8[16] line = { 'o', 'l', 'a', ' ', 'm', 'u', 'n', 'd', 'o', 0, 0, 0, 0, 0, 0, 0 };
     u8[4] marks = { ' ', ',', ';', 0 };
-    str word = first_word(line[0..9], marks);
+    str word = first_word(str.utf8_prefix(line[0..9]), marks);
     marks[3] = '.';
     io.println("{word}");
 
@@ -85,7 +85,7 @@ void main() {
     mem.Arena arena = mem.arena(&space);
     List<Item> items = list.new(mem.heap);
     u8[8] buffer = { 'p', 'a', 'r', 'a', 'f', 'u', 's', 'o' };
-    try add(&items, arena, buffer[0..8], 3) else {
+    try add(&items, arena, str.utf8_prefix(buffer[0..8]), 3) else {
         return;
     }
     buffer[0] = 'P';
@@ -93,20 +93,20 @@ void main() {
 
     u8[2] sep = { ' ', 0 };
     u8[9] text = { 'u', 'm', ' ', 'd', 'o', 'i', 's', ' ', 't' };
-    Words it = { .rest = text[0..9], .sep = sep[0..1] };
+    Words it = { .rest = str.utf8_prefix(text[0..9]), .sep = str.utf8_prefix(sep[0..1]) };
     str first = next(&it);
     sep[0] = ',';
     io.println("{first}");
 
     u8[3] other = { 'x', 'y', 'z' };
-    str l = longer(first, "abc", other[0..3]);
+    str l = longer(first, "abc", str.utf8_prefix(other[0..3]));
     other[0] = 'w';
     io.println("{l}");
 
     u8[4] letters = { 'a', 'b', 'c', 'd' };
     Queue<str, 4> names = {};
-    names.push(letters[0..1]);
-    names.push(letters[1..2]);
+    names.push(str.utf8_prefix(letters[0..1]));
+    names.push(str.utf8_prefix(letters[1..2]));
     io.println("{} {}", names.count, names.data[1]);
     letters[0] = 'z';
 }

@@ -1,0 +1,147 @@
+// A value made for an expression that a later `try` leaves ends there, as a
+// variable does: the arguments, the fields and the elements before the one
+// that failed, from the last to the first (rule 17 of
+// specs/027-pools-and-drop).
+// expect-exit: 0
+// expect-stdout:
+// arguments
+// - 2
+// - 1
+// - 0
+// fields
+// - 3
+// elements
+// - 4
+// a value that moved
+// - 5
+// the place of an assignment
+// - 7
+// - 6
+// one `try` over two
+// - 8
+// - 9
+// a list
+// done
+import std.io;
+import std.list;
+import std.mem;
+
+struct Guard : Drop {
+    u32 id;
+
+    void drop(ref Self guard) {
+        io.println("- {guard.id}");
+    }
+}
+
+struct Pair {
+    Guard left;
+    Guard right;
+}
+
+enum Error {
+    Bad,
+}
+
+Guard make(u32 id) {
+    return { .id = id };
+}
+
+Guard!Error fails(u32 id) {
+    if (id > 0) {
+        return Error.Bad;
+    }
+    return make(id);
+}
+
+usize!Error nowhere(usize at) {
+    if (at < 10) {
+        return Error.Bad;
+    }
+    return 0;
+}
+
+void three(Guard a, Guard b, Guard c) {
+    io.println("never {a.id} {b.id} {c.id}");
+}
+
+Guard first(Guard a, Guard b) {
+    assert(a.id != b.id);
+    return a;
+}
+
+void!Error arguments() {
+    Guard zero = make(0);
+    three(make(1), make(2), try fails(3));
+    io.println("never {zero.id}");
+}
+
+void!Error fields() {
+    Pair pair = { .left = make(3), .right = try fails(4) };
+    io.println("never {pair.left.id}");
+}
+
+void!Error elements() {
+    Guard[2] both = { make(4), try fails(5) };
+    io.println("never {}", both[0].id);
+}
+
+void!Error moved() {
+    Guard five = make(5);
+    Pair pair = { .left = five, .right = try fails(6) };
+    io.println("never {pair.left.id}");
+}
+
+void!Error place() {
+    Guard[1] one = { make(6) };
+    one[try nowhere(1)] = make(7);
+    io.println("never {}", one[0].id);
+}
+
+void handled() {
+    Guard kept = try first(make(8), fails(1)) else make(9);
+    assert(kept.id == 9);
+}
+
+usize sizes(list.List<u32> all, u32 more) {
+    return all.len() + usize(more);
+}
+
+u32!Error number(bool good) {
+    if (!good) {
+        return Error.Bad;
+    }
+    return 1;
+}
+
+list.List<u32> numbers() {
+    list.List<u32> all = list.new(mem.heap);
+    try all.push(1) else {
+        io.println("no memory");
+    }
+    return all;
+}
+
+// The memory of the list is given back, which the sanitizers look at.
+void!Error lists(bool good) {
+    usize size = sizes(numbers(), try number(good));
+    io.println("never {size}");
+}
+
+void main() {
+    io.println("arguments");
+    _ = arguments();
+    io.println("fields");
+    _ = fields();
+    io.println("elements");
+    _ = elements();
+    io.println("a value that moved");
+    _ = moved();
+    io.println("the place of an assignment");
+    _ = place();
+    io.println("one `try` over two");
+    handled();
+    io.println("a list");
+    _ = lists(false);
+    io.println("done");
+}

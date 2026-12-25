@@ -1,0 +1,39 @@
+// expect-stdout:
+// a ç ão ação
+// [] [] []
+// açã
+// 日 本 語
+// x
+// olá
+// ab
+
+import std.io;
+import std.text;
+
+const str WORD = "ação";
+
+str cut(str s, usize a, usize b) {
+    return s[a..b];
+}
+
+void main() {
+    str s = "ação";
+    io.println("{} {} {} {}", s[0..1], s[1..3], s[3..s.len()], cut(s, 0, 6));
+    io.println("[{}] [{}] [{}]", cut(s, 6, 6), cut(s, 0, 0), cut("", 0, 0));
+    io.println("{}", WORD[0..5]);
+
+    str j = "日本語";
+    io.println("{} {} {}", cut(j, 0, 3), cut(j, 3, 6), cut(j, 6, 9));
+
+    // A variable that changes is cut as the text it has then.
+    str v = "ção";
+    v = "xyz";
+    io.println("{}", v[0..1]);
+
+    text.Text<8> t = "olá!";
+    io.println("{}", t[0..4]);
+
+    // Bytes have no letters to cut.
+    const u8[] bytes = "abç";
+    io.println("{}", str.utf8_prefix(bytes[0..3]));
+}

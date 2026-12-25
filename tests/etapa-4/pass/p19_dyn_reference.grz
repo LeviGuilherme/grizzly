@@ -58,7 +58,8 @@ extend u32 : Sensor {
 }
 
 void log(ref dyn Sensor sensor) {
-    io.println("{}: {}", sensor.name(), sensor.read());
+    i32 value = sensor.read();
+    io.println("{}: {value}", sensor.name());
 }
 
 void label(const ref dyn Sensor sensor) {

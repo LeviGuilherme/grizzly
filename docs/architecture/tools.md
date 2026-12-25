@@ -51,3 +51,4 @@ Turning what the compiler knows into tools for the person writing the program, w
 - [ADR-0033](../adr/0033-diagnostics-and-traps-are-json-lines-on-standard-error-with.md): diagnostics and traps as JSON Lines on standard error, with the edits that fix them.
 - [ADR-0034](../adr/0034-the-language-server-is-the-compiler-and-the-debuggers-show-g.md): the language server is the compiler, and the debuggers show Grizzly through Python formatters.
 - [ADR-0036](../adr/0036-integration-tests-are-dependents-of-the-package-and-the-fuzz.md): the fuzzing search is an engine of our own on Clang's coverage.
+- [ADR-0038](../adr/0038-the-arguments-of-a-program-are-a-const-slice-of-texts-given.md): the arguments `grizzly run` hands to the program.

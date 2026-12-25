@@ -1,6 +1,6 @@
-E0208: An assignment to a constant
+E0208: An assignment to a constant, or to what a closure copied for itself
 
-The Grizzly Language, Chapter 4, and Appendix C.
+The Grizzly Language, Chapters 4 and 22, and Appendix C.
 
 An example of the error:
 

@@ -8,7 +8,7 @@ subsystems: [compiler, runtime]
 supersedes: []
 superseded_by: []
 amends: []
-amended_by: []
+amended_by: [42]
 ---
 
 # ADR-0011: Ownership and references checked over the typed tree

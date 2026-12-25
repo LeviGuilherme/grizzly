@@ -1,0 +1,14 @@
+// expect-error: E0707 @ 9
+
+/// Each of the two closures is a type of its own, and asks for another
+/// `walk`: what is made doubles at each step.
+u32 walk<F: u32 fn(u32)>(F f, u32 n) {
+    if (n == 0) {
+        return f(0);
+    }
+    return walk(x => f(x) + 1, n - 1) + walk(x => f(x) * 2, n - 1);
+}
+
+void main() {
+    _ = walk(x => x, 3);
+}

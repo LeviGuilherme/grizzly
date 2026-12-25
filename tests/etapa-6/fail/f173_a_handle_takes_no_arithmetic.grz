@@ -1,0 +1,16 @@
+// A handle takes no arithmetic (rule 3 of
+// specs/027-pools-and-drop).
+// expect-error: E0201 @ 15
+import std.io;
+
+struct Task {
+    u32 n;
+    str name;
+}
+
+pool Tasks : Task[4];
+
+void!Tasks.Error main() {
+    Tasks.Id id = try Tasks.add({ .n = 1 });
+    Tasks[id + 1].n = 2;
+}

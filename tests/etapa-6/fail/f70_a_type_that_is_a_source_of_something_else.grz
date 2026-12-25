@@ -1,0 +1,38 @@
+// expect-error: E0702 @ 37
+
+import std.io;
+
+interface Source<T> {
+    T? next(ref Self it);
+
+    usize count(Self it) {
+        usize total = 0;
+        while (it.next() is some _) {
+            total += 1;
+        }
+        return total;
+    }
+
+    T? last(Self it) {
+        return it.next();
+    }
+}
+
+struct Down : Copy, Source<u64> {
+    u64 at;
+
+    u64? next(ref Self it) {
+        if (it.at == 0) {
+            return none;
+        }
+        it.at -= 1;
+        return it.at;
+    }
+}
+
+void show<S: Source<u8>>(S s) { io.println("{}", s.count()); }
+
+void main() {
+    Down d = { .at = 2 };
+    show(d);
+}

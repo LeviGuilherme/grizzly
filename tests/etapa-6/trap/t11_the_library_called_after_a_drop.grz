@@ -1,0 +1,29 @@
+// What a drop and a call through an interface leave behind does not reach the
+// trap of the next call (rule 4 of specs/026-performance).
+// expect-trap: bounds
+// expect-stderr:
+// trap: bounds at t11_the_library_called_after_a_drop.grz:22
+
+import std.io;
+import std.list: List;
+import std.mem;
+
+void fill(u32 n) {
+    List<u32> gone = list.new(mem.heap);
+    for (i in 0..n) {
+        try gone.push(i) else {
+            return;
+        }
+    }
+}
+
+u32 last(ref List<u32, 4> xs) {
+    fill(9);
+    u32 v = xs.remove(xs.len());
+    return v;
+}
+
+void main() {
+    List<u32, 4> xs = { 1, 2 };
+    io.println("{}", last(&xs));
+}

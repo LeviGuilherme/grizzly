@@ -1,0 +1,33 @@
+// `is` does not consume the value (rule 27).
+// expect-error: E0510 @ 30
+import std.io;
+
+enum Error {
+    NoFunds,
+}
+
+struct Transfer : Linear {
+    u32 amount;
+
+    Transfer begin(u32 amount) {
+        return { .amount = amount };
+    }
+
+    void commit(Transfer transfer) {
+        io.println("sent {transfer.amount}");
+    }
+
+    void cancel(Transfer transfer) {
+        io.println("canceled {transfer.amount}");
+    }
+}
+
+Transfer!Error open() {
+    return Transfer.begin(1);
+}
+
+void main() {
+    if (open() is err _) {
+        io.println("refused");
+    }
+}

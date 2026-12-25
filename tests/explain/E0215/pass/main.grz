@@ -1,0 +1,8 @@
+import std.closure: Closure;
+import std.io;
+
+void main() {
+    u32 step = 2;
+    Closure<u32 fn(u32), 4> add = [step] x => x + step;
+    io.println("{}", add(1));
+}

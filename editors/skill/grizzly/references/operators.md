@@ -6,9 +6,9 @@
 | --- | --- | --- |
 | `+` `-` `*` | Addition, subtraction, multiplication | 4 |
 | `/` `%` | Division and remainder | 4 |
-| `==` `!=` | Same, different | 4 |
-| `<` `<=` `>` `>=` | Order comparisons | 4 |
-| `&&` `\|\|` `!` | And, or, not, between values ​​`bool` | 4 |
+| `==` `!=` | Equal, different; between texts, they compare the letters | 4, 16 |
+| `<` `<=` `>` `>=` | Order comparisons, also between texts | 4, 16 |
+| `&&` `\|\|` `!` | And, or, not, between values `bool` | 4 |
 | `&` `\|` `^` `~` | And, or, or exclusive and inversion, bitwise | 4 |
 | `<<` `>>` | Bitshift | 4 |
 | `=` | Attribution | 4 |
@@ -39,6 +39,7 @@ They require parentheses: different bit operators, a bit operator with an arithm
 | `&x` | On a call | Delivery `x` to be changed | 5 |
 | `a..b` | In a `for` or in a position | The range from `a` to before `b` | 4 |
 | `x[i]` | After an array, slice or pool | The value of that position or that handle | 4 and 24 |
+| `x[a..b]` | After an array, slice or text | A piece, from `a` up to before `b`. In a `str`, it cannot split a letter | 6 |
 | `x.campo` | After a value | A field or a method | 8 |
 | `T(x)` | With the name of a type | Conversion checked | 4 |
 | `{}` | In a statement | The zero value of type | 8 |

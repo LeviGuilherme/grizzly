@@ -20,6 +20,9 @@ pub struct Local {
     pub read_only: bool,
     /// Where the variable is declared, for the notes of the borrow checker.
     pub span: Span,
+    /// Stands for a pool of a module (Chapter 24): one variable of the
+    /// program, which every function that uses it has under its name.
+    pub pool: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -37,7 +40,19 @@ pub enum ConvKind {
 #[derive(Debug, Clone)]
 pub enum FmtPart {
     Text(Vec<u8>),
-    Value(TExpr),
+    Value(TExpr, Form),
+}
+
+/// How a value is written in a text: what goes after the `:` in the braces
+/// (Chapter 21).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Form {
+    /// `{x}`.
+    Plain,
+    /// `{x:x}` and `{x:02x}`: in hexadecimal, with at least so many digits.
+    Hex(u8),
+    /// `{x:c}`: as a letter.
+    Letter,
 }
 
 #[derive(Debug, Clone)]
@@ -81,6 +96,9 @@ pub enum TExprKind {
         base: Box<TExpr>,
         range: Option<(Box<TExpr>, Box<TExpr>)>,
         mutable: bool,
+        /// A `str` cut at positions the program gives: each one is checked
+        /// not to be in the middle of a letter (Chapter 6).
+        cut: bool,
     },
     /// A call whose two arguments are evaluated in the order written and
     /// passed in the other: `a > b` is `less(b, a)` with `a` first.
@@ -119,6 +137,17 @@ pub enum TExprKind {
     /// `value.name(args)` on a `dyn I`: the function at position `k` of the
     /// interface, called through the table.
     DynCall(usize, usize, Box<TExpr>, Vec<TExpr>),
+    /// A call of a value that is a function: a `fn`, a closure, or a
+    /// parameter bound by a `fn` type (Chapter 22).
+    CallFn(Box<TExpr>, Vec<TExpr>),
+    /// A closure as a `fn`: the address of what it captured and its function.
+    /// What captures nothing needs no place.
+    ToFn(Box<TExpr>),
+    /// A closure kept in a variable of its own, with no name, while a `fn`
+    /// refers to it.
+    Stored(LocalId, Box<TExpr>),
+    /// A closure put in a `Closure<F, N>`, with what it carries.
+    Keep(Box<TExpr>),
     /// A read of a resource that moves it out of a variable: the variable is
     /// no longer cleaned up at the end of its scope.
     Move(LocalId),
@@ -245,6 +274,8 @@ pub enum Builtin {
     FsWrite,
     /// `fs.read_line(ref fs.File file, ref u8[] buffer)`.
     FsReadLine,
+    /// `file.read(&block)`: the next bytes of a file (Chapter 21).
+    FsRead,
     /// `value.hash()` of a type whose `Hash` the language gives: a number,
     /// `bool`, a simple enum, or a struct or array of such (Chapter 18).
     Hash,
@@ -252,6 +283,40 @@ pub enum Builtin {
     /// (R9, R11). `mem.pad(const u8[] bytes, usize align)`: the bytes to skip
     /// to an address that is a multiple of `align`.
     MemPad,
+    /// `mem.pool_number()`: the next number of a pool of a struct.
+    MemPoolNumber,
+    /// `mem.as_text(bytes)`: bytes the library checked, or copied from a
+    /// text, as a `str`. For the standard library only.
+    MemAsText,
+    /// `mem.text_len(bytes)`: the length of the longest beginning that is
+    /// valid UTF-8.
+    MemTextLen,
+    /// `mem.text_bad(bytes)`: how many bytes at the start, one at least, are
+    /// the piece that `Text.set_lossy` replaces.
+    MemTextBad,
+    /// `mem.next_rune(text, &at)`: the letter that starts at the byte `at` of
+    /// a text, trusted to be there and whole; `at` goes to the next one.
+    MemNextRune,
+    /// `mem.put_rune(bytes, letter)`: the letter in UTF-8 at the start of the
+    /// bytes, trusted to have room for it.
+    MemPutRune,
+    /// The bytes of one block over the beginning of another, with one check
+    /// of the lengths.
+    MemCopy,
+    /// `mem.find(text, what)` and `mem.find_last(text, what)`: the position of
+    /// the first or the last `what`, or one past any text when there is none.
+    MemFind,
+    MemFindLast,
+    /// `Tasks[id]`: the place of a handle, from the uses of the places of the
+    /// pool and the handle; a handle of a value that left is a trap `handle`
+    /// (Chapter 24).
+    PoolPlace,
+    /// The same for a handle known to be good (`bounds`).
+    PoolHeld,
+    /// `rune.from(n)`: the letter of a number, or `none`.
+    RuneFrom,
+    /// `r.len()`: how many bytes a letter takes in UTF-8.
+    RuneLen,
     /// `mem.renew(const ref dyn Allocator alloc, T[] block, usize count)`: a
     /// block of `count` elements from `alloc` that keeps the elements of
     /// `block` (taken with `allocate` when it is empty, `grow` otherwise), with
@@ -357,13 +422,17 @@ pub enum TStmt {
         body: Vec<TStmt>,
         span: Span,
     },
-    /// `for (var in iter)`: `iter` is an array or a slice.
+    /// `for (var in iter)`: `iter` is an array or a slice. `holes` is the
+    /// variable with a bit for each element the walk goes over.
     ForEach {
         var: LocalId,
         iter: TExpr,
+        holes: Option<LocalId>,
         body: Vec<TStmt>,
         span: Span,
     },
+    /// The variables with no name of the closures of a block (`Stored`).
+    Hold(Vec<LocalId>, Span),
     Break(Span),
     Continue(Span),
     Return(Option<TExpr>, Span),
@@ -393,6 +462,151 @@ pub struct TFn {
     /// The types this function turns into a `dyn` of an interface: each
     /// pair has a table of functions in the program.
     pub dyn_uses: Vec<(Ty, usize)>,
+    /// The closures it turns into a `fn`: each has a function that takes the
+    /// address of what it captured.
+    pub fn_uses: Vec<Ty>,
     /// The types whose `hash` the language gives that this function asks.
     pub hashed: Vec<Ty>,
+}
+
+/// An expression and every one inside it, each before its parts.
+pub fn each_part(e: &TExpr, out: &mut dyn FnMut(&TExpr)) {
+    out(e);
+    match &e.kind {
+        TExprKind::Call(_, a)
+        | TExprKind::CallSwap(_, a)
+        | TExprKind::Builtin(_, a)
+        | TExprKind::InitArray(a) => a.iter().for_each(|x| each_part(x, out)),
+        TExprKind::BitMethod(_, r, a)
+        | TExprKind::DynCall(_, _, r, a)
+        | TExprKind::CallFn(r, a) => {
+            each_part(r, out);
+            a.iter().for_each(|x| each_part(x, out));
+        }
+        TExprKind::FormatInto(t, p, f) => {
+            each_part(t, out);
+            each_part(p, out);
+            each_part(f, out);
+        }
+        TExprKind::Field(b, _)
+        | TExprKind::Len(b)
+        | TExprKind::Borrow(b)
+        | TExprKind::Deref(b)
+        | TExprKind::Take(b)
+        | TExprKind::ToDyn(b)
+        | TExprKind::ToFn(b)
+        | TExprKind::Keep(b)
+        | TExprKind::Stored(_, b)
+        | TExprKind::Unary(_, b, _)
+        | TExprKind::Widen(b)
+        | TExprKind::Shared(_, b)
+        | TExprKind::ParseNum(b, _)
+        | TExprKind::ParseRange(_, b, _)
+        | TExprKind::Convert(_, b) => each_part(b, out),
+        TExprKind::Index { base, idx, .. } => {
+            each_part(base, out);
+            each_part(idx, out);
+        }
+        TExprKind::SliceOf { base, range, .. } => {
+            each_part(base, out);
+            if let Some((l, h)) = range {
+                each_part(l, out);
+                each_part(h, out);
+            }
+        }
+        TExprKind::Binary(_, a, b, _) | TExprKind::Within(a, b, _) => {
+            each_part(a, out);
+            each_part(b, out);
+        }
+        TExprKind::InitStruct(_, f) => f.iter().for_each(|(_, x)| each_part(x, out)),
+        TExprKind::Print { parts, .. } => {
+            for p in parts {
+                if let FmtPart::Value(v, _) = p {
+                    each_part(v, out);
+                }
+            }
+        }
+        TExprKind::Assert { cond, msg, .. } => {
+            each_part(cond, out);
+            for p in msg {
+                if let FmtPart::Value(v, _) = p {
+                    each_part(v, out);
+                }
+            }
+        }
+        TExprKind::EnumValue(_, _, a) => a.iter().for_each(|x| each_part(x, out)),
+        TExprKind::EnumNumber(b)
+        | TExprKind::EnumFrom(_, b)
+        | TExprKind::WrapSome(b)
+        | TExprKind::WrapOk(b)
+        | TExprKind::WrapErr(b)
+        | TExprKind::Try(b)
+        | TExprKind::Unwrap(b, _)
+        | TExprKind::Checked(b)
+        | TExprKind::Panic(b)
+        | TExprKind::Is(b, _) => each_part(b, out),
+        TExprKind::TryElse(a, b) => {
+            each_part(a, out);
+            each_part(b, out);
+        }
+        TExprKind::TryElseBlock(a, body) => {
+            each_part(a, out);
+            each_expr(body, out);
+        }
+        TExprKind::OrElse(a, b) => {
+            each_part(a, out);
+            each_part(b, out);
+        }
+        TExprKind::OrElseBlock(a, body) => {
+            each_part(a, out);
+            each_expr(body, out);
+        }
+        _ => {}
+    }
+}
+
+/// Every expression of a list of statements, each one before its parts.
+pub fn each_expr(stmts: &[TStmt], out: &mut dyn FnMut(&TExpr)) {
+    let expr = each_part;
+    for s in stmts {
+        match s {
+            TStmt::Let(_, e, _) | TStmt::Expr(e, _) | TStmt::Discard(e, _) => expr(e, out),
+            TStmt::Assign(p, _, v, _) => {
+                expr(p, out);
+                expr(v, out);
+            }
+            TStmt::If(c, t, e, _) => {
+                expr(c, out);
+                each_expr(t, out);
+                each_expr(e, out);
+            }
+            TStmt::While(c, b, _) => {
+                expr(c, out);
+                each_expr(b, out);
+            }
+            TStmt::For {
+                start, end, body, ..
+            } => {
+                expr(start, out);
+                expr(end, out);
+                each_expr(body, out);
+            }
+            TStmt::ForEach { iter, body, .. } => {
+                expr(iter, out);
+                each_expr(body, out);
+            }
+            TStmt::Return(Some(e), _) => expr(e, out),
+            TStmt::Defer(s, _) => each_expr(std::slice::from_ref(s), out),
+            TStmt::Block(b, _) => each_expr(b, out),
+            TStmt::Switch {
+                scrutinee, cases, ..
+            } => {
+                expr(scrutinee, out);
+                for c in cases {
+                    each_expr(&c.body, out);
+                }
+            }
+            _ => {}
+        }
+    }
 }

@@ -1,0 +1,21 @@
+// A handle only comes from `add` (rule 3 of
+// specs/027-pools-and-drop).
+// expect-error: E0212 @ 19
+import std.io;
+
+struct Task {
+    u32 n;
+    str name;
+}
+
+pool Tasks : Task[4];
+
+struct Link {
+    u32 weight;
+    Tasks.Id to;
+}
+
+void main() {
+    Link link = { .weight = 1 };
+    io.println("{}", link.weight);
+}

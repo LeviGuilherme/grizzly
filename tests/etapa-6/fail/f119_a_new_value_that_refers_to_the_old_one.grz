@@ -1,0 +1,16 @@
+// expect-error: E0509 @ 14
+
+import std.io;
+import std.list: List;
+import std.mem;
+
+struct Both {
+    const u32[] view;
+    List<u32> xs;
+}
+
+void main() {
+    Both b = { .view = {}, .xs = list.new(mem.heap) };
+    b = { .view = b.xs[0..0], .xs = list.new(mem.heap) };
+    io.println("{}", b.view.len());
+}

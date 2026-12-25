@@ -1,0 +1,48 @@
+// expect-stdout:
+// 1 none
+// 0 0
+// 1
+
+import std.fs;
+import std.io;
+import std.list;
+
+struct Log {
+    fs.File file;
+    u32 lines;
+}
+
+// An optional starts as `none`, and a slice with no elements.
+struct Service {
+    u32 id;
+    Log? log;
+    Log[] old;
+}
+
+// It says itself that its zero value is valid.
+struct Slot : Zero {
+    bool open;
+    fs.File file;
+}
+
+enum State {
+    Closed,
+    Open(fs.File file),
+}
+
+void main() {
+    Service s = { .id = 1 };
+    if (s.log is some _) {
+        io.println("{s.id} some");
+    } else {
+        io.println("{s.id} none");
+    }
+    Service empty = {};
+    list.List<fs.File, 4> files = {};
+    io.println("{} {}", empty.id, files.len());
+    Slot[2] slots = {};
+    State state = {};
+    if (!slots[1].open && state is State.Closed) {
+        io.println("1");
+    }
+}

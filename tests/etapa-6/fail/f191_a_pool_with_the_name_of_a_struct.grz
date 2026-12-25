@@ -1,0 +1,20 @@
+// A pool with the name of a struct (rule 1 of
+// specs/027-pools-and-drop).
+// expect-error: E0102 @ 17
+import std.io;
+
+struct Task {
+    u32 n;
+    str name;
+}
+
+pool Tasks : Task[4];
+
+struct Later {
+    u32 n;
+}
+
+pool Later : Task[4];
+
+void main() {
+}

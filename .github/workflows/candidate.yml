@@ -444,7 +444,7 @@ jobs:
       - name: The installed compiler
         run: '"$GRIZZLY_BIN" --version'
       - name: Build the tests
-        run: cargo test --no-run --test suite --test debugger --test packages --test json --test help --test traps --test doc --test lsp --test editor --test editor_time --test watch --test fuzz --test console
+        run: cargo test --no-run --test suite --test debugger --test packages --test json --test help --test traps --test doc --test lsp --test editor --test editor_time --test watch --test fuzz --test console --test args --test lines --test pipe
       - name: Checks
         run: |
           mkdir -p rows
@@ -458,6 +458,7 @@ jobs:
           python tests/candidate/check.py run --id MT-RUN-014 --system ${{ matrix.system }} -- python tests/candidate/cli_checks.py tools
           python tests/candidate/check.py run --id MT-RUN-015 --system ${{ matrix.system }} -- cargo test --test fuzz
           if [ "${{ matrix.system }}" = windows ]; then python tests/candidate/check.py run --id MT-RUN-016 --system windows -- cargo test --test console -- --nocapture; fi
+          python tests/candidate/check.py run --id MT-RUN-017 --system ${{ matrix.system }} -- cargo test --test args --test lines --test pipe
           python tests/candidate/check.py run --id MT-DBG-001 --system ${{ matrix.system }} -- cargo test --test debugger -- --nocapture
           python tests/candidate/check.py finish
       - uses: actions/upload-artifact@v4

@@ -47,6 +47,8 @@ for (entry in COMMANDS) {
 }
 ```
 
+O nome também pode vir de um módulo, como `crc.update`, ou de um tipo, como `Time.advance`. O formato tem de ser o mesmo: os mesmos parâmetros, com os mesmos `ref`, e o mesmo resultado. Uma função que exige algo com `where`, ou que guarda um parâmetro dentro de outro, com `from(a: b)`, não serve de valor, porque o tipo `fn` não teria como contar isso a quem chama. Nesses casos, entregue uma closure que a chame.
+
 Um campo `fn` é chamado como uma função, com os argumentos e o `&` de sempre. Um valor `fn` nunca é nulo: como toda variável, ele nasce com um valor, e aqui o valor é uma função que existe. Por isso o tipo `fn` não tem valor zerado, e uma struct com um campo `fn` não pode ser criada com as chaves vazias:
 
 **Não compila**
@@ -63,6 +65,8 @@ error[E0212]: `Entry` has no zero value
   |               ^^ the field `run` is a `fn` and must be given
 ```
 
+Funções também não são comparadas nem escritas num texto formatado. Quem precisa saber qual é a função guarda um nome ao lado dela, como em `Entry`.
+
 ## Closures
 
 Uma **closure** é uma função sem nome, escrita no lugar em que é usada. Antes da seta vêm os parâmetros, e depois dela, o resultado:
@@ -74,7 +78,7 @@ Uma **closure** é uma função sem nome, escrita no lugar em que é usada. Ante
 | `() => 42` | Nenhum parâmetro |
 | `b => { total += b; }` | Um bloco de instruções no lugar da expressão |
 
-Na forma com bloco, o resultado é dado com `return`, como numa função.
+Na forma com bloco, o resultado é dado com `return`, como numa função. Um `return` ou um `try` dentro da closure sai da closure, e não da função em que ela foi escrita. Pela mesma razão, um `break` não alcança um laço de fora.
 
 Os tipos não são escritos. Uma closure só pode aparecer onde se espera um `fn`, e é desse tipo que o compilador tira o tipo de cada parâmetro e o do resultado:
 
@@ -133,6 +137,12 @@ A mensagem é a mesma de qualquer referência, e a correção também: usar `add
 
 Uma closure que captura para escrita tem mais uma restrição, pela mesma razão que faz existir um `ref` só de cada vez. Ela não é copiada. Entregá-la como argumento é um empréstimo, que dura a chamada. Atribuí-la a outra variável é uma mudança de dono, e a variável antiga deixa de valer, como acontece com um recurso. Assim nunca existem dois caminhos de escrita para a mesma variável. Uma closure que só lê pode ser copiada à vontade.
 
+Capturar é pedir emprestado, e quem pede emprestado não dá o que não é seu. Uma closure não pode mover para fora uma variável que capturou.
+
+O tipo `fn` também não diz se a função que está ali guarda referências. Por isso, quando uma chamada por um valor `fn` devolve uma referência, o compilador supõe que ela pode vir de qualquer referência entregue na chamada, ou do que a closure capturou. É o que ele já faz com uma função sem `from`, no Capítulo 18.
+
+Pela mesma razão, uma closure que altera uma variável não devolve uma referência para ela, porque a chamada seguinte a alteraria com a referência ainda em uso. E nenhuma closure guarda, numa variável capturada, uma referência que recebeu: quem a chama não teria como saber que ela ficou lá.
+
 ### Quanto tempo vive uma closure
 
 A segunda regra das referências diz que uma referência não vive mais que a origem. Uma closure que capturou uma variável não pode sair da função em que a variável mora:
@@ -151,7 +161,7 @@ error[E0504]: the returned closure captures `n`, which ends with the function
   |
 2 |     return x => x + n;
   |            ^^^^^^^^^^ captures `n`
-  help: return a struct that holds `n` and has a method
+  help: return a struct that holds the value and has a method, or a `Closure<F, N>`, with the value in brackets
 ```
 
 Em outras linguagens esse código funciona, porque a closure leva `n` consigo para um bloco de memória alocado às escondidas. Grizzly não aloca às escondidas, e por isso a regra é simples: **uma closure vive, no máximo, até o fim do bloco em que foi escrita.** Ela serve para ser entregue a uma função que a usa e retorna.
@@ -171,6 +181,8 @@ struct Adder {
 É isso que uma closure é por dentro, com a diferença de que a struct é dona dos seus dados.
 
 Uma closure que não captura nada é uma função comum. Ela não se refere a nada, e não tem restrição nenhuma: pode ser devolvida e guardada numa tabela constante.
+
+Uma struct com um campo `fn` pode guardar uma closure que capturou algo, e então vive tanto quanto ela. É uma struct que guarda referências, e por isso, quando é pública, é declarada `pub ref struct`, como no Capítulo 14.
 
 ### Closures que são guardadas
 
@@ -243,7 +255,38 @@ error[E0216]: a public item needs its size written
   help: write `Closure<u32 fn(u32), 4>`
 ```
 
-As regras de sempre continuam valendo. O que vai nos colchetes é copiado, ou movido quando o tipo não é copiável. Uma referência só pode ir nos colchetes se apontar para algo que dura o programa inteiro, como numa struct guardada num pool.
+As regras de sempre continuam valendo. O que vai nos colchetes é copiado, ou movido quando o tipo não é copiável. O compilador só aceita no corpo as variáveis que estão nos colchetes: outra qualquer ficaria para trás quando a função terminasse.
+
+O valor inteiro segue a regra de um recurso: um `Closure<F, N>` é movido, e nunca copiado, porque pode levar dentro de si algo que não se copia, como um arquivo aberto. Quando ele acaba, o que carrega é liberado.
+
+O que a closure carrega é só para leitura. Ela não consegue contar quantas vezes foi chamada, por exemplo:
+
+**Não compila**
+
+```c,grizzly
+import std.closure: Closure;
+
+Closure<u32 fn(), 4> counter() {
+    u32 n = 0;
+    return [n] () => {
+        n += 1;
+        return n;
+    };
+}
+```
+
+```console
+error[E0208]: `n` was copied into the closure, and is read-only there
+ --> exemplo.grz:6:9
+  |
+6 |         n += 1;
+  |         ^ changed here
+  help: keep a state that changes in a struct with a method
+```
+
+Um comportamento com um estado que muda é uma struct com um método, como a `Adder` desta seção.
+
+Uma referência só pode ir nos colchetes se apontar para algo que dura o programa inteiro, como numa struct guardada num pool.
 
 | | Closure comum | Com colchetes |
 | --- | --- | --- |
@@ -262,7 +305,7 @@ Quando esse salto importa, o `fn` pode ser usado como exigência de um molde, do
 usize count<F: bool fn(u8)>(const u8[] bytes, F test) {
 ```
 
-Agora o compilador gera uma versão de `count` para cada função ou closure entregue, com o corpo dela embutido no laço. O resultado é o laço escrito à mão. É a mesma escolha que o Capítulo 18 mostrou entre `S: Sensor` e `dyn Sensor`: uma cópia por uso e nenhuma chamada indireta, ou uma versão só e um salto por chamada.
+Na chamada nada muda: continua sendo `count(data, printable)` ou `count(data, b => b == newline)`. Agora o compilador gera uma versão de `count` para cada função ou closure entregue, com o corpo dela embutido no laço. O resultado é o laço escrito à mão. É a mesma escolha que o Capítulo 18 mostrou entre `S: Sensor` e `dyn Sensor`: uma cópia por uso e nenhuma chamada indireta, ou uma versão só e um salto por chamada.
 
 | Parâmetro | Versões geradas | Custo da chamada |
 | --- | --- | --- |
@@ -281,7 +324,7 @@ interface Iterator<T> {
 }
 ```
 
-Uma interface pode ter parâmetros, como uma struct. `Iterator<u64>` é um iterador de números, e `Iterator<const u8[]>`, de slices de bytes. O método `next` devolve o próximo valor, ou `none` quando acabou.
+Uma interface pode ter parâmetros, como uma struct. `Iterator<u64>` é um iterador de números, e `Iterator<const u8[]>`, de slices de bytes. As interfaces que você escreve também podem. Um tipo declara cada interface uma vez só: não há como ser `Iterator<u64>` e `Iterator<str>` ao mesmo tempo, e por isso o compilador sempre sabe o que o tipo entrega. O método `next` devolve o próximo valor, ou `none` quando acabou.
 
 O `for` é escrito sobre essa interface. Estes dois trechos são o mesmo programa:
 
@@ -303,6 +346,8 @@ O que pode vir depois do `in` é, portanto:
 - uma faixa, como `0..n`;
 - um array, um slice, ou o que é aceito como slice, como uma `List`;
 - qualquer tipo que satisfaça `Iterator<T>`.
+
+O laço fica com o iterador, como a variável `rows` do segundo trecho. Se ele estava numa variável, é copiado para o laço, ou movido quando não é copiável, e a variável não anda.
 
 ### Um iterador não precisa de uma coleção
 
@@ -368,6 +413,10 @@ usize steps = Hailstone.start(27).count();
 
 Este trecho põe 112 em `steps`.
 
+Um tipo que sabe fazer melhor escreve a sua versão, com a mesma assinatura, e é ela que passa a valer para ele. Um iterador sobre um slice, por exemplo, sabe quantos valores faltam sem percorrer nenhum.
+
+Por um `dyn`, só podem ser chamados os métodos que recebem o valor por referência e não têm parâmetros de molde. O `next` serve, e o `count`, que recebe uma cópia, não.
+
 A `Iterator` da biblioteca traz estes métodos:
 
 | Método | O que faz |
@@ -394,7 +443,7 @@ for (n in Hailstone.start(27).filter(n => n % 2 == 1).limit(4)) {
 
 `high` é `true`, e o laço escreve `27 41 31 47`, os quatro primeiros ímpares da sequência.
 
-Para usar esses métodos sobre um array, um slice ou uma lista, peça o iterador com `iter()`:
+Para usar esses métodos sobre um array, um slice ou uma lista, peça o iterador com `iter()`, que entrega uma cópia de cada elemento:
 
 ```c,grizzly
 usize text = data.iter().filter(printable).count();
@@ -408,6 +457,124 @@ Para guardar os valores, a lista tem o método `add_all`, que recebe um iterador
 List<u64, 16> odd = {};
 try odd.add_all(Hailstone.start(27).filter(n => n % 2 == 1).limit(16));
 ```
+
+Quando a capacidade acaba no meio, os valores que couberam ficam na lista.
+
+O tipo de uma cadeia com closures não tem nome que se possa escrever, porque cada closure é diferente de todas as outras. Uma cadeia é usada onde foi montada, num `for`, num método ou como argumento de um molde. Ela também guarda as capturas das suas closures, e vive tanto quanto elas.
+
+### As letras de um texto
+
+O `for` sobre um `str` entrega bytes, e basta para procurar um espaço ou uma vírgula. Quando a pergunta é sobre letras, o texto entrega um iterador delas com `runes()`:
+
+```c,grizzly
+import std.io;
+
+void main() {
+    str word = "ação";
+    for (r in word.runes()) {
+        io.print("{r} ocupa {}; ", r.len());
+    }
+    io.println("");
+    io.println("{} letras em {} bytes", word.runes().count(), word.len());
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+a ocupa 1; ç ocupa 2; ã ocupa 2; o ocupa 1; 
+4 letras em 6 bytes
+```
+
+Cada item é uma **`rune`**, o tipo básico que guarda uma letra: o seu número no Unicode, a tabela que dá um número a cada letra de cada idioma, e também aos sinais e aos emojis. São 32 bits. Uma `rune` é sempre um número que essa tabela permite, do mesmo jeito que um `str` é sempre texto.
+
+Entre aspas simples, uma letra fora do ASCII é uma `rune`. Uma letra do ASCII vale para os dois lados, e fica com o tipo que o lugar pede:
+
+```c,grizzly
+usize count_a(str text) {
+    usize total = 0;
+    for (r in text.runes()) {
+        if (r == 'a' || r == 'ã' || r == 'á' || r == 'à' || r == 'â') {
+            total += 1;
+        }
+    }
+    return total;
+}
+```
+
+As letras são comparadas e ordenadas pelo número, e por isso `r >= '0' && r <= '9'` pergunta se `r` é um algarismo. Contas não são aceitas: somar um a uma letra pode dar algo que não é letra. Para fazer uma conta, passe pelo número:
+
+| Operação | O que faz | Devolve |
+| --- | --- | --- |
+| `s.runes()` | As letras de um `str` ou de um `Text`, em ordem | Um iterador de `rune` |
+| `r.len()` | Quantos bytes a letra ocupa num texto, de 1 a 4 | `usize` |
+| `u32(r)` | O número da letra | `u32` |
+| `rune.from(n)` | A letra de número `n`, ou `none` se não houver | `rune?` |
+| `t.push(r)` | Acrescenta a letra a um `Text` | `void!text.Error` |
+
+Uma `rune` escrita com `{r}` sai como a letra. Com `{r:x}` sai o número dela em hexadecimal, e `{r:04x}` é a forma usada nas tabelas do Unicode.
+
+Com isso, um filtro de texto é um laço. Este copia um texto e deixa de fora o que não é ASCII, que são as letras de um byte só:
+
+```c,grizzly
+import std.text;
+
+void!text.Error keep_ascii(ref text.Text<64> out, str source) {
+    out.clear();
+    for (r in source.runes()) {
+        if (r.len() == 1) {
+            try out.push(r);
+        }
+    }
+}
+```
+
+O que uma pessoa chama de letra pode ser mais de uma `rune`. O `é` pode ser escrito como uma só, ou como um `e` seguido de um acento que se junta a ele, e a família de um emoji são várias pessoas unidas. `runes()` entrega cada parte.
+
+Para saber que tipo de letra é, pergunte a ela:
+
+| Em qualquer idioma | Só no ASCII | Verdadeiro para |
+| --- | --- | --- |
+| `r.is_letter()` | `r.is_letter_ascii()` | Uma letra: `a`, `ã`, `Ж`, `熊` |
+| `r.is_upper()` | `r.is_upper_ascii()` | Uma maiúscula: `A`, `Ã`, `Ж` |
+| `r.is_lower()` | `r.is_lower_ascii()` | Uma minúscula: `a`, `ã`, `ж` |
+| `r.is_digit()` | `r.is_digit_ascii()` | Um algarismo de 0 a 9, na escrita de algum idioma: `7`, `٧` |
+| `r.is_space()` | `r.is_space_ascii()` | Um espaço, uma tabulação, uma quebra de linha |
+
+As da primeira coluna seguem a versão 17.0 do Unicode, e consultam uma tabela que só entra no programa que as chama. As da segunda não têm tabela, e servem também para um `u8`, como em `line[0].is_digit_ascii()`. Use a segunda para ler um formato, como um número ou um comando. O `٧` é um algarismo, mas `u32.parse` não o aceita.
+
+### Palavras, partes e linhas
+
+Três métodos percorrem um texto em pedaços maiores que uma letra. Cada item é um `str`, um pedaço do original, e nada é copiado:
+
+| Método | Os itens |
+| --- | --- |
+| `s.words()` | As palavras, separadas por um ou mais espaços. Nenhuma é vazia |
+| `s.split(sep)` | As partes entre um separador e o seguinte, inclusive as vazias |
+| `s.lines()` | As linhas, sem o `\n` ou o `\r\n` do fim |
+
+```c,grizzly
+import std.io;
+
+void main() {
+    str table = "nome,cidade\nAna,São Paulo\nJosé,\n";
+    for (line in table.lines().skip(1)) {
+        for (field in line.split(",")) {
+            io.print("[{field}]");
+        }
+        io.println(" {}", line.split(",").count());
+    }
+    io.println("{} palavras", "  a casa   é azul ".words().count());
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+[Ana][São Paulo] 2
+[José][] 2
+4 palavras
+```
+
+Uma quebra de linha no fim do texto termina a última linha, e não começa outra. Com um separador vazio, `split` entrega o texto inteiro, uma vez. Os itens valem enquanto o texto original não mudar, mesmo depois do item seguinte.
 
 ### De onde vêm os itens
 
@@ -488,6 +655,8 @@ Não há alocação, nem tabela de funções, nem chamada indireta. É por isso 
 - `fn` como tipo de parâmetro dá uma versão e um salto indireto. `F: bool fn(u8)` dá uma versão por closure e nenhum salto.
 - Um iterador é um tipo que satisfaz `Iterator<T>`, com um método `next`. O `for` percorre faixas, slices e iteradores.
 - Uma interface pode trazer métodos prontos. Os de `Iterator` se encadeiam, são preguiçosos e não criam coleções intermediárias.
+- `s.runes()` percorre as letras de um texto. Cada uma é uma `rune`, e `t.push(r)` a acrescenta a um `Text`. `s.words()`, `s.split(sep)` e `s.lines()` percorrem pedaços maiores, sem copiar.
+- `r.is_letter()` e as parecidas dizem o que uma letra é, em qualquer idioma. Com `_ascii` no nome, só olham o ASCII e não têm tabela.
 - Um item que é referência vale até o `next` seguinte, a menos que `from(it.campo)` diga que ele vem de outro lugar.
 
 Até aqui, toda estrutura de dados do livro era uma fila ou uma tabela: valores lado a lado. No Capítulo 23 você vai escrever o `task-graph`, uma lista de tarefas em que uma depende da outra, e descobrir que valores que apontam uns para os outros pedem uma ideia nova.

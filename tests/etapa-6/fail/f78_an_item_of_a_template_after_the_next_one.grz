@@ -1,0 +1,38 @@
+// expect-error: E0501 @ 31
+
+import std.io;
+
+interface Source<T> {
+    T? next(ref Self it);
+
+    usize count(Self it) {
+        usize total = 0;
+        while (it.next() is some _) {
+            total += 1;
+        }
+        return total;
+    }
+
+    T? last(Self it) {
+        return it.next();
+    }
+}
+
+struct Lines : Source<const u8[]> {
+    u8[4] buf;
+
+    const u8[]? next(ref Self it) {
+        return it.buf[0..4];
+    }
+}
+
+T? first<S: Source<T>, T>(ref S s) {
+    T? a = s.next();
+    _ = s.next();
+    return a;
+}
+
+void main() {
+    Lines l = {};
+    if (first(&l) is some x) { io.println("{}", x.len()); }
+}

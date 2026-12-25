@@ -1,0 +1,34 @@
+// expect-error: E0501 @ 18
+// expect-error: E0501 @ 29
+
+import std.io;
+import std.list: List;
+import std.mem;
+import std.text: Text;
+
+str? first(str s) {
+    return s[0..1];
+}
+
+void main() {
+    Text<8> t = "abc";
+    // `s` comes from the result of a call, and refers to `t`.
+    switch (first(t)) {
+        case some s: {
+            t = "zzz";
+            io.println("{s}");
+        }
+        case none: {}
+    }
+    u8[256] space = {};
+    mem.Arena arena = mem.arena(&space);
+    List<u32>? xs = list.new(arena);
+    // The list goes from `xs` to `list3`, with its arena.
+    switch (xs) {
+        case some list3: {
+            arena.reset();
+            io.println("{}", list3.len());
+        }
+        case none: {}
+    }
+}

@@ -1,0 +1,26 @@
+// Extracted from the es book, docs/src/ch16-colecoes.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// [Nombre] [José da Silva]
+// true
+// café dos café CAFé DOS CAFé
+
+import std.io;
+import std.text: Text;
+
+void main() {
+    str line = "  Nombre =  José da Silva \n";
+    if (line.find("=") is some at) {
+        str key = line[0..at].trim();
+        str value = line[at + 1..line.len()].trim();
+        io.println("[{key}] [{value}]");
+        io.println("{}", key.eq_nocase_ascii("NOMBRE"));
+    }
+
+    Text<32> text = "uno dos uno";
+    try text.replace("uno", "café") else {
+        io.println("no cabe");
+        return;
+    }
+    io.println("{} {}", text, text.to_upper_ascii());
+}

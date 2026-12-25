@@ -1,0 +1,11 @@
+// expect-error: E0501 @ 9
+
+import std.io;
+
+void main() {
+    u8[4] data = { 1, 2, 3, 4 };
+    u8 floor = 2;
+    auto high = data.iter().filter(x => x > floor);
+    floor = 3;
+    io.println("{}", high.count());
+}

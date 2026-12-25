@@ -1,0 +1,17 @@
+// What is searched and what goes in its place are not parts of the text that
+// changes (rule 15 of specs/025-text-functions).
+// expect-error: E0501 @ 11
+// expect-error: E0501 @ 14
+// expect-errors: 2
+
+import std.text: Text;
+
+void main() {
+    Text<16> t = "um dois";
+    try t.replace(t[0..2], "x") else {
+        return;
+    }
+    try t.replace_first("um", t.trim()) else {
+        return;
+    }
+}

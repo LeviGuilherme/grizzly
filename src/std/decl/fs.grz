@@ -9,6 +9,8 @@ enum Error {
     NotFound,
     /// The system does not allow it.
     Denied,
+    /// The line that was read is not valid UTF-8.
+    NotText,
     /// Any other reason.
     Other,
 }
@@ -26,5 +28,10 @@ File!fs.Error create(str path);
 void write(ref File file, str text);
 
 /// Reads a line of the file into `buffer`, without the end of the line, and
-/// returns the part of it with the text.
+/// returns the part of it with the text. A line longer than the buffer ends
+/// at the last whole letter that fits.
 str!fs.Error read_line(ref File file, ref u8[] buffer);
+
+/// Reads the next bytes of the file into `block`, as `file.read(&block)`,
+/// and returns how many it read. Zero is the end of the file (Chapter 21).
+usize!fs.Error read(ref File file, ref u8[] block);

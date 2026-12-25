@@ -1,0 +1,9 @@
+// expect-error: E0402 @ 8
+// expect-errors: 1
+
+import std.io;
+
+void main() {
+    str s = "日本";
+    io.println("{}", s[0..4]);
+}

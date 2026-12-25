@@ -1,0 +1,10 @@
+// expect-trap: bounds
+
+import std.io;
+
+void main() {
+    u8[2] items = { 1, 2 };
+    u8 fn(usize) at = i => items[i];
+    io.println("{}", at(1));
+    io.println("{}", at(5));
+}

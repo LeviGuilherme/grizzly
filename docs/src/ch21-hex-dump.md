@@ -15,13 +15,13 @@ Olá, mundo!
 
 ## Lendo o arquivo
 
-O programa recebe o nome do arquivo na linha de comando. Para isso, a `main` declara um parâmetro, um slice de textos com o que foi digitado depois do nome do programa:
+O programa recebe o nome do arquivo na linha de comando. Para isso, a `main` declara um parâmetro, um slice de textos com o que foi digitado depois do nome do programa. A `main` só lê esses textos, e por isso o slice é `const`, como no Capítulo 6:
 
 ```c,grizzly
 import std.fs;
 import std.io;
 
-void!fs.Error main(str[] args) {
+void!fs.Error main(const str[] args) {
     if (args.len() != 1) {
         io.println("uso: hex-dump <arquivo>");
         return;
@@ -47,7 +47,17 @@ $ grizzly run hex-dump.grz sample.txt
 31 bytes
 ```
 
-O que vem depois do nome do arquivo `.grz` é entregue ao programa. Aqui `args` tem um elemento, `"sample.txt"`.
+O que vem depois do nome do arquivo `.grz` é entregue ao programa. Aqui `args` tem um elemento, `"sample.txt"`. O nome do próprio programa não faz parte da lista: `args[0]` é o primeiro argumento. Sem argumentos, `args` é vazio. Cada um é um `str`, e vive até o fim do programa.
+
+Só esta forma de parâmetro existe para a `main`, e ela pode ou não devolver um erro. Uma opção que começa com `-` seria lida pelo comando `grizzly`, e para que chegue ao programa escreva `--` antes dela, como no Capítulo 34. O executável feito por `grizzly build` recebe tudo o que vier depois do seu nome:
+
+```console
+$ grizzly build hex-dump.grz
+$ ./hex-dump sample.txt
+31 bytes
+```
+
+Um `str` é sempre texto, e o sistema permite argumentos que não são. Quando um deles não é texto válido, o programa nem começa: escreve a posição do argumento na saída de erros e termina com o código 1.
 
 O método `read` enche o array com os próximos bytes do arquivo e devolve quantos leu. Quando devolve zero, o arquivo acabou. Um arquivo grande é lido em vários blocos de 4096 bytes, e o programa nunca precisa de mais memória do que isso.
 
@@ -97,6 +107,8 @@ Há uma novidade no texto formatado. Dentro das chaves, depois do nome, dois-pon
 | `{b:02x}` | Em hexadecimal, com pelo menos 2 casas, completadas com zeros |
 | `{offset:08x}` | O mesmo, com 8 casas |
 | `{b:c}` | O byte como uma letra |
+
+O `x` serve a qualquer inteiro sem sinal, e o número de casas vai de 1 a 64. O `c` serve a um `u8`. De 128 para cima um byte sozinho não é letra nenhuma, e no lugar dele sai o sinal `�`, porque o que se escreve num texto formatado é sempre texto. As chaves vazias aceitam as mesmas escritas, como em `{:02x}`.
 
 O segundo `for` completa com espaços uma linha que tenha menos de dezesseis bytes, para a coluna das letras ficar alinhada. A faixa `row.len()..16` é vazia quando a linha está cheia.
 
@@ -236,11 +248,11 @@ O tipo esperado é conferido, como tudo. Uma closure que devolve outra coisa nã
 ```
 
 ```console
-error[E0205]: `count` expects a `bool fn(u8)` here, and this closure returns a `u8`
+error[E0205]: this closure gives a `u8`, and a `bool` is expected
  --> hex-dump.grz:82:30
    |
 82 |         lines += count(data, b => b + 1);
-   |                              ^^^^^^^^^^ `b + 1` is a `u8`
+   |                              ^^^^^^^^^^ its value is a `u8`
 ```
 
 ## O programa completo
@@ -249,7 +261,7 @@ error[E0205]: `count` expects a `bool fn(u8)` here, and this closure returns a `
 import std.fs;
 import std.io;
 
-void!fs.Error main(str[] args) {
+void!fs.Error main(const str[] args) {
     if (args.len() != 1) {
         io.println("uso: hex-dump <arquivo>");
         return;

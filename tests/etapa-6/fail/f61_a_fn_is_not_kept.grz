@@ -1,0 +1,10 @@
+// expect-error: E0201 @ 7
+
+import std.closure: Closure;
+import std.io;
+
+Closure<u32 fn(u32), 16> keep(u32 fn(u32) f) {
+    return f;
+}
+
+void main() { io.println("{}", keep(x => x + 1)(1)); }

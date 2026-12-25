@@ -127,7 +127,14 @@ fn run_debugger(debugger: Debugger, script: &Path, exe: &Path) -> String {
             .output(),
     }
     .unwrap();
-    String::from_utf8_lossy(&out.stdout).to_string() + &String::from_utf8_lossy(&out.stderr)
+    text_of(out.stdout) + &text_of(out.stderr)
+}
+
+/// What a debugger wrote. GDB on Windows writes in the code page of the
+/// system, whose letters of Western Europe have the numbers of Unicode.
+fn text_of(bytes: Vec<u8>) -> String {
+    String::from_utf8(bytes)
+        .unwrap_or_else(|e| e.as_bytes().iter().map(|&b| char::from(b)).collect())
 }
 
 /// Builds a program of `tests/debugger` for the debugger, runs `commands`
@@ -235,6 +242,39 @@ fn values_are_shown_as_grizzly() {
     // GDB leaves the temporaries of the C out of the locals.
     if debugger == Debugger::Gdb {
         assert!(!text.contains("grz_t1 ="), "a temporary is shown:\n{text}");
+    }
+}
+
+const LINE_OF_CALLS: u32 = 13;
+
+/// Letters, functions and closures (Chapter 22). GDB in the `C` locale does
+/// not write the letters outside ASCII, and shows the number.
+#[test]
+fn functions_and_letters_are_shown_as_grizzly() {
+    let Some((debugger, text)) = debug("functions", |d| {
+        match d {
+        Debugger::Gdb => format!("break functions.grz:{LINE_OF_CALLS}\nrun\nbt full\n"),
+        Debugger::Lldb => format!(
+            "breakpoint set --file functions.grz --line {LINE_OF_CALLS}\nrun\nframe variable\nkill\nquit\n"
+        ),
+    }
+    }) else {
+        return;
+    };
+    assert!(
+        text.contains("letter = 'ã'") || text.contains("letter = rune 227"),
+        "{text}"
+    );
+    for want in [
+        "next = 'b'",
+        "named = fn functions_twice",
+        "lent = closure of main",
+        "kept = closure of main",
+    ] {
+        assert!(text.contains(want), "no `{want}`:\n{text}");
+    }
+    if debugger == Debugger::Gdb {
+        assert!(!text.contains("grz_env"), "a temporary is shown:\n{text}");
     }
 }
 

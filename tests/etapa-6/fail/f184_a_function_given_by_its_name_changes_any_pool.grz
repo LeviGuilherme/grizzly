@@ -1,0 +1,26 @@
+// Who runs is not known at the call (rule 14 of
+// specs/027-pools-and-drop).
+// expect-error: E0501 @ 24
+import std.io;
+
+struct Task {
+    u32 n;
+    str name;
+}
+
+pool Tasks : Task[4];
+
+void run(void fn() f) {
+    f();
+}
+
+void wipe() {
+    Tasks.clear();
+}
+
+void!Tasks.Error main() {
+    Tasks.Id id = try Tasks.add({ .n = 1 });
+    const ref Task t = Tasks[id];
+    run(wipe);
+    io.println("{}", t.n);
+}

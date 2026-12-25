@@ -1,0 +1,18 @@
+// A field in a pool takes a reference to a variable (rule 7 of
+// specs/027-pools-and-drop).
+// expect-error: E0504 @ 17
+import std.io;
+
+struct Task {
+    u32 n;
+    str name;
+}
+
+pool Tasks : Task[4];
+
+void!Tasks.Error main() {
+    u8[32] buffer = {};
+    str name = io.ask_str("task: ", &buffer);
+    Tasks.Id id = try Tasks.add({ .n = 1 });
+    Tasks[id].name = name;
+}

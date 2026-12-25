@@ -22,16 +22,14 @@ pub Text<24>!text.Error money(u64 cents) {
 pub void letters(const Item[] items) {
     u8[2048] space = {};
     mem.Arena arena = mem.arena(&space);
-    Map<Text<4>, u32> counts = map.new(arena);
+    Map<rune, u32> counts = map.new(arena);
     for (item in items) {
-        Text<4> first = {};
-        try first.set(item.name[0..1]) else {
-            return;
-        }
-        u32 seen = counts.get(first) else 0;
-        try counts.put(first, seen + 1) else {
-            io.println("sem espaço para as letras");
-            return;
+        for (first in item.name.runes().limit(1)) {
+            u32 seen = counts.get(first) else 0;
+            try counts.put(first, seen + 1) else {
+                io.println("sem espaço para as letras");
+                return;
+            }
         }
     }
     io.print("letras:");
@@ -39,6 +37,62 @@ pub void letters(const Item[] items) {
         io.print(" {}={}", e.key, e.value);
     }
     io.println("");
+}
+
+/// The arguments of the program as a title: the first in capitals, and of each
+/// word of the others the first letter.
+pub void heading(const str[] args) {
+    Text<16> name = {};
+    try name.set(args[0]) else {
+        return;
+    }
+    io.print("{} ", name.to_upper_ascii());
+    for (arg in args[1..args.len()]) {
+        for (word in arg.words()) {
+            for (r in word.runes().filter(r => r.is_letter()).limit(1)) {
+                io.print("{r}.");
+            }
+        }
+    }
+    io.println("");
+}
+
+/// The names of at most two items that cost up to `cents`, and how many do.
+pub void cheap(const Item[] items, u32 cents) {
+    usize many = count(items, item => item.cents <= cents);
+    io.print("até {cents}: {many}");
+    for (price in items.iter().filter(item => item.cents <= cents).map(item => item.cents).limit(2)) {
+        io.print(" ({price})");
+    }
+    io.println("");
+}
+
+usize count<F: bool fn(const ref Item)>(const Item[] items, F test) {
+    usize many = 0;
+    for (item in items) {
+        if (test(item)) {
+            many += 1;
+        }
+    }
+    return many;
+}
+
+/// Each word and the items whose name has it, written with capitals or not.
+pub void find(const Item[] items, str words) {
+    for (part in words.words()) {
+        Text<64> word = {};
+        try word.set(part) else {
+            continue;
+        }
+        word.lower_ascii();
+        io.print("{word}:");
+        for (item in items) {
+            if (item.name.to_lower_ascii().contains(word)) {
+                io.print(" {}", item.name);
+            }
+        }
+        io.println("");
+    }
 }
 
 @test

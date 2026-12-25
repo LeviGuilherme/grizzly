@@ -320,7 +320,7 @@
       "patterns": [
         {
           "name": "storage.type.built-in.primitive.grizzly",
-          "match": "\\b(?:void|bool|i8|i16|i32|i64|u8|u16|u32|u64|usize|f32|f64|str)\\b"
+          "match": "\\b(?:void|bool|i8|i16|i32|i64|u8|u16|u32|u64|usize|f32|f64|rune|str)\\b"
         },
         {
           "name": "entity.name.type.grizzly",

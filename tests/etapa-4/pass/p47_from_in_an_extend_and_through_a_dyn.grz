@@ -38,11 +38,11 @@ void give(ref dyn Sink k, str v) from(k: v) {
 void main() {
     Item item = { .name = "" };
     u8[3] a = { 'a', 'b', 'c' };
-    item.rename(a[0..3]);
+    item.rename(str.utf8_prefix(a[0..3]));
     io.println("{}", item.name);
 
     Keep k = { .last = "" };
     u8[3] b = { 'x', 'y', 'z' };
-    give(&k, b[0..3]);
+    give(&k, str.utf8_prefix(b[0..3]));
     io.println("{}", k.last);
 }

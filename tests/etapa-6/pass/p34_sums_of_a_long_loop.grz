@@ -1,0 +1,105 @@
+// A loop that only adds to a variable gives the exact sum up to the limit of
+// its type, whatever way the loop ends (specs/026-performance).
+// expect-exit: 0
+// expect-stdout:
+// 100000 4999950000
+// 5000 12502500
+// 10000 -50005000
+// 18446744073709551615
+// 9223372036854775807 -9223372036854775808
+// 3 90000 12000
+// 12500
+// 2147483647
+
+import std.io;
+
+void main() {
+    u64 sum = 0;
+    u32 turns = 0;
+    for (i in 0..u32(100000)) {
+        sum += i;
+        turns += 1;
+    }
+    io.println("{turns} {sum}");
+
+    // Left by `break` in the second block of turns, with the sum read inside.
+    sum = 0;
+    turns = 0;
+    for (i in 0..u32(100000)) {
+        turns += 1;
+        sum += i + 1;
+        if (turns == 5000) {
+            break;
+        }
+    }
+    io.println("{turns} {sum}");
+
+    // Signed, taking away, from the last to the first.
+    i64 down = 0;
+    turns = 0;
+    for (i in rev 0..i32(10000)) {
+        down -= i + 1;
+        turns += 1;
+    }
+    io.println("{turns} {down}");
+
+    // Up to the limit and not past it, with no room for a whole block.
+    sum = u64.max - 10000;
+    for (i in 0..u32(10000)) {
+        sum += u8(1);
+    }
+    io.println("{sum}");
+    i64 top = i64.max - 5000;
+    i64 bottom = i64.min + 5000;
+    for (i in 0..u32(5000)) {
+        top += i8(1);
+        bottom -= i8(1);
+    }
+    io.println("{top} {bottom}");
+
+    // Loops inside loops, and turns that end early.
+    u8[300] items = {};
+    for (i in 0..items.len()) {
+        items[i] = u8.wrap(i % 3);
+    }
+    u32 rounds = 0;
+    u64 all = 0;
+    u64 odd = 0;
+    for (r in 0..u32(3)) {
+        for (n in 0..u32(100)) {
+            for (item in items) {
+                all += 1;
+                if (item != 1) {
+                    continue;
+                }
+                odd += item;
+            }
+        }
+        rounds += 1;
+        odd -= 6000;
+    }
+    io.println("{rounds} {all} {odd}");
+    io.println("{}", first_over(12345));
+    io.println("{}", near());
+}
+
+// A `return` from the loop.
+u64 first_over(u64 least) {
+    u64 sum = 0;
+    for (i in 0..u32(100000)) {
+        sum += u8(100);
+        if (sum > least && sum % 250 == 0) {
+            return sum;
+        }
+    }
+    return 0;
+}
+
+// A type with no room to spare keeps its check.
+i32 near() {
+    i32 sum = i32.max - 20000;
+    for (i in 0..u32(20000)) {
+        sum += i8(1);
+    }
+    return sum;
+}

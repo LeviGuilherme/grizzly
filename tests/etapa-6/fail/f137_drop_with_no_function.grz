@@ -1,0 +1,20 @@
+// A type with `Drop` has its `drop` (rule 16).
+// expect-error: E0704 @ 13
+import std.io;
+
+struct Guard : Drop {
+    u32 id;
+
+    void drop(ref Self guard) {
+        io.println("- {guard.id}");
+    }
+}
+
+struct Bad : Drop {
+    u32 id;
+}
+
+void main() {
+    Bad bad = { .id = 1 };
+    io.println("{bad.id}");
+}

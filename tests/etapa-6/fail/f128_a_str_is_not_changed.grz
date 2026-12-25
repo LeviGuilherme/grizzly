@@ -1,0 +1,15 @@
+// Only a `Text` has the functions that change it or give a new one (rules 11
+// to 13 of specs/025-text-functions).
+// expect-error: E0201 @ 11
+// expect-error: E0201 @ 12
+// expect-error: E0201 @ 13
+// expect-error: E0201 @ 14
+// expect-errors: 4
+
+void main() {
+    str s = "Um";
+    s.lower_ascii();
+    s.replace("U", "u");
+    s.to_upper_ascii();
+    s.title();
+}

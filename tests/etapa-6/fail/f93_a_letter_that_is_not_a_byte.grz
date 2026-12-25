@@ -1,0 +1,5 @@
+// expect-error: E0201 @ 4
+
+void main() {
+    u8 b = 'ã';
+}

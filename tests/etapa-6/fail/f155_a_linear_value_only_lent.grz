@@ -1,0 +1,28 @@
+// A value with no name that is only read is left behind (rule 22).
+// expect-error: E0510 @ 26
+import std.io;
+
+enum Error {
+    NoFunds,
+}
+
+struct Transfer : Linear {
+    u32 amount;
+
+    Transfer begin(u32 amount) {
+        return { .amount = amount };
+    }
+
+    void commit(Transfer transfer) {
+        io.println("sent {transfer.amount}");
+    }
+
+    void cancel(Transfer transfer) {
+        io.println("canceled {transfer.amount}");
+    }
+}
+
+void main() {
+    u32 amount = Transfer.begin(1).amount;
+    io.println("{amount}");
+}
