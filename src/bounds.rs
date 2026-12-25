@@ -587,9 +587,10 @@ pub struct Sum {
 }
 
 /// The sums of the body of a loop (specs/026-performance, R2): integer
-/// variables that it changes only by adding a value, at most once per turn
-/// at each place, whose type leaves room for `TURNS` turns. None when the
-/// body has a loop or is long, as it is written twice.
+/// variables that it changes only by adding a value, whose type leaves room for
+/// `TURNS` turns. A place inside a short loop counts once for each turn of that
+/// loop. None when the body has a loop not known to be short or is long, as it
+/// is written twice.
 pub fn sums(sigs: &Sigs, body: &[TStmt]) -> Vec<Sum> {
     let mut adds = Vec::new();
     let mut size = 0;
@@ -604,11 +605,12 @@ pub fn sums(sigs: &Sigs, body: &[TStmt]) -> Vec<Sum> {
             continue;
         }
         let of_var = |id: LocalId| id == *var;
-        let most = adds.iter().filter(|a| of_var(a.0)).map(|a| a.1).sum();
+        let of = adds.iter().filter(|a| of_var(a.0));
+        let most = of.fold(0i128, |most, a| most.saturating_add(a.1));
         let once = adds.iter().filter(|a| of_var(a.0)).count();
         // Every change is one of the sums.
         let changes = places.iter().filter(|p| of_var(p.root)).count();
-        if changes == once && most * TURNS <= ty.max() / 2 {
+        if changes == once && most <= ty.max() / 2 / TURNS {
             out.push(Sum { var: *var, most });
         }
     }
@@ -667,8 +669,24 @@ fn takes_one(body: &[TStmt], x: &Subject) -> bool {
 /// The most statements of a body that `sums` looks at.
 const LONGEST: usize = 12;
 
-/// The checked additions of a body with no loop, and how many statements it
-/// has. False when there is a loop.
+/// How many turns a `for` over a range has, when it is known to have at most
+/// `FEW`.
+pub fn few_turns(s: &TStmt) -> Option<i128> {
+    let TStmt::For {
+        start, end, step, ..
+    } = s
+    else {
+        return None;
+    };
+    let step = i128::from(*step);
+    let apart = (end.cval? - start.cval?).max(0);
+    let turns = apart / step + i128::from(apart % step != 0);
+    (turns <= FEW).then_some(turns)
+}
+
+/// The checked additions of a body, each with the most it adds in one turn,
+/// and how many statements the body has. False when there is a loop not known
+/// to be short.
 fn find_adds(
     sigs: &Sigs,
     body: &[TStmt],
@@ -678,7 +696,18 @@ fn find_adds(
     body.iter().all(|s| {
         *size += 1;
         match s {
-            TStmt::For { .. } | TStmt::ForEach { .. } | TStmt::While(..) => false,
+            TStmt::For { body, .. } => {
+                let Some(turns) = few_turns(s) else {
+                    return false;
+                };
+                let first = adds.len();
+                let whole = find_adds(sigs, body, adds, size);
+                for add in &mut adds[first..] {
+                    add.1 = add.1.saturating_mul(turns);
+                }
+                whole
+            }
+            TStmt::ForEach { .. } | TStmt::While(..) => false,
             TStmt::If(_, t, e, _) => {
                 find_adds(sigs, t, adds, size) && find_adds(sigs, e, adds, size)
             }

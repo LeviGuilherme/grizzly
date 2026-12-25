@@ -1,0 +1,19 @@
+// The sum of a short loop inside another one is checked once for a block of
+// turns while there is room, and at each turn when there is not: the trap comes
+// at the turn it should, with what was written before it (specs/026-performance).
+// expect-trap: overflow
+// expect-stdout:
+// 4294967294
+import std.io;
+
+void main() {
+    u32 top = u32.max - 60001;
+    for (i in 0..u32(20001)) {
+        if (i == 20000) {
+            io.println("{top}");
+        }
+        for (j in 0..3) {
+            top += 1; // trap: overflow
+        }
+    }
+}

@@ -1,0 +1,64 @@
+// The sums of a loop with short loops inside it (specs/026-performance): the
+// ones of the short loops are checked once for a block of turns, and the
+// result, the way out and the room of a type are those of a check at each turn.
+// expect-exit: 0
+// expect-stdout:
+// 90000 45000 149985000
+// 4294967295
+// 7001 21003
+// -120000
+import std.io;
+
+void main() {
+    u32 threes = 0;
+    u64 twos = 0;
+    u64 all = 0;
+    for (i in 0..u32(30000)) {
+        for (j in 0..3) {
+            threes += 1;
+        }
+        for (j in rev 0..4 by 2) {
+            if (i % 4 != 0) {
+                twos += u8(1);
+            }
+        }
+        all += i / 3;
+    }
+    io.println("{threes} {twos} {all}");
+
+    // Up to the limit and not past it.
+    u32 top = u32.max - 60000;
+    for (i in 0..u32(20000)) {
+        for (j in 0..3) {
+            top += 1;
+        }
+    }
+    io.println("{top}");
+
+    // The way out of the inner loop, and the one of both.
+    u64 turns = 0;
+    u64 sum = 0;
+    for (i in 0..u32(100000)) {
+        for (j in 0..5) {
+            if (j == 3) {
+                break;
+            }
+            sum += 1;
+        }
+        turns += 1;
+        if (i == 7000) {
+            break;
+        }
+    }
+    io.println("{turns} {sum}");
+
+    i32 down = 0;
+    for (i in 0..u32(10000)) {
+        for (j in 0..2) {
+            for (k in 0..3) {
+                down -= 2;
+            }
+        }
+    }
+    io.println("{down}");
+}
