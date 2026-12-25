@@ -379,6 +379,36 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Decided with the owner on 2026-12-23: a function of std.process that asks the operating system for the path of the running program, instead of argv[0], which whoever started the program chooses. Rust (env::current_exe) and Go (os.Executable) leave to the system whether a symbolic link is followed; Rust may return a path ending in ' (deleted)' on Linux. The form is str!process.Error executable(): the path is always absolute and with links resolved, an error when the file is gone or the path is not UTF-8, and no allocator. The path is for finding files next to the program, not for a security decision, since the file can be replaced after the call. Only on targets with an operating system. In the book: Chapter 26, with std.process. Depends on BUG-040.
 
+### FEAT-103: Settings file read into a struct: std.config
+- **Priority**: medium
+- **Epic**: EPIC-009
+- **Status**: open
+- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
+- **Plan**: -
+- **Description**: An optional module of the standard library that reads a settings file into a struct the developer declares, only when the program asks for it, as the AppSettings of .NET does. A missing key, a key the struct does not have and a value that does not fit the type of its field, ranges included, are errors that name the file, the line and the key. The file is TOML, the format of grizzly.toml, so it takes comments. The layers are written in the program, in order: the file, the file of the environment, environment variables. It is not part of every project: firmware has no file system. Builds on type reflection (FEAT-043) and on what std.json does to fill a struct (FEAT-048), and finds the file next to the program with process.executable() (FEAT-102). In the book first; the chapter is chosen in the plan.
+
+### FEAT-104: grizzly new creates the settings file from a standard template
+- **Priority**: medium
+- **Epic**: EPIC-009
+- **Status**: open
+- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
+- **Plan**: -
+- **Description**: Owner's request: the settings file has one standard shape, so the command writes it and the developer does not start it by hand. An option of grizzly new adds to the new package the settings file from the standard template, the struct that mirrors it and the lines of main that load it. How a package that already exists gets the same files is decided in the plan. Depends on std.config (FEAT-103). In the book first: Chapter 34, with the options of grizzly new.
+
+### FEAT-105: grizzly.toml names the version of Grizzly the project needs
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
+- **Plan**: -
+- **Description**: A field of the project file, as grizzly = "0.7", read with the rule of a dependency's version (ADR-0031). A command run by a version that does not meet it stops with one error that names the version asked, the version running and how to get the right one, instead of the errors another version of the language would give. The first of two deliveries; the second (FEAT-106) keeps several versions side by side and downloads the one the project asks. In the book first: Chapter 34, the project file.
+
+### FEAT-106: Several versions of Grizzly side by side, the project's one downloaded on first use
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
+- **Plan**: -
+- **Description**: Each project uses the version its grizzly.toml names (FEAT-105) with nothing installed or removed by hand, as Go does with its toolchain line. grizzly becomes a small and stable launcher that reads the project's version and runs the grizzly of that version; the versions stay side by side under the installation (as versions/<version>), and the exact version used is recorded in grizzly.lock. A version that is missing is downloaded by the system's curl, as dependencies are fetched by the installed git (ADR-0031), because ADR-0002 leaves the compiler without an HTTP client, and it is refused unless its SHA-256 matches; a setting turns the download off. The Clang is shared by the versions that pin the same LLVM, since each copy takes 100 to 720 MB. Both installers install the launcher and one version. Needs a decision record that amends ADR-0008, ADR-0009 and ADR-0021. Planned with grizzly publish (FEAT-045).
+
 ## Improvements
 
 ### IMP-001: Code-sign the Windows setup.exe
@@ -631,6 +661,28 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: With the code at four places, ring_buffer takes 1.15 times Rust on one AMD EPYC processor with the Clang of the installer and 1.14 to 1.33 on arm64, while it is ahead on Intel. Its version in C, which has no checks, is behind Rust too, and one check for all its sums does not change it: compare the machine code of Rust with that of the C compiler on those processors. hailstone and modules take 1.14 on one of the two arm64 machines, and print_heavy 1.07 or 1.08 on arm64, where the cost is the check of the sums.
 
+### IMP-079: The compiler in Grizzly is split into packages with their own versions, released as one
+- **Priority**: low
+- **Epic**: EPIC-010
+- **Status**: open
+- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
+- **Plan**: -
+- **Description**: The owner asked whether grizzly should be a shell over separate programs (the compiler, fmt, the language server) with separate versions. Decided: one version for the user, because they are the same code (the language server is the compiler, ADR-0034, and fmt uses its parser) and separate releases make a table of which works with which; the launcher of the side-by-side versions (FEAT-106) is the only shell. For those who contribute, when the compiler is translated to Grizzly (FEAT-061) it is organized as packages (reading, checks, emission, fmt, language server, command), each with its own grizzly.toml and version, built and released together under one version of Grizzly. Until then IMP-055 splits the large files by phase.
+
+### IMP-080: With no C compiler, grizzly says where it looked and offers to download its Clang
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
+- **Plan**: -
+- **Description**: The Clang task of setup.exe can be unchecked and its download can fail, and the first build then stops with one line that sends the person back to the installer. Grizzly does not need Clang on the PATH: the driver finds the toolchain of its own installation, so the task that adds Clang to the PATH stays unchecked (ADR-0009). When there is no C compiler, the command says where it looked and offers to download the pinned Clang into the installation, with the system's curl and refused unless its SHA-256 matches, the same files and checks as the installers (ADR-0021); without a terminal it prints the command that does it. The same download serves the versions side by side (FEAT-106) and FEAT-075.
+
+### IMP-081: gcc and cc on the PATH as the last C compilers tried, without support
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
+- **Plan**: -
+- **Description**: The driver tries CC, the Clang of the installation and clang on the PATH, and stops when none exists; ADR-0021 took gcc and cc out of that search. They come back as the last ones tried, with the warning CC already gives (only the C compiler of the installation is supported) naming the one used, and grizzly --version says it is not supported. CI already runs the whole suite with GCC on Linux (job test-gcc). --fuzz stays with Clang. On Windows it helps little: the runtime uses forms MSVC does not have. Amends ADR-0021; IMP-026 stays the way GCC becomes a supported compiler. In the book first: Chapters 2 and 34, where CC is explained.
+
 ## Adjustments
 
 ### ADJ-003: Chapter 26: indirect calls, recursion through them and C callbacks in the stack rule
@@ -670,6 +722,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-22, while writing the section on usize
 - **Plan**: -
 - **Description**: u8, u16 and u32 convert to usize implicitly (IntTy::widens_to in src/types.rs), and Chapter 4 says the only implicit conversion is to a type that holds every value of the source. On the Arduino Uno usize has 16 bits (Chapter 30), so a u32 does not always fit there. Decide before the Uno target (FEAT-040 and IMP-008): the conversion is checked and traps on that target, or it must be written there. The book, the checker and the runtime then follow the decision.
+
+### ADJ-016: The language has its own version, carried by the book, from v1.0.0
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
+- **Plan**: -
+- **Description**: The releases v1.1.0 to v1.5.0 change the compiler and nothing in the language, so from then on the version of the command no longer says which language a program is written in. From v1.0.0 the book, which defines the language (ADR-0004), carries the version of the language, apart from the version of the command, and grizzly --version shows both. Needs a decision record, which also decides whether grizzly.toml names the version of the language.
 
 ## Epics
 
