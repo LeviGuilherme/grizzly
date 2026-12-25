@@ -10,6 +10,11 @@ pub enum Command {
     Price(Text<16> name, u32 cents),
     List,
     Total,
+    Order(Text<16> name, Count count),
+    Serve,
+    Cheap(u32 cents),
+    Rename(Text<16> name, Text<16> new_name),
+    Find(Text<64> words),
 }
 
 pub enum Error {
@@ -28,20 +33,12 @@ struct Words {
 
 Words!Error split(str line) from(line) {
     Words words = {};
-    usize start = 0;
-    usize i = 0;
-    while (i <= line.len()) {
-        if (i == line.len() || line[i] == ' ') {
-            if (i > start) {
-                if (words.count == words.parts.len()) {
-                    return Error.ExtraField;
-                }
-                words.parts[words.count] = line[start..i];
-                words.count += 1;
-            }
-            start = i + 1;
+    for (word in line.words()) {
+        if (words.count == words.parts.len()) {
+            return Error.ExtraField;
         }
-        i += 1;
+        words.parts[words.count] = word;
+        words.count += 1;
     }
     return words;
 }
@@ -82,6 +79,13 @@ void!Error expect_words(const ref Words words, usize n) {
 }
 
 pub Command!Error parse(str line) {
+    if (line.trim().strip_prefix("find ") is some rest) {
+        Text<64> wanted = {};
+        try wanted.set(rest.trim()) else {
+            return Error.NameTooLong;
+        }
+        return Command.Find(wanted);
+    }
     Words words = try split(line);
     if (words.count == 0) {
         return Error.MissingField;
@@ -107,6 +111,22 @@ pub Command!Error parse(str line) {
             try expect_words(words, 1);
             return Command.Total;
         }
+        case "order" {
+            try expect_words(words, 3);
+            return Command.Order(try name_of(words.parts[1]), try count_of(words.parts[2]));
+        }
+        case "serve" {
+            try expect_words(words, 1);
+            return Command.Serve;
+        }
+        case "cheap" {
+            try expect_words(words, 2);
+            return Command.Cheap(try cents_of(words.parts[1]));
+        }
+        case "rename" {
+            try expect_words(words, 3);
+            return Command.Rename(try name_of(words.parts[1]), try name_of(words.parts[2]));
+        }
         default: return Error.UnknownVerb;
     }
 }
@@ -118,6 +138,11 @@ void parses_every_verb() {
     assert(parse("price bolt 30") is ok _);
     assert(parse("list") is ok _);
     assert(parse("  total  ") is ok _);
+    assert(parse("order bolt 5") is ok _);
+    assert(parse("serve") is ok _);
+    assert(parse("cheap 30") is ok _);
+    assert(parse("rename bolt screw") is ok _);
+    assert(parse(" find olt crew ") is ok Command.Find(_));
 }
 
 @test
