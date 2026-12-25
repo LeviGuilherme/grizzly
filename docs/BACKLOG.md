@@ -629,7 +629,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-25, bench/places.py on GitHub runners, v0.6.0
 - **Plan**: -
-- **Description**: With the code at four places, ring_buffer takes 1.10 to 1.15 times Rust on two AMD EPYC processors with the Clang of the installer and 1.14 to 1.33 on arm64, while it is ahead on Intel. Its version in C, which has no checks, is behind Rust too, and one check for all its sums does not change it: compare the machine code of Rust with that of the C compiler on those processors. hailstone and modules take 1.14 on one of the two arm64 machines, and print_heavy 1.07 or 1.08 on arm64, where the cost is the check of the sums.
+- **Description**: With the code at four places, ring_buffer takes 1.15 times Rust on one AMD EPYC processor with the Clang of the installer and 1.14 to 1.33 on arm64, while it is ahead on Intel. Its version in C, which has no checks, is behind Rust too, and one check for all its sums does not change it: compare the machine code of Rust with that of the C compiler on those processors. hailstone and modules take 1.14 on one of the two arm64 machines, and print_heavy 1.07 or 1.08 on arm64, where the cost is the check of the sums.
 
 ## Adjustments
 
