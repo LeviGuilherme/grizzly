@@ -636,7 +636,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-25, v0.6.0-evaluation
 - **Plan**: -
-- **Description**: Weak point of the v0.6.0 evaluation (over the target): text_parts runs at 1.58 times C, over its target of 1.5, and at 0.88 of Rust. Measured with callgrind: 2.43 thousand million instructions against 1.25 for C; 25% are in grz_find, the search for a text of a few bytes in a short line, and about 25% in finding words and trimming, where the C version knows only the spaces of its input. Proposal: a search of its own for short texts, which goes to the first byte with memchr while it is rare, and a path for ASCII spaces before the other spaces of Unicode. No check is dropped.
+- **Description**: Weak point of the v0.6.0 evaluation (over the target): text_parts runs at 1.58 times C, over its target of 1.5, and at 0.88 of Rust. Measured with callgrind: 1.9 times the instructions of C; 25% are in grz_find, the search for a text of a few bytes in a short line, and about 40% in finding words and trimming, where the C version knows only the spaces of its input. Proposal: a search of its own for short texts, which goes to the first byte with memchr while it is rare, and a path for ASCII spaces before the other spaces of Unicode. No check is dropped.
 
 ## Adjustments
 
