@@ -77,8 +77,8 @@ The tests that once lived here and a program decides now run in the Candidate wo
   - Every program prints a row for `c`, `grizzly`, `cpp`, `rust`, `rust-checked` and `go`, and no `error:` line appears.
   - The second command names only programs that use what the previous release does not have as not in it.
   - It marks no program `slower`, or each one marked is explained in the release notes.
-- **Result** (v0.6.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
-- **Notes**:
+- **Result** (v0.6.0-rc.1): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**: At the candidate's commit on Linux with Clang 18 (Intel Xeon at 2.30 GHz). `python3 bench/run.py` exited 0 in 16 minutes with a row for each of the six versions of the 17 programs and no `error:` line. `python3 bench/places.py --against <grizzly built at v0.5.1>` marked no program `slower`: the highest ratio is 1.03 (loop_runtime), text_build takes 0.41 of the time, map_lookup 0.38, list_ops 0.69, and the geometric mean of the 11 programs is 0.78. It names graph, iter_chain, letters, probe and text_parts as not in the previous release; all five use what v0.6.0 brings.
 
 ### MT-PERF-002: Evaluate a stage
 
@@ -93,5 +93,5 @@ The tests that once lived here and a program decides now run in the Candidate wo
   - The report has the sections Speed, Memory and size, Start-up, Safety, Diagnostics, Cost of the checks, Compile time, Predictability, Code size, Not measured yet and Weak points, with a column for `c`, `grizzly`, `cpp`, `rust`, `rust-checked` and `go`.
   - The `grizzly` column of the safety table has no `silent`.
   - The second safety run gives the same table as the report.
-- **Result** (v0.6.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
-- **Notes**:
+- **Result** (v0.6.0-rc.1): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**: `python3 bench/evaluate.py --save v0.6.0-rc.1` on Linux at the candidate's commit exited 0 in 16 min 38 s and wrote the `.md` and the `.json`, with every section listed above and a column for each language. The `grizzly` column of the safety table has no `silent`, and the second run of `python3 bench/safety.py` gave the same table. The stage's committed evaluation is `bench/results/v0.6.0-evaluation.md`.
