@@ -3829,7 +3829,7 @@ impl<'a> Checker<'a> {
 
     /// The type `module.Type` names before a dot, whose functions, variants or
     /// conversions are called: `m.Point.new(3)`, `m.Error.Low(3)`,
-    /// `m.Count.wrap(n)`.
+    /// `m.Count.sat(n)`.
     fn type_of_module(&mut self, base: &Expr) -> Option<Ty> {
         let ExprKind::Field(m, name, nspan) = &base.kind else {
             return None;

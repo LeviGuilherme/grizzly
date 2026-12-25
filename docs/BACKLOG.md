@@ -6,13 +6,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-### BUG-065: What a type of another module has cannot be called through the module
-- **Severity**: medium
-- **Status**: open
-- **Found**: 2026-12-25, v0.5.1, writing the integration program of v0.6.0
-- **Plan**: -
-- **Description**: import gauge; and then gauge.Error.Low(3), gauge.Point.new(3), gauge.Level(n), gauge.Level.sat(n) and gauge.Level.parse(text) are refused with E0201 or E0101, though Chapter 13 says that the items of a module are reached with its name in front. The same names work once the type is imported, and in a pattern or in a variant without data.
-
 ## Features
 
 ### FEAT-035: Task groups with spawn and start
@@ -630,13 +623,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-24
 - **Plan**: -
 - **Description**: The fuzzer of the integration round changes programs that exist, and never found the defects of BUG-050 to BUG-055. A generator that writes lists, texts, slices, closures, iterators and values with no name, drops the lines the compiler refuses and runs what is left with the sanitizers found them in minutes. Bring it to tests/fuzz.
-
-### IMP-077: A loop over a range counts in 64 bits what the program counts in 32, and one place of the code decides a comparison
-- **Priority**: high
-- **Status**: open
-- **Found**: 2026-12-24, bench/ on two GitHub runners, v0.6.0
-- **Plan**: -
-- **Description**: With the Clang of the installation, letters is 1.08 and ring_buffer 1.23 of Rust on one runner while they are 0.77 and 0.92 on another. In letters, the for over a range counts its turns in 64 bits and narrows the variable at every turn: let the variable count, in its own type. In ring_buffer the machine code is that of Rust and only the address of the loop differs: compare the versions with the code at several places (bench/places.py) before calling one of them slower.
 
 ## Adjustments
 
@@ -2170,3 +2156,19 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_pools_and_drop
 - **Closed**: 2026-12-24, plan grizzly_pools_and_drop
 - **Description**: f(make(1), try g()) with g failing never ends the value of make(1): the drop of a type with Drop does not run, and the memory of a list or a file is not given back. The same for the fields of a struct, the elements of an array and the value of an assignment whose place has a try.
+
+### IMP-077: A loop over a range counts in 64 bits what the program counts in 32, and one place of the code decides a comparison
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-24, bench/ on two GitHub runners, v0.6.0
+- **Plan**: -
+- **Closed**: 2026-12-25, pull request 152
+- **Description**: With the Clang of the installation, letters is 1.08 and ring_buffer 1.23 of Rust on one runner while they are 0.77 and 0.92 on another. In letters, the for over a range counts its turns in 64 bits and narrows the variable at every turn: let the variable count, in its own type. In ring_buffer the machine code is that of Rust and only the address of the loop differs: compare the versions with the code at several places (bench/places.py) before calling one of them slower.
+
+### BUG-065: What a type of another module has cannot be called through the module
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-25, v0.5.1, writing the integration program of v0.6.0
+- **Plan**: -
+- **Closed**: 2026-12-25, pull request 152
+- **Description**: import gauge; and then gauge.Error.Low(3), gauge.Point.new(3), gauge.Level(n), gauge.Level.sat(n) and gauge.Level.parse(text) are refused with E0201 or E0101, though Chapter 13 says that the items of a module are reached with its name in front. The same names work once the type is imported, and in a pattern or in a variant without data.
