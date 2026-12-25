@@ -13,7 +13,10 @@ python3 bench/run.py --only probe --runs 10
 python3 bench/run.py --compare bench/results/v0.3.0-base.json
 python3 bench/run.py --save v0.3.0
 python3 bench/flags.py -- "-falign-loops=32"   # compare flags of the C compiler
+python3 bench/places.py                      # Grizzly, C and Rust with the code at four places (Linux)
 ```
+
+The time of a small loop can change by a fifth with the address where the linker puts it, and any change to a program or a compiler moves it. A difference that small between two versions is settled with `places.py`, which compares the means of four places, not with one build of each.
 
 `--grizzly PATH` measures another build of the compiler; by default `target/release/grizzly` is used, and built when missing.
 

@@ -257,8 +257,8 @@ def build_all(program: Path, versions: list[Version], tools: dict[str, list[str]
 def make_input(program: Path, quick: bool) -> bytes:
     """The program's standard input; the quick mode shrinks every number in it
     and keeps the first lines only."""
-    text = subprocess.run([sys.executable, str(program / "input.py")], capture_output=True,
-                          check=True).stdout
+    text = subprocess.run([sys.executable, "-X", "utf8", str(program / "input.py")],
+                          capture_output=True, check=True).stdout
     if not quick:
         return text
     lines = text.split(b"\n")
