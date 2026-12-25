@@ -151,9 +151,12 @@ static _Noreturn GRZ_COLD void grz_trap(const char *kind, const char *file, int 
         return n <= (uint64_t)(MAX) / 2 && a <= (T)((MAX) - (T)n) &&                   \
                (!(SIGNED) || a >= (T)((MIN) + (T)n));                                  \
     }                                                                                  \
+    /* The comparison of an unsigned sum with a part of it reaches the machine as the  \
+     * carry of the sum itself; the builtin leaves a second sum in a loop on arm64. */ \
     static inline T grz_add_##N(T a, T b, const char *f, int l) {                      \
-        T r;                                                                           \
-        if (__builtin_add_overflow(a, b, &r)) grz_trap("overflow", f, l);              \
+        T r = (T)((U)a + (U)b);                                                        \
+        if ((SIGNED) ? __builtin_add_overflow(a, b, &r) : r < b)                       \
+            grz_trap("overflow", f, l);                                                \
         return r;                                                                      \
     }                                                                                  \
     static inline T grz_sub_##N(T a, T b, const char *f, int l) {                      \
