@@ -624,12 +624,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The fuzzer of the integration round changes programs that exist, and never found the defects of BUG-050 to BUG-055. A generator that writes lists, texts, slices, closures, iterators and values with no name, drops the lines the compiler refuses and runs what is left with the sanitizers found them in minutes. Bring it to tests/fuzz.
 
-### IMP-077: The time of letters and ring_buffer depends on where the code falls
+### IMP-077: A loop over a range counts in 64 bits what the program counts in 32, and one place of the code decides a comparison
 - **Priority**: high
 - **Status**: open
 - **Found**: 2026-12-24, bench/ on two GitHub runners, v0.6.0
 - **Plan**: -
-- **Description**: The same C of letters takes 144 or 224 ms on one machine when only the order of the functions changes, and with the Clang of the installation letters is 1.08 and ring_buffer 1.23 of Rust on one runner while they are 0.77 and 0.92 on another. Find what the processor waits for (the place of the branches, as in list_ops) and give the inner loops a shape that does not depend on it, without slowing the others down.
+- **Description**: With the Clang of the installation, letters is 1.08 and ring_buffer 1.23 of Rust on one runner while they are 0.77 and 0.92 on another. In letters, the for over a range counts its turns in 64 bits and narrows the variable at every turn: let the variable count, in its own type. In ring_buffer the machine code is that of Rust and only the address of the loop differs: compare the versions with the code at several places (bench/places.py) before calling one of them slower.
 
 ## Adjustments
 
