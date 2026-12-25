@@ -1,0 +1,59 @@
+// What a type of another module has, reached with the name of the module in
+// front (Chapter 13): a variant with data, a function, a conversion to a type
+// with a range and a number from a text.
+// expect-exit: 0
+// expect-stdout:
+// low 7
+// empty
+// low 9
+// point 3
+// point 1005
+// levels 40 1000 12
+// not a level
+// full
+import std.io;
+import gauge;
+
+void!gauge.Error check(u32 level) {
+    if (level < 10) {
+        return gauge.Error.Low(level);
+    }
+}
+
+void show(gauge.Error e) {
+    switch (e) {
+        case gauge.Error.Empty: io.println("empty");
+        case gauge.Error.Low(level): io.println("low {level}");
+    }
+}
+
+void main() {
+    if (check(7) is err e) {
+        show(e);
+    }
+    show(gauge.Error.of(0));
+    show(gauge.Error.of(9));
+
+    gauge.Point p = gauge.Point.new(3);
+    io.println("point {p.x}");
+    gauge.Point q = gauge.Point.largest<u32>(5, 1);
+    io.println("point {q.x}");
+
+    u32 number = 40;
+    gauge.Level level = gauge.Level(number);
+    gauge.Level most = gauge.Level.sat(5000);
+    u32 read = 0;
+    if (gauge.Level.parse("12") is ok n) {
+        read = n;
+    }
+    io.println("levels {level} {most} {read}");
+    if (gauge.Level.parse("1001") is err _) {
+        io.println("not a level");
+    }
+
+    for (i in 0..2) {
+        if (gauge.Points.add(gauge.Point.new(u32(i))) is err gauge.Points.Error.Full) {
+            io.println("full");
+        }
+    }
+}

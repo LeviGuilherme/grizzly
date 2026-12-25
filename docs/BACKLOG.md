@@ -6,6 +6,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
+### BUG-065: What a type of another module has cannot be called through the module
+- **Severity**: medium
+- **Status**: open
+- **Found**: 2026-12-25, v0.5.1, writing the integration program of v0.6.0
+- **Plan**: -
+- **Description**: import gauge; and then gauge.Error.Low(3), gauge.Point.new(3), gauge.Level(n), gauge.Level.sat(n) and gauge.Level.parse(text) are refused with E0201 or E0101, though Chapter 13 says that the items of a module are reached with its name in front. The same names work once the type is imported, and in a pattern or in a variant without data.
+
 ## Features
 
 ### FEAT-035: Task groups with spawn and start

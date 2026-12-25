@@ -1,0 +1,21 @@
+// A type that is not `pub`, or a function of a type that is not, stays in its
+// module, also when the type is reached with the name of the module in front.
+// expect-error: E0302 @ 14
+// expect-error: E0302 @ 15
+// expect-error: E0302 @ 16
+// expect-error: E0302 @ 17
+// expect-error: E0302 @ 18
+// expect-error: E0101 @ 19
+// expect-error: E0101 @ 20
+import gauge;
+
+void main() {
+    u32 n = 3;
+    _ = gauge.Error.Low(n);
+    _ = gauge.Level(n);
+    _ = gauge.Level.sat(n);
+    _ = gauge.Point.new(n);
+    _ = gauge.Open.hidden(n);
+    _ = gauge.Open.none_of_it(n);
+    _ = gauge.Nothing.of(n);
+}
