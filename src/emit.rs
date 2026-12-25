@@ -3121,7 +3121,8 @@ impl FnEmitter<'_> {
                 let sv = self.expr(start);
                 let ev = self.expr(end);
                 // A loop known to be short stays whole.
-                let few = crate::bounds::few_turns(s).is_some();
+                let few = matches!((start.cval, end.cval), (Some(a), Some(b))
+                    if b - a <= crate::bounds::FEW * i128::from(*step));
                 let s = self.fresh("s");
                 let e = self.fresh("e");
                 self.line(&format!("{t} {s} = {sv};"));

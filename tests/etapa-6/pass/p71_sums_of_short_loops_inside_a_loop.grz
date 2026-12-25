@@ -1,6 +1,5 @@
 // The sums of a loop with short loops inside it (specs/026-performance): the
-// ones of the short loops are checked once for a block of turns, and the
-// result, the way out and the room of a type are those of a check at each turn.
+// result, the ways out and the last number of a type.
 // expect-exit: 0
 // expect-stdout:
 // 90000 45000 149985000

@@ -1,6 +1,5 @@
-// The sum of a short loop inside another one is checked once for a block of
-// turns while there is room, and at each turn when there is not: the trap comes
-// at the turn it should, with what was written before it (specs/026-performance).
+// The sum of a short loop inside another one traps at the turn it should, with
+// what was written before it (specs/026-performance).
 // expect-trap: overflow
 // expect-stdout:
 // 4294967294
