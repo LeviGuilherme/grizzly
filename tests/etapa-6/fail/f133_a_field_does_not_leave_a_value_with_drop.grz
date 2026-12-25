@@ -1,0 +1,25 @@
+// The `drop` still needs the whole value (rule 18).
+// expect-error: E0503 @ 23
+import std.io;
+
+struct Guard : Drop {
+    u32 id;
+
+    void drop(ref Self guard) {
+        io.println("- {guard.id}");
+    }
+}
+
+struct Holder : Drop {
+    Guard inner;
+
+    void drop(ref Self holder) {
+        io.println("- {holder.inner.id}");
+    }
+}
+
+void main() {
+    Holder holder = { .inner = { .id = 1 } };
+    Guard inner = holder.inner;
+    io.println("{inner.id}");
+}

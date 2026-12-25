@@ -1,0 +1,17 @@
+// The pool of a struct uses the memory of its arena while it lives (rule 9 of
+// specs/027-pools-and-drop).
+// expect-error: E0501 @ 15
+import std.mem;
+
+struct Box {
+    const ref dyn mem.Allocator alloc;
+    pool Items : u32[] in alloc;
+}
+
+void!Box.Items.Error main() {
+    u8[64] space = {};
+    mem.Arena arena = mem.arena(&space);
+    Box box = { .alloc = arena };
+    arena.reset();
+    _ = try box.Items.add(1);
+}

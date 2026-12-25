@@ -1,0 +1,30 @@
+// The block of an `else` after a `try` is checked as any other: what moved
+// before it is not there (BUG-062).
+// expect-error: E0503 @ 29
+import std.io;
+
+struct Guard : Drop {
+    u32 id;
+
+    void drop(ref Self guard) {
+        io.println("- {guard.id}");
+    }
+}
+
+enum Error {
+    Bad,
+}
+
+void!Error fails() {
+    return Error.Bad;
+}
+
+void keep(Guard guard) {
+    io.println("kept {guard.id}");
+}
+
+void main() {
+    Guard guard = { .id = 1 };
+    keep(guard);
+    try fails() else { io.println("{guard.id}"); }
+}

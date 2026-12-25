@@ -1,0 +1,26 @@
+// The place is found before the handle is computed, so the index does not
+// change the pool (rule 12 of
+// specs/027-pools-and-drop).
+// expect-error: E0501 @ 25
+import std.mem;
+
+struct Node {
+    u32 value;
+}
+
+struct Document {
+    pool Nodes : Node[] in mem.heap;
+    pool Marks : u32[8];
+}
+
+Document.Nodes.Id node(ref Document doc) {
+    Document.Nodes.Id id = try doc.Nodes.add({}) else {
+        panic("memory");
+    }
+    return id;
+}
+
+void main() {
+    Document a = {};
+    a.Nodes[node(&a)].value = 1;
+}

@@ -1,0 +1,36 @@
+// Where the struct ends, its `Linear` fields are still owed (rule 26).
+// expect-error: E0510 @ 28
+import std.io;
+
+enum Error {
+    NoFunds,
+}
+
+struct Transfer : Linear {
+    u32 amount;
+
+    Transfer begin(u32 amount) {
+        return { .amount = amount };
+    }
+
+    void commit(Transfer transfer) {
+        io.println("sent {transfer.amount}");
+    }
+
+    void cancel(Transfer transfer) {
+        io.println("canceled {transfer.amount}");
+    }
+}
+
+struct Order : Linear {
+    Transfer transfer;
+
+    void close(Order order) {
+        io.println("{order.transfer.amount}");
+    }
+}
+
+void main() {
+    Order order = { .transfer = Transfer.begin(1) };
+    order.close();
+}

@@ -1,0 +1,33 @@
+// A `break` ends the block with the value (rule 22).
+// expect-error: E0510 @ 27
+import std.io;
+
+enum Error {
+    NoFunds,
+}
+
+struct Transfer : Linear {
+    u32 amount;
+
+    Transfer begin(u32 amount) {
+        return { .amount = amount };
+    }
+
+    void commit(Transfer transfer) {
+        io.println("sent {transfer.amount}");
+    }
+
+    void cancel(Transfer transfer) {
+        io.println("canceled {transfer.amount}");
+    }
+}
+
+void main() {
+    for (i in 0..u32(3)) {
+        Transfer transfer = Transfer.begin(i);
+        if (i == 1) {
+            break;
+        }
+        transfer.commit();
+    }
+}

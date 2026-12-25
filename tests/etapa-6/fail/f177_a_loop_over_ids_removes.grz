@@ -1,0 +1,19 @@
+// A loop over `ids()` keeps who is there (rule 12 of
+// specs/027-pools-and-drop).
+// expect-error: E0501 @ 16
+import std.io;
+
+struct Task {
+    u32 n;
+    str name;
+}
+
+pool Tasks : Task[4];
+
+void main() {
+    for (id in Tasks.ids()) {
+        if (Tasks[id].n == 1) {
+            _ = Tasks.remove(id);
+        }
+    }
+}

@@ -1,0 +1,21 @@
+// A place `take` left empty is not read (rule 21 of
+// specs/027-pools-and-drop).
+// expect-trap: empty
+// expect-stdout:
+// took 1
+import std.io;
+
+struct Guard : Drop {
+    u32 id;
+
+    void drop(ref Self guard) {
+        io.println("- {guard.id}");
+    }
+}
+
+void main() {
+    Guard[2] all = { { .id = 1 }, { .id = 2 } };
+    Guard first = take(all[0]);
+    io.println("took {first.id}");
+    io.println("{}", all[0].id);
+}

@@ -1,0 +1,18 @@
+// A value with `Drop` is moved, never copied (rule 16).
+// expect-error: E0503 @ 17
+import std.io;
+
+struct Guard : Drop {
+    u32 id;
+
+    void drop(ref Self guard) {
+        io.println("- {guard.id}");
+    }
+}
+
+void main() {
+    Guard a = { .id = 1 };
+    Guard b = a;
+    io.println("{b.id}");
+    io.println("{a.id}");
+}

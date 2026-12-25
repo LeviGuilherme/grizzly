@@ -1,0 +1,22 @@
+// A call changes a pool with a reference in use (rule 13 of
+// specs/027-pools-and-drop).
+// expect-error: E0501 @ 20
+import std.io;
+
+struct Task {
+    u32 n;
+    str name;
+}
+
+pool Tasks : Task[4];
+
+void bump(Tasks.Id id) {
+    Tasks[id].n += 1;
+}
+
+void!Tasks.Error main() {
+    Tasks.Id id = try Tasks.add({ .n = 1 });
+    const ref Task t = Tasks[id];
+    bump(id);
+    io.println("{}", t.n);
+}

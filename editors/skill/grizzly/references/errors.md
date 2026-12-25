@@ -77,7 +77,7 @@ Each error message has a code. The first two digits tell the family. `grizzly he
 | `E0507` | A public struct with references without `ref struct` | 14 |
 | `E0508` | A reference saved without the signature saying | 18 |
 | `E0509` | A field that points to another field in the same struct | 8 |
-| `E0510` | A value of a type `Linear` that has not been consumed | 24 |
+| `E0510` | A value of a `Linear` type that was not consumed | 24 |
 | `E0511` | Locks taken in opposite orders | 26 |
 | `E0512` | A stack that can neither be calculated nor grow | 26 |
 

@@ -1,0 +1,14 @@
+// `take` changes the place, and a reference to it is still in use (BUG-061).
+// expect-error: E0501 @ 12
+import std.io;
+
+struct Cell {
+    u32 id;
+}
+
+void main() {
+    Cell[2] cells = { { .id = 1 }, { .id = 2 } };
+    const Cell[] seen = cells[0..2];
+    Cell first = take(cells[0]);
+    io.println("{first.id} {}", seen[0].id);
+}

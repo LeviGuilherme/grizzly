@@ -1,0 +1,41 @@
+// A function kept with no promise may change any pool (rule 14 of
+// specs/027-pools-and-drop).
+// expect-error: E0501 @ 33
+import std.io;
+
+pool Tasks : u32[4];
+pool Later : u32[4];
+
+struct Rule {
+    @pure bool fn(Tasks.Id) test;
+    @changes(Later) void fn(Tasks.Id) act;
+}
+
+bool first(Tasks.Id id) {
+    return Tasks[id] == 1;
+}
+
+bool bad(Tasks.Id id) {
+    Tasks[id] = 1;
+    return true;
+}
+
+void act(Tasks.Id id) {
+    Later.clear();
+}
+
+struct Loose {
+    bool fn(Tasks.Id) test;
+}
+
+void apply(Loose loose) {
+    for (id in Tasks.ids()) {
+        if (loose.test(id)) {
+            io.println("{}", Tasks[id]);
+        }
+    }
+}
+
+void main() {
+    apply({ .test = first });
+}

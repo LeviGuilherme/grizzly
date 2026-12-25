@@ -19,11 +19,12 @@ use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use crate::ast::ParamMode;
+use crate::changes::{Changes, Level, Set, Unseen};
 use crate::diag::{Diagnostic, Diags};
 use crate::sigs::Sigs;
 use crate::span::{SourceMap, Span};
 use crate::tast::*;
-use crate::types::{Ty, View};
+use crate::types::{StructId, Ty, View};
 
 /// Checks the functions of the program. The body of a template is checked on
 /// its own, and a concrete instance is not checked again, unless what it
@@ -31,15 +32,24 @@ use crate::types::{Ty, View};
 /// `Iterator<T>` may refer to the iterator, and only the instance, where `T`
 /// is a slice, shows it (ADR-0040).
 pub fn check_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Diags {
+    let changes = Changes::find(sigs, fns);
+    let with = with_pools(sigs, fns, &changes);
+    let fns = with.as_deref().unwrap_or(fns);
     let given = Given {
         fns: fns
             .iter()
             .filter(|f| sigs.concrete_inst(f.id) && sigs.takes_from_unknown(f.id))
             .map(|f| (f.id, f))
             .collect(),
+        pooled: fns
+            .iter()
+            .filter(|f| !changes.of(f.id).is_empty() && sigs.holds_refs(&sigs.fns[f.id].ret))
+            .map(|f| (f.id, f))
+            .collect(),
+        changes,
         origins: RefCell::default(),
     };
-    let mut diags = Diags::default();
+    let mut diags = crate::changes::broken(sigs, fns, &given.changes);
     for f in fns {
         let again = given.fns.contains_key(&f.id);
         if sigs.concrete_inst(f.id) && !again {
@@ -66,10 +76,42 @@ pub fn check_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Diags {
     diags
 }
 
+/// The functions with a variable for each pool of the program they or the
+/// functions they call use, when the program has pools: what refers to a pool
+/// and what changes it meet there.
+fn with_pools(sigs: &Sigs, fns: &[TFn], changes: &Changes) -> Option<Vec<TFn>> {
+    if changes.none() {
+        return None;
+    }
+    let mut out = fns.to_vec();
+    for f in &mut out {
+        for s in changes.of(f.id).into_keys() {
+            if !f.locals.iter().any(|l| l.pool && l.ty == Ty::Struct(s)) {
+                f.locals.push(Local {
+                    name: sigs.structs[s.0].name.clone(),
+                    ty: Ty::Struct(s),
+                    mutable: true,
+                    c_name: String::new(),
+                    by_ref: true,
+                    read_only: false,
+                    span: sigs.structs[s.0].span,
+                    pool: true,
+                });
+            }
+        }
+    }
+    Some(out)
+}
+
 /// The concrete instances whose bodies are checked, and what the result of
 /// each one refers to: the parameters it comes from, as a `from` would say.
 struct Given<'a> {
     fns: HashMap<usize, &'a TFn>,
+    /// The functions that use pools and give references, which may refer
+    /// into them.
+    pooled: HashMap<usize, &'a TFn>,
+    /// What each function does to the pools.
+    changes: Changes,
     origins: RefCell<HashMap<usize, Option<Origins>>>,
 }
 
@@ -80,13 +122,15 @@ struct Origins {
     gone: bool,
     /// So does what the function stores in a parameter.
     kept: bool,
+    /// The pools the result may refer into.
+    pools: BTreeSet<StructId>,
 }
 
 impl Given<'_> {
     /// None for a function that is not one of these, or that calls itself:
     /// its result may come from anything it received.
     fn origins(&self, sigs: &Sigs, f: usize, sources: &SourceMap) -> Option<Origins> {
-        let body = self.fns.get(&f)?;
+        let body = self.fns.get(&f).or_else(|| self.pooled.get(&f))?;
         if let Some(known) = self.origins.borrow().get(&f) {
             return known.clone();
         }
@@ -135,6 +179,9 @@ struct State {
     loans: BTreeMap<LocalId, Held>,
     /// Variables that may have been moved out: where, and into what.
     moved: BTreeMap<LocalId, (u32, u32, String)>,
+    /// The places that may hold a value of a type with `Linear`, which has
+    /// to be given to a function of the type (Chapter 24).
+    owed: BTreeSet<(LocalId, Vec<usize>)>,
 }
 
 impl State {
@@ -146,6 +193,7 @@ impl State {
         for (k, v) in &other.moved {
             self.moved.entry(*k).or_insert_with(|| v.clone());
         }
+        self.owed.extend(other.owed.iter().cloned());
         *self != before
     }
 }
@@ -165,25 +213,52 @@ enum Step<'a> {
     /// The value of a `switch`, and the names of the patterns of its cases,
     /// which take parts of it.
     Switch(Vec<LocalId>, &'a TExpr, Span),
-    /// The end of a block, where a collection with an allocator whose
-    /// elements are resources drops them, which reads its block (R11).
-    Drop(Vec<(LocalId, Span)>),
+    /// The end of a block, where what reads something at its end runs its
+    /// `drop`, or drops the elements in the block of an allocator (R11). The
+    /// second list is every variable of the block, in the order they end.
+    Drop(Vec<(LocalId, Span)>, Vec<LocalId>),
     /// The variables of a block end with it: a reference into one of them
     /// that another variable still uses is `E0504` (BUG-008). The span is
     /// the last statement of the block.
     End(Vec<LocalId>, Span),
+    /// The variables that receive values of `Linear` types in a `case`.
+    Own(Vec<LocalId>),
+    /// The function ends here: by a `return`, by a `try` whose value is an
+    /// error, or at its end.
+    Left(Leaving, Span),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Leaving {
+    Return,
+    Try,
+    End,
+}
+
+/// A block being built.
+struct Scope<'a> {
+    /// Its variables, and the span of its last statement.
+    locals: Vec<LocalId>,
+    end: Span,
+    stmts: &'a [TStmt],
+    /// How many of its statements have run at the one being built.
+    at: usize,
 }
 
 struct Graph<'a> {
     steps: Vec<Step<'a>>,
     succ: Vec<Vec<usize>>,
+    /// For a step with a `try`, what runs when its value is an error: what
+    /// leaves the function, or the block of the `else`.
+    fails: Vec<Vec<usize>>,
     exit: usize,
     loops: Vec<(usize, usize)>,
     /// The variables whose end reads them: `Step::Drop`.
     dropped: BTreeSet<LocalId>,
-    /// The variables of each block being built, outermost first, and the
-    /// span of its last statement.
-    scopes: Vec<(Vec<LocalId>, Span)>,
+    /// The variables that hold values of a `Linear` type.
+    linear: BTreeSet<LocalId>,
+    /// The blocks being built, outermost first.
+    scopes: Vec<Scope<'a>>,
     /// How many blocks were open when each loop started.
     loop_scopes: Vec<usize>,
 }
@@ -192,6 +267,7 @@ impl<'a> Graph<'a> {
     fn add(&mut self, s: Step<'a>, succ: Vec<usize>) -> usize {
         self.steps.push(s);
         self.succ.push(succ);
+        self.fails.push(Vec::new());
         self.steps.len() - 1
     }
 
@@ -219,7 +295,12 @@ impl<'a> Graph<'a> {
         } else {
             self.add(Step::End(locals.clone(), end), vec![cont])
         };
-        self.scopes.push((locals, end));
+        self.scopes.push(Scope {
+            locals,
+            end,
+            stmts,
+            at: stmts.len(),
+        });
         let first = self.block_body(stmts, after);
         self.scopes.pop();
         first
@@ -228,16 +309,27 @@ impl<'a> Graph<'a> {
     /// The statements of a block, its deferred statements and the drops at
     /// its end, before `cont`.
     fn block_body(&mut self, stmts: &'a [TStmt], cont: usize) -> usize {
+        let mut cur = self.block_end(stmts, stmts, cont);
+        for (k, s) in stmts.iter().enumerate().rev() {
+            if let Some(scope) = self.scopes.last_mut() {
+                scope.at = k;
+            }
+            cur = self.stmt(s, cur);
+        }
+        cur
+    }
+
+    /// What a block runs when it ends after the statements `ran`: its
+    /// deferred statements, the first one registered last, and its drops.
+    fn block_end(&mut self, ran: &'a [TStmt], stmts: &'a [TStmt], cont: usize) -> usize {
         let mut cur = cont;
-        // The deferred statements run when the block ends, the first one
-        // registered last.
-        for s in stmts {
+        for s in ran {
             if let TStmt::Defer(inner, _) = s {
                 cur = self.stmt(inner, cur);
             }
         }
         let end = stmts.last().and_then(stmt_span).unwrap_or_default();
-        let ends: Vec<(LocalId, Span)> = stmts
+        let all: Vec<LocalId> = ran
             .iter()
             .filter_map(|s| match s {
                 TStmt::Let(id, _, _) => Some(std::slice::from_ref(id)),
@@ -245,26 +337,65 @@ impl<'a> Graph<'a> {
                 _ => None,
             })
             .flatten()
-            .filter(|id| self.dropped.contains(id))
-            .map(|id| (*id, end))
+            .rev()
+            .copied()
             .collect();
+        let ends = all.iter().filter(|id| self.dropped.contains(id));
+        let ends: Vec<(LocalId, Span)> = ends.map(|id| (*id, end)).collect();
         if !ends.is_empty() {
-            cur = self.add(Step::Drop(ends), vec![cur]);
-        }
-        for s in stmts.iter().rev() {
-            cur = self.stmt(s, cur);
+            cur = self.add(Step::Drop(ends, all), vec![cur]);
         }
         cur
+    }
+
+    /// The end of the blocks from the `depth`th one in, on the way to
+    /// `target`: a `return`, a `break` and a `try` run what they leave.
+    fn leave(&mut self, depth: usize, target: usize) -> usize {
+        let mut cur = target;
+        for k in depth..self.scopes.len() {
+            let (stmts, at) = (self.scopes[k].stmts, self.scopes[k].at);
+            cur = self.block_end(&stmts[..at], stmts, cur);
+        }
+        cur
+    }
+
+    /// A step that computes `e`, which leaves the function by a `try` in it.
+    fn may_fail(&mut self, step: usize, e: &TExpr) {
+        fn tries(e: &TExpr) -> Option<Span> {
+            if matches!(e.kind, TExprKind::Try(_)) {
+                return Some(e.span);
+            }
+            let mut found = None;
+            each_part(e, &mut |p| found = found.or_else(|| tries(p)));
+            found
+        }
+        if let Some(span) = tries(e) {
+            let exit = self.left(Leaving::Try, span);
+            if exit != self.exit {
+                self.fails[step].push(exit);
+            }
+        }
+    }
+
+    /// The way out of the function from here.
+    fn left(&mut self, how: Leaving, span: Span) -> usize {
+        let mut exit = self.exit;
+        if !self.linear.is_empty() {
+            exit = self.add(Step::Left(how, span), vec![exit]);
+        }
+        self.leave(0, exit)
     }
 
     fn stmt(&mut self, s: &'a TStmt, cont: usize) -> usize {
         match s {
             TStmt::Let(id, e, sp) => {
                 let step = self.add(Step::Let(*id, e, *sp), vec![cont]);
+                self.may_fail(step, e);
                 self.or_else_block(e, step)
             }
             TStmt::Assign(p, op, v, sp) => {
                 let step = self.add(Step::Assign(p, op.is_some(), v, *sp), vec![cont]);
+                self.may_fail(step, v);
                 self.or_else_block(v, step)
             }
             TStmt::Switch {
@@ -279,13 +410,36 @@ impl<'a> Graph<'a> {
                     let mut b = Vec::new();
                     c.pats.iter().for_each(|p| p.binds(&mut b));
                     names.extend(b.iter().copied());
-                    heads.push(self.scoped(&c.body, cont, b));
+                    let own = b.iter().filter(|i| self.linear.contains(i));
+                    let own: Vec<LocalId> = own.copied().collect();
+                    let mut head = self.scoped(&c.body, cont, b);
+                    if !own.is_empty() {
+                        head = self.add(Step::Own(own), vec![head]);
+                    }
+                    heads.push(head);
                 }
-                self.add(Step::Switch(names, scrutinee, *span), heads)
+                let step = self.add(Step::Switch(names, scrutinee, *span), heads);
+                self.may_fail(step, scrutinee);
+                step
             }
-            TStmt::Expr(e, _) | TStmt::Discard(e, _) => self.add(Step::Eval(vec![e]), vec![cont]),
-            TStmt::Return(e, _) => {
-                let exit = self.exit;
+            // The block of a `try` with no value may also reach its end, and
+            // the next statement runs.
+            TStmt::Expr(e, _) | TStmt::Discard(e, _) => {
+                if let TExprKind::TryElseBlock(a, body) = &e.kind {
+                    let block = self.list(body, cont);
+                    return self.or_else(a, block, vec![cont]);
+                }
+                // Nothing comes after a `panic`.
+                let next = match &e.kind {
+                    TExprKind::Panic(_) => Vec::new(),
+                    _ => vec![cont],
+                };
+                let step = self.add(Step::Eval(vec![e]), next);
+                self.may_fail(step, e);
+                step
+            }
+            TStmt::Return(e, sp) => {
+                let exit = self.left(Leaving::Return, *sp);
                 self.add(Step::Return(e.as_ref()), vec![exit])
             }
             TStmt::Break(_) => {
@@ -301,16 +455,23 @@ impl<'a> Graph<'a> {
             TStmt::If(c, t, e, _) => {
                 let te = self.list(t, cont);
                 let ee = self.list(e, cont);
-                self.add(Step::Eval(vec![c]), vec![te, ee])
+                let step = self.add(Step::Eval(vec![c]), vec![te, ee]);
+                self.may_fail(step, c);
+                step
             }
             TStmt::While(c, body, _) => {
                 let head = self.add(Step::Eval(vec![c]), vec![]);
+                self.may_fail(head, c);
                 self.loops.push((cont, head));
                 self.loop_scopes.push(self.scopes.len());
                 let be = self.list(body, head);
                 self.loop_scopes.pop();
                 self.loops.pop();
-                self.succ[head] = vec![be, cont];
+                self.succ[head].push(be);
+                // `while (true)` ends only with a `break`.
+                if !matches!(c.kind, TExprKind::Bool(true)) {
+                    self.succ[head].push(cont);
+                }
                 head
             }
             TStmt::For {
@@ -327,7 +488,10 @@ impl<'a> Graph<'a> {
                 self.loop_scopes.pop();
                 self.loops.pop();
                 self.succ[head] = vec![be, cont];
-                self.add(Step::Eval(vec![start, end]), vec![head])
+                let step = self.add(Step::Eval(vec![start, end]), vec![head]);
+                self.may_fail(step, start);
+                self.may_fail(step, end);
+                step
             }
             TStmt::ForEach {
                 var,
@@ -343,7 +507,9 @@ impl<'a> Graph<'a> {
                 self.loop_scopes.pop();
                 self.loops.pop();
                 self.succ[head] = vec![be, cont];
-                self.add(Step::Eval(vec![iter]), vec![head])
+                let step = self.add(Step::Eval(vec![iter]), vec![head]);
+                self.may_fail(step, iter);
+                step
             }
             TStmt::Block(b, _) => self.list(b, cont),
             // Placed at the end of its block by `list`.
@@ -359,24 +525,34 @@ impl<'a> Graph<'a> {
         };
         let mut locals = Vec::new();
         let mut end = Span::default();
-        for (ids, sp) in &self.scopes[depth..] {
-            locals.extend(ids.iter().copied());
-            end = *sp;
+        for s in &self.scopes[depth..] {
+            locals.extend(s.locals.iter().copied());
+            end = s.end;
         }
         if locals.is_empty() {
             return target;
         }
-        self.add(Step::End(locals, end), vec![target])
+        let target = self.add(Step::End(locals, end), vec![target]);
+        self.leave(depth, target)
     }
 
-    /// A value given with `else { ... }`: the block may run before the
-    /// step that stores the value, and leaves from there.
+    /// The value of a statement given with `else { ... }`: the block runs
+    /// after what gives the value, instead of the step that stores it.
     fn or_else_block(&mut self, e: &'a TExpr, step: usize) -> usize {
-        let (TExprKind::OrElseBlock(_, body) | TExprKind::TryElseBlock(_, body)) = &e.kind else {
+        let (TExprKind::OrElseBlock(a, body) | TExprKind::TryElseBlock(a, body)) = &e.kind else {
             return step;
         };
-        let be = self.list(body, step);
-        self.add(Step::Nop, vec![step, be])
+        let block = self.list(body, step);
+        let other = self.or_else(a, block, Vec::new());
+        self.add(Step::Nop, vec![step, other])
+    }
+
+    /// The step of the value before an `else`, which gives it or runs `block`.
+    fn or_else(&mut self, a: &'a TExpr, block: usize, next: Vec<usize>) -> usize {
+        let step = self.add(Step::Eval(vec![a]), next);
+        self.may_fail(step, a);
+        self.fails[step].push(block);
+        step
     }
 }
 
@@ -439,6 +615,7 @@ fn each_part(e: &TExpr, go: &mut impl FnMut(&TExpr)) {
         | TExprKind::Len(b)
         | TExprKind::Borrow(b)
         | TExprKind::Deref(b)
+        | TExprKind::Take(b)
         | TExprKind::ToDyn(b)
         | TExprKind::ToFn(b)
         | TExprKind::Keep(b)
@@ -536,7 +713,7 @@ fn uses_defs(s: &Step, f: &TFn) -> (Vec<(LocalId, Span)>, Option<LocalId>) {
             Some(*id)
         }
         Step::Define(id) => Some(*id),
-        Step::Drop(ids) => {
+        Step::Drop(ids, _) => {
             u.extend(ids.iter().copied());
             None
         }
@@ -544,7 +721,7 @@ fn uses_defs(s: &Step, f: &TFn) -> (Vec<(LocalId, Span)>, Option<LocalId>) {
             reads(e, &mut u);
             None
         }
-        Step::Nop | Step::Entry | Step::End(..) => None,
+        Step::Nop | Step::Entry | Step::End(..) | Step::Own(_) | Step::Left(..) => None,
     };
     (u, def)
 }
@@ -626,30 +803,51 @@ struct Checker<'a> {
     /// What the values already made refer to, while the rest of the
     /// expression that uses them is evaluated.
     pending: Vec<Held>,
+    /// The state at the `try`s of the step, when their value is an error.
+    failed: Option<State>,
     /// The instances checked again, and where the result of this one comes
     /// from.
     given: &'a Given<'a>,
     origins: Origins,
+    /// What the next call checked does to the pools, and where it is.
+    does: Does,
+    /// The function whose call changes or reads the pools being checked.
+    calling: Option<(String, Option<Unseen>)>,
+    /// The variable whose end is being checked.
+    ending: Option<LocalId>,
 }
 
 fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap, given: &Given) -> (Diags, Origins) {
     let mut g = Graph {
         steps: Vec::new(),
         succ: Vec::new(),
+        fails: Vec::new(),
         exit: 0,
         loops: Vec::new(),
         dropped: f
             .locals
             .iter()
             .enumerate()
-            .filter(|(_, l)| sigs.drops_through_refs(&l.ty))
+            .filter(|(_, l)| {
+                let ends = |t: &Ty| !given.changes.of_end(sigs, t).is_empty();
+                !l.pool && (sigs.drops_through_refs(&l.ty) || !l.by_ref && ends(&l.ty))
+            })
+            .map(|(i, _)| i)
+            .collect(),
+        linear: f
+            .locals
+            .iter()
+            .enumerate()
+            .filter(|(_, l)| !l.by_ref && sigs.is_linear(&l.ty))
             .map(|(i, _)| i)
             .collect(),
         scopes: Vec::new(),
         loop_scopes: Vec::new(),
     };
     g.exit = g.add(Step::Nop, vec![]);
-    let first = g.list(&f.body, g.exit);
+    let end = f.body.last().and_then(stmt_span).unwrap_or_default();
+    let end = g.left(Leaving::End, end);
+    let first = g.list(&f.body, end);
     let entry = g.add(Step::Entry, vec![first]);
     let n = g.steps.len();
 
@@ -673,13 +871,30 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap, given: &Given) -> (Diags,
         changed = false;
         for i in (0..n).rev() {
             let mut out = Live::new();
-            for &s in &g.succ[i] {
+            for &s in g.succ[i].iter().chain(&g.fails[i]) {
                 for (k, v) in &live_in[s] {
                     out.entry(*k).or_default().extend(v.iter().copied());
                 }
             }
+            // What the end of the old value of a variable reads, and what a
+            // `try` that fails still does with it, come before the new one.
+            let old = ud[i].1.filter(|_| matches!(g.steps[i], Step::Assign(..)));
+            let failing = |d: &LocalId| {
+                let mut uses = g.fails[i].iter().filter_map(|s| live_in[*s].get(d));
+                uses.next().cloned()
+            };
+            let kept = old.and_then(|d| match (&g.steps[i], failing(&d)) {
+                (_, Some(uses)) => Some((d, uses)),
+                (Step::Assign(.., sp), _) if g.dropped.contains(&d) => {
+                    Some((d, BTreeSet::from([(sp.lo, sp.hi)])))
+                }
+                _ => None,
+            });
+            if let Some((d, uses)) = &kept {
+                out.entry(*d).or_default().extend(uses.iter().copied());
+            }
             let mut inn = out.clone();
-            if let Some(d) = ud[i].1 {
+            if let Some(d) = ud[i].1.filter(|_| kept.is_none()) {
                 inn.remove(&d);
             }
             // The names of `x is some v` take a new value before any use.
@@ -696,12 +911,20 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap, given: &Given) -> (Diags,
         }
     }
 
+    // A variable whose old value is still read by its step is not replaced
+    // before the step ends.
+    let still = |i: usize, d: LocalId| {
+        matches!(g.steps[i], Step::Assign(..))
+            && (g.dropped.contains(&d) || g.fails[i].iter().any(|s| live_in[*s].contains_key(&d)))
+    };
+    let defs = ud.iter().enumerate();
+    let defs = defs.map(|(i, x)| x.1.filter(|d| !still(i, *d))).collect();
     let mut c = Checker {
         sigs,
         f,
         sources,
         live_out,
-        defs: ud.iter().map(|x| x.1).collect(),
+        defs,
         binds,
         diags: Diags::default(),
         reported: BTreeSet::new(),
@@ -710,8 +933,12 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap, given: &Given) -> (Diags,
         step: 0,
         step_reads: Vec::new(),
         pending: Vec::new(),
+        failed: None,
         given,
         origins: Origins::default(),
+        does: Does::default(),
+        calling: None,
+        ending: None,
     };
 
     // Forward: origins of references and moves.
@@ -721,10 +948,15 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap, given: &Given) -> (Diags,
     while let Some(i) = work.pop() {
         let Some(st) = ins[i].clone() else { continue };
         c.step = i;
+        c.failed = None;
         let out = c.transfer(&g.steps[i], st);
-        for &s in &g.succ[i] {
+        // A `try` that fails leaves in the middle of its step.
+        let failed = c.failed.take();
+        let failed = failed.as_ref().unwrap_or(&out);
+        let next = g.succ[i].iter().map(|s| (*s, &out));
+        for (s, out) in next.chain(g.fails[i].iter().map(|s| (*s, failed))) {
             let grew = match &mut ins[s] {
-                Some(x) => x.merge(&out),
+                Some(x) => x.merge(out),
                 None => {
                     ins[s] = Some(out.clone());
                     true
@@ -745,6 +977,15 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap, given: &Given) -> (Diags,
         }
     }
     (c.diags, c.origins)
+}
+
+/// What a call does to the pools, where it is, and whether its function is
+/// known only when the program runs.
+#[derive(Default)]
+struct Does {
+    set: Set,
+    at: Span,
+    unseen: Option<Unseen>,
 }
 
 /// Who an access is made by, for the words of `E0501`.
@@ -779,6 +1020,10 @@ impl Checker<'_> {
         for &i in &p.path {
             if let Ty::Struct(sid) = ty {
                 let field = &self.sigs.structs[sid.0].fields[i];
+                // A part of a pool, which the program knows as the pool.
+                if field.name.starts_with('#') {
+                    break;
+                }
                 s += ".";
                 s += &field.name;
                 ty = field.ty.clone();
@@ -862,6 +1107,68 @@ impl Checker<'_> {
         }
     }
 
+    /// Whether a variable stands for a pool, and its type.
+    fn pool_root(&self, id: LocalId) -> (bool, &Ty) {
+        let l = &self.f.locals[id];
+        (l.pool, &l.ty)
+    }
+
+    /// The variable that stands for a pool here.
+    fn pool_var(&self, s: StructId) -> Option<LocalId> {
+        let mut all = self.f.locals.iter();
+        all.position(|l| l.pool && l.ty == Ty::Struct(s))
+    }
+
+    /// The accesses to pools of a call or of the end of a value: the place,
+    /// and whether it changes.
+    fn pool_places(&self, set: &Set) -> Vec<(Place, bool)> {
+        let one = |(s, level): (&StructId, &Level)| {
+            let root = self.pool_var(*s)?;
+            let fields = &self.sigs.structs[s.0].fields;
+            let values = fields.iter().position(|f| f.name == crate::pools::VALUES)?;
+            let path = match level {
+                Level::Edits => vec![values],
+                _ => Vec::new(),
+            };
+            Some((Place { root, path }, *level != Level::Reads))
+        };
+        set.iter().filter_map(one).collect()
+    }
+
+    /// A value ends here: its `drop` reaches the pools it changes, while no
+    /// reference to them is in use.
+    fn ends(&mut self, st: &State, ty: &Ty, span: Span) {
+        let set = self.given.changes.of_end(self.sigs, ty);
+        for (p, write) in self.pool_places(&set) {
+            self.access(st, &p, write, span, false);
+            if write {
+                self.change_within(st, &p, span, span.hi, false);
+            }
+        }
+    }
+
+    /// `ends` for the value a place of `root` had: when `root` is a pool,
+    /// the `drop` cannot change that pool.
+    fn ends_in(&mut self, st: &State, root: LocalId, ty: &Ty, span: Span) {
+        self.ends(st, ty, span);
+        let (true, Ty::Struct(s)) = self.pool_root(root) else {
+            return;
+        };
+        let set = self.given.changes.of_end(self.sigs, ty);
+        if set.get(s).is_some_and(|l| *l > Level::Reads) {
+            let name = self.name(root).to_string();
+            self.push(
+                Diagnostic::new(
+                    "E0501",
+                    span,
+                    format!("the `drop` of the old value changes `{name}`, where it is"),
+                )
+                .label("the old value ends here")
+                .help("take the old value out first, and let it end in a statement of its own"),
+            );
+        }
+    }
+
     /// The parameter a local is, by its position.
     fn param_pos(&self, id: LocalId) -> Option<usize> {
         self.f.params.iter().position(|&p| p == id)
@@ -885,6 +1192,10 @@ impl Checker<'_> {
     /// Keeps where the result comes from, for the callers of an instance.
     fn note_origins(&mut self, held: &Held) {
         for (_, l) in held {
+            if let (true, Ty::Struct(s)) = self.pool_root(l.place.root) {
+                self.origins.pools.insert(*s);
+                continue;
+            }
             match self.param_pos(l.place.root) {
                 Some(k) if l.external => {
                     self.origins.from.insert((k, l.place.path.clone()));
@@ -941,6 +1252,11 @@ impl Checker<'_> {
     /// `E0508`: a reference to one parameter stored where the caller sees
     /// it, in another, without `from(dest: origin)` in the signature.
     fn declared_store(&mut self, dest: LocalId, held: &Held, span: Span) {
+        // What `add` receives was held to `stored_in_pool` where the program
+        // calls it.
+        if self.sigs.of_pool(self.f.id) || self.stored_in_pool(dest, held, span) {
+            return;
+        }
         let Some(d) = self.param_pos(dest) else {
             return;
         };
@@ -956,6 +1272,22 @@ impl Checker<'_> {
             .map(|f| f.stores.clone())
             .unwrap_or_default();
         for (_, l) in held {
+            if self.pool_root(l.place.root).0 {
+                let (dn, on) = (self.name(dest).to_string(), self.place_name(&l.place));
+                self.push(
+                    Diagnostic::new(
+                        "E0508",
+                        span,
+                        format!("a reference into the pool `{on}` is stored in `{dn}`"),
+                    )
+                    .label(format!("this refers to a value of `{on}`"))
+                    .note(format!(
+                        "the caller would not know that `{dn}` keeps `{on}` from changing"
+                    ))
+                    .help("store the handle, and reach the value by it"),
+                );
+                return;
+            }
             let Some(o) = self.param_pos(l.place.root) else {
                 // A variable of this function, stored where the caller sees
                 // it, would be gone when the caller looks (`E0504`).
@@ -1018,6 +1350,32 @@ impl Checker<'_> {
             );
             return;
         }
+    }
+
+    /// `E0504`: a value stored in a pool, which lasts the whole program,
+    /// refers to something that may not.
+    fn stored_in_pool(&mut self, dest: LocalId, held: &Held, span: Span) -> bool {
+        let Some((_, l)) = held.iter().next().filter(|_| self.pool_root(dest).0) else {
+            return false;
+        };
+        let pool = self.name(dest).to_string();
+        let origin = self.place_name(&l.place);
+        let short = !l.external && !self.f.locals[l.place.root].by_ref;
+        let ends = if short {
+            format!("`{origin}`, which ends with the function")
+        } else {
+            format!("`{origin}`, which may end before the program does")
+        };
+        self.push(
+            Diagnostic::new(
+                "E0504",
+                span,
+                format!("a value stored in the pool `{pool}` holds a reference to {ends}"),
+            )
+            .label(format!("this refers to `{origin}`"))
+            .help("keep the text itself in the value, in a `Text<N>` field, or a handle"),
+        );
+        true
     }
 
     /// The place of a slice field of a struct that owns its block
@@ -1212,8 +1570,24 @@ impl Checker<'_> {
             st.loans.remove(id);
         }
         match s {
-            Step::Nop | Step::Drop(_) => {}
-            Step::End(ids, end) => self.end_block(&mut st, ids, *end),
+            Step::Nop => {}
+            Step::Drop(ids, all) => {
+                self.end_order(&st, ids, all);
+                for (id, span) in ids {
+                    if !st.moved.contains_key(id) && !self.f.locals[*id].by_ref {
+                        let ty = self.f.locals[*id].ty.clone();
+                        self.ending = Some(*id);
+                        self.ends(&st, &ty, *span);
+                        self.ending = None;
+                    }
+                }
+            }
+            Step::End(ids, end) => {
+                self.still_owed(&st, Some(ids), Leaving::End, *end);
+                self.end_block(&mut st, ids, *end);
+            }
+            Step::Own(ids) => ids.iter().for_each(|id| self.owe(&mut st, *id)),
+            Step::Left(how, span) => self.still_owed(&st, None, *how, *span),
             Step::Entry => {
                 for (k, &p) in self.f.params.iter().enumerate() {
                     let l = &self.f.locals[p];
@@ -1237,6 +1611,7 @@ impl Checker<'_> {
                         }
                     }
                     let _ = info;
+                    self.owe(&mut st, p);
                 }
             }
             Step::Eval(es) => {
@@ -1250,6 +1625,7 @@ impl Checker<'_> {
                 st.moved.remove(id);
                 self.move_changing(e, &held, &mut st, &name);
                 self.store(&mut st, *id, Vec::new(), held, *sp, true);
+                self.owe(&mut st, *id);
             }
             Step::Assign(p, compound, v, sp) => {
                 let target = place_of(p);
@@ -1265,6 +1641,9 @@ impl Checker<'_> {
                 } else {
                     Held::new()
                 };
+                if self.sigs.is_linear(&p.ty) {
+                    self.replaced(&mut st, target.as_ref(), p.span);
+                }
                 match &target {
                     Some(t) => {
                         if *compound || !t.path.is_empty() {
@@ -1272,6 +1651,7 @@ impl Checker<'_> {
                         }
                         self.access(&st, t, true, p.span, false);
                         if !*compound {
+                            self.ends_in(&st, t.root, &p.ty, p.span);
                             if let Some(own) = held
                                 .iter()
                                 .find(|(_, l)| l.place.root == t.root && !l.external)
@@ -1551,6 +1931,168 @@ impl Checker<'_> {
         }
     }
 
+    /// A variable that now holds a value: of a `Linear` type, it is owed. In
+    /// a function of the type that receives it by value, the value may end,
+    /// and only its fields of `Linear` types are owed.
+    fn owe(&self, st: &mut State, id: LocalId) {
+        let l = &self.f.locals[id];
+        if l.by_ref || !self.sigs.is_linear(&l.ty) {
+            return;
+        }
+        match &l.ty {
+            Ty::Struct(s) if self.ends_here(id) => {
+                let fields = self.sigs.structs[s.0].fields.iter().enumerate();
+                let fields = fields.filter(|(_, f)| self.sigs.is_linear(&f.ty));
+                st.owed.extend(fields.map(|(i, _)| (id, vec![i])));
+            }
+            _ => {
+                st.owed.insert((id, Vec::new()));
+            }
+        }
+    }
+
+    /// Whether the variable is a parameter by value of a function of its type.
+    fn ends_here(&self, id: LocalId) -> bool {
+        self.f.params.contains(&id)
+            && self.sigs.fns[self.f.id].owner.as_ref() == Some(&self.f.locals[id].ty)
+    }
+
+    /// `E0510`: a value of a `Linear` type that nobody received where the
+    /// variables `ids`, or all of them, end.
+    fn still_owed(&mut self, st: &State, ids: Option<&[LocalId]>, how: Leaving, span: Span) {
+        for (root, path) in &st.owed {
+            if ids.is_some_and(|ids| !ids.contains(root)) {
+                continue;
+            }
+            let l = &self.f.locals[*root];
+            let place = Place {
+                root: *root,
+                path: path.clone(),
+            };
+            let mut ty = self.sigs.type_name(&l.ty);
+            if let (Ty::Struct(s), Some(i)) = (&l.ty, path.first()) {
+                ty = self.sigs.type_name(&self.sigs.structs[s.0].fields[*i].ty);
+            }
+            let hidden = l.name.starts_with('#');
+            let name = match hidden {
+                true => format!("a `{ty}` with no name"),
+                false => format!("`{}`", self.place_name(&place)),
+            };
+            let d = match how {
+                Leaving::End => {
+                    Diagnostic::new("E0510", l.span, format!("{name} must be consumed"))
+                        .label(format!("still there at the end of its block, after line {}", self.line((span.hi, span.hi))))
+                }
+                Leaving::Return => Diagnostic::new(
+                    "E0510",
+                    span,
+                    format!("{name} must be consumed, and this `return` leaves the function before that"),
+                )
+                .label("the function returns here"),
+                Leaving::Try => Diagnostic::new(
+                    "E0510",
+                    span,
+                    format!("{name} must be consumed, and this `try` can leave the function before that"),
+                )
+                .label("the function may return here"),
+            };
+            let d = d.note(format!("`{ty}` declares `Linear`"));
+            let d = match how {
+                Leaving::Try => d.help(format!(
+                    "handle the error with `else {{ ... }}`, and give {name} to a function of `{ty}` before leaving"
+                )),
+                _ => d.help(format!("give it to a function of `{ty}` that receives it by value")),
+            };
+            self.push(d);
+        }
+    }
+
+    /// `E0510`: a new value in the place of one that nobody received.
+    fn replaced(&mut self, st: &mut State, p: Option<&Place>, span: Span) {
+        let whole = p.filter(|p| p.path.is_empty() && !self.f.locals[p.root].by_ref);
+        let mine = p
+            .filter(|p| p.path.len() == 1 && self.ends_here(p.root))
+            .or(whole);
+        match mine.map(|p| (p.root, p.path.clone())) {
+            Some(place) if !st.owed.contains(&place) => {
+                st.owed.insert(place);
+            }
+            _ => self.push(
+                Diagnostic::new(
+                    "E0510",
+                    span,
+                    "the value that is here must be consumed first",
+                )
+                .label("a new value would replace it")
+                .help("give the old value to a function of its type"),
+            ),
+        }
+    }
+
+    /// `take` of a value of a `Linear` type: from a variable, as a move, or
+    /// from a field where the struct that holds it ends.
+    fn taken(&mut self, st: &mut State, p: &TExpr, span: Span) {
+        let place = place_of(p).map(|p| (p.root, p.path));
+        if let Some(place) = place {
+            if st.owed.remove(&place) {
+                if place.1.is_empty() {
+                    let desc = "away".to_string();
+                    st.moved.insert(place.0, (span.lo, span.hi, desc));
+                }
+                return;
+            }
+        }
+        self.push(
+            Diagnostic::new("E0510", span, "this value cannot be taken from its place")
+                .label("what holds it would go on without it")
+                .help("take it in a function that receives the struct by value, and only once"),
+        );
+    }
+
+    /// `E0504`: the end of a value reads what it refers to, and a variable
+    /// declared after it ends before it (Chapter 24).
+    fn end_order(&mut self, st: &State, ids: &[(LocalId, Span)], all: &[LocalId]) {
+        for (id, end) in ids {
+            let ty = &self.f.locals[*id].ty;
+            if st.moved.contains_key(id) || !self.sigs.drop_reads_refs(ty) {
+                continue;
+            }
+            let before: Vec<LocalId> = all.iter().take_while(|x| *x != id).copied().collect();
+            let (mut seen, mut next) = (vec![*id], vec![*id]);
+            while let Some(h) = next.pop() {
+                for (_, l) in st.loans.get(&h).into_iter().flatten() {
+                    let root = l.place.root;
+                    if l.external || seen.contains(&root) {
+                        continue;
+                    }
+                    if before.contains(&root) {
+                        let (origin, name) = (self.name(root), self.name(*id));
+                        let span = Span {
+                            file: self.f_file(),
+                            lo: l.since.0,
+                            hi: l.since.1,
+                        };
+                        let d = Diagnostic::new(
+                            "E0504",
+                            span,
+                            format!("`{origin}` ends before `{name}`, whose end may still read it"),
+                        )
+                        .label(format!("`{name}` takes a reference to `{origin}` here"))
+                        .note(format!(
+                            "the variables of a block end from the last to the first, after line {}",
+                            self.line((end.hi, end.hi))
+                        ))
+                        .help(format!("declare `{origin}` before `{name}`"));
+                        self.push(d);
+                        break;
+                    }
+                    seen.push(root);
+                    next.push(root);
+                }
+            }
+        }
+    }
+
     /// A variable whose value is read: it must not have been moved.
     fn use_root(&mut self, st: &State, id: LocalId, span: Span) {
         if let Some((lo, hi, desc)) = st.moved.get(&id) {
@@ -1614,7 +2156,10 @@ impl Checker<'_> {
                         span,
                         format!("`{pn}` is read while a reference that changes it is still in use"),
                     )
-                    .label(format!("`{pn}` is read here"))
+                    .label(match &self.calling {
+                        Some((f, _)) => format!("`{f}` reads `{pn}`"),
+                        None => format!("`{pn}` is read here"),
+                    })
                 };
                 // The hidden view a `for` over a collection walks.
                 let d = if hn == "#for" {
@@ -1687,12 +2232,42 @@ impl Checker<'_> {
     fn changed(&self, p: &Place, span: Span, moved: bool) -> Diagnostic {
         let what = if moved { "moved" } else { "changed" };
         let pn = self.place_name(p);
-        Diagnostic::new(
+        if let Some((f, Some(unseen))) = &self.calling {
+            let (label, help) = match unseen {
+                Unseen::Stored => (
+                    "a stored function, which the compiler cannot see",
+                    "a field that keeps the function may promise `@pure`",
+                ),
+                Unseen::Dyn => (
+                    "a function of any type, which the compiler cannot see",
+                    "the interface may declare the function `@pure`",
+                ),
+            };
+            return Diagnostic::new(
+                "E0501",
+                span,
+                format!("`{f}` may change `{pn}` while a reference to it is still in use"),
+            )
+            .label(label)
+            .help(help);
+        }
+        let d = Diagnostic::new(
             "E0501",
             span,
             format!("`{pn}` is {what} while a reference to it is still in use"),
-        )
-        .label(format!("`{pn}` is {what} here"))
+        );
+        if let Some((f, None)) = &self.calling {
+            return d.label(format!("`{f}` changes `{pn}`"));
+        }
+        match self.ending {
+            Some(id) => {
+                let ends = self.name(id);
+                d.label(format!(
+                    "`{ends}` ends after this, and its `drop` changes `{pn}`"
+                ))
+            }
+            None => d.label(format!("`{pn}` is {what} here")),
+        }
     }
 
     /// Evaluates the values an expression takes one after the other, each
@@ -1796,6 +2371,35 @@ impl Checker<'_> {
                 self.change_within(st, &whole, e.span, e.span.hi, true);
                 let desc = moved.unwrap_or("away").to_string();
                 st.moved.insert(*id, (e.span.lo, e.span.hi, desc));
+                st.loans.remove(id);
+                st.owed.retain(|(root, _)| root != id);
+                held
+            }
+            // What the place holds leaves it with the value, and the place
+            // changes: a zero is left there, which refers to nothing.
+            TExprKind::Take(p) => {
+                let held = self.eval(p, st, None);
+                if self.sigs.is_linear(&p.ty) {
+                    self.taken(st, p, e.span);
+                }
+                match place_of(p) {
+                    Some(place) => {
+                        self.access(st, &place, true, p.span, false);
+                        self.change_within(st, &place, p.span, e.span.hi, false);
+                        if is_whole_local(p) && !is_ref_local(self.f, place.root) {
+                            st.loans.remove(&place.root);
+                        }
+                    }
+                    // Through a slice: what it points into changes.
+                    None => {
+                        let into = self.view(p, st, true, e.span);
+                        self.through_caller = self.storage_owners(p).is_empty();
+                        for (_, l) in into {
+                            self.access(st, &l.place, true, p.span, false);
+                        }
+                        self.through_caller = false;
+                    }
+                }
                 held
             }
             TExprKind::Index { base, idx, .. } => {
@@ -1985,7 +2589,12 @@ impl Checker<'_> {
                 let ret = f.ret.clone();
                 let mut all = vec![first];
                 all.extend(args.iter().cloned());
-                self.call(&fname, None, &modes, &all, &ret, st)
+                self.does = self.of_call(e);
+                let held = self.call(&fname, None, &modes, &all, &ret, st);
+                if moved.is_none() {
+                    self.ends(st, &e.ty, e.span);
+                }
+                held
             }
             // What a closure captured is what its value refers to.
             TExprKind::ToFn(inner) => {
@@ -2039,7 +2648,13 @@ impl Checker<'_> {
                 };
                 let fname = match place_of(f) {
                     Some(p) => self.place_name(&p),
-                    None => "this function".into(),
+                    None => match &f.kind {
+                        TExprKind::Field(b, k) => match &b.ty {
+                            Ty::Struct(s) => self.sigs.structs[s.0].fields[*k].name.clone(),
+                            _ => "this function".into(),
+                        },
+                        _ => "this function".into(),
+                    },
                 };
                 let again = self.sigs.may_reenter(&sig);
                 let held = match place_of(f) {
@@ -2053,7 +2668,11 @@ impl Checker<'_> {
                 };
                 let modes: Vec<ParamMode> = sig.params.iter().map(|p| p.0).collect();
                 self.pending.push(held);
+                self.does = self.of_call(e);
                 let given = self.call(&fname, Some(Callee::Value), &modes, args, &sig.ret, st);
+                if moved.is_none() {
+                    self.ends(st, &e.ty, e.span);
+                }
                 let mut held = self.pending.pop().unwrap_or_default();
                 if !self.holds_refs(&sig.ret) {
                     return Held::new();
@@ -2075,7 +2694,15 @@ impl Checker<'_> {
                 let modes: Vec<ParamMode> = info.params.iter().map(|p| p.mode).collect();
                 let ret = info.ret.clone();
                 self.gone_with_call(*f, &fname, e.span);
-                self.call(&fname, Some(Callee::Fn(*f)), &modes, args, &ret, st)
+                self.does = self.of_call(e);
+                let held = self.call(&fname, Some(Callee::Fn(*f)), &modes, args, &ret, st);
+                if self.sigs.of_pool(*f) && fname == "add" {
+                    self.added(st, args);
+                }
+                if moved.is_none() {
+                    self.ends(st, &e.ty, e.span);
+                }
+                held
             }
             TExprKind::Builtin(b, args) => {
                 let (name, modes): (&str, Vec<ParamMode>) = match b {
@@ -2088,6 +2715,7 @@ impl Checker<'_> {
                     Builtin::FsRead => ("read", vec![ParamMode::Ref, ParamMode::Ref]),
                     Builtin::Hash => ("hash", vec![ParamMode::Value]),
                     Builtin::MemPad => ("pad", Vec::new()),
+                    Builtin::MemPoolNumber => ("pool_number", Vec::new()),
                     Builtin::MemAsText => ("as_text", vec![ParamMode::Value]),
                     Builtin::MemTextLen => ("text_len", Vec::new()),
                     Builtin::MemTextBad => ("text_bad", Vec::new()),
@@ -2096,6 +2724,7 @@ impl Checker<'_> {
                     Builtin::MemCopy => ("copy", vec![ParamMode::Ref]),
                     Builtin::MemFind => ("find", Vec::new()),
                     Builtin::MemFindLast => ("find_last", Vec::new()),
+                    Builtin::PoolPlace | Builtin::PoolHeld => ("[]", Vec::new()),
                     Builtin::RuneFrom => ("from", Vec::new()),
                     Builtin::RuneLen => ("len", Vec::new()),
                     Builtin::MemRenew => ("renew", Vec::new()),
@@ -2178,15 +2807,32 @@ impl Checker<'_> {
             TExprKind::WrapSome(b)
             | TExprKind::WrapOk(b)
             | TExprKind::WrapErr(b)
-            | TExprKind::Try(b)
-            | TExprKind::Unwrap(b, _)
             | TExprKind::Checked(b)
             | TExprKind::Panic(b)
             | TExprKind::TryElseBlock(b, _)
             | TExprKind::OrElseBlock(b, _) => self.eval(b, st, moved),
+            TExprKind::Try(b) => self.eval(b, st, moved),
+            TExprKind::Unwrap(b, _) => {
+                let held = self.eval(b, st, moved);
+                match &mut self.failed {
+                    Some(f) => {
+                        f.merge(st);
+                    }
+                    None => self.failed = Some(st.clone()),
+                }
+                held
+            }
+            // The second value is made only when the first one is not there.
             TExprKind::OrElse(a, b) | TExprKind::TryElse(a, b) => {
+                let outer = self.failed.take();
                 let mut h = self.eval(a, st, moved);
-                h.extend(self.eval(b, st, moved));
+                let mut other = self.failed.clone().unwrap_or_else(|| st.clone());
+                if let (Some(f), Some(o)) = (&mut self.failed, &outer) {
+                    f.merge(o);
+                }
+                self.failed = self.failed.take().or(outer);
+                h.extend(self.eval(b, &mut other, moved));
+                st.merge(&other);
                 h
             }
             TExprKind::Is(x, pat) => {
@@ -2200,6 +2846,32 @@ impl Checker<'_> {
                 Held::new()
             }
             _ => Held::new(),
+        }
+    }
+
+    /// What a call does to the pools, and where it is.
+    fn of_call(&self, e: &TExpr) -> Does {
+        Does {
+            set: self.given.changes.of_call(self.sigs, e),
+            at: e.span,
+            unseen: crate::changes::unseen(self.sigs, e),
+        }
+    }
+
+    /// What `Tasks.add` stores: it lasts as long as the pool, and one that
+    /// does not fit ends in the call.
+    fn added(&mut self, st: &mut State, args: &[TExpr]) {
+        let Some(root) = args.first().and_then(Self::dest_root) else {
+            return;
+        };
+        for a in args.iter().skip(1) {
+            let mut set = self.given.changes.of_end(self.sigs, &a.ty);
+            if let (true, Ty::Struct(s)) = self.pool_root(root) {
+                set.remove(s);
+            }
+            for (p, write) in self.pool_places(&set) {
+                self.access(st, &p, write, a.span, false);
+            }
         }
     }
 
@@ -2221,6 +2893,7 @@ impl Checker<'_> {
                 };
                 self.access(st, &whole, true, e.span, false);
                 self.store(st, *id, Vec::new(), held, e.span, true);
+                self.owe(st, *id);
             }
             _ => {}
         }
@@ -2238,6 +2911,7 @@ impl Checker<'_> {
         ret: &Ty,
         st: &mut State,
     ) -> Held {
+        let Does { set, at, unseen } = std::mem::take(&mut self.does);
         let mut accesses: Vec<Access> = Vec::new();
         let mut result = Held::new();
         // What each argument refers to, and the places lent for writing.
@@ -2395,6 +3069,37 @@ impl Checker<'_> {
         for a in accesses.iter().filter(|a| a.write && !a.held) {
             self.change_within(st, &a.place, a.span, end, false);
         }
+        for (p, write) in self.pool_places(&set) {
+            self.calling = Some((fname.to_string(), unseen));
+            self.access(st, &p, write, at, false);
+            if write {
+                self.change_within(st, &p, at, end, false);
+            }
+            self.calling = None;
+            let lent = accesses
+                .iter()
+                .find(|a| a.place.overlaps(&p) && (write || a.write));
+            if let Some(a) = lent {
+                let pool = self.place_name(&p);
+                let does = if write { "changes" } else { "reads" };
+                let d = Diagnostic::new(
+                    "E0501",
+                    a.span,
+                    format!("`{pool}` is lent to `{fname}`, which {does} it by its name"),
+                )
+                .label(format!("a reference into `{pool}`"))
+                .help("give it the handle, or a copy of what it needs");
+                self.push(d);
+            }
+        }
+        if let Some(Callee::Fn(f)) = callee {
+            let root = args.first().and_then(Self::dest_root);
+            if let Some(root) = root.filter(|_| self.sigs.of_pool(f) && fname == "add") {
+                for (held, a) in given.iter().zip(args).skip(1) {
+                    self.stored_in_pool(root, held, a.span);
+                }
+            }
+        }
         let from = declared.and_then(|f| self.sigs.fns[f].from.clone());
         let mut origins = from.as_ref().and_then(|f| f.result.clone());
         if let (Some(Callee::Fn(f)), None) = (callee, declared) {
@@ -2507,6 +3212,33 @@ impl Checker<'_> {
             return Held::new();
         }
         let write = gives_write(ret);
+        // The result of a function that uses pools may refer into them.
+        if !set.is_empty() {
+            let known = match callee {
+                Some(Callee::Fn(f)) => self.given.origins(self.sigs, f, self.sources),
+                _ => None,
+            };
+            for (mut p, _) in self.pool_places(&set) {
+                let Ty::Struct(s) = self.pool_root(p.root).1 else {
+                    continue;
+                };
+                let may = match &known {
+                    Some(o) => o.pools.contains(s),
+                    None => self.sigs.can_point_into(ret, &Ty::Struct(*s)),
+                };
+                if may {
+                    p.path.clear();
+                    let since = (at.lo, at.hi);
+                    let loan = Loan {
+                        place: p,
+                        write,
+                        external: false,
+                        since,
+                    };
+                    result.insert((Vec::new(), loan));
+                }
+            }
+        }
         result
             .into_iter()
             .map(|(_, mut l)| {

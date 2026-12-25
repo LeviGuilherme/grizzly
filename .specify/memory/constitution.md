@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 61f713a3bbd820d1b52f94992515ae27a6318484bb97f9e6ae28586ab7878e2a
-content-sha256: 4aafe676b2a4925c7bae530c98d0dafe6e8a20f33de876f4db302adf9227bbf5
+sources-sha256: 82d04dcd72fba805f00abbf2790a816b4e0e2ca05ad19475e2c6ffafbbab28b1
+content-sha256: e5c1c962c1b34b2f1a2102f1d3a2a596c4c74699bdb33605bce28464d3d91c10
 -->
 # grizzly Constitution
 
@@ -216,6 +216,8 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0044: A map keeps the place of a key that left, and its hash has a secret (`docs/adr/0044-a-map-keeps-the-place-of-a-key-that-left-and-its-hash-has-a.md`)
 - ADR-0045: Texts are compared and searched by bytes, with a search that never takes more than linear time (`docs/adr/0045-texts-are-compared-and-searched-by-bytes-with-a-search-that.md`)
 - ADR-0046: What a letter is comes from tables of Unicode that only the programs that ask carry (`docs/adr/0046-what-a-letter-is-comes-from-tables-of-unicode-that-only-the.md`)
+- ADR-0047: A pool is written as a struct of the library and the compiler notes what each function changes (`docs/adr/0047-a-pool-is-written-as-a-struct-of-the-library-and-the-compile.md`)
+- ADR-0048: A type says how its values end and a place left empty says so (`docs/adr/0048-a-type-says-how-its-values-end-and-a-place-left-empty-says-s.md`)
 
 ## Governance
 
@@ -223,4 +225,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.25.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-24
+**Version**: 1.26.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-24

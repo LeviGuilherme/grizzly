@@ -52,7 +52,10 @@ pub fn note(sigs: &Sigs, prog: &Program, sources: &SourceMap) {
         for imp in &m.ast.imports {
             w.import(imp);
         }
-        for item in &m.ast.items {
+        for ty in crate::pools::value_types(&m.ast) {
+            w.ty(ty);
+        }
+        for item in crate::pools::written(&m.ast) {
             w.item(item);
         }
     }
@@ -150,6 +153,13 @@ impl Walker<'_> {
             self.item_name(at, item);
             return Some(item);
         };
+        let parts: Vec<&str> = std::iter::once(alias).chain(name.split('.')).collect();
+        if let Some(item) = self
+            .of_pool(&parts, span)
+            .or_else(|| self.of_inner(&parts, span))
+        {
+            return Some(item);
+        }
         let path = self.path(span, &[alias, name]);
         let [m, at] = path[..] else {
             return None;
@@ -162,6 +172,76 @@ impl Walker<'_> {
         let item = self.sigs.lookup_form(target, name, arity)?;
         self.item_name(at, item);
         Some(item)
+    }
+
+    /// `Tasks.Id` or `sched.Tasks.Error`: the pool, and its type.
+    fn of_pool(&self, parts: &[&str], span: Span) -> Option<ItemRef> {
+        let (last, before) = parts.split_last()?;
+        let pool = self.sigs.pool_named(self.module, &before.join("."))?;
+        let info = &self.sigs.structs[pool.0];
+        let path = self.path(span, parts);
+        let (at, before) = path.split_last()?;
+        record(*before.last()?, Def::Struct(pool));
+        if let [m, _] = before {
+            self.module_name(*m, parts[0]);
+        }
+        let item = self
+            .sigs
+            .lookup(info.module, &format!("{}.{last}", info.name))?;
+        self.item_name(*at, item);
+        Some(item)
+    }
+
+    /// `Document.Nodes.Id`, or `Nodes.Id` inside `Document`: the struct, the
+    /// pool, and its type.
+    fn of_inner(&self, parts: &[&str], span: Span) -> Option<ItemRef> {
+        let (first, owner, k, item) = self.sigs.inner_type(self.module, parts)?;
+        let whole = self.path(span, parts);
+        let inside = self.path(span, &parts[first + 1..]);
+        let (pool, ty) = match (whole.as_slice(), inside.as_slice()) {
+            ([before @ .., s, pool, ty], _) => {
+                if let [m] = before {
+                    self.module_name(*m, parts[0]);
+                }
+                record(*s, Def::Struct(owner));
+                (*pool, *ty)
+            }
+            ([], [pool, ty]) => (*pool, *ty),
+            _ => return Some(item),
+        };
+        record(pool, Def::Field(owner, k));
+        self.item_name(ty, item);
+        Some(item)
+    }
+
+    /// The allocator after the `in` of a pool: a field of the struct it is
+    /// in, or a constant.
+    fn allocator(&self, pool: &ast::PoolDecl, owner: Option<(&ast::StructDecl, usize)>) {
+        let ast::PoolSize::Grows(names) = &pool.size else {
+            return;
+        };
+        if let Some((decl, id)) = owner {
+            if let Some(lender) = crate::pools::lender(pool, decl) {
+                let mut fields = self.sigs.structs[id].fields.iter();
+                if let Some(k) = fields.position(|f| f.name == lender) {
+                    record(names[0].span, Def::Field(StructId(id), k));
+                }
+                return;
+            }
+        }
+        let name = |t: &Token| match &t.tok {
+            Tok::Ident(n) => n.clone(),
+            _ => String::new(),
+        };
+        match names.as_slice() {
+            [n] => {
+                self.named(None, &name(n), 0, n.span);
+            }
+            [m, _, n] => {
+                self.named(Some(&name(m)), &name(n), 0, m.span.to(n.span));
+            }
+            _ => {}
+        }
     }
 
     /// An interface written as `I` or `m.I`.
@@ -210,6 +290,7 @@ impl Walker<'_> {
                 }
                 self.conditions(&s.conds, &s.bounds);
                 for (k, f) in s.fields.iter().enumerate() {
+                    self.promise(&f.attrs);
                     self.ty(&f.ty);
                     if let Some(i) = id {
                         if self.sigs.structs[i]
@@ -220,6 +301,9 @@ impl Walker<'_> {
                             record(f.span, Def::Field(StructId(i), k));
                         }
                     }
+                }
+                for p in &s.pools {
+                    self.allocator(p, id.map(|i| (s, i)));
                 }
                 for f in &s.fns {
                     self.function(f, None);
@@ -285,6 +369,12 @@ impl Walker<'_> {
                         }
                     }
                 }
+            }
+            Item::Pool(p) => {
+                if let Some(i) = here(&p.name) {
+                    self.item_name(p.name_span, i);
+                }
+                self.allocator(p, None);
             }
             Item::Extend(x) => {
                 self.ty(&x.ty);
@@ -352,9 +442,7 @@ impl Walker<'_> {
     /// A function; `iface` is the interface that requires it.
     fn function(&mut self, f: &ast::FnDecl, iface: Option<usize>) {
         let outer = self.generics.len();
-        for a in &f.attrs {
-            self.attribute(a);
-        }
+        self.promise(&f.attrs);
         let params = match iface {
             Some(i) => {
                 let fns = self.sigs.iface_fns(i);
@@ -395,6 +483,21 @@ impl Walker<'_> {
         }
         self.block(&f.body);
         self.generics.truncate(outer);
+    }
+
+    /// The pools that a promise names: `@changes(Later)`.
+    fn promise(&self, attrs: &[ast::Attr]) {
+        for a in attrs {
+            self.attribute(a);
+            for (name, at) in &a.names {
+                if let Some(pool) = self.sigs.pool_named(self.module, name) {
+                    let parts: Vec<&str> = name.split('.').collect();
+                    if let Some(at) = self.path(*at, &parts).last() {
+                        record(*at, Def::Struct(pool));
+                    }
+                }
+            }
+        }
     }
 
     fn attribute(&self, a: &ast::Attr) {
@@ -594,6 +697,10 @@ impl Walker<'_> {
                 };
                 let whole = at[0].to(*last);
                 let found = match owner {
+                    // `Document.Nodes.Error.Full`, of a pool of a struct.
+                    [_, _, ..] if self.sigs.inner_type(self.module, owner).is_some() => {
+                        self.of_inner(owner, whole)
+                    }
                     ["Self"] => {
                         self.named(None, "Self", 0, whole);
                         match self.owner {
@@ -608,6 +715,9 @@ impl Walker<'_> {
                         }
                         found => found,
                     },
+                    [m, rest @ ..] if rest.len() > 1 => {
+                        self.named(Some(m), &rest.join("."), 0, whole)
+                    }
                     _ => None,
                 };
                 if let Some(ItemRef::Enum(e)) = found {

@@ -1,0 +1,17 @@
+// A number is not a handle (rule 3 of
+// specs/027-pools-and-drop).
+// expect-error: E0205 @ 16
+import std.io;
+
+struct Task {
+    u32 n;
+    str name;
+}
+
+pool Tasks : Task[4];
+
+void!Tasks.Error main() {
+    _ = try Tasks.add({ .n = 1 });
+    usize i = 0;
+    Tasks[i].n = 2;
+}

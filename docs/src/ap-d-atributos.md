@@ -10,7 +10,8 @@ Um atributo é escrito antes de uma declaração, com `@`, e muda como o compila
 | `@as(T)` | Numa struct | Guarda a struct inteira num inteiro `T` | 30 |
 | `@bits(start, width)` | Num campo de uma struct `@as` | Põe o campo numa faixa de bits | 30 |
 | `@export("nome")` | Numa função | Oferece a função ao C, com aquele nome | 30 |
-| `@pure` | Num tipo `fn` ou numa função de interface | Promete que a função não altera pools, não pega travas e não espera | 26 |
+| `@pure` | Num campo que guarda uma `fn` ou numa função de interface | Promete que a função não altera pools, não pega travas e não espera | 24 e 26 |
+| `@changes(A, B)` | Num campo que guarda uma `fn` ou numa função de interface | Promete que a função só altera os pools da lista | 24 |
 | `@deprecated("texto")` | Num item público | Avisa a quem usa que o item vai sair | 33 |
 | `@test` | Numa função sem parâmetros, ou só com `const u8[]` | A função é um teste, e não entra no programa; com os bytes, ela recebe as entradas guardadas e as de `--fuzz` | 19 e 20 |
 | `@bench` | Numa função | A função é uma medição de tempo | 20 |

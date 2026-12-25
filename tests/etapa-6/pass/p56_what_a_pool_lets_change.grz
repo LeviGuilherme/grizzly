@@ -1,0 +1,71 @@
+// What the rules of references let a program do with a pool (rules 12 and 13
+// of specs/027-pools-and-drop): a loop over `ids()` changes values, by itself
+// and by the functions it calls, and closures use a pool without taking it.
+// expect-stdout:
+// 2
+// 6
+// 2 of 2
+// 6
+// 10
+// 3
+import std.io;
+import std.list: List;
+
+struct Task {
+    u32 n;
+    List<Tasks.Id, 4> needs;
+}
+
+pool Tasks : Task[8];
+
+enum Error {
+    Pool(Tasks.Error cause),
+    List(list.Error cause),
+}
+
+void bump(Tasks.Id id) {
+    Tasks[id].n += 1;
+}
+
+const ref Task task(Tasks.Id id) {
+    return Tasks[id];
+}
+
+ref u32 count(Tasks.Id id) {
+    return &Tasks[id].n;
+}
+
+u32 total() {
+    u32 sum = 0;
+    for (id in Tasks.ids()) {
+        sum += Tasks[id].n;
+    }
+    return sum;
+}
+
+void!Error main() {
+    Tasks.Id a = try Tasks.add({ .n = 0 });
+    Tasks.Id b = try Tasks.add({ .n = 2 });
+    for (id in Tasks.ids()) {
+        bump(id);
+        if (Tasks.edit(id) is some t) {
+            t.n += 1;
+        }
+        Tasks[id].n += Tasks[id].n / 4 * 2;
+        io.println("{}", Tasks[id].n);
+        try Tasks[id].needs.push(a);
+    }
+    usize big = Tasks.ids().filter(id => Tasks[id].n > 1).count();
+    io.println("{big} of {}", Tasks.len());
+    const ref Task t = task(b);
+    io.println("{}", t.n);
+    count(a) += 2;
+    io.println("{}", total());
+    List<Tasks.Id, 8> gone = {};
+    try gone.add_all(Tasks.ids().filter(id => Tasks[id].n > 4));
+    for (id in gone) {
+        _ = Tasks.remove(id);
+    }
+    Tasks[a].n -= 1;
+    io.println("{}", total());
+}

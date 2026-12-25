@@ -10,7 +10,8 @@ An attribute is written before a declaration, with `@`, and changes how the comp
 | `@as(T)` | In a struct | Store the entire struct in an integer `T` | 30 |
 | `@bits(start, width)` | In a field of a struct `@as` | Put the field in a bitband | 30 |
 | `@export("nome")` | In a function | Offers the function to C, with that name | 30 |
-| `@pure` | In a type `fn` or in an interface function | Promises that the function does not change pools, does not take locks and does not wait | 26 |
+| `@pure` | On a field that stores an `fn` or on a function of an interface | Promises that the function does not change pools, does not take locks and does not wait | 24 and 26 |
+| `@changes(A, B)` | On a field that stores an `fn` or on a function of an interface | Promises that the function only changes the pools in the list | 24 |
 | `@deprecated("texto")` | In a public item | Notify the user that the item will be shipped | 33 |
 | `@test` | In a function without parameters, or with only `const u8[]` | The function is a test, and does not go into the program; with the bytes, it receives the saved inputs and those of `--fuzz` | 19 and 20 |
 | `@bench` | In a function | The function is a time measurement | 20 |

@@ -1,0 +1,21 @@
+// `clear` ends every handle, and a function that got one before stops at the
+// use (rules 4 and 13 of specs/027-pools-and-drop).
+// expect-trap: handle
+// expect-stdout:
+// 1
+// 0
+import std.io;
+
+pool Numbers : u32[4];
+
+u32 get(Numbers.Id id) {
+    return Numbers[id];
+}
+
+void!Numbers.Error main() {
+    Numbers.Id id = try Numbers.add(1);
+    io.println("{}", get(id));
+    Numbers.clear();
+    io.println("{}", Numbers.len());
+    io.println("{}", get(id));
+}

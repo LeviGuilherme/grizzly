@@ -1,0 +1,22 @@
+// A deferred statement runs at a `return` too: what it reads is not changed
+// before one (BUG-060).
+// expect-error: E0501 @ 17
+import std.io;
+import std.list;
+import std.mem;
+
+void show(const u32[] some) {
+    io.println("{}", some[0]);
+}
+
+void!mem.Error work(bool stop) {
+    list.List<u32> all = list.new(mem.heap);
+    try all.push(7);
+    const u32[] some = all[0..1];
+    defer show(some);
+    if (stop) { all.clear(); return; }
+}
+
+void main() {
+    _ = work(true);
+}

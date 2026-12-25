@@ -1,0 +1,82 @@
+// The memory of a pool of a struct comes from a field of the struct, and
+// its values end with it (rules 9 and 20 of specs/027-pools-and-drop).
+// expect-stdout:
+// close 100
+// close 1
+// end a
+// close 0
+// close 2
+// close 1
+// full
+// 6
+// false 2 2
+// close 0
+// close 2
+// close 3
+// close 4
+// close 5
+// end
+// close 0
+// close 200
+import std.io;
+import std.mem;
+
+struct File : Drop {
+    u32 number;
+
+    void drop(ref Self f) {
+        io.println("close {f.number}");
+    }
+}
+
+pool Files : File[] in mem.heap;
+
+struct Box {
+    const ref dyn mem.Allocator alloc;
+    pool Files : File[] in alloc;
+    pool Slots : u16[2];
+    pool Twins : Slots.Id[] in mem.heap;
+}
+
+void fill(ref Box b, u32 n) {
+    for (i in 0..n) {
+        Box.Files.Id id = try b.Files.add({ .number = i }) else { panic("memory"); }
+        if (i == 1) {
+            _ = b.Files.remove(id);
+        }
+    }
+}
+
+void main() {
+    Files.Id one = try Files.add({ .number = 100 }) else { panic("memory"); }
+    Files.Id two = try Files.add({ .number = 200 }) else { panic("memory"); }
+    _ = Files.remove(one);
+    u8[4096] space = {};
+    mem.Arena arena = mem.arena(&space);
+    {
+        Box a = { .alloc = arena };
+        fill(&a, 3);
+        io.println("end a");
+    }
+    Box b = { .alloc = mem.heap };
+    fill(&b, 6);
+    Box.Slots.Id s = try b.Slots.add(5) else { panic("full"); }
+    Box.Slots.Id t = try b.Slots.add(6) else { panic("full"); }
+    if (b.Slots.add(7) is err e) {
+        switch (e) {
+            case Box.Slots.Error.Full: io.println("full");
+        }
+    }
+    Box.Twins.Id w = try b.Twins.add(t) else { panic("memory"); }
+    u16 v = b.Slots[b.Twins[w]];
+    io.println("{v}");
+    _ = b.Slots.remove(s);
+    _ = b.Slots.add(9);
+    bool old = b.Slots.has(s);
+    usize n = b.Slots.len();
+    usize c = b.Slots.cap();
+    io.println("{old} {n} {c}");
+    b.Files.clear();
+    fill(&b, 1);
+    io.println("end");
+}

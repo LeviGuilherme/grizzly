@@ -1,0 +1,16 @@
+// A pool with no length (rule 1 of
+// specs/027-pools-and-drop).
+// expect-error: E0002 @ 13
+import std.io;
+
+struct Task {
+    u32 n;
+    str name;
+}
+
+pool Tasks : Task[4];
+
+pool Later : Task;
+
+void main() {
+}

@@ -14,13 +14,13 @@ const PHASES: &[(&str, &[&str])] = &[
     ("packages", &["toml", "project", "git", "deps"]),
     (
         "reading",
-        &["lexer", "parser", "ast", "modules", "fmt", "docs"],
+        &["lexer", "parser", "ast", "pools", "modules", "fmt", "docs"],
     ),
     ("signatures", &["sigs", "ifaces", "cursor", "uses"]),
     (
         "bodies",
         &[
-            "tast", "chain", "check", "patterns", "temps", "borrow", "fields", "bounds",
+            "tast", "chain", "check", "patterns", "temps", "changes", "borrow", "fields", "bounds",
         ],
     ),
     ("emission", &["emit"]),

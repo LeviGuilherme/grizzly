@@ -1,0 +1,96 @@
+// `take` leaves an empty place: its `drop` does not run, and a new value may
+// be put there. A template of a queue holds resources the same way (rule 21
+// of specs/027-pools-and-drop).
+// expect-exit: 0
+// expect-stdout:
+// took 1
+// - 1
+// put
+// - 2
+// - 3
+// queue 7
+// - 7
+// - 8
+// field left
+// - inner
+// - a
+// - b
+// - outer
+// - c
+// done
+import std.io;
+
+struct Guard : Drop {
+    u32 id;
+
+    void drop(ref Self guard) {
+        io.println("- {guard.id}");
+    }
+}
+
+struct Outer : Drop {
+    Named inner;
+
+    void drop(ref Self outer) {
+        assert(outer.inner.name.len() >= 0);
+        io.println("- outer");
+    }
+}
+
+struct Named : Drop {
+    str name;
+
+    void drop(ref Self named) {
+        io.println("- {named.name}");
+    }
+}
+
+struct Queue<T, usize N> {
+    T[N] items;
+    usize head;
+    usize count;
+
+    void push(ref Self queue, T item) {
+        queue.items[(queue.head + queue.count) % N] = item;
+        queue.count += 1;
+    }
+
+    T pop(ref Self queue) {
+        usize at = queue.head;
+        queue.head = (queue.head + 1) % N;
+        queue.count -= 1;
+        return take(queue.items[at]);
+    }
+}
+
+void main() {
+    {
+        Guard[2] all = { { .id = 1 }, { .id = 3 } };
+        {
+            Guard first = take(all[0]);
+            io.println("took {first.id}");
+        }
+        all[0] = { .id = 2 };
+        io.println("put");
+    }
+    {
+        Queue<Guard, 2> queue = {};
+        queue.push({ .id = 7 });
+        queue.push({ .id = 8 });
+        Guard one = queue.pop();
+        io.println("queue {one.id}");
+        _ = take(one);
+    }
+    {
+        Outer outer = { .inner = { .name = "inner" } };
+        Named inner = take(outer.inner);
+        outer.inner = { .name = "a" };
+        io.println("field left");
+        inner = { .name = "b" };
+        _ = take(outer.inner);
+        outer.inner = { .name = "c" };
+        _ = take(inner);
+        _ = take(outer);
+    }
+    io.println("done");
+}

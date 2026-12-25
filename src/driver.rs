@@ -780,13 +780,14 @@ fn doc_command(entry: &Path, graph: &Graph, for_tests: bool, what: DocWhat) -> i
             return 1;
         }
     };
+    let notes = crate::changes::take_kept();
     match what {
         DocWhat::List => {
-            out!("{}", doc::list(&prog, &sources));
+            out!("{}", doc::list(&prog, &sources, &notes));
             0
         }
         DocWhat::Check(deny) => {
-            let warnings = doc::missing(&prog, &sources);
+            let warnings = doc::missing(&prog, &sources, &notes);
             let n = warnings.list.len();
             if json_mode() {
                 for w in warnings.sorted() {
@@ -816,7 +817,7 @@ fn doc_command(entry: &Path, graph: &Graph, for_tests: bool, what: DocWhat) -> i
             } else {
                 root.name.clone()
             };
-            let files = match doc::write_pages(&prog, &sources, &name, &dir) {
+            let files = match doc::write_pages(&prog, &sources, &notes, &name, &dir) {
                 Ok(f) => f,
                 Err(e) => {
                     errln!("error: cannot write `{}`: {e}", dir.display());
@@ -1205,7 +1206,9 @@ fn compile_saving(
     };
     if crate::names::is_on() {
         crate::uses::note(&table, &program, sources);
-        crate::lsp::keep(&table, &program, sources, crate::names::take());
+        let changes = crate::changes::Changes::find(&table, &fns);
+        let notes = crate::changes::notes(&table, &fns, &changes);
+        crate::lsp::keep(&table, &program, sources, &notes, crate::names::take());
     }
     let mut all = load_diags;
     all.extend(diags);
@@ -1240,6 +1243,8 @@ fn compile_saving(
         })
         .collect();
     if mode == Mode::Check {
+        let changes = crate::changes::Changes::find(&table, &fns);
+        crate::changes::keep(crate::changes::notes(&table, &fns, &changes));
         return Ok((Vec::new(), tests));
     }
     // The tests are checked with the program, but a build leaves them out,
@@ -1260,7 +1265,10 @@ fn compile_saving(
         fields::FieldRanges::default()
     };
     if let Some((dir, release)) = summaries {
-        cache::save_summaries(dir, &program, sources, release).map_err(Failure::Io)?;
+        let changes = crate::changes::Changes::find(&table, &fns);
+        let notes = crate::changes::notes(&table, &fns, &changes);
+        cache::save_summaries(dir, &program, sources, &table, &notes, release)
+            .map_err(Failure::Io)?;
     }
     Ok((
         emit::emit_program(&table, &fns, &ranges, sources, mode == Mode::Test),

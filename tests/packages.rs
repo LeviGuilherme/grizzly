@@ -567,3 +567,46 @@ fn a_build_compiles_again_only_what_a_change_reaches() {
     assert!(summary.contains("format = 1\n") && summary.contains("changes = []\n"));
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// What a public function does to a pool is a part of its module's
+/// interface, and a change to it compiles again who reads the pool by a
+/// handle it knew to be good (IMP-006, rule 15 of
+/// `specs/027-pools-and-drop`).
+#[test]
+fn the_pools_a_function_changes_are_in_the_interface() {
+    let dir = scratch("pools");
+    ok(&dir, &["new", "bench"]);
+    let pkg = dir.join("bench");
+    let sched = |body: &str| {
+        let text = format!(
+            "pub pool Tasks : u32[4];\n\npub void look(Tasks.Id id) {{\n    {body}\n}}\n\n\
+             pub void forget(Tasks.Id id) {{\n    _ = Tasks.remove(id);\n}}\n"
+        );
+        std::fs::write(pkg.join("src/sched.grz"), text).unwrap();
+    };
+    sched("Tasks[id] += 1;");
+    std::fs::write(
+        pkg.join("src/main.grz"),
+        "import std.io;\nimport sched: Tasks;\n\nu32 seen(Tasks.Id id) {\n    \
+         if (!Tasks.has(id)) {\n        return 0;\n    }\n    sched.look(id);\n    \
+         return Tasks[id];\n}\n\nvoid!Tasks.Error main() {\n    \
+         Tasks.Id id = try Tasks.add(1);\n    io.println(\"{}\", seen(id));\n}\n",
+    )
+    .unwrap();
+    assert_eq!(ok(&pkg, &["run"]), "2\n");
+    let first = objects(&pkg);
+    let interface = interface_of(&pkg, "sched");
+    let summary = || read(&pkg.join("build/cache/development/summaries/sched.sum"));
+    let wants = "changes = [\"forget changes Tasks\", \"look edits Tasks\"]\n";
+    assert!(summary().contains(wants), "{}", summary());
+
+    tick();
+    sched("_ = Tasks.remove(id);");
+    let out = grizzly(&pkg, &["run"]);
+    let said = String::from_utf8_lossy(&out.stderr).to_string();
+    assert!(said.contains("trap: handle at"), "{said}");
+    assert_ne!(interface_of(&pkg, "sched"), interface);
+    let again = changed(&first, &objects(&pkg));
+    assert!(again.contains(&"main.o".to_string()), "{again:?}");
+    let _ = std::fs::remove_dir_all(&dir);
+}

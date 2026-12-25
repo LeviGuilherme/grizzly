@@ -1,0 +1,48 @@
+// The `drop` of a value that ends in the function may empty a place, and
+// `take` leaves zeros in the place of a handle: neither is missed (R2 of
+// specs/027-pools-and-drop).
+// expect-check: handle @ 36
+// expect-check: handle @ 44
+// expect-stdout:
+// gone
+// 5
+import std.io;
+
+pool Numbers : u32[2];
+pool Fixed : u32[2];
+
+struct Owner : Drop {
+    Numbers.Id id;
+
+    void drop(ref Self owner) {
+        _ = Numbers.remove(owner.id);
+    }
+}
+
+void!Numbers.Error main() {
+    Numbers.Id id = try Numbers.add(1);
+    io.println("{}", after(id));
+    io.println("{}", emptied());
+}
+
+str after(Numbers.Id id) {
+    if (Numbers.has(id)) {
+        if (true) {
+            Owner owner = { .id = id };
+        }
+        if (Numbers.len() == 0) {
+            return "gone";
+        }
+        Numbers[id] = 2;
+    }
+    return "kept";
+}
+
+u32 emptied() {
+    if (Fixed.add(5) is ok id) {
+        Fixed.Id same = take(id);
+        if (!Fixed.has(id)) { return Fixed[same]; }
+        return 0;
+    }
+    return 1;
+}

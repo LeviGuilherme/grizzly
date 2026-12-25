@@ -1,0 +1,20 @@
+// Two values of a struct have handles of one type, so the handle has the number
+// of its pool (rule 10 of specs/027-pools-and-drop).
+// expect-trap: handle
+// expect-stdout:
+// 1 false
+import std.io;
+import std.mem;
+
+struct Document {
+    pool Nodes : u32[] in mem.heap;
+}
+
+void!Document.Nodes.Error main() {
+    Document a = {};
+    Document b = {};
+    Document.Nodes.Id x = try a.Nodes.add(1);
+    _ = try b.Nodes.add(2);
+    io.println("{} {}", a.Nodes[x], b.Nodes.has(x));
+    io.println("{}", b.Nodes[x]);
+}

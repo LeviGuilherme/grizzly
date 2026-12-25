@@ -37,6 +37,9 @@ pub struct Program {
     pub modules: Vec<LoadedModule>,
     /// The module that holds `main`.
     pub entry: usize,
+    /// The file of the text the types of the pools come from, in a program
+    /// that has one.
+    pub pool_file: Option<FileId>,
 }
 
 /// The modules of the standard library written in Grizzly, embedded in the
@@ -364,6 +367,7 @@ pub fn load_package(
         text_used: false,
         iter_used: false,
         letters_used: Default::default(),
+        pool: None,
     };
     let display = entry.display().to_string();
     let first = loader.add(0, name.clone(), name.clone(), name, display, text);
@@ -409,6 +413,7 @@ pub fn load_package(
     Ok(Program {
         modules: loader.modules,
         entry: first,
+        pool_file: loader.pool.map(|(f, _)| f),
     })
 }
 
@@ -429,7 +434,7 @@ fn distinct_c_names(modules: &mut [LoadedModule]) {
                     ast::Item::Const(c) => &c.name,
                     ast::Item::Range(r) => &r.name,
                     ast::Item::Interface(f) => &f.name,
-                    ast::Item::Extend(_) => continue,
+                    ast::Item::Extend(_) | ast::Item::Pool(_) => continue,
                 };
                 let c = format!("{}_{name}", m.c_prefix);
                 match seen.get(&c) {
@@ -473,6 +478,8 @@ struct Loader<'a> {
     iter_used: bool,
     /// The modules behind the functions of `LETTERS_FNS` that are called.
     letters_used: std::collections::BTreeSet<&'static str>,
+    /// The file and the text of the types of a pool, once a module has one.
+    pool: Option<(FileId, Vec<crate::lexer::Token>)>,
 }
 
 impl Loader<'_> {
@@ -538,6 +545,7 @@ impl Loader<'_> {
         if key.starts_with("std.") {
             second_forms(&mut ast);
         }
+        self.pool_types(&mut ast);
         owned_templates(&mut ast);
         self.modules.push(LoadedModule {
             key,
@@ -550,6 +558,69 @@ impl Loader<'_> {
         let id = self.modules.len() - 1;
         self.by_key.insert((package, path), id);
         id
+    }
+
+    /// Adds the types of each pool of a module after its declaration, or
+    /// after the struct it is in.
+    fn pool_types(&mut self, ast: &mut ast::Module) {
+        let mut asks = None;
+        let mut found = false;
+        for item in &mut ast.items {
+            let (pools, inner) = match item {
+                ast::Item::Pool(p) => (std::slice::from_ref(p), false),
+                ast::Item::Struct(s) => {
+                    if let (Some(p), false) = (s.pools.first(), s.generics.is_empty()) {
+                        self.diags.push(
+                            Diagnostic::new(
+                                "E0201",
+                                p.span,
+                                "a struct with parameters has no pool of its own",
+                            )
+                            .label(format!("`{}` has parameters", s.name))
+                            .help("declare the pool in a struct without them"),
+                        );
+                        let gone = std::mem::take(&mut s.pools);
+                        let names: Vec<_> = gone.iter().map(|p| &p.name).collect();
+                        s.fields.retain(|f| !names.contains(&&f.name));
+                    }
+                    (s.pools.as_slice(), true)
+                }
+                _ => continue,
+            };
+            for p in pools {
+                found = true;
+                if inner || matches!(p.size, ast::PoolSize::Grows(_)) {
+                    asks = asks.or(Some(p.span));
+                }
+            }
+        }
+        if !found {
+            return;
+        }
+        if let Some(span) = asks {
+            ast.imports.push(crate::pools::import(span));
+        }
+        self.iter_used = true;
+        if self.pool.is_none() {
+            let text = crate::pools::TEXT.to_string();
+            let file = self.sources.add(crate::pools::FILE.into(), text);
+            self.pool = Some((file, crate::pools::text(file)));
+        }
+        let Some((_, text)) = &self.pool else { return };
+        for item in std::mem::take(&mut ast.items) {
+            let types = match &item {
+                ast::Item::Pool(p) => crate::pools::types(p, None, text, self.diags),
+                ast::Item::Struct(s) => {
+                    let pools = s.pools.iter();
+                    pools
+                        .flat_map(|p| crate::pools::types(p, Some(s), text, self.diags))
+                        .collect()
+                }
+                _ => Vec::new(),
+            };
+            ast.items.push(item);
+            ast.items.extend(types);
+        }
     }
 
     /// Adds every `.grz` file of the package's `tests/` folder, in the order

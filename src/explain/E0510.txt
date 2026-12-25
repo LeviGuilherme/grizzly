@@ -1,0 +1,37 @@
+E0510: A value of a `Linear` type that was not consumed
+
+The Grizzly Language, Chapter 24, and Appendix C.
+
+An example of the error:
+
+    struct Transfer : Linear {
+        u32 amount;
+
+        void commit(Transfer self) { }
+        void cancel(Transfer self) { }
+    }
+
+    void main() {
+        Transfer transfer = { .amount = 5 };
+        if (transfer.amount > 0) {
+            transfer.commit();
+        }
+    }
+
+The same program, fixed:
+
+    struct Transfer : Linear {
+        u32 amount;
+
+        void commit(Transfer self) { }
+        void cancel(Transfer self) { }
+    }
+
+    void main() {
+        Transfer transfer = { .amount = 5 };
+        if (transfer.amount > 0) {
+            transfer.commit();
+        } else {
+            transfer.cancel();
+        }
+    }

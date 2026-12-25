@@ -40,7 +40,7 @@ The compiler translates Grizzly to C11 and calls a C compiler, so a program runs
 - `grizzly fmt`, the one style of the language, which keeps comments and the author's line breaks.
 - Tools that read the compiler: diagnostics and traps as JSON Lines with the edits that fix them (`--format json`), `grizzly help <code>` for every error code, `grizzly fix`, `--watch`, `check --traps` (the checks the compiler could not prove), `grizzly doc` with examples that run as tests, and `grizzly lsp`, the language server.
 
-The language is being built stage by stage, following the book; today the compiler covers Chapters 1 to 18, 21 and 22, the packages of Chapter 14, the tests of Chapter 20 that a single program can use, `grizzly fmt` and the tools of Chapter 34. See `docs/ROADMAP.md`.
+The language is being built stage by stage, following the book; today the compiler covers Chapters 1 to 18 and 21 to 24, the packages of Chapter 14, the tests of Chapter 20 that a single program can use, `grizzly fmt` and the tools of Chapter 34. See `docs/ROADMAP.md`.
 
 ## Requirements
 

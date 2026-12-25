@@ -1,0 +1,22 @@
+// Extracted from the fr book, docs/src/ch24-pools.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// au travail
+// fin de b
+// fin de a
+
+import std.io;
+
+void main() {
+    Guard first = { .name = "a" };
+    Guard second = { .name = "b" };
+    io.println("au travail");
+}
+
+struct Guard : Drop {
+    str name;
+
+    void drop(ref Self guard) {
+        io.println("fin de {guard.name}");
+    }
+}

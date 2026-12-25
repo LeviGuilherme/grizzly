@@ -1,0 +1,21 @@
+// A place used again after the pool grew has another use (rules 4 and 8 of
+// specs/027-pools-and-drop).
+// expect-trap: handle
+// expect-stdout:
+// 500 501
+import std.io;
+import std.mem;
+
+pool Numbers : u32[] in mem.heap;
+
+void!Numbers.Error main() {
+    Numbers.Id first = try Numbers.add(500);
+    for (i in 0..100) {
+        _ = try Numbers.add(u32(i));
+    }
+    u32 old = Numbers[first];
+    _ = Numbers.remove(first);
+    Numbers.Id second = try Numbers.add(501);
+    io.println("{} {}", old, Numbers[second]);
+    io.println("{}", Numbers[first]);
+}

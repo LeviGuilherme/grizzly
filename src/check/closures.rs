@@ -284,6 +284,7 @@ impl Checker<'_> {
                 is_pub: true,
                 span: s.at,
                 cell: false,
+                promise: None,
             });
             captured.push(ParamInfo {
                 name: format!("c{}", captured.len()),
@@ -441,6 +442,9 @@ impl Checker<'_> {
             _ => return None,
         };
         crate::names::record(at, crate::names::Def::Fn(f));
+        if self.refuse_drop(f, e.span) {
+            return Some(error_expr(e.span));
+        }
         let info = &self.sigs.fns[f];
         if let Some(d) = info.not_a_value(e.span) {
             self.diags.push(d);
@@ -725,6 +729,7 @@ impl Checker<'_> {
                 by_ref: false,
                 read_only: false,
                 span,
+                pool: false,
             });
             self.held.push(k);
             texpr(TExprKind::Stored(k, Box::new(t)), ty, span)

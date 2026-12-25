@@ -1,0 +1,26 @@
+// Whether a type is a resource is said where it is declared (rule 16).
+// expect-error: E0704 @ 17
+import std.io;
+
+struct Guard : Drop {
+    u32 id;
+
+    void drop(ref Self guard) {
+        io.println("- {guard.id}");
+    }
+}
+
+struct Plain {
+    u32 id;
+}
+
+extend Plain : Drop {
+    void drop(ref Self plain) {
+        io.println("{plain.id}");
+    }
+}
+
+void main() {
+    Plain plain = { .id = 1 };
+    io.println("{plain.id}");
+}

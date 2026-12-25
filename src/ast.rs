@@ -1,5 +1,6 @@
 //! The untyped syntax tree that the parser produces, one per module.
 
+use crate::lexer::Token;
 use crate::span::Span;
 
 #[derive(Debug, Clone)]
@@ -40,6 +41,31 @@ pub enum Item {
     Range(RangeDecl),
     Interface(InterfaceDecl),
     Extend(ExtendDecl),
+    /// The declaration itself: the types it makes come after it, as items
+    /// of the same module (`src/pools.rs`).
+    Pool(PoolDecl),
+}
+
+/// `pool Name : T[N];` (Chapter 24). The type and the length are kept as
+/// written, for the text of `src/std/pool.grz`.
+#[derive(Debug, Clone)]
+pub struct PoolDecl {
+    pub is_pub: bool,
+    pub name: String,
+    pub name_span: Span,
+    pub value: Vec<Token>,
+    pub size: PoolSize,
+    pub span: Span,
+}
+
+/// How many values a pool may have.
+#[derive(Debug, Clone)]
+pub enum PoolSize {
+    /// The number between the brackets.
+    Fixed(Vec<Token>),
+    /// As many as fit in the memory the allocator after `in` gives: a
+    /// constant, or a field of the struct the pool is in.
+    Grows(Vec<Token>),
 }
 
 /// `interface Name { functions }` (Chapter 18): the functions a type needs,
@@ -164,7 +190,8 @@ pub struct Attr {
     /// The argument when it is one name, as `bounds` in `@trap(bounds)`.
     pub arg: Option<(String, Span)>,
     /// The arguments when they are names separated by commas, as
-    /// `data, count` in `@sequence(data, count)`.
+    /// `data, count` in `@sequence(data, count)`. A name of another module
+    /// has its module, `sched.Tasks`.
     pub names: Vec<(String, Span)>,
     /// Whether it was written with parentheses at all.
     pub has_args: bool,
@@ -202,6 +229,9 @@ pub struct StructDecl {
     /// The `where T: I` conditions on its type parameters.
     pub bounds: Vec<Bound>,
     pub fields: Vec<FieldDecl>,
+    /// The pools declared inside the struct, one for each value of it. Each
+    /// one is a field too, of the type `Struct.Pool`.
+    pub pools: Vec<PoolDecl>,
     /// The functions written inside the struct, after the fields.
     pub fns: Vec<FnDecl>,
     /// The attributes written before it; only the standard library has

@@ -1,0 +1,19 @@
+// A struct with a pool is moved, never copied (rule 11 of
+// specs/027-pools-and-drop).
+// expect-error: E0503 @ 18
+import std.mem;
+
+struct Node {
+    u32 value;
+}
+
+struct Document {
+    pool Nodes : Node[] in mem.heap;
+    pool Marks : u32[8];
+}
+
+void!Document.Nodes.Error main() {
+    Document a = {};
+    Document b = a;
+    _ = try a.Nodes.add({ .value = 1 });
+}

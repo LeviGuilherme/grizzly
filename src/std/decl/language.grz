@@ -74,7 +74,14 @@ interface Copy {}
 /// (Chapter 18).
 interface Zero {}
 
-/// A value of the type cannot be left behind (Chapter 18).
+/// A value of the type runs `drop` when its owner ends (Chapter 24).
+interface Drop {
+    /// What the value does before it ends.
+    void drop(ref Self value);
+}
+
+/// A value of the type has to be given to someone: it is never left behind
+/// (Chapter 24).
 interface Linear {}
 
 /// Before a function: `grizzly test` runs it (Chapter 20).
@@ -83,6 +90,12 @@ interface Linear {}
 /// Before `@test`: the test passes when it stops with this trap
 /// (Chapter 20).
 @trap(kind)
+
+/// Before a stored function: it changes no pool (Chapter 24).
+@pure
+
+/// Before a stored function: the pools it may change (Chapter 24).
+@changes(Pool)
 
 /// The least value of a type of number, as `u8.min` (Chapter 4).
 T min;

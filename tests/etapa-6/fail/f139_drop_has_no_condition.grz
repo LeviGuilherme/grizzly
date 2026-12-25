@@ -1,0 +1,24 @@
+// `Drop` holds for every value of a type (rule 16).
+// expect-error: E0704 @ 13
+import std.io;
+
+struct Guard : Drop {
+    u32 id;
+
+    void drop(ref Self guard) {
+        io.println("- {guard.id}");
+    }
+}
+
+struct Box<T> : Drop if T: Eq {
+    T value;
+
+    void drop(ref Self box) {
+        io.println("end");
+    }
+}
+
+void main() {
+    Box<u32> box = { .value = 1 };
+    io.println("{box.value}");
+}

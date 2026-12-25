@@ -1,0 +1,28 @@
+// The first name of a pool in a function may be in an argument that the
+// compiler checks twice, to find the types of a call.
+// expect-stdout:
+// 1
+import std.io;
+import std.list: List;
+
+pool Numbers : u32[4];
+
+void!list.Error clear_big() {
+    List<Numbers.Id, 4> big = {};
+    try big.add_all(Numbers.ids().filter(id => Numbers[id] > 1));
+    for (id in big) {
+        _ = Numbers.remove(id);
+    }
+}
+
+enum Error {
+    Numbers(Numbers.Error cause),
+    List(list.Error cause),
+}
+
+void!Error main() {
+    _ = try Numbers.add(1);
+    _ = try Numbers.add(2);
+    try clear_big();
+    io.println("{}", Numbers.len());
+}

@@ -1,0 +1,17 @@
+// What a pool keeps refers only to what lasts the whole program (rule 7 of
+// specs/027-pools-and-drop).
+// expect-error: E0504 @ 16
+import std.io;
+
+struct Task {
+    u32 n;
+    str name;
+}
+
+pool Tasks : Task[4];
+
+void!Tasks.Error main() {
+    u8[32] buffer = {};
+    str name = io.ask_str("task: ", &buffer);
+    _ = try Tasks.add({ .name = name });
+}

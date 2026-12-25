@@ -1,0 +1,75 @@
+// A graph with handles (Chapter 24): each round adds 1000 nodes that point
+// to earlier ones, walks it from 200 nodes, takes a third of the nodes out,
+// walks it again, now with links to nodes that left, and empties it. The
+// handles say which nodes are still there.
+import std.io;
+import std.mem;
+
+struct Node {
+    u32 value;
+    Nodes.Id? left;
+    Nodes.Id? right;
+}
+
+pool Nodes : Node[] in mem.heap;
+
+struct Seen {
+    u64 sum;
+    u64 lost;
+}
+
+// From each of the last 200 nodes down to the first or to one that left.
+void walk(const Nodes.Id?[] made, ref Seen seen) {
+    for (start in made[800..1000]) {
+        Nodes.Id? at = start;
+        while (at is some id) {
+            if (Nodes.find(id) is some node) {
+                seen.sum += node.value;
+                if (node.value % 2 == 0) {
+                    at = node.left;
+                } else {
+                    at = node.right;
+                }
+            } else {
+                seen.lost += 1;
+                break;
+            }
+        }
+    }
+}
+
+void main() {
+    Nodes.Id?[1000] made = {};
+    Seen seen = {};
+    u32 seed = 1;
+
+    u32 rounds = io.ask_u32("");
+    for (round in 0..rounds) {
+        for (i in 0..made.len()) {
+            Node node = { .value = wrap(u32(i) * 7 + round), .left = none, .right = none };
+            if (i > 0) {
+                seed = wrap(seed * 1664525 + 1013904223);
+                node.left = made[usize(seed >> 16) % i];
+                node.right = made[usize(seed & 0xffff) % i];
+            }
+            made[i] = try Nodes.add(node) else {
+                io.println("sem memória");
+                return;
+            }
+        }
+        walk(made, &seen);
+        for (i in 0..made.len()) {
+            if (i % 3 == 0 && made[i] is some id && Nodes.remove(id) is some node) {
+                seen.sum += node.value;
+            }
+        }
+        walk(made, &seen);
+        for (link in made) {
+            if (link is some id && Nodes.remove(id) == none) {
+                seen.lost += 1;
+            }
+        }
+    }
+
+    io.println("{seen.sum} {seen.lost} {}", Nodes.len());
+}

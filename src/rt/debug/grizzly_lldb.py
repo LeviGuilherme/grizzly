@@ -108,7 +108,11 @@ def show(v):
         n = data.GetNumChildren()
         return _list([data.GetChildAtIndex(i) for i in range(min(n, MAX_ELEMENTS))], n)
     if name.startswith("grz_opt_"):
-        if v.GetChildMemberWithName("some").GetValueAsUnsigned():
+        # The optional of a handle is the handle, with zeros for `none`.
+        there = v.GetChildMemberWithName("some")
+        if not there.IsValid():
+            there = v.GetChildMemberWithName("value").GetChildMemberWithName("grz_bits")
+        if there.GetValueAsUnsigned():
             return show(v.GetChildMemberWithName("value"))
         return "none"
     if name.startswith("grz_res_"):

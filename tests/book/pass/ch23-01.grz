@@ -1,0 +1,62 @@
+// Extracted from docs/src/ch23-task-graph.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-exit: 0
+// expect-stdout:
+// ligar a fonte
+// soldar o resistor
+// medir a tensão
+// anotar o resultado
+// guardar as pontas
+
+import std.io;
+import std.list: List;
+
+void!list.Error main() {
+    List<Task, 16> tasks = {};
+    try tasks.push({ .name = "ligar a fonte" });
+    try tasks.push({ .name = "soldar o resistor" });
+    try tasks.push({ .name = "medir a tensão" });
+    try tasks.push({ .name = "anotar o resultado" });
+    try tasks.push({ .name = "guardar as pontas" });
+
+    try tasks[2].needs.push(0);
+    try tasks[2].needs.push(1);
+    try tasks[3].needs.push(2);
+
+    run(&tasks);
+}
+
+struct Task {
+    str name;
+    List<usize, 4> needs;
+    bool done;
+}
+
+void run(ref List<Task, 16> tasks) {
+    usize left = tasks.len();
+    while (next_ready(tasks) is some i) {
+        io.println("{}", tasks[i].name);
+        tasks[i].done = true;
+        left -= 1;
+    }
+    if (left > 0) {
+        io.println("{left} tarefas presas num ciclo");
+    }
+}
+
+usize? next_ready(const Task[] tasks) {
+    for (i in 0..tasks.len()) {
+        if (!tasks[i].done && ready(tasks, i)) {
+            return i;
+        }
+    }
+    return none;
+}
+
+bool ready(const Task[] tasks, usize i) {
+    for (need in tasks[i].needs) {
+        if (!tasks[need].done) {
+            return false;
+        }
+    }
+    return true;
+}

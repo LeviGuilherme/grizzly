@@ -117,7 +117,7 @@ pub enum FloatTy {
 }
 
 /// Index of a struct in the signature table.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct StructId(pub usize);
 
 /// Index of a ranged type in the signature table.

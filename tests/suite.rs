@@ -512,6 +512,7 @@ fn check_functions(kind: &str) -> &'static [&'static str] {
             "grz_neg_",
             "grz_trap(\"overflow\"",
         ],
+        "handle" => &["grz_pool_place"],
         _ => &[],
     }
 }
