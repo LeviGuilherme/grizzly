@@ -2814,18 +2814,23 @@ impl FnEmitter<'_> {
             let head = format!("for ({ty} {k} = {first}; {k} < {end}; {step}) {{");
             return turn(self, head);
         }
+        // The turns from `k` to `to`, which can be further apart than a type
+        // with a sign holds.
+        let until = |to: &str| format!("(uint64_t){to} - (uint64_t){k}");
         let stop = self.fresh("stop");
         let turns = crate::bounds::TURNS;
         self.line(&format!("for ({ty} {k} = {first}; {k} < {end}; ) {{"));
         self.indent += 1;
         self.line(&format!(
-            "{ty} {stop} = {end} - {k} > {turns}u ? {k} + {turns}u : {end};"
+            "{ty} {stop} = {} > {turns}u ? ({ty})({k} + {turns}u) : {end};",
+            until(end)
         ));
         if let Some(left) = left {
             let left = self.expr(left);
             self.line(&format!("if ({left} == 0) break;"));
             self.line(&format!(
-                "if ({stop} - {k} > {left}) {stop} = {k} + ({ty}){left};"
+                "if ({} > {left}) {stop} = {k} + ({ty}){left};",
+                until(&stop)
             ));
         }
         let room: Vec<String> = sums
@@ -2841,7 +2846,8 @@ impl FnEmitter<'_> {
         let few = crate::bounds::FEW;
         self.out += "#if defined(GRZ_SINGLE_UNIT)\n";
         self.line(&format!(
-            "if ({stop} - {k} > {few}u && {}) {{",
+            "if ({} > {few}u && {}) {{",
+            until(&stop),
             room.join(" && ")
         ));
         self.indent += 1;
@@ -3114,30 +3120,47 @@ impl FnEmitter<'_> {
                 self.indent += 1;
                 let sv = self.expr(start);
                 let ev = self.expr(end);
-                let s = self.fresh("s");
-                let e = self.fresh("e");
-                let c = self.fresh("c");
-                self.line(&format!("{t} {s} = {sv};"));
-                self.line(&format!("{t} {e} = {ev};"));
-                self.line(&format!("uint64_t {c} = 0;"));
-                self.line(&format!(
-                    "if (grz_lt_{n}({s}, {e})) {c} = ((uint64_t)({u})(({u}){e} - ({u}){s}) - 1u) / UINT64_C({step}) + 1u;"
-                ));
-                let name = self.local(*var).c_name.clone();
                 // A loop known to be short stays whole.
                 let few = matches!((start.cval, end.cval), (Some(a), Some(b))
                     if b - a <= crate::bounds::FEW * i128::from(*step));
-                self.turns(&Walk::from_zero("uint64_t", &c, few), body, |me, k| {
-                    let k = if *rev {
-                        format!("({c} - 1u - {k})")
-                    } else {
-                        k.to_string()
+                let s = self.fresh("s");
+                let e = self.fresh("e");
+                self.line(&format!("{t} {s} = {sv};"));
+                self.line(&format!("{t} {e} = {ev};"));
+                let name = self.local(*var).c_name.clone();
+                if *step == 1 && !*rev {
+                    // The variable itself counts the turns, in its own type:
+                    // it stops at the end, so it never overflows, and the C
+                    // compiler has no count of 64 bits to narrow at each turn.
+                    let walk = Walk {
+                        ty: t,
+                        first: &s,
+                        end: &e,
+                        next: None,
+                        few,
                     };
-                    me.line(&format!(
-                        "const {t} {name} = ({t})({u})(({u}){s} + ({u})({k} * UINT64_C({step})));"
+                    self.turns(&walk, body, |me, k| {
+                        me.line(&format!("const {t} {name} = {k};"));
+                        me.line(&format!("(void){name};"));
+                    });
+                } else {
+                    let c = self.fresh("c");
+                    self.line(&format!("uint64_t {c} = 0;"));
+                    self.line(&format!(
+                        "if (grz_lt_{n}({s}, {e})) {c} = ((uint64_t)({u})(({u}){e} - ({u}){s}) - 1u) / UINT64_C({step}) + 1u;"
                     ));
-                    me.line(&format!("(void){name};"));
-                });
+                    self.turns(&Walk::from_zero("uint64_t", &c, few), body, |me, k| {
+                        let k = if *rev {
+                            format!("({c} - 1u - {k})")
+                        } else {
+                            k.to_string()
+                        };
+                        me.line(&format!(
+                            "const {t} {name} = ({t})({u})(({u}){s} + ({u})({k} * UINT64_C({step})));"
+                        ));
+                        me.line(&format!("(void){name};"));
+                    });
+                }
                 self.indent -= 1;
                 self.line("}");
             }
