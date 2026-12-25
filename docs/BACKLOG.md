@@ -470,11 +470,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Description**: module.Percent(x) and module.Percent.sat(x) are not accepted yet; a public type with a range from another module can be named as a type but converted to only inside its own module.
 
 ### IMP-030: Emit only the part of the runtime a program uses
-- **Priority**: low
+- **Priority**: high
 - **Status**: open
 - **Found**: 2026-12-15, v0.3.0-evaluation
 - **Plan**: -
-- **Description**: Weak point of the v0.3.0 evaluation (build time): a Grizzly build takes 0.07 s against 0.04 s for the same program in C. The Grizzly front end takes about 2 ms; the rest is Clang compiling the roughly 600 lines of grz_rt.h embedded in every program. Proposal: emit only the runtime functions the program calls, or ship the runtime precompiled with the installation.
+- **Description**: Weak point of the v0.3.0 evaluation (build time): a Grizzly build takes 0.07 s against 0.04 s for the same program in C. The Grizzly front end takes about 2 ms; the rest is Clang compiling the roughly 600 lines of grz_rt.h embedded in every program. Proposal: emit only the runtime functions the program calls, or ship the runtime precompiled with the installation. In the v0.6.0 evaluation a build takes 0.11 to 0.50 s against 0.06 to 0.12 s for C, and more than Rust in 6 of the 17 programs (graph, letters, list_ops, probe, registry, text_parts). Measured on 2026-12-25 with Clang 18 at -O2: the object of a C file with only stdio.h takes 36 ms, with grz_rt.h (1,572 lines) 67 ms, that of registry 280 ms and that of text_parts 552 ms, while grizzly check takes 4 to 19 ms. So the time is in Clang, and most of it in optimizing the library functions the program brings. Do it with IMP-040 and IMP-058, starting with a profile of Clang (-ftime-trace) on text_parts and registry.
 
 ### IMP-031: Find why the modules program is slower than hailstone
 - **Priority**: medium
@@ -505,11 +505,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Description**: Weak point of the v0.4.0 evaluation (over the target): map_lookup runs at 1.58 times C. std.map finds a slot with % by the number of slots (std/map.grz lines 28, 37, 111, 120), a division per lookup and per probe step, where the C version keeps a power of two and masks with & (cap - 1). Proposal: keep the slot count a power of two and probe with & (n - 1); extend the bounds proof of i & (N - 1) to a block whose length is a power of two by an invariant of its module, as the field ranges of IMP-013 do. No check is dropped. Measured on 2026-12-20: on this program remove, which builds the table again, costs more than the % (IMP-052).
 
 ### IMP-038: One write for the constant parts of a println
-- **Priority**: low
+- **Priority**: medium
 - **Status**: open
 - **Found**: 2026-12-18, v0.4.0-evaluation
 - **Plan**: -
-- **Description**: Weak point of the v0.4.0 evaluation (time): print_heavy runs at 1.20 times C; every value printed goes through grz_out and marks grz_out_pending. Proposal: measure, and if the cost is the call per part, join the constant parts of a println into one fwrite. Complements IMP-032.
+- **Description**: Weak point of the v0.4.0 evaluation (time): print_heavy runs at 1.20 times C; every value printed goes through grz_out and marks grz_out_pending. Proposal: measure, and if the cost is the call per part, join the constant parts of a println into one fwrite. Complements IMP-032. In the v0.6.0 evaluation print_heavy takes 0.98 of C and 1.18 times Rust. Measured with callgrind: about 17% of the instructions are in the C library's writes, one call for each part of the println, and nearly all the rest is the arithmetic of hailstone, which belongs to IMP-078.
 
 ### IMP-039: Find why proving count -= 1 makes the queue slower
 - **Priority**: medium
@@ -519,11 +519,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Description**: Weak point of the v0.4.0 evaluation (time): proving the count -= 1 of the queue's pop (grz_sub_usize to grz_wsub_usize, nothing else changed in the C) made generic_queue about 60% slower with Clang (0.29 s to 0.47 s, run alternately); loop alignment did not change it. GRZ_ASSUME showed the same effect (ADR-0029). The proof was reverted and the check kept. Proposal: find the cause in the machine code before trying again.
 
 ### IMP-040: Time the compiler's phases and clone less in fields
-- **Priority**: low
+- **Priority**: high
 - **Status**: open
 - **Found**: 2026-12-18, v0.4.0-evaluation
 - **Plan**: -
-- **Description**: Weak point of the v0.4.0 evaluation (build time): every program builds in about twice the time of C, the compiler's phases plus Clang on the single unit with the runtime and library embedded (see IMP-030). Proposal: a --timings option in the driver to measure the phases before optimizing; the fixed point of fields clones every function on each round and can clone only those that write candidate fields.
+- **Description**: Weak point of the v0.4.0 evaluation (build time): every program builds in about twice the time of C, the compiler's phases plus Clang on the single unit with the runtime and library embedded (see IMP-030). Proposal: a --timings option in the driver to measure the phases before optimizing; the fixed point of fields clones every function on each round and can clone only those that write candidate fields. Part of the build time work of IMP-030.
 
 ### IMP-041: Give standard input its buffer on the first read
 - **Priority**: low
@@ -590,11 +590,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Description**: Chapter 14 says the compiler checks each function on its own, on every core, and that a module whose summary is current is not checked again. The packages plan saves the build's time in the C compiler, which is 99% of it (research R7): the front end still checks the whole program, in one thread, on every build that is not up to date. Start from the interface summaries of build/cache, when large programs or the language server make the check matter.
 
 ### IMP-058: A precompiled runtime header in the build cache
-- **Priority**: low
+- **Priority**: high
 - **Status**: open
 - **Found**: 2026-12-21, v0.5.0-evaluation
 - **Plan**: -
-- **Description**: Weak point of the v0.5.0 evaluation (incremental build time): the development build of bench/programs/modules after a change to its second module takes 0.08 s against 0.05 s for C. Each module's object compiles the whole runtime header again (about 800 lines, about 20 ms of the 45 ms of one module with Clang at -O0). Proposal: build the runtime header once per cache key as a precompiled header in build/cache and compile each module with it (clang -include-pch); measured by hand, one module goes from 42 ms to 24 ms. Complements IMP-030.
+- **Description**: Weak point of the v0.5.0 evaluation (incremental build time): the development build of bench/programs/modules after a change to its second module takes 0.08 s against 0.05 s for C. Each module's object compiles the whole runtime header again (about 800 lines, about 20 ms of the 45 ms of one module with Clang at -O0). Proposal: build the runtime header once per cache key as a precompiled header in build/cache and compile each module with it (clang -include-pch); measured by hand, one module goes from 42 ms to 24 ms. Complements IMP-030. In the v0.6.0 evaluation it takes 0.11 s against 0.06 s, with a header of 1,572 lines. Part of the build time work of IMP-030.
 
 ### IMP-062: Time a candidate side by side with the previous release
 - **Priority**: medium
@@ -624,12 +624,19 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The fuzzer of the integration round changes programs that exist, and never found the defects of BUG-050 to BUG-055. A generator that writes lists, texts, slices, closures, iterators and values with no name, drops the lines the compiler refuses and runs what is left with the sanitizers found them in minutes. Bring it to tests/fuzz.
 
-### IMP-078: ring_buffer behind Rust on AMD and arm64, and hailstone on one arm64 machine
+### IMP-078: ring_buffer behind Rust on AMD and arm64, and hailstone on some machines
 - **Priority**: medium
 - **Status**: open
 - **Found**: 2026-12-25, bench/places.py on GitHub runners, v0.6.0
 - **Plan**: -
-- **Description**: With the code at four places, ring_buffer takes 1.15 times Rust on one AMD EPYC processor with the Clang of the installer and 1.14 to 1.33 on arm64, while it is ahead on Intel. Its version in C, which has no checks, is behind Rust too, and one check for all its sums does not change it: compare the machine code of Rust with that of the C compiler on those processors. hailstone and modules take 1.14 on one of the two arm64 machines, and print_heavy 1.07 or 1.08 on arm64, where the cost is the check of the sums.
+- **Description**: With the code at four places, ring_buffer takes 1.15 times Rust on one AMD EPYC processor with the Clang of the installer and 1.14 to 1.33 on arm64, while it is ahead on Intel. Its version in C, which has no checks, is behind Rust too, and one check for all its sums does not change it: compare the machine code of Rust with that of the C compiler on those processors. hailstone and modules take 1.14 on one of the two arm64 machines, and print_heavy 1.07 or 1.08 on arm64, where the cost is the check of the sums. In the v0.6.0 evaluation, on an Intel Ice Lake server, hailstone takes 1.24 times C and Rust with the code at four places, the same as with v0.5.1, and modules 1.24 times Rust; on the Intel and AMD machines of GitHub they tie or win. Two compares with a jump are left in each turn: the one of 3 * n + 1 and the one of total += 1.
+
+### IMP-079: The search for a short text and the walk of words cost text_parts its target
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-25, v0.6.0-evaluation
+- **Plan**: -
+- **Description**: Weak point of the v0.6.0 evaluation (over the target): text_parts runs at 1.58 times C, over its target of 1.5, and at 0.88 of Rust. Measured with callgrind: 2.43 thousand million instructions against 1.25 for C; 25% are in grz_find, the search for a text of a few bytes in a short line, and about 25% in finding words and trimming, where the C version knows only the spaces of its input. Proposal: a search of its own for short texts, which goes to the first byte with memchr while it is rare, and a path for ASCII spaces before the other spaces of Unicode. No check is dropped.
 
 ## Adjustments
 
