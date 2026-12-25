@@ -1,0 +1,21 @@
+enum Error {
+    Low(u32 level),
+}
+
+type Level = u32 in 0..1001;
+
+struct Point {
+    u32 x;
+
+    pub Point new(u32 x) {
+        return { .x = x };
+    }
+}
+
+pub struct Open {
+    pub u32 x;
+
+    Open hidden(u32 x) {
+        return { .x = x };
+    }
+}

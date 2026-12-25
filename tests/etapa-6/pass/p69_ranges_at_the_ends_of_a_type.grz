@@ -1,0 +1,85 @@
+// A `for` over a range that touches the first or the last number of its type
+// has the turns it should, with a sum in the body or without one
+// (specs/026-performance).
+// expect-exit: 0
+// expect-stdout:
+// i8 255 126 -255
+// u8 32385
+// far 5000 -9223372036854770809
+// i32 -2147474648 -19327312336500
+// top 9223372036854775805
+// top 9223372036854775806
+// top 18446744073709551613
+// top 18446744073709551614
+// bottom -9223372036854775808
+// bottom -9223372036854775807
+// 0 1 2 end 6
+import std.io;
+
+void main() {
+    i64 seen = 0;
+    i8 last8 = 0;
+    i32 sum = 0;
+    for (i in i8.min..i8.max) {
+        last8 = i;
+        sum += i;
+        seen += 1;
+    }
+    io.println("i8 {seen} {last8} {sum}");
+
+    u32 bytes = 0;
+    for (b in u8.min..u8.max) {
+        bytes += b;
+    }
+    io.println("u8 {bytes}");
+
+    // Further apart than an i64 holds: the loop is left on its way.
+    i64 far = 0;
+    i64 at = 0;
+    for (i in i64.min..i64.max) {
+        far += 1;
+        at = i;
+        if (far == 5000) {
+            break;
+        }
+    }
+    io.println("far {far} {at}");
+
+    i64 wide = 0;
+    i32 stop = 0;
+    for (i in i32.min..i32.max) {
+        if (i == i32.min + 9000) {
+            stop = i;
+            break;
+        }
+        wide += i;
+    }
+    io.println("i32 {stop} {wide}");
+
+    for (i in i64.max - 2..i64.max) {
+        io.println("top {i}");
+    }
+    for (i in u64.max - 2..u64.max) {
+        io.println("top {i}");
+    }
+    for (i in i64.min..i64.min + 2) {
+        io.println("bottom {i}");
+    }
+
+    // A range with no turn, and one the wrong way round.
+    i32 zero = 0;
+    for (i in zero..zero) {
+        io.println("never {i}");
+    }
+    for (i in i32.max..i32.min) {
+        io.println("never {i}");
+    }
+
+    // The ends are read once, before the first turn.
+    i32 end = 3;
+    for (i in zero..end) {
+        end += 1;
+        io.print("{i} ");
+    }
+    io.println("end {end}");
+}

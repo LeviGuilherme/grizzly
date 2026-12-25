@@ -784,6 +784,9 @@ impl<'a> Checker<'a> {
         if let Some(pool) = self.inner_named(base) {
             return self.at_cursor(place(Ty::Struct(pool)), span);
         }
+        if let Some(ty) = self.type_of_module(base) {
+            return self.at_cursor(place(ty), span);
+        }
         if let ExprKind::Name(n) = &base.kind {
             if self.find_local(n).is_none() {
                 let ty = Ty::from_primitive(n).or_else(|| match self.sigs.lookup(self.module, n) {
@@ -3824,6 +3827,65 @@ impl<'a> Checker<'a> {
         }
     }
 
+    /// The type `module.Type` names before a dot, whose functions, variants or
+    /// conversions are called: `m.Point.new(3)`, `m.Error.Low(3)`,
+    /// `m.Count.sat(n)`.
+    fn type_of_module(&mut self, base: &Expr) -> Option<Ty> {
+        let ExprKind::Field(m, name, nspan) = &base.kind else {
+            return None;
+        };
+        if let Some(e) = self.enum_path(base) {
+            return Some(Ty::Enum(e));
+        }
+        let (alias, target) = self.module_alias(m)?;
+        let Target::Module(mi) = target else {
+            return None;
+        };
+        let item = self.sigs.lookup(mi, name)?;
+        let ty = match item {
+            ItemRef::Struct(s) if !self.sigs.structs[s.0].pool => Ty::Struct(s),
+            ItemRef::Range(r) => {
+                crate::names::record(*nspan, crate::names::Def::Range(r));
+                Ty::Ranged(r)
+            }
+            _ => return None,
+        };
+        if !self.sigs.item_is_pub(item) {
+            self.private(name, &alias, base.span);
+        }
+        self.type_name(*nspan, &ty);
+        Some(ty)
+    }
+
+    /// `Type.name(...)` of a type with a range: `parse`, `wrap` and `sat`.
+    fn range_call(
+        &mut self,
+        r: RangeId,
+        name: &str,
+        nspan: Span,
+        args: &[Expr],
+        span: Span,
+    ) -> TExpr {
+        let ty = Ty::Ranged(r);
+        let word = crate::names::Def::Member(ty.clone(), false, name.to_string());
+        crate::names::record(nspan, word);
+        if let Some(p) = self.parse_call(&ty, name, nspan, args, span) {
+            return p;
+        }
+        let kind = match name {
+            "wrap" => ConvKind::Wrap,
+            "sat" => ConvKind::Sat,
+            _ => {
+                let ty = self.tyname(&ty);
+                self.diags
+                    .error("E0101", nspan, format!("`{ty}` has no function `{name}`"));
+                self.args_only(args);
+                return error_expr(span);
+            }
+        };
+        self.convert_range(kind, r, args, span)
+    }
+
     /// The variant `name` of an enum, or `E0101` naming the ones it has.
     fn variant_of(&mut self, e: EnumId, name: &str, span: Span) -> Option<usize> {
         let info = &self.sigs.enums[e.0];
@@ -5131,7 +5193,7 @@ impl<'a> Checker<'a> {
                             _ => None,
                         }
                     }
-                    _ => None,
+                    _ => self.type_of_module(base),
                 };
                 if let Some(t) = of_type {
                     if self.sigs.own_template(&t, name).is_some() {
@@ -5288,28 +5350,7 @@ impl<'a> Checker<'a> {
                         }
                         if let Some(ItemRef::Range(r)) = self.sigs.lookup(self.module, b) {
                             crate::names::record(base.span, crate::names::Def::Range(r));
-                            let word =
-                                crate::names::Def::Member(Ty::Ranged(r), false, method.clone());
-                            crate::names::record(*mspan, word);
-                            if let Some(p) =
-                                self.parse_call(&Ty::Ranged(r), method, *mspan, args, span)
-                            {
-                                return p;
-                            }
-                            let kind = match method.as_str() {
-                                "wrap" => ConvKind::Wrap,
-                                "sat" => ConvKind::Sat,
-                                _ => {
-                                    self.diags.error(
-                                        "E0101",
-                                        *mspan,
-                                        format!("`{b}` has no function `{method}`"),
-                                    );
-                                    self.args_only(args);
-                                    return error_expr(span);
-                                }
-                            };
-                            return self.convert_range(kind, r, args, span);
+                            return self.range_call(r, method, *mspan, args, span);
                         }
                         let owner = match self.sigs.lookup(self.module, b) {
                             Some(ItemRef::Struct(s)) => Some(Ty::Struct(s)),
@@ -5331,6 +5372,12 @@ impl<'a> Checker<'a> {
                             None => {}
                         }
                     }
+                }
+                match self.type_of_module(base) {
+                    Some(Ty::Enum(e)) => return self.enum_call(e, method, *mspan, args, span),
+                    Some(Ty::Ranged(r)) => return self.range_call(r, method, *mspan, args, span),
+                    Some(t) => return self.type_call(&t, (method, *mspan), None, args, span),
+                    None => {}
                 }
                 if let Some((alias, target)) = self.module_alias(base) {
                     if !matches!(target, Target::Module(_)) {
@@ -5357,6 +5404,13 @@ impl<'a> Checker<'a> {
                                     self.private_fn(f, method, &alias, span);
                                 }
                                 self.call_fn(f, None, args, span)
+                            }
+                            Some(ItemRef::Range(r)) => {
+                                if !self.sigs.ranges[r.0].is_pub {
+                                    self.private(method, &alias, span);
+                                }
+                                crate::names::record(*mspan, crate::names::Def::Range(r));
+                                self.convert_range(ConvKind::Checked, r, args, span)
                             }
                             Some(ItemRef::Template(t))
                                 if self.sigs.templates[t].kind == crate::sigs::TemplKind::Fn =>

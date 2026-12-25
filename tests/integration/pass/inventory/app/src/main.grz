@@ -1,4 +1,5 @@
 // expect-exit: 0
+// args: loja "são joão"
 // stdin:
 // add parafuso 120 25
 // add porca 300 10
@@ -15,7 +16,21 @@
 // add bucha 1001 3
 // add um_nome_comprido_demais 1 1
 // add porca 1 1 extra
+// order porca 500
+// order parafuso 20
+// order água 1
+// serve
+// add água 2 350
+// order arruela 50
+// order prego 1
+// serve
+// cheap 30
+// rename PORCA porca sextavada
+// rename porca porca-m6
+// find PAR ruela m6
+// list
 // expect-stdout:
+// LOJA s.j.
 // parafuso x120 a 25
 // porca x300 a 10
 // arruela x50 a 5
@@ -34,11 +49,37 @@
 // linha 13: mais de 1000
 // linha 14: nome longo demais
 // linha 15: campos demais
-// 15 linhas
+// 1 na fila
+// 2 na fila
+// 3 na fila
+// saem 20 de parafuso
+// fim do pedido de 20 parafuso
+// 1 atendidos, 2 na fila
+// água x2 a 350
+// 3 na fila
+// 4 na fila
+// saem 1 de água
+// fim do pedido de 1 água
+// 1 atendidos, 3 na fila
+// até 30: 3 (30) (10)
+// linha 25: campos demais
+// agora porca-m6
+// par: parafuso
+// ruela: arruela
+// m6: porca-m6
+//   parafuso x100 a 30
+//   porca-m6 x270 a 10
+//   arruela x50 a 5
+//   água x1 a 350
+// letras: p=2 a=1 á=1
+// 28 linhas
+// fim do pedido de 500 porca
+// fim do pedido de 50 arruela
+// fim do pedido de 1 prego
 
 // The integration program (ADR-0030): one program that uses what every stage
-// delivered, together, and grows with each stage. At v0.5.0, an inventory
-// read from standard input: this program package in three modules, and the
+// delivered, together, and grows with each stage. At v0.6.0, an inventory
+// read from standard input: this program package in four modules, and the
 // library package `stock` it depends on, with its documentation and the tests
 // of its tests folder. tests/integration/round.py runs it with its tests, the
 // formatter, the scenario that traps and the tools of packages.
@@ -46,11 +87,16 @@
 import std.io;
 import std.text: Text;
 import command: Command;
+import orders: Line;
 import stock: Count, Item, Shelf;
 import report;
 
-void main() {
+void main(const str[] args) {
+    if (args.len() > 0) {
+        report.heading(args);
+    }
     Shelf<Item, 8> shelf = {};
+    Line waiting = {};
     u8[80] buffer = {};
     u32 lines = 0;
 
@@ -61,14 +107,14 @@ void main() {
         }
         lines += 1;
         switch (command.parse(line)) {
-            case ok c: run(&shelf, c);
+            case ok c: run(&shelf, &waiting, c);
             case err e: explain(lines, e);
         }
     }
     io.println("{lines} linhas");
 }
 
-void run(ref Shelf<Item, 8> shelf, Command c) {
+void run(ref Shelf<Item, 8> shelf, ref Line waiting, Command c) {
     switch (c) {
         case Command.Add(name, count, cents) {
             if (stock.find(shelf, name) is some at) {
@@ -119,6 +165,30 @@ void run(ref Shelf<Item, 8> shelf, Command c) {
             }
             io.println("total: {text} em {} tipos", shelf.len());
         }
+        case Command.Order(name, count) {
+            try orders.wait(&waiting, name, count) else {
+                io.println("fila cheia: {name} ficou de fora");
+                return;
+            }
+            io.println("{} na fila", orders.Waiting.len());
+        }
+        case Command.Serve {
+            u32 served = orders.serve(&waiting, &shelf);
+            io.println("{served} atendidos, {} na fila", orders.Waiting.len());
+        }
+        case Command.Cheap(cents): report.cheap(shelf.items, cents);
+        case Command.Rename(name, new_name) {
+            usize at = stock.find(shelf, name) else {
+                io.println("não há {name}");
+                return;
+            }
+            try shelf.items[at].name.replace(name, new_name) else {
+                io.println("nome longo demais");
+                return;
+            }
+            io.println("agora {}", shelf.items[at].name);
+        }
+        case Command.Find(words): report.find(shelf.items, words);
     }
 }
 

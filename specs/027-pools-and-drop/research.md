@@ -58,5 +58,37 @@ What each one was waiting for, and what changed. The times are against Rust's re
 - **Rejected**: `-mbranches-within-32B-boundaries`, which also cures `list_ops`, because it makes `loop_runtime` 1.25 times and `map_lookup` 1.3 times slower.
 - **Rejected**: the same assumption after every check of an array. Only the read by a field gained from it.
 - **The other programs**: 16 of the 17 tie or beat Rust on that runner. `text_build` is 4% behind (1.04).
-- **A second runner**, another processor and the Clang of the installation: `probe` 0.93, `iter_chain` 0.49, `list_ops` 1.00, `graph` 0.86, and two behind: `ring_buffer` 1.23 and `letters` 1.08. On the development machine `ring_buffer` is 0.95 with that same Clang, and the same C of `letters` takes 144 or 224 ms when only the order of its functions changes, so the time depends on where the code falls. It goes to the backlog, and to the owner before the release candidate (SC-004).
+- **A second runner**, another processor and the Clang of the installation: `probe` 0.93, `iter_chain` 0.49, `list_ops` 1.00, `graph` 0.86, and two behind: `ring_buffer` 1.23 and `letters` 1.08. On the development machine `ring_buffer` is 0.95 with that same Clang. It goes to the backlog (IMP-077), and to the owner before the release candidate (SC-004); R8 has the answer.
 - **Against `dev`** on one machine (SC-005; least time of 7 runs, interleaved): the differences of the others are the noise there, which moves the same machine code of `generic_queue` by 10%; `ring_buffer`, `iter_chain`, `list_ops`, `map_lookup` and `text_build` are faster.
+
+## R8. The two programs behind Rust on the second runner (IMP-077)
+
+- **Corrected** (2026-12-25): IMP-077 said that the time of `letters` changes from 144 to 224 ms with the order of its functions. Repeated on a quiet machine, with the runs of the builds in turns, it does not change: the difference was noise of the machine.
+- **`letters`**: a `for` over a range counted its turns in 64 bits and made the variable from the count, so a `u32` used in a loop inside it was narrowed again at every turn, and its sum widened. The variable of a range that goes up by one now counts the turns itself, in its own type. It stops at the end, so it never overflows. 248 to 225 ms with the Clang of the installation, on one machine.
+- **`ring_buffer`**: on the development machine its time changes with the address of the loop: 150 to 158 ms at three of four places and 182 to 190 at the other, against 181 to 195 for Rust. One build of each version cannot tell that from what the compiler does, so `bench/places.py` links each version with the code at four places and compares the means.
+- **Sums on arm64**, measured against Rust for the first time: the C compiler left a second sum in the loop after the check of `__builtin_add_overflow`. An unsigned sum compared with a part of it uses the carry of the sum itself. `hailstone` and `modules` go from 1.36 to 1.03 of Rust. Only on arm64: on x86-64, with the Clang of the installer, it took `ring_buffer` from 1.15 to 1.31 on one processor.
+- **Measured** with `places.py` on GitHub runners, the time against Rust:
+
+  | Program | Intel Xeon 6975P-C, Clang of the runner | Intel Xeon 6975P-C, Clang of the installer | AMD EPYC 9V74, Clang of the installer | arm64, first machine | arm64, second machine |
+  | --- | --- | --- | --- | --- | --- |
+  | generic_queue | 0.87 | 0.94 | 0.94 | 1.01 | 0.93 |
+  | graph | 0.97 | 0.97 | 0.89 | 0.96 | 0.95 |
+  | hailstone | 0.94 | 1.01 | 1.00 | 1.02 | 1.14 |
+  | iter_chain | 0.54 | 0.54 | 0.38 | 0.37 | 0.37 |
+  | letters | 0.88 | 0.91 | 1.04 | 0.87 | 0.87 |
+  | list_ops | 0.85 | 0.68 | 0.82 | 0.71 | 0.89 |
+  | loop_proven | 1.00 | 1.00 | 0.99 | 1.03 | 1.03 |
+  | loop_runtime | 0.81 | 0.79 | 0.92 | 1.00 | 1.00 |
+  | map_lookup | 0.80 | 0.77 | 0.63 | 0.48 | 0.75 |
+  | modules | 0.94 | 1.01 | 1.00 | 1.02 | 1.14 |
+  | print_heavy | 0.92 | 0.99 | 0.96 | 1.08 | 1.07 |
+  | probe | 1.01 | 1.01 | 0.99 | 0.75 | 0.79 |
+  | registry | 0.78 | 0.77 | 0.76 | 0.88 | 0.85 |
+  | ring_buffer | 0.92 | 0.92 | 1.15 | 1.33 | 1.14 |
+  | text_build | 1.01 | 1.01 | 1.04 | 0.88 | 0.82 |
+  | text_parts | 0.94 | 0.92 | 0.95 | 1.07 | 1.01 |
+  | Geometric mean | 0.88 | 0.88 | 0.88 | 0.87 | 0.90 |
+
+- **What is left**: `ring_buffer` is behind Rust at every place on that AMD processor and on arm64, and so is its version in C, which has no checks. `hailstone` and `modules` are at 1.14 on one of the two arm64 machines, and `print_heavy` at 1.07 or 1.08 on arm64. IMP-078 has them.
+- **Rejected**: one check for the sums of a loop with short loops inside. `ring_buffer` is no faster on any runner, and `generic_queue` goes from 0.87 to between 1.28 and 1.91 of Rust.
+- **Rejected again**: aligned loops by default (R6 of `specs/026-performance`). On GitHub runners the mean of 16 programs is 0.99 at 32 bytes and 0.98 at 64 on x86_64, 1.00 on arm64 and on macOS, and `ring_buffer` stays the same there. On Windows, 64 bytes make `generic_queue` 1.09 and `map_lookup` 1.10 times slower.

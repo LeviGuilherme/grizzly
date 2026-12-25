@@ -142,6 +142,15 @@ static _Noreturn GRZ_COLD void grz_trap(const char *kind, const char *file, int 
     exit(101);
 }
 
+/* On arm64 an unsigned sum is checked by comparing it with a part of it: the C
+ * compiler uses the carry of the sum itself, and the builtin leaves a second sum
+ * in a loop. On x86-64 the builtin gives the better loop. */
+#if defined(__aarch64__)
+#define GRZ_CARRY 1
+#else
+#define GRZ_CARRY 0
+#endif
+
 /* Arithmetic for one integer type: checked (trap `overflow`), wrapping and
  * saturating variants of +, -, * and unary -, plus division, remainder and
  * shifts, which trap the same way in every variant. */
@@ -152,8 +161,9 @@ static _Noreturn GRZ_COLD void grz_trap(const char *kind, const char *file, int 
                (!(SIGNED) || a >= (T)((MIN) + (T)n));                                  \
     }                                                                                  \
     static inline T grz_add_##N(T a, T b, const char *f, int l) {                      \
-        T r;                                                                           \
-        if (__builtin_add_overflow(a, b, &r)) grz_trap("overflow", f, l);              \
+        T r = (T)((U)a + (U)b);                                                        \
+        if ((SIGNED) || !GRZ_CARRY ? __builtin_add_overflow(a, b, &r) : r < b)         \
+            grz_trap("overflow", f, l);                                                \
         return r;                                                                      \
     }                                                                                  \
     static inline T grz_sub_##N(T a, T b, const char *f, int l) {                      \
