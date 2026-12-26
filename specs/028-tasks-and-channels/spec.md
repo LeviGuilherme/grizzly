@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Draft
+**Status**: Approved
 
 **Input**: The first of the six plans of stage 7 of the roadmap (`specs/roteiro.md`), release v0.7.0:
 
@@ -43,13 +43,13 @@ Not in this plan: what the table above gives to plans 2 to 6; `std.net`, `std.pr
 
 ## Clarifications
 
-### To be confirmed by the owner with the approval of the plan
+### Session 2026-12-26 (confirmed by the owner with the approval of the plan)
 
-- Q: How does a long loop let the others run? → Proposed: on a computer the scheduler does not interrupt a task. When one holds a thread for more than 10 ms and others wait, another thread of the system takes them, and the system divides the processor. Nothing is added to the code of a loop (rule 7, research R1).
-- Q: May the text of two tasks mix in the output? → Proposed: what one call prints stays whole; the order between calls of different tasks is not defined (rule 10).
-- Q: After `stop()`, does `receive` still give what is in the queue? → Proposed: yes. Only a call that would wait stops waiting (rule 12).
-- Q: What happens when there is no memory for the stack of one more task? → Proposed: the trap `stack`, at the line of the `spawn` or `start` (rule 9).
-- Q: When is `deadlock` found? → Proposed: in this plan, when the whole program is stopped. Per group, as Chapter 26 promises, in plan 4 of this release (rule 24).
+- Q: How does a long loop let the others run? → A: on a computer the scheduler does not interrupt a task. When one holds a thread for more than 10 ms and others wait, another thread of the system takes them, and the system divides the processor. Nothing is added to the code of a loop (rule 7, research R1).
+- Q: May the text of two tasks mix in the output? → A: what one call prints stays whole; the order between calls of different tasks is not defined (rule 10).
+- Q: After `stop()`, does `receive` still give what is in the queue? → A: yes. Only a call that would wait stops waiting (rule 12).
+- Q: What happens when there is no memory for the stack of one more task? → A: the trap `stack`, at the line of the `spawn` or `start` (rule 9).
+- Q: When is `deadlock` found? → A: in this plan, when the whole program is stopped. Per group, as Chapter 26 promises, in plan 4 of this release (rule 24).
 
 ### Decided before
 

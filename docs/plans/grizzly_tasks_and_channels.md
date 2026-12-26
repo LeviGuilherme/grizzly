@@ -58,7 +58,7 @@ The complete detail lives in `specs/028-tasks-and-channels/`: the rules in `spec
 
 The first of the six plans of stage 7 (v0.7.0): functions that run at the same time in tasks of a group, values that pass between them by channels, `select`, timers and the trap `deadlock`. `sensor-pipeline` and `counter-server` run as Chapters 25 and 27 show. The three largest files of the compiler are split first (IMP-055).
 
-To be confirmed by the owner with the approval: a long loop gets another thread of the system, and is not interrupted; what one call prints stays whole; after `stop`, `receive` still gives what is in the queue; no memory for one more stack is the trap `stack`; `deadlock` is found for the whole program here, and per group in plan 4 of the release.
+Confirmed by the owner with the approval on 2026-12-26: a long loop gets another thread of the system, and is not interrupted; what one call prints stays whole; after `stop`, `receive` still gives what is in the queue; no memory for one more stack is the trap `stack`; `deadlock` is found for the whole program here, and per group in plan 4 of the release.
 
 ## Detail
 
