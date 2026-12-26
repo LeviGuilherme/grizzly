@@ -11,7 +11,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-035: Task groups with spawn and start
 - **Priority**: medium
 - **Epic**: EPIC-007
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-10
 - **Plan**: grizzly_tasks_and_channels
 - **Description**: Task groups with spawn and start.
@@ -19,7 +19,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-036: Channels and select
 - **Priority**: medium
 - **Epic**: EPIC-007
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-10
 - **Plan**: grizzly_tasks_and_channels
 - **Description**: Channels and select.
@@ -599,7 +599,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-055: Split check.rs, sigs.rs and emit.rs into folders before the translation
 - **Priority**: low
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-20, review of an external analysis of v0.4.0
 - **Plan**: grizzly_tasks_and_channels
 - **Description**: At v0.4.0 check.rs has 6,601 lines, sigs.rs 4,249 and emit.rs 3,892, and five more stages add to them. A mechanical split into one folder per phase with one file per concern (expressions, statements, calls, patterns), with tests/architecture.rs still holding the phases, before the translation of stage 10 (FEAT-061), which goes module by module. No behaviour changes.

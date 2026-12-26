@@ -4,10 +4,10 @@ project: grizzly
 title: Tasks and channels
 kind: feature
 version: v0.7.0
-status: active
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-26T18:17:01'
-updated_at: '2026-12-26T18:17:15'
+updated_at: '2026-12-26T20:54:47'
 session_id: null
 tags: []
 supersedes: null
@@ -20,7 +20,9 @@ backlog_items:
 spec_dir: specs/028-tasks-and-channels
 milestones:
 - name: Split
-  done: false
+  done: true
+  done_at: '2026-12-26'
+  by: LeviGuilherme
 - name: Book
   done: false
 - name: Runtime
@@ -50,6 +52,9 @@ status_log:
   by: LeviGuilherme
   status: active
   note: Plan updated
+- at: '2026-12-26T20:54:47'
+  by: LeviGuilherme
+  note: Milestone 'Split' completed
 ---
 
 The complete detail lives in `specs/028-tasks-and-channels/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.

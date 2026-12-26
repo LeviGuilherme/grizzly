@@ -3,9 +3,9 @@
 **Input**: `specs/028-tasks-and-channels/spec.md`, `plan.md` and `research.md`
 
 ## Phase 1: Split (M1)
-- [ ] T001 Keep the C and the diagnostics of every case of the suite, to compare (FR-008)
-- [ ] T002 `src/check.rs`, `src/sigs.rs` and `src/emit.rs` into `src/check/`, `src/sigs/` and `src/emit/`, a file per concern, with no change of behaviour; `tests/architecture.rs` (IMP-055)
-- [ ] T003 The comparison with T001, and a pull request of its own
+- [x] T001 Keep the C and the diagnostics of every case of the suite, to compare (FR-008)
+- [x] T002 `src/check.rs`, `src/sigs.rs` and `src/emit.rs` into `src/check/`, `src/sigs/` and `src/emit/`, a file per concern, with no change of behaviour; `tests/architecture.rs` (IMP-055)
+- [x] T003 The comparison with T001, and a pull request of its own
 
 ## Phase 2: The book (M2)
 - [ ] T004 `docs/src/ch25-sensor-pipeline.md` and `ch26-concorrencia.md`: the answers of the clarifications, how a long loop is handled (R1), the limits of threads and tasks (R1, R4), rule 16 (FR-001)
