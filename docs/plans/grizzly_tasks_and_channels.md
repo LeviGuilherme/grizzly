@@ -1,0 +1,65 @@
+---
+plan_id: grizzly_tasks_and_channels
+project: grizzly
+title: Tasks and channels
+kind: feature
+version: v0.7.0
+status: active
+author: LeviGuilherme
+created_at: '2026-12-26T18:17:01'
+updated_at: '2026-12-26T18:17:15'
+session_id: null
+tags: []
+supersedes: null
+superseded_by: null
+parent_plan_id: null
+backlog_items:
+- FEAT-035
+- FEAT-036
+- IMP-055
+spec_dir: specs/028-tasks-and-channels
+milestones:
+- name: Split
+  done: false
+- name: Book
+  done: false
+- name: Runtime
+  done: false
+- name: Groups
+  done: false
+- name: What crosses
+  done: false
+- name: Channels
+  done: false
+- name: Select and deadlock
+  done: false
+- name: Speed
+  done: false
+- name: Docs and close
+  done: false
+status_log:
+- at: '2026-12-26T18:17:01'
+  by: LeviGuilherme
+  status: draft
+  note: Plan created
+- at: '2026-12-26T18:17:07'
+  by: LeviGuilherme
+  status: draft
+  note: Plan updated
+- at: '2026-12-26T18:17:15'
+  by: LeviGuilherme
+  status: active
+  note: Plan updated
+---
+
+The complete detail lives in `specs/028-tasks-and-channels/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
+
+## Goal and decisions
+
+The first of the six plans of stage 7 (v0.7.0): functions that run at the same time in tasks of a group, values that pass between them by channels, `select`, timers and the trap `deadlock`. `sensor-pipeline` and `counter-server` run as Chapters 25 and 27 show. The three largest files of the compiler are split first (IMP-055).
+
+To be confirmed by the owner with the approval: a long loop gets another thread of the system, and is not interrupted; what one call prints stays whole; after `stop`, `receive` still gives what is in the queue; no memory for one more stack is the trap `stack`; `deadlock` is found for the whole program here, and per group in plan 4 of the release.
+
+## Detail
+
+Nine milestones: the split, the book, the runtime, groups, what crosses between tasks, channels, `select` and `deadlock`, the speed, and the documents.
