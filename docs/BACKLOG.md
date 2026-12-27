@@ -423,6 +423,49 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The first batch of the language specification: the rules of the language already delivered in stages 1 to 6 (Chapters 1 to 24 of the book and Appendices A to E), written as numbered paragraphs in the format of the language specification, each naming its chapter and the acceptance cases that prove it. Where writing a paragraph shows that the book is silent or ambiguous, the book is fixed first, since the book wins (ADR-0004). The paragraphs of stage 7 onwards are written by each stage's own plan.
 
+### FEAT-109: Tests of tasks on a virtual clock with a repeatable schedule
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: open
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: -
+- **Description**: A test of tasks runs with a clock that the test moves and a schedule chosen by a seed, so a wait of seconds takes no time and a failure is replayed with the same seed. Next to --schedules (FEAT-039), in the stage of tasks.
+
+### FEAT-110: Study: services a function names and a test replaces
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: -
+- **Description**: A function names the services it uses (the file system, the clock, a hardware register) and a test gives it another one, resolved at compile time with no cost at run time, so board logic is tested on the computer. Blood does it with needs and provide. A change to the language: a study with a proposal for the book (ADR-0004) before any plan, weighed against passing the service as an argument, which Grizzly already allows.
+
+### FEAT-111: A guide in the book for people who come from C and the other C-like languages
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: -
+- **Description**: An appendix of the book, Grizzly for people who come from C, C++, C#, Java, Go and JavaScript: for each language, what is written the same, what is written differently and what does not exist, in tables with short examples, and the order of chapters each reader can skim. It is the proof of the short learning curve the message claims (ADR-0049). The book first, then its translations.
+
+### FEAT-112: Study: grizzly port, a first translation of a C file into Grizzly
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: -
+- **Description**: A command that reads a C file and writes the Grizzly module closest to it, with a mark at each place a person must decide (who owns a pointer, the length of an array received as a pointer), as a starting point for a migration. A study with a proposal before any plan: what part of C can be translated without guessing, and whether it belongs in the compiler or in a separate tool, given ADR-0002. Its public face is the playground (FEAT-114): the visitor pastes C and gets Grizzly beside it, deterministic, with the marks as part of the argument.
+
+### FEAT-113: A public page of the same code in other languages and in Grizzly, side by side
+- **Priority**: high
+- **Status**: open
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: -
+- **Description**: A page of the site with some dozens of short pieces of code in C first, then C++, Rust, Go and Blood, each with the Grizzly version beside it and the differences marked, and under each pair what happens when it is built and run: the defect C lets through in silence, and the refusal or the located trap of Grizzly. Every piece is extracted and built in CI as the book's cases are, with the outcome checked, so the page is never wrong. It proves in public that Grizzly reads like C and what it adds (ADR-0049, ADR-0050), and it is the first step of the page where a visitor pastes code (FEAT-114, FEAT-112). It comes out with the guide for people who come from C (FEAT-111).
+
+### FEAT-114: A playground: the compiler in the browser
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: -
+- **Description**: The compiler, a single Rust crate with no dependencies (ADR-0002), built for WebAssembly and run in a page of the site with no server: the visitor edits Grizzly and sees the errors, with code and line, and the C11 the compiler emits, as they type. It also proves the readable C the message claims. Running the program needs a C compiler in the browser or a server and is studied apart. The pairs of the side-by-side page (FEAT-113) open in it, and grizzly port (FEAT-112) later runs in it, so a visitor pastes C and gets Grizzly with a mark at each place C did not say who owns a pointer or how long an array is.
+
 ## Improvements
 
 ### IMP-001: Code-sign the Windows setup.exe
@@ -588,7 +631,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-20, Rattle comparison
 - **Plan**: -
-- **Description**: The same set of tasks written by coding agents in Grizzly, C and Rust, measuring how many compile at the first try, how many runs it takes to pass the tests and how many memory defects reach run time; published next to bench/ with its method.
+- **Description**: The same set of tasks written by coding agents in Grizzly, C and Rust, measuring how many compile at the first try, how many runs it takes to pass the tests and how many memory defects reach run time; published next to bench/ with its method. The study also covers C++ and Blood, the other languages the message names (ADJ-017).
 
 ### IMP-049: import c checked against ggml and a GPU runtime, @export callable from Python
 - **Priority**: medium
@@ -697,6 +740,27 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Weak point of the v0.6.0 evaluation (over the target): text_parts runs at 1.58 times C, over its target of 1.5, and at 0.88 of Rust. Measured with callgrind: 1.9 times the instructions of C; 25% are in grz_find, the search for a text of a few bytes in a short line, and about 40% in finding words and trimming, where the C version knows only the spaces of its input. Proposal: a search of its own for short texts, which goes to the first byte with memchr while it is rare, and a path for ASCII spaces before the other spaces of Unicode. No check is dropped.
 
+### IMP-083: Blood in the performance suite and the safety set
+- **Priority**: medium
+- **Status**: planned
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: grizzly_competes_head_on
+- **Description**: Blood, the systems language of Anomaly, checks ownership at compile time with no garbage collector and no lifetime parameters, the promise Grizzly makes. It joins bench/ as C++, Rust and Go did: a blood row in run.py, measured when Blood is installed at the version pinned in the suite (Blood is pre-alpha and breaks compatibility between versions), on Linux and macOS; each program and each defect of the safety set written as an ordinary Blood programmer would; a program Blood cannot express listed as not written with the reason; the column in the evaluation report and in the weak-point rule. A decision record amends ADR-0014 and ADR-0022. Rattle stays out until it can build the suite's programs: it needs a written proof per function and runs on one platform.
+
+### IMP-084: Limits a test sets and the runner enforces
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: -
+- **Description**: A test names a limit, such as no allocation on the heap or a number of steps, and grizzly test fails it with a located error when the limit is passed, so a program proves in its tests that a path does not allocate. Blood has it as a budget on a test.
+
+### IMP-085: A public migration of an existing C project, one module at a time
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: -
+- **Description**: The message says a project in C migrates easily (ADR-0049) and every claim has a public number (ADR-0050). A small, known, open C project is migrated to Grizzly one module at a time with import c and @export (FEAT-042), keeping its own tests passing after each module, and the result is published next to bench/ with its method: the lines changed per module, the time each took, the defects the compiler refused and the speed and size before and after. After stage 8.
+
 ## Adjustments
 
 ### ADJ-003: Chapter 26: indirect calls, recursion through them and C callbacks in the stack rule
@@ -743,6 +807,35 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
 - **Plan**: -
 - **Description**: The releases v1.1.0 to v1.5.0 change the compiler and nothing in the language, so from then on the version of the command no longer says which language a program is written in. From v1.0.0 the book, which defines the language (ADR-0004), carries the version of the language, apart from the version of the command, and grizzly --version shows both. Needs a decision record, which also decides whether grizzly.toml names the version of the language.
+
+### ADJ-017: Grizzly is presented as a general systems language that competes head-on
+- **Priority**: medium
+- **Status**: planned
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: grizzly_competes_head_on
+- **Description**: The opening sentence of the vision, the README, the book, the package description and the agent instructions becomes: Grizzly is a C-like systems programming language, as fast and light as C and as safe and robust as Rust. The vision names C++ and Blood next to C, Rust, Go and Rattle, each with what it does well and where Grizzly intends to be better, and puts systems and service developers beside embedded developers as primary users; firmware stays as one of the territories, not the reason to exist. Every claim of the message points to a public number: the README shows the table of the latest stage evaluation as it is, with the programs where Grizzly is behind. The message also says that a programmer of any C-like language learns Grizzly fast and that a project in C migrates easily, one module at a time (asked by the owner after the approval; proofs in FEAT-111 and IMP-085). Two decision records: Grizzly competes head-on; every claim has a public number.
+
+### ADJ-018: Decide whether the speed step of v1.0.0 moves towards equality with C
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: -
+- **Description**: ADR-0017 sets every program at most 1.25 times C at v1.0.0 and equality only after the LLVM IR path. A message that says as fast as C is held to that number from the first day. Decide whether part of the range analysis of stage 12 comes before v1.0.0, or whether the checks that cost most today (hailstone, text_parts, modules in the v0.6.0 evaluation) are proven away one by one, and change ADR-0017 with the decision.
+
+### ADJ-019: Decide the order of the stage 9 library against what other languages already ship
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: -
+- **Description**: Blood ships HTTP, SQL, TLS, JSON, compression and a native interface library today; Rust and Go have them for years. Grizzly's std.net, std.tls, std.http, std.process, std.serial, std.crypto and std.json arrive in stage 9. Decide which pieces a service developer misses first, whether any comes before stage 9, and what stays outside the standard library as packages.
+
+### ADJ-020: The README claims the easy migration from C when stage 8 delivers it
+- **Priority**: medium
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: -
+- **Description**: The message says a project in C migrates easily, one module at a time (ADR-0049). The vision and the book say it; the README, which describes what is delivered, waits for import c and @export (FEAT-042). In the stage that delivers them, the README's opening and its section How Grizzly compares gain the claim, with a short example of a Grizzly module called from C, and the link to the public migration when it exists (IMP-085).
 
 ### ADJ-022: The book's introduction matches the license and the phases of contribution
 - **Priority**: medium

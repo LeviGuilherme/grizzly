@@ -149,8 +149,8 @@ msgid "Erro de compilação"
 msgstr "Compilation error"
 
 #: src/introducao.md
-msgid "Boas-vindas a _A Linguagem Grizzly_, um livro introdutório sobre Grizzly. Grizzly é uma linguagem de sistemas e embarcados que se escreve como C e é verificada como Rust. Quem programa nesse nível costuma ter que escolher: ou fica com o controle total e a simplicidade do C e aceita os defeitos de memória que vêm junto, ou fica com as garantias do Rust e aceita uma linguagem maior e mais difícil de aprender. Grizzly recusa essa escolha. O código tem a aparência e o custo do C, e o compilador prova, antes de o programa rodar, que ele não acessa memória liberada, não sai dos limites de um array e não tem corrida de dados."
-msgstr "Welcome to _The Grizzly Language_, an introductory book about Grizzly. Grizzly is an embedded systems language that is written like C and verified like Rust. Those who program at this level usually have to choose: either they have the total control and simplicity of C and accept the memory defects that come with it, or they have the guarantees of Rust and accept a larger and more difficult to learn language. Grizzly refuses this choice. The code has the appearance and cost of C, and the compiler proves, before the program runs, that it does not access freed memory, does not go outside the bounds of an array and has no data race."
+msgid "Boas-vindas a _A Linguagem Grizzly_, um livro introdutório sobre Grizzly. Grizzly é uma linguagem de sistemas com a cara do C, tão rápida e leve quanto C e tão segura e robusta quanto Rust. Quem programa nesse nível costuma ter que escolher: ou fica com o controle total e a simplicidade do C e aceita os defeitos de memória que vêm junto, ou fica com as garantias do Rust e aceita uma linguagem maior e mais difícil de aprender. Grizzly recusa essa escolha. O código tem a aparência e o custo do C, e o compilador prova, antes de o programa rodar, que ele não acessa memória liberada, não sai dos limites de um array e não tem corrida de dados."
+msgstr "Welcome to _The Grizzly Language_, an introductory book about Grizzly. Grizzly is a C-like systems language, as fast and light as C and as safe and robust as Rust. Those who program at this level usually have to choose: either they have the total control and simplicity of C and accept the memory defects that come with it, or they have the guarantees of Rust and accept a larger and more difficult to learn language. Grizzly refuses this choice. The code has the appearance and cost of C, and the compiler proves, before the program runs, that it does not access freed memory, does not go outside the bounds of an array and has no data race."
 
 #: src/introducao.md
 msgid "O nome vem do urso-pardo das Montanhas Rochosas, que é o símbolo da linguagem."
@@ -22405,3 +22405,15 @@ msgstr ""
 "%ignore WS\n"
 "%ignore COMMENT\n"
 "```"
+
+#: src/introducao.md
+msgid "Quem vem do C e de linguagens parecidas"
+msgstr "Who comes from C and similar languages"
+
+#: src/introducao.md
+msgid "Quem já escreve C, C++, C#, Java, Go ou JavaScript lê Grizzly no primeiro dia. Declarações, operadores, `if`, `while`, `for`, structs e funções se escrevem como em C, e não há macros nem headers para decorar. As regras novas são poucas e cabem em poucos capítulos: o dono único, as referências e os pools. O que muda de verdade é o que o compilador recusa, e cada recusa vem com o arquivo, a linha e a explicação."
+msgstr "Anyone who already writes C, C++, C#, Java, Go or JavaScript reads Grizzly on the first day. Declarations, operators, `if`, `while`, `for`, structs and functions are written as in C, and there are no macros or headers to decorate. The new rules are few and fit into just a few chapters: the sole owner, references and pools. What really changes is what the compiler rejects, and each refusal comes with the file, the line and the explanation."
+
+#: src/introducao.md
+msgid "Quem tem um projeto em C não precisa reescrevê-lo de uma vez. Um módulo em Grizzly chama o código C que já existe e é chamado por ele, sem camada de adaptação e sem custo em execução, e o compilador gera C11 legível, compilado pelo mesmo compilador C do projeto. A migração é feita um módulo por vez, com o resto intacto, e cada módulo migrado já ganha as verificações."
+msgstr "Anyone who has a project in C does not need to rewrite it all at once. A module in Grizzly calls C code that already exists and is called by it, with no adaptation layer and no execution cost, and the compiler generates readable C11, compiled by the same C compiler as the project. Migration is done one module at a time, with the rest intact, and each migrated module already undergoes verification."

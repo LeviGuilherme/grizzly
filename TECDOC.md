@@ -40,6 +40,8 @@ flowchart LR
 | [ADR-0056](docs/adr/0056-grizzly-is-source-available-and-does-not-call-itself-open-so.md) | Grizzly is source-available and does not call itself open source | accepted | v0.7.0 | 2026-12-27 |
 | [ADR-0055](docs/adr/0055-contributions-open-in-phases-and-the-owner-keeps-the-princip.md) | Contributions open in phases, and the owner keeps the principles | accepted | v0.7.0 | 2026-12-27 |
 | [ADR-0054](docs/adr/0054-a-change-is-signed-by-the-person-who-answers-for-it-and-the.md) | A change is signed by the person who answers for it, and the project says how it is built | accepted | v0.7.0 | 2026-12-27 |
+| [ADR-0050](docs/adr/0050-every-claim-of-the-message-has-a-public-number.md) | Every claim of the message has a public number | accepted | v0.7.0 | 2026-12-26 |
+| [ADR-0049](docs/adr/0049-grizzly-is-a-general-systems-language-and-competes-head-on.md) | Grizzly is a general systems language and competes head-on | accepted | v0.7.0 | 2026-12-26 |
 | [ADR-0048](docs/adr/0048-a-type-says-how-its-values-end-and-a-place-left-empty-says-s.md) | A type says how its values end and a place left empty says so | accepted | v0.6.0 | 2026-12-24 |
 | [ADR-0047](docs/adr/0047-a-pool-is-written-as-a-struct-of-the-library-and-the-compile.md) | A pool is written as a struct of the library and the compiler notes what each function changes | accepted | v0.6.0 | 2026-12-24 |
 | [ADR-0046](docs/adr/0046-what-a-letter-is-comes-from-tables-of-unicode-that-only-the.md) | What a letter is comes from tables of Unicode that only the programs that ask carry | accepted | v0.6.0 | 2026-12-24 |
