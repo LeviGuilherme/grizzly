@@ -70,7 +70,15 @@ The prototypes were in C, on Linux x86_64 with 4 processors and Clang 18, and we
 - **Decision**: a thread with nothing to do looks for 20 µs before it rests, at most half of them at once, and while one looks nobody is called. A task has a stack only when it first runs, most often the one of a task that just ended. The task that starts others frees the ones that ended.
 - **What is left**: on one processor the same work takes 350 ns a task, so the rest is the threads sharing the queue and the group. It is under twice Go's (SC-006), and the memory is under 8 KiB (SC-005).
 
-## R10. For the plans that follow
+## R10. What the repeated runs found
+
+`tests/tasks/repeat.py` runs each program of tasks 1,000 times on Linux and 100 on macOS and Windows (SC-003), in the `Tasks` workflow. It found three defects no single run showed:
+
+- **A deadlock that was not one**: the watcher took a task out of the times when every thread rested, and before the task was in a queue the last thread saw nothing to do and no time counting. The watcher now says that it has a task in its hands. The case `alarm` of `tests/tasks/runtime.c` failed in 7 of 24 runs before, and in none of 48 after.
+- **Late on macOS**: a wait of 200 ms on a condition of the system took 233 ms there, because it wakes several threads at once to save energy, and Chapter 25 lost readings in 93 of 100 runs. A critical timer of `kqueue` took 200.3 ms, so the thread that counts the time waits on one.
+- **A program of the suite that closed its channel**: the first tasks ended before the last ones had their ends. Chapter 26 now says to keep an end of each side while the tasks are created.
+
+## R11. For the plans that follow
 
 - **A task that fails alone** (plan 4): the C library's unwinder (`_Unwind_ForcedUnwind`) goes through the functions of a task that trapped and runs the ends of their values, marked with the `cleanup` attribute, with no cost while nothing fails. It works with Clang and GCC at `-O0` and `-O2` on Linux; Windows and macOS are to be tried when that plan is written.
 - **The size of a stack** (plan 3): Clang and GCC write the frame of each function with `-fstack-usage`, on Linux. A function put inside another does not appear or its size is in the other. What the C library uses is not in the report.

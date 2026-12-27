@@ -7,7 +7,7 @@ version: v0.7.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-26T18:17:01'
-updated_at: '2026-12-27T01:29:25'
+updated_at: '2026-12-27T01:53:46'
 session_id: null
 tags: []
 supersedes: null
@@ -50,7 +50,9 @@ milestones:
   done_at: '2026-12-27'
   by: LeviGuilherme
 - name: Docs and close
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-26T18:17:01'
   by: LeviGuilherme
@@ -85,6 +87,9 @@ status_log:
 - at: '2026-12-27T01:29:25'
   by: LeviGuilherme
   note: Milestone 'Speed' completed
+- at: '2026-12-27T01:53:46'
+  by: LeviGuilherme
+  note: Milestone 'Docs and close' completed
 ---
 
 The complete detail lives in `specs/028-tasks-and-channels/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
