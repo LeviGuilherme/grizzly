@@ -22559,10 +22559,6 @@ msgid "Uma tarefa simples precisa de algumas centenas de bytes, e não de um mí
 msgstr "A simple task needs a few hundred bytes, not a fixed minimum of a few kilobytes. In `task.group_in`, the stacks come from an allocator, side by side, each with the calculated size:"
 
 #: src/ch26-concorrencia.md
-msgid "As cem tarefas esperam ao mesmo tempo, e as pilhas de todas cabem nos 256 KiB de `space`. Com `--release` caberiam centenas mais."
-msgstr "The hundred tasks wait at the same time, and all their stacks fit in the 256 KiB of `space`. With `--release`, hundreds more would fit."
-
-#: src/ch26-concorrencia.md
 msgid "A pilha de uma tarefa que terminou serve à próxima do mesmo tipo. O alocador fica emprestado ao grupo até o `join`, que devolve tudo a ele. Quando ele não tem memória para mais uma tarefa, o trap é `stack`, na linha que a cria."
 msgstr "The stack of a task that has ended serves the next one of the same type. The allocator is lent to the group until `join`, which gives everything back to it. When it has no memory for one more task, the trap is `stack`, on the line that creates the task."
 
@@ -22617,3 +22613,7 @@ msgstr "A stack that can neither be calculated nor grow, or that passes the decl
 #: src/ap-c-erros.md
 msgid "Uma tarefa que passou do limite da pilha dela, ou para a qual não havia memória"
 msgstr "A task that went past the limit of its stack, or for which there was no memory"
+
+#: src/ch26-concorrencia.md
+msgid "As cem tarefas esperam ao mesmo tempo, e as pilhas de todas cabem nos 256 KiB de `space`. Com `--release` caberiam umas duzentas."
+msgstr "The hundred tasks wait at the same time, and all their stacks fit in the 256 KiB of `space`. With `--release`, about two hundred would fit."

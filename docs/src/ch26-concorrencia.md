@@ -472,7 +472,7 @@ $ grizzly run hundred.grz
 10100
 ```
 
-As cem tarefas esperam ao mesmo tempo, e as pilhas de todas cabem nos 256 KiB de `space`. Com `--release` caberiam centenas mais.
+As cem tarefas esperam ao mesmo tempo, e as pilhas de todas cabem nos 256 KiB de `space`. Com `--release` caberiam umas duzentas.
 
 A pilha de uma tarefa que terminou serve à próxima do mesmo tipo. O alocador fica emprestado ao grupo até o `join`, que devolve tudo a ele. Quando ele não tem memória para mais uma tarefa, o trap é `stack`, na linha que a cria.
 

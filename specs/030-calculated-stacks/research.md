@@ -46,9 +46,10 @@ Measured on 2026-12-27, Linux x86-64, 4 processors, Clang 18.
 | A task created and ended, in `task.group()` | 1123 ns | 699 ns | 1.61 |
 | The same in `task.group_in` | 1194 ns | 681 ns | 1.75 |
 | Memory of a task asleep, of 10,000, in `task.group()` | 4.5 KiB | 2.7 KiB | 1.64 |
-| Memory of a task asleep, of 10,000, in `task.group_in` | 1.3 KiB | 2.7 KiB | 0.46 |
+| Memory of a task asleep, of 10,000, in `task.group_in` | 1.1 KiB | 2.7 KiB | 0.41 |
 
 - **SC-003**: met, with less than half the memory of a goroutine. The memory is now read while the tasks sleep: the number the system keeps for a process that ended included the one of the Python that started it, so the 3.0 and 1.3 KiB of `specs/028-tasks-and-channels` were both too low, and by the same amount.
+- **US1**: ten thousand tasks that wait for a channel fit in an arena of 12 MiB with `--release`, and not in the 8 MiB the plan guessed. A copy of what starts a thread, put by the C compiler inside every function that wakes a task, took 144 bytes of each stack and is gone. What is left to save is the 256 bytes for the text that one call prints.
 - **SC-005**: a `malloc` and a `free` take 32.0 ns in `task.group()` and 34.2 ns in `task.group_in`, so each call costs about 1 ns more.
 - **SC-004**: a program without tasks is the same file, byte by byte. In one with tasks and without `group_in`, 3 of 87 functions differ, all of the runtime: `grz_group_start`, which shares its parts with the new one; `grz_sched_trap`; and `grz_group_stop`, which no longer calls itself, so that `main` and every task that stops a group has a size to show. None of them runs in a loop of the program, and creating a task did not become slower.
 - **Found on Windows and macOS**: `mem.heap` refused a stack, because `max_align_t` asks for 8 bytes there while `malloc` gives 16.

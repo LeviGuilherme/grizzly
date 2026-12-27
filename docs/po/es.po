@@ -22559,10 +22559,6 @@ msgid "Uma tarefa simples precisa de algumas centenas de bytes, e não de um mí
 msgstr "Una tarea simple necesita unos cientos de bytes, y no un mínimo fijo de unos kilobytes. En `task.group_in`, las pilas salen de un asignador, una al lado de la otra, cada una con el tamaño calculado:"
 
 #: src/ch26-concorrencia.md
-msgid "As cem tarefas esperam ao mesmo tempo, e as pilhas de todas cabem nos 256 KiB de `space`. Com `--release` caberiam centenas mais."
-msgstr "Las cien tareas esperan al mismo tiempo, y las pilas de todas caben en los 256 KiB de `space`. Con `--release` cabrían cientos más."
-
-#: src/ch26-concorrencia.md
 msgid "A pilha de uma tarefa que terminou serve à próxima do mesmo tipo. O alocador fica emprestado ao grupo até o `join`, que devolve tudo a ele. Quando ele não tem memória para mais uma tarefa, o trap é `stack`, na linha que a cria."
 msgstr "La pila de una tarea que terminó sirve a la siguiente del mismo tipo. El asignador queda prestado al grupo hasta el `join`, que le devuelve todo. Cuando no tiene memoria para una tarea más, el trap es `stack`, en la línea que la crea."
 
@@ -22617,3 +22613,7 @@ msgstr "Una pila que no se puede calcular ni puede crecer, o que pasa del tamañ
 #: src/ap-c-erros.md
 msgid "Uma tarefa que passou do limite da pilha dela, ou para a qual não havia memória"
 msgstr "Una tarea que pasó del límite de su pila, o para la que no había memoria"
+
+#: src/ch26-concorrencia.md
+msgid "As cem tarefas esperam ao mesmo tempo, e as pilhas de todas cabem nos 256 KiB de `space`. Com `--release` caberiam umas duzentas."
+msgstr "Las cien tareas esperan al mismo tiempo, y las pilas de todas caben en los 256 KiB de `space`. Con `--release` cabrían unas doscientas."

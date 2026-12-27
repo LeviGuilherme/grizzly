@@ -527,7 +527,7 @@ static void grz_go(grz_context_t *from, grz_context_t *to, bool ends) {
 }
 
 #if defined(GRZ_ROOMS)
-void grz_outside(void (*work)(void *), void *arg) {
+GRZ_APART void grz_outside(void (*work)(void *), void *arg) {
     grz_worker_t *w = grz_me();
     if (!w || !w->task || !w->task->room || w->outside) {
         work(arg);
@@ -564,7 +564,7 @@ static void grz_make_packed(grz_context_t *c, unsigned char *low, size_t room) {
     c->sp = top;
 }
 #elif defined(GRZ_PACKED)
-void grz_outside(void (*work)(void *), void *arg) {
+GRZ_APART void grz_outside(void (*work)(void *), void *arg) {
     work(arg);
 }
 #endif
