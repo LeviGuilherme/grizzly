@@ -22549,3 +22549,7 @@ msgstr "Quand un verrou est tenu, le même appel est l'erreur `E0511`, car la fo
 #: src/ap-c-erros.md
 msgid "Travas pegas em ordens opostas, ou a mesma trava pega duas vezes"
 msgstr "Des verrous pris dans des ordres opposés, ou le même verrou pris deux fois"
+
+#: src/ch26-concorrencia.md
+msgid "Uma referência a uma trava tem o nome da trava de onde ela saiu. Quando só a execução diz qual é, porque a referência veio de uma função, de um `switch` ou de um slice guardado num struct, a trava pode ser qualquer uma: sozinha ela pode ser pega, mas junto com outra é o `E0511`."
+msgstr "Une référence à un verrou a le nom du verrou d'où elle vient. Quand seule l'exécution dit lequel c'est, parce que la référence vient d'une fonction, d'un `switch` ou d'un slice gardé dans un struct, il peut s'agir de n'importe quel verrou : seul, il peut être pris, mais avec un autre c'est l'erreur `E0511`."

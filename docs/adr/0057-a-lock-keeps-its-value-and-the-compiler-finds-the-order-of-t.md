@@ -20,7 +20,7 @@ Some data belongs to several tasks: a counter, a table of settings. C leaves to 
 ## Decision
 
 - **`Mutex<T>` has its value inside**, and only the closure of `lock` reaches it. The lock is free on every way out of the closure, and no reference to the value leaves it (`E0504`, `E0508`).
-- **The order is found, not written.** `src/locks.rs` notes, for each function and the ones it calls, which locks it takes while it holds another. The pairs of the whole program are a graph, and a turn in it is `E0511`, which shows the two places. A lock has the name of its variable, or of its type and field; the lock a function receives has the name its caller gives.
+- **The order is found, not written.** `src/locks.rs` notes, for each function and the ones it calls, which locks it takes while it holds another. The pairs of the whole program are a graph, and a turn in it is `E0511`, which shows the two places. A lock has the name of its variable, or of its type and field; the lock a function receives has the name its caller gives. A lock that only running the program tells, such as the one a function gives back, is taken only when no other is held.
 - **Two locks of the same name** are taken together by `sync.lock_both`, in the order of their addresses.
 - **A call the compiler cannot follow** (`fn`, `dyn`) is refused while a lock is held, unless the function is `@pure`, which from now on also promises to take no lock and to wait for nothing.
 - **A lock is one word, and the scheduler is called only when it is held.** The task that waits leaves its thread, and who has waited longest is the next one, always: the lock is given to it and never free in between.
