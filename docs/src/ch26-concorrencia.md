@@ -22,9 +22,9 @@ Toda tarefa pertence a um **grupo**, e o grupo declara `Linear`: ele precisa che
 | `workers.spawn(closure)` | Cria uma tarefa que roda a closure, com variáveis emprestadas |
 | `workers.start(job)` | Cria uma tarefa que passa a ser dona de `job` e chama `job.run()` |
 | `workers.start_at(priority, job)` | O mesmo, com uma prioridade |
-| `workers.stop()` | Avisa as tarefas do grupo de que é hora de terminar |
+| `workers.stop()` | Avisa as tarefas do grupo, e as dos grupos que elas criaram, de que é hora de terminar |
 | `workers.join()` | Espera todas terminarem, e encerra o grupo |
-| `task.stopping()` | Dentro de uma tarefa, diz se o grupo dela pediu para parar |
+| `task.stopping()` | Dentro de uma tarefa, diz se o grupo dela pediu para parar. Na `main` é sempre `false` |
 | `task.sleep(duration)` | Põe a tarefa para dormir por um `time.Duration` |
 | `task.yield()` | Cede a vez às outras tarefas |
 
@@ -32,7 +32,11 @@ Num computador, as tarefas são distribuídas entre as threads do sistema operac
 
 ### Quem roda, e por quanto tempo
 
-Uma tarefa não precisa ceder a vez para que as outras andem. O escalonador troca as tarefas por tempo, em todo alvo: num computador, com a ajuda do sistema operacional, e num microcontrolador, com um temporizador do chip. Um laço longo numa tarefa atrasa as outras, e não as impede de rodar.
+Uma tarefa não precisa ceder a vez para que as outras andem. Um laço longo numa tarefa atrasa as outras, e não as impede de rodar, em todo alvo.
+
+Num microcontrolador, um temporizador do chip troca as tarefas por tempo. Num computador, quem divide o processador é o sistema operacional. O escalonador começa com uma thread por núcleo. Se uma tarefa ocupa a sua por mais de 10 milissegundos, e há outras prontas à espera, ele põe mais uma thread para atendê-las, e o sistema reparte o tempo entre todas. O mesmo acontece com uma tarefa que espera dentro do sistema, como a que lê uma linha do teclado. Nada disso custa ao seu laço: o compilador não põe nenhuma conferência dentro dele.
+
+O programa usa no máximo 512 threads. Só um programa com mais de 500 contas longas ao mesmo tempo chega a esse número, e nele uma tarefa pronta pode ter de esperar que uma das contas acabe.
 
 Por padrão, todas as tarefas têm a mesma prioridade. Num equipamento, algumas não podem esperar: a que controla um motor importa mais que a que atualiza a tela. `start_at` dá uma prioridade à tarefa, e uma tarefa pronta de prioridade maior sempre passa na frente:
 
@@ -41,13 +45,25 @@ Por padrão, todas as tarefas têm a mesma prioridade. Num equipamento, algumas 
     workers.start(display);
 ```
 
+São três: `task.Priority.Low`, `Normal` e `High`. Num computador a prioridade decide quem entra quando uma thread fica livre, e não tira do lugar quem já está rodando.
+
 As prioridades trazem um defeito clássico, a inversão: uma tarefa importante espera por uma trava que está com uma tarefa sem importância, que por sua vez não consegue rodar. O `Mutex` desta biblioteca empresta a prioridade de quem espera a quem segura a trava, e o defeito não acontece.
+
+### Parar é um pedido
+
+`stop` não interrompe ninguém. Depois dele, `task.stopping()` devolve `true` nas tarefas do grupo, e as esperas delas terminam: `task.sleep` retorna na hora, um `send` que esperaria devolve `false`, e um `receive` que esperaria devolve `none`.
+
+Só as esperas mudam. Se há um valor na fila, `receive` ainda o entrega, e se há lugar, `send` ainda envia. Uma tarefa que retira valores até receber `none` esvazia o canal antes de sair, e nada do que já foi enviado se perde.
+
+### O que duas tarefas escrevem na tela
+
+O que uma chamada de `io.print`, `io.println` ou `io.write` escreve sai inteiro. As linhas de duas tarefas podem se alternar em qualquer ordem, e uma nunca aparece no meio da outra. Duas chamadas seguidas são duas escritas, e outra tarefa pode escrever entre elas. Para que um texto de várias linhas saia junto, monte-o num `Text` e escreva-o de uma vez.
 
 ## O que atravessa de uma tarefa para outra
 
 Não há regra nova aqui. As duas regras das referências, do Capítulo 6, são suficientes.
 
-**Por empréstimo, com `spawn`.** A closure captura variáveis para leitura ou para escrita, e fica em uso até o `join`. Várias tarefas podem ler a mesma variável. Só uma pode alterá-la, e nesse caso nenhuma outra pode sequer lê-la. Foi o erro `E0501` do Capítulo 25.
+**Por empréstimo, com `spawn`.** A closure captura variáveis para leitura ou para escrita, e fica em uso até o `join`. Um nome entre colchetes, como em `[job] () => ...`, vai para dentro da tarefa em vez de ser emprestado. Várias tarefas podem ler a mesma variável. Só uma pode alterá-la, e nesse caso nenhuma outra pode sequer lê-la. Foi o erro `E0501` do Capítulo 25.
 
 **Por entrega, com `start` ou por um canal.** O valor muda de dono. Quem entregou não pode mais usá-lo, e portanto não sobra ninguém com quem disputar.
 
@@ -110,6 +126,8 @@ error[E0501]: `arena` is used for writing by two tasks at the same time
   help: give each task its own arena
 ```
 
+O mesmo vale para quem guarda a arena dentro de si. Uma `List` criada com `arena` pede memória a ela quando cresce, e por isso duas tarefas não podem usar duas listas da mesma arena, mesmo que cada uma tenha a sua. O `mem.heap` é a exceção: ele foi feito para ser pedido de várias tarefas ao mesmo tempo.
+
 ## Canais
 
 Um canal é uma fila de capacidade fixa, com pontas de envio e de recebimento.
@@ -120,11 +138,13 @@ Um canal é uma fila de capacidade fixa, com pontas de envio e de recebimento.
 | `ch.sender()` | Cria uma ponta de envio, um `Sender<T>`. Pode haver várias |
 | `ch.receiver()` | Cria uma ponta de recebimento, um `Receiver<T>`. Pode haver várias, e cada valor chega a uma só |
 | `tx.send(value)` | Põe um valor, esperando se estiver cheio. `false` se ninguém mais vai receber |
-| `tx.try_send(value)` | Põe um valor sem esperar. Devolve o valor de volta se não coube |
+| `tx.try_send(value)` | Põe um valor sem esperar. Devolve um `T?`: `none` se foi enviado, e o próprio valor se não foi |
 | `rx.receive()` | Retira um valor, esperando se estiver vazio. `none` se o canal se encerrou |
-| `rx.try_receive()` | Retira um valor sem esperar |
+| `rx.try_receive()` | Retira um valor sem esperar. Devolve um `T?` |
 
-Um canal não é fechado por ninguém. Ele se encerra quando a última ponta de envio deixa de existir e a fila esvazia, e as pontas deixam de existir pelo `Drop`. Os dois defeitos clássicos de Go com canais, fechar duas vezes e enviar para um canal fechado, não têm como ser escritos.
+Um canal não é fechado por ninguém. Ele se encerra quando a última ponta de envio deixa de existir e a fila esvazia, e as pontas deixam de existir pelo `Drop`. Os dois defeitos clássicos de Go com canais, fechar duas vezes e enviar para um canal fechado, não têm como ser escritos. Os valores que ainda estavam na fila quando o canal deixa de existir terminam com ele, com o `drop` de cada um.
+
+Um canal sem nenhuma ponta de envio pode ser um canal que acabou, ou um que ainda não começou. A diferença é se já houve uma: antes de a primeira ser criada, quem recebe espera. Com as pontas de recebimento é igual.
 
 A capacidade fixa é uma escolha. Um canal sem limite esconde o problema de um produtor mais rápido que o consumidor até a memória acabar. Com limite, o produtor espera, e o programa encontra o seu ritmo.
 
@@ -142,6 +162,20 @@ O `select` espera por várias coisas e executa o caso da primeira que puder acon
 | `default` | Nenhum dos outros pode acontecer agora. Com ele, o `select` não espera |
 
 Uma espera num canal tem dois resultados, e o compilador exige o `else`. É a regra do `switch` sobre enums: nenhum resultado possível fica sem resposta.
+
+Um `case tx.send(value)` que não foi o escolhido não gasta o valor: ele continua na variável. O `break` e o `continue` dentro de um caso são do laço em volta do `select`, como os de dentro de um `switch`.
+
+### O tempo
+
+Os temporizadores vêm de `std.time`. Um tempo é um `time.Duration`, e nunca um número solto:
+
+| Operação | O que faz |
+| --- | --- |
+| `time.us(n)`, `time.ms(n)`, `time.s(n)` e `time.min(n)` | Criam um `time.Duration`. Dois deles se somam e se comparam |
+| `time.timer(duration)` | Cria um `time.Timer`, que vence uma vez. A espera é `timer.done()` |
+| `time.ticker(duration)` | Cria um `time.Ticker`, que vence repetidamente. A espera é `ticker.tick()` |
+
+Um `Ticker` não acumula. Se o programa demorou e três tiques passaram sem ninguém os esperar, o próximo `tick()` vale pelos três.
 
 ## Rede
 
@@ -386,7 +420,9 @@ Em Grizzly o compilador conhece todas as funções do programa, e na maior parte
 
 O cálculo não é possível quando a profundidade das chamadas depende dos dados: uma função que chama a si mesma, uma chamada por um valor `fn`, ou uma função importada do C.
 
-No segundo caso, o sistema operacional reserva uma faixa de endereços para a pilha e só entrega memória de verdade para as partes que forem usadas. A pilha cresce sem mudar de lugar, e por isso as referências para variáveis locais continuam valendo.
+No segundo caso, o sistema operacional reserva uma faixa de endereços para a pilha e só entrega memória de verdade para as partes que forem usadas. A pilha cresce sem mudar de lugar, e por isso as referências para variáveis locais continuam valendo. O limite é de 1 MiB por tarefa, e a recursão sem fim da `main` termina no mesmo trap `stack`.
+
+Uma tarefa parada ocupa poucos kilobytes. O sistema também limita quantas pilhas um programa pode ter: no Linux, sem mudar a configuração, são cerca de 32 mil tarefas ao mesmo tempo. Quando não há lugar para mais uma, o trap é `stack`, na linha do `spawn` ou do `start`.
 
 No terceiro caso, o compilador pede o número:
 
@@ -648,7 +684,7 @@ trap: deadlock at sensor-pipeline.grz:71
   Sensor.run: waiting in `send`, the channel is full
 ```
 
-O escalonador percebe que todas as tarefas de um grupo, e quem espera por elas, estão paradas, e que nada de fora pode acordá-las: nenhum temporizador, nenhuma entrada. Em vez de um programa mudo, você recebe a linha e a lista de quem esperava o quê.
+O escalonador percebe que todas as tarefas de um grupo, e quem espera por elas, estão paradas, e que nada de fora pode acordá-las: nenhum temporizador, nenhuma entrada. Em vez de um programa mudo, você recebe a linha em que a `main` espera e a lista de quem esperava o quê.
 
 A detecção é por grupo. Um grupo travado é encontrado mesmo que o resto do programa continue trabalhando.
 
@@ -712,7 +748,7 @@ A tabela tem um limite que precisa ser dito. Go tem um escalonador maduro, ajust
 - A pilha de uma tarefa é calculada pelo compilador. Quando não dá, ela cresce sob demanda ou tem tamanho declarado, e o estouro é um trap.
 - `Atomic<T>` serve para um número, e `Mutex<T>` para qualquer valor, alcançado só dentro de `lock`.
 - Travas pegas em ordens opostas não compilam.
-- O escalonador troca as tarefas por tempo, e uma tarefa pode ter prioridade.
+- Um laço longo não impede as outras tarefas de rodar, e uma tarefa pode ter prioridade.
 - O compilador anota o que cada função faz com pools, travas, esperas e pilha. Numa chamada por `fn` guardado ou por `dyn` ele supõe o pior, a não ser que o tipo prometa `@pure` ou `@changes`.
 - Num grupo supervisionado, o trap de uma tarefa encerra só ela, e quem criou o grupo decide o que fazer.
 - Uma global é `const`, um tipo de `std.sync` ou um pool.

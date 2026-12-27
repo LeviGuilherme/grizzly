@@ -8,8 +8,8 @@
 - [x] T003 The comparison with T001, and a pull request of its own
 
 ## Phase 2: The book (M2)
-- [ ] T004 `docs/src/ch25-sensor-pipeline.md` and `ch26-concorrencia.md`: the answers of the clarifications, how a long loop is handled (R1), the limits of threads and tasks (R1, R4), rule 16 (FR-001)
-- [ ] T005 `ch27-counter-server.md`, `ch28-desenho.md` and Appendices A, C and E, where they differ from the rules (FR-001)
+- [x] T004 `docs/src/ch25-sensor-pipeline.md` and `ch26-concorrencia.md`: the answers of the clarifications, how a long loop is handled (R1), the limits of threads and tasks (R1, R4), rule 16 (FR-001)
+- [x] T005 `ch27-counter-server.md`, `ch28-desenho.md` and Appendices A, C and E, where they differ from the rules (FR-001)
 
 ## Phase 3: Runtime (M3)
 - [ ] T006 `src/rt/grz_task.h`: the change of tasks for x86_64 and arm64, the fibers of Windows, the calls of the sanitizers (R2)
