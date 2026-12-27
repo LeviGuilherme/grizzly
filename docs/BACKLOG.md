@@ -749,13 +749,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Weak point of the v0.6.0 evaluation (over the target): text_parts runs at 1.58 times C, over its target of 1.5, and at 0.88 of Rust. Measured with callgrind: 1.9 times the instructions of C; 25% are in grz_find, the search for a text of a few bytes in a short line, and about 40% in finding words and trimming, where the C version knows only the spaces of its input. Proposal: a search of its own for short texts, which goes to the first byte with memchr while it is rare, and a path for ASCII spaces before the other spaces of Unicode. No check is dropped.
 
-### IMP-083: Blood in the performance suite and the safety set
-- **Priority**: medium
-- **Status**: planned
-- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
-- **Plan**: grizzly_competes_head_on
-- **Description**: Blood, the systems language of Anomaly, checks ownership at compile time with no garbage collector and no lifetime parameters, the promise Grizzly makes. It joins bench/ as C++, Rust and Go did: a blood row in run.py, measured when Blood is installed at the version pinned in the suite (Blood is pre-alpha and breaks compatibility between versions), on Linux and macOS; each program and each defect of the safety set written as an ordinary Blood programmer would; a program Blood cannot express listed as not written with the reason; the column in the evaluation report and in the weak-point rule. A decision record amends ADR-0014 and ADR-0022. Rattle stays out until it can build the suite's programs: it needs a written proof per function and runs on one platform.
-
 ### IMP-084: Limits a test sets and the runner enforces
 - **Priority**: medium
 - **Status**: open
@@ -2536,3 +2529,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-27, #163
 - **Description**: The introduction of the book (docs/src/introducao.md) addresses open source developers and says that the compiler, the specification and the book are open and that contributions are welcome. With ADR-0055 and ADR-0056 the section says that the source is available to read, use, study and modify, what the project takes from outside today and the release that opens contributions of code. The owner decides the heading and the wording, since the book is his text; the three translations follow with book.py sync.
+
+### IMP-083: Blood in the performance suite and the safety set
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: grizzly_competes_head_on
+- **Closed**: 2026-12-27, PR #166
+- **Description**: Blood, the systems language of Anomaly, checks ownership at compile time with no garbage collector and no lifetime parameters, the promise Grizzly makes. It joins bench/ as C++, Rust and Go did: a blood row in run.py, measured when Blood is installed at the version pinned in the suite (Blood is pre-alpha and breaks compatibility between versions), on Linux and macOS; each program and each defect of the safety set written as an ordinary Blood programmer would; a program Blood cannot express listed as not written with the reason; the column in the evaluation report and in the weak-point rule. A decision record amends ADR-0014 and ADR-0022. Rattle stays out until it can build the suite's programs: it needs a written proof per function and runs on one platform.
