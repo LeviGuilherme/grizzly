@@ -1,0 +1,62 @@
+// The Blood version of text_parts.grz, with the functions of std.text; the
+// count of words is written by hand, since the library has none.
+namespace text_parts
+
+fn count_words(s: str) -> u64 {
+    let words: u64 = 0
+    let inside = false
+    for i in 0..s.len() {
+        let b = s.byte(i)
+        if b == ' ' || b == '\t' {
+            inside = false
+        } else if !inside {
+            inside = true
+            words += 1
+        }
+    }
+    words
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow, NotFound } {
+    provide { std.sys.Host } {
+        let all = std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
+        let first = all.find("\n")?
+        let rounds = std.num.parse_u64(all[0..first].trim())?
+        let second = all.find_from("\n", first + 1)?
+        let count = std.num.parse_u64(all[first + 1..second].trim())?
+        let start = second + 1
+        let stop = start
+        for i in 0..count {
+            stop = (all.find_from("\n", stop) ?? (all.len() - 1)) + 1
+        }
+        let settings = all[start..stop]
+
+        let names: u64 = 0
+        let found: u64 = 0
+        let words: u64 = 0
+        let parts: u64 = 0
+        let total: u64 = 0
+        for round in 0..rounds {
+            for raw in settings.lines() {
+                let line = raw.trim()
+                if line.is_empty() || line.starts_with("#") || !line.contains("=") {
+                    continue
+                }
+                let at = line.find("=")?
+                let key = line[0..at].trim()
+                let value = line[at + 1..line.len()].trim()
+                names += key.len()
+                if value.contains("cidade") {
+                    found += 1
+                }
+                words += count_words(value)
+                for part in value.split(",") {
+                    parts += part.trim().len()
+                }
+                let copy = value.replace(" de ", " da antiga ")
+                total += copy.len()
+            }
+        }
+        std.sys.Stdio.write_out("${names} ${found} ${words} ${parts} ${total}\n")?
+    }
+}
