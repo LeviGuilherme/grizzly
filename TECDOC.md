@@ -23,7 +23,7 @@ flowchart LR
 | Subsystem | Summary |
 |---|---|
 | [Acceptance Suite](docs/architecture/acceptance.md) | Cases per stage that the compiler must accept, refuse or stop with a trap, as the book says. |
-| [C Runtime](docs/architecture/runtime.md) | The C header embedded in every generated program: traps, checked operations and output. |
+| [C Runtime](docs/architecture/runtime.md) | The C header embedded in every generated program: traps, checked operations and output, and the scheduler of the programs that use tasks. |
 | [Compiler](docs/architecture/compiler.md) | Translates Grizzly source into C11 in four phases and calls the C compiler. |
 | [Distribution](docs/architecture/distribution.md) | How a release is packaged and installed: the release archives, install.sh on Linux and macOS and the setup.exe on Windows. |
 | [Editor Support](docs/architecture/editors.md) | The TextMate and Tree-sitter grammars, the VS Code extension with its language client, the book's highlighter and the skill for writing Grizzly. |
@@ -37,6 +37,8 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0053](docs/adr/0053-a-channel-lives-where-it-was-made-and-what-crosses-to-a-task.md) | A channel lives where it was made, and what crosses to a task follows the rules of the references | accepted | v0.7.0 | 2026-12-27 |
+| [ADR-0052](docs/adr/0052-a-task-has-its-own-stack-over-a-few-threads-and-only-the-pro.md) | A task has its own stack over a few threads, and only the programs that use tasks carry the scheduler | accepted | v0.7.0 | 2026-12-27 |
 | [ADR-0048](docs/adr/0048-a-type-says-how-its-values-end-and-a-place-left-empty-says-s.md) | A type says how its values end and a place left empty says so | accepted | v0.6.0 | 2026-12-24 |
 | [ADR-0047](docs/adr/0047-a-pool-is-written-as-a-struct-of-the-library-and-the-compile.md) | A pool is written as a struct of the library and the compiler notes what each function changes | accepted | v0.6.0 | 2026-12-24 |
 | [ADR-0046](docs/adr/0046-what-a-letter-is-comes-from-tables-of-unicode-that-only-the.md) | What a letter is comes from tables of Unicode that only the programs that ask carry | accepted | v0.6.0 | 2026-12-24 |

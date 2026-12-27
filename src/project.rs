@@ -128,6 +128,12 @@ pub struct Project {
     pub mirror: Option<String>,
 }
 
+/// Turns the name of a file or of a package into the one `import` uses:
+/// hyphens become underscores (FR-045).
+pub fn module_name(name: &str) -> String {
+    name.replace('-', "_")
+}
+
 /// Whether a package can have this name: letters, digits, `_` and hyphens
 /// between words, not starting with a digit. `import` writes it as the name
 /// of a file, with `_` in place of the hyphen (Chapter 14).

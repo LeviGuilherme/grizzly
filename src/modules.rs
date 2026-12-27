@@ -324,10 +324,7 @@ pub fn is_std(key: &str) -> bool {
         .is_some_and(|n| STD_MODULES.iter().any(|(m, _)| *m == n))
 }
 
-/// Turns a file name into a module name: hyphens become underscores (FR-045).
-pub fn module_name(stem: &str) -> String {
-    stem.replace('-', "_")
-}
+pub use crate::project::module_name;
 
 /// Loads the program whose entry point is `entry` (a `.grz` file) without a
 /// package around it: imports are relative to the entry file's folder.

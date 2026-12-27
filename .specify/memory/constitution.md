@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 82d04dcd72fba805f00abbf2790a816b4e0e2ca05ad19475e2c6ffafbbab28b1
-content-sha256: e5c1c962c1b34b2f1a2102f1d3a2a596c4c74699bdb33605bce28464d3d91c10
+sources-sha256: 9b8378c6d2af09dfc60cc914731b8c5a7b8ac5259b5041c2d40c333145b49396
+content-sha256: c3658522ae15426203e025df67fcf32dc22fda68919b9f45d703130b2f9f35bd
 -->
 # grizzly Constitution
 
@@ -218,6 +218,8 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0046: What a letter is comes from tables of Unicode that only the programs that ask carry (`docs/adr/0046-what-a-letter-is-comes-from-tables-of-unicode-that-only-the.md`)
 - ADR-0047: A pool is written as a struct of the library and the compiler notes what each function changes (`docs/adr/0047-a-pool-is-written-as-a-struct-of-the-library-and-the-compile.md`)
 - ADR-0048: A type says how its values end and a place left empty says so (`docs/adr/0048-a-type-says-how-its-values-end-and-a-place-left-empty-says-s.md`)
+- ADR-0052: A task has its own stack over a few threads, and only the programs that use tasks carry the scheduler (`docs/adr/0052-a-task-has-its-own-stack-over-a-few-threads-and-only-the-pro.md`)
+- ADR-0053: A channel lives where it was made, and what crosses to a task follows the rules of the references (`docs/adr/0053-a-channel-lives-where-it-was-made-and-what-crosses-to-a-task.md`)
 
 ## Governance
 
@@ -225,4 +227,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.26.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-24
+**Version**: 1.27.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-27

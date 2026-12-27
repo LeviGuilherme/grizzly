@@ -37,7 +37,7 @@ impl Package {
     /// The name `import` uses: hyphens become underscores, as in the name of
     /// a file.
     pub fn module(&self) -> String {
-        crate::modules::module_name(&self.name)
+        project::module_name(&self.name)
     }
 }
 
@@ -234,7 +234,7 @@ impl Resolver<'_> {
             .unwrap_or_default();
         for dep in deps {
             if let Some(found) = self.dependency(id, &dep)? {
-                let name = crate::modules::module_name(&dep.name);
+                let name = project::module_name(&dep.name);
                 self.graph.packages[id].deps.push((name, found));
             }
         }
@@ -377,7 +377,7 @@ impl Resolver<'_> {
             self.error(dep.span, format!("`{}` {what}", dep.name));
             return Ok(None);
         }
-        let module = crate::modules::module_name(&dep.name);
+        let module = project::module_name(&dep.name);
         if let Some(other) = self.graph.packages.iter().find(|p| p.module() == module) {
             let msg = format!(
                 "two packages are called `{module}`: `{}` and `{}`; a build has one package of each name",
