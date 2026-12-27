@@ -31,30 +31,30 @@ NO_SIZE = ("p09_",)
 MORE = 16 * 1024
 
 SEEN = """
-typedef struct { void (*run)(void *); size_t asked; _Atomic(size_t) used; } grz_seen_t;
-static grz_seen_t grz_seen[64];
+typedef struct { void (*run)(void *); size_t asked; _Atomic(size_t) used; } grz_most_t;
+static grz_most_t grz_most[64];
 static void grz_see(const grz_sched_t *t, size_t used) {
     for (int i = 0; i < 64; i++) {
-        if (grz_seen[i].run != t->run) continue;
-        size_t most = atomic_load(&grz_seen[i].used);
-        while (used > most && !atomic_compare_exchange_weak(&grz_seen[i].used, &most, used)) continue;
+        if (grz_most[i].run != t->run) continue;
+        size_t most = atomic_load(&grz_most[i].used);
+        while (used > most && !atomic_compare_exchange_weak(&grz_most[i].used, &most, used)) continue;
     }
 }
 static void grz_tell(void) {
     FILE *f = fopen("used.txt", "w");
-    for (int i = 0; i < 64 && grz_seen[i].run; i++)
-        fprintf(f, "%d %zu %zu\\n", i, grz_seen[i].asked, atomic_load(&grz_seen[i].used));
+    for (int i = 0; i < 64 && grz_most[i].run; i++)
+        fprintf(f, "%d %zu %zu\\n", i, grz_most[i].asked, atomic_load(&grz_most[i].used));
     fclose(f);
 }
 static void grz_ask(void (*run)(void *), size_t asked) {
     static grz_lock_t lock;
     grz_lock(&lock);
     for (int i = 0; i < 64; i++) {
-        if (grz_seen[i].run == run) break;
-        if (grz_seen[i].run) continue;
+        if (grz_most[i].run == run) break;
+        if (grz_most[i].run) continue;
         if (i == 0) atexit(grz_tell);
-        grz_seen[i].asked = asked;
-        grz_seen[i].run = run;
+        grz_most[i].asked = asked;
+        grz_most[i].run = run;
         break;
     }
     grz_unlock(&lock);
