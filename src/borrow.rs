@@ -23,6 +23,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use crate::ast::ParamMode;
 use crate::changes::{Changes, Level, Set, Unseen};
 use crate::diag::{Diagnostic, Diags};
+use crate::locks::{is_lock, Locks};
 use crate::sigs::Sigs;
 use crate::span::{SourceMap, Span};
 use crate::tast::*;
@@ -57,7 +58,9 @@ pub fn check_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Diags {
         changes,
         origins: RefCell::default(),
     };
-    let mut diags = crate::changes::broken(sigs, fns, &given.changes);
+    let locks = Locks::find(sigs, fns);
+    let mut diags = crate::changes::broken(sigs, fns, &given.changes, &locks);
+    diags.extend(locks.wrong(sigs, fns, sources));
     for f in fns {
         let again = given.fns.contains_key(&f.id);
         if sigs.concrete_inst(f.id) && !again {
@@ -87,13 +90,6 @@ pub fn check_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Diags {
         }
     }
     diags
-}
-
-/// Whether a function is one of `std.sync` that runs another with what a
-/// `Mutex` protects.
-fn is_lock(sigs: &Sigs, f: usize) -> bool {
-    let f = &sigs.fns[f];
-    matches!(f.name.as_str(), "lock" | "lock_both") && sigs.modules[f.module].key == "std.sync"
 }
 
 /// The functions that receive what a `Mutex` protects.

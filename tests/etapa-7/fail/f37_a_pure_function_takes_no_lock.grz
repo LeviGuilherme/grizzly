@@ -1,0 +1,38 @@
+// Rule 14: `@pure` promises to take no lock and to wait for nothing.
+//
+// expect-error: E0205 @ 33
+// expect-error: E0205 @ 34
+// expect-error: E0205 @ 35
+// expect-errors: 3
+import std.sync: Channel, Mutex, Sender;
+import std.task;
+import std.time;
+
+struct Rule {
+    @pure
+    bool fn(u32) test;
+}
+
+Mutex<u32> total = {};
+Channel<u32, 1> numbers = {};
+
+bool counts(u32 n) {
+    return total.lock(t => t > n);
+}
+
+bool waits(u32 n) {
+    task.sleep(time.ms(n));
+    return true;
+}
+
+bool sends(u32 n) {
+    return numbers.sender().send(n);
+}
+
+void main() {
+    Rule a = { .test = counts };
+    Rule b = { .test = waits };
+    Rule c = { .test = sends };
+    Rule d = { .test = n => n > 1 };
+    assert(a.test(1) && b.test(1) && c.test(1) && d.test(1));
+}

@@ -1,0 +1,21 @@
+// Rule 12: the same lock in the two places of `lock_both` is the trap
+// `contract`.
+//
+// expect-trap: contract
+import std.sync: Mutex;
+
+struct Account {
+    Mutex<u32> balance;
+}
+
+void transfer(const ref Account source, const ref Account target, u32 amount) {
+    sync.lock_both(source.balance, target.balance, (a, b) => {
+        a -= amount;
+        b += amount;
+    });
+}
+
+void main() {
+    Account mine = {};
+    transfer(mine, mine, 0);
+}

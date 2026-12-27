@@ -270,6 +270,10 @@ impl FnEmitter<'_> {
             TaskFn::Atomic(op) => return self.atomic(op, args, vals, loc),
             TaskFn::Leave => format!("grz_chan_leave({}, {})", chan(&vals[0]), vals[1]),
             TaskFn::Take => format!("grz_guard_take((grz_guard_t *){}.ptr, {loc})", vals[0]),
+            TaskFn::TakeBoth => format!(
+                "grz_guard_both((grz_guard_t *){}.ptr, (grz_guard_t *){}.ptr, {loc})",
+                vals[0], vals[1]
+            ),
             TaskFn::Free => format!("grz_guard_free((grz_guard_t *){}.ptr)", vals[0]),
             TaskFn::Send | TaskFn::Receive => {
                 let held = &vals[1];

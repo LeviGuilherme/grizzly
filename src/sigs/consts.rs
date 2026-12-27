@@ -212,7 +212,9 @@ impl ConstEval<'_, '_> {
         .label("known when the program is compiled");
         d = match kind.as_str() {
             "channel" => d.help("a channel starts empty: `= {};`"),
-            _ => d.help(format!("write `= {{}};`, or `= sync.{kind}(...);` of a constant")),
+            _ => d.help(format!(
+                "write `= {{}};`, or `= sync.{kind}(...);` of a constant"
+            )),
         };
         self.diags.push(d);
         None

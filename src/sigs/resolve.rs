@@ -776,7 +776,10 @@ pub(super) fn resolve_generic(
     for (i, a) in out.iter().enumerate() {
         let GenArg::Ty(ty) = a else { continue };
         let at = args.get(i).map_or(te.span, |x| x.span);
-        if let Some(d) = sigs.linear_arg(ty, at).or_else(|| sigs.atomic_arg(t, ty, at)) {
+        if let Some(d) = sigs
+            .linear_arg(ty, at)
+            .or_else(|| sigs.atomic_arg(t, ty, at))
+        {
             diags.push(d);
             return Ty::Error;
         }

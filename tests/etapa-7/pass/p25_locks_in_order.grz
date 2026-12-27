@@ -1,0 +1,93 @@
+// Rules 9 to 14: locks one inside the other in one order, two of one type at
+// once in any order, and what is no turn: a lock of each call, a task made
+// while a lock is held, and a function that promises to take none.
+//
+// expect-stdout:
+// 2000 10
+import std.io;
+import std.sync: Mutex;
+import std.task;
+
+struct Account {
+    Mutex<u32> balance;
+}
+
+struct Rule {
+    @pure
+    bool fn(u32) test;
+}
+
+Mutex<u32> outer = {};
+Mutex<u32> inner = {};
+
+void transfer(const ref Account source, const ref Account target, u32 amount) {
+    sync.lock_both(source.balance, target.balance, (a, b) => {
+        if (a >= amount) {
+            a -= amount;
+            b += amount;
+        }
+    });
+}
+
+void nested(Rule rule) {
+    outer.lock(a => {
+        inner.lock(b => {
+            if (rule.test(b)) {
+                a += 1;
+                b += 1;
+            }
+        });
+    });
+}
+
+// The one of each call is another.
+u32 deep(u32 n) {
+    Mutex<u32> own = sync.mutex(n);
+    u32 mine = own.lock(x => x);
+    if (n == 0) {
+        return mine;
+    }
+    return mine + deep(n - 1);
+}
+
+void main() {
+    Account[2] all = {};
+    all[0].balance.lock(b => {
+        b = 1000;
+    });
+    all[1].balance.lock(b => {
+        b = 1000;
+    });
+    Rule rule = { .test = n => n < 100 };
+    task.Group workers = task.group();
+    for (_ in 0..2) {
+        workers.spawn(() => {
+            for (_ in 0..1000) {
+                transfer(all[0], all[1], 3);
+                nested(rule);
+            }
+        });
+        workers.spawn(() => {
+            for (_ in 0..1000) {
+                transfer(all[1], all[0], 5);
+                nested(rule);
+            }
+        });
+    }
+    workers.join();
+
+    // The task waits for the lock, and who has it does not wait for the task.
+    task.Group later = task.group();
+    outer.lock(a => {
+        later.spawn(() => outer.lock(n => {
+            n += 1;
+        }));
+        a = 0;
+    });
+    later.join();
+    assert(outer.lock(n => n) == 1);
+    assert(inner.lock(n => n) == 100);
+    u32 sum = all[0].balance.lock(b => b) + all[1].balance.lock(b => b);
+    u32 more = deep(4);
+    io.println("{sum} {more}");
+}
