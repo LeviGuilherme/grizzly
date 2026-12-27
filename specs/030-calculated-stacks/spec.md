@@ -1,6 +1,6 @@
 # Feature Specification: Calculated stacks
 
-**Feature Branch**: `levix/project-thread-6ha4k4`
+**Feature Branch**: `feat/030-calculated-stacks`
 
 **Created**: 2026-12-27
 
