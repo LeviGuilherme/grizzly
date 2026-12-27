@@ -2,7 +2,7 @@
 
 # Grizzly
 
-Grizzly is a systems programming language written like C and checked like Rust, for people who want C's control without its undefined behaviour.
+Grizzly is a C-like systems programming language, as fast and light as C and as safe and robust as Rust, for people who want C's control without its undefined behaviour. If you write C, C++, C#, Java, Go or JavaScript, you already read Grizzly: declarations, operators, control flow, structs and functions are written as in C, with no macros and no headers, and the new rules are few.
 
 The compiler translates Grizzly to C11 and calls a C compiler, so a program runs wherever C runs. Every integer calculation, index and conversion is checked: a mistake stops the program with a message that names the Grizzly file and line, instead of silently producing a wrong result.
 
@@ -41,6 +41,47 @@ The compiler translates Grizzly to C11 and calls a C compiler, so a program runs
 - Tools that read the compiler: diagnostics and traps as JSON Lines with the edits that fix them (`--format json`), `grizzly help <code>` for every error code, `grizzly fix`, `--watch`, `check --traps` (the checks the compiler could not prove), `grizzly doc` with examples that run as tests, and `grizzly lsp`, the language server.
 
 The language is being built stage by stage, following the book; today the compiler covers Chapters 1 to 18 and 21 to 24, the packages of Chapter 14, the tests of Chapter 20 that a single program can use, `grizzly fmt` and the tools of Chapter 34. See `docs/ROADMAP.md`.
+
+## How Grizzly compares
+
+Grizzly aims to be as fast and light as C and as safe and robust as Rust, and it is measured in public. At the end of every stage the same programs and the same classic defects are written in Grizzly, C, C++, Rust and Go, built and run the same way, and the report is committed as it is. These are the tables of the latest one, [v0.6.0](bench/results/v0.6.0-evaluation.md), on Linux; <!-- readme-ok --> the report also has memory, executable size, start-up, build time and the list of weak points with their causes.
+
+Time of each program as a ratio to C (lower is faster; every check of Grizzly is on):
+
+| Program | C | Grizzly | C++ | Rust | Rust, overflow checked | Go |
+| --- | --- | --- | --- | --- | --- | --- |
+| `generic_queue` | 1.00 | 0.96 | 1.08 | 1.23 | 1.23 | 4.62 |
+| `graph` | 1.00 | 0.93 | 1.02 | 1.06 | 1.06 | 1.11 |
+| `hailstone` | 1.00 | 1.24 | 1.01 | 0.99 | 2.30 | 1.66 |
+| `iter_chain` | 1.00 | 0.34 | 0.62 | 0.66 | 0.92 | 0.86 |
+| `letters` | 1.00 | 0.94 | 1.20 | 0.86 | 1.23 | 1.78 |
+| `list_ops` | 1.00 | 1.05 | 1.47 | 1.22 | 1.47 | 2.08 |
+| `loop_proven` | 1.00 | 1.00 | 1.00 | 1.03 | 1.00 | 5.38 |
+| `loop_runtime` | 1.00 | 1.04 | 0.99 | 1.01 | 1.04 | 1.92 |
+| `map_lookup` | 1.00 | 0.56 | 0.84 | 0.74 | 0.76 | 1.40 |
+| `modules` | 1.00 | 1.15 | 1.06 | 0.89 | 1.67 | 1.48 |
+| `print_heavy` | 1.00 | 0.98 | 0.98 | 0.83 | 1.69 | 1.49 |
+| `probe` | 1.00 | 0.81 | 1.34 | 0.88 | 1.01 | 0.79 |
+| `registry` | 1.00 | 0.79 | 1.23 | 1.03 | 1.05 | 1.30 |
+| `ring_buffer` | 1.00 | 0.70 | 1.01 | 0.83 | 1.22 | 4.12 |
+| `text_build` | 1.00 | 0.48 | 0.39 | 0.52 | 0.51 | 0.41 |
+| `text_parts` | 1.00 | 1.58 | 1.20 | 1.80 | 1.78 | 1.97 |
+
+Grizzly is at or under C's time in 11 of the 16 programs and behind in `text_parts`, `hailstone`, `modules`, `list_ops` and `loop_runtime`. Its executables are 1 to 10 KB larger than C's. The goal is equality with C and Rust on every program.
+
+What happens to a program with a classic defect (`compile`: refused by the compiler; `run, line`: stopped at run time, naming the line; `run`: stopped without naming it; `silent`: the program went on):
+
+| Defect | C | Grizzly | C++ | Rust | Rust, overflow checked | Go |
+| --- | --- | --- | --- | --- | --- | --- |
+| div_zero | run | run, line | run | run, line | run, line | run, line |
+| index | silent | run, line | silent | run, line | run, line | run, line |
+| narrowing | silent | compile | silent | compile | compile | compile |
+| null | silent | compile | silent | run, line | run, line | run, line |
+| overflow | silent | run, line | silent | silent | run, line | silent |
+| uninitialized | silent | compile | silent | compile | compile | silent |
+| use_after_free | silent | compile | run | compile | compile | silent |
+
+To run it again: `python3 bench/evaluate.py` ([bench/README.md](bench/README.md)).
 
 ## Requirements
 
