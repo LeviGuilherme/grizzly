@@ -1,7 +1,7 @@
 // Rule 15, as Chapter 26 shows it: what the functions of two tasks do to a
 // pool, which no argument names.
 //
-// expect-error: E0501 @ 23
+// expect-error: E0501 @ 24
 // expect-errors: 1
 import std.task;
 
@@ -17,6 +17,7 @@ void arm_all() {
     }
     assert(Timers.has(id));
 }
+
 void main() {
     task.Group workers = task.group();
     workers.spawn(() => arm_all());

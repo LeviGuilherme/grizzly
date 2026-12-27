@@ -14,17 +14,17 @@ void main() {
     time.Timer timer = time.timer(time.ms(1));
     assert(output.send(1));
     select {
-        case input.try_receive() is some v { assert(v == 1); } else { }
-        default { }
+        case input.try_receive() is some v { assert(v == 1); } else {}
+        default {}
     }
     select {
         // A time has one result.
-        case timer.done() { } else { }
-        default { }
+        case timer.done() {} else {}
+        default {}
     }
     select {
         // The value would be lost.
-        case input.receive() { } else { }
-        default { }
+        case input.receive() {} else {}
+        default {}
     }
 }

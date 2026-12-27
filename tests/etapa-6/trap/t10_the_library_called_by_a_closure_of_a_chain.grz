@@ -13,8 +13,8 @@ void main() {
     u32[3] data = { 1, 0, 0 };
     auto small = data.iter().filter(x => x < 9);
     auto taken = small.map<u32>(x => {
-            return kept.remove(x);
-        });
+        return kept.remove(x);
+    });
     for (v in taken) {
         io.println("{v}");
     }

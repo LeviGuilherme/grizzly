@@ -96,7 +96,11 @@ impl Checker<'_> {
         };
         let test = ExprKind::Binary(
             BinOp::Lt,
-            node(ExprKind::Name("#turn".into())),
+            Box::new(Expr {
+                kind: ExprKind::Name("#turn".into()),
+                span: Span::new(at.file, at.lo as usize, at.lo as usize),
+                paren: false,
+            }),
             node(ExprKind::Int(n as u128)),
             at,
         );
@@ -110,6 +114,12 @@ impl Checker<'_> {
             span: at,
             paren: false,
         };
+        // Only a program being written has no `else` here: `case_parts`.
+        let empty = ast::Block {
+            stmts: Vec::new(),
+            span: at,
+        };
+        let els = c.els.as_ref().unwrap_or(&empty);
         match does {
             Does::Nothing => self.scoped_block(&c.body),
             Does::Tick(tick) => {
@@ -121,8 +131,14 @@ impl Checker<'_> {
                 let ExprKind::Is(_, pattern) = &c.cond.kind else {
                     unreachable!("a `receive` has a pattern")
                 };
-                let take = node(ExprKind::Name("take".into()));
-                let held = node(ExprKind::Name(held));
+                // No one wrote these names, so they have no place.
+                let nowhere = Span::new(at.file, at.lo as usize, at.lo as usize);
+                let unwritten = |name: String| Expr {
+                    span: nowhere,
+                    ..node(ExprKind::Name(name))
+                };
+                let take = unwritten("take".into());
+                let held = unwritten(held);
                 let case = |kind: ast::Pattern, body: &ast::Block| ast::Case {
                     patterns: vec![kind],
                     body: body.clone(),
@@ -132,7 +148,6 @@ impl Checker<'_> {
                     kind: ast::PatKind::None,
                     span: pattern.span,
                 };
-                let els = c.els.as_ref().expect("a `receive` has an `else`");
                 let pick = Stmt::Switch {
                     scrutinee: node(ExprKind::Call(Box::new(take), vec![held])),
                     cases: vec![case((**pattern).clone(), &c.body), case(none, els)],
@@ -149,7 +164,6 @@ impl Checker<'_> {
                     sent.push(TStmt::Expr(texpr(gone, Ty::Void, at), at));
                     lost.push(TStmt::Discard(v, at));
                 }
-                let els = c.els.as_ref().expect("a `send` has an `else`");
                 sent.extend(self.scoped_block(&c.body));
                 lost.extend(self.scoped_block(els));
                 let ok = self.turn_below(2 * k + 1, at);
@@ -173,12 +187,16 @@ impl Checker<'_> {
         };
         let target = match &call.kind {
             ExprKind::Call(f, args) => match &f.kind {
-                ExprKind::Field(base, name, _) => Some((base.as_ref(), name.as_str(), args)),
+                ExprKind::Field(base, name, at) => Some((base.as_ref(), name.as_str(), args, *at)),
                 _ => None,
             },
             _ => None,
         };
-        let Some((base, name, args)) = target else {
+        let Some((base, name, args, name_at)) = target else {
+            if crate::names::has_cursor() {
+                // `case inp`, still being written.
+                self.expr(call, None);
+            }
             return self.not_a_wait(at);
         };
         let flag = |b: bool| texpr(TExprKind::Bool(b), Ty::Bool, at);
@@ -212,6 +230,9 @@ impl Checker<'_> {
             return None;
         }
         self.case_parts(c, pattern.is_some(), does)?;
+        if let Some(f) = self.sigs.method_of(&end.ty, does) {
+            crate::names::record(name_at, crate::names::Def::Fn(f));
+        }
         // An end or a timer made here lives until the `select` is over.
         let end = if Self::is_place(&end) {
             end
@@ -298,7 +319,8 @@ impl Checker<'_> {
         let at = c.cond.span;
         let receives = call == "receive";
         let channel = receives || call == "send";
-        if channel && c.els.is_none() {
+        // A program being written may not have its `else` yet.
+        if channel && c.els.is_none() && !crate::names::has_cursor() {
             let gives = if receives {
                 "`receive` can also give `none`"
             } else {

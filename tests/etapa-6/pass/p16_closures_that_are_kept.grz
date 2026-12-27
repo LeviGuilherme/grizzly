@@ -65,7 +65,7 @@ struct Timer<usize N> {
 bool more(bool fn(u32) test, u32 n) { return test(n); }
 
 void run(void fn() f) { f(); }
-Closure<T fn(), auto> always<T>(T v) where T: Copy { return [v]() => v; }
+Closure<T fn(), auto> always<T>(T v) where T: Copy { return [v] () => v; }
 
 void main() {
     Closure<u32 fn(u32), 4> add5 = adder(5);
@@ -97,13 +97,13 @@ void main() {
     for (i in 0..all.len()) { io.println("{}", all[i](2)); }
     io.println("{}", all[1](5));
     Text<8> t = "abc";
-    Closure<str fn(), auto> say = [t]() => t[0..2];
+    Closure<str fn(), auto> say = [t] () => t[0..2];
     io.println("{}", say());
     io.println("{} {}", always(3.5)(), always(true)());
     fs.File file = try fs.create("target/grz_etapa6_a.txt") else { return; }
-    run([file]() => { io.println("lent"); });
+    run([file] () => { io.println("lent"); });
     fs.File g = try fs.create("target/grz_etapa6_b.txt") else { return; }
-    Closure<void fn(), auto> w = [g]() => { io.println("kept"); };
+    Closure<void fn(), auto> w = [g] () => { io.println("kept"); };
     run(w);
     Closure<void fn(), auto> z = w;
     z();
@@ -119,7 +119,7 @@ void main() {
     io.println("{turns}");
     fs.File lent = try fs.create("target/grz_etapa6_c.txt") else { return; }
     fs.File last = try fs.create("target/grz_etapa6_d.txt") else { return; }
-    Closure<void fn(), auto> both = [lent, last]() => { io.println("both"); };
+    Closure<void fn(), auto> both = [lent, last] () => { io.println("both"); };
     both();
     both = () => { io.println("none"); };
     both();

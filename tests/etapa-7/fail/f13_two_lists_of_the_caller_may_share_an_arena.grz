@@ -1,7 +1,7 @@
 // Rule 16: a function does not know where the lists it received ask for
 // memory, so it does not give two of them to two tasks.
 //
-// expect-error: E0501 @ 17
+// expect-error: E0501 @ 18
 // expect-errors: 1
 import std.list;
 import std.mem;
@@ -11,6 +11,7 @@ void grow(ref list.List<u32> xs) {
     try xs.push(1) else {
     }
 }
+
 void both(ref list.List<u32> a, ref list.List<u32> b) {
     task.Group workers = task.group();
     workers.spawn(() => grow(&a));

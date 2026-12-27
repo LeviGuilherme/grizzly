@@ -872,6 +872,10 @@ impl Walker<'_> {
                 self.expr(x);
                 self.pattern(p);
             }
+            ExprKind::Closure(c) => match &c.body {
+                ast::ClosureBody::Expr(x) => self.expr(x),
+                ast::ClosureBody::Block(b) => self.block(b),
+            },
             _ => {}
         }
     }
