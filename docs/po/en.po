@@ -22135,10 +22135,6 @@ msgid "Um canal não é fechado por ninguém. Ele se encerra quando a última po
 msgstr "A channel is not closed by anyone. It ends when the last sending end ceases to exist and the queue empties, and the ends cease to exist at `Drop`. The two classic defects of Go with channels, closing twice and sending to a closed channel, cannot be written down. The values ​​that were still in the queue when the channel ceases to exist end with it, with the `drop` of each."
 
 #: src/ch26-concorrencia.md
-msgid "Um canal sem nenhuma ponta de envio pode ser um canal que acabou, ou um que ainda não começou. A diferença é se já houve uma: antes de a primeira ser criada, quem recebe espera. Com as pontas de recebimento é igual."
-msgstr "A channel without any send ends may be a channel that has ended, or one that has not yet started. The difference is whether there has already been one: before the first one is created, whoever receives it waits. It's the same with the receiving ends."
-
-#: src/ch26-concorrencia.md
 msgid "Um `case tx.send(value)` que não foi o escolhido não gasta o valor: ele continua na variável. O `break` e o `continue` dentro de um caso são do laço em volta do `select`, como os de dentro de um `switch`."
 msgstr "A `case tx.send(value)` that was not chosen does not spend the value: it remains in the variable. The `break` and `continue` inside a case are from the loop around the `select`, like those inside a `switch`."
 
@@ -22489,3 +22485,7 @@ msgstr ""
 #: src/ch14-modulos.md
 msgid "Uma dependência é uma biblioteca: uma pasta com o seu próprio `grizzly.toml` e um `src/lib.grz`. O nome com que você a declara é o nome que ela dá a si mesma em `[package]`. Quando ele tem mais de uma palavra, elas são separadas por hífen, e o `import` usa sublinhado, como no nome de um arquivo: o pacote `wire-format` é importado com `import wire_format;`. `import ansi;` traz o `lib.grz` dela, e `import ansi.color;` traz o `src/color.grz`. Dentro da dependência, os caminhos de `import` são contados a partir do `src` dela, e não do seu: cada pacote só conhece os próprios módulos e as próprias dependências. As dependências de uma dependência entram no programa sem que você as declare, mas só ela as enxerga."
 msgstr "A dependency is a library: a folder with its own `grizzly.toml` and a `src/lib.grz`. The name you declare her with is the name she gives herself in `[package]`. When it has more than one word, they are separated by a hyphen, and `import` uses an underscore, as in the name of a file: the package `wire-format` is imported with `import wire_format;`. `import ansi;` brings her `lib.grz`, and `import ansi.color;` brings her `src/color.grz`. Within the dependency, `import`'s paths are counted from its `src`, not from yours: each package only knows its own modules and its own dependencies. The dependencies of a dependency enter the program without you declaring them, but only the program sees them."
+
+#: src/ch26-concorrencia.md
+msgid "Um canal sem nenhuma ponta de envio pode ser um canal que acabou, ou um que ainda não começou. A diferença é se já houve uma: antes de a primeira ser criada, quem recebe espera. Com as pontas de recebimento é igual. Por isso, quem cria tarefas num laço guarda uma ponta de cada lado até a última começar: sem ela, as primeiras tarefas podem terminar, e encerrar o canal, antes de as outras receberem as suas."
+msgstr ""
