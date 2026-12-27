@@ -158,7 +158,7 @@ impl FnEmitter<'_> {
         ));
         after.iter().for_each(|l| self.line(l));
         self.line(&format!(
-            "if (grz_k >= 0) {turn} = 2 * (uint64_t)grz_k + ({cases}[grz_k].kind == GRZ_WAIT_SEND && !grz_ok);"
+            "if (grz_k >= 0) {turn} = 2 * (uint64_t)grz_k + !grz_ok;"
         ));
         self.indent -= 1;
         self.line("}");

@@ -62,22 +62,28 @@ void many_ends() {
     Channel<u32, 8> work = {};
     Channel<u32, 8> done = {};
     task.Group workers = task.group();
-    for (k in 0..4) {
-        Sender<u32> output = work.sender();
-        workers.spawn([output] () => {
-            for (i in 0..5000) {
-                assert(output.send(1));
-            }
-        });
-        Receiver<u32> input = work.receiver();
-        Sender<u32> total = done.sender();
-        workers.spawn([input, total] () => {
-            u32 mine = 0;
-            while (input.receive() is some v) {
-                mine += v;
-            }
-            assert(total.send(mine));
-        });
+    {
+        // The first tasks may end before the last ones start: these ends keep
+        // the channel open until all of them have theirs.
+        Sender<u32> open = work.sender();
+        Receiver<u32> read = work.receiver();
+        for (k in 0..4) {
+            Sender<u32> output = work.sender();
+            workers.spawn([output] () => {
+                for (i in 0..5000) {
+                    assert(output.send(1));
+                }
+            });
+            Receiver<u32> input = work.receiver();
+            Sender<u32> total = done.sender();
+            workers.spawn([input, total] () => {
+                u32 mine = 0;
+                while (input.receive() is some v) {
+                    mine += v;
+                }
+                assert(total.send(mine));
+            });
+        }
     }
     Receiver<u32> totals = done.receiver();
     u32 sum = 0;
