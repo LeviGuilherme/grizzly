@@ -475,6 +475,8 @@ pub struct ConstInfo {
     pub span: Span,
     pub ty: Ty,
     pub value: ConstVal,
+    /// A variable of the module, of a type made to be shared (Chapter 26).
+    pub global: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

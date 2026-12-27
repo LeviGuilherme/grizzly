@@ -344,6 +344,8 @@ struct Checker<'a> {
     /// The variable that stands for each pool the function uses
     /// (`check/pools.rs`).
     pools: HashMap<StructId, LocalId>,
+    /// The same for the variables of the modules.
+    globals: HashMap<usize, LocalId>,
     /// Where each `const ref` parameter writes `const ref`, for the fix of
     /// `E0505`.
     const_refs: Vec<(LocalId, Span)>,
@@ -491,6 +493,7 @@ impl<'a> Checker<'a> {
             fn_uses: Vec::new(),
             held: Vec::new(),
             pools: HashMap::new(),
+            globals: HashMap::new(),
             closure: None,
             counts: None,
             closures: HashMap::new(),

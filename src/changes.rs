@@ -223,6 +223,12 @@ fn field_promise<'a>(sigs: &'a Sigs, e: &TExpr) -> Option<Promise<'a>> {
     Some((&field.name, field.promise.as_deref()?))
 }
 
+/// Whether a variable of a function stands for a pool.
+fn stands_for_pool(f: &TFn, id: usize) -> bool {
+    let l = &f.locals[id];
+    l.pool && !l.global
+}
+
 /// An interface of `std.mem`, whose functions give and take memory.
 fn std_iface(sigs: &Sigs, i: usize) -> bool {
     let module = sigs.ifaces[i].module;
@@ -320,7 +326,7 @@ impl Found {
                 }
                 TExprKind::Index { base, .. } | TExprKind::SliceOf { base, .. } => at = base,
                 TExprKind::Borrow(b) | TExprKind::ToDyn(b) => at = b,
-                TExprKind::Local(id) if f.locals[*id].pool => {
+                TExprKind::Local(id) if stands_for_pool(f, *id) => {
                     let Ty::Struct(s) = &at.ty else { return };
                     let field = first.map(|k| sigs.structs[s.0].fields[k].name.as_str());
                     let level = match field {
@@ -345,7 +351,7 @@ impl Found {
             Runs::Nothing => {}
         }
         match &e.kind {
-            TExprKind::Local(id) if f.locals[*id].pool => {
+            TExprKind::Local(id) if stands_for_pool(f, *id) => {
                 if let Ty::Struct(s) = &e.ty {
                     join(&mut self.set, &Set::from([(*s, Level::Reads)]));
                 }

@@ -106,6 +106,7 @@ impl Checker<'_> {
             read_only: false,
             span,
             pool: false,
+            global: false,
         });
         let id = self.locals.len() - 1;
         self.scopes

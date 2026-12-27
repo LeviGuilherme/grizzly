@@ -451,6 +451,8 @@ impl Checker<'_> {
     pub(super) fn const_value(&mut self, c: usize, span: Span) -> TExpr {
         let info = &self.sigs.consts[c];
         match &info.value {
+            ConstVal::Error => error_expr(span),
+            _ if info.global => self.global_local(c, span),
             ConstVal::Int(v) => {
                 let mut t = texpr(TExprKind::Int(*v), info.ty.clone(), span);
                 t.cval = Some(*v);
@@ -458,7 +460,6 @@ impl Checker<'_> {
             }
             ConstVal::Float(f) => texpr(TExprKind::Float(*f), info.ty.clone(), span),
             ConstVal::Bool(b) => texpr(TExprKind::Bool(*b), Ty::Bool, span),
-            ConstVal::Error => error_expr(span),
             ConstVal::Str(_)
             | ConstVal::Zero
             | ConstVal::Struct(_)

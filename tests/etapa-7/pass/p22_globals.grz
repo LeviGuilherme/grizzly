@@ -1,0 +1,55 @@
+// Rules 15 and 16: the variables of a module, that every task reaches.
+//
+// expect-stdout:
+// 100 true 42
+import std.io;
+import std.sync: Atomic, Channel, Receiver, Sender;
+import std.task;
+
+const u32 FIRST = 40;
+
+Atomic<u32> total = {};
+pub Atomic<bool> ready = sync.atomic(false);
+Atomic<u32> next = sync.atomic(FIRST + 1);
+Channel<u32, 4> numbers = {};
+
+void produce(const ref Sender<u32> output) {
+    for (_ in 0..100) {
+        assert(output.send(1));
+    }
+}
+
+void consume(const ref Receiver<u32> input) {
+    for (_ in 0..100) {
+        if (input.receive() is some n) {
+            _ = total.add(n);
+        }
+    }
+}
+
+// A name of the function comes before the one of the module.
+u32 hidden(u32 total) {
+    return total;
+}
+
+const ref Atomic<u32> which(bool first) {
+    if (first) {
+        return total;
+    }
+    return next;
+}
+
+void main() {
+    assert(!ready.get());
+    Sender<u32> output = numbers.sender();
+    Receiver<u32> input = numbers.receiver();
+    task.Group workers = task.group();
+    workers.spawn(() => consume(input));
+    workers.spawn(() => produce(output));
+    workers.spawn(() => ready.set(true));
+    workers.join();
+    _ = next.add(1);
+    assert(hidden(3) == 3);
+    assert(which(false).get() == 42);
+    io.println("{} {} {}", total.get(), ready.get(), next.get());
+}

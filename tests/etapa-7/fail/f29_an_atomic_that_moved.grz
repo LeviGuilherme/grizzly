@@ -1,0 +1,12 @@
+// Rule 1: an atomic is never copied, so the one that moved is gone.
+//
+// expect-error: E0503 @ 11
+// expect-errors: 1
+import std.sync: Atomic;
+
+void main() {
+    Atomic<u32> a = {};
+    Atomic<u32> b = a;
+    assert(b.get() == 0);
+    assert(a.get() == 0);
+}

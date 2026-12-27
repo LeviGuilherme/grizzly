@@ -32,6 +32,7 @@ impl Checker<'_> {
             TaskFn::Open | TaskFn::Send | TaskFn::Receive => {
                 return self.chan_call(f, args, span);
             }
+            TaskFn::Atomic(op) => return self.atomic_call(op, args, span),
             TaskFn::Leave => (
                 vec![
                     param("state", words(), ParamMode::Value),
@@ -65,6 +66,28 @@ impl Checker<'_> {
             param("flag", Ty::Bool, ParamMode::Value),
         ];
         self.builtin(Builtin::Task(f), "mem.channel", &params, ret, args, span)
+    }
+
+    /// One operation on the value of an `Atomic`, of any type `T`.
+    fn atomic_call(&mut self, op: AtomicOp, args: &[Expr], span: Span) -> TExpr {
+        let ExprKind::Borrow(place) = &args[0].kind else {
+            unreachable!("only the library calls `mem.atomic_*`")
+        };
+        let ty = self.expr(place, None).ty;
+        let mut params = vec![param("place", ty.clone(), ParamMode::Ref)];
+        params.extend(
+            ["value", "other"]
+                .iter()
+                .take(args.len() - 1)
+                .map(|n| param(n, ty.clone(), ParamMode::Value)),
+        );
+        let ret = match op {
+            AtomicOp::Set => Ty::Void,
+            AtomicOp::Compare => Ty::Bool,
+            _ => ty,
+        };
+        let all = Builtin::Task(TaskFn::Atomic(op));
+        self.builtin(all, "mem.atomic", &params, ret, args, span)
     }
 
     /// `mem.task_start(group, work, priority)`: `work` is a closure with no

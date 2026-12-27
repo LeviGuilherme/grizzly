@@ -296,6 +296,8 @@ pub struct FieldDecl {
 #[derive(Debug, Clone)]
 pub struct ConstDecl {
     pub is_pub: bool,
+    /// A variable of the module, written without `const` (Chapter 26).
+    pub global: bool,
     pub ty: TypeExpr,
     pub name: String,
     pub name_span: Span,

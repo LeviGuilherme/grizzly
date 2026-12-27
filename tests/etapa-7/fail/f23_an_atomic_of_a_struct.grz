@@ -1,0 +1,22 @@
+// Rule 1: an atomic holds an integer of up to 64 bits or a `bool`.
+//
+// expect-error: E0205 @ 17
+// expect-error: E0205 @ 18
+// expect-error: E0205 @ 19
+// expect-error: E0205 @ 20
+// expect-errors: 4
+import std.sync: Atomic;
+
+struct Point {
+    i32 x;
+    i32 y;
+}
+
+void main() {
+    Atomic<u32> fine = {};
+    Atomic<Point> a = {};
+    Atomic<f32> b = {};
+    Atomic<rune> c = {};
+    auto d = sync.atomic("text");
+    assert(fine.get() == 0);
+}
