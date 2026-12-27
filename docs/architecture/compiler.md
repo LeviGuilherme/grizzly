@@ -159,4 +159,5 @@ A module uses only modules of its own phase or of an earlier one (`span`, `diag`
 - [ADR-0047](../adr/0047-a-pool-is-written-as-a-struct-of-the-library-and-the-compile.md): how a pool becomes a struct, its handle and the pools each function changes.
 - [ADR-0048](../adr/0048-a-type-says-how-its-values-end-and-a-place-left-empty-says-s.md): how the end of a value is written, the byte of a value with `Drop` and the check of `Linear`.
 - [ADR-0052](../adr/0052-a-task-has-its-own-stack-over-a-few-threads-and-only-the-pro.md): tasks, and what a program that uses none does not carry.
+- [ADR-0062](../adr/0062-a-trap-may-end-one-task-and-a-stuck-group-is-found-while-oth.md): what a task owns is listed only in a program with a supervised group, and each task is told which ends of channels it gets.
 - [ADR-0053](../adr/0053-a-channel-lives-where-it-was-made-and-what-crosses-to-a-task.md): channels, `select` and what crosses to a task.

@@ -26,8 +26,8 @@
 - [x] T013 `src/driver.rs`: `--schedules`, `--seed` and the report
 
 ## Phase 6: Docs and close (M6)
-- [ ] T014 The `Tasks` workflow, the editor, `grizzly help`, the three translations
-- [ ] T015 The ADR, `docs/architecture/`, the checks of the protocol, the pull request
+- [x] T014 The `Tasks` workflow, the editor, `grizzly help`, the three translations
+- [x] T015 The ADR, `docs/architecture/`, the checks of the protocol, the pull request
 
 ## Order
 
