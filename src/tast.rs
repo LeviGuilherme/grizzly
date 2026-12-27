@@ -387,6 +387,10 @@ pub enum TaskFn {
     Select,
     /// A value that a `select` sent: its place is left empty.
     Sent,
+    /// `mem.lock_take(state)`: waits for a `Mutex`.
+    Take,
+    /// `mem.lock_free(state)`: gives it to who waits, if someone does.
+    Free,
     /// `mem.atomic_get(value)` and the others: the first argument is the
     /// place, by reference.
     Atomic(AtomicOp),
@@ -421,6 +425,8 @@ impl TaskFn {
             "chan_leave" => TaskFn::Leave,
             "chan_send" => TaskFn::Send,
             "chan_receive" => TaskFn::Receive,
+            "lock_take" => TaskFn::Take,
+            "lock_free" => TaskFn::Free,
             "atomic_get" => TaskFn::Atomic(AtomicOp::Get),
             "atomic_set" => TaskFn::Atomic(AtomicOp::Set),
             "atomic_swap" => TaskFn::Atomic(AtomicOp::Swap),

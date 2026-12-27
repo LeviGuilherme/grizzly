@@ -126,3 +126,24 @@ pub struct Atomic<T> : Zero {
 pub Atomic<T> atomic<T>(T value) {
     return { .value = value };
 }
+
+/// A value of any type that one task at a time reaches, inside `lock`.
+pub struct Mutex<T> : Zero {
+    @cell
+    u64[3] state;
+    @cell
+    T value;
+
+    /// Waits until no other task has the value, runs the function with it,
+    /// and gives what the function gives.
+    pub R lock<R, F: R fn(ref T)>(const ref Self mutex, F work) {
+        mem.lock_take(mutex.state);
+        defer mem.lock_free(mutex.state);
+        return work(&mutex.value);
+    }
+}
+
+/// A lock with a value in it, which starts free.
+pub Mutex<T> mutex<T>(T value) {
+    return { .value = value };
+}

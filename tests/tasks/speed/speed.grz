@@ -1,5 +1,5 @@
 // The same work as speed.go: `speed <what> <times>` (tests/tasks/speed.py).
-import std.sync: Channel, Receiver, Sender;
+import std.sync: Atomic, Channel, Mutex, Receiver, Sender;
 import std.task;
 import std.text;
 import std.time;
@@ -86,6 +86,43 @@ void stream(u32 times) {
     group.join();
 }
 
+/// A lock that nobody else wants.
+void lock(u32 times) {
+    Mutex<u32> count = {};
+    for (_ in 0..times) {
+        count.lock(n => {
+            n += 1;
+        });
+    }
+    assert(count.lock(n => n) == times);
+}
+
+/// A lock that four tasks want, `times` in all.
+void contend(u32 times) {
+    Mutex<u32> count = {};
+    task.Group group = task.group();
+    for (_ in 0..4) {
+        group.spawn(() => {
+            for (_ in 0..times / 4) {
+                count.lock(n => {
+                    n += 1;
+                });
+            }
+        });
+    }
+    group.join();
+    assert(count.lock(n => n) == times);
+}
+
+/// Sums to one atomic.
+void add(u32 times) {
+    Atomic<u32> count = {};
+    for (_ in 0..times) {
+        _ = count.add(1);
+    }
+    assert(count.get() == times);
+}
+
 /// Tasks that are all asleep at once.
 void asleep(u32 times) {
     task.Group group = task.group();
@@ -103,6 +140,9 @@ void!text.ParseError main(const str[] args) {
         case "start": start(times);
         case "stream": stream(times);
         case "asleep": asleep(times);
-        case _: panic("ping, start, stream or asleep");
+        case "lock": lock(times);
+        case "contend": contend(times);
+        case "add": add(times);
+        case _: panic("what is measured comes first");
     }
 }

@@ -54,6 +54,17 @@ typedef struct grz_chan {
     grz_waiters_t receiving, sending;
 } grz_chan_t;
 
+/* What a `Mutex<T>` is besides its value. The word is 0 when it is free, 1 when
+ * a task has it, and 2 when others may wait too. */
+typedef struct grz_guard {
+    atomic_uint word;
+    grz_lock_t lock;
+    grz_waiters_t waiting;
+} grz_guard_t;
+
+/* A `Mutex` has three words for it. */
+_Static_assert(sizeof(grz_guard_t) <= 3 * sizeof(uint64_t), "the state of a mutex");
+
 /* A `Channel` has twelve words for it, and an address that a word can hold. */
 _Static_assert(sizeof(grz_chan_t) <= 12 * sizeof(uint64_t), "the state of a channel");
 
@@ -95,6 +106,22 @@ bool grz_chan_wait(grz_chan_t *c, void *value, bool send, const char *file, int 
 /* The number of the case that happened, or -1 for the `default`. `ok` is
  * false when a channel is over. */
 int grz_select(grz_case_t *cases, int n, bool has_default, bool *ok, const char *file, int line);
+
+/* A `Mutex`: only one that others want costs a call. */
+void grz_guard_wait(grz_guard_t *g, const char *file, int line);
+void grz_guard_next(grz_guard_t *g);
+static inline void grz_guard_take(grz_guard_t *g, const char *file, int line) {
+    unsigned none = 0;
+    if (!atomic_compare_exchange_strong_explicit(&g->word, &none, 1, memory_order_acquire, memory_order_relaxed)) {
+        grz_guard_wait(g, file, line);
+    }
+}
+static inline void grz_guard_free(grz_guard_t *g) {
+    unsigned held = 1;
+    if (!atomic_compare_exchange_strong_explicit(&g->word, &held, 0, memory_order_release, memory_order_relaxed)) {
+        grz_guard_next(g);
+    }
+}
 
 /* Nanoseconds of a clock that never goes back. */
 int64_t grz_now(void);

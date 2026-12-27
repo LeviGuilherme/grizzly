@@ -37,6 +37,7 @@ pub fn check_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Diags {
     let changes = Changes::find(sigs, fns);
     let with = with_pools(sigs, fns, &changes);
     let fns = with.as_deref().unwrap_or(fns);
+    let locked = given_to_locks(sigs);
     let given = Given {
         fns: fns
             .iter()
@@ -46,6 +47,11 @@ pub fn check_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Diags {
         pooled: fns
             .iter()
             .filter(|f| !changes.of(f.id).is_empty() && sigs.holds_refs(&sigs.fns[f.id].ret))
+            .map(|f| (f.id, f))
+            .collect(),
+        locked: fns
+            .iter()
+            .filter(|f| locked.contains(&f.id) && sigs.holds_refs(&sigs.fns[f.id].ret))
             .map(|f| (f.id, f))
             .collect(),
         changes,
@@ -75,7 +81,42 @@ pub fn check_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Diags {
         }
         diags.extend(found);
     }
+    for &f in given.locked.keys().collect::<BTreeSet<_>>() {
+        if given.origins(sigs, f, sources).is_none_or(|o| o.own) {
+            diags.push(leaves_the_lock(sigs.fns[f].span));
+        }
+    }
     diags
+}
+
+/// Whether a function is one of `std.sync` that runs another with what a
+/// `Mutex` protects.
+fn is_lock(sigs: &Sigs, f: usize) -> bool {
+    let f = &sigs.fns[f];
+    matches!(f.name.as_str(), "lock" | "lock_both") && sigs.modules[f.module].key == "std.sync"
+}
+
+/// The functions that receive what a `Mutex` protects.
+fn given_to_locks(sigs: &Sigs) -> BTreeSet<usize> {
+    let mut out = BTreeSet::new();
+    for (_, f) in sigs.fns.all().filter(|(id, _)| is_lock(sigs, *id)) {
+        if let Some(Ty::Struct(s)) = f.params.last().map(|p| &p.ty) {
+            out.extend(sigs.structs[s.0].closure.as_ref().map(|c| c.f));
+        }
+    }
+    out
+}
+
+/// `E0504`: the value of a `Mutex` is reached only while it is locked.
+fn leaves_the_lock(at: Span) -> Diagnostic {
+    Diagnostic::new(
+        "E0504",
+        at,
+        "what `lock` gives refers to the value it protects",
+    )
+    .label("the reference would outlive the lock")
+    .note("another task may change the value as soon as `lock` ends")
+    .help("give a copy of what is needed, or finish the work inside the closure")
 }
 
 /// The functions with a variable for each pool of the program they or the
@@ -113,6 +154,8 @@ struct Given<'a> {
     /// The functions that use pools and give references, which may refer
     /// into them.
     pooled: HashMap<usize, &'a TFn>,
+    /// The functions given to a lock whose result holds references.
+    locked: HashMap<usize, &'a TFn>,
     /// What each function does to the pools.
     changes: Changes,
     origins: RefCell<HashMap<usize, Option<Origins>>>,
@@ -121,6 +164,9 @@ struct Given<'a> {
 #[derive(Debug, Clone, Default)]
 struct Origins {
     from: BTreeSet<(usize, Vec<usize>)>,
+    /// The result refers to a parameter that came by reference, and not only
+    /// to what the parameter refers to.
+    own: bool,
     /// The result refers to a variable of the function itself.
     gone: bool,
     /// So does what the function stores in a parameter.
@@ -133,7 +179,8 @@ impl Given<'_> {
     /// None for a function that is not one of these, or that calls itself:
     /// its result may come from anything it received.
     fn origins(&self, sigs: &Sigs, f: usize, sources: &SourceMap) -> Option<Origins> {
-        let body = self.fns.get(&f).or_else(|| self.pooled.get(&f))?;
+        let all = [&self.fns, &self.pooled, &self.locked];
+        let body = all.iter().find_map(|m| m.get(&f))?;
         if let Some(known) = self.origins.borrow().get(&f) {
             return known.clone();
         }
@@ -1208,6 +1255,7 @@ impl Checker<'_> {
                     self.origins.from.insert((k, l.place.path.clone()));
                 }
                 Some(k) if self.f.locals[l.place.root].by_ref => {
+                    self.origins.own |= !self.sigs.fns[self.f.id].params[k].captured;
                     self.origins.from.insert((k, Vec::new()));
                 }
                 _ => self.origins.gone |= !l.external && !self.is_dyn_place(&l.place),
@@ -3346,6 +3394,15 @@ impl Checker<'_> {
     fn gone_with_call(&mut self, f: usize, fname: &str, at: Span) {
         let module = self.sigs.fns[f].module;
         if !crate::modules::is_std(&self.sigs.modules[module].key) {
+            return;
+        }
+        // A `fn` value may give any part of what it receives.
+        let work = self.sigs.fns[f].params.last().map(|p| &p.ty);
+        if let (true, Some(Ty::Fn(work))) = (is_lock(self.sigs, f), work) {
+            let into = |p: &(ParamMode, Ty)| self.sigs.can_point_into(&work.ret, &p.1);
+            if work.params.iter().any(into) {
+                self.push(leaves_the_lock(at));
+            }
             return;
         }
         let msg = match self.given.origins(self.sigs, f, self.sources) {
