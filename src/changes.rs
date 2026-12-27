@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 use crate::ast::ParamMode;
 use crate::diag::{Diagnostic, Diags};
+use crate::locks::Locks;
 use crate::pools::{CLEAR, VALUES};
 use crate::sigs::{ConstVal, Sigs};
 use crate::span::Span;
@@ -48,7 +49,7 @@ fn join(into: &mut Set, from: &Set) -> bool {
 }
 
 /// What a call may run, besides what its arguments do.
-enum Runs {
+pub enum Runs {
     Fn(usize),
     /// A function known only when the program runs.
     Unknown,
@@ -166,7 +167,7 @@ impl Changes {
     }
 }
 
-fn runs(sigs: &Sigs, e: &TExpr) -> Runs {
+pub fn runs(sigs: &Sigs, e: &TExpr) -> Runs {
     let promised = |p: Option<Vec<StructId>>| p.map_or(Runs::Unknown, Runs::Promised);
     match &e.kind {
         // The function a bound asks of a `T`: the template is checked before
@@ -237,9 +238,9 @@ fn std_iface(sigs: &Sigs, i: usize) -> bool {
 
 /// What one function does itself, and the functions it runs.
 #[derive(Default)]
-struct Found {
+pub struct Found {
     set: Set,
-    calls: HashSet<usize>,
+    pub calls: HashSet<usize>,
     unknown: bool,
     promised: Vec<Vec<StructId>>,
     /// The `drop` functions among `calls` that run where a value ends.
@@ -248,7 +249,7 @@ struct Found {
 }
 
 impl Found {
-    fn function(&mut self, sigs: &Sigs, f: &TFn) {
+    pub fn function(&mut self, sigs: &Sigs, f: &TFn) {
         // The library puts a value in a place that has none and takes it out
         // of one: it ends where the program receives it.
         let ends = !sigs.of_pool(f.id) || sigs.fns[f.id].name == CLEAR;
@@ -441,9 +442,9 @@ impl Found {
     }
 }
 
-/// What each function does to pools, by the place of its name: a line
-/// `changes Tasks` and a line `edits Later`, as `grizzly doc` and the editor
-/// show them.
+/// What each function does to pools and to locks, by the place of its name:
+/// lines as `changes Tasks`, `edits Later`, `locks total` and `may wait`, as
+/// `grizzly doc` and the editor show them.
 pub type Notes = HashMap<Span, String>;
 
 thread_local! {
@@ -460,9 +461,10 @@ pub fn take_kept() -> Notes {
     KEPT.with(|k| k.take())
 }
 
-pub fn notes(sigs: &Sigs, fns: &[TFn], changes: &Changes) -> Notes {
+pub fn notes(sigs: &Sigs, fns: &[TFn]) -> Notes {
+    let (changes, locks) = (Changes::find(sigs, fns), Locks::find(sigs, fns));
     let mut sets: HashMap<Span, Set> = HashMap::new();
-    if changes.none() {
+    if changes.none() && locks.none() {
         return Notes::new();
     }
     // The versions of a template are one function for who reads it.
@@ -501,7 +503,13 @@ pub fn notes(sigs: &Sigs, fns: &[TFn], changes: &Changes) -> Notes {
     for f in fns {
         let info = &sigs.fns[f.id];
         if let Some(set) = sets.remove(&info.span) {
-            let text = written(info.module, &set);
+            let mut text = written(info.module, &set);
+            for line in locks.lines(sigs, f.id) {
+                if !text.is_empty() {
+                    text.push('\n');
+                }
+                text += &line;
+            }
             if !text.is_empty() {
                 out.insert(info.span, text);
             }
@@ -512,14 +520,15 @@ pub fn notes(sigs: &Sigs, fns: &[TFn], changes: &Changes) -> Notes {
 
 /// `E0205` and `E0704`: a function that does not keep the promise of the
 /// field it goes to, or of the interface that asks for it.
-pub fn broken(sigs: &Sigs, fns: &[TFn], changes: &Changes) -> Diags {
+pub fn broken(sigs: &Sigs, fns: &[TFn], changes: &Changes, locks: &Locks) -> Diags {
     let mut diags = Diags::default();
-    if changes.none() {
+    if changes.none() && locks.none() {
         return diags;
     }
+    let made = Made { changes, locks };
     for f in fns {
         let mut stored = |field: Promise, v: &TExpr| {
-            if let Some(d) = not_kept(sigs, changes, field, v) {
+            if let Some(d) = not_kept(sigs, &made, field, v) {
                 diags.push(d);
             }
         };
@@ -571,7 +580,7 @@ pub fn broken(sigs: &Sigs, fns: &[TFn], changes: &Changes) -> Diags {
         });
     }
     for c in &sigs.consts {
-        in_const(sigs, changes, &c.ty, &c.value, c.span, &mut diags);
+        in_const(sigs, &made, &c.ty, &c.value, c.span, &mut diags);
     }
     for (ty, iface) in implemented(sigs) {
         for asked in sigs.table_fns(iface) {
@@ -581,19 +590,19 @@ pub fn broken(sigs: &Sigs, fns: &[TFn], changes: &Changes) -> Diags {
             let Some(f) = sigs.table_fn(&ty, iface, asked) else {
                 continue;
             };
-            if let Some(pool) = more_than(&changes.of(f), promise) {
-                let (name, pool) = (&asked.name, &sigs.structs[pool.0].name);
+            if let Some(does) = made.breaks(sigs, f, promise) {
+                let name = &asked.name;
                 diags.push(
                     Diagnostic::new(
                         "E0704",
                         sigs.fns[f].span,
                         format!(
-                            "`{name}` is {} in `{}`, and this one changes the pool `{pool}`",
+                            "`{name}` is {} in `{}`, and this one {does}",
                             shown(sigs, promise),
                             sigs.ifaces[iface].name
                         ),
                     )
-                    .label(format!("changes `{pool}`")),
+                    .label("does more than the promise"),
                 );
             }
         }
@@ -631,12 +640,25 @@ fn shown(sigs: &Sigs, promise: &[StructId]) -> String {
     format!("`@changes({})`", names.join(", "))
 }
 
-fn not_kept(
-    sigs: &Sigs,
-    changes: &Changes,
-    (field, promise): Promise,
-    v: &TExpr,
-) -> Option<Diagnostic> {
+/// What the functions of the program were found to do.
+struct Made<'a> {
+    changes: &'a Changes,
+    locks: &'a Locks,
+}
+
+impl Made<'_> {
+    /// What a function does that the promise leaves out.
+    fn breaks(&self, sigs: &Sigs, f: usize, promise: &[StructId]) -> Option<String> {
+        if let Some(pool) = more_than(&self.changes.of(f), promise) {
+            let name = &sigs.structs[pool.0].name;
+            return Some(format!("changes the pool `{name}`"));
+        }
+        // `@changes` says nothing of locks.
+        promise.is_empty().then(|| self.locks.impure(f)).flatten()
+    }
+}
+
+fn not_kept(sigs: &Sigs, made: &Made, (field, promise): Promise, v: &TExpr) -> Option<Diagnostic> {
     let says = shown(sigs, promise);
     let given = match &v.kind {
         TExprKind::Zero => return None,
@@ -665,27 +687,19 @@ fn not_kept(
             .help("give the name of a function or a closure, or a field with the same promise"),
         );
     };
-    let pool = more_than(&changes.of(f), promise)?;
-    let pool = &sigs.structs[pool.0].name;
+    let does = made.breaks(sigs, f, promise)?;
     Some(
         Diagnostic::new(
             "E0205",
             v.span,
-            format!("`{field}` is {says}, and this function changes the pool `{pool}`"),
+            format!("`{field}` is {says}, and this function {does}"),
         )
-        .label(format!("changes `{pool}`")),
+        .label("does more than the promise"),
     )
 }
 
 /// The functions kept in the value of a constant.
-fn in_const(
-    sigs: &Sigs,
-    changes: &Changes,
-    ty: &Ty,
-    value: &ConstVal,
-    span: Span,
-    diags: &mut Diags,
-) {
+fn in_const(sigs: &Sigs, made: &Made, ty: &Ty, value: &ConstVal, span: Span, diags: &mut Diags) {
     match (ty, value) {
         (Ty::Struct(s), ConstVal::Struct(values)) => {
             for (field, v) in sigs.structs[s.0].fields.iter().zip(values) {
@@ -696,24 +710,24 @@ fn in_const(
                         continue;
                     };
                     let f = &c.f;
-                    if let Some(pool) = more_than(&changes.of(*f), promise) {
-                        let (says, pool) = (shown(sigs, promise), &sigs.structs[pool.0].name);
+                    if let Some(does) = made.breaks(sigs, *f, promise) {
+                        let says = shown(sigs, promise);
                         let message = format!(
-                            "`{}` is {says}, and `{}` changes the pool `{pool}`",
+                            "`{}` is {says}, and `{}` {does}",
                             field.name, sigs.fns[*f].name
                         );
                         diags.push(
                             Diagnostic::new("E0205", span, message)
-                                .label(format!("changes `{pool}`")),
+                                .label("does more than the promise"),
                         );
                     }
                 }
-                in_const(sigs, changes, &field.ty, v, span, diags);
+                in_const(sigs, made, &field.ty, v, span, diags);
             }
         }
         (Ty::Array(t, _), ConstVal::Array(items)) => {
             for v in items {
-                in_const(sigs, changes, t, v, span, diags);
+                in_const(sigs, made, t, v, span, diags);
             }
         }
         _ => {}

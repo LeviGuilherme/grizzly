@@ -1,0 +1,43 @@
+// Rules 10 and 11: the same lock while it is held, and two locks of the same
+// field, which only `lock_both` takes.
+//
+// expect-error: E0511 @ 24
+// expect-error: E0511 @ 33
+// expect-error: E0511 @ 37
+// expect-errors: 3
+import std.sync: Mutex;
+
+struct Account {
+    Mutex<u32> balance;
+}
+
+Mutex<u32> total = {};
+
+void add(u32 n) {
+    total.lock(t => {
+        t += n;
+    });
+}
+
+void move(const ref Account source, const ref Account target, u32 amount) {
+    source.balance.lock(a => {
+        target.balance.lock(b => {
+            a -= amount;
+            b += amount;
+        });
+    });
+}
+
+void main() {
+    total.lock(t => {
+        add(t);
+    });
+    Mutex<u32> here = {};
+    here.lock(a => {
+        here.lock(b => {
+            b += a;
+        });
+    });
+    Account[2] all = {};
+    move(all[0], all[1], 0);
+}

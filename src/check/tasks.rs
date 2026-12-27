@@ -43,6 +43,10 @@ impl Checker<'_> {
             TaskFn::Take | TaskFn::Free => {
                 (vec![param("state", words(), ParamMode::Value)], Ty::Void)
             }
+            TaskFn::TakeBoth => {
+                let state = |n| param(n, words(), ParamMode::Value);
+                (vec![state("a"), state("b")], Ty::Void)
+            }
             TaskFn::Group => (vec![], Ty::Int(IntTy::Usize)),
             TaskFn::Stop | TaskFn::Join => (vec![group()], Ty::Void),
             TaskFn::Stopping => (vec![], Ty::Bool),

@@ -389,6 +389,9 @@ pub enum TaskFn {
     Sent,
     /// `mem.lock_take(state)`: waits for a `Mutex`.
     Take,
+    /// `mem.lock_both(state, state)`: waits for two, in the order they are in
+    /// memory; trap `contract` when they are one.
+    TakeBoth,
     /// `mem.lock_free(state)`: gives it to who waits, if someone does.
     Free,
     /// `mem.atomic_get(value)` and the others: the first argument is the
@@ -426,6 +429,7 @@ impl TaskFn {
             "chan_send" => TaskFn::Send,
             "chan_receive" => TaskFn::Receive,
             "lock_take" => TaskFn::Take,
+            "lock_both" => TaskFn::TakeBoth,
             "lock_free" => TaskFn::Free,
             "atomic_get" => TaskFn::Atomic(AtomicOp::Get),
             "atomic_set" => TaskFn::Atomic(AtomicOp::Set),

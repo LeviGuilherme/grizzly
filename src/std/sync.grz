@@ -147,3 +147,13 @@ pub struct Mutex<T> : Zero {
 pub Mutex<T> mutex<T>(T value) {
     return { .value = value };
 }
+
+/// Takes two locks of one type, in an order that is the same whichever comes
+/// first, and runs the function with the two values. The same lock twice is
+/// the trap `contract`.
+pub R lock_both<T, R, F: R fn(ref T, ref T)>(const ref Mutex<T> a, const ref Mutex<T> b, F work) {
+    mem.lock_both(a.state, b.state);
+    defer mem.lock_free(a.state);
+    defer mem.lock_free(b.state);
+    return work(&a.value, &b.value);
+}

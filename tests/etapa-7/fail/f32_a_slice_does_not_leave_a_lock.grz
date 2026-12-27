@@ -1,11 +1,12 @@
 // Rule 7: a slice of what a lock protects does not leave it either.
 //
-// expect-error: E0504 @ 14
 // expect-error: E0504 @ 15
-// expect-error: E0508 @ 18
-// expect-error: E0504 @ 21
-// expect-error: E0504 @ 23
-// expect-errors: 5
+// expect-error: E0504 @ 16
+// expect-error: E0508 @ 19
+// expect-error: E0504 @ 22
+// expect-error: E0504 @ 24
+// expect-error: E0511 @ 24
+// expect-errors: 6
 import std.sync: Mutex;
 
 Mutex<u32[4]> last = {};

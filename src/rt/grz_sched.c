@@ -1291,6 +1291,12 @@ void grz_guard_wait(grz_guard_t *g, const char *file, int line) {
     grz_leave(GRZ_LEAVING, "`lock`, another task has it", file, line);
 }
 
+void grz_guard_both(grz_guard_t *a, grz_guard_t *b, const char *file, int line) {
+    if (a == b) grz_sched_trap("contract", file, line);
+    grz_guard_take((uintptr_t)a < (uintptr_t)b ? a : b, file, line);
+    grz_guard_take((uintptr_t)a < (uintptr_t)b ? b : a, file, line);
+}
+
 /* Gives the lock to who waits for it the longest. */
 void grz_guard_next(grz_guard_t *g) {
     grz_lock(&g->lock);

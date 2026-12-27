@@ -1206,8 +1206,7 @@ fn compile_saving(
     };
     if crate::names::is_on() {
         crate::uses::note(&table, &program, sources);
-        let changes = crate::changes::Changes::find(&table, &fns);
-        let notes = crate::changes::notes(&table, &fns, &changes);
+        let notes = crate::changes::notes(&table, &fns);
         crate::lsp::keep(&table, &program, sources, &notes, crate::names::take());
     }
     let mut all = load_diags;
@@ -1243,8 +1242,7 @@ fn compile_saving(
         })
         .collect();
     if mode == Mode::Check {
-        let changes = crate::changes::Changes::find(&table, &fns);
-        crate::changes::keep(crate::changes::notes(&table, &fns, &changes));
+        crate::changes::keep(crate::changes::notes(&table, &fns));
         return Ok((Vec::new(), tests));
     }
     // The tests are checked with the program, but a build leaves them out,
@@ -1265,8 +1263,7 @@ fn compile_saving(
         fields::FieldRanges::default()
     };
     if let Some((dir, release)) = summaries {
-        let changes = crate::changes::Changes::find(&table, &fns);
-        let notes = crate::changes::notes(&table, &fns, &changes);
+        let notes = crate::changes::notes(&table, &fns);
         cache::save_summaries(dir, &program, sources, &table, &notes, release)
             .map_err(Failure::Io)?;
     }

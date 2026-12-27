@@ -1,0 +1,51 @@
+// Rule 13: a function known only when the program runs, called while a lock
+// is held, may take any lock, unless it promises not to.
+//
+// expect-error: E0511 @ 35
+// expect-error: E0511 @ 39
+// expect-error: E0511 @ 42
+// expect-error: E0511 @ 45
+// expect-errors: 4
+import std.sync: Mutex;
+
+struct Rule {
+    bool fn(u32) test;
+    @pure
+    bool fn(u32) quick;
+    @changes(Seen)
+    bool fn(u32) counted;
+}
+
+pool Seen : u32[4];
+
+interface Size {
+    u32 size(const ref Self value);
+}
+
+Mutex<u32> total = {};
+
+bool passes(Rule rule, u32 n) {
+    return rule.test(n);
+}
+
+void apply(Rule rule, ref dyn Size thing) {
+    bool ok = rule.test(1);
+    total.lock(t => {
+        t += 1;
+        ok = rule.test(t);
+        ok = rule.quick(t);
+    });
+    total.lock(t => {
+        ok = rule.counted(t);
+    });
+    total.lock(t => {
+        t = thing.size();
+    });
+    total.lock(t => {
+        ok = passes(rule, t);
+    });
+    assert(ok);
+}
+
+void main() {
+}

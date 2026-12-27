@@ -116,6 +116,8 @@ static inline void grz_guard_take(grz_guard_t *g, const char *file, int line) {
         grz_guard_wait(g, file, line);
     }
 }
+/* Two at once: the order is the one of their addresses, whoever asks. */
+void grz_guard_both(grz_guard_t *a, grz_guard_t *b, const char *file, int line);
 static inline void grz_guard_free(grz_guard_t *g) {
     unsigned held = 1;
     if (!atomic_compare_exchange_strong_explicit(&g->word, &held, 0, memory_order_release, memory_order_relaxed)) {
