@@ -1,0 +1,45 @@
+E0213: A case of `select` without the `else` of the closed channel
+
+The Grizzly Language, Chapter 25, and Appendix C.
+
+An example of the error:
+
+    import std.io;
+    import std.sync: Channel, Receiver;
+    import std.time;
+
+    void main() {
+        Channel<u32, 1> channel = {};
+        Receiver<u32> input = channel.receiver();
+        time.Timer timer = time.timer(time.ms(20));
+        select {
+            case input.receive() is some v {
+                io.println("{v}");
+            }
+            case timer.done() {
+                io.println("nothing came");
+            }
+        }
+    }
+
+The same program, fixed:
+
+    import std.io;
+    import std.sync: Channel, Receiver;
+    import std.time;
+
+    void main() {
+        Channel<u32, 1> channel = {};
+        Receiver<u32> input = channel.receiver();
+        time.Timer timer = time.timer(time.ms(20));
+        select {
+            case input.receive() is some v {
+                io.println("{v}");
+            } else {
+                io.println("nobody sends any more");
+            }
+            case timer.done() {
+                io.println("nothing came");
+            }
+        }
+    }

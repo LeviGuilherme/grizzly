@@ -37,9 +37,11 @@ Grizzly é para estudantes e para quem quer aprender como um computador funciona
 
 Grizzly foi feito para programas limitados por CPU e por memória: firmware, drivers, núcleos de sistema operacional, bancos de dados, núcleos numéricos e bibliotecas de baixo nível. O compilador gera C11, e isso tem duas consequências práticas para quem mantém um produto. A primeira é que Grizzly roda em qualquer lugar onde exista um compilador C, do menor microcontrolador ao servidor. A segunda é que a adoção pode ser gradual: um módulo em Grizzly chama e é chamado por código C já existente, sem camada de adaptação e sem custo em execução.
 
-### Desenvolvedores de código aberto
+### Quem quer ler o código e participar
 
-Grizzly é para quem quer construir a própria linguagem, suas ferramentas, suas bibliotecas e sua comunidade. O compilador, a especificação e este livro são abertos, e contribuições são bem-vindas.
+Grizzly é para quem quer ver por dentro a linguagem que usa. O código-fonte do compilador, das ferramentas e deste livro é público: você pode ler, usar, estudar e modificar tudo. A licença só não permite oferecer o Grizzly num produto ou serviço comercial que concorra com ele, e cada versão passa a valer sob a licença Apache 2.0 dois anos depois de publicada. Por isso dizemos que o Grizzly tem o código-fonte disponível, e não que é código aberto. Os programas que você compila com ele são seus, sem nenhuma obrigação com o projeto.
+
+A participação abre em duas fases. Enquanto a linguagem está sendo definida, até a versão 1.2.0, o que mais ajuda é evidência: o relato de um defeito, um programa que compila e quebra uma garantia, um caso para a suíte de testes ou um programa para a suíte de desempenho. A partir da versão 1.2.0, mudanças no compilador, nas ferramentas e na própria linguagem são bem-vindas, cada uma revisada antes de entrar. Nas duas fases, os princípios da linguagem ficam com o autor dela. O arquivo `CONTRIBUTING.md`, no repositório, diz como participar em cada fase.
 
 ### Pessoas que valorizam velocidade e estabilidade
 

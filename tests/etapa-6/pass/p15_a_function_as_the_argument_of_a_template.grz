@@ -57,9 +57,9 @@ void main() {
     io.println("{}", count(items, test));
     u32 calls = 0;
     sort(&items, (a, b) => {
-            calls += 1;
-            return a < b;
-        });
+        calls += 1;
+        return a < b;
+    });
     io.println("{} {} {} {}", items[0], items[1], items[2], calls > 0);
     bool[3] flags = each(items, x => x == 2);
     io.println("{} {} {}", flags[0], flags[1], flags[2]);

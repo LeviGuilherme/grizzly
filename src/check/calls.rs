@@ -1182,7 +1182,7 @@ impl Checker<'_> {
                 return error_expr(a.span);
             };
             let span = a.span;
-            if let Ty::Slice(elem, _) = &p.ty {
+            if let Ty::Slice(elem, View::Mut) = &p.ty {
                 // `&buffer` for a `ref u8[]`: a slice of all of `buffer` that
                 // can change it; `&a[i..j]` is already one.
                 if let ExprKind::Slice(base, lo, hi) = &inner.kind {

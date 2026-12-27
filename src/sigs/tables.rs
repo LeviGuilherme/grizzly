@@ -356,11 +356,12 @@ impl ParamInfo {
     }
 
     /// Whether the parameter is a C pointer to the caller's value. A slice is
-    /// already a reference and is passed as it is.
+    /// already a reference and is passed as it is, except `ref str`, which
+    /// changes what the caller's variable refers to.
     pub fn by_pointer(&self) -> bool {
         self.captured
             || self.mode != ParamMode::Value
-                && !self.ty.is_slice()
+                && !matches!(self.ty, Ty::Slice(_, View::Mut))
                 && !matches!(self.ty, Ty::Dyn(..))
     }
 }

@@ -1,0 +1,30 @@
+// Rule 23: a case is one of the waits of the library.
+//
+// expect-error: E0201 @ 17
+// expect-error: E0201 @ 22
+// expect-error: E0201 @ 27
+// expect-errors: 3
+import std.sync: Channel, Receiver, Sender;
+import std.time;
+
+void main() {
+    Channel<u32, 1> ch = {};
+    Sender<u32> output = ch.sender();
+    Receiver<u32> input = ch.receiver();
+    time.Timer timer = time.timer(time.ms(1));
+    assert(output.send(1));
+    select {
+        case input.try_receive() is some v { assert(v == 1); } else {}
+        default {}
+    }
+    select {
+        // A time has one result.
+        case timer.done() {} else {}
+        default {}
+    }
+    select {
+        // The value would be lost.
+        case input.receive() {} else {}
+        default {}
+    }
+}

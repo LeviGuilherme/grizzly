@@ -1,0 +1,19 @@
+// Rule 24: no task at all, and a `main` that holds the only end that sends.
+//
+// expect-trap: deadlock
+// expect-stderr:
+// trap: deadlock at t05_main_waits_for_itself.grz:13
+//   main: waiting in `receive`, the channel is empty
+import std.sync: Channel, Receiver, Sender;
+
+void main() {
+    Channel<u32, 1> ch = {};
+    Sender<u32> output = ch.sender();
+    Receiver<u32> input = ch.receiver();
+    select {
+        case input.receive() is some v {
+            assert(output.send(v));
+        } else {
+        }
+    }
+}

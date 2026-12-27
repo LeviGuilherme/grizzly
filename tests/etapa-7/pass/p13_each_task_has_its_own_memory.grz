@@ -1,0 +1,53 @@
+// Rule 16: `mem.heap` is asked by many tasks at once, an arena by one, and a
+// list that is only read asks for nothing.
+//
+// expect-stdout:
+// 100 100 3 3
+// 1 1
+// 0
+import std.io;
+import std.list;
+import std.mem;
+import std.task;
+
+void grow(ref list.List<u32> xs, u32 count) {
+    for (i in 0..count) {
+        try xs.push(i) else {
+            return;
+        }
+    }
+}
+
+void read_twice(const ref list.List<u32> xs) {
+    usize a = 0;
+    u32 b = 9;
+    task.Group workers = task.group();
+    workers.spawn(() => { a = xs.len(); });
+    workers.spawn(() => { b = xs[0]; });
+    workers.join();
+    if (a > 0) {
+        io.println("{b}");
+    }
+}
+
+void main() {
+    list.List<u32> a = list.new(mem.heap);
+    list.List<u32> b = list.new(mem.heap);
+    u8[256] space = {};
+    u8[256] other = {};
+    mem.Arena first = mem.arena(&space);
+    mem.Arena second = mem.arena(&other);
+    list.List<u32> c = list.new(first);
+    list.List<u32> d = list.new(second);
+    task.Group workers = task.group();
+    workers.spawn(() => grow(&a, 100));
+    workers.spawn(() => grow(&b, 100));
+    workers.spawn(() => grow(&c, 3));
+    workers.spawn(() => grow(&d, 3));
+    workers.join();
+    io.println("{} {} {} {}", a.len(), b.len(), c.len(), d.len());
+    // The arena is of this function again.
+    grow(&c, 1);
+    io.println("{} {}", c[1], d[1]);
+    read_twice(c);
+}

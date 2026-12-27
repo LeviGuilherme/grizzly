@@ -1,0 +1,72 @@
+//! Lengths of time and what waits for them (`import std.time;`, Chapter 26).
+
+import std.mem;
+
+/// A length of time. It is made by `time.us`, `time.ms`, `time.s` and
+/// `time.min`, and never by a bare number.
+pub struct Duration : Add, Eq, Ord, Copy {
+    u64 ns;
+
+    /// The two lengths, one after the other.
+    Self add(Self a, Self b) {
+        return { .ns = a.ns + b.ns };
+    }
+
+    /// Whether `a` is shorter than `b`.
+    bool less(const ref Self a, const ref Self b) {
+        return a.ns < b.ns;
+    }
+}
+
+/// `n` microseconds.
+pub Duration us(u64 n) {
+    return { .ns = n * 1_000 };
+}
+
+/// `n` milliseconds.
+pub Duration ms(u64 n) {
+    return { .ns = n * 1_000_000 };
+}
+
+/// `n` seconds.
+pub Duration s(u64 n) {
+    return { .ns = n * 1_000_000_000 };
+}
+
+/// `n` minutes.
+pub Duration min(u64 n) {
+    return { .ns = n * 60_000_000_000 };
+}
+
+/// An instant that comes once. It is made by `time.timer`.
+pub struct Timer {
+    u64 from;
+    u64 ns;
+
+    /// Waits for the instant. After it, returns at once.
+    pub void done(const ref Self timer) {
+        mem.task_sleep(timer.from, timer.ns);
+    }
+}
+
+/// A timer that ends when `duration` has passed from now.
+pub Timer timer(Duration duration) {
+    return { .from = mem.task_now(), .ns = duration.ns };
+}
+
+/// An instant that comes again and again. It is made by `time.ticker`.
+pub struct Ticker {
+    u64 last;
+    u64 ns;
+
+    /// Waits for the next tick. The ones nobody waited for count as one.
+    pub void tick(ref Self ticker) {
+        mem.task_sleep(ticker.last, ticker.ns);
+        ticker.last = mem.task_tick(ticker.last, ticker.ns);
+    }
+}
+
+/// A ticker that ticks each time `duration` passes, from now on.
+pub Ticker ticker(Duration duration) {
+    return { .last = mem.task_now(), .ns = duration.ns };
+}

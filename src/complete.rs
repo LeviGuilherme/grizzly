@@ -49,7 +49,7 @@ fn item(label: impl Into<String>, kind: u32, detail: impl Into<String>) -> Item 
 const KEYWORDS: &[&str] = &[
     "auto", "break", "by", "case", "const", "continue", "default", "defer", "dyn", "else", "enum", "fn",
     "extend", "false", "for", "if", "import", "in", "interface", "is", "none", "pub", "ref",
-    "return", "rev", "struct", "switch", "true", "try", "type", "void", "where", "while",
+    "return", "rev", "select", "struct", "switch", "true", "try", "type", "void", "where", "while",
 ];
 
 /// The functions of the language that need no import.
@@ -870,7 +870,7 @@ pub fn of_import(path: &[String], graph: &crate::deps::Graph, in_tests: bool) ->
     let Some(first) = path.first() else {
         let mut list = vec![item("std", kind::MODULE, "the standard library")];
         if in_tests {
-            list.push(item(root.name.clone(), kind::MODULE, ""));
+            list.push(item(root.module(), kind::MODULE, ""));
         } else {
             list.extend(modules(&root.src));
         }
@@ -896,7 +896,7 @@ pub fn of_import(path: &[String], graph: &crate::deps::Graph, in_tests: bool) ->
     let dep = root.deps.iter().find(|(n, _)| n == first);
     let (mut dir, rest) = match dep {
         Some((_, d)) => (graph.packages[*d].src.clone(), &path[1..]),
-        None if in_tests && *first == root.name => (root.src.clone(), &path[1..]),
+        None if in_tests && *first == root.module() => (root.src.clone(), &path[1..]),
         None => (root.src.clone(), path),
     };
     dir.extend(rest);

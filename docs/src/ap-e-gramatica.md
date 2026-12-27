@@ -102,7 +102,7 @@ for_stmt: "for" "(" (NAME | "_") "in" REV? expr ("by" expr)? ")" block
 switch_stmt: "switch" "(" expr ")" "{" switch_case* "}"
 switch_case: ("case" pattern ("," pattern)* | "default") (":" stmt | block)
 select_stmt: "select" "{" select_case* "}"
-select_case: "case" expr block ("else" block)?
+select_case: "case" expr block ("else" block)? | "default" block
 return_stmt: "return" value? ";"
 break_stmt: "break" ";"
 continue_stmt: "continue" ";"

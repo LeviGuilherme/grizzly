@@ -6,7 +6,7 @@ import std.io;
 
 void main() {
     fs.File file = try fs.open("notes.txt") else { return; }
-    Closure<void fn(), auto> close = [file]() => {};
+    Closure<void fn(), auto> close = [file] () => {};
     close();
     fs.write(&file, "again");
 }

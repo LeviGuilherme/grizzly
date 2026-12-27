@@ -427,6 +427,23 @@ pub enum Stmt {
         cases: Vec<Case>,
         span: Span,
     },
+    /// `select { case ... { ... } else { ... } default { ... } }`.
+    Select {
+        cases: Vec<SelectCase>,
+        default: Option<Block>,
+        span: Span,
+    },
+}
+
+/// One `case` of a `select`: what it waits for, and what runs then
+/// (Chapter 26).
+#[derive(Debug, Clone)]
+pub struct SelectCase {
+    pub cond: Expr,
+    pub body: Block,
+    /// When the channel is over.
+    pub els: Option<Block>,
+    pub span: Span,
 }
 
 /// What `else` gives when the value before it is missing (Chapter 10).

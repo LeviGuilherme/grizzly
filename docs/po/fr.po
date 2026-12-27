@@ -213,14 +213,6 @@ msgid "Grizzly foi feito para programas limitados por CPU e por memória: firmwa
 msgstr "Grizzly a été conçu pour les programmes liés au processeur et à la mémoire : micrologiciels, pilotes, cœurs du système d'exploitation, bases de données, cœurs numériques et bibliothèques de bas niveau. Le compilateur génère C11, ce qui a deux conséquences pratiques pour toute personne gérant un produit. La première est que Grizzly s'exécute partout où il y a un compilateur C, du plus petit microcontrôleur au serveur. La seconde est que l'adoption peut être progressive : un module dans Grizzly appelle et est appelé par du code C déjà existant, sans couche d'adaptation et sans coût d'exécution."
 
 #: src/introducao.md
-msgid "Desenvolvedores de código aberto"
-msgstr "Développeurs open source"
-
-#: src/introducao.md
-msgid "Grizzly é para quem quer construir a própria linguagem, suas ferramentas, suas bibliotecas e sua comunidade. O compilador, a especificação e este livro são abertos, e contribuições são bem-vindas."
-msgstr "Grizzly s'adresse à ceux qui souhaitent construire leur propre langage, leurs outils, leurs bibliothèques et leur communauté. Le compilateur, la spécification et ce livre sont ouverts et les contributions sont les bienvenues."
-
-#: src/introducao.md
 msgid "Pessoas que valorizam velocidade e estabilidade"
 msgstr "Les personnes qui apprécient la vitesse et la stabilité"
 
@@ -8943,10 +8935,6 @@ msgid "`workers.stop()`"
 msgstr "`workers.stop()`"
 
 #: src/ch26-concorrencia.md
-msgid "Avisa as tarefas do grupo de que é hora de terminar"
-msgstr "Avertit les tâches de groupe qu'il est temps de les terminer"
-
-#: src/ch26-concorrencia.md
 msgid "`workers.join()`"
 msgstr "`workers.join()`"
 
@@ -8957,10 +8945,6 @@ msgstr "Attendez que tout le monde ait fini et fermez le groupe"
 #: src/ch26-concorrencia.md
 msgid "`task.stopping()`"
 msgstr "`task.stopping()`"
-
-#: src/ch26-concorrencia.md
-msgid "Dentro de uma tarefa, diz se o grupo dela pediu para parar"
-msgstr "Dans une tâche, il est indiqué si son groupe a demandé d'arrêter"
 
 #: src/ch26-concorrencia.md
 msgid "`task.yield()`"
@@ -8981,10 +8965,6 @@ msgstr "Ce qui passe d'une tâche à une autre"
 #: src/ch26-concorrencia.md
 msgid "Não há regra nova aqui. As duas regras das referências, do Capítulo 6, são suficientes."
 msgstr "Il n’y a pas de nouvelle règle ici. Les deux règles de référence du chapitre 6 suffisent."
-
-#: src/ch26-concorrencia.md
-msgid "**Por empréstimo, com `spawn`.** A closure captura variáveis para leitura ou para escrita, e fica em uso até o `join`. Várias tarefas podem ler a mesma variável. Só uma pode alterá-la, e nesse caso nenhuma outra pode sequer lê-la. Foi o erro `E0501` do Capítulo 25."
-msgstr "**En prêt, avec `spawn`.** closure capture des variables pour la lecture ou l'écriture et reste utilisé jusqu'à `join`. Plusieurs tâches peuvent lire la même variable. Un seul peut le modifier, et dans ce cas, personne d’autre ne peut le lire. C'était l'erreur `E0501` du chapitre 25."
 
 #: src/ch26-concorrencia.md
 msgid "**Por entrega, com `start` ou por um canal.** O valor muda de dono. Quem entregou não pode mais usá-lo, e portanto não sobra ninguém com quem disputar."
@@ -9051,10 +9031,6 @@ msgid "`tx.try_send(value)`"
 msgstr "`tx.try_send(value)`"
 
 #: src/ch26-concorrencia.md
-msgid "Põe um valor sem esperar. Devolve o valor de volta se não coube"
-msgstr "Saisissez une valeur sans attendre. Renvoie la valeur si elle ne correspond pas"
-
-#: src/ch26-concorrencia.md
 msgid "`rx.receive()`"
 msgstr "`rx.receive()`"
 
@@ -9065,14 +9041,6 @@ msgstr "Supprime une valeur, attend si elle est vide. `none` si la chaîne est f
 #: src/ch26-concorrencia.md
 msgid "`rx.try_receive()`"
 msgstr "`rx.try_receive()`"
-
-#: src/ch26-concorrencia.md
-msgid "Retira um valor sem esperar"
-msgstr "Retirer un montant sans attendre"
-
-#: src/ch26-concorrencia.md
-msgid "Um canal não é fechado por ninguém. Ele se encerra quando a última ponta de envio deixa de existir e a fila esvazia, e as pontas deixam de existir pelo `Drop`. Os dois defeitos clássicos de Go com canais, fechar duas vezes e enviar para um canal fechado, não têm como ser escritos."
-msgstr "Une chaîne n’est fermée par personne. Il se termine lorsque la dernière extrémité émettrice cesse d'exister et que la file d'attente se vide, et les extrémités cessent d'exister à `Drop`. Les deux défauts classiques du Go avec canaux, la fermeture deux fois et l'envoi sur un canal fermé, ne s'écrivent pas."
 
 #: src/ch26-concorrencia.md
 msgid "A capacidade fixa é uma escolha. Um canal sem limite esconde o problema de um produtor mais rápido que o consumidor até a memória acabar. Com limite, o produtor espera, e o programa encontra o seu ritmo."
@@ -9157,10 +9125,6 @@ msgstr "Il a la taille que vous déclarez. Le dépasser est le trap `stack`"
 #: src/ch26-concorrencia.md
 msgid "O cálculo não é possível quando a profundidade das chamadas depende dos dados: uma função que chama a si mesma, uma chamada por um valor `fn`, ou uma função importada do C."
 msgstr "Le calcul n'est pas possible lorsque la profondeur d'appel dépend de données : une fonction qui s'appelle elle-même, un appel par une valeur `fn`, ou une fonction importée de C."
-
-#: src/ch26-concorrencia.md
-msgid "No segundo caso, o sistema operacional reserva uma faixa de endereços para a pilha e só entrega memória de verdade para as partes que forem usadas. A pilha cresce sem mudar de lugar, e por isso as referências para variáveis locais continuam valendo."
-msgstr "Dans le second cas, le système d'exploitation réserve une plage d'adresses pour la pile et ne donne de la vraie mémoire qu'aux parties utilisées. La pile s'agrandit sans changer d'emplacement et les références aux variables locales restent donc valides."
 
 #: src/ch26-concorrencia.md
 msgid "No terceiro caso, o compilador pede o número:"
@@ -9365,10 +9329,6 @@ msgstr "Le trap `deadlock`"
 #: src/ch26-concorrencia.md
 msgid "No Capítulo 25, um dos exercícios era apagar o `workers.stop()`. Os sensores enchem o canal e ficam esperando lugar. A `main` está no `join`, esperando os sensores. Ninguém vai receber:"
 msgstr "Au chapitre 25, l'un des exercices consistait à effacer le `workers.stop()`. Les capteurs remplissent le canal et attendent de l'espace. `main` est à `join`, attendant les capteurs. Personne ne recevra :"
-
-#: src/ch26-concorrencia.md
-msgid "O escalonador percebe que todas as tarefas de um grupo, e quem espera por elas, estão paradas, e que nada de fora pode acordá-las: nenhum temporizador, nenhuma entrada. Em vez de um programa mudo, você recebe a linha e a lista de quem esperava o quê."
-msgstr "Le planificateur se rend compte que toutes les tâches d'un groupe, ainsi que ceux qui les attendent, sont arrêtées, et que rien de l'extérieur ne peut les réveiller : pas de timer, pas d'entrée. Au lieu d’un programme silencieux, vous obtenez la ligne et la liste de qui attendait quoi."
 
 #: src/ch26-concorrencia.md
 msgid "A detecção é por grupo. Um grupo travado é encontrado mesmo que o resto do programa continue trabalhando."
@@ -11023,10 +10983,6 @@ msgid "Quem roda, e por quanto tempo"
 msgstr "Qui le gère et pendant combien de temps"
 
 #: src/ch26-concorrencia.md
-msgid "Uma tarefa não precisa ceder a vez para que as outras andem. O escalonador troca as tarefas por tempo, em todo alvo: num computador, com a ajuda do sistema operacional, e num microcontrolador, com um temporizador do chip. Um laço longo numa tarefa atrasa as outras, e não as impede de rodar."
-msgstr "Il n’est pas nécessaire qu’une tâche abandonne son tour pour que les autres avancent. Le planificateur échange les tâches dans le temps, sur chaque cible : sur un ordinateur, avec l'aide du système d'exploitation, et sur un microcontrôleur, avec une minuterie à puce. Une longue boucle dans une tâche retarde les autres et ne les empêche pas de s'exécuter."
-
-#: src/ch26-concorrencia.md
 msgid "Por padrão, todas as tarefas têm a mesma prioridade. Num equipamento, algumas não podem esperar: a que controla um motor importa mais que a que atualiza a tela. `start_at` dá uma prioridade à tarefa, e uma tarefa pronta de prioridade maior sempre passa na frente:"
 msgstr "Par défaut, toutes les tâches ont la même priorité. Dans un équipement, certains ne peuvent pas attendre : celui qui contrôle un moteur compte plus que celui qui met à jour l’écran. `start_at` donne une priorité à la tâche, et une tâche prête avec une priorité plus élevée continue toujours :"
 
@@ -11177,10 +11133,6 @@ msgstr "Fermer le fil"
 #: src/ch26-concorrencia.md
 msgid "Para o programa, ou só a tarefa, à sua escolha"
 msgstr "Pour le programme, ou simplement la tâche, de votre choix"
-
-#: src/ch26-concorrencia.md
-msgid "O escalonador troca as tarefas por tempo, e uma tarefa pode ter prioridade."
-msgstr "Le planificateur échange les tâches par heure et une tâche peut être prioritaire."
 
 #: src/ch26-concorrencia.md
 msgid "Num grupo supervisionado, o trap de uma tarefa encerra só ela, e quem criou o grupo decide o que fazer."
@@ -14375,10 +14327,6 @@ msgstr "Le handle d'une valeur qui a déjà quitté le pool"
 #: src/ap-c-erros.md
 msgid "Um lugar de onde o valor foi retirado"
 msgstr "Un lieu d'où la valeur a été prise"
-
-#: src/ap-c-erros.md
-msgid "Uma tarefa que precisou de mais pilha do que tem"
-msgstr "Une tâche qui nécessitait plus de batterie qu’elle n’en a"
 
 #: src/ap-c-erros.md
 msgid "Tarefas que esperam umas pelas outras"
@@ -20049,10 +19997,6 @@ msgstr ""
 "```"
 
 #: src/ch14-modulos.md
-msgid "Uma dependência é uma biblioteca: uma pasta com o seu próprio `grizzly.toml` e um `src/lib.grz`. O nome com que você a declara é o nome que ela dá a si mesma em `[package]`. `import ansi;` traz o `lib.grz` dela, e `import ansi.color;` traz o `src/color.grz`. Dentro da dependência, os caminhos de `import` são contados a partir do `src` dela, e não do seu: cada pacote só conhece os próprios módulos e as próprias dependências. As dependências de uma dependência entram no programa sem que você as declare, mas só ela as enxerga."
-msgstr "Une dépendance est une bibliothèque : un dossier avec son propre `grizzly.toml` et un `src/lib.grz`. Le nom avec lequel vous la déclarez est le nom qu'elle se donne dans `[package]`. `import ansi;` apporte son `lib.grz`, et `import ansi.color;` apporte son `src/color.grz`. À l'intérieur de la dépendance, les chemins d'`import` partent de son `src`, et non du vôtre : chaque package ne connaît que ses propres modules et ses propres dépendances. Les dépendances d'une dépendance entrent dans le programme sans que vous les déclariez, mais seule elle les voit."
-
-#: src/ch14-modulos.md
 msgid "Um programa tem um pacote de cada nome, e dois pacotes não podem depender um do outro, nem por um caminho mais longo. Esses erros, e uma dependência que não é uma biblioteca ou cuja pasta não existe, apontam a linha do arquivo de projeto que a declara:"
 msgstr "Un programme a un package de chaque nom, et deux packages ne peuvent pas dépendre l'un de l'autre, pas même par un chemin plus long. Ces erreurs, et une dépendance qui n'est pas une bibliothèque ou dont le dossier n'existe pas, indiquent la ligne du fichier de projet qui la déclare :"
 
@@ -22118,6 +22062,130 @@ msgstr "`@changes(A, B)`"
 msgid "Promete que a função só altera os pools da lista"
 msgstr "Promet que la fonction ne modifie que les pools de la liste"
 
+#: src/ch26-concorrencia.md
+msgid "Avisa as tarefas do grupo, e as dos grupos que elas criaram, de que é hora de terminar"
+msgstr "Avertit les tâches du groupe et celles des groupes qu'ils ont créés qu'il est temps de les terminer"
+
+#: src/ch26-concorrencia.md
+msgid "Dentro de uma tarefa, diz se o grupo dela pediu para parar. Na `main` é sempre `false`"
+msgstr "Dans une tâche, il est indiqué si son groupe a demandé à s'arrêter. Dans `main`, c'est toujours `false`"
+
+#: src/ch26-concorrencia.md
+msgid "Uma tarefa não precisa ceder a vez para que as outras andem. Um laço longo numa tarefa atrasa as outras, e não as impede de rodar, em todo alvo."
+msgstr "Il n’est pas nécessaire qu’une tâche abandonne son tour pour que les autres avancent. Une longue boucle dans une tâche retarde les autres, et ne les empêche pas de s'exécuter, sur chaque cible."
+
+#: src/ch26-concorrencia.md
+msgid "Num microcontrolador, um temporizador do chip troca as tarefas por tempo. Num computador, quem divide o processador é o sistema operacional. O escalonador começa com uma thread por núcleo. Se uma tarefa ocupa a sua por mais de 10 milissegundos, e há outras prontas à espera, ele põe mais uma thread para atendê-las, e o sistema reparte o tempo entre todas. O mesmo acontece com uma tarefa que espera dentro do sistema, como a que lê uma linha do teclado. Nada disso custa ao seu laço: o compilador não põe nenhuma conferência dentro dele."
+msgstr "Dans un microcontrôleur, une minuterie sur la puce change les tâches en fonction du temps. Dans un ordinateur, le système d'exploitation partage le processeur. Le planificateur démarre avec un thread par cœur. Si une tâche occupe la vôtre pendant plus de 10 millisecondes et que d'autres sont prêtes à attendre, elle ajoute un autre thread pour les servir et le système divise le temps entre elles toutes. La même chose se produit avec une tâche en attente dans le système, comme la lecture d'une ligne sur le clavier. Rien de tout cela ne coûte votre boucle : le compilateur n’y met aucune conférence."
+
+#: src/ch26-concorrencia.md
+msgid "O programa usa no máximo 512 threads. Só um programa com mais de 500 contas longas ao mesmo tempo chega a esse número, e nele uma tarefa pronta pode ter de esperar que uma das contas acabe."
+msgstr "Le programme utilise un maximum de 512 threads. Seul un programme avec plus de 500 comptes longs en même temps atteint ce nombre, et une tâche prête peut devoir attendre la fin de l'un des comptes."
+
+#: src/ch26-concorrencia.md
+msgid "São três: `task.Priority.Low`, `Normal` e `High`. Num computador a prioridade decide quem entra quando uma thread fica livre, e não tira do lugar quem já está rodando."
+msgstr "Il y en a trois : `task.Priority.Low`, `Normal` et `High`. Sur un ordinateur, la priorité décide qui entre lorsqu'un fil de discussion devient libre et ne supprime pas ceux qui sont déjà en cours d'exécution."
+
+#: src/ch26-concorrencia.md
+msgid "Parar é um pedido"
+msgstr "S'arrêter est une demande"
+
+#: src/ch26-concorrencia.md
+msgid "`stop` não interrompe ninguém. Depois dele, `task.stopping()` devolve `true` nas tarefas do grupo, e as esperas delas terminam: `task.sleep` retorna na hora, um `send` que esperaria devolve `false`, e um `receive` que esperaria devolve `none`."
+msgstr "`stop` n'interrompt personne. Après lui, `task.stopping()` retourne `true` dans les tâches du groupe, et leurs attentes se terminent : `task.sleep` revient immédiatement, un `send` qui attendrait revient `false`, et un `receive` qui attendrait retourne `none`."
+
+#: src/ch26-concorrencia.md
+msgid "Só as esperas mudam. Se há um valor na fila, `receive` ainda o entrega, e se há lugar, `send` ainda envia. Uma tarefa que retira valores até receber `none` esvazia o canal antes de sair, e nada do que já foi enviado se perde."
+msgstr "Seules les attentes changent. S'il y a une valeur dans la file d'attente, `receive` la délivre toujours, et s'il y a de l'espace, `send` l'envoie toujours. Une tâche qui retire des valeurs jusqu'à ce qu'elle reçoive `none` vide le canal avant de partir, et rien de ce qui a déjà été envoyé n'est perdu."
+
+#: src/ch26-concorrencia.md
+msgid "O que duas tarefas escrevem na tela"
+msgstr "Quelles sont les deux tâches écrites à l'écran"
+
+#: src/ch26-concorrencia.md
+msgid "O que uma chamada de `io.print`, `io.println` ou `io.write` escreve sai inteiro. As linhas de duas tarefas podem se alternar em qualquer ordem, e uma nunca aparece no meio da outra. Duas chamadas seguidas são duas escritas, e outra tarefa pode escrever entre elas. Para que um texto de várias linhas saia junto, monte-o num `Text` e escreva-o de uma vez."
+msgstr "Ce qu'écrit un appel de `io.print`, `io.println` ou `io.write` sort en un seul morceau. Les lignes de deux tâches peuvent alterner dans n’importe quel ordre, et l’une n’apparaît jamais au milieu de l’autre. Deux appels consécutifs équivalent à deux écritures, et une autre tâche peut écrire entre les deux. Pour qu'un texte multiligne soit créé, assemblez-le en un `Text` et écrivez-le en une seule fois."
+
+#: src/ch26-concorrencia.md
+msgid "**Por empréstimo, com `spawn`.** A closure captura variáveis para leitura ou para escrita, e fica em uso até o `join`. Um nome entre colchetes, como em `[job] () => ...`, vai para dentro da tarefa em vez de ser emprestado. Várias tarefas podem ler a mesma variável. Só uma pode alterá-la, e nesse caso nenhuma outra pode sequer lê-la. Foi o erro `E0501` do Capítulo 25."
+msgstr "**En prêt, avec `spawn`.** closure capture des variables pour la lecture ou l'écriture et reste utilisé jusqu'à `join`. Un nom entre crochets, comme dans `[job] () => ...`, entre dans la tâche plutôt que d'être emprunté. Plusieurs tâches peuvent lire la même variable. Un seul peut le modifier, et dans ce cas, personne d’autre ne peut le lire. C'était l'erreur `E0501` du chapitre 25."
+
+#: src/ch26-concorrencia.md
+msgid "O mesmo vale para quem guarda a arena dentro de si. Uma `List` criada com `arena` pede memória a ela quando cresce, e por isso duas tarefas não podem usar duas listas da mesma arena, mesmo que cada uma tenha a sua. O `mem.heap` é a exceção: ele foi feito para ser pedido de várias tarefas ao mesmo tempo."
+msgstr "Il en va de même pour ceux qui gardent l’arène en eux. Un `List` créé avec `arena` demande de la mémoire lorsqu'il grandit, et c'est pourquoi deux tâches ne peuvent pas utiliser deux listes du même domaine, même si chacune a la sienne. `mem.heap` est l'exception : il a été conçu pour être demandé à plusieurs tâches en même temps."
+
+#: src/ch26-concorrencia.md
+msgid "Põe um valor sem esperar. Devolve um `T?`: `none` se foi enviado, e o próprio valor se não foi"
+msgstr "Saisissez une valeur sans attendre. Renvoie un `T?` : `none` s'il a été envoyé, et la valeur elle-même si elle ne l'a pas été"
+
+#: src/ch26-concorrencia.md
+msgid "Retira um valor sem esperar. Devolve um `T?`"
+msgstr "Retire une valeur sans attendre. Renvoie un `T?`"
+
+#: src/ch26-concorrencia.md
+msgid "Um canal não é fechado por ninguém. Ele se encerra quando a última ponta de envio deixa de existir e a fila esvazia, e as pontas deixam de existir pelo `Drop`. Os dois defeitos clássicos de Go com canais, fechar duas vezes e enviar para um canal fechado, não têm como ser escritos. Os valores que ainda estavam na fila quando o canal deixa de existir terminam com ele, com o `drop` de cada um."
+msgstr "Une chaîne n’est fermée par personne. Il se termine lorsque la dernière extrémité émettrice cesse d'exister et que la file d'attente se vide, et les extrémités cessent d'exister à `Drop`. Les deux défauts classiques du Go avec canaux, la fermeture deux fois et l'envoi sur un canal fermé, ne s'écrivent pas. Les valeurs qui étaient encore dans la file d'attente lorsque le canal cesse d'exister se terminent par celui-ci, par le `drop` de chacune."
+
+#: src/ch26-concorrencia.md
+msgid "Um `case tx.send(value)` que não foi o escolhido não gasta o valor: ele continua na variável. O `break` e o `continue` dentro de um caso são do laço em volta do `select`, como os de dentro de um `switch`."
+msgstr "Un `case tx.send(value)` qui n'a pas été choisi ne dépense pas la valeur : il reste dans la variable. Les `break` et `continue` à l'intérieur d'un boîtier proviennent de la boucle autour du `select`, comme ceux à l'intérieur d'un `switch`."
+
+#: src/ch26-concorrencia.md
+msgid "O tempo"
+msgstr "Le temps"
+
+#: src/ch26-concorrencia.md
+msgid "Os temporizadores vêm de `std.time`. Um tempo é um `time.Duration`, e nunca um número solto:"
+msgstr "Les minuteries proviennent de `std.time`. Une heure est un `time.Duration`, et jamais un nombre vague :"
+
+#: src/ch26-concorrencia.md
+msgid "`time.us(n)`, `time.ms(n)`, `time.s(n)` e `time.min(n)`"
+msgstr "`time.us(n)`, `time.ms(n)`, `time.s(n)` et `time.min(n)`"
+
+#: src/ch26-concorrencia.md
+msgid "Criam um `time.Duration`. Dois deles se somam e se comparam"
+msgstr "Créez un `time.Duration`. Deux d'entre eux s'additionnent et se comparent"
+
+#: src/ch26-concorrencia.md
+msgid "`time.timer(duration)`"
+msgstr "`time.timer(duration)`"
+
+#: src/ch26-concorrencia.md
+msgid "Cria um `time.Timer`, que vence uma vez. A espera é `timer.done()`"
+msgstr "Crée un `time.Timer`, qui gagne une fois. L'attente est `timer.done()`"
+
+#: src/ch26-concorrencia.md
+msgid "`time.ticker(duration)`"
+msgstr "`time.ticker(duration)`"
+
+#: src/ch26-concorrencia.md
+msgid "Cria um `time.Ticker`, que vence repetidamente. A espera é `ticker.tick()`"
+msgstr "Crée un `time.Ticker`, qui gagne à plusieurs reprises. L'attente est `ticker.tick()`"
+
+#: src/ch26-concorrencia.md
+msgid "Um `Ticker` não acumula. Se o programa demorou e três tiques passaram sem ninguém os esperar, o próximo `tick()` vale pelos três."
+msgstr "Un `Ticker` ne s'accumule pas. Si le programme a pris beaucoup de temps et que trois ticks ont été passés sans que personne ne s'y attende, le suivant `tick()` vaut les trois."
+
+#: src/ch26-concorrencia.md
+msgid "No segundo caso, o sistema operacional reserva uma faixa de endereços para a pilha e só entrega memória de verdade para as partes que forem usadas. A pilha cresce sem mudar de lugar, e por isso as referências para variáveis locais continuam valendo. O limite é de 1 MiB por tarefa, e a recursão sem fim da `main` termina no mesmo trap `stack`."
+msgstr "Dans le second cas, le système d'exploitation réserve une plage d'adresses pour la pile et ne donne de la vraie mémoire qu'aux parties utilisées. La pile s'agrandit sans changer d'emplacement et les références aux variables locales restent donc valides. La limite est de 1 Mo par tâche, et la récursion sans fin de `main` se termine au même trap `stack`."
+
+#: src/ch26-concorrencia.md
+msgid "Uma tarefa parada ocupa poucos kilobytes. O sistema também limita quantas pilhas um programa pode ter: no Linux, sem mudar a configuração, são cerca de 32 mil tarefas ao mesmo tempo. Quando não há lugar para mais uma, o trap é `stack`, na linha do `spawn` ou do `start`."
+msgstr "Une tâche arrêtée prend quelques kilo-octets. Le système limite également le nombre de piles qu'un programme peut avoir : sous Linux, sans changer la configuration, il y a environ 32 000 tâches en même temps. Lorsqu'il n'y a pas de place pour un de plus, trap est `stack`, conformément à `spawn` ou `start`."
+
+#: src/ch26-concorrencia.md
+msgid "O escalonador percebe que todas as tarefas de um grupo, e quem espera por elas, estão paradas, e que nada de fora pode acordá-las: nenhum temporizador, nenhuma entrada. Em vez de um programa mudo, você recebe a linha em que a `main` espera e a lista de quem esperava o quê."
+msgstr "Le planificateur se rend compte que toutes les tâches d'un groupe, ainsi que ceux qui les attendent, sont arrêtées, et que rien de l'extérieur ne peut les réveiller : pas de timer, pas d'entrée. Au lieu d'un programme silencieux, vous obtenez la ligne où `main` attend et la liste de qui attend quoi."
+
+#: src/ch26-concorrencia.md
+msgid "Um laço longo não impede as outras tarefas de rodar, e uma tarefa pode ter prioridade."
+msgstr "Une longue boucle n’empêche pas l’exécution d’autres tâches et une tâche peut être prioritaire."
+
+#: src/ap-c-erros.md
+msgid "Uma tarefa que precisou de mais pilha do que tem, ou para a qual não havia memória"
+msgstr "Une tâche qui nécessitait plus de batterie qu’elle n’en avait ou pour laquelle il n’y avait pas de mémoire"
+
 #: src/ap-e-gramatica.md
 msgid ""
 "```text\n"
@@ -22192,7 +22260,7 @@ msgid ""
 "switch_stmt: \"switch\" \"(\" expr \")\" \"{\" switch_case* \"}\"\n"
 "switch_case: (\"case\" pattern (\",\" pattern)* | \"default\") (\":\" stmt | block)\n"
 "select_stmt: \"select\" \"{\" select_case* \"}\"\n"
-"select_case: \"case\" expr block (\"else\" block)?\n"
+"select_case: \"case\" expr block (\"else\" block)? | \"default\" block\n"
 "return_stmt: \"return\" value? \";\"\n"
 "break_stmt: \"break\" \";\"\n"
 "continue_stmt: \"continue\" \";\"\n"
@@ -22335,7 +22403,7 @@ msgstr ""
 "switch_stmt: \"switch\" \"(\" expr \")\" \"{\" switch_case* \"}\"\n"
 "switch_case: (\"case\" pattern (\",\" pattern)* | \"default\") (\":\" stmt | block)\n"
 "select_stmt: \"select\" \"{\" select_case* \"}\"\n"
-"select_case: \"case\" expr block (\"else\" block)?\n"
+"select_case: \"case\" expr block (\"else\" block)? | \"default\" block\n"
 "return_stmt: \"return\" value? \";\"\n"
 "break_stmt: \"break\" \";\"\n"
 "continue_stmt: \"continue\" \";\"\n"
@@ -22406,6 +22474,14 @@ msgstr ""
 "%ignore COMMENT\n"
 "```"
 
+#: src/ch14-modulos.md
+msgid "Uma dependência é uma biblioteca: uma pasta com o seu próprio `grizzly.toml` e um `src/lib.grz`. O nome com que você a declara é o nome que ela dá a si mesma em `[package]`. Quando ele tem mais de uma palavra, elas são separadas por hífen, e o `import` usa sublinhado, como no nome de um arquivo: o pacote `wire-format` é importado com `import wire_format;`. `import ansi;` traz o `lib.grz` dela, e `import ansi.color;` traz o `src/color.grz`. Dentro da dependência, os caminhos de `import` são contados a partir do `src` dela, e não do seu: cada pacote só conhece os próprios módulos e as próprias dependências. As dependências de uma dependência entram no programa sem que você as declare, mas só ela as enxerga."
+msgstr "Une dépendance est une bibliothèque : un dossier avec son propre `grizzly.toml` et un `src/lib.grz`. Le nom avec lequel vous la déclarez est le nom qu'elle se donne dans `[package]`. Lorsqu'il comporte plusieurs mots, ils sont séparés par un trait d'union, et `import` utilise un trait de soulignement, comme dans le nom d'un fichier : le package `wire-format` est importé avec `import wire_format;`. `import ansi;` lui amène `lib.grz`, et `import ansi.color;` lui amène `src/color.grz`. Au sein de la dépendance, les chemins de `import` sont comptés à partir de son `src`, pas à partir du vôtre : chaque package ne connaît que ses propres modules et ses propres dépendances. Les dépendances d'une dépendance entrent dans le programme sans que vous les déclariez, mais seul le programme les voit."
+
+#: src/ch26-concorrencia.md
+msgid "Um canal sem nenhuma ponta de envio pode ser um canal que acabou, ou um que ainda não começou. A diferença é se já houve uma: antes de a primeira ser criada, quem recebe espera. Com as pontas de recebimento é igual. Por isso, quem cria tarefas num laço guarda uma ponta de cada lado até a última começar: sem ela, as primeiras tarefas podem terminar, e encerrar o canal, antes de as outras receberem as suas."
+msgstr "Un canal sans aucune extrémité d'envoi peut être un canal terminé, ou un canal qui n'a pas encore commencé. La différence est de savoir s'il y en a déjà eu une : avant que la première ne soit créée, celui qui reçoit attend. Il en va de même pour les extrémités de réception. Ainsi, celui qui crée des tâches dans une boucle garde une extrémité de chaque côté jusqu'à ce que la dernière démarre : sans elle, les premières tâches peuvent finir, et fermer le canal, avant que les autres ne reçoivent les leurs."
+
 #: src/introducao.md
 msgid "Quem vem do C e de linguagens parecidas"
 msgstr "Qui vient du C et des langages similaires"
@@ -22417,3 +22493,15 @@ msgstr "Quiconque écrit déjà du C, C++, C#, Java, Go ou JavaScript lit Grizzl
 #: src/introducao.md
 msgid "Quem tem um projeto em C não precisa reescrevê-lo de uma vez. Um módulo em Grizzly chama o código C que já existe e é chamado por ele, sem camada de adaptação e sem custo em execução, e o compilador gera C11 legível, compilado pelo mesmo compilador C do projeto. A migração é feita um módulo por vez, com o resto intacto, e cada módulo migrado já ganha as verificações."
 msgstr "Quiconque a un projet en C n’a pas besoin de le réécrire d’un seul coup. Un module dans Grizzly appelle du code C qui existe déjà et est appelé par celui-ci, sans couche d'adaptation et sans coût d'exécution, et le compilateur génère un C11 lisible, compilé par le même compilateur C que le projet. La migration s'effectue module par module, le reste étant intact, et chaque module migré est déjà soumis à une vérification."
+
+#: src/introducao.md
+msgid "Quem quer ler o código e participar"
+msgstr "Ceux qui veulent lire le code et participer"
+
+#: src/introducao.md
+msgid "Grizzly é para quem quer ver por dentro a linguagem que usa. O código-fonte do compilador, das ferramentas e deste livro é público: você pode ler, usar, estudar e modificar tudo. A licença só não permite oferecer o Grizzly num produto ou serviço comercial que concorra com ele, e cada versão passa a valer sob a licença Apache 2.0 dois anos depois de publicada. Por isso dizemos que o Grizzly tem o código-fonte disponível, e não que é código aberto. Os programas que você compila com ele são seus, sem nenhuma obrigação com o projeto."
+msgstr "Grizzly s'adresse à ceux qui veulent voir de l'intérieur le langage qu'ils utilisent. Le code source du compilateur, des outils et de ce livre est public : vous pouvez tout lire, utiliser, étudier et modifier. La licence n'interdit qu'une chose, proposer Grizzly dans un produit ou un service commercial qui lui fait concurrence, et chaque version passe sous la licence Apache 2.0 deux ans après sa publication. C'est pourquoi nous disons que le code source de Grizzly est disponible, et non que Grizzly est open source. Les programmes que vous compilez avec lui sont à vous, sans aucune obligation envers le projet."
+
+#: src/introducao.md
+msgid "A participação abre em duas fases. Enquanto a linguagem está sendo definida, até a versão 1.2.0, o que mais ajuda é evidência: o relato de um defeito, um programa que compila e quebra uma garantia, um caso para a suíte de testes ou um programa para a suíte de desempenho. A partir da versão 1.2.0, mudanças no compilador, nas ferramentas e na própria linguagem são bem-vindas, cada uma revisada antes de entrar. Nas duas fases, os princípios da linguagem ficam com o autor dela. O arquivo `CONTRIBUTING.md`, no repositório, diz como participar em cada fase."
+msgstr "La participation s'ouvre en deux phases. Tant que le langage est en cours de définition, jusqu'à la version 1.2.0, ce qui aide le plus, ce sont des preuves : le signalement d'un défaut, un programme qui compile et qui rompt une garantie, un cas pour la suite de tests ou un programme pour la suite de performances. À partir de la version 1.2.0, les modifications du compilateur, des outils et du langage lui-même sont les bienvenues, chacune étant relue avant d'être intégrée. Dans les deux phases, les principes du langage restent entre les mains de son auteur. Le fichier `CONTRIBUTING.md`, dans le dépôt, explique comment participer à chaque phase."

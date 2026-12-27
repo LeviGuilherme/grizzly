@@ -1,0 +1,69 @@
+# The runtime of the tasks (src/rt/grz_sched.c, ADR-0052) on every system and
+# processor Grizzly runs on: the change of stacks is written for each of them,
+# and the suite of ci.yml runs on one processor of each system. It also runs
+# with the sanitizers of addresses and of threads. Only when the runtime
+# changes, or by hand.
+name: Tasks
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - src/rt/grz_sched.*
+      - tests/tasks/**
+      - .github/workflows/tasks.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tasks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUTF8: "1"
+
+jobs:
+  runtime:
+    name: runtime (${{ matrix.os }}${{ matrix.sanitizer && format(', {0}', matrix.sanitizer) }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest]
+        sanitizer: [""]
+        include:
+          - { os: ubuntu-latest, sanitizer: address }
+          - { os: ubuntu-latest, sanitizer: thread }
+          - { os: ubuntu-24.04-arm, sanitizer: thread }
+          - { os: macos-latest, sanitizer: address }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Runtime of the tasks
+        run: python tests/tasks/run.py --cc clang ${{ matrix.sanitizer && format('--sanitizer {0}', matrix.sanitizer) }}
+
+  # Each program of tasks of the suite, 1,000 times on Linux and 100 on the
+  # others (SC-003 of specs/028-tasks-and-channels).
+  repeated:
+    name: repeated runs (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, runs: 1000 }
+          - { os: macos-latest, runs: 100 }
+          - { os: windows-latest, runs: 100 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: cargo build --release
+      - name: Programs of tasks, many times
+        run: python tests/tasks/repeat.py --grizzly target/release/grizzly${{ runner.os == 'Windows' && '.exe' || '' }} --runs ${{ matrix.runs }}

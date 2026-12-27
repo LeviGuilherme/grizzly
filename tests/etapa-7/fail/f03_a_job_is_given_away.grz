@@ -1,0 +1,29 @@
+// Rule 3: `start` moves the value.
+//
+// expect-error: E0503 @ 27
+import std.io;
+import std.task;
+
+struct Guard : Drop {
+    u32 id;
+
+    void drop(ref Self guard) {
+        io.println("ends {guard.id}");
+    }
+}
+
+struct Work : task.Job {
+    Guard guard;
+
+    void run(Self work) {
+        io.println("runs {work.guard.id}");
+    }
+}
+
+void main() {
+    Work work = { .guard = { .id = 1 } };
+    task.Group workers = task.group();
+    workers.start(work);
+    workers.start(work);
+    workers.join();
+}
