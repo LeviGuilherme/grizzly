@@ -300,6 +300,7 @@ impl Checker<'_> {
     /// channel keeps what the arguments refer to, if a `t` can.
     fn sent(&mut self, t: &Ty, k: usize, r: &Received<'_>, select: bool, st: &mut State) {
         let is_channel = |c: &Self, l: &Loan| c.channel_of(&c.place_type(&l.place)).is_some();
+        let asks = self.asks(t, true, &mut Vec::new());
         let mut kept: Vec<(Loan, Span)> = Vec::new();
         for (j, held) in r.full.iter().enumerate() {
             if select && j != k + 1 {
@@ -313,7 +314,10 @@ impl Checker<'_> {
                     continue;
                 }
                 if self.sigs.can_point_into(t, &self.place_type(&l.place)) {
-                    kept.push((l.clone(), r.args[j].span));
+                    let mut l = l.clone();
+                    // Who receives a list grows it in the arena it came from.
+                    l.write |= self.lends_memory(&l, asks);
+                    kept.push((l, r.args[j].span));
                 }
             }
         }
