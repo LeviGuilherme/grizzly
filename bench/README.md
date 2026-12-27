@@ -1,10 +1,10 @@
 # Performance suite
 
-The same programs written in Grizzly, C, C++, Rust and Go, built and timed the same way, so every milestone and every release of Grizzly has its numbers. How it works: [docs/architecture/benchmarks.md](../docs/architecture/benchmarks.md); why: [ADR-0014](../docs/adr/0014-performance-is-measured-against-c-rust-and-go-outside-the-cr.md).
+The same programs written in Grizzly, C, C++, Rust, Go and Blood, built and timed the same way, so every milestone and every release of Grizzly has its numbers. How it works: [docs/architecture/benchmarks.md](../docs/architecture/benchmarks.md); why: [ADR-0014](../docs/adr/0014-performance-is-measured-against-c-rust-and-go-outside-the-cr.md).
 
 ## Running
 
-Needs Python 3.12 and Clang; C++ (`$CXX`, else `clang++`, else `g++`), Rust (`rustc`) and Go are measured when installed.
+Needs Python 3.12 and Clang; C++ (`$CXX`, else `clang++`, else `g++`), Rust (`rustc`), Go and Blood are measured when installed. Blood is measured only at the version `run.py` pins (`BLOOD_VERSION`), on Linux and macOS: it is pre-alpha and breaks compatibility between versions, so its programs are written for one ([ADR-0051](../docs/adr/0051-blood-joins-the-performance-suite-and-the-safety-set-at-a-pi.md)). The Bench workflow installs it on demand (`blood: true`), which is how the evaluation of a stage gets its column.
 
 ```
 python3 bench/run.py                         # build, check outputs, time 30 runs each
@@ -31,6 +31,7 @@ Each row reports the median time and its interquartile range, the ratio to C, th
 | `rust` | `rustc -C opt-level=3 -C overflow-checks=off`, Rust's default release mode |
 | `rust-checked` | the same with `overflow-checks=on`, the closest to Grizzly's guarantees |
 | `go` | `go build` |
+| `blood` | `blood build`, its release mode with overflow checks on, for the same CPU as C (`BLOOD_CPU=generic`) |
 
 ## The programs
 
@@ -78,4 +79,4 @@ Run the suite on `dev` and on the branch, on the same machine, and put the branc
 
 ## Adding a program
 
-Make a folder in `programs/` named after the program, with `<name>.grz`, `<name>.c`, `<name>.cpp`, `<name>.rs`, `<name>.go` and `input.py`, which prints the input every version reads on standard input. A program made of several files keeps them in the same folder: every `.c`, `.cpp` and `.go` file there is built into its language's version, Rust finds its modules from `<name>.rs`, and a Grizzly program with a `main.grz` is built as a folder (see `programs/modules/`). Write each version the way an ordinary programmer of that language would, with the same algorithm and integer widths, and the same output. Each version should run for at least 100 ms. Add a program only when the compiler supports everything it uses.
+Make a folder in `programs/` named after the program, with `<name>.grz`, `<name>.c`, `<name>.cpp`, `<name>.rs`, `<name>.go` and `input.py`, which prints the input every version reads on standard input. A program made of several files keeps them in the same folder: every `.c`, `.cpp` and `.go` file there is built into its language's version, Rust finds its modules from `<name>.rs`, and a Grizzly program with a `main.grz` is built as a folder (see `programs/modules/`). The Blood version, `<name>.blood`, starts with `namespace <name>` and is built as the `main` of a package the runner makes. A program Blood cannot express has a `blood.missing` file instead, one line with the reason, which the run prints; no other language may be missing. Write each version the way an ordinary programmer of that language would, with the same algorithm and integer widths, and the same output. Each version should run for at least 100 ms. Add a program only when the compiler supports everything it uses.

@@ -57,6 +57,7 @@ STARTUP_MEASURES = {"time", "peak memory", "executable size", "build time"}
 NOT_MEASURED = [
     ("Data races in the safety set", "stage 7, with tasks"),
     ("Tasks against Go (IMP-022)", "stage 7"),
+    ("The build after a one-module change in Blood, whose builds go through a store of its own", "not planned"),
     ("Checks proven and removed, from `grizzly check --traps`", "stage 8"),
     ("Latency percentiles and requests per second under load (IMP-023)", "stage 9, with the network server"),
 ]
@@ -123,6 +124,8 @@ def incremental(tools: dict[str, list[str]], versions: list[run.Version]) -> dic
     program = run.PROGRAMS / INCREMENTAL
     found: dict[str, float] = {}
     for v in versions:
+        if v.lang == "blood":
+            continue  # its builds go through a store of its own; see NOT_MEASURED
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
             env = dict(os.environ)

@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: ee28362e1322188360e6698344ca12e6d497dbd5b11f655d9118351bc9a15ff5
-content-sha256: 20e2f7473aa855dbf07a92c81cfb12c984585394cb2278921989da513ecca029
+sources-sha256: 3a4b58dcb0b923501216a75752b5c024599cf3fa984b9fe4d14253715d1874a9
+content-sha256: f14ed5cf7ad694232affd8e29f5f4c26b573a6dc5858a7b6003d5f391c9a4830
 -->
 # grizzly Constitution
 
@@ -220,6 +220,7 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0048: A type says how its values end and a place left empty says so (`docs/adr/0048-a-type-says-how-its-values-end-and-a-place-left-empty-says-s.md`)
 - ADR-0049: Grizzly is a general systems language and competes head-on (`docs/adr/0049-grizzly-is-a-general-systems-language-and-competes-head-on.md`)
 - ADR-0050: Every claim of the message has a public number (`docs/adr/0050-every-claim-of-the-message-has-a-public-number.md`)
+- ADR-0051: Blood joins the performance suite and the safety set at a pinned version (`docs/adr/0051-blood-joins-the-performance-suite-and-the-safety-set-at-a-pi.md`)
 - ADR-0054: A change is signed by the person who answers for it, and the project says how it is built (`docs/adr/0054-a-change-is-signed-by-the-person-who-answers-for-it-and-the.md`)
 - ADR-0055: Contributions open in phases, and the owner keeps the principles (`docs/adr/0055-contributions-open-in-phases-and-the-owner-keeps-the-princip.md`)
 - ADR-0056: Grizzly is source-available and does not call itself open source (`docs/adr/0056-grizzly-is-source-available-and-does-not-call-itself-open-so.md`)
@@ -230,4 +231,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.28.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-27
+**Version**: 1.29.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-27
