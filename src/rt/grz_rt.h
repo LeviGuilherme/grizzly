@@ -420,6 +420,19 @@ static _Noreturn GRZ_COLD void grz_trap(const char *kind, const char *file, int 
         c %= (uint64_t)(WIDTH);                                                        \
         if (c == 0) return x;                                                          \
         return (T)(U)(((U)x >> c) | ((U)x << ((WIDTH) - c)));                          \
+    }                                                                                  \
+    /* Counting bits never traps: zero has the width of the type in zeros. */          \
+    static inline uint32_t grz_trailing_zeros_##N(T x) {                               \
+        U u = (U)x;                                                                    \
+        return u == 0 ? (uint32_t)(WIDTH) : (uint32_t)__builtin_ctzll(u);              \
+    }                                                                                  \
+    static inline uint32_t grz_leading_zeros_##N(T x) {                                \
+        U u = (U)x;                                                                    \
+        if (u == 0) return (uint32_t)(WIDTH);                                          \
+        return (uint32_t)__builtin_clzll(u) - (uint32_t)(64 - (WIDTH));                \
+    }                                                                                  \
+    static inline uint32_t grz_count_ones_##N(T x) {                                   \
+        return (uint32_t)__builtin_popcountll((U)x);                                   \
     }
 
 GRZ_INT_OPS(i8, int8_t, uint8_t, INT8_MIN, INT8_MAX, 1, 8)

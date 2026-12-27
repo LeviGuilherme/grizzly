@@ -467,6 +467,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: A public challenge with no end date: bring a program the compiler accepts, with no unsafe and no C, that reads or writes memory it should not, races on data or behaves in a way the book does not define. A page of the site says what counts (FEAT-116), how to report it, as an issue with the program, which is what CONTRIBUTING.md takes from outside in its first phase (ADR-0055), and the time within which a report gets its first answer. A report that holds becomes a bug with a failing case in the acceptance suite, is fixed, and is listed on the page with the name of who found it. It opens with the closed beta (ADJ-029).
 
+### FEAT-119: Integers count their bits: trailing_zeros, leading_zeros and count_ones
+- **Priority**: medium
+- **Status**: planned
+- **Found**: 2026-12-27
+- **Plan**: grizzly_counting_bits
+- **Description**: Chapter 4: x.trailing_zeros(), x.leading_zeros() and x.count_ones() on every integer type. They never fail, give a u32, and of zero the first two give the width of the type. The generated C uses the builtins of Clang and GCC, which become one instruction of the processor. Asked for by the map with control bytes (IMP-093), whose search spent 17 of its 66 instructions finding which byte of a group agreed.
+
 ## Improvements
 
 ### IMP-001: Code-sign the Windows setup.exe
