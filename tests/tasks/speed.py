@@ -21,14 +21,20 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCES = ROOT / "tests/tasks/speed"
 
 # What is measured, how many times one run does it, and its name in the table.
+# The ones that end in `_in` have stacks of the calculated size, and the work of
+# Go is the one of the same name without it. `library` is not in Go's program:
+# the two kinds of group are beside each other (SC-005 of
+# specs/030-calculated-stacks).
 WORK = [
     ("ping", 300_000, "A value that goes and comes"),
     ("start", 300_000, "A task created and ended"),
+    ("start_in", 300_000, "The same in `task.group_in`"),
     ("stream", 3_000_000, "A value through a channel of 64"),
     ("lock", 10_000_000, "A lock nobody else wants"),
     ("contend", 4_000_000, "A lock that four tasks want"),
     ("add", 20_000_000, "A sum to an atomic"),
 ]
+LIBRARY = 10_000_000
 ASLEEP = 10_000
 
 
@@ -38,15 +44,23 @@ def seconds(exe, what, times):
     return time.perf_counter() - start
 
 
-def peak(exe, times):
-    """The most memory `times` sleeping tasks had, in bytes."""
-    import os
-
-    pid = os.posix_spawn(str(exe), [str(exe), "asleep", str(times)], os.environ)
-    _, status, used = os.wait4(pid, 0)
-    if status != 0:
-        sys.exit(f"{exe} asleep {times}: status {status}")
-    return used.ru_maxrss * 1024
+def peak(exe, what, times):
+    """The most memory `times` sleeping tasks had, in bytes. It is read while
+    they sleep: the number the system keeps for a process that ended counts
+    this one too, from before the program took its place."""
+    most = 0
+    with subprocess.Popen([str(exe), what, str(times)]) as p:
+        while p.poll() is None:
+            try:
+                status = Path(f"/proc/{p.pid}/status").read_text()
+            except OSError:
+                break
+            if "VmHWM" in status and Path(f"/proc/{p.pid}/exe").resolve() == exe.resolve():
+                most = int(status.split("VmHWM:")[1].split()[0]) * 1024
+            time.sleep(0.01)
+    if p.returncode != 0:
+        sys.exit(f"{exe} {what} {times}: status {p.returncode}")
+    return most
 
 
 def main():
@@ -68,17 +82,34 @@ def main():
             # One after the other, so that a slow moment is of both.
             for _ in range(args.runs):
                 for exe in (grz, go):
-                    took[exe].append(seconds(exe, what, times))
-                    empty[exe].append(seconds(exe, what, 0))
+                    work = what.removesuffix("_in") if exe == go else what
+                    took[exe].append(seconds(exe, work, times))
+                    empty[exe].append(seconds(exe, work, 0))
             each = {
                 e: (statistics.median(took[e]) - statistics.median(empty[e])) / times * 1e9 for e in took
             }
             print(f"| {name} | {each[grz]:.1f} ns | {each[go]:.1f} ns | {each[grz] / each[go]:.2f} |", flush=True)
-        if sys.platform == "linux" and not args.only:
-            each = {e: (peak(e, ASLEEP) - peak(e, 0)) / ASLEEP / 1024 for e in (grz, go)}
+        if sys.platform == "linux" and (not args.only or "asleep" in args.only):
+            def each(exe, what):
+                return (peak(exe, what, ASLEEP) - peak(exe, what, 1)) / (ASLEEP - 1) / 1024
+
+            base = each(go, "asleep")
+            for what, name in (("asleep", ""), ("asleep_in", " in `task.group_in`")):
+                own = each(grz, what)
+                print(
+                    f"| Memory of a task asleep{name}, of {ASLEEP:,} | {own:.1f} KiB | {base:.1f} KiB "
+                    f"| {own / base:.2f} |"
+                )
+        if not args.only or "library" in args.only:
+            took = {what: [] for what in ("library", "library_in")}
+            for _ in range(args.runs):
+                for what, times in took.items():
+                    times.append(seconds(grz, what, LIBRARY))
+            each = [statistics.median(t) / LIBRARY * 1e9 for t in took.values()]
+            # A `List` of one element: a `malloc` and a `free`.
             print(
-                f"| Memory of a task asleep, of {ASLEEP:,} | {each[grz]:.1f} KiB | {each[go]:.1f} KiB "
-                f"| {each[grz] / each[go]:.2f} |"
+                f"\nTwo calls of the C library: {each[0]:.1f} ns in `task.group()`, "
+                f"{each[1]:.1f} ns in `task.group_in`"
             )
 
 

@@ -1,4 +1,6 @@
 // The same work as speed.go: `speed <what> <times>` (tests/tasks/speed.py).
+import std.list: List;
+import std.mem;
 import std.sync: Atomic, Channel, Mutex, Receiver, Sender;
 import std.task;
 import std.text;
@@ -133,11 +135,57 @@ void asleep(u32 times) {
     group.join();
 }
 
+/// The same as `start`, with stacks of the calculated size.
+void start_in(u32 times) {
+    for (_ in 0..times / 10_000) {
+        task.Group group = task.group_in(mem.heap);
+        for (_ in 0..10_000) {
+            Nothing nothing = {};
+            group.start(nothing);
+        }
+        group.join();
+    }
+}
+
+/// The same as `asleep`, with stacks of the calculated size.
+void asleep_in(u32 times) {
+    task.Group group = task.group_in(mem.heap);
+    for (_ in 0..times) {
+        Sleeper sleeper = {};
+        group.start(sleeper);
+    }
+    group.join();
+}
+
+/// Asks the C library for memory and gives it back.
+void ask(u32 times) {
+    for (n in 0..times) {
+        List<u32> one = list.new(mem.heap);
+        assert(one.push(n) is ok _);
+    }
+}
+
+void library(u32 times) {
+    task.Group group = task.group();
+    group.spawn(() => ask(times));
+    group.join();
+}
+
+void library_in(u32 times) {
+    task.Group group = task.group_in(mem.heap);
+    group.spawn(() => ask(times));
+    group.join();
+}
+
 void!text.ParseError main(const str[] args) {
     u32 times = try u32.parse(args[1]);
     switch (args[0]) {
         case "ping": ping(times);
         case "start": start(times);
+        case "start_in": start_in(times);
+        case "asleep_in": asleep_in(times);
+        case "library": library(times);
+        case "library_in": library_in(times);
         case "stream": stream(times);
         case "asleep": asleep(times);
         case "lock": lock(times);
