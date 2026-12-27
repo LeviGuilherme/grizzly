@@ -1313,15 +1313,13 @@ static void grz_draw_key(void) {
 
 /* The memory of `mem.heap` stays with the program between a release and the
  * next request, up to 1 MiB: glibc gives the top of the heap back to the
- * system when 128 KiB of it are free, and maps apart every block from that
- * size up, so a program that fills and empties a list or a map of that size
+ * system when 128 KiB of it are free, so a program that fills and empties a list or a map of that size
  * again and again asks the system for the same pages each time. Other C
  * libraries keep their own rule. */
 #if defined(__GLIBC__)
 #include <malloc.h>
 static inline void grz_keep_heap(void) {
     mallopt(M_TRIM_THRESHOLD, 1 << 20);
-    mallopt(M_MMAP_THRESHOLD, 1 << 20);
 }
 #else
 static inline void grz_keep_heap(void) {}
