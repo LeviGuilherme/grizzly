@@ -8,14 +8,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Features
 
-### FEAT-039: Supervised groups and --schedules
-- **Priority**: medium
-- **Epic**: EPIC-007
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_failures_and_orders
-- **Description**: Supervised groups and --schedules.
-
 ### FEAT-040: ESP32-S3 and Arduino Uno targets
 - **Priority**: medium
 - **Epic**: EPIC-008
@@ -383,14 +375,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-26, 2026-12-26, owner's discussion of a formal specification of the language
 - **Plan**: -
 - **Description**: The first batch of the language specification: the rules of the language already delivered in stages 1 to 6 (Chapters 1 to 24 of the book and Appendices A to E), written as numbered paragraphs in the format of the language specification, each naming its chapter and the acceptance cases that prove it. Where writing a paragraph shows that the book is silent or ambiguous, the book is fixed first, since the book wins (ADR-0004). The paragraphs of stage 7 onwards are written by each stage's own plan.
-
-### FEAT-109: Tests of tasks on a virtual clock with a repeatable schedule
-- **Priority**: medium
-- **Epic**: EPIC-007
-- **Status**: in_progress
-- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
-- **Plan**: grizzly_failures_and_orders
-- **Description**: A test of tasks runs with a clock that the test moves and a schedule chosen by a seed, so a wait of seconds takes no time and a failure is replayed with the same seed. Next to --schedules (FEAT-039), in the stage of tasks.
 
 ### FEAT-110: Study: services a function names and a test replaces
 - **Priority**: medium
@@ -2573,3 +2557,21 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-27, ADR-0059: the runtime keeps up to 1 MiB of the heap; the smaller table and the zeroing go on in IMP-093
 - **Description**: Measured on 2026-12-27 on map_lookup (Linux x86_64, 1000 rounds, the best of 25 runs), in smaller programs and with stopwatches in the generated C. The whole program takes 115 ms and 35 ms with reserve(5000) before the puts; the puts alone take 82 ms growing and 14 ms with the room reserved, so growing costs 68 ms. Of those, 30 ms go away when the C library is told not to give memory back to the system (MALLOC_TRIM_THRESHOLD_): the last two blocks of a map of 5000 pairs add up to 130 KB, just over the 128 KB at which glibc returns the top of the heap, so every map of every round asks the system for its pages again (2 brk calls a round). Of the rest, the stopwatches give, for each 1000 rounds: 30 million cycles to zero 126 MB of tables, 30 million to place the pairs in the new tables (3.7 cycles a pair), 26 million in the blocks renewed, and the puts between growths cost 20 cycles each against 8 with the room reserved, because they write memory not yet in the cache. A first proposal, to keep the hash of each pair and build the table from it, was written as a prototype and measured: it is slower (the puts 107 ms against 81 ms, the whole program with the room reserved 60 ms against 42 ms), because hashing and comparing were never the cost and the hashes are 8 bytes more for each pair; it is dropped. On a hosted runner, the program in parts, Grizzly against Blood 0.0.23: the puts growing 0.104 s against 0.025 s, the puts with the room reserved 0.015 s against 0.020 s. Proposal: measure (a) a table with fewer bytes for each pair (IMP-093), which also takes this program under the 128 KB, (b) the runtime keeping the memory of mem.heap from being returned at each release, with its cost in memory held, and (c) a growth that does not zero twice; keep what measures better.
+
+### FEAT-039: Supervised groups and --schedules
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_failures_and_orders
+- **Closed**: 2026-12-27, plan grizzly_failures_and_orders
+- **Description**: Supervised groups and --schedules.
+
+### FEAT-109: Tests of tasks on a virtual clock with a repeatable schedule
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: grizzly_failures_and_orders
+- **Closed**: 2026-12-27, plan grizzly_failures_and_orders
+- **Description**: A test of tasks runs with a clock that the test moves and a schedule chosen by a seed, so a wait of seconds takes no time and a failure is replayed with the same seed. Next to --schedules (FEAT-039), in the stage of tasks.

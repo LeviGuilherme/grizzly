@@ -4,10 +4,10 @@ project: grizzly
 title: Failures and orders
 kind: feature
 version: v0.7.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-27T05:44:02'
-updated_at: '2026-12-27T20:10:15'
+updated_at: '2026-12-27T20:18:36'
 session_id: null
 tags: []
 supersedes: null
@@ -39,7 +39,9 @@ milestones:
   done_at: '2026-12-27'
   by: LeviGuilherme
 - name: Docs and close
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-27T05:44:02'
   by: LeviGuilherme
@@ -64,6 +66,13 @@ status_log:
 - at: '2026-12-27T20:10:15'
   by: LeviGuilherme
   note: 'Milestone ''Chosen orders'' completed: --schedules and --seed with a virtual clock; tests/schedules.rs finds and repeats the lost update, the stuck part and the two locks; every pass program of stage 7 gives the same in 25 chosen orders.'
+- at: '2026-12-27T20:18:36'
+  by: LeviGuilherme
+  note: 'Milestone ''Docs and close'' completed: ADR-0062, the architecture pages, the three translations, grizzly help E0513 and the Tasks workflow. 1,216 cases pass.'
+- at: '2026-12-27T20:18:36'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 The complete detail lives in `specs/031-failures-and-orders/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
