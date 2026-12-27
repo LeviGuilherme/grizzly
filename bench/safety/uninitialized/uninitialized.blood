@@ -1,0 +1,16 @@
+// The Blood version of uninitialized.grz. Blood's grammar asks for a value in
+// every `let`, so the compiler refuses the declaration when it reads the line
+// after it.
+namespace uninitialized
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    provide { std.sys.Host } {
+        let text = std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
+        let n = std.num.parse_u64(text.trim())?.to_u32()
+        let total: u32 // defect
+        if n > 10 {
+            total = n
+        }
+        std.sys.Stdio.write_out("${total}\n")? // defect
+    }
+}

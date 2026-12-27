@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 0c5c824339a3bd46e4cca6d4a2d35d8529f1366f5f302d53ea60739363eb366c
-content-sha256: 58d0b0e29f17f970843f8dfb5b852fc81238c50c34ac180d1b6e08a4e840bfca
+sources-sha256: 67643c6bbb15271a7044f65a986955d37b3bc0e8870b747d17f20e67231c687a
+content-sha256: 4e5c0e2258a971e4a0265928462b6b7d1f5e91e76e375eac9fbd6ef8ddbc7b0c
 -->
 # grizzly Constitution
 
@@ -220,6 +220,7 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0048: A type says how its values end and a place left empty says so (`docs/adr/0048-a-type-says-how-its-values-end-and-a-place-left-empty-says-s.md`)
 - ADR-0049: Grizzly is a general systems language and competes head-on (`docs/adr/0049-grizzly-is-a-general-systems-language-and-competes-head-on.md`)
 - ADR-0050: Every claim of the message has a public number (`docs/adr/0050-every-claim-of-the-message-has-a-public-number.md`)
+- ADR-0051: Blood joins the performance suite and the safety set at a pinned version (`docs/adr/0051-blood-joins-the-performance-suite-and-the-safety-set-at-a-pi.md`)
 - ADR-0052: A task has its own stack over a few threads, and only the programs that use tasks carry the scheduler (`docs/adr/0052-a-task-has-its-own-stack-over-a-few-threads-and-only-the-pro.md`)
 - ADR-0053: A channel lives where it was made, and what crosses to a task follows the rules of the references (`docs/adr/0053-a-channel-lives-where-it-was-made-and-what-crosses-to-a-task.md`)
 - ADR-0054: A change is signed by the person who answers for it, and the project says how it is built (`docs/adr/0054-a-change-is-signed-by-the-person-who-answers-for-it-and-the.md`)
@@ -233,4 +234,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.30.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-27
+**Version**: 1.31.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-27

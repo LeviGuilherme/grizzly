@@ -1,0 +1,4 @@
+// The Blood version of startup.grz.
+namespace startup
+
+pub fn main() {}
