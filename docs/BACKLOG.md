@@ -787,28 +787,28 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Before the launch the language is present in the places a developer tries one without installing it or installs it the usual way. Compiler Explorer lists Grizzly with the C it emits; this needs a pull request in that project's repository, which only the owner opens or authorizes (AGENTS.md, section 3). The VS Code extension is published on the Marketplace and on Open VSX at every release; publishing is manual today (editors/vscode/PUBLISHING.md), so confirm it is published and make the release workflow do it. A package in the AUR, next to Homebrew, winget and .deb (FEAT-052). Each place links to grizzly-lang.org (FEAT-115).
 
-### IMP-088: The map with an allocator keeps the hash of each pair and builds its table again without hashing or comparing
+### IMP-092: The map with an allocator keeps the hash of each pair and builds its table again without hashing or comparing
 - **Priority**: medium
 - **Status**: open
 - **Found**: 2026-12-27
 - **Plan**: -
 - **Description**: Measured on 2026-12-27 on map_lookup (Linux x86_64, 1000 rounds), in smaller programs and with stopwatches in the generated C: 115 ms as it is and 37 ms with reserve(5000) before the puts, against 36 ms for Blood 0.0.23 on a hosted runner; the puts alone take 67 ms growing and 19 ms with the room reserved. Each map grows 12 times, from 4 to 8192 pairs, and each growth builds the table again by hashing every key and comparing keys along the probe: resize is 49% of the time of the puts and build is 37%. Blood keeps the low 32 bits of each pair's hash beside the pairs, so its table is built again from them. Proposal: keep the hash of each pair in the block of the pairs and build the table from it, placing each pair in the first empty slot without a comparison. The hash keeps its secret (Chapter 18).
 
-### IMP-089: The map with an allocator uses a smaller table and starts with room for 16 pairs
+### IMP-093: The map with an allocator uses a smaller table and starts with room for 16 pairs
 - **Priority**: medium
 - **Status**: open
 - **Found**: 2026-12-27
 - **Plan**: -
-- **Description**: Measured on 2026-12-27 with IMP-088 on map_lookup: the table has 2 to 4 slots of 4 bytes for each pair (66 KB for 5000 pairs) and is zeroed at every growth, and a map starts at 4 pairs, so 5000 pairs cost 12 growths. Blood uses one control byte for each slot, groups of 16 slots compared at once and 75% of occupation, and starts with a group of 16. Proposal: measure a table at 75% of occupation with one byte of the hash for each slot beside the index, and start at 16 pairs; keep what measures better on map_lookup and on a program with the room reserved, with no loss on the form with a capacity in the type.
+- **Description**: Measured on 2026-12-27 with IMP-092 on map_lookup: the table has 2 to 4 slots of 4 bytes for each pair (66 KB for 5000 pairs) and is zeroed at every growth, and a map starts at 4 pairs, so 5000 pairs cost 12 growths. Blood uses one control byte for each slot, groups of 16 slots compared at once and 75% of occupation, and starts with a group of 16. Proposal: measure a table at 75% of occupation with one byte of the hash for each slot beside the index, and start at 16 pairs; keep what measures better on map_lookup and on a program with the room reserved, with no loss on the form with a capacity in the type.
 
-### IMP-090: Short copies are done in place and append takes its fast path without a call
+### IMP-094: Short copies are done in place and append takes its fast path without a call
 - **Priority**: medium
 - **Status**: open
 - **Found**: 2026-12-27
 - **Plan**: -
 - **Description**: Measured on 2026-12-27 on text_build with callgrind: 248 instructions for each item, 82 of them in two calls of Text.append and 61 in calls of the C library's memcpy for 5 or 6 bytes. Blood marks the fast path of its appends to be placed in the caller and keeps the growth in a separate cold function. Proposal: mem.copy copies a short length in place instead of calling the library, and Text.append and List.push are generated so that the caller keeps the test of the room and the copy, with the growth in a function of its own.
 
-### IMP-091: format can append to a text with an allocator, with no text in between
+### IMP-095: format can append to a text with an allocator, with no text in between
 - **Priority**: medium
 - **Status**: open
 - **Found**: 2026-12-27
