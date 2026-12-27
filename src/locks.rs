@@ -595,7 +595,12 @@ fn ops(sigs: &Sigs, f: &TFn, locks: bool) -> (Vec<Op>, Behind) {
     // a hash or a text.
     let mut found = Found::default();
     found.function(sigs, f);
-    let mut rest: Vec<usize> = found.calls.difference(&called).copied().collect();
+    let mut rest: Vec<usize> = found
+        .calls
+        .union(&found.started)
+        .filter(|g| !called.contains(g))
+        .copied()
+        .collect();
     rest.sort_unstable();
     let at = sigs.fns[f.id].span;
     out.extend(rest.into_iter().map(|g| Op::Call(g, Vec::new(), at)));

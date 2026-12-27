@@ -87,6 +87,25 @@ _Noreturn void grz_sched_exit(void);
 grz_group_t *grz_group_new(const char *file, int line);
 void grz_group_start(grz_group_t *g, void (*run)(void *), const void *env, size_t size, size_t align,
                      int priority, const char *name, const char *file, int line);
+#if defined(GRZ_PACKED)
+/* A group whose tasks have their stacks in the memory `take` gives, and a
+ * task of one, or with a declared size: `room` is the size calculated, or
+ * zero when there is none. */
+grz_group_t *grz_group_new_in(void *(*take)(const void *self, const void *table, size_t size),
+                              void (*give)(const void *self, const void *table, void *block, size_t size),
+                              const void *self, const void *table, const char *file, int line);
+void grz_group_start_in(grz_group_t *g, void (*run)(void *), const void *env, size_t size, size_t align,
+                        int priority, const char *name, const char *file, int line, size_t room,
+                        size_t declared);
+/* A function that may reach itself asks, before anything else, for the room
+ * of what it runs until the next one that asks. */
+bool grz_sched_short(const void *frame, size_t need);
+#define GRZ_ROOM(need, file, line)                                             \
+    do {                                                                       \
+        if (__builtin_expect(grz_sched_short(__builtin_frame_address(0), need), 0)) \
+            grz_sched_trap("stack", file, line);                               \
+    } while (0)
+#endif
 void grz_group_stop(grz_group_t *g);
 void grz_group_join(grz_group_t *g, const char *file, int line);
 

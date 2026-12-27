@@ -357,7 +357,11 @@ pub enum Builtin {
 pub enum TaskFn {
     /// `mem.task_group()`: a new group.
     Group,
-    /// `mem.task_start(group, work, priority)`: a task that owns `work`.
+    /// `mem.task_group_in(alloc)`: a group with its stacks in the memory of
+    /// an allocator.
+    GroupIn,
+    /// `mem.task_start(group, work, priority)`: a task that owns `work`. With
+    /// a fourth argument, the size declared for its stack.
     Start,
     Stop,
     Join,
@@ -416,6 +420,7 @@ impl TaskFn {
     pub fn from_name(name: &str) -> Option<TaskFn> {
         Some(match name {
             "task_group" => TaskFn::Group,
+            "task_group_in" => TaskFn::GroupIn,
             "task_start" => TaskFn::Start,
             "task_stop" => TaskFn::Stop,
             "task_join" => TaskFn::Join,

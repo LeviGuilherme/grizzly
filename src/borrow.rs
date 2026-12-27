@@ -61,6 +61,7 @@ pub fn check_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Diags {
     let locks = Locks::find(sigs, fns);
     let mut diags = crate::changes::broken(sigs, fns, &given.changes, &locks);
     diags.extend(locks.wrong(sigs, fns, sources));
+    diags.extend(crate::depth::wrong(sigs, fns, sources));
     for f in fns {
         let again = given.fns.contains_key(&f.id);
         if sigs.concrete_inst(f.id) && !again {

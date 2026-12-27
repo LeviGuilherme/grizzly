@@ -19,6 +19,7 @@ use std::fmt::Write;
 use crate::ast::ParamMode;
 use crate::ast::{ArithMode, BinOp, UnOp};
 use crate::check::c_ident;
+use crate::depth::Depth;
 use crate::fields::FieldRanges;
 use crate::pools::USES;
 use crate::sigs::{ConstVal, FieldInfo, ParamInfo, Sigs};
@@ -32,8 +33,8 @@ use header::*;
 use indirect::*;
 pub use names::*;
 use statements::*;
-pub use tasks::TASK_RUNTIME;
 use tasks::*;
+pub use tasks::{sizes_file, Stacks, Task, SIZES, TASK_RUNTIME};
 use values::*;
 
 pub const RUNTIME: &str = include_str!("rt/grz_rt.h");
@@ -58,13 +59,18 @@ pub fn emit_program(
     fields: &FieldRanges,
     sources: &SourceMap,
     tests: bool,
-) -> Vec<CFile> {
+) -> (Vec<CFile>, Stacks) {
+    let packed = crate::depth::packed(sigs, fns);
+    let depth = match uses_tasks(sigs) {
+        true => Depth::find(sigs, fns),
+        false => Depth::default(),
+    };
     let mut files = vec![CFile {
         name: "grz_rt.h".into(),
         text: RUNTIME.to_string(),
     }];
     if uses_tasks(sigs) {
-        files.extend(runtime_files());
+        files.extend(runtime_files(packed));
     }
     if tests
         && sigs
@@ -77,10 +83,15 @@ pub fn emit_program(
             text: FUZZ.to_string(),
         });
     }
-    let mut head = header(sigs, fns);
+    let mut head = header(sigs, fns, packed);
     let mut sites = sites(sigs, fns, fields, sources, &head);
     sites.empties = empties(sigs, fns);
     sites.leaves = leaves(sigs, fns);
+    sites.packed = packed;
+    if packed && depth.tasks.iter().any(|t| depth.endless(t.f).is_some()) {
+        let ids = fns.iter().map(|f| f.id);
+        sites.rooms = ids.filter(|f| depth.again(*f)).collect();
+    }
     for f in fns.iter().filter(|f| sites.placed.contains(&f.id)) {
         let _ = writeln!(head, "{};", placed_prototype(sigs, &sigs.fns[f.id]));
     }
@@ -213,7 +224,8 @@ pub fn emit_program(
             text,
         });
     }
-    files
+    let stacks = stacks(sigs, sources, &depth, packed);
+    (files, stacks)
 }
 
 /// The end of the values still in the pools, when `main` ends: the pools of a
@@ -309,6 +321,10 @@ struct Sites {
     /// The pools whose values the program takes out: a handle of any other
     /// is good for the whole program, and is not checked.
     leaves: HashSet<usize>,
+    /// Whether the program has a stack that does not grow, and the functions
+    /// that may reach themselves there: each one asks for its room.
+    packed: bool,
+    rooms: HashSet<usize>,
 }
 
 impl Sites {
@@ -638,6 +654,15 @@ fn function(
         sink_own: None,
         here: sites.placed.contains(&f.id),
     };
+    let mut kind = "";
+    if sites.rooms.contains(&f.id) {
+        let name = &info.c_name;
+        let need = crate::stacks::NEED;
+        let loc = e.loc(info.span);
+        e.line(&format!("extern const size_t {need}{name};"));
+        e.line(&format!("GRZ_ROOM({need}{name}, {loc});"));
+        kind = "__attribute__((noinline)) ";
+    }
     if e.here {
         e.line("(void)grz_here;");
     }
@@ -674,7 +699,10 @@ fn function(
     let ret = c_type(sigs, &info.ret);
     let name = &info.c_name;
     if !sites.placed.contains(&f.id) {
-        return format!("{head}\nGRZ_FN {ret} {name}({params}) {{\n{}}}\n", e.out);
+        return format!(
+            "{head}\nGRZ_FN {kind}{ret} {name}({params}) {{\n{}}}\n",
+            e.out
+        );
     }
     // Two forms: with the line of the call, and with the one `grz_site` has.
     let names: String = f
@@ -689,7 +717,7 @@ fn function(
     };
     let back = if info.ret == Ty::Void { "" } else { "return " };
     format!(
-        "{head}\nGRZ_FN {ret} {name}_at(grz_site_t grz_here{rest}) {{\n{}}}\n\
+        "{head}\nGRZ_FN {kind}{ret} {name}_at(grz_site_t grz_here{rest}) {{\n{}}}\n\
          GRZ_FN {ret} {name}({params}) {{ {back}{name}_at(grz_site{names}); }}\n",
         e.out
     )

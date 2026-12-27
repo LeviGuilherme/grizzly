@@ -2,6 +2,8 @@
 //! `src/rt/grz_sched.c`, and the function each task runs.
 
 use super::*;
+use crate::depth::Depth;
+use std::collections::BTreeMap;
 
 /// The C file of the runtime, compiled on its own: it needs more of the
 /// system than C11 shows, and is no part of the program's single unit.
@@ -9,6 +11,7 @@ pub const TASK_RUNTIME: &str = "grz_sched.c";
 
 const HEADER: &str = include_str!("../rt/grz_sched.h");
 const SOURCE: &str = include_str!("../rt/grz_sched.c");
+const OUTSIDE: &str = include_str!("../rt/grz_out.h");
 
 /// Whether the program loads `std.task`, `std.sync` or `std.time`.
 pub(super) fn uses_tasks(sigs: &Sigs) -> bool {
@@ -16,11 +19,136 @@ pub(super) fn uses_tasks(sigs: &Sigs) -> bool {
     sigs.modules.iter().any(|m| of(&m.key))
 }
 
-pub(super) fn runtime_files() -> [CFile; 2] {
-    [("grz_sched.h", HEADER), (TASK_RUNTIME, SOURCE)].map(|(name, text)| CFile {
-        name: name.into(),
-        text: text.into(),
-    })
+/// The scheduler. `packed` when a stack of the program does not grow.
+pub(super) fn runtime_files(packed: bool) -> Vec<CFile> {
+    let first = if packed { PACKED } else { "" };
+    let mut out = vec![
+        CFile {
+            name: "grz_sched.h".into(),
+            text: HEADER.into(),
+        },
+        CFile {
+            name: TASK_RUNTIME.into(),
+            text: format!("{first}{SOURCE}"),
+        },
+    ];
+    if packed {
+        out.push(CFile {
+            name: "grz_out.h".into(),
+            text: OUTSIDE.into(),
+        });
+    }
+    out
+}
+
+pub(super) const PACKED: &str = "#define GRZ_PACKED 1\n";
+
+/// The constant with the size calculated for a task, in the file that is
+/// compiled last.
+const ROOM: &str = "grz_room_";
+
+/// The file with the sizes.
+pub const SIZES: &str = "grz_stacks.c";
+
+/// What the driver needs to know of the tasks of a program with a stack that
+/// does not grow, or to show their sizes.
+pub struct Stacks {
+    pub packed: bool,
+    pub tasks: Vec<Task>,
+}
+
+/// One task that the program creates.
+pub struct Task {
+    /// The function it runs, in C, and how the program calls it.
+    pub run: String,
+    pub name: String,
+    pub at: Span,
+    pub declared: Option<u64>,
+    /// Its group may take the stacks from an allocator.
+    pub packed: bool,
+    /// Why it has no size, when it has none.
+    pub endless: Option<String>,
+}
+
+pub(super) fn stacks(sigs: &Sigs, sources: &SourceMap, depth: &Depth, packed: bool) -> Stacks {
+    let task = |t: &crate::depth::Task| Task {
+        run: run_name(sigs, &t.work),
+        name: match is_closure(sigs, &t.work) {
+            Some(_) => {
+                let (file, at) = (
+                    sources.file(t.at.file),
+                    sources.line_col(t.at.file, t.at.lo),
+                );
+                format!("{}:{}", file.display, at.0)
+            }
+            None => format!("{}.run", sigs.type_name(&t.work)),
+        },
+        at: crate::depth::name_of(sources, t.at),
+        declared: t.declared.and_then(|n| u64::try_from(n).ok()),
+        packed: t.packed,
+        endless: depth.endless(t.f).map(|e| depth.says(sigs, e)),
+    };
+    Stacks {
+        packed,
+        tasks: depth.tasks.iter().map(task).collect(),
+    }
+}
+
+/// The C file with the sizes: the room of each task, zero when it has none,
+/// and the one each function that may reach itself asks for.
+pub fn sizes_file(rooms: &[(String, u64)], needs: &BTreeMap<String, u64>) -> CFile {
+    let mut text = String::from("#include <stddef.h>\n");
+    for (run, n) in rooms {
+        let _ = writeln!(text, "const size_t {ROOM}{run} = {n};");
+    }
+    for (f, n) in needs {
+        let _ = writeln!(text, "const size_t {}{f} = {n};", crate::stacks::NEED);
+    }
+    CFile {
+        name: SIZES.into(),
+        text,
+    }
+}
+
+/// How the runtime asks the allocator of a group for memory, and gives it
+/// back, for every type of allocator.
+fn allocator_fns(sigs: &Sigs) -> String {
+    let Some(i) = (0..sigs.ifaces.len()).find(|i| sigs.is_mem_allocator(*i)) else {
+        return String::new();
+    };
+    let table = format!("((const struct grz_vt_{} *)table)", sigs.iface_c(i));
+    let ask = sigs.table_fns(i).iter().find(|f| f.name == "allocate");
+    let given = c_type(sigs, &ask.expect("`mem.Allocator` has `allocate`").ret);
+    format!(
+        "static void *grz_stack_take(const void *self, const void *table, size_t size) {{\n    \
+         {given} grz_t1 = {table}->allocate((void *)self, size, 16);\n    \
+         bool good = !grz_t1.is_err && grz_t1.as.ok.len >= size && (uintptr_t)grz_t1.as.ok.ptr % 16 == 0;\n    \
+         return good ? grz_t1.as.ok.ptr : NULL;\n}}\n\
+         static void grz_stack_give(const void *self, const void *table, void *block, size_t size) {{\n    \
+         {table}->free((void *)self, (grz_sl_u8){{ block, size }});\n}}\n"
+    )
+}
+
+/// What the header of a program with a stack that does not grow has more.
+pub(super) fn packed_fns(sigs: &Sigs, fns: &[TFn]) -> String {
+    let mut out = String::new();
+    for ty in works(fns) {
+        let _ = writeln!(out, "extern const size_t {ROOM}{};", run_name(sigs, &ty));
+    }
+    let new_in = |f: &TFn| {
+        let mut found = false;
+        each_expr(&f.body, &mut |e| {
+            found |= matches!(
+                e.kind,
+                TExprKind::Builtin(Builtin::Task(TaskFn::GroupIn), _)
+            );
+        });
+        found
+    };
+    if fns.iter().any(new_in) {
+        out += &allocator_fns(sigs);
+    }
+    out
 }
 
 /// The start of the C `main`: it becomes a task, and the one that waits when
@@ -234,6 +362,12 @@ impl FnEmitter<'_> {
         let chan = |v: &String| format!("(grz_chan_t *){v}.ptr");
         let call = match f {
             TaskFn::Group => return Some(format!("(size_t)(uintptr_t)grz_group_new({loc})")),
+            TaskFn::GroupIn => {
+                let a = self.temp(&args[0].ty, &vals[0]);
+                return Some(format!(
+                    "(size_t)(uintptr_t)grz_group_new_in(grz_stack_take, grz_stack_give, {a}.self, {a}.vt, {loc})"
+                ));
+            }
             TaskFn::Stopping => return Some("grz_sched_stopping()".into()),
             TaskFn::Now => return Some("(uint64_t)grz_now()".into()),
             TaskFn::Tick => return Some(format!("grz_tick({}, {})", vals[0], vals[1])),
@@ -244,10 +378,17 @@ impl FnEmitter<'_> {
                     Some(_) => "NULL".to_string(),
                     None => c_string(format!("{}.run", self.sigs.type_name(ty)).as_bytes()),
                 };
+                let run = run_name(self.sigs, ty);
+                let (how, more) = match self.sites.packed {
+                    true => {
+                        let declared = vals.get(3).map_or("0", String::as_str);
+                        ("_in", format!(", {ROOM}{run}, {declared}"))
+                    }
+                    false => ("", String::new()),
+                };
                 format!(
-                    "grz_group_start({}, {}, &{work}, sizeof {work}, _Alignof({}), {}, {name}, {loc})",
+                    "grz_group_start{how}({}, {run}, &{work}, sizeof {work}, _Alignof({}), {}, {name}, {loc}{more})",
                     group(&vals[0]),
-                    run_name(self.sigs, ty),
                     c_type(self.sigs, ty),
                     vals[2]
                 )
