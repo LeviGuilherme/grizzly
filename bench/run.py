@@ -57,13 +57,16 @@ RESULTS = HERE / "results"
 SLOWER_BY = 0.05  # a ratio that grows by more than this, and more than the noise, is marked
 SHORT_RUN = 0.1  # seconds; a median below this is too short to measure well
 MEANT_SHORT = {"startup"}  # programs that measure the start of a process, short on purpose
+# Blood is pre-alpha and breaks compatibility between versions, so the suite's
+# programs are written for one version and the row is left out with any other.
+BLOOD_VERSION = "0.0.23"
 
 
 @dataclass
 class Version:
     """One way of building a program."""
 
-    lang: str  # the row's name: grizzly, c, cpp, rust, rust-checked, go
+    lang: str  # the row's name: grizzly, c, cpp, rust, rust-checked, go, blood
     source: str  # file extension of the source
     exe: Path | None = None
     times: list[float] = field(default_factory=list)
@@ -118,7 +121,21 @@ def find_tools(grizzly: str | None) -> dict[str, list[str]]:
         tools["rustc"] = ["rustc"]
     if shutil.which("go"):
         tools["go"] = ["go"]
+    if blood_installed():
+        tools["blood"] = ["blood"]
     return tools
+
+
+def blood_installed() -> bool:
+    """Whether `blood` is on the PATH at the pinned version, on Linux or macOS
+    (its Windows support is experimental)."""
+    if os.name == "nt" or not shutil.which("blood"):
+        return False
+    found = tool_version(["blood", "--version"]) or ""
+    if BLOOD_VERSION not in found.split() and f"v{BLOOD_VERSION}" not in found.split():
+        print(f"left out: blood is '{found}', the suite is written for {BLOOD_VERSION}")
+        return False
+    return True
 
 
 def versions_for(tools: dict[str, list[str]]) -> list[Version]:
@@ -129,7 +146,25 @@ def versions_for(tools: dict[str, list[str]]) -> list[Version]:
         found += [Version("rust", "rs"), Version("rust-checked", "rs")]
     if "go" in tools:
         found.append(Version("go", "go"))
+    if "blood" in tools:
+        found.append(Version("blood", "blood"))
     return found
+
+
+def written(program: Path, versions: list[Version]) -> list[Version]:
+    """The versions that have a source in the program's folder. Only Blood may
+    lack one: a program it cannot express is listed in the folder's
+    `blood.missing`, a line with the reason, and never left out in silence."""
+    kept = []
+    for v in versions:
+        if v.lang == "blood" and not (program / f"{program.name}.blood").exists():
+            reason = program / "blood.missing"
+            if not reason.exists():
+                raise RuntimeError(f"{program.name}: no {program.name}.blood and no blood.missing with the reason")
+            print(f"not written in blood: {program.name}: {reason.read_text(encoding='utf-8').strip()}")
+            continue
+        kept.append(v)
+    return kept
 
 
 def sources(program: Path, version: Version) -> list[Path]:
@@ -213,6 +248,7 @@ class BuildError(RuntimeError):
 
 def build(program: Path, version: Version, tools: dict[str, list[str]], out: Path) -> None:
     srcs = [str(p) for p in sources(program, version)]
+    cwd = None
     exe = out / f"{program.name}-{version.lang}{'.exe' if os.name == 'nt' else ''}"
     env = dict(os.environ)
     if version.lang == "grizzly":
@@ -226,12 +262,25 @@ def build(program: Path, version: Version, tools: dict[str, list[str]], out: Pat
         checks = "on" if version.lang == "rust-checked" else "off"
         cmd = tools["rustc"] + ["-C", "opt-level=3", "-C", f"overflow-checks={checks}",
                                 "--edition", "2021", *srcs, "-o", str(exe)]
+    elif version.lang == "blood":
+        # Blood builds a package, not a file: the program becomes the `main`
+        # of a package made here. The same CPU as the C compiler's default,
+        # not Blood's own (x86-64-v3), and a cache of its own, as Go's.
+        package = out / "blood-package"
+        package.mkdir()
+        (package / "package.blood").write_text(
+            f'Package {{\n    name: "{program.name}"\n    entry: "{program.name}.main"\n}}\n', encoding="utf-8")
+        shutil.copy(srcs[0], package)  # under its own name, which the diagnostics show
+        env["BLOOD_CPU"] = "generic"
+        env["XDG_CACHE_HOME"] = str(out / "blood-cache")
+        cmd = tools["blood"] + ["build", f"{program.name}.main", "-o", str(exe)]
+        cwd = package
     else:
         env["GOCACHE"] = str(out / "gocache")  # a clean cache: the build time of a first build
         env["GO111MODULE"] = "off"
         cmd = tools["go"] + ["build", "-o", str(exe), *srcs]
     start = time.perf_counter()
-    result = subprocess.run(cmd, capture_output=True, text=True, env=env)
+    result = subprocess.run(cmd, capture_output=True, text=True, env=env, cwd=cwd)
     elapsed = time.perf_counter() - start
     if result.returncode != 0:
         output = result.stdout + result.stderr
@@ -377,7 +426,7 @@ def suite(tools: dict[str, list[str]], programs: list[Path], runs: int, quick: b
     results = []
     with tempfile.TemporaryDirectory() as tmp:
         for program in programs:
-            versions = versions_for(tools)
+            versions = written(program, versions_for(tools))
             build_all(program, versions, tools, Path(tmp), 1 if quick else BUILDS)
             measure(program, versions, runs, quick)
             if quick:
@@ -402,6 +451,7 @@ def tools_report(tools: dict[str, list[str]]) -> dict[str, str | None]:
         "grizzly": tool_version(tools["grizzly"] + ["--version"]),
         "rustc": tool_version(["rustc", "--version"]) if "rustc" in tools else None,
         "go": tool_version(["go", "version"]) if "go" in tools else None,
+        "blood": tool_version(["blood", "--version"]) if "blood" in tools else None,
     }
 
 
@@ -467,7 +517,7 @@ def main(argv: list[str]) -> int:
     if "cc" not in tools:
         print("error: no C compiler (set CC or install clang)", file=sys.stderr)
         return 1
-    left_out = [{"cxx": "clang++ or g++"}.get(n, n) for n in ("cxx", "rustc", "go") if n not in tools]
+    left_out = [{"cxx": "clang++ or g++"}.get(n, n) for n in ("cxx", "rustc", "go", "blood") if n not in tools]
     if left_out:
         print(f"left out, not installed: {', '.join(left_out)}")
     compare = None

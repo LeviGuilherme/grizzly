@@ -122,7 +122,7 @@ def evaluate(tools: dict[str, list[str]], only: str | None = None) -> dict:
     programs = sorted(p for p in SAFETY.iterdir() if p.is_dir() and (not only or only in p.name))
     with tempfile.TemporaryDirectory() as tmp:
         for program in programs:
-            versions = run.versions_for(tools)
+            versions = run.written(program, run.versions_for(tools))
             if program.name == MANY:
                 many = check_many(program, versions, tools, Path(tmp))
                 continue
