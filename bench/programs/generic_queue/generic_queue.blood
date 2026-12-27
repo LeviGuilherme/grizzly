@@ -5,8 +5,8 @@ namespace generic_queue
 
 struct Queue<T> { data: Vec<T>, head: u64, count: u64 }
 
-fn Queue.new<T: std.Copy>(capacity: u64, zero: T) -> Queue<T> {
-    Queue { data: Vec.filled<T>(capacity, zero), head: 0, count: 0 }
+fn Queue.new<T: std.Copy>(capacity: u64, move zero: T) -> Queue<T> {
+    Queue { data: Vec.filled<T>(capacity, move zero), head: 0, count: 0 }
 }
 
 fn Queue.push<T: std.Copy>(mut q: Queue<T>, value: T) -> bool {
