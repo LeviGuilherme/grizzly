@@ -993,7 +993,8 @@ typedef struct grz_own {
     grz_site_t site;
     grz_sink_t *sink;
 #ifdef GRZ_ERROR_PATH
-    grz_err_place err_ring[GRZ_ERR_RING];
+    /* Only of `main`, the one whose error is told at the end. */
+    grz_err_place *err_ring;
     unsigned err_count;
 #endif
     unsigned printing;
@@ -1156,6 +1157,9 @@ static inline void grz_eprint_str(grz_sl_u8 s) {
 
 #ifdef GRZ_ERROR_PATH
 static inline void grz_err_step(const char *file, int line, const char *fn) {
+#if defined(GRZ_TASKS)
+    if (!grz_err_ring) return;
+#endif
     grz_err_place p = {file, line, fn};
     grz_err_ring[grz_err_count % GRZ_ERR_RING] = p;
     grz_err_count++;
