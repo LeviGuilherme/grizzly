@@ -13,6 +13,7 @@ The compiler translates Grizzly to C11 and calls a C compiler, so a program runs
 - Fixed-width integers (`i8` to `i64`, `u8` to `u64`, `usize`), `f32`, `f64` and `bool`, with no implicit narrowing.
 - Overflow, division by zero, out-of-range indexes and conversions stop the program with a trap; `wrap(...)` and `sat(...)` choose wrapping or saturating arithmetic where it is wanted.
 - Bits read and changed by name, with checked positions: `x.bit(3)`, `x.with_bit(3, true)`, `x.field(4, 3)`, `x.with_field(4, 3, 5)`.
+- Bits counted by one instruction of the processor, with an answer for every value: `x.trailing_zeros()`, `x.leading_zeros()`, `x.count_ones()`.
 - Functions, `if`, `while`, `for` over ranges and over the elements of arrays, arrays and structs.
 - Slices and text (`u8[]`, `str`, `a[i..j]`), with checked positions; checks proven unnecessary are left out. A `str` is always valid UTF-8: a cut in the middle of a letter stops the program, or does not compile when the text is constant, and `str.from_utf8`, `str.utf8_prefix` and `s.fit(n)` make one from bytes or from a size.
 - `ref` and `const ref` parameters, marked with `&` at the call when the function changes the argument, and references to one value as results and locals (`ref Sensor top = busiest(&sensors);`, `ref? V` when it may be missing).

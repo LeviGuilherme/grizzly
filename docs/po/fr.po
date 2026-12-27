@@ -17466,7 +17466,7 @@ msgstr "\"argument : {key}\""
 msgid "Com o texto `{\"tool\": \"search\", \"args\": {\"query\": \"urso\", \"limit\": 5}}`, a função escreve:"
 msgstr "Avec le texte `{\"tool\": \"search\", \"args\": {\"query\": \"urso\", \"limit\": 5}}`, la fonction écrit :"
 
-#: src/ch06-dono-unico.md src/ch24-pools.md
+#: src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch24-pools.md
 msgid "O que devolve"
 msgstr "Ce qui redonne"
 
@@ -22505,6 +22505,46 @@ msgstr "Grizzly s'adresse à ceux qui veulent voir de l'intérieur le langage qu
 #: src/introducao.md
 msgid "A participação abre em duas fases. Enquanto a linguagem está sendo definida, até a versão 1.2.0, o que mais ajuda é evidência: o relato de um defeito, um programa que compila e quebra uma garantia, um caso para a suíte de testes ou um programa para a suíte de desempenho. A partir da versão 1.2.0, mudanças no compilador, nas ferramentas e na própria linguagem são bem-vindas, cada uma revisada antes de entrar. Nas duas fases, os princípios da linguagem ficam com o autor dela. O arquivo `CONTRIBUTING.md`, no repositório, diz como participar em cada fase."
 msgstr "La participation s'ouvre en deux phases. Tant que le langage est en cours de définition, jusqu'à la version 1.2.0, ce qui aide le plus, ce sont des preuves : le signalement d'un défaut, un programme qui compile et qui rompt une garantie, un cas pour la suite de tests ou un programme pour la suite de performances. À partir de la version 1.2.0, les modifications du compilateur, des outils et du langage lui-même sont les bienvenues, chacune étant relue avant d'être intégrée. Dans les deux phases, les principes du langage restent entre les mains de son auteur. Le fichier `CONTRIBUTING.md`, dans le dépôt, explique comment participer à chaque phase."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Outros três métodos contam bits, e também existem em todo tipo inteiro:"
+msgstr "Trois autres méthodes comptent des bits, et tout type entier les possède aussi :"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`x.trailing_zeros()`"
+msgstr "`x.trailing_zeros()`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Quantos bits desligados existem abaixo do primeiro bit ligado"
+msgstr "Combien de bits éteints se trouvent sous le premier bit allumé"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`x.leading_zeros()`"
+msgstr "`x.leading_zeros()`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Quantos bits desligados existem acima do último bit ligado"
+msgstr "Combien de bits éteints se trouvent au-dessus du dernier bit allumé"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`x.count_ones()`"
+msgstr "`x.count_ones()`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Quantos bits estão ligados"
+msgstr "Combien de bits sont allumés"
+
+#: src/ch04-conceitos-comuns.md
+msgid "// 3: o primeiro bit ligado é o bit 3\n"
+msgstr "// 3 : le premier bit allumé est le bit 3\n"
+
+#: src/ch04-conceitos-comuns.md
+msgid "// 2\n"
+msgstr "// 2\n"
+
+#: src/ch04-conceitos-comuns.md
+msgid "O resultado é sempre um `u32`, e os três nunca falham. Quando o número é zero não há bit ligado para encontrar, e `trailing_zeros` e `leading_zeros` devolvem a largura do tipo, 8 num `u8` e 64 num `u64`. Num tipo com sinal, o que se conta são os bits como estão guardados: `i8 n = -1;` tem os oito bits ligados. Achar o primeiro bit ligado é o que um programa de sistemas faz o tempo todo, para saber qual interrupção chegou, qual bloco de um mapa de bits está livre ou quantos bits um número ocupa, e o processador tem uma instrução para cada uma dessas perguntas. É essa instrução que o programa usa."
+msgstr "Le résultat est toujours un `u32`, et les trois n'échouent jamais. Quand le nombre vaut zéro, il n'y a aucun bit allumé à trouver, et `trailing_zeros` et `leading_zeros` renvoient la largeur du type, 8 pour un `u8` et 64 pour un `u64`. Dans un type signé, ce qui est compté, ce sont les bits tels qu'ils sont stockés : `i8 n = -1;` a ses huit bits allumés. Trouver le premier bit allumé est ce qu'un programme système fait sans cesse, pour savoir quelle interruption est arrivée, quel bloc d'une table de bits est libre ou combien de bits un nombre occupe, et le processeur a une instruction pour chacune de ces questions. C'est cette instruction que le programme utilise."
 
 #: src/ch26-concorrencia.md
 msgid "`task.group_in(allocator)`"

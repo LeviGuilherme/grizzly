@@ -456,6 +456,9 @@ pub enum BitOp {
     WithField,
     Rotl,
     Rotr,
+    TrailingZeros,
+    LeadingZeros,
+    CountOnes,
 }
 
 impl BitOp {
@@ -467,6 +470,9 @@ impl BitOp {
             "with_field" => BitOp::WithField,
             "rotl" => BitOp::Rotl,
             "rotr" => BitOp::Rotr,
+            "trailing_zeros" => BitOp::TrailingZeros,
+            "leading_zeros" => BitOp::LeadingZeros,
+            "count_ones" => BitOp::CountOnes,
             _ => return None,
         })
     }
@@ -479,6 +485,9 @@ impl BitOp {
             BitOp::WithField => "with_field",
             BitOp::Rotl => "rotl",
             BitOp::Rotr => "rotr",
+            BitOp::TrailingZeros => "trailing_zeros",
+            BitOp::LeadingZeros => "leading_zeros",
+            BitOp::CountOnes => "count_ones",
         }
     }
 
@@ -490,6 +499,7 @@ impl BitOp {
             BitOp::Field => "(start, width)",
             BitOp::WithField => "(start, width, value)",
             BitOp::Rotl | BitOp::Rotr => "(count)",
+            BitOp::TrailingZeros | BitOp::LeadingZeros | BitOp::CountOnes => "()",
         }
     }
 
@@ -498,6 +508,7 @@ impl BitOp {
             BitOp::Bit | BitOp::Rotl | BitOp::Rotr => 1,
             BitOp::WithBit | BitOp::Field => 2,
             BitOp::WithField => 3,
+            BitOp::TrailingZeros | BitOp::LeadingZeros | BitOp::CountOnes => 0,
         }
     }
 }
