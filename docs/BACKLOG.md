@@ -450,7 +450,21 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
 - **Plan**: -
-- **Description**: A command that reads a C file and writes the Grizzly module closest to it, with a mark at each place a person must decide (who owns a pointer, the length of an array received as a pointer), as a starting point for a migration. A study with a proposal before any plan: what part of C can be translated without guessing, and whether it belongs in the compiler or in a separate tool, given ADR-0002.
+- **Description**: A command that reads a C file and writes the Grizzly module closest to it, with a mark at each place a person must decide (who owns a pointer, the length of an array received as a pointer), as a starting point for a migration. A study with a proposal before any plan: what part of C can be translated without guessing, and whether it belongs in the compiler or in a separate tool, given ADR-0002. Its public face is the playground (FEAT-114): the visitor pastes C and gets Grizzly beside it, deterministic, with the marks as part of the argument.
+
+### FEAT-113: A public page of the same code in other languages and in Grizzly, side by side
+- **Priority**: high
+- **Status**: open
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: -
+- **Description**: A page of the site with some dozens of short pieces of code in C first, then C++, Rust, Go and Blood, each with the Grizzly version beside it and the differences marked, and under each pair what happens when it is built and run: the defect C lets through in silence, and the refusal or the located trap of Grizzly. Every piece is extracted and built in CI as the book's cases are, with the outcome checked, so the page is never wrong. It proves in public that Grizzly reads like C and what it adds (ADR-0049, ADR-0050), and it is the first step of the page where a visitor pastes code (FEAT-114, FEAT-112). It comes out with the guide for people who come from C (FEAT-111).
+
+### FEAT-114: A playground: the compiler in the browser
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: -
+- **Description**: The compiler, a single Rust crate with no dependencies (ADR-0002), built for WebAssembly and run in a page of the site with no server: the visitor edits Grizzly and sees the errors, with code and line, and the C11 the compiler emits, as they type. It also proves the readable C the message claims. Running the program needs a C compiler in the browser or a server and is studied apart. The pairs of the side-by-side page (FEAT-113) open in it, and grizzly port (FEAT-112) later runs in it, so a visitor pastes C and gets Grizzly with a mark at each place C did not say who owns a pointer or how long an array is.
 
 ## Improvements
 
