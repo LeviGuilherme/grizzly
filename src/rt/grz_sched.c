@@ -326,6 +326,11 @@ void grz_sched_last_words(void) {
 
 _Noreturn void grz_sched_exit(void) {
     fflush(stderr);
+#if defined(_WIN32)
+    /* `_Exit` tells the libraries first, which takes more stack than the end
+     * of one has left. */
+    TerminateProcess(GetCurrentProcess(), 101);
+#endif
     /* Not `exit`: other tasks go on until the end, and may hold a file. */
     _Exit(101);
 }
@@ -421,9 +426,10 @@ static void grz_begin(void) {
 
 #if defined(_WIN32)
 /* Room for the handler of the end of a stack, on the stack that ended. The
- * system keeps this for each fiber. */
+ * system keeps this for each fiber, and puts there the registers too, which
+ * are 11 KiB on the processors that have the most of them. */
 static void grz_stack_room(void) {
-    ULONG room = 16384;
+    ULONG room = 32768;
     SetThreadStackGuarantee(&room);
 }
 static VOID CALLBACK grz_begin_fiber(LPVOID unused) {
