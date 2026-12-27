@@ -1,0 +1,21 @@
+// The Blood version of many_errors.grz.
+namespace many_errors
+
+fn parse() -> u32 {
+    let n: u32 = "ten" // defect
+    n
+}
+
+fn scale(n: u32) -> u32 {
+    n * factor // defect
+}
+
+fn half(n: u32) -> u32 {
+    return // defect
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        std.sys.Stdio.write_out("${half(scale(parse()))}\n")?
+    }
+}

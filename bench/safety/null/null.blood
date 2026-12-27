@@ -1,0 +1,22 @@
+// The Blood version of null.grz.
+namespace null
+
+fn find(values: [u32; 4], target: u32) -> Option<u64> {
+    for i in 0..4u64 {
+        if values[i] == target {
+            return .Some(i)
+        }
+    }
+    .None
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    provide { std.sys.Host } {
+        let text = std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
+        let values: [u32; 4] = [10, 20, 30, 40]
+        let target = std.num.parse_u64(text.trim())?.to_u32()
+        let at = find(values, target)
+        let value = values[at] // defect
+        std.sys.Stdio.write_out("${value}\n")?
+    }
+}

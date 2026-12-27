@@ -1,0 +1,62 @@
+// The Blood version of generic_queue.grz: one generic queue for both types.
+// Blood has no array length as a type parameter, so the queue keeps its
+// slots in a Vec made once, with the capacity it is given.
+namespace generic_queue
+
+struct Queue<T> { data: Vec<T>, head: u64, count: u64 }
+
+fn Queue.new<T: std.Copy>(capacity: u64, move zero: T) -> Queue<T> {
+    Queue { data: Vec.filled<T>(capacity, move zero), head: 0, count: 0 }
+}
+
+fn Queue.push<T: std.Copy>(mut q: Queue<T>, value: T) -> bool {
+    let n = q.data.len()
+    if q.count == n {
+        return false
+    }
+    q.data[(q.head + q.count) % n] = value
+    q.count += 1
+    true
+}
+
+fn Queue.pop<T: std.Copy>(mut q: Queue<T>) -> Option<T> {
+    if q.count == 0 {
+        return .None
+    }
+    let value = q.data[q.head]
+    q.head = (q.head + 1) % q.data.len()
+    q.count -= 1
+    .Some(value)
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    provide { std.sys.Host } {
+        let text = std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
+        let rounds = std.num.parse_u64(text.trim())?
+        let numbers: Queue<u32> = Queue.new(8, 0u32)
+        let bytes: Queue<u8> = Queue.new(4, 0u8)
+        let next: u32 = 1
+        let lost: u32 = 0
+        let sum: u64 = 0
+        for round in 0..rounds {
+            for i in 0..3u64 {
+                if !numbers.push(next) {
+                    lost += 1
+                }
+                next = next.wrapping_add(7)
+            }
+            for i in 0..2u64 {
+                if numbers.pop() is .Some(value) {
+                    sum += value.to_u64()
+                }
+            }
+            if !bytes.push(((round & 255) + 1).to_u8()) {
+                lost += 1
+            }
+            if bytes.pop() is .Some(b) {
+                sum += b.to_u64()
+            }
+        }
+        std.sys.Stdio.write_out("${sum} ${lost}\n")?
+    }
+}

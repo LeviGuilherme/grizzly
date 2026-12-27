@@ -1,0 +1,25 @@
+// The Blood version of list_ops.grz, with Vec; `remove_copy` is the removal the
+// library gives for items that are plain values.
+namespace list_ops
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow, NotFound } {
+    provide { std.sys.Host } {
+        let text = std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
+        let rounds = std.num.parse_u64(text.trim())?
+        let list: Vec<u32> = []
+        let sum: u64 = 0
+        for round in 0..rounds {
+            list.clear()
+            for i in 0..1000u64 {
+                list.push(i.to_u32().wrapping_mul(7).wrapping_add(round.to_u32()))
+            }
+            for i in 0..list.len() {
+                sum += list[i].to_u64()
+            }
+            for i in 0..10u64 {
+                sum += list.remove_copy(list.len() / 2)?.to_u64()
+            }
+        }
+        std.sys.Stdio.write_out("${sum} ${list.len()}\n")?
+    }
+}

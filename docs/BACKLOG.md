@@ -827,13 +827,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The releases v1.1.0 to v1.5.0 change the compiler and nothing in the language, so from then on the version of the command no longer says which language a program is written in. From v1.0.0 the book, which defines the language (ADR-0004), carries the version of the language, apart from the version of the command, and grizzly --version shows both. Needs a decision record, which also decides whether grizzly.toml names the version of the language.
 
-### ADJ-017: Grizzly is presented as a general systems language that competes head-on
-- **Priority**: medium
-- **Status**: planned
-- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
-- **Plan**: grizzly_competes_head_on
-- **Description**: The opening sentence of the vision, the README, the book, the package description and the agent instructions becomes: Grizzly is a C-like systems programming language, as fast and light as C and as safe and robust as Rust. The vision names C++ and Blood next to C, Rust, Go and Rattle, each with what it does well and where Grizzly intends to be better, and puts systems and service developers beside embedded developers as primary users; firmware stays as one of the territories, not the reason to exist. Every claim of the message points to a public number: the README shows the table of the latest stage evaluation as it is, with the programs where Grizzly is behind. The message also says that a programmer of any C-like language learns Grizzly fast and that a project in C migrates easily, one module at a time (asked by the owner after the approval; proofs in FEAT-111 and IMP-085). Two decision records: Grizzly competes head-on; every claim has a public number.
-
 ### ADJ-018: Decide whether the speed step of v1.0.0 moves towards equality with C
 - **Priority**: medium
 - **Status**: open
@@ -2459,6 +2452,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Closed**: 2026-12-27, #162
 - **Description**: Owner's decisions of 2026-12-26. The rule of AGENTS.md on mentions of AI becomes a rule of authorship: a change is signed by the person who answers for it, whether written by hand or with a coding agent, so commits, pull requests and code name no tool as author, and the README says openly how Grizzly is built (ADR-0054). Contributions open in phases: until v1.2.0 the project takes reports of defects, acceptance cases and benchmark programs from outside and no change to the compiler or the language; from v1.2.0, code and proposals through the protocol; the principles stay with the owner (ADR-0055, amends ADR-0013). The license stays FSL-1.1-ALv2 and the project is called source-available, never open source (ADR-0056). Changes AGENTS.md, CONTRIBUTING.md, the README and the vision.
 
+### ADJ-017: Grizzly is presented as a general systems language that competes head-on
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: grizzly_competes_head_on
+- **Closed**: 2026-12-27, PR #160
+- **Description**: The opening sentence of the vision, the README, the book, the package description and the agent instructions becomes: Grizzly is a C-like systems programming language, as fast and light as C and as safe and robust as Rust. The vision names C++ and Blood next to C, Rust, Go and Rattle, each with what it does well and where Grizzly intends to be better, and puts systems and service developers beside embedded developers as primary users; firmware stays as one of the territories, not the reason to exist. Every claim of the message points to a public number: the README shows the table of the latest stage evaluation as it is, with the programs where Grizzly is behind. The message also says that a programmer of any C-like language learns Grizzly fast and that a project in C migrates easily, one module at a time (asked by the owner after the approval; proofs in FEAT-111 and IMP-085). Two decision records: Grizzly competes head-on; every claim has a public number.
 ### FEAT-035: Task groups with spawn and start
 - **Priority**: medium
 - **Epic**: EPIC-007

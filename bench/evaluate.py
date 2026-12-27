@@ -57,6 +57,7 @@ STARTUP_MEASURES = {"time", "peak memory", "executable size", "build time"}
 NOT_MEASURED = [
     ("Data races in the safety set", "stage 7, with tasks"),
     ("Tasks against Go (IMP-022)", "stage 7"),
+    ("The build after a one-module change in Blood, whose builds go through a store of its own", "not planned"),
     ("Checks proven and removed, from `grizzly check --traps`", "stage 8"),
     ("Latency percentiles and requests per second under load (IMP-023)", "stage 9, with the network server"),
 ]
@@ -123,6 +124,8 @@ def incremental(tools: dict[str, list[str]], versions: list[run.Version]) -> dic
     program = run.PROGRAMS / INCREMENTAL
     found: dict[str, float] = {}
     for v in versions:
+        if v.lang == "blood":
+            continue  # its builds go through a store of its own; see NOT_MEASURED
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
             env = dict(os.environ)
@@ -459,6 +462,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--only")
     ap.add_argument("--grizzly")
     ap.add_argument("--save")
+    ap.add_argument("--show", metavar="VERSION", help="print what this version printed for each defect")
     args = ap.parse_args(argv)
     if args.runs < 1:
         ap.error("--runs must be at least 1")
@@ -474,7 +478,7 @@ def main(argv: list[str]) -> int:
     except RuntimeError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
-    safety_result = safety.evaluate(tools)
+    safety_result = safety.evaluate(tools, shown=args.show)
     checks = checks_left(tools, programs)
     if args.quick:
         print(safety.table(safety_result))

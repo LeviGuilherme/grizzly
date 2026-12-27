@@ -1,0 +1,16 @@
+// The Blood version of use_after_free.grz: `close` takes the file, so it is
+// gone.
+namespace use_after_free
+
+fn close(move file: std.os.Fd) needs { std.sys.Fs } fails { std.sys.IoError } {
+    std.sys.Fs.close(move file)?
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let log = std.sys.Fs.open("safety.txt", .ReadWriteCreateTrunc)?
+        std.sys.Fs.write_all(log, "before\n")?
+        close(move log)?
+        std.sys.Fs.write_all(log, "after\n")? // defect
+    }
+}

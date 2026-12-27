@@ -1,0 +1,22 @@
+// The Blood version of loop_runtime.grz.
+namespace loop_runtime
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    provide { std.sys.Host } {
+        let text = std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
+        let rounds = std.num.parse_u64(text.trim())?
+        let values: [u32; 1024] = [0u32; 1024]
+        let order: [u64; 1024] = [0u64; 1024]
+        for i in 0..1024u64 {
+            values[i] = i.to_u32().wrapping_mul(2654435761u32)
+            order[i] = (i * 389) % 1024
+        }
+        let sum: u64 = 0
+        for round in 0..rounds {
+            for i in 0..1024u64 {
+                sum = sum.wrapping_add(values[order[i]].to_u64())
+            }
+        }
+        std.sys.Stdio.write_out("${sum}\n")?
+    }
+}
