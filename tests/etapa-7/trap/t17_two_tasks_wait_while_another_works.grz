@@ -1,0 +1,45 @@
+// Rule 9: two tasks of a group wait for each other, and a task of another
+// group works without end. The line is the one where `main` waits.
+//
+// expect-trap: deadlock @ 42
+// expect-stderr:
+// trap: deadlock at t17_two_tasks_wait_while_another_works.grz:42
+//   main: waiting in `join`
+//   Peer.run: waiting in `receive`, the channel is empty
+//   Peer.run: waiting in `receive`, the channel is empty
+import std.sync: Atomic, Channel, Receiver, Sender;
+import std.task;
+
+ref struct Peer : task.Job {
+    Receiver<u32> input;
+    Sender<u32> output;
+
+    void run(Self peer) {
+        u32 v = peer.input.receive() else 0;
+        _ = peer.output.send(v);
+    }
+}
+
+void main() {
+    Atomic<u64> beats = {};
+    Channel<u32, 1> asks = {};
+    Channel<u32, 1> answers = {};
+    task.Group busy = task.group();
+    busy.spawn(() => {
+        while (true) {
+            if (beats.get() == 1) {
+                task.yield();
+            }
+        }
+    });
+    task.Group workers = task.group();
+    Peer one = { .input = asks.receiver(), .output = answers.sender() };
+    Peer other = { .input = answers.receiver(), .output = asks.sender() };
+    workers.start(one);
+    workers.start(other);
+    // The creator of `busy` can end it, but it never gets there.
+    beats.set(2);
+    workers.join();
+    busy.stop();
+    busy.join();
+}

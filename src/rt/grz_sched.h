@@ -65,7 +65,12 @@ typedef struct grz_waiters {
 typedef struct grz_chan {
     grz_lock_t lock;
     bool had_sender, had_receiver;
-    size_t senders, receivers;
+    /* Every task may reach it: it is a variable of a module, or an end of it
+     * went through another channel. */
+    atomic_bool anyone;
+    unsigned senders, receivers;
+    /* Who made its ends, and may make others (`grz_look`). */
+    _Atomic(grz_sched_t *) maker;
     size_t first, len, cap, size;
     unsigned char *data;
     grz_waiters_t receiving, sending;
@@ -108,8 +113,14 @@ _Noreturn void grz_sched_told(void);
 
 /* Groups. `run` receives the copy of `size` bytes of `env` that the task has. */
 grz_group_t *grz_group_new(const char *file, int line);
+/* `ends` has the place in `env` of each end of a channel that the task gets,
+ * and `given` how many there are. It is `GRZ_LENT` when the task gets, of who
+ * starts it, a reference to an end, a channel or a group, or something that
+ * may hide one: what one of the two can do, the other can. */
+#define GRZ_LENT ((size_t)-1)
 void grz_group_start(grz_group_t *g, void (*run)(void *), const void *env, size_t size, size_t align,
-                     int priority, const char *name, const char *file, int line);
+                     int priority, const char *name, const char *file, int line, const size_t *ends,
+                     size_t given);
 #if defined(GRZ_PACKED)
 /* A group whose tasks have their stacks in the memory `take` gives, and a
  * task of one, or with a declared size: `room` is the size calculated, or
@@ -118,8 +129,8 @@ grz_group_t *grz_group_new_in(void *(*take)(const void *self, const void *table,
                               void (*give)(const void *self, const void *table, void *block, size_t size),
                               const void *self, const void *table, const char *file, int line);
 void grz_group_start_in(grz_group_t *g, void (*run)(void *), const void *env, size_t size, size_t align,
-                        int priority, const char *name, const char *file, int line, size_t room,
-                        size_t declared);
+                        int priority, const char *name, const char *file, int line, const size_t *ends,
+                        size_t given, size_t room, size_t declared);
 /* A function that may reach itself asks, before anything else, for the room
  * of what it runs until the next one that asks. */
 bool grz_sched_short(const void *frame, size_t need);
@@ -148,6 +159,13 @@ void grz_sched_enter_system(void);
 
 /* Channels. */
 void grz_chan_use(grz_chan_t *c, void *data, size_t cap, size_t size, bool sender);
+/* Every task may reach this one. */
+static inline void grz_chan_shared(const void *state) {
+    atomic_store_explicit(&((grz_chan_t *)(uintptr_t)state)->anyone, true, memory_order_relaxed);
+}
+/* A variable of a module, or a channel, hides ends or groups: who can wake a
+ * task is not known, and a `deadlock` is found only when the whole program waits. */
+void grz_sched_hidden(void);
 void grz_chan_leave(grz_chan_t *c, bool sender);
 bool grz_chan_try(grz_chan_t *c, void *value, bool send);
 bool grz_chan_wait(grz_chan_t *c, void *value, bool send, const char *file, int line);

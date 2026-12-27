@@ -69,6 +69,8 @@ flowchart LR
 | `emit` | Phase 4: one C file per module and the internal header; in the development build, the names of enum variants and the GDB script for the debugger ([runtime](runtime.md)) |
 | `emit/names`, `values`, `indirect`, `header`, `statements`, `expressions` | Phase 4, a file per concern: names and types in C; zeros, constants, equality and hash; tables of `dyn` and held functions; the header; the two halves of a body |
 | `emit/tasks` | Phase 4: whether a program uses tasks, the function each task runs, and the calls of the scheduler, [ADR-0052](../adr/0052-a-task-has-its-own-stack-over-a-few-threads-and-only-the-pro.md) |
+| `emit/ends` | Phase 4: which ends of channels a task gets when it starts, for the search for a group that is stuck while others run (`grz_look` in the runtime) |
+| `emit/alive` | Phase 4: in a program with a supervised group, the list of the values that are alive in each task, which end when a trap ends it |
 | `explain`, `traps`, `fix`, `watch`, `markdown`, `doc`, `lsp`, `cursor`, `complete`, `library` | The commands `help`, `check --traps`, `fix`, `--watch`, `doc` and `lsp` ([tools](tools.md)) |
 | `rt/grz_rt.h` | The [C runtime](runtime.md), embedded in the binary |
 | `rt/grz_sched.h`, `rt/grz_sched.c` | The [scheduler](runtime.md) of the tasks, built only into the programs that use them |

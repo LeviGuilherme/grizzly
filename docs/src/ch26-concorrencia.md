@@ -859,7 +859,7 @@ error[E0513]: a supervised group does not lend variables to its tasks
 
 Resta um caminho para dados pela metade, que é um `Mutex` alcançado pela tarefa. Se ela falha dentro de um `lock`, a trava fica marcada, e o próximo `lock` nela é um trap `poisoned`. O defeito não se espalha em silêncio.
 
-Saber o que cada tarefa possui tem um preço, pago só pelo programa que chama `task.supervised()`: cada valor com `Drop` entra numa lista enquanto existe. Na maior parte dos programas a diferença não aparece. Num laço que só enche listas pequenas ela chega à metade do tempo.
+Saber o que cada tarefa possui tem um preço, pago só pelo programa que chama `task.supervised()`: cada valor com `Drop` entra numa lista enquanto existe. Na maior parte dos programas a diferença não aparece. Num laço que só enche listas ela pode chegar a um décimo do tempo.
 
 Use a supervisão nas fronteiras naturais do programa: uma tarefa por cliente, por sensor, por função do equipamento. Dentro de cada uma, um trap continua sendo o que sempre foi, um defeito a corrigir.
 

@@ -6,6 +6,7 @@
 //! statement carries a `#line` that points to the Grizzly source.
 
 mod alive;
+mod ends;
 mod expressions;
 mod header;
 mod indirect;
@@ -30,6 +31,7 @@ use crate::temps;
 use crate::types::{FloatTy, FnTy, IntTy, RangeId, StructId, Ty};
 
 use alive::*;
+use ends::*;
 use expressions::*;
 use header::*;
 use indirect::*;

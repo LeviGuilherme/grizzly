@@ -17,8 +17,8 @@
 - [x] T008 A trap at each check of each program of tasks (SC-002)
 
 ## Phase 4: Deadlock in part (M4)
-- [ ] T009 Cases of rules 9 and 10, seen failing
-- [ ] T010 `src/rt/grz_sched.c`: what can still be woken (R3)
+- [x] T009 Cases of rules 9 and 10, seen failing
+- [x] T010 `src/rt/grz_sched.c`: what can still be woken (R3)
 
 ## Phase 5: Chosen orders (M5)
 - [ ] T011 Cases of rules 11 to 14, seen failing

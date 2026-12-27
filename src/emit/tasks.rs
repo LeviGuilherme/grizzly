@@ -176,12 +176,12 @@ pub(super) fn main_task(sigs: &Sigs, sources: &SourceMap, at: Span, live: bool) 
     format!(
         "    static grz_own_t own;\n#ifdef GRZ_ERROR_PATH\n    \
          static grz_err_place path[GRZ_ERR_RING];\n    own.err_ring = path;\n#endif\n    \
-         grz_sched_main(&own, sizeof own, {file}, {line});\n{ends}"
+         grz_sched_main(&own, sizeof own, {file}, {line});\n    grz_ends_start();\n{ends}"
     )
 }
 
 /// The function a task runs for a value of type `ty`, which it owns.
-fn run_name(sigs: &Sigs, ty: &Ty) -> String {
+pub(super) fn run_name(sigs: &Sigs, ty: &Ty) -> String {
     format!("grz_run_{}", mangle(sigs, ty))
 }
 
@@ -209,8 +209,12 @@ fn works(fns: &[TFn]) -> Vec<Ty> {
 }
 
 pub(super) fn run_fns(sigs: &Sigs, fns: &[TFn]) -> String {
-    let mut out = String::new();
-    for ty in works(fns) {
+    if !uses_tasks(sigs) {
+        return String::new();
+    }
+    let works = works(fns);
+    let mut out = ends_fns(sigs, fns, &works);
+    for ty in works {
         let body = match is_closure(sigs, &ty) {
             Some(id) => {
                 let end = match sigs.is_resource(&ty) {
@@ -265,6 +269,23 @@ fn failure_to(held: &str, from: &str) -> String {
 }
 
 impl FnEmitter<'_> {
+    /// Which task gets the ends in a value that goes through a channel is not
+    /// known.
+    fn ends_go(&mut self, lent: &TExpr, held: &str) {
+        let opt = match &lent.kind {
+            TExprKind::Borrow(b) => &b.ty,
+            _ => &lent.ty,
+        };
+        let Ty::Opt(ty) = opt else { return };
+        let value = match is_aggregate(opt) {
+            true => format!("({held})->value."),
+            false => format!("({held})->"),
+        };
+        for at in ends_sent(self.sigs, ty) {
+            self.line(&format!("grz_chan_shared({value}{at});"));
+        }
+    }
+
     /// The wait of a `select`: the case that happened.
     fn select_wait(&mut self, args: &[TExpr], vals: &[String], loc: &str) -> String {
         let n = args.len() / 3;
@@ -297,6 +318,9 @@ impl FnEmitter<'_> {
                 ),
                 _ => {
                     let sends = matches!(a[2].kind, TExprKind::Bool(true));
+                    if sends {
+                        self.ends_go(&a[1], &v[1]);
+                    }
                     let (kind, place) = if sends {
                         ("SEND", format!("(void *)({})", v[1]))
                     } else {
@@ -444,7 +468,7 @@ impl FnEmitter<'_> {
                     false => ("", String::new()),
                 };
                 format!(
-                    "grz_group_start{how}({}, {run}, &{work}, sizeof {work}, _Alignof({}), {}, {name}, {loc}{more})",
+                    "grz_group_start{how}({}, {run}, &{work}, sizeof {work}, _Alignof({}), {}, {name}, {loc}, {GIVEN}{run}, {GIVEN}n_{run}{more})",
                     group(&vals[0]),
                     c_type(self.sigs, ty),
                     vals[2]
@@ -477,6 +501,9 @@ impl FnEmitter<'_> {
                 let held = &vals[1];
                 let sends = f == TaskFn::Send;
                 let (value, _) = held_value(&args[1], held, "");
+                if sends {
+                    self.ends_go(&args[1], held);
+                }
                 let ok = self.temp(
                     &Ty::Bool,
                     &format!(

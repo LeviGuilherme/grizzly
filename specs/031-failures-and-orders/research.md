@@ -39,6 +39,14 @@ What is proposed here is a design. Each point marked **to prove** is measured in
   - A task that waits for a lock counts as one that can be woken while anything runs: the holder of a lock is not recorded, so as not to slow every `lock`. Such a group is found only when the whole program stops, as today (rule 10).
   - The answer is taken with the locks of the channels held. A task that is stopped does nothing until it is woken, and to wake it takes one of those locks, so what is seen is true at one instant.
 
+- **As built** (2026-12-27), simpler than the proof and with no work at an end that opens or closes:
+  - A channel keeps who made its ends, and a task keeps the channels of the ends it got when it started, whose places the compiler reads from the type of the job. Neither forgets an end that was given away or closed, which may only hide a `deadlock`.
+  - The watcher holds the locks of the groups and not the ones of the channels, and a task that is woken meanwhile does not go on until it ends. What waits at the start and at the end waited all the time between.
+  - `join` can be woken only when every task of the group can, so a stuck group inside a task is found while another task of the outer group works.
+  - An end that goes through a channel, and a channel that is a variable of a module, count as held by who runs. A variable of a module, or a channel, whose type hides an end turns the search off for the program.
+  - Found in under 20 ms in the four cases of rule 9. With 30,000 tasks waiting, a look takes 3 ms, and the next one comes after at least 50 times that. The times of `tests/tasks/speed.py` did not change.
+  - With the watcher made to look without a pause, 60 runs of each program of the suite gave no false `deadlock`. The case of rule 10 fails when any of the three sources of holders is taken out.
+
 ## R4. Chosen orders
 
 - **Decision**: a build of the tests for `--schedules` has one thread, and the scheduler takes the next task by a generator of numbers that starts at the seed, written here so that it is the same on every system. The points where a task gives its place (rule 13) are calls that already enter the runtime, but for `Atomic` and the free lock, which gain one in this build only.
