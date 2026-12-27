@@ -52,6 +52,10 @@
 #if defined(GRZ_TSAN)
 #include <sanitizer/tsan_interface.h>
 #endif
+#if defined(GRZ_ASAN) || defined(GRZ_TSAN)
+/* Tells the compiler that no size it calculates is the one of this build. */
+static inline __attribute__((unused)) void grz_every_stack_grows(void) {}
+#endif
 #if defined(GRZ_PACKED)
 #include "grz_out.h"
 /* The sanitizers change what a function uses, so every stack grows. */
@@ -558,6 +562,10 @@ static void grz_make_packed(grz_context_t *c, unsigned char *low, size_t room) {
     top[2] = low + room;
 #endif
     c->sp = top;
+}
+#elif defined(GRZ_PACKED)
+void grz_outside(void (*work)(void *), void *arg) {
+    work(arg);
 }
 #endif
 

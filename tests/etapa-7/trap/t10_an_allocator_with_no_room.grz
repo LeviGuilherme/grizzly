@@ -1,0 +1,19 @@
+// Rule 4 (specs/030-calculated-stacks): the allocator has no memory for one
+// more task.
+//
+// expect-trap: stack @ 16
+import std.mem;
+import std.task;
+import std.time;
+
+void main() {
+    u8[8192] space = {};
+    mem.Arena arena = mem.arena(&space);
+    task.Group workers = task.group_in(arena);
+    for (_ in 0..100) {
+        // The first ones are still there.
+        // They sleep.
+        workers.spawn(() => task.sleep(time.ms(50)));
+    }
+    workers.join();
+}

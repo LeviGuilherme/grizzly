@@ -1779,6 +1779,20 @@ struct Measured {
 }
 
 impl Measured {
+    /// Every stack grows, and no size is the one of the program.
+    fn with_sanitizers(stacks: &Stacks, program: &stacks::Program) -> Measured {
+        let none = || Err("not calculated with the sanitizers".to_string());
+        // Zero is a task with no size: any other number is one that has it.
+        let room = |t: &emit::Task| (t.run.clone(), u64::from(t.endless.is_none()));
+        let rooms: BTreeMap<String, u64> = stacks.tasks.iter().map(room).collect();
+        Measured {
+            tasks: stacks.tasks.iter().map(|_| none()).collect(),
+            main: none(),
+            rooms: rooms.into_iter().collect(),
+            needs: program.asking().map(|f| (f.to_string(), 0)).collect(),
+        }
+    }
+
     fn file(&self) -> CFile {
         emit::sizes_file(&self.rooms, &self.needs)
     }
@@ -1815,6 +1829,7 @@ fn measured(
     units: &[cache::Unit],
 ) -> Result<Measured, Failure> {
     let mut program = stacks::Program::default();
+    let mut reports = String::new();
     for u in units {
         let mut cmd = Command::new(&cc.cmd[0]);
         cmd.args(c_flags(cc, release, true, &["-E", "-P"]))
@@ -1828,10 +1843,12 @@ fn measured(
         program.read(&text.unwrap_or_default());
         c_result(cc, out).map_err(Failure::Io)?;
         let report = std::fs::read_to_string(u.object.with_extension("su"));
-        program
-            .report(&report.unwrap_or_default())
-            .map_err(Failure::Io)?;
+        reports += &report.unwrap_or_default();
     }
+    if program.sanitized() {
+        return Ok(Measured::with_sanitizers(&made.stacks, &program));
+    }
+    program.report(&reports).map_err(Failure::Io)?;
     if !program.measured() {
         let why = "the C compiler gives no sizes of stacks (`-fstack-usage`)";
         return Err(Failure::Io(why.into()));
@@ -2303,7 +2320,7 @@ mod tests {
         else {
             panic!("the program does not compile");
         };
-        files.into_iter().map(|f| f.text).collect()
+        files.files.into_iter().map(|f| f.text).collect()
     }
 
     /// A build leaves the tests out: the C, and so the executable, is the

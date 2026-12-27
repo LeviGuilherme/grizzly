@@ -32,6 +32,9 @@ fn assembly(name: &str) -> Option<u64> {
 /// reach itself.
 pub const NEED: &str = "grz_need_";
 
+/// A call through an address that is none of the ones known here.
+const UNKNOWN: &str = "? ";
+
 /// Why a function has no size: it reaches itself, and this is its name in C.
 pub type Endless = String;
 
@@ -225,7 +228,8 @@ impl Program {
             if !is(body.get(k + 1), '(') {
                 continue;
             }
-            let through = k > 1 && (is(body.get(k - 1), '.') || is(body.get(k - 1), '>'));
+            let arrow = k > 1 && is(body.get(k - 1), '>') && is(body.get(k - 2), '-');
+            let through = arrow || (k > 1 && is(body.get(k - 1), '.'));
             if !through {
                 calls.insert(called.clone());
                 continue;
@@ -249,7 +253,11 @@ impl Program {
                     let iface = ty.strip_prefix("grz_dyn_").unwrap_or_default();
                     calls.insert(format!("dyn {iface} {called}"));
                 }
-                _ => {}
+                // A task starts on its own stack.
+                "run" => {}
+                _ => {
+                    calls.insert(format!("{UNKNOWN}{called}"));
+                }
             }
         }
         // A function of a header is in every file, the same.
@@ -276,6 +284,18 @@ impl Program {
             *old = bytes.max(*old);
         }
         Ok(())
+    }
+
+    /// Whether every stack grows: the sanitizers change what a function uses
+    /// (`src/rt/grz_sched.c`).
+    pub fn sanitized(&self) -> bool {
+        self.fns.contains_key("grz_every_stack_grows")
+    }
+
+    /// The names of the functions that ask for their room.
+    pub fn asking(&self) -> impl Iterator<Item = &str> {
+        let asks = self.fns.iter().filter(|(_, f)| f.asks);
+        asks.map(|(n, _)| n.strip_suffix("_at").unwrap_or(n))
     }
 
     /// Whether the C compiler gave its report: every program with tasks has
@@ -376,6 +396,9 @@ impl<'a> Sizes<'a> {
         let program = self.program;
         let mut most = 0;
         for call in &program.fns[f].calls {
+            if call.starts_with(UNKNOWN) {
+                return Err(f.to_string());
+            }
             most = most.max(assembly(call).unwrap_or(0));
             for g in program.runs(call) {
                 most = most.max(self.deep(g)?);
@@ -427,6 +450,7 @@ int by_fn(grz_fn1_i32_i32 f) { grz_fn1_i32_i32 t = f; return t.call(t.env, 3); }
 int by_dyn(grz_dyn_Shape s) { return s.vt->area(s.self); }
 int again(int n) { return n ? other(n - 1) : 0; }
 int other(int n) { return again(n); }
+int more(int n) { return n > low(n); }
 int asks(int n) { room(grz_need_asks); return low(n) + asks(n - 1); }
 "#;
 
@@ -441,6 +465,7 @@ int asks(int n) { room(grz_need_asks); return low(n) + asks(n - 1); }
             "again:8",
             "other:8",
             "asks:40",
+            "more:8",
         ];
         for s in sizes {
             let (name, n) = s.split_once(':').unwrap();
@@ -455,6 +480,7 @@ int asks(int n) { room(grz_need_asks); return low(n) + asks(n - 1); }
         let mut s = Sizes::new(&p);
         assert_eq!(s.of_all(&["by_fn"]), Ok(16 + 8 + 8 + 8));
         assert_eq!(s.of_all(&["by_dyn"]), Ok(24 + 8 + 8 + 8));
+        assert_eq!(s.of_all(&["more"]), Ok(8 + 8 + 8 + 8));
     }
 
     #[test]

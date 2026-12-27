@@ -1,0 +1,76 @@
+// Rules 2 and 5 (specs/030-calculated-stacks): a task that may reach itself,
+// also through a `fn` or a `dyn`, has no size for a group whose stacks do not
+// grow. A group that a function receives may be one of those.
+//
+// expect-error: E0512 @ 66
+// expect-error: E0512 @ 67
+// expect-error: E0512 @ 68
+// expect-error: E0512 @ 74
+// expect-errors: 4
+import std.mem;
+import std.task;
+
+u32 down(u32 n) {
+    if (n == 0) {
+        return 0;
+    }
+    return down(n - 1);
+}
+
+struct Rule {
+    u32 fn(u32) next;
+}
+
+const Rule RULE = { .next = turn };
+
+u32 turn(u32 n) {
+    if (n == 0) {
+        return 0;
+    }
+    return RULE.next(n - 1);
+}
+
+interface Node {
+    u32 depth(const ref Self node, u32 n);
+}
+
+struct Leaf : Node {
+    u32 depth(const ref Self leaf, u32 n) {
+        if (n == 0) {
+            return 0;
+        }
+        return ask(leaf, n - 1);
+    }
+}
+
+u32 ask(const ref dyn Node node, u32 n) {
+    return node.depth(n);
+}
+
+u32 leaves(u32 n) {
+    Leaf leaf = {};
+    return ask(leaf, n);
+}
+
+u32 flat(u32 n) {
+    return n;
+}
+
+void main() {
+    // The stacks of this one grow.
+    task.Group free = task.group();
+    free.spawn(() => { _ = down(3); });
+    free.join();
+    task.Group workers = task.group_in(mem.heap);
+    workers.spawn(() => { _ = flat(3); });
+    workers.spawn(() => { _ = down(3); });
+    workers.spawn(() => { _ = turn(3); });
+    workers.spawn(() => { _ = leaves(3); });
+    more(&workers);
+    workers.join();
+}
+
+void more(ref task.Group workers) {
+    workers.spawn(() => { _ = down(4); });
+    workers.spawn_sized(8192, () => { _ = down(4); });
+}

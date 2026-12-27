@@ -116,16 +116,21 @@ fn allocator_fns(sigs: &Sigs) -> String {
     let Some(i) = (0..sigs.ifaces.len()).find(|i| sigs.is_mem_allocator(*i)) else {
         return String::new();
     };
-    let table = format!("((const struct grz_vt_{} *)table)", sigs.iface_c(i));
+    let iface = sigs.iface_c(i);
+    let me = format!(
+        "grz_dyn_{iface} grz_a = {{ (void *)self, (const struct grz_vt_{iface} *)table }};"
+    );
     let ask = sigs.table_fns(i).iter().find(|f| f.name == "allocate");
     let given = c_type(sigs, &ask.expect("`mem.Allocator` has `allocate`").ret);
     format!(
-        "static void *grz_stack_take(const void *self, const void *table, size_t size) {{\n    \
-         {given} grz_t1 = {table}->allocate((void *)self, size, 16);\n    \
+        "static inline void *grz_stack_take(const void *self, const void *table, size_t size) {{\n    \
+         {me}\n    \
+         {given} grz_t1 = grz_a.vt->allocate(grz_a.self, size, 16);\n    \
          bool good = !grz_t1.is_err && grz_t1.as.ok.len >= size && (uintptr_t)grz_t1.as.ok.ptr % 16 == 0;\n    \
          return good ? grz_t1.as.ok.ptr : NULL;\n}}\n\
-         static void grz_stack_give(const void *self, const void *table, void *block, size_t size) {{\n    \
-         {table}->free((void *)self, (grz_sl_u8){{ block, size }});\n}}\n"
+         static inline void grz_stack_give(const void *self, const void *table, void *block, size_t size) {{\n    \
+         {me}\n    \
+         grz_a.vt->free(grz_a.self, (grz_sl_u8){{ block, size }});\n}}\n"
     )
 }
 

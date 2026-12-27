@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
-"""The stack each task uses against the one calculated for it (feature 030).
+"""The stack each task uses against the one calculated for it (SC-002 of
+specs/030-calculated-stacks).
 
     python3 tests/tasks/stacks.py [--grizzly target/release/grizzly] [--cc clang]
 
-Each task program of the acceptance suite is built with every task on a stack
-of the program's memory, filled with one byte, and the C library on the stack
-of the thread. What a task touched must not pass the deepest path of its calls,
-with the sizes that the C compiler reported for the same build. It exits with 1
-when it does.
+Each program of tasks of the acceptance suite is built with its groups made by
+`task.group_in(mem.heap)`, so every stack has the size the compiler calculated.
+The same C is then compiled again with more room below each stack, filled with
+one byte: what a task touched must not pass its size. It exits with 1 when it
+does.
 """
 
 import argparse
 import os
-import platform
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -25,56 +26,41 @@ from repeat import expected
 ROOT = Path(__file__).resolve().parents[2]
 
 # Tasks that call themselves: no size is calculated for them.
-NO_SIZE = ("p09_", "t01_")
+NO_SIZE = ("p09_",)
 
-CALL = re.compile(r"([A-Za-z_]\w*)\s*\(")
+MORE = 16 * 1024
 
-# The change of stacks and the call on another one are written in assembly:
-# what they put on the stack, with the return.
-SWITCH = 34 if os.name == "nt" else 20 if platform.machine() in ("arm64", "aarch64") else 8
-ASSEMBLY = {"grz_switch": SWITCH * 8, "grz_on_thread": 6 * 8 if os.name == "nt" else 2 * 8}
-# A function that calls nobody may write 128 bytes below its stack, and the C
-# library copies and clears memory in less.
-BELOW = 128
-
-ROOM = 64 * 1024
-
-PROOF = """
-static bool grz_proof_make(grz_sched_t *t) {
-    unsigned char *s = malloc(%(room)d);
-    if (!s) return false;
-    memset(s, 0xA5, %(room)d);
-    t->stack = s;
-    t->room = %(room)d;
-    grz_make_packed(&t->context, s, %(room)d);
-    return true;
-}
-static void grz_proof_end(grz_sched_t *t) {
-    unsigned char *top = t->stack + %(room)d, *at = t->stack;
-    while (at < top && *at == 0xA5) at++;
-    for (int i = 0; grz_proof_tasks[i].name; i++) {
-        if (grz_proof_tasks[i].run != t->run) continue;
-        size_t used = (size_t)(top - at), most = atomic_load(&grz_proof_tasks[i].used);
-        while (used > most && !atomic_compare_exchange_weak(&grz_proof_tasks[i].used, &most, used)) continue;
+SEEN = """
+typedef struct { void (*run)(void *); size_t asked; _Atomic(size_t) used; } grz_seen_t;
+static grz_seen_t grz_seen[64];
+static void grz_see(const grz_sched_t *t, size_t used) {
+    for (int i = 0; i < 64; i++) {
+        if (grz_seen[i].run != t->run) continue;
+        size_t most = atomic_load(&grz_seen[i].used);
+        while (used > most && !atomic_compare_exchange_weak(&grz_seen[i].used, &most, used)) continue;
     }
-    free(t->stack);
 }
-"""
-
-TASK = "typedef struct { const char *name; void (*run)(void *); _Atomic(size_t) used; } grz_proof_t;\n"
-
-END = """
-#include <stdatomic.h>
-%(task)s
-%(names)s
-grz_proof_t grz_proof_tasks[] = {%(rows)s {0, 0, 0}};
-void grz_proof_say(void) {
+static void grz_tell(void) {
     FILE *f = fopen("used.txt", "w");
-    for (int i = 0; grz_proof_tasks[i].name; i++)
-        fprintf(f, "%%s %%zu\\n", grz_proof_tasks[i].name, atomic_load(&grz_proof_tasks[i].used));
+    for (int i = 0; i < 64 && grz_seen[i].run; i++)
+        fprintf(f, "%d %zu %zu\\n", i, grz_seen[i].asked, atomic_load(&grz_seen[i].used));
     fclose(f);
 }
-"""
+static void grz_ask(void (*run)(void *), size_t asked) {
+    static grz_lock_t lock;
+    grz_lock(&lock);
+    for (int i = 0; i < 64; i++) {
+        if (grz_seen[i].run == run) break;
+        if (grz_seen[i].run) continue;
+        if (i == 0) atexit(grz_tell);
+        grz_seen[i].asked = asked;
+        grz_seen[i].run = run;
+        break;
+    }
+    grz_unlock(&lock);
+}
+
+/* What a task is, with a copy"""
 
 
 def once(text, old, new):
@@ -82,132 +68,75 @@ def once(text, old, new):
     return text.replace(old, new)
 
 
-def sources(grizzly, program, folder):
-    """Writes the C of a program, ready to measure, and gives its tasks."""
-    c = subprocess.run([grizzly, "emit-c", str(program)], capture_output=True, check=True)
-    text = c.stdout.decode("utf-8").replace("\r\n", "\n")
-    parts = re.split(r"^/\* ==== (\S+) ==== \*/\n", text, flags=re.M)
-    files = dict(zip(parts[1::2], parts[2::2]))
-    s = files["grz_sched.c"]
-    s = once(s, "static _Noreturn void grz_schedule(void);\n",
-             TASK + "extern grz_proof_t grz_proof_tasks[];\n" + PROOF % {"room": ROOM}
-             + "static _Noreturn void grz_schedule(void);\n")
-    s = once(s, "grz_unmake(&t->context, t->stack);", "grz_proof_end(t);")
-    s = once(s, "!grz_make(&t->context, &t->stack)", "!grz_proof_make(t)")
-    files["grz_sched.c"] = s
-    files["grz_out.h"] = (ROOT / "src/rt/grz_out.h").read_text(encoding="utf-8")
-    unit = "#define GRZ_SINGLE_UNIT 1\n"
-    unit += "".join(f'#include "{n}"\n' for n in files if n.endswith(".c") and n != "grz_sched.c")
-    names = sorted(set(re.findall(r"\bgrz_run_\w+", "".join(v for n, v in files.items() if n != "grz_sched.c"))))
-    main = [n for n in files if re.search(r"^int main\(", files[n], re.M)][0]
-    files[main] = re.sub(r"^(int main\([^)]*\) \{\n)", r"\1    void grz_proof_say(void); atexit(grz_proof_say);\n",
-                         files[main], flags=re.M)
-    unit += END % {"task": TASK, "names": "", "rows": "".join(f'{{"{n}", {n}, 0}}, ' for n in names)}
-    files["grz_unit.c"] = unit
-    for name, body in files.items():
-        (folder / name).write_text(body, encoding="utf-8", newline="\n")
-    return names
-
-
-def functions(text):
-    """name -> what its body calls, of C already preprocessed."""
-    text = re.sub(r'"(\\.|[^"\\\n])*"|\'(\\.|[^\'\\\n])*\'', '""', text)
-    text = re.sub(r"^\s*#.*$", "", text, flags=re.M)
-    out, i, start = {}, 0, 0
-    while i < len(text):
-        c = text[i]
-        if c == ";":
-            start = i + 1
-        elif c == "{":
-            head, depth, j = text[start:i], 1, i + 1
-            while depth:
-                depth += {"{": 1, "}": -1}.get(text[j], 0)
-                j += 1
-            name = re.search(r"(\w+)\s*\((?:[^()]|\([^()]*\))*\)\s*$", head)
-            if name and "=" not in head:
-                body = text[i:j]
-                calls = out.setdefault(name[1], set())
-                calls.update(CALL.findall(body))
-                calls.update("vt->" + m for m in re.findall(r"vt->(\w+)\s*\(", body))
-                if re.search(r"(\.|->)call\s*\(", body):
-                    calls.add("fn->")
-            i = start = j
+def package(program, folder):
+    """The program as a package, with its groups in `mem.heap`."""
+    if program.name == "main.grz":
+        shutil.copytree(program.parents[1], folder, dirs_exist_ok=True)
+    else:
+        (folder / "src").mkdir(parents=True)
+        shutil.copy(program, folder / "src/main.grz")
+        project = '[package]\nname = "measured"\nversion = "0.1.0"\n'
+        (folder / "grizzly.toml").write_text(project, encoding="utf-8")
+    for path in folder.rglob("*.grz"):
+        text = path.read_bytes().decode("utf-8").replace("\r\n", "\n")
+        if "task.group()" not in text:
             continue
-        i += 1
-    return out
+        text = text.replace("task.group()", "task.group_in(mem.heap)")
+        if "import std.mem;" not in text:
+            text = text.replace("import std.task;", "import std.mem;\nimport std.task;", 1)
+        path.write_bytes(text.encode("utf-8"))
 
 
-def deepest(graph, size):
-    """The function that gives the bytes of the deepest path from a name."""
-    for name, calls in graph.items():
-        for call in list(calls):
-            if call.startswith("vt->"):
-                calls |= {t for t in graph if t.startswith("grz_th_") and t.endswith("_" + call[4:])}
-            elif call == "fn->":
-                calls |= {t for t in graph if re.match(r"grz_(fn|th)_", t)}
-    memo, on = {}, []
-
-    def deep(name):
-        if name in ASSEMBLY:
-            return ASSEMBLY[name], [f"{name}:{ASSEMBLY[name]}"]
-        if name in memo:
-            return memo[name]
-        if name in on:
-            return 0, []
-        on.append(name)
-        best = max((deep(m) for m in graph[name] if m in graph or m in ASSEMBLY), default=(0, []),
-                   key=lambda x: x[0])
-        on.pop()
-        # Without a size it is inside whoever calls it.
-        own = size[name] + 8 if name in size else 0
-        memo[name] = (best[0] + own, ([f"{name}:{own}"] if own else []) + best[1])
-        return memo[name]
-
-    return deep
-
-
-def measure(args, program, level, folder):
-    names = sources(args.grizzly, program, folder)
-    flags = ["-std=c11", level, "-w", "-DGRZ_PACKED", "-U_FORTIFY_SOURCE", "-I."]
-    if level == "-O0":
-        flags += ["-g", "-DGRZ_ERROR_PATH", "-DGRZ_DEBUG"]
-    if sys.platform.startswith("linux"):
-        flags += ["-pthread", "-fstack-clash-protection"]
-    graph, size = {}, {}
-    for unit in ("grz_unit", "grz_sched"):
-        subprocess.run([args.cc, *flags, "-fstack-usage", "-c", unit + ".c", "-o", unit + ".o"], cwd=folder, check=True)
-        c = subprocess.run([args.cc, *flags, "-E", "-P", unit + ".c"], cwd=folder, check=True, capture_output=True)
-        for name, calls in functions(c.stdout.decode("utf-8", "replace")).items():
-            graph.setdefault(name, set()).update(calls)
-        for line in (folder / (unit + ".su")).read_text(encoding="utf-8").splitlines():
-            where, n, kind = line.split("\t")
-            name = where.split(":")[-1].split(".")[0]
-            size[name] = max(size.get(name, 0), int(n))
-            assert kind == "static", line
-    link = {"linux": ["-pthread", "-lm", "-Wl,-z,now"], "darwin": ["-Wl,-bind_at_load"]}.get(sys.platform, [])
-    subprocess.run([args.cc, "grz_unit.o", "grz_sched.o", *link, "-o", "x.exe"], cwd=folder, check=True)
-    p = subprocess.run([str(folder / "x.exe")], cwd=folder, input=expected(program.read_text(encoding="utf-8"))["stdin"].encode(), capture_output=True, timeout=60)
-    if p.returncode not in (0, 101) or not (folder / "used.txt").exists():
-        print(f"FAIL {program.stem} {level}: exit code {p.returncode}\n{p.stderr.decode(errors='replace')[:2000]}")
+def measure(args, program, release, folder):
+    name = f"{program.stem if program.name != 'main.grz' else program.parents[2].name}"[:28]
+    how = "release" if release else "development"
+    package(program, folder / "package")
+    built = subprocess.run([args.grizzly, "build", *(["--release"] if release else [])], cwd=folder / "package",
+                           capture_output=True, text=True, encoding="utf-8")
+    if built.returncode != 0:
+        print(f"FAIL {name} {how}: it does not build\n{built.stderr}", flush=True)
         return False
-    deep, ok, rows = deepest(graph, size), True, 0
-    begin = size["grz_begin"] + 8
-    leave = deep("grz_go")
-    for line in (folder / "used.txt").read_text().splitlines():
-        name, used = line.split()
-        used = int(used)
+    sizes = next((folder / "package/build").rglob("grz_stacks.c"), None)
+    if not sizes:
+        print(f"none {name} {how}: no group", flush=True)
+        return True
+    c = sizes.parent
+    s = (c / "grz_sched.c").read_text(encoding="utf-8")
+    s = once(s, "\n/* What a task is, with a copy", SEEN)
+    s = once(s, "    room = (room + 15) / 16 * 16;\n",
+             f"    grz_ask(run, room);\n    room = (room + 15) / 16 * 16 + {MORE};\n")
+    s = once(s, "    grz_make_packed(&t->context, block, room);\n",
+             "    memset(block, 0xA5, room);\n    grz_make_packed(&t->context, block, room);\n")
+    s = once(s, "    grz_group_t *g = t->group;\n#if defined(GRZ_PACKED)\n    if (!t->room)\n",
+             "    grz_group_t *g = t->group;\n    if (t->room) {\n        size_t left = 0;\n"
+             "        while (left < t->room && t->block[left] == 0xA5) left++;\n"
+             "        grz_see(t, t->room - left);\n    }\n#if defined(GRZ_PACKED)\n    if (!t->room)\n")
+    s = once(s, "static void grz_sched_free(grz_sched_t *t) {",
+             "static void grz_see(const grz_sched_t *t, size_t used);\nstatic void grz_sched_free(grz_sched_t *t) {")
+    (c / "grz_sched.c").write_text(s, encoding="utf-8", newline="\n")
+    units = ["grz_unit.c", "grz_sched.c", "grz_stacks.c"] if release else [p.name for p in c.glob("*.c")]
+    flags = ["-std=c11", "-w", "-I."] + (["-O2"] if release else ["-g", "-O0", "-DGRZ_ERROR_PATH", "-DGRZ_DEBUG"])
+    if sys.platform.startswith("linux"):
+        flags += ["-pthread", "-fstack-clash-protection", "-Wl,-z,now"]
+    elif sys.platform == "darwin":
+        flags += ["-Wl,-bind_at_load"]
+    subprocess.run([args.cc, *flags, *units, "-o", "x.exe"], cwd=c, check=True)
+    typed = expected(program.read_text(encoding="utf-8"))["stdin"].encode()
+    p = subprocess.run([str(c / "x.exe")], cwd=c, input=typed, capture_output=True, timeout=60)
+    if p.returncode not in (0, 101) or not (c / "used.txt").exists():
+        print(f"FAIL {name} {how}: exit code {p.returncode}\n{p.stderr.decode(errors='replace')[:2000]}", flush=True)
+        return False
+    ok, rows = True, 0
+    for line in (c / "used.txt").read_text().splitlines():
+        task, asked, used = map(int, line.split())
         if not used:
             continue
         rows += 1
-        total, path = max(deep(name), leave, key=lambda x: x[0])
-        total += begin + BELOW
-        good = used <= total
+        good = used <= asked
         ok = ok and good
-        print(f"{'ok  ' if good else 'FAIL'} {program.parent.name}/{program.stem[:24]} {level} {name[8:]}: {used} of {total}", flush=True)
-        if not good or args.paths:
-            print("    ", " > ".join(path))
+        print(f"{'ok  ' if good else 'FAIL'} {name} {how} {task}: {used} of {asked}", flush=True)
     if not rows:
-        print(f"none {program.stem} {level}: no task ended", flush=True)
+        print(f"none {name} {how}: no task ended", flush=True)
     return ok
 
 
@@ -215,9 +144,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--grizzly", default=str(ROOT / "target/release/grizzly"))
     parser.add_argument("--cc", default=os.environ.get("CC", "clang"))
-    parser.add_argument("--only", default="")
-    parser.add_argument("--paths", action="store_true", help="show the deepest path of every task")
+    parser.add_argument("--only", default="", help="programs with this in the path")
     args = parser.parse_args()
+    args.grizzly = str(Path(args.grizzly).resolve())
     programs = []
     for path in sorted((ROOT / "tests/etapa-7/pass").iterdir()):
         if path.is_dir():
@@ -225,7 +154,7 @@ def main():
         text = path.read_text(encoding="utf-8")
         if args.only not in path.as_posix() or path.name.startswith(NO_SIZE) or "import std.task" not in text:
             continue
-        programs += [(path, level) for level in ("-O0", "-O2")]
+        programs += [(path, release) for release in (False, True)]
 
     def one(what):
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:

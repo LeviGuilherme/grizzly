@@ -3026,7 +3026,7 @@ impl Checker<'_> {
         if let [TExpr {
             kind: TExprKind::Borrow(g),
             ..
-        }, work, ..] = args
+        }, .., work] = args
         {
             if self.sigs.is_task_group(&g.ty) {
                 at = work.span;
@@ -3377,13 +3377,17 @@ impl Checker<'_> {
                 }
             }
         }
-        result
+        let result: Held = result
             .into_iter()
             .map(|(_, mut l)| {
                 l.write = l.write && write;
                 (Vec::new(), l)
             })
-            .collect()
+            .collect();
+        match self.sigs.is_task_group(ret) {
+            true => self.made_group(result),
+            false => result,
+        }
     }
 
     /// `E0504` for a function of the library whose result would refer to the
