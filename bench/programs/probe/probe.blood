@@ -1,0 +1,52 @@
+// The Blood version of probe.grz. A line is at most 255 bytes, as io.read_line
+// reads into a 256-byte buffer; a longer line is cut there.
+namespace probe
+
+fn count_words(text: [u8]) -> u64 {
+    let words: u64 = 0
+    let inside = false
+    for i in 0..text.len() {
+        if text[i] == ' ' {
+            inside = false
+        } else if !inside {
+            inside = true
+            words += 1
+        }
+    }
+    words
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let input = std.sys.Stdio.read_all_bytes(std.u64.MAX)?
+        let data = input.view_of()
+        let last: Vec<u8> = Vec.with_capacity(64)
+        let lines: u64 = 0
+        let words: u64 = 0
+        let pos: u64 = 0
+        while pos < data.len() {
+            let limit = std.num.min(pos + 255, data.len())
+            let end = pos
+            while end < limit && data[end] != '\n' {
+                end += 1
+            }
+            let next = if end < limit { end + 1 } else { end }
+            if end == pos {
+                break
+            }
+            if end - pos == 1 && data[pos] == '!' {
+                words += count_words(last)
+            } else {
+                last.clear()
+                let n = std.num.min(end - pos, 64)
+                for i in 0..n {
+                    last.push(data[pos + i])
+                }
+                words += count_words(data[pos..end])
+            }
+            lines += 1
+            pos = next
+        }
+        std.sys.Stdio.write_out("${lines} ${words}\n")?
+    }
+}

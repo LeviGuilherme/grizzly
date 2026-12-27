@@ -1,0 +1,49 @@
+// The Blood version of registry.grz, with str and Vec.
+namespace registry
+
+struct Entry { name: str, calls: u32 }
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    provide { std.sys.Host } {
+        let text = std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
+        let tools: Vec<Entry> = Vec.with_capacity(32)
+        let pos: u64 = 0
+        while pos < text.len() {
+            let end = text.find_from("\n", pos) ?? text.len()
+            let n = text[pos..end]
+            if n.is_empty() || end >= text.len() {
+                break
+            }
+            pos = end + 1
+            let stop = text.find_from("\n", pos) ?? text.len()
+            let calls = std.num.parse_u64(text[pos..stop].trim())?.to_u32()
+            pos = stop + 1
+            let known = false
+            for tool in mut tools {
+                if tool.name == n {
+                    tool.calls += calls
+                    known = true
+                    break
+                }
+            }
+            if known {
+                continue
+            }
+            if n.len() > 16 {
+                std.sys.Stdio.write_out("nome longo demais: ${n}\n")?
+                continue
+            }
+            if tools.len() == 32 {
+                std.sys.Stdio.write_out("registro cheio, ${n} ficou de fora\n")?
+                break
+            }
+            tools.push(Entry { name: n.clone(), calls })
+        }
+        let total: u32 = 0
+        for tool in tools {
+            std.sys.Stdio.write_out("${tool.name}: ${tool.calls}\n")?
+            total += tool.calls
+        }
+        std.sys.Stdio.write_out("${tools.len()} ferramentas, ${total} chamadas\n")?
+    }
+}

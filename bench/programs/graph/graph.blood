@@ -1,0 +1,118 @@
+// The Blood version of graph.grz, with the handles written by hand over a
+// Vec: a place and the number of times it was used, and a list of free places.
+namespace graph
+
+@derive(Copy) struct Id { at: u32, turn: u32 }
+
+@derive(Copy) struct Node { value: u32, left: Option<Id>, right: Option<Id> }
+
+struct Slot { turn: u32, node: Option<Node> }
+
+struct Nodes { slots: Vec<Slot>, free: Vec<u32> }
+
+fn Nodes.add(mut n: Nodes, node: Node) -> Id {
+    if n.free.len() > 0 {
+        let at = n.free.pop() ?? 0
+        n.slots[at.to_u64()].node = .Some(node)
+        return Id { at, turn: n.slots[at.to_u64()].turn }
+    }
+    let at = n.slots.len().to_u32()
+    n.slots.push(Slot { turn: 1, node: .Some(node) })
+    Id { at, turn: 1 }
+}
+
+fn Nodes.find(n: Nodes, id: Id) -> Option<Node> {
+    if n.slots[id.at.to_u64()].turn != id.turn {
+        return .None
+    }
+    n.slots[id.at.to_u64()].node
+}
+
+fn Nodes.remove(mut n: Nodes, id: Id) -> Option<Node> {
+    let at = id.at.to_u64()
+    if n.slots[at].turn != id.turn {
+        return .None
+    }
+    let node = n.slots[at].node
+    if node is .None {
+        return .None
+    }
+    n.slots[at].node = .None
+    n.slots[at].turn = n.slots[at].turn.wrapping_add(1)
+    n.free.push(id.at)
+    node
+}
+
+fn Nodes.len(n: Nodes) -> u64 {
+    n.slots.len() - n.free.len()
+}
+
+struct Seen { sum: u64, lost: u64 }
+
+fn walk(nodes: Nodes, made: [Option<Id>], mut seen: Seen) {
+    for i in 800..1000u64 {
+        let at = made[i]
+        let going = true
+        while going {
+            match at {
+                .Some(id) => {
+                    match nodes.find(id) {
+                        .Some(node) => {
+                            seen.sum += node.value.to_u64()
+                            at = if node.value % 2 == 0 { node.left } else { node.right }
+                        }
+                        .None => {
+                            seen.lost += 1
+                            going = false
+                        }
+                    }
+                }
+                .None => {
+                    going = false
+                }
+            }
+        }
+    }
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    provide { std.sys.Host } {
+        let text = std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
+        let rounds = std.num.parse_u64(text.trim())?
+        let nodes = Nodes { slots: [], free: [] }
+        let made: Vec<Option<Id>> = Vec.filled<Option<Id>>(1000, Option.None)
+        let seen = Seen { sum: 0, lost: 0 }
+        let seed: u32 = 1
+        for r in 0..rounds {
+            let round = r.to_u32()
+            for i in 0..1000u64 {
+                let node = Node { value: i.to_u32().wrapping_mul(7).wrapping_add(round), left: .None, right: .None }
+                if i > 0 {
+                    seed = seed.wrapping_mul(1664525u32).wrapping_add(1013904223u32)
+                    node.left = made[(seed >> 16).to_u64() % i]
+                    node.right = made[(seed & 65535).to_u64() % i]
+                }
+                made[i] = .Some(nodes.add(node))
+            }
+            walk(nodes, made, mut seen)
+            let i: u64 = 0
+            while i < 1000 {
+                if made[i] is .Some(id) {
+                    if nodes.remove(id) is .Some(node) {
+                        seen.sum += node.value.to_u64()
+                    }
+                }
+                i += 3
+            }
+            walk(nodes, made, mut seen)
+            for j in 0..1000u64 {
+                if made[j] is .Some(id) {
+                    if nodes.remove(id) is .None {
+                        seen.lost += 1
+                    }
+                }
+            }
+        }
+        std.sys.Stdio.write_out("${seen.sum} ${seen.lost} ${nodes.len()}\n")?
+    }
+}
