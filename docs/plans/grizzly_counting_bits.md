@@ -16,6 +16,7 @@ parent_plan_id: null
 backlog_items:
 - FEAT-119
 - IMP-093
+spec_dir: specs/032-counting-bits
 milestones:
 - name: Counting bits
   done: true
