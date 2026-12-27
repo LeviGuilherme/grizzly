@@ -44,7 +44,7 @@
 ## Phase 9: Docs and close (M9)
 - [ ] T024 `src/complete.rs`, `src/lsp.rs`, `src/explain.rs`, `editors/`: what is new (FR-009)
 - [ ] T025 The three translations (FR-001)
-- [ ] T026 ADR-0049, ADR-0050, `docs/architecture/runtime.md` and `compiler.md`, README
+- [ ] T026 ADR-0052, ADR-0053, `docs/architecture/runtime.md` and `compiler.md`, README
 - [ ] T027 The checks of the protocol, the performance table against `dev`, the pull request
 
 ## Order
