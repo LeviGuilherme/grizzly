@@ -77,8 +77,15 @@ def source_of(program: Path, version: run.Version) -> Path:
     return program / f"{program.name}.{version.source}"
 
 
+def show(shown: str | None, program: Path, lang: str, text: str) -> None:
+    """What one version printed for a defect, on stderr, when it is the version
+    `--show` names: the reason behind its cell of the table."""
+    if shown == lang:
+        print(f"--- {program.name} ({lang})\n{text.rstrip()}", file=sys.stderr)
+
+
 def check_defect(program: Path, versions: list[run.Version], tools: dict[str, list[str]],
-                 out: Path) -> dict[str, Outcome]:
+                 out: Path, shown: str | None = None) -> dict[str, Outcome]:
     stdin = run.make_input(program, quick=False)
     outcomes = {}
     for v in versions:
@@ -89,15 +96,17 @@ def check_defect(program: Path, versions: list[run.Version], tools: dict[str, li
         try:
             run.build(program, v, tools, folder)
         except run.BuildError as e:
+            show(shown, program, v.lang, e.output)
             outcomes[v.lang] = classify(e.output, None, src.name, marked)
             continue
         result = run.execute([str(v.exe)], stdin, timeout=TIME_LIMIT, cc=tools["cc"], cwd=folder)
+        show(shown, program, v.lang, result.stderr.decode(errors="replace"))
         outcomes[v.lang] = classify(None, result, src.name, marked)
     return outcomes
 
 
 def check_many(program: Path, versions: list[run.Version], tools: dict[str, list[str]],
-               out: Path) -> dict[str, int]:
+               out: Path, shown: str | None = None) -> dict[str, int]:
     counts = {}
     for v in versions:
         src = source_of(program, v)
@@ -108,11 +117,12 @@ def check_many(program: Path, versions: list[run.Version], tools: dict[str, list
             run.build(program, v, tools, folder)
             counts[v.lang] = 0
         except run.BuildError as e:
+            show(shown, program, v.lang, e.output)
             counts[v.lang] = count_named(e.output, src.name, marked)
     return counts
 
 
-def evaluate(tools: dict[str, list[str]], only: str | None = None) -> dict:
+def evaluate(tools: dict[str, list[str]], only: str | None = None, shown: str | None = None) -> dict:
     """The safety set and the diagnostics case, as kept in the report:
     {"defects": {name: {lang: {kind, names_line}}}, "many_errors": {lang: count},
     "marked": count of marked lines in many_errors}."""
@@ -124,9 +134,9 @@ def evaluate(tools: dict[str, list[str]], only: str | None = None) -> dict:
         for program in programs:
             versions = run.written(program, run.versions_for(tools))
             if program.name == MANY:
-                many = check_many(program, versions, tools, Path(tmp))
+                many = check_many(program, versions, tools, Path(tmp), shown)
                 continue
-            outcomes = check_defect(program, versions, tools, Path(tmp))
+            outcomes = check_defect(program, versions, tools, Path(tmp), shown)
             defects[program.name] = {lang: {"kind": o.kind, "names_line": o.names_line}
                                      for lang, o in outcomes.items()}
     marked = len(marked_lines((SAFETY / MANY / f"{MANY}.grz").read_text(encoding="utf-8")))
@@ -156,12 +166,13 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--only")
     ap.add_argument("--grizzly")
+    ap.add_argument("--show", metavar="VERSION", help="print what this version printed for each defect")
     args = ap.parse_args(argv)
     tools = run.find_tools(args.grizzly)
     if "cc" not in tools:
         print("error: no C compiler (set CC or install clang)", file=sys.stderr)
         return 1
-    print(table(evaluate(tools, args.only)))
+    print(table(evaluate(tools, args.only, args.show)))
     return 0
 
 

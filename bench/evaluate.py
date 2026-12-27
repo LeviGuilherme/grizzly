@@ -462,6 +462,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--only")
     ap.add_argument("--grizzly")
     ap.add_argument("--save")
+    ap.add_argument("--show", metavar="VERSION", help="print what this version printed for each defect")
     args = ap.parse_args(argv)
     if args.runs < 1:
         ap.error("--runs must be at least 1")
@@ -477,7 +478,7 @@ def main(argv: list[str]) -> int:
     except RuntimeError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
-    safety_result = safety.evaluate(tools)
+    safety_result = safety.evaluate(tools, shown=args.show)
     checks = checks_left(tools, programs)
     if args.quick:
         print(safety.table(safety_result))

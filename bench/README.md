@@ -62,6 +62,7 @@ At the end of every stage, before its release candidate, the evaluation runs on 
 ```
 python3 bench/evaluate.py --save v0.3.0      # writes bench/results/v0.3.0-evaluation.md and .json
 python3 bench/evaluate.py --quick            # builds, checks outputs and classifies the safety set
+python3 bench/evaluate.py --quick --show rust   # and prints what one version printed for each defect
 python3 bench/safety.py                      # the safety table alone
 ```
 
