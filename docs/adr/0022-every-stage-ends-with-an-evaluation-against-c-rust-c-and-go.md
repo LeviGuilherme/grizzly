@@ -8,7 +8,7 @@ subsystems: [benchmarks, repository]
 supersedes: []
 superseded_by: []
 amends: [14]
-amended_by: []
+amended_by: [51]
 ---
 
 # ADR-0022: Every stage ends with an evaluation against C, Rust, C++ and Go
