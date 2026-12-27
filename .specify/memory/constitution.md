@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: e79bc09a3394617dbb232dce0cc42eb4b8a214a5d6d412fdb05fa7de8ce2af7e
-content-sha256: 972c8ec51e3e2cdb90777d53895e12741d89fa21d303f7f8f72dec3601b73e35
+sources-sha256: df41c2e00c8f034a7ea7b4a0331127c795f1a066876efe758daae66e5a05bf76
+content-sha256: c7d8861252aa491dad8de14f7be214a037b2de69b05fef3ea101cc6298f91731
 -->
 # grizzly Constitution
 
@@ -228,6 +228,7 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0056: Grizzly is source-available and does not call itself open source (`docs/adr/0056-grizzly-is-source-available-and-does-not-call-itself-open-so.md`)
 - ADR-0057: A lock keeps its value, and the compiler finds the order of the locks of the whole program (`docs/adr/0057-a-lock-keeps-its-value-and-the-compiler-finds-the-order-of-t.md`)
 - ADR-0059: The heap keeps up to 1 MiB of free memory between a release and the next request (`docs/adr/0059-the-heap-keeps-up-to-1-mib-of-free-memory-between-a-release.md`)
+- ADR-0061: The library marks the functions the C compiler places in the caller (`docs/adr/0061-the-library-marks-the-functions-the-c-compiler-places-in-the.md`)
 
 ## Governance
 
@@ -235,4 +236,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.32.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-27
+**Version**: 1.33.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-27
