@@ -49,7 +49,7 @@ fn item(label: impl Into<String>, kind: u32, detail: impl Into<String>) -> Item 
 const KEYWORDS: &[&str] = &[
     "auto", "break", "by", "case", "const", "continue", "default", "defer", "dyn", "else", "enum", "fn",
     "extend", "false", "for", "if", "import", "in", "interface", "is", "none", "pub", "ref",
-    "return", "rev", "struct", "switch", "true", "try", "type", "void", "where", "while",
+    "return", "rev", "select", "struct", "switch", "true", "try", "type", "void", "where", "while",
 ];
 
 /// The functions of the language that need no import.

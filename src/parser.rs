@@ -132,6 +132,7 @@ fn token_text(t: &Tok) -> &'static str {
         Tok::False => "false",
         Tok::Enum => "enum",
         Tok::Switch => "switch",
+        Tok::Select => "select",
         Tok::Case => "case",
         Tok::Default => "default",
         Tok::Is => "is",
@@ -1841,6 +1842,7 @@ impl Parser<'_> {
                 })
             }
             Tok::Switch => self.switch_stmt(),
+            Tok::Select => self.select_stmt(),
             Tok::Break => {
                 self.bump();
                 self.expect(Tok::Semi)?;
@@ -2066,6 +2068,65 @@ impl Parser<'_> {
         Ok(Stmt::Switch {
             scrutinee,
             cases,
+            span: start.to(end),
+        })
+    }
+
+    /// `select { case wait { ... } else { ... } ... default { ... } }`.
+    fn select_stmt(&mut self) -> PResult<Stmt> {
+        let start = self.bump().span;
+        let mut cases = Vec::new();
+        let mut default = None;
+        if self.forgive && self.peek() != &Tok::LBrace {
+            let span = start.to(self.prev_span());
+            return Ok(Stmt::Select {
+                cases,
+                default,
+                span,
+            });
+        }
+        self.expect(Tok::LBrace)?;
+        while self.peek() != &Tok::RBrace && self.peek() != &Tok::Eof {
+            let cstart = self.span();
+            if self.peek() == &Tok::Default {
+                let at = self.bump().span;
+                let body = self.block();
+                if default.replace(body).is_some() {
+                    self.diags.push(
+                        Diagnostic::new("E0102", at, "a `select` has one `default`")
+                            .label("a second `default`"),
+                    );
+                }
+                continue;
+            }
+            if !self.eat(&Tok::Case) {
+                if self.passed {
+                    // A brace missing before the cursor ended a case too soon.
+                    break;
+                }
+                return Err(self.syntax_error("`case`, `default` or `}`"));
+            }
+            let cond = self.expr()?;
+            let body = if self.forgive && self.peek() != &Tok::LBrace {
+                self.no_block()
+            } else {
+                self.block()
+            };
+            let els = match self.eat(&Tok::Else) {
+                true => Some(self.block()),
+                false => None,
+            };
+            cases.push(SelectCase {
+                cond,
+                body,
+                els,
+                span: cstart.to(self.prev_span()),
+            });
+        }
+        let end = self.end_of_members()?;
+        Ok(Stmt::Select {
+            cases,
+            default,
             span: start.to(end),
         })
     }

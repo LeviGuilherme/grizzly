@@ -11,6 +11,7 @@ mod matching;
 mod places;
 mod pools;
 mod sequences;
+mod select;
 mod statements;
 mod tasks;
 

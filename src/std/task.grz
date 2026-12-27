@@ -70,6 +70,13 @@ pub bool stopping() {
     return mem.task_stopping();
 }
 
+/// Waits until the group of this task is asked to stop: a case of `select`.
+pub void stopped() {
+    while (!stopping()) {
+        mem.task_sleep(0, u64.max);
+    }
+}
+
 /// The task does nothing for this long. Others run in its place.
 pub void sleep(time.Duration duration) {
     time.Timer timer = time.timer(duration);

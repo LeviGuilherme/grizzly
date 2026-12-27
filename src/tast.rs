@@ -375,6 +375,15 @@ pub enum TaskFn {
     /// `mem.chan_receive(state, &held, waits)`: moves a value from the
     /// channel to a `T?` that is `none`.
     Receive,
+    /// A `select`: three values for each case, and whether there is a
+    /// `default`. A case is `(state, &held, false)` of a `receive`, `(state,
+    /// &value, true)` of a `send`, `(from, ns, _)` of a time, or a `bool` for
+    /// `task.stopped()`. It gives `2 * k` when case `k` happened, one more
+    /// when it is a `send` and the channel is over, and `2 * n` for the
+    /// `default`.
+    Select,
+    /// A value that a `select` sent: its place is left empty.
+    Sent,
 }
 
 impl TaskFn {

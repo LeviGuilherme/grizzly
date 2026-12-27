@@ -274,7 +274,7 @@ impl Keeper<'_> {
                 }
             }
             // The task owns the value it is given.
-            TExprKind::Builtin(Builtin::Task(TaskFn::Start), args) => {
+            TExprKind::Builtin(Builtin::Task(TaskFn::Start | TaskFn::Sent), args) => {
                 args.iter_mut().for_each(|a| self.expr(a));
             }
             TExprKind::Builtin(_, args) => {

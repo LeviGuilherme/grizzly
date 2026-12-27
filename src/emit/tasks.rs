@@ -86,6 +86,62 @@ pub(super) fn run_fns(sigs: &Sigs, fns: &[TFn]) -> String {
 }
 
 impl FnEmitter<'_> {
+    /// The wait of a `select`: the case that happened.
+    fn select_wait(&mut self, args: &[TExpr], vals: &[String], loc: &str) -> String {
+        let n = args.len() / 3;
+        let default = &vals[3 * n];
+        let cases = self.fresh("grz_cases");
+        let mut items = Vec::new();
+        let mut after = Vec::new();
+        for (k, (a, v)) in args.chunks_exact(3).zip(vals.chunks_exact(3)).enumerate() {
+            items.push(match &a[0].ty {
+                Ty::Bool => "{ .kind = GRZ_WAIT_STOPPED }".to_string(),
+                Ty::Int(_) => format!(
+                    "{{ .kind = GRZ_WAIT_TIME, .when = grz_later({}, {}) }}",
+                    v[0], v[1]
+                ),
+                _ => {
+                    let sends = matches!(a[2].kind, TExprKind::Bool(true));
+                    let (kind, place) = match sends {
+                        true => ("SEND", format!("(void *)({})", v[1])),
+                        false => ("RECEIVE", format!("&({})->value", v[1])),
+                    };
+                    if !sends {
+                        after.push(format!("if (grz_k == {k}) ({})->some = grz_ok;", v[1]));
+                    }
+                    format!(
+                        "{{ .kind = GRZ_WAIT_{kind}, .chan = (grz_chan_t *){}.ptr, .value = {place} }}",
+                        v[0]
+                    )
+                }
+            });
+        }
+        let turn = self.fresh("grz_turn");
+        self.line(&format!("uint64_t {turn} = {};", 2 * n));
+        self.line("{");
+        self.indent += 1;
+        let list = match n {
+            0 => "{ .kind = GRZ_WAIT_STOPPED }".to_string(),
+            _ => items.join(", "),
+        };
+        self.line(&format!("grz_case_t {cases}[] = {{ {list} }};"));
+        self.line("bool grz_ok = true;");
+        self.line(&format!(
+            "int grz_k = {};",
+            match n {
+                0 => format!("((void){cases}, -1)"),
+                _ => format!("grz_select({cases}, {n}, {default}, &grz_ok, {loc})"),
+            }
+        ));
+        after.iter().for_each(|l| self.line(l));
+        self.line(&format!(
+            "if (grz_k >= 0) {turn} = 2 * (uint64_t)grz_k + ({cases}[grz_k].kind == GRZ_WAIT_SEND && !grz_ok);"
+        ));
+        self.indent -= 1;
+        self.line("}");
+        turn
+    }
+
     /// A call of the runtime. What it gives, when it gives something.
     pub(super) fn task_fn(
         &mut self,
@@ -150,6 +206,8 @@ impl FnEmitter<'_> {
                 }
                 return Some(ok);
             }
+            TaskFn::Select => return Some(self.select_wait(args, vals, loc)),
+            TaskFn::Sent => format!("(void){}", vals[0]),
             TaskFn::Stop => format!("grz_group_stop({})", group(&vals[0])),
             TaskFn::Join => format!("grz_group_join({}, {loc})", group(&vals[0])),
             TaskFn::Yield => "grz_sched_yield()".into(),

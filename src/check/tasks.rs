@@ -15,6 +15,7 @@ impl Checker<'_> {
         let group = || param("group", Ty::Int(IntTy::Usize), ParamMode::Value);
         let time = |n| param(n, Ty::Int(IntTy::U64), ParamMode::Value);
         let (params, ret) = match f {
+            TaskFn::Select | TaskFn::Sent => unreachable!("written by `select`"),
             TaskFn::Start => return self.task_start(args, span),
             TaskFn::Open | TaskFn::Send | TaskFn::Receive => {
                 return self.chan_call(f, args, span);

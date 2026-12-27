@@ -2739,6 +2739,15 @@ impl Checker<'_> {
                     Builtin::Task(TaskFn::Send | TaskFn::Receive) => {
                         ("channel", vec![ParamMode::Value, ParamMode::Ref])
                     }
+                    Builtin::Task(TaskFn::Select) => (
+                        "select",
+                        args.iter()
+                            .map(|a| match (&a.kind, &a.ty) {
+                                (TExprKind::Borrow(_), Ty::Ref(_, true)) => ParamMode::Ref,
+                                _ => ParamMode::Value,
+                            })
+                            .collect(),
+                    ),
                     Builtin::Task(_) => ("task", Vec::new()),
                 };
                 let ret = e.ty.clone();

@@ -815,6 +815,14 @@ impl Walker<'_> {
                     self.block(&c.body);
                 }
             }
+            Stmt::Select { cases, default, .. } => {
+                for c in cases {
+                    self.expr(&c.cond);
+                    self.block(&c.body);
+                    c.els.iter().for_each(|b| self.block(b));
+                }
+                default.iter().for_each(|b| self.block(b));
+            }
             Stmt::Break(_) | Stmt::Continue(_) | Stmt::Return(None, _) => {}
         }
     }
