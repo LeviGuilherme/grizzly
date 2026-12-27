@@ -808,6 +808,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Measured on 2026-12-27 on text_build: Grizzly takes 0.193 s against 0.105 s for Blood 0.0.23 on a hosted runner, both writing the number into a small text first. In Grizzly the digits are written three times: into the runtime's buffer, through the sink into the small text, and into the line; 91 of the 248 instructions of each item are in format and 13 zero the small text. Blood writes the digits straight into the spare end of its buffer when 20 bytes fit. Proposal: a way to append formatted values to a Text with an allocator, writing the digits where they will stay; it starts in the book (Chapter 16), and text_build keeps its present form beside a program that uses the new one.
 
+### IMP-096: Find how Blood keeps loop_runtime level with C and what is left of text_build against Rust
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-27
+- **Plan**: -
+- **Description**: Radar of the owner's goal of 2026-12-27, to be ahead of Rust and Blood in every program of the suite. On a hosted runner loop_runtime runs at 1.05 times C in Grizzly and at 0.99 in Blood 0.0.23, and at 1.35 in Rust: the cause in Grizzly is the bounds check that C does not make, and how Blood's check costs nothing is not known yet; read the code both compilers generate for the loop. text_build is 3% behind Rust (0.177 s against 0.172 s), to be measured again after IMP-094. Every other program is level with or ahead of Rust, and ahead of or level with Blood except map_lookup (IMP-092, IMP-093) and text_build (IMP-094, IMP-095).
+
 ## Adjustments
 
 ### ADJ-003: Chapter 26: indirect calls, recursion through them and C callbacks in the stack rule
