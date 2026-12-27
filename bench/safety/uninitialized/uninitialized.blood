@@ -1,4 +1,6 @@
-// The Blood version of uninitialized.grz.
+// The Blood version of uninitialized.grz. Blood's grammar asks for a value in
+// every `let`, so the compiler refuses the declaration when it reads the line
+// after it.
 namespace uninitialized
 
 pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
