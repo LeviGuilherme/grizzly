@@ -815,6 +815,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Blood ships HTTP, SQL, TLS, JSON, compression and a native interface library today; Rust and Go have them for years. Grizzly's std.net, std.tls, std.http, std.process, std.serial, std.crypto and std.json arrive in stage 9. Decide which pieces a service developer misses first, whether any comes before stage 9, and what stays outside the standard library as packages.
 
+### ADJ-020: The README claims the easy migration from C when stage 8 delivers it
+- **Priority**: medium
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: -
+- **Description**: The message says a project in C migrates easily, one module at a time (ADR-0049). The vision and the book say it; the README, which describes what is delivered, waits for import c and @export (FEAT-042). In the stage that delivers them, the README's opening and its section How Grizzly compares gain the claim, with a short example of a Grizzly module called from C, and the link to the public migration when it exists (IMP-085).
+
 ## Epics
 
 ### EPIC-001: Stage 1: Core
