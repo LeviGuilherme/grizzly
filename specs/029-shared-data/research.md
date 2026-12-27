@@ -14,6 +14,7 @@ A prototype in C, a word that is free or held, beside Go's `sync.Mutex` and `syn
 | `add` that never writes a sum that does not fit | 11.5 ns | |
 
 - **Decision**: a lock is one word of the program and calls the scheduler only when it is held. The prototype gives its turn to the system where the real one parks the task, so the second line is measured again.
+- **Built and measured** (`tests/tasks/speed.py`): a lock alone 14.1 ns against 15.6 of Go, four tasks at one lock 118.6 against 86.8, `add` 6.0 against 5.6. All under twice Go (SC-005). The second line is the price of the fixed turn: the lock is given to who has waited longest, and is never free in between.
 - **Decision**: `add` adds and then checks. The sum that does not fit is there for an instant, and the program ends with the trap.
 
 ## R2. The lock and the scheduler
@@ -41,3 +42,7 @@ A prototype in C, a word that is free or held, beside Go's `sync.Mutex` and `syn
 
 - **Found**: a function of the library that returns what its closure returns compiles when there is a value, and is `E0201` when the closure gives none ("a `void` function returns no value", in the instance).
 - **Decision**: in a template, `return f(...)` is accepted when both give `void`.
+
+## R7. The programs that use none of this
+
+- **Found**: the C of the programs of stages 1 to 6 and of `bench/` was compared with the one of the compiler before this feature (SC-004). It is the same, `bench/` included, but for the constants that have a struct inside: its fields are now written by name, the same value in the same bytes. GCC refuses the short form where a field is an array, and a field that is an enum whose first variant is not zero got zero.
