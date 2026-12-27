@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft
+**Status**: Approved
 
 **Input**: The third of the six plans of stage 7 (`specs/028-tasks-and-channels/spec.md`), release v0.7.0:
 
@@ -29,7 +29,7 @@ Not in this plan: stacks of a microcontroller and functions imported from C (sta
 
 ## Clarifications
 
-### To confirm by the owner with the approval of the plan
+### Session 2026-12-27 (confirmed by the owner with the approval of the plan)
 
 - Q: Does a task of `task.group()` also get the exact size on a computer? → A: no. It keeps the stack that grows, with the area that traps below it. The system gives memory by the page and only where it is touched, so an exact size would save nothing there and would lose the protection. The exact size is for `group_in`, where many stacks share a few pages (rules 3 and 4).
 - Q: What is the ceiling of FEAT-038? → A: `spawn_sized` itself. When the stack can be calculated and passes the declared size, the program does not build (rule 6).
