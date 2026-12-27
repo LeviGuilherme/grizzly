@@ -1,0 +1,52 @@
+---
+plan_id: grizzly_failures_and_orders
+project: grizzly
+title: Failures and orders
+kind: feature
+version: v0.7.0
+status: draft
+author: LeviGuilherme
+created_at: '2026-12-27T05:44:02'
+updated_at: '2026-12-27T05:44:02'
+session_id: null
+tags: []
+supersedes: null
+superseded_by: null
+parent_plan_id: null
+backlog_items:
+- FEAT-039
+- FEAT-109
+spec_dir: specs/031-failures-and-orders
+milestones:
+- name: Proof
+  done: false
+- name: Book
+  done: false
+- name: Supervised groups
+  done: false
+- name: Deadlock in part
+  done: false
+- name: Chosen orders
+  done: false
+- name: Docs and close
+  done: false
+status_log:
+- at: '2026-12-27T05:44:02'
+  by: LeviGuilherme
+  status: draft
+  note: Plan created
+---
+
+The complete detail lives in `specs/031-failures-and-orders/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
+
+## Goal and decisions
+
+The fourth of the six plans of stage 7 (v0.7.0): a trap that ends one task and not the program, a `deadlock` found in a part of the program, and tests that try many orders of the tasks and repeat the one that failed.
+
+- A task that failed drops what it owned from a list of the values alive, and not by the exceptions of the C compiler, which differ on each system.
+- `stack` and `deadlock` stop the program in a supervised group too.
+- `--schedules` and `--seed` run on a virtual clock, one task at a time. A plain `grizzly test` does not change.
+
+## Detail
+
+Six milestones: the proof of the open points, the book, the supervised groups, the `deadlock` in part, the chosen orders, and the documents. If the proof fails, the plan comes back to the owner before anything else is built.

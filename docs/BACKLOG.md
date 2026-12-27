@@ -11,9 +11,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-039: Supervised groups and --schedules
 - **Priority**: medium
 - **Epic**: EPIC-007
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_failures_and_orders
 - **Description**: Supervised groups and --schedules.
 
 ### FEAT-040: ESP32-S3 and Arduino Uno targets
@@ -387,9 +387,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-109: Tests of tasks on a virtual clock with a repeatable schedule
 - **Priority**: medium
 - **Epic**: EPIC-007
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
-- **Plan**: -
+- **Plan**: grizzly_failures_and_orders
 - **Description**: A test of tasks runs with a clock that the test moves and a schedule chosen by a seed, so a wait of seconds takes no time and a failure is replayed with the same seed. Next to --schedules (FEAT-039), in the stage of tasks.
 
 ### FEAT-110: Study: services a function names and a test replaces
