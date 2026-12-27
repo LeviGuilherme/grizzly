@@ -8,14 +8,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Features
 
-### FEAT-038: Stack analysis and the deadlock trap
-- **Priority**: medium
-- **Epic**: EPIC-007
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_calculated_stacks
-- **Description**: Stack analysis and the deadlock trap. To design in Chapter 26: a ceiling a task declares for its stack, so the build fails when the computed stack passes it.
-
 ### FEAT-039: Supervised groups and --schedules
 - **Priority**: medium
 - **Epic**: EPIC-007
@@ -484,14 +476,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: install.sh installs the Windows build in MSYS2, Git Bash and Cygwin, the same way as on Linux and macOS, and offers Clang through pacman in MSYS2 or winget elsewhere. Found in the v0.1.0-rc.2 manual run, where it stopped with 'no Grizzly build for MINGW64_NT'.
 
-### IMP-007: Frame sizes from the C compiler's -fstack-usage report
-- **Priority**: medium
-- **Epic**: EPIC-007
-- **Status**: in_progress
-- **Found**: 2026-12-13, risk prototype report
-- **Plan**: grizzly_calculated_stacks
-- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 8: the stack analysis (FEAT-038) reads frame sizes from -fstack-usage, which Clang and AVR GCC both produce, so it runs after C compilation.
-
 ### IMP-008: Index checks in the target's usize and the Uno size acceptance
 - **Priority**: medium
 - **Epic**: EPIC-008
@@ -781,14 +765,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Description**: With four tasks at one lock, Grizzly takes 118.6 ns and Go 86.8 ns, because the lock always goes to who has waited longest. Try in the plan of the measures what Go does: a task that runs takes a lock that is free, and the queue is the rule only when someone has waited for more than 1 ms. Nobody waits for ever, but the rule of Chapter 26 (who waits longest is next) and ADR-0057 change, so the numbers go to the owner before the change is made.
 
 ## Adjustments
-
-### ADJ-003: Chapter 26: indirect calls, recursion through them and C callbacks in the stack rule
-- **Priority**: medium
-- **Epic**: EPIC-007
-- **Status**: in_progress
-- **Found**: 2026-12-13, risk prototype report
-- **Plan**: grizzly_calculated_stacks
-- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 7: a call through a fn value or an interface counts the deepest function the program stores there; recursion through such a call is recursion; a fn type that receives functions from C makes the stack incalculable unless its size is declared.
 
 ### ADJ-004: Remove the Rust compiler after the translation release
 - **Priority**: medium
@@ -2518,3 +2494,30 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-27, #163
 - **Description**: The introduction of the book (docs/src/introducao.md) addresses open source developers and says that the compiler, the specification and the book are open and that contributions are welcome. With ADR-0055 and ADR-0056 the section says that the source is available to read, use, study and modify, what the project takes from outside today and the release that opens contributions of code. The owner decides the heading and the wording, since the book is his text; the three translations follow with book.py sync.
+
+### FEAT-038: Stack analysis and the deadlock trap
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_calculated_stacks
+- **Closed**: 2026-12-27, plan grizzly_calculated_stacks
+- **Description**: Stack analysis and the deadlock trap. To design in Chapter 26: a ceiling a task declares for its stack, so the build fails when the computed stack passes it.
+
+### IMP-007: Frame sizes from the C compiler's -fstack-usage report
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: grizzly_calculated_stacks
+- **Closed**: 2026-12-27, plan grizzly_calculated_stacks
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 8: the stack analysis (FEAT-038) reads frame sizes from -fstack-usage, which Clang and AVR GCC both produce, so it runs after C compilation.
+
+### ADJ-003: Chapter 26: indirect calls, recursion through them and C callbacks in the stack rule
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: grizzly_calculated_stacks
+- **Closed**: 2026-12-27, plan grizzly_calculated_stacks
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 7: a call through a fn value or an interface counts the deepest function the program stores there; recursion through such a call is recursion; a fn type that receives functions from C makes the stack incalculable unless its size is declared.

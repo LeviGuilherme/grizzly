@@ -4,10 +4,10 @@ project: grizzly
 title: Calculated stacks
 kind: feature
 version: v0.7.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-27T04:13:08'
-updated_at: '2026-12-27T05:22:19'
+updated_at: '2026-12-27T05:38:44'
 session_id: null
 tags: []
 supersedes: null
@@ -40,7 +40,9 @@ milestones:
   done_at: '2026-12-27'
   by: LeviGuilherme
 - name: Docs and close
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-27T04:13:08'
   by: LeviGuilherme
@@ -61,6 +63,13 @@ status_log:
 - at: '2026-12-27T05:22:19'
   by: LeviGuilherme
   note: 'Milestone ''Declared size'' completed: spawn_sized and start_sized, as size and as ceiling'
+- at: '2026-12-27T05:38:44'
+  by: LeviGuilherme
+  note: 'Milestone ''Docs and close'' completed: ADR-0058, architecture, translations, speed beside Go'
+- at: '2026-12-27T05:38:44'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 The complete detail lives in `specs/030-calculated-stacks/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.

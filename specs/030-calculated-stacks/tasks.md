@@ -26,7 +26,7 @@
 ## Phase 6: Docs and close (M6)
 - [x] T012 SC-002 in the `Tasks` workflow; memory and speed beside Go (SC-003 to SC-005)
 - [x] T013 The editor, `grizzly help E0512`, the three translations
-- [ ] T014 The ADR, `docs/architecture/`, the checks of the protocol, the pull request
+- [x] T014 The ADR, `docs/architecture/`, the checks of the protocol, the pull request
 
 ## Order
 
