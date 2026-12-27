@@ -1324,12 +1324,27 @@ static void grz_draw_key(void) {
 #endif
 }
 
+/* The memory of `mem.heap` stays with the program between a release and the
+ * next request, up to 1 MiB (ADR-0059): glibc gives the top of the heap back
+ * to the system when 128 KiB of it are free, so a program that fills and
+ * empties a list or a map of that size again and again asks the system for
+ * the same pages each time. A block of 128 KiB or more is still mapped apart
+ * and returned when released. Other C libraries keep their own rule. */
+#if defined(__GLIBC__)
+#include <malloc.h>
+static inline void grz_keep_heap(void) {
+    mallopt(M_TRIM_THRESHOLD, 1 << 20);
+}
+#else
+static inline void grz_keep_heap(void) {}
+#endif
 /* Called first by the C `main`. Standard input gets a 64 KiB buffer instead
  * of the C library's few KiB, so a program that reads a lot makes few read
  * calls; a read from a terminal or a pipe still returns what is there, so an
  * interactive program does not wait for the buffer to fill (IMP-017). */
 static void grz_start(void) {
     grz_draw_key();
+    grz_keep_heap();
     static char in[1 << 16];
     setvbuf(stdin, in, _IOFBF, sizeof in);
 #if defined(GRZ_CONSOLE)
