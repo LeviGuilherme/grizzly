@@ -7,7 +7,7 @@ version: v0.7.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-27T05:44:02'
-updated_at: '2026-12-27T19:59:25'
+updated_at: '2026-12-27T20:10:15'
 session_id: null
 tags: []
 supersedes: null
@@ -35,7 +35,9 @@ milestones:
   done_at: '2026-12-27'
   by: LeviGuilherme
 - name: Chosen orders
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 - name: Docs and close
   done: false
 status_log:
@@ -59,6 +61,9 @@ status_log:
 - at: '2026-12-27T19:59:25'
   by: LeviGuilherme
   note: 'Milestone ''Deadlock in part'' completed: Five cases (t17 to t20, p37); found in under 20 ms while others run; no false alarm in 60 runs of each program with the watcher looking without a pause; no change in the times of tests/tasks/speed.py.'
+- at: '2026-12-27T20:10:15'
+  by: LeviGuilherme
+  note: 'Milestone ''Chosen orders'' completed: --schedules and --seed with a virtual clock; tests/schedules.rs finds and repeats the lost update, the stuck part and the two locks; every pass program of stage 7 gives the same in 25 chosen orders.'
 ---
 
 The complete detail lives in `specs/031-failures-and-orders/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
