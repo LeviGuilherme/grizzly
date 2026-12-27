@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 643ff426a93ee7d3b1fa700ea2e6603f8528fec7da0f72f1d414e7a23d41ac11
-content-sha256: e77aac9e62987378ab8ef66eef57e6b76cb4e1f68a25edd250ff07087dc6a432
+sources-sha256: ee28362e1322188360e6698344ca12e6d497dbd5b11f655d9118351bc9a15ff5
+content-sha256: 20e2f7473aa855dbf07a92c81cfb12c984585394cb2278921989da513ecca029
 -->
 # grizzly Constitution
 
@@ -220,6 +220,9 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0048: A type says how its values end and a place left empty says so (`docs/adr/0048-a-type-says-how-its-values-end-and-a-place-left-empty-says-s.md`)
 - ADR-0049: Grizzly is a general systems language and competes head-on (`docs/adr/0049-grizzly-is-a-general-systems-language-and-competes-head-on.md`)
 - ADR-0050: Every claim of the message has a public number (`docs/adr/0050-every-claim-of-the-message-has-a-public-number.md`)
+- ADR-0054: A change is signed by the person who answers for it, and the project says how it is built (`docs/adr/0054-a-change-is-signed-by-the-person-who-answers-for-it-and-the.md`)
+- ADR-0055: Contributions open in phases, and the owner keeps the principles (`docs/adr/0055-contributions-open-in-phases-and-the-owner-keeps-the-princip.md`)
+- ADR-0056: Grizzly is source-available and does not call itself open source (`docs/adr/0056-grizzly-is-source-available-and-does-not-call-itself-open-so.md`)
 
 ## Governance
 
@@ -227,4 +230,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.27.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-27
+**Version**: 1.28.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-27

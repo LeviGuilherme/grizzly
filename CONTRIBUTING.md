@@ -1,10 +1,29 @@
 # Contributing to Grizzly
 
-Contributions are welcome: bug reports, test cases, documentation and code. Every change is reviewed and approved by the maintainer before it is included, and it follows the same development process the project itself uses, so the documentation stays uniform and the architecture of the compiler is preserved ([ADR-0013](docs/adr/0013-contributions-through-reviewed-pull-requests-and-the-protocol.md)).
+Grizzly opens to contributions in two phases ([ADR-0055](docs/adr/0055-contributions-open-in-phases-and-the-owner-keeps-the-princip.md)). The language is still being defined, stage by stage, and its owner leads that work; once the language is stable, the community helps to evolve it.
+
+## What the project takes today
+
+**Phase 1, until v1.2.0 is released** (the release in which the compiler is written in Grizzly). What helps most now is evidence:
+
+| Contribution | How |
+| --- | --- |
+| A defect: a wrong result, a wrong diagnostic, a crash of the compiler | An issue with the smallest program that shows it and the version (`grizzly --version`) |
+| A program that compiles and breaks a guarantee of the language (memory, bounds, data races) | An issue with the program; it is fixed with a case in the acceptance suite |
+| A failing case for the acceptance suite | A pull request on the short path, following `tests/README.md` |
+| A program for the performance suite or the safety set, or a better version of one in C, C++, Rust or Go | A pull request on the short path, following `bench/README.md`; the result is published even when Grizzly loses |
+
+Pull requests that change the compiler, the runtime, the tools, the installers, the book or the language are not accepted from outside in this phase. An idea for any of them is welcome as an issue.
+
+**Phase 2, from v1.2.0.** Code and proposals for the language are welcome through reviewed pull requests, by the process below.
+
+**In both phases** the owner decides what merges, and the principles of the language change only by the owner's decision: the non-goals of [the vision](docs/product/VISION.md), the book as the definition of the language and a compiler with no `unsafe` and no dependencies.
+
+Every change, from the owner or from a contributor, is reviewed and approved by the maintainer before it is included, and it follows the same development process, so the documentation stays uniform and the architecture of the compiler is preserved ([ADR-0013](docs/adr/0013-contributions-through-reviewed-pull-requests-and-the-protocol.md)). A change is signed by the person who answers for it: commits and pull requests name no tool as author or co-author, whether the change was written by hand or with a coding agent ([ADR-0054](docs/adr/0054-a-change-is-signed-by-the-person-who-answers-for-it-and-the.md)).
 
 ## How a change gets in
 
-1. **Talk first about large changes.** Open an issue describing the problem or the proposal before a feature, a refactor or a change to the language. A typo or a small fix can go straight to a pull request.
+1. **Talk first.** Open an issue describing the problem or the proposal before a feature, a refactor or a change to the language. Until v1.2.0 is released, the issue is where such a change from outside ends: the pull requests taken are the ones of the table above. A failing case or a benchmark program can go straight to a pull request.
 2. **Fork, branch and work with the Dev Cycle Protocol** (below), on a branch made from `dev`.
 3. **Open a pull request into `dev`.** The template asks for the path of the change and a short checklist.
 4. **Checks.** CI builds and tests the compiler on Linux, macOS and Windows, and the `conformance` check verifies the documentation the path requires. For a first pull request from a fork, CI starts after the maintainer allows it.
