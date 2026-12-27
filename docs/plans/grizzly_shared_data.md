@@ -4,10 +4,10 @@ project: grizzly
 title: Shared data
 kind: feature
 version: v0.7.0
-status: active
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-27T02:51:58'
-updated_at: '2026-12-27T02:51:58'
+updated_at: '2026-12-27T03:32:31'
 session_id: null
 tags: []
 supersedes: null
@@ -19,15 +19,25 @@ backlog_items:
 spec_dir: specs/029-shared-data
 milestones:
 - name: Book
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 - name: Atomic and globals
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 - name: Mutex
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 - name: Order of the locks
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 - name: Split
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 - name: Docs and close
   done: false
 status_log:
@@ -35,6 +45,21 @@ status_log:
   by: LeviGuilherme
   status: active
   note: Plan created
+- at: '2026-12-27T03:32:28'
+  by: LeviGuilherme
+  note: Milestone 'Book' completed
+- at: '2026-12-27T03:32:29'
+  by: LeviGuilherme
+  note: Milestone 'Atomic and globals' completed
+- at: '2026-12-27T03:32:30'
+  by: LeviGuilherme
+  note: Milestone 'Mutex' completed
+- at: '2026-12-27T03:32:31'
+  by: LeviGuilherme
+  note: Milestone 'Order of the locks' completed
+- at: '2026-12-27T03:32:31'
+  by: LeviGuilherme
+  note: Milestone 'Split' completed
 ---
 
 The complete detail lives in `specs/029-shared-data/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
