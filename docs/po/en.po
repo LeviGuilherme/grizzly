@@ -8943,10 +8943,6 @@ msgid "`workers.stop()`"
 msgstr "`workers.stop()`"
 
 #: src/ch26-concorrencia.md
-msgid "Avisa as tarefas do grupo de que é hora de terminar"
-msgstr "Notifies group tasks that it is time to finish"
-
-#: src/ch26-concorrencia.md
 msgid "`workers.join()`"
 msgstr "`workers.join()`"
 
@@ -8957,10 +8953,6 @@ msgstr "Wait for everyone to finish, and close the group"
 #: src/ch26-concorrencia.md
 msgid "`task.stopping()`"
 msgstr "`task.stopping()`"
-
-#: src/ch26-concorrencia.md
-msgid "Dentro de uma tarefa, diz se o grupo dela pediu para parar"
-msgstr "Within a task, it says if her group asked to stop"
 
 #: src/ch26-concorrencia.md
 msgid "`task.yield()`"
@@ -8981,10 +8973,6 @@ msgstr "What crosses over from one task to another"
 #: src/ch26-concorrencia.md
 msgid "Não há regra nova aqui. As duas regras das referências, do Capítulo 6, são suficientes."
 msgstr "There is no new rule here. The two reference rules from Chapter 6 are sufficient."
-
-#: src/ch26-concorrencia.md
-msgid "**Por empréstimo, com `spawn`.** A closure captura variáveis para leitura ou para escrita, e fica em uso até o `join`. Várias tarefas podem ler a mesma variável. Só uma pode alterá-la, e nesse caso nenhuma outra pode sequer lê-la. Foi o erro `E0501` do Capítulo 25."
-msgstr "**By loan, with `spawn`.** closure captures variables for reading or writing, and remains in use until `join`. Multiple tasks can read the same variable. Only one can change it, and in that case no one else can even read it. It was the error `E0501` from Chapter 25."
 
 #: src/ch26-concorrencia.md
 msgid "**Por entrega, com `start` ou por um canal.** O valor muda de dono. Quem entregou não pode mais usá-lo, e portanto não sobra ninguém com quem disputar."
@@ -9051,10 +9039,6 @@ msgid "`tx.try_send(value)`"
 msgstr "`tx.try_send(value)`"
 
 #: src/ch26-concorrencia.md
-msgid "Põe um valor sem esperar. Devolve o valor de volta se não coube"
-msgstr "Enter a value without waiting. Return the value back if it didn't fit"
-
-#: src/ch26-concorrencia.md
 msgid "`rx.receive()`"
 msgstr "`rx.receive()`"
 
@@ -9065,14 +9049,6 @@ msgstr "Strips a value, waiting if it is empty. `none` if the channel has closed
 #: src/ch26-concorrencia.md
 msgid "`rx.try_receive()`"
 msgstr "`rx.try_receive()`"
-
-#: src/ch26-concorrencia.md
-msgid "Retira um valor sem esperar"
-msgstr "Withdraw an amount without waiting"
-
-#: src/ch26-concorrencia.md
-msgid "Um canal não é fechado por ninguém. Ele se encerra quando a última ponta de envio deixa de existir e a fila esvazia, e as pontas deixam de existir pelo `Drop`. Os dois defeitos clássicos de Go com canais, fechar duas vezes e enviar para um canal fechado, não têm como ser escritos."
-msgstr "A channel is not closed by anyone. It ends when the last sending end ceases to exist and the queue empties, and the ends cease to exist at `Drop`. The two classic defects of Go with channels, closing twice and sending to a closed channel, cannot be written down."
 
 #: src/ch26-concorrencia.md
 msgid "A capacidade fixa é uma escolha. Um canal sem limite esconde o problema de um produtor mais rápido que o consumidor até a memória acabar. Com limite, o produtor espera, e o programa encontra o seu ritmo."
@@ -9157,10 +9133,6 @@ msgstr "It has the size you declare. Getting past it is the trap `stack`"
 #: src/ch26-concorrencia.md
 msgid "O cálculo não é possível quando a profundidade das chamadas depende dos dados: uma função que chama a si mesma, uma chamada por um valor `fn`, ou uma função importada do C."
 msgstr "Calculation is not possible when call depth depends on data: a function that calls itself, a call by a value `fn`, or a function imported from C."
-
-#: src/ch26-concorrencia.md
-msgid "No segundo caso, o sistema operacional reserva uma faixa de endereços para a pilha e só entrega memória de verdade para as partes que forem usadas. A pilha cresce sem mudar de lugar, e por isso as referências para variáveis locais continuam valendo."
-msgstr "In the second case, the operating system reserves a range of addresses for the stack and only gives real memory to the parts that are used. The stack grows without changing location, and therefore references to local variables remain valid."
 
 #: src/ch26-concorrencia.md
 msgid "No terceiro caso, o compilador pede o número:"
@@ -9365,10 +9337,6 @@ msgstr "The trap `deadlock`"
 #: src/ch26-concorrencia.md
 msgid "No Capítulo 25, um dos exercícios era apagar o `workers.stop()`. Os sensores enchem o canal e ficam esperando lugar. A `main` está no `join`, esperando os sensores. Ninguém vai receber:"
 msgstr "In Chapter 25, one of the exercises was to erase the `workers.stop()`. The sensors fill the channel and wait for space. `main` is at `join`, waiting for the sensors. No one will receive:"
-
-#: src/ch26-concorrencia.md
-msgid "O escalonador percebe que todas as tarefas de um grupo, e quem espera por elas, estão paradas, e que nada de fora pode acordá-las: nenhum temporizador, nenhuma entrada. Em vez de um programa mudo, você recebe a linha e a lista de quem esperava o quê."
-msgstr "The scheduler realizes that all the tasks in a group, and whoever waits for them, are stopped, and that nothing outside can wake them up: no timer, no input. Instead of a silent program, you get the line and list of who expected what."
 
 #: src/ch26-concorrencia.md
 msgid "A detecção é por grupo. Um grupo travado é encontrado mesmo que o resto do programa continue trabalhando."
@@ -11023,10 +10991,6 @@ msgid "Quem roda, e por quanto tempo"
 msgstr "Who runs it, and for how long"
 
 #: src/ch26-concorrencia.md
-msgid "Uma tarefa não precisa ceder a vez para que as outras andem. O escalonador troca as tarefas por tempo, em todo alvo: num computador, com a ajuda do sistema operacional, e num microcontrolador, com um temporizador do chip. Um laço longo numa tarefa atrasa as outras, e não as impede de rodar."
-msgstr "A task does not need to give up its turn for the others to move forward. The scheduler swaps tasks by time, on every target: on a computer, with the help of the operating system, and on a microcontroller, with a chip timer. A long loop in one task delays the others, and does not stop them from running."
-
-#: src/ch26-concorrencia.md
 msgid "Por padrão, todas as tarefas têm a mesma prioridade. Num equipamento, algumas não podem esperar: a que controla um motor importa mais que a que atualiza a tela. `start_at` dá uma prioridade à tarefa, e uma tarefa pronta de prioridade maior sempre passa na frente:"
 msgstr "By default, all tasks have the same priority. In a piece of equipment, some cannot wait: the one that controls a motor matters more than the one that updates the screen. `start_at` gives the task a priority, and a ready task with a higher priority always goes ahead:"
 
@@ -11177,10 +11141,6 @@ msgstr "Close the thread"
 #: src/ch26-concorrencia.md
 msgid "Para o programa, ou só a tarefa, à sua escolha"
 msgstr "For the program, or just the task, of your choice"
-
-#: src/ch26-concorrencia.md
-msgid "O escalonador troca as tarefas por tempo, e uma tarefa pode ter prioridade."
-msgstr "The scheduler swaps tasks by time, and one task can take priority."
 
 #: src/ch26-concorrencia.md
 msgid "Num grupo supervisionado, o trap de uma tarefa encerra só ela, e quem criou o grupo decide o que fazer."
@@ -14375,10 +14335,6 @@ msgstr "The handle of a value that has already left the pool"
 #: src/ap-c-erros.md
 msgid "Um lugar de onde o valor foi retirado"
 msgstr "A place from which value was taken"
-
-#: src/ap-c-erros.md
-msgid "Uma tarefa que precisou de mais pilha do que tem"
-msgstr "A task that required more battery than it has"
 
 #: src/ap-c-erros.md
 msgid "Tarefas que esperam umas pelas outras"
@@ -22118,6 +22074,134 @@ msgstr "`@changes(A, B)`"
 msgid "Promete que a função só altera os pools da lista"
 msgstr "Promises that the function only changes the pools in the list"
 
+#: src/ch26-concorrencia.md
+msgid "Avisa as tarefas do grupo, e as dos grupos que elas criaram, de que é hora de terminar"
+msgstr "Notifies the group's tasks, and those in the groups they created, that it's time to finish"
+
+#: src/ch26-concorrencia.md
+msgid "Dentro de uma tarefa, diz se o grupo dela pediu para parar. Na `main` é sempre `false`"
+msgstr "Within a task, it says whether her group asked to stop. In `main` it is always `false`"
+
+#: src/ch26-concorrencia.md
+msgid "Uma tarefa não precisa ceder a vez para que as outras andem. Um laço longo numa tarefa atrasa as outras, e não as impede de rodar, em todo alvo."
+msgstr "A task does not need to give up its turn for the others to move forward. A long loop in one task delays the others, and does not prevent them from running, on every target."
+
+#: src/ch26-concorrencia.md
+msgid "Num microcontrolador, um temporizador do chip troca as tarefas por tempo. Num computador, quem divide o processador é o sistema operacional. O escalonador começa com uma thread por núcleo. Se uma tarefa ocupa a sua por mais de 10 milissegundos, e há outras prontas à espera, ele põe mais uma thread para atendê-las, e o sistema reparte o tempo entre todas. O mesmo acontece com uma tarefa que espera dentro do sistema, como a que lê uma linha do teclado. Nada disso custa ao seu laço: o compilador não põe nenhuma conferência dentro dele."
+msgstr "In a microcontroller, a timer on the chip switches tasks by time. In a computer, the operating system shares the processor. The scheduler starts with one thread per core. If a task occupies yours for more than 10 milliseconds, and there are others ready to wait, it adds another thread to serve them, and the system divides the time between them all. The same happens with a task that waits within the system, such as reading a line from the keyboard. None of this costs your loop: the compiler doesn't put any conferences inside it."
+
+#: src/ch26-concorrencia.md
+msgid "O programa usa no máximo 512 threads. Só um programa com mais de 500 contas longas ao mesmo tempo chega a esse número, e nele uma tarefa pronta pode ter de esperar que uma das contas acabe."
+msgstr "The program uses a maximum of 512 threads. Only a program with more than 500 long accounts at the same time reaches this number, and in it a ready task may have to wait for one of the accounts to finish."
+
+#: src/ch26-concorrencia.md
+msgid "São três: `task.Priority.Low`, `Normal` e `High`. Num computador a prioridade decide quem entra quando uma thread fica livre, e não tira do lugar quem já está rodando."
+msgstr "There are three: `task.Priority.Low`, `Normal` and `High`. On a computer, priority decides who enters when a thread becomes free, and does not remove those who are already running."
+
+#: src/ch26-concorrencia.md
+msgid "Parar é um pedido"
+msgstr "Stopping is a request"
+
+#: src/ch26-concorrencia.md
+msgid "`stop` não interrompe ninguém. Depois dele, `task.stopping()` devolve `true` nas tarefas do grupo, e as esperas delas terminam: `task.sleep` retorna na hora, um `send` que esperaria devolve `false`, e um `receive` que esperaria devolve `none`."
+msgstr "`stop` doesn't interrupt anyone. After him, `task.stopping()` returns `true` in the group's tasks, and their waits end: `task.sleep` returns immediately, a `send` who would wait returns `false`, and a `receive` who would wait returns `none`."
+
+#: src/ch26-concorrencia.md
+msgid "Só as esperas mudam. Se há um valor na fila, `receive` ainda o entrega, e se há lugar, `send` ainda envia. Uma tarefa que retira valores até receber `none` esvazia o canal antes de sair, e nada do que já foi enviado se perde."
+msgstr "Only the expectations change. If there is a value in the queue, `receive` still delivers it, and if there is space, `send` still sends it. A task that withdraws values ​​until it receives `none` empties the channel before leaving, and nothing that has already been sent is lost."
+
+#: src/ch26-concorrencia.md
+msgid "O que duas tarefas escrevem na tela"
+msgstr "What two tasks write on the screen"
+
+#: src/ch26-concorrencia.md
+msgid "O que uma chamada de `io.print`, `io.println` ou `io.write` escreve sai inteiro. As linhas de duas tarefas podem se alternar em qualquer ordem, e uma nunca aparece no meio da outra. Duas chamadas seguidas são duas escritas, e outra tarefa pode escrever entre elas. Para que um texto de várias linhas saia junto, monte-o num `Text` e escreva-o de uma vez."
+msgstr "What a call from `io.print`, `io.println` or `io.write` writes comes out in one piece. The lines of two tasks can alternate in any order, and one never appears in the middle of the other. Two calls in a row are two writes, and another task can write in between. For a multi-line text to come out together, assemble it into a `Text` and write it all at once."
+
+#: src/ch26-concorrencia.md
+msgid "**Por empréstimo, com `spawn`.** A closure captura variáveis para leitura ou para escrita, e fica em uso até o `join`. Um nome entre colchetes, como em `[job] () => ...`, vai para dentro da tarefa em vez de ser emprestado. Várias tarefas podem ler a mesma variável. Só uma pode alterá-la, e nesse caso nenhuma outra pode sequer lê-la. Foi o erro `E0501` do Capítulo 25."
+msgstr "**By loan, with `spawn`.** closure captures variables for reading or writing, and remains in use until `join`. A name in square brackets, as in `[job] () => ...`, goes into the task rather than being borrowed. Multiple tasks can read the same variable. Only one can change it, and in that case no one else can even read it. It was the error `E0501` from Chapter 25."
+
+#: src/ch26-concorrencia.md
+msgid "O mesmo vale para quem guarda a arena dentro de si. Uma `List` criada com `arena` pede memória a ela quando cresce, e por isso duas tarefas não podem usar duas listas da mesma arena, mesmo que cada uma tenha a sua. O `mem.heap` é a exceção: ele foi feito para ser pedido de várias tarefas ao mesmo tempo."
+msgstr "The same goes for those who keep the arena within themselves. A `List` created with `arena` asks for memory when it grows, and that's why two tasks cannot use two lists from the same arena, even if each one has its own. `mem.heap` is the exception: it was designed to be requested from multiple tasks at the same time."
+
+#: src/ch26-concorrencia.md
+msgid "Põe um valor sem esperar. Devolve um `T?`: `none` se foi enviado, e o próprio valor se não foi"
+msgstr "Enter a value without waiting. Returns a `T?`: `none` if it was sent, and the value itself if it was not"
+
+#: src/ch26-concorrencia.md
+msgid "Retira um valor sem esperar. Devolve um `T?`"
+msgstr "Withdraws a value without waiting. Returns a `T?`"
+
+#: src/ch26-concorrencia.md
+msgid "Um canal não é fechado por ninguém. Ele se encerra quando a última ponta de envio deixa de existir e a fila esvazia, e as pontas deixam de existir pelo `Drop`. Os dois defeitos clássicos de Go com canais, fechar duas vezes e enviar para um canal fechado, não têm como ser escritos. Os valores que ainda estavam na fila quando o canal deixa de existir terminam com ele, com o `drop` de cada um."
+msgstr "A channel is not closed by anyone. It ends when the last sending end ceases to exist and the queue empties, and the ends cease to exist at `Drop`. The two classic defects of Go with channels, closing twice and sending to a closed channel, cannot be written down. The values ​​that were still in the queue when the channel ceases to exist end with it, with the `drop` of each."
+
+#: src/ch26-concorrencia.md
+msgid "Um canal sem nenhuma ponta de envio pode ser um canal que acabou, ou um que ainda não começou. A diferença é se já houve uma: antes de a primeira ser criada, quem recebe espera. Com as pontas de recebimento é igual."
+msgstr "A channel without any send ends may be a channel that has ended, or one that has not yet started. The difference is whether there has already been one: before the first one is created, whoever receives it waits. It's the same with the receiving ends."
+
+#: src/ch26-concorrencia.md
+msgid "Um `case tx.send(value)` que não foi o escolhido não gasta o valor: ele continua na variável. O `break` e o `continue` dentro de um caso são do laço em volta do `select`, como os de dentro de um `switch`."
+msgstr "A `case tx.send(value)` that was not chosen does not spend the value: it remains in the variable. The `break` and `continue` inside a case are from the loop around the `select`, like those inside a `switch`."
+
+#: src/ch26-concorrencia.md
+msgid "O tempo"
+msgstr "The time"
+
+#: src/ch26-concorrencia.md
+msgid "Os temporizadores vêm de `std.time`. Um tempo é um `time.Duration`, e nunca um número solto:"
+msgstr "Timers come from `std.time`. A time is a `time.Duration`, and never a loose number:"
+
+#: src/ch26-concorrencia.md
+msgid "`time.us(n)`, `time.ms(n)`, `time.s(n)` e `time.min(n)`"
+msgstr "`time.us(n)`, `time.ms(n)`, `time.s(n)` and `time.min(n)`"
+
+#: src/ch26-concorrencia.md
+msgid "Criam um `time.Duration`. Dois deles se somam e se comparam"
+msgstr "Create a `time.Duration`. Two of them add up and compare"
+
+#: src/ch26-concorrencia.md
+msgid "`time.timer(duration)`"
+msgstr "`time.timer(duration)`"
+
+#: src/ch26-concorrencia.md
+msgid "Cria um `time.Timer`, que vence uma vez. A espera é `timer.done()`"
+msgstr "Creates a `time.Timer`, which wins once. The wait is `timer.done()`"
+
+#: src/ch26-concorrencia.md
+msgid "`time.ticker(duration)`"
+msgstr "`time.ticker(duration)`"
+
+#: src/ch26-concorrencia.md
+msgid "Cria um `time.Ticker`, que vence repetidamente. A espera é `ticker.tick()`"
+msgstr "Creates a `time.Ticker`, which wins repeatedly. The wait is `ticker.tick()`"
+
+#: src/ch26-concorrencia.md
+msgid "Um `Ticker` não acumula. Se o programa demorou e três tiques passaram sem ninguém os esperar, o próximo `tick()` vale pelos três."
+msgstr "A `Ticker` does not accumulate. If the program took a long time and three ticks passed without anyone expecting them, the next one `tick()` is worth all three."
+
+#: src/ch26-concorrencia.md
+msgid "No segundo caso, o sistema operacional reserva uma faixa de endereços para a pilha e só entrega memória de verdade para as partes que forem usadas. A pilha cresce sem mudar de lugar, e por isso as referências para variáveis locais continuam valendo. O limite é de 1 MiB por tarefa, e a recursão sem fim da `main` termina no mesmo trap `stack`."
+msgstr "In the second case, the operating system reserves a range of addresses for the stack and only gives real memory to the parts that are used. The stack grows without changing location, and therefore references to local variables remain valid. The limit is 1 MiB per task, and the endless recursion of `main` ends at the same trap `stack`."
+
+#: src/ch26-concorrencia.md
+msgid "Uma tarefa parada ocupa poucos kilobytes. O sistema também limita quantas pilhas um programa pode ter: no Linux, sem mudar a configuração, são cerca de 32 mil tarefas ao mesmo tempo. Quando não há lugar para mais uma, o trap é `stack`, na linha do `spawn` ou do `start`."
+msgstr "A stopped task takes up a few kilobytes. The system also limits how many stacks a program can have: in Linux, without changing the configuration, there are around 32 thousand tasks at the same time. When there is no room for one more, trap is `stack`, in line with `spawn` or `start`."
+
+#: src/ch26-concorrencia.md
+msgid "O escalonador percebe que todas as tarefas de um grupo, e quem espera por elas, estão paradas, e que nada de fora pode acordá-las: nenhum temporizador, nenhuma entrada. Em vez de um programa mudo, você recebe a linha em que a `main` espera e a lista de quem esperava o quê."
+msgstr "The scheduler realizes that all the tasks in a group, and whoever waits for them, are stopped, and that nothing outside can wake them up: no timer, no input. Instead of a silent program, you get the line where `main` waits and the list of who waits for what."
+
+#: src/ch26-concorrencia.md
+msgid "Um laço longo não impede as outras tarefas de rodar, e uma tarefa pode ter prioridade."
+msgstr "A long loop does not stop other tasks from running, and one task can take priority."
+
+#: src/ap-c-erros.md
+msgid "Uma tarefa que precisou de mais pilha do que tem, ou para a qual não havia memória"
+msgstr "A task that required more battery than it has, or for which there was no memory"
+
 #: src/ap-e-gramatica.md
 msgid ""
 "```text\n"
@@ -22192,7 +22276,7 @@ msgid ""
 "switch_stmt: \"switch\" \"(\" expr \")\" \"{\" switch_case* \"}\"\n"
 "switch_case: (\"case\" pattern (\",\" pattern)* | \"default\") (\":\" stmt | block)\n"
 "select_stmt: \"select\" \"{\" select_case* \"}\"\n"
-"select_case: \"case\" expr block (\"else\" block)?\n"
+"select_case: \"case\" expr block (\"else\" block)? | \"default\" block\n"
 "return_stmt: \"return\" value? \";\"\n"
 "break_stmt: \"break\" \";\"\n"
 "continue_stmt: \"continue\" \";\"\n"
@@ -22335,7 +22419,7 @@ msgstr ""
 "switch_stmt: \"switch\" \"(\" expr \")\" \"{\" switch_case* \"}\"\n"
 "switch_case: (\"case\" pattern (\",\" pattern)* | \"default\") (\":\" stmt | block)\n"
 "select_stmt: \"select\" \"{\" select_case* \"}\"\n"
-"select_case: \"case\" expr block (\"else\" block)?\n"
+"select_case: \"case\" expr block (\"else\" block)? | \"default\" block\n"
 "return_stmt: \"return\" value? \";\"\n"
 "break_stmt: \"break\" \";\"\n"
 "continue_stmt: \"continue\" \";\"\n"
