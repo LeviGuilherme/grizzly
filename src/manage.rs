@@ -54,7 +54,7 @@ fn new(args: &[String]) -> i32 {
         .unwrap_or_default();
     if !project::valid_name(&name) || name == "std" {
         return fail(format!(
-            "`{name}` cannot be a package name: it is written after `import`, so it has letters, digits and `_`"
+            "`{name}` cannot be a package name: it has letters, digits and `_`, with hyphens between words, and does not start with a digit"
         ));
     }
     if std::fs::read_dir(&folder).is_ok_and(|mut d| d.next().is_some()) {

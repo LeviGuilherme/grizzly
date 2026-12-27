@@ -133,6 +133,17 @@ impl Checker<'_> {
                 _ => self.wrong_pattern(p, ty, "`some`"),
             },
             PatKind::Variant(path, args) => {
+                // `i32.max`: the last value of the type, as a number.
+                if let (Ty::Int(it), [name, end], None) = (ty, &path[..], args) {
+                    let value = match end.as_str() {
+                        "min" => Some(it.min()),
+                        "max" => Some(it.max()),
+                        _ => None,
+                    };
+                    if let Some(v) = value.filter(|_| name == it.name()) {
+                        return TPat::Int(v);
+                    }
+                }
                 let Ty::Enum(e) = ty else {
                     return self.wrong_pattern(p, ty, "a variant");
                 };

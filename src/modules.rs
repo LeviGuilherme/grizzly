@@ -355,7 +355,7 @@ pub fn load_package(
     // A library's `lib.grz` is the module of the package's name, as its
     // dependents import it.
     let name = if stem == "lib" && !graph.root().name.is_empty() {
-        graph.root().name.clone()
+        graph.root().module()
     } else {
         module_name(&stem)
     };
@@ -643,7 +643,7 @@ impl Loader<'_> {
             .filter(|p| p.is_file() && p.extension().is_some_and(|x| x == "grz"))
             .collect();
         files.sort();
-        let package = root.name.clone();
+        let package = root.module();
         let src = root.src.clone();
         for file in files {
             let Some(stem) = file.file_stem().and_then(|s| s.to_str()) else {
@@ -697,7 +697,7 @@ impl Loader<'_> {
                 .map(|c| module_name(&c.to_string_lossy()))
                 .collect();
             if path == ["lib"] && !root.name.is_empty() {
-                path = vec![root.name.clone()];
+                path = vec![root.module()];
             }
             let key = path.join(".");
             let main = path == ["main"];
@@ -797,7 +797,7 @@ impl Loader<'_> {
             let found = if package == TESTS {
                 let root = self.graph.root();
                 let rest = &imp.path[1..];
-                if imp.path[0] != root.name {
+                if imp.path[0] != root.module() {
                     dependency(0)
                 } else {
                     let file = if rest.is_empty() {
@@ -808,7 +808,7 @@ impl Loader<'_> {
                     // A library's `lib.grz` is the entry, kept under the
                     // package's name.
                     let path = if rest.is_empty() {
-                        root.name.clone()
+                        root.module()
                     } else {
                         rest.join(".")
                     };
@@ -834,9 +834,9 @@ impl Loader<'_> {
                         let key = if pkg == 0 {
                             path.clone()
                         } else {
-                            let name = &self.graph.packages[pkg].name;
+                            let name = self.graph.packages[pkg].module();
                             if path.is_empty() {
-                                name.clone()
+                                name
                             } else {
                                 format!("{name}.{path}")
                             }

@@ -85,6 +85,23 @@ pub(super) fn run_fns(sigs: &Sigs, fns: &[TFn]) -> String {
     out
 }
 
+/// Where the value of a `T?` lent to the runtime is, and what says that it
+/// has one after a wait that filled it. A `none` that is the null address
+/// needs nothing: the runtime writes only the value that arrived.
+fn held_value(lent: &TExpr, held: &str, ok: &str) -> (String, Option<String>) {
+    let opt = match &lent.kind {
+        TExprKind::Borrow(b) => &b.ty,
+        _ => &lent.ty,
+    };
+    match opt {
+        Ty::Opt(_) if !is_aggregate(opt) => (held.to_string(), None),
+        _ => (
+            format!("&({held})->value"),
+            Some(format!("({held})->some = {ok};")),
+        ),
+    }
+}
+
 impl FnEmitter<'_> {
     /// The wait of a `select`: the case that happened.
     fn select_wait(&mut self, args: &[TExpr], vals: &[String], loc: &str) -> String {
@@ -102,13 +119,13 @@ impl FnEmitter<'_> {
                 ),
                 _ => {
                     let sends = matches!(a[2].kind, TExprKind::Bool(true));
-                    let (kind, place) = match sends {
-                        true => ("SEND", format!("(void *)({})", v[1])),
-                        false => ("RECEIVE", format!("&({})->value", v[1])),
+                    let (kind, place) = if sends {
+                        ("SEND", format!("(void *)({})", v[1]))
+                    } else {
+                        let (value, some) = held_value(&a[1], &v[1], "grz_ok");
+                        after.extend(some.map(|s| format!("if (grz_k == {k}) {s}")));
+                        ("RECEIVE", value)
                     };
-                    if !sends {
-                        after.push(format!("if (grz_k == {k}) ({})->some = grz_ok;", v[1]));
-                    }
                     format!(
                         "{{ .kind = GRZ_WAIT_{kind}, .chan = (grz_chan_t *){}.ptr, .value = {place} }}",
                         v[0]
@@ -191,18 +208,19 @@ impl FnEmitter<'_> {
             TaskFn::Send | TaskFn::Receive => {
                 let held = &vals[1];
                 let sends = f == TaskFn::Send;
+                let (value, _) = held_value(&args[1], held, "");
                 let ok = self.temp(
                     &Ty::Bool,
                     &format!(
-                        "({} ? grz_chan_wait({c}, &({held})->value, {sends}, {loc}) : grz_chan_try({c}, &({held})->value, {sends}))",
+                        "({} ? grz_chan_wait({c}, {value}, {sends}, {loc}) : grz_chan_try({c}, {value}, {sends}))",
                         vals[2],
                         c = chan(&vals[0]),
                     ),
                 );
                 if sends {
                     self.line(&format!("if ({ok}) memset({held}, 0, sizeof *{held});"));
-                } else {
-                    self.line(&format!("({held})->some = {ok};"));
+                } else if let (_, Some(some)) = held_value(&args[1], held, &ok) {
+                    self.line(&some);
                 }
                 return Some(ok);
             }

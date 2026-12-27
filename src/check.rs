@@ -10,8 +10,8 @@ mod given;
 mod matching;
 mod places;
 mod pools;
-mod sequences;
 mod select;
+mod sequences;
 mod statements;
 mod tasks;
 

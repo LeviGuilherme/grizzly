@@ -2974,7 +2974,10 @@ impl Checker<'_> {
                                 held: false,
                             });
                             let mut h = self.held_at(st, &p);
-                            if declared.is_none() && !self.sigs.can_point_into(ret, &inner.ty) {
+                            // The words a `ref str` gives are of the text, and
+                            // not of the variable that refers to it.
+                            let narrowed = declared.is_none() || inner.ty.is_slice();
+                            if narrowed && !self.sigs.can_point_into(ret, &inner.ty) {
                                 lent.push(p.clone());
                             }
                             h.insert((

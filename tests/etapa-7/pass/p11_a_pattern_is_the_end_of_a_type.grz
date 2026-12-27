@@ -1,0 +1,30 @@
+// `i32.max` is a number in a pattern too, alone or inside a variant
+// (Chapter 27).
+//
+// expect-stdout:
+// max min other
+// true false
+import std.io;
+
+enum Reply {
+    Value(i32 value),
+    Missing,
+}
+
+str name(i8 n) {
+    switch (n) {
+        case i8.max: return "max";
+        case i8.min: return "min";
+        default: return "other";
+    }
+}
+
+void main() {
+    str a = name(127);
+    str b = name(-128);
+    str c = name(0);
+    io.println("{a} {b} {c}");
+    bool top = Reply.Value(i32.max) is Reply.Value(i32.max);
+    bool low = Reply.Value(3) is Reply.Value(i32.max);
+    io.println("{top} {low}");
+}
