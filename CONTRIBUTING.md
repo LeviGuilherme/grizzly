@@ -23,7 +23,7 @@ Every change, from the owner or from a contributor, is reviewed and approved by 
 
 ## How a change gets in
 
-1. **Talk first about large changes.** Open an issue describing the problem or the proposal before a feature, a refactor or a change to the language. A typo or a small fix can go straight to a pull request.
+1. **Talk first.** Open an issue describing the problem or the proposal before a feature, a refactor or a change to the language. Until v1.2.0 is released, the issue is where such a change from outside ends: the pull requests taken are the ones of the table above. A failing case or a benchmark program can go straight to a pull request.
 2. **Fork, branch and work with the Dev Cycle Protocol** (below), on a branch made from `dev`.
 3. **Open a pull request into `dev`.** The template asks for the path of the change and a short checklist.
 4. **Checks.** CI builds and tests the compiler on Linux, macOS and Windows, and the `conformance` check verifies the documentation the path requires. For a first pull request from a fork, CI starts after the maintainer allows it.
