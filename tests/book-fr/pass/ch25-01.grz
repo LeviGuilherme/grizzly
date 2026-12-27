@@ -1,0 +1,18 @@
+// Extracted from the fr book, docs/src/ch25-sensor-pipeline.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-any-order
+// expect-stdout:
+// depuis main
+// depuis la tâche
+// fin
+
+import std.io;
+import std.task;
+
+void main() {
+    task.Group workers = task.group();
+    workers.spawn(() => io.println("depuis la tâche"));
+    io.println("depuis main");
+    workers.join();
+    io.println("fin");
+}
