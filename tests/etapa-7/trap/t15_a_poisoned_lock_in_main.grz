@@ -1,0 +1,36 @@
+// `main` is of no supervised group: a lock that a task left `poisoned` stops
+// the program there (Chapter 26, rule 7).
+//
+// expect-trap: poisoned @ 32
+// expect-stdout:
+// div
+import std.io;
+import std.sync: Mutex;
+import std.task;
+
+Mutex<i32> value = {};
+
+struct Work : task.Job {
+    i32 zero;
+
+    void run(Self w) {
+        value.lock(v => {
+            v += 1;
+            v /= w.zero;
+        });
+    }
+}
+
+void main() {
+    task.Supervised workers = task.supervised();
+    Work work = { .zero = 0 };
+    workers.start(work);
+    if (workers.failed() is some info) {
+        io.println("{info.kind}");
+    }
+    workers.join();
+    i32 seen = value.lock(v => {
+        return v;
+    });
+    io.println("{seen}");
+}

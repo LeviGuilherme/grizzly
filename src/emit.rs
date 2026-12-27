@@ -5,6 +5,7 @@
 //! stored in its own temporary (so evaluation is left to right), and every
 //! statement carries a `#line` that points to the Grizzly source.
 
+mod alive;
 mod expressions;
 mod header;
 mod indirect;
@@ -28,6 +29,7 @@ use crate::tast::*;
 use crate::temps;
 use crate::types::{FloatTy, FnTy, IntTy, RangeId, StructId, Ty};
 
+use alive::*;
 use expressions::*;
 use header::*;
 use indirect::*;
@@ -61,6 +63,7 @@ pub fn emit_program(
     tests: bool,
 ) -> (Vec<CFile>, Stacks) {
     let packed = crate::depth::packed(sigs, fns);
+    let live = crate::depth::supervised(sigs, fns);
     let depth = match uses_tasks(sigs) {
         true => Depth::find(sigs, fns),
         false => Depth::default(),
@@ -70,7 +73,7 @@ pub fn emit_program(
         text: RUNTIME.to_string(),
     }];
     if uses_tasks(sigs) {
-        files.extend(runtime_files(packed));
+        files.extend(runtime_files(packed, live));
     }
     if tests
         && sigs
@@ -83,17 +86,22 @@ pub fn emit_program(
             text: FUZZ.to_string(),
         });
     }
-    let mut head = header(sigs, fns, packed);
+    let mut head = header(sigs, fns, packed, live);
     let mut sites = sites(sigs, fns, fields, sources, &head);
     sites.empties = empties(sigs, fns);
     sites.leaves = leaves(sigs, fns);
     sites.packed = packed;
+    sites.live = live;
+    sites.loud = live && loud(sigs, fns);
     if packed && depth.tasks.iter().any(|t| depth.endless(t.f).is_some()) {
         let ids = fns.iter().map(|f| f.id);
         sites.rooms = ids.filter(|f| depth.again(*f)).collect();
     }
     for f in fns.iter().filter(|f| sites.placed.contains(&f.id)) {
         let _ = writeln!(head, "{};", placed_prototype(sigs, &sigs.fns[f.id]));
+    }
+    if sites.live {
+        head += &ends_of_values(&head);
     }
     let bodies: Vec<String> = fns
         .iter()
@@ -155,7 +163,7 @@ pub fn emit_program(
             text += &gdb_script();
         }
         if mi == sigs.entry && tests {
-            text += &test_main(sigs, sources, &ends);
+            text += &test_main(sigs, sources, &ends, live);
         } else if mi == sigs.entry {
             if let Some(main) = sigs.main_fn {
                 let info = &sigs.fns[main];
@@ -172,7 +180,7 @@ pub fn emit_program(
                     ),
                     None => ("void", String::new(), ""),
                 };
-                let task = main_task(sigs, sources, info.span);
+                let task = main_task(sigs, sources, info.span, live);
                 match &info.ret {
                     // An error that reaches `main`: written to standard
                     // error with its path, and exit code 1 (Chapter 12).
@@ -325,6 +333,12 @@ struct Sites {
     /// that may reach themselves there: each one asks for its room.
     packed: bool,
     rooms: HashSet<usize>,
+    /// Whether a trap may end one task: what each one owns is listed
+    /// (`emit/alive.rs`).
+    live: bool,
+    /// Whether an allocator of the program may trap when it gives memory
+    /// back.
+    loud: bool,
 }
 
 impl Sites {
@@ -552,7 +566,7 @@ fn gdb_script() -> String {
 /// 1; a trap or a false `assert` exits with 101 on its own. A test that
 /// receives bytes runs through a function of one slice, with the input of the
 /// file named after it, or under the search of `--fuzz` (Chapter 20).
-fn test_main(sigs: &Sigs, sources: &SourceMap, ends: &str) -> String {
+fn test_main(sigs: &Sigs, sources: &SourceMap, ends: &str, live: bool) -> String {
     let tests = sigs.tests();
     let is_bytes = |id: usize| sigs.fns[id].test.as_ref().is_some_and(|t| t.bytes);
     let mut out = String::new();
@@ -577,7 +591,7 @@ fn test_main(sigs: &Sigs, sources: &SourceMap, ends: &str) -> String {
                 out,
                 "        if (strcmp(argv[2], {}) == 0) {{\n    {}        return grz_fuzz_main(grz_bytes_{id}, argv);\n        }}",
                 c_string(name.as_bytes()),
-                main_task(sigs, sources, sigs.fns[*id].span)
+                main_task(sigs, sources, sigs.fns[*id].span, live)
             );
         }
         out += "        fprintf(stderr, \"no test named `%s`\\n\", argv[2]);\n        return 2;\n    }\n#endif\n";
@@ -593,7 +607,7 @@ fn test_main(sigs: &Sigs, sources: &SourceMap, ends: &str) -> String {
             "    if (strcmp(argv[1], {}) == 0) {{",
             c_string(name.as_bytes())
         );
-        out += &main_task(sigs, sources, sigs.fns[*id].span);
+        out += &main_task(sigs, sources, sigs.fns[*id].span, live);
         if is_bytes(*id) {
             let _ = writeln!(out, "        grz_bytes_{id}(grz_test_input(argc, argv));");
         } else {
@@ -634,26 +648,8 @@ fn function(
         sources.line_col(info.span.file, info.span.lo).0,
         c_string(sources.file(info.span.file).display.as_bytes())
     );
-    let mut e = FnEmitter {
-        sigs,
-        f,
-        sources,
-        sites,
-        out: String::new(),
-        indent: 1,
-        tmp: 0,
-        at: head.clone(),
-        fresh_at: false,
-        scopes: vec![(false, Vec::new())],
-        tries: Vec::new(),
-        report: Vec::new(),
-        spec: None,
-        roomy: HashSet::new(),
-        shared: HashMap::new(),
-        sink_on: None,
-        sink_own: None,
-        here: sites.placed.contains(&f.id),
-    };
+    let mut e = FnEmitter::new(sigs, f, sources, sites, head.clone());
+    e.here = sites.placed.contains(&f.id);
     let mut kind = "";
     if sites.rooms.contains(&f.id) {
         let name = &info.c_name;
@@ -671,14 +667,14 @@ fn function(
         let name = l.c_name.clone();
         e.line(&format!("(void){name};"));
         if !l.by_ref && info.mode == ParamMode::Value && sigs.is_resource(&l.ty) {
-            e.scopes[0].1.push(Exit::Drop(name, l.ty.clone()));
+            e.own(name, &l.ty);
         }
     }
     if ASSUME_FIELDS {
         e.assume_fields(fields);
     }
     e.stmts(&f.body);
-    e.drop_scope(0);
+    e.leave(0);
     // A `void!E` function that reaches its end succeeded.
     if let Ty::Res(ok, _) = &info.ret {
         if **ok == Ty::Void && !matches!(f.body.last(), Some(TStmt::Return(..))) {
@@ -700,8 +696,8 @@ fn function(
     let name = &info.c_name;
     if !sites.placed.contains(&f.id) {
         return format!(
-            "{head}\nGRZ_FN {kind}{ret} {name}({params}) {{\n{}}}\n",
-            e.out
+            "{}{head}\nGRZ_FN {kind}{ret} {name}({params}) {{\n{}}}\n",
+            e.before, e.out
         );
     }
     // Two forms: with the line of the call, and with the one `grz_site` has.
@@ -717,9 +713,9 @@ fn function(
     };
     let back = if info.ret == Ty::Void { "" } else { "return " };
     format!(
-        "{head}\nGRZ_FN {kind}{ret} {name}_at(grz_site_t grz_here{rest}) {{\n{}}}\n\
+        "{}{head}\nGRZ_FN {kind}{ret} {name}_at(grz_site_t grz_here{rest}) {{\n{}}}\n\
          GRZ_FN {ret} {name}({params}) {{ {back}{name}_at(grz_site{names}); }}\n",
-        e.out
+        e.before, e.out
     )
 }
 
@@ -736,26 +732,7 @@ fn contract_fn(
         sources.line_col(contract.span.file, contract.span.lo).0,
         c_string(sources.file(contract.span.file).display.as_bytes())
     );
-    let mut e = FnEmitter {
-        sigs,
-        f,
-        sources,
-        sites,
-        out: String::new(),
-        indent: 1,
-        tmp: 0,
-        at: head.clone(),
-        fresh_at: false,
-        scopes: vec![(false, Vec::new())],
-        tries: Vec::new(),
-        report: Vec::new(),
-        spec: None,
-        roomy: HashSet::new(),
-        shared: HashMap::new(),
-        sink_on: None,
-        sink_own: None,
-        here: false,
-    };
+    let mut e = FnEmitter::new(sigs, f, sources, sites, head.clone());
     for &p in &f.params {
         let name = f.locals[p].c_name.clone();
         e.line(&format!("(void){name};"));
@@ -782,10 +759,10 @@ fn contract_fn(
 /// registered with `defer`.
 #[derive(Clone)]
 enum Exit {
-    Drop(String, Ty),
+    Drop(String, Ty, Option<String>),
     /// A resource that an expression being computed has not taken yet.
-    Part(String, Ty),
-    Defer(Box<TStmt>),
+    Part(String, Ty, Option<String>),
+    Defer(Box<TStmt>, Option<String>),
 }
 
 /// A `try` whose `else` handles the error: how many exits its block had when
@@ -796,6 +773,8 @@ struct Handled {
 }
 
 struct FnEmitter<'a> {
+    /// The functions written for this one, which come before it.
+    before: String,
     sigs: &'a Sigs,
     f: &'a TFn,
     sources: &'a SourceMap,
@@ -876,6 +855,38 @@ impl<'a> Walk<'a> {
             end,
             next: None,
             few,
+        }
+    }
+}
+
+impl<'a> FnEmitter<'a> {
+    fn new(
+        sigs: &'a Sigs,
+        f: &'a TFn,
+        sources: &'a SourceMap,
+        sites: &'a Sites,
+        at: String,
+    ) -> FnEmitter<'a> {
+        FnEmitter {
+            before: String::new(),
+            sigs,
+            f,
+            sources,
+            sites,
+            out: String::new(),
+            indent: 1,
+            tmp: 0,
+            at,
+            fresh_at: false,
+            scopes: vec![(false, Vec::new())],
+            tries: Vec::new(),
+            report: Vec::new(),
+            spec: None,
+            roomy: HashSet::new(),
+            shared: HashMap::new(),
+            sink_on: None,
+            sink_own: None,
+            here: false,
         }
     }
 }
@@ -1015,8 +1026,14 @@ impl FnEmitter<'_> {
         for (k, a) in values.iter().enumerate() {
             let v = self.expr(a);
             let later = values[k + 1..].iter().copied();
-            let v = self.hold(v, a, later.clone());
-            if self.sigs.is_resource(&a.ty) && later.clone().any(may_leave) && !owns_nothing(a) {
+            let mut v = self.hold(v, a, later.clone());
+            if self.sigs.is_resource(&a.ty)
+                && later.clone().any(|e| self.stops(e))
+                && !owns_nothing(a)
+            {
+                if self.sites.live && !v.starts_with("grz_t") {
+                    v = self.temp(&a.ty, &v);
+                }
                 self.part(&a.ty, &v);
                 parts += 1;
             }
@@ -1030,7 +1047,8 @@ impl FnEmitter<'_> {
     /// the expression takes it, every way out ends it as it does a variable.
     fn part(&mut self, ty: &Ty, value: &str) {
         let last = self.scopes.len() - 1;
-        let part = Exit::Part(value.to_string(), ty.clone());
+        let node = self.alive(value, ty);
+        let part = Exit::Part(value.to_string(), ty.clone(), node);
         self.scopes[last].1.push(part);
     }
 
@@ -1038,10 +1056,14 @@ impl FnEmitter<'_> {
     fn parts_given(&mut self, n: usize) {
         let last = self.scopes.len() - 1;
         let exits = &mut self.scopes[last].1;
+        let mut first = None;
         for _ in 0..n {
             let at = exits.iter().rposition(|e| matches!(e, Exit::Part(..)));
-            exits.remove(at.expect("a part given was made"));
+            if let Exit::Part(_, _, node) = exits.remove(at.expect("a part given was made")) {
+                first = node.or(first);
+            }
         }
+        self.gone(first);
     }
 
     fn fresh(&mut self, base: &str) -> String {

@@ -1,0 +1,32 @@
+// A stack that ended has no room to end what the task owned: the program
+// stops, in a supervised group too (Chapter 26, rule 3).
+//
+// expect-trap: stack
+import std.io;
+import std.task;
+
+struct Deep : task.Job {
+    u64 n;
+
+    void run(Self d) {
+        u64 all = sum(d.n);
+        io.println("{all}");
+    }
+}
+
+u64 sum(u64 n) {
+    if (n == 0) {
+        return 0;
+    }
+    return n + sum(n - 1);
+}
+
+void main() {
+    task.Supervised workers = task.supervised();
+    Deep deep = { .n = 100_000_000 };
+    workers.start(deep);
+    while (workers.failed() is some info) {
+        io.println("{info.kind}");
+    }
+    workers.join();
+}

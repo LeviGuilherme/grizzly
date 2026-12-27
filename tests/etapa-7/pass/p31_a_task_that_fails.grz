@@ -1,0 +1,105 @@
+// A trap in a task of a supervised group ends only that task, and `failed`
+// tells which trap it was and where (Chapter 26).
+//
+// expect-stdout:
+// div 55
+// bounds 58
+// convert 61
+// utf8 79
+// panic 67
+// assert 70
+// overflow 73
+// none of 1000
+// 10 of 1000
+import std.io;
+import std.sync: Atomic;
+import std.task;
+
+void main() {
+    task.Supervised workers = task.supervised();
+    for (n in 0..7) {
+        Trap one = { .which = n };
+        workers.start(one);
+        if (workers.failed() is some info) {
+            io.println("{info.kind} {info.line}");
+        }
+    }
+    workers.join();
+
+    task.Supervised none_fails = task.supervised();
+    for (n in 0..1000) {
+        Share share = { .n = n, .bad = 1000 };
+        none_fails.start_at(task.Priority.High, share);
+    }
+    if (none_fails.failed() is none) {
+        io.println("none of 1000");
+    }
+    none_fails.join();
+
+    // Nobody asks for five of the failures.
+    task.Supervised some_fail = task.supervised();
+    for (n in 0..1000) {
+        Share share = { .n = n, .bad = 100 };
+        some_fail.start(share);
+    }
+    u32 failures = 0;
+    while (failures < 5 && some_fail.failed() is some _) {
+        failures += 1;
+    }
+    some_fail.join();
+    io.println("{} of 1000", 1000 - done.get());
+}
+
+void trap(i32 which, i32[3] xs) {
+    if (which == 0) {
+        io.println("{}", 10 / which);
+    }
+    if (which == 1) {
+        io.println("{}", xs[which + 5]);
+    }
+    if (which == 2) {
+        io.println("{}", u8(which + 1000));
+    }
+    if (which == 3) {
+        utf8(which);
+    }
+    if (which == 4) {
+        panic("a panic");
+    }
+    if (which == 5) {
+        assert(which == 6);
+    }
+    if (which == 6) {
+        io.println("{}", which + i32.max);
+    }
+}
+
+void utf8(i32 which) {
+    str text = "ação";
+    str cut = text[0..usize(which) - 1];
+    io.println("{cut}");
+}
+
+struct Trap : task.Job {
+    i32 which;
+
+    void run(Self one) {
+        trap(one.which, { 1, 2, 3 });
+    }
+}
+
+Atomic<i32> done = {};
+
+struct Share : task.Job {
+    i32 n;
+    i32 bad;
+
+    void run(Self share) {
+        i32 rest = share.n % share.bad;
+        if (share.bad == 100) {
+            i32 part = 100 / rest;
+            assert(part >= 0);
+            _ = done.add(1);
+        }
+    }
+}

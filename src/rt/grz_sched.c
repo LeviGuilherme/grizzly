@@ -288,6 +288,11 @@ struct grz_task {
     void *own; /* what the program keeps for each task */
     const char *name, *file, *why, *wait_file;
     int line, wait_line;
+#if defined(GRZ_SUPERVISED)
+    grz_failure_t failure; /* the trap being told, or that ended it */
+    bool failing;
+    unsigned locks; /* the ones it took since it failed, and still has */
+#endif
 };
 
 struct grz_group {
@@ -307,7 +312,19 @@ struct grz_group {
     grz_sched_t *piles;
 #endif
     grz_group_t *next; /* of the same owner */
+#if defined(GRZ_SUPERVISED)
+    bool supervised;
+    struct grz_failed *failed, *last_failed; /* that nobody asked for yet */
+    grz_waiters_t asking;
+#endif
 };
+
+#if defined(GRZ_SUPERVISED)
+struct grz_failed {
+    grz_failure_t is;
+    struct grz_failed *next;
+};
+#endif
 
 typedef struct grz_queue {
     grz_lock_t lock;
@@ -380,14 +397,14 @@ static GRZ_APART grz_worker_t *grz_me(void) {
 #define GRZ_OUTSIDE(work, arg) work(arg)
 #endif
 
-/* Two tasks may trap at once: one is told. */
+/* Two tasks may trap at once: one is told at a time. */
+static atomic_bool grz_told;
 void grz_sched_last_words(void) {
-    static atomic_bool once;
-    while (atomic_exchange(&once, true)) grz_pause();
+    while (atomic_exchange(&grz_told, true)) grz_pause();
     fflush(stdout);
 }
 
-_Noreturn void grz_sched_exit(void) {
+static _Noreturn void grz_sched_exit(void) {
     fflush(stderr);
 #if defined(_WIN32)
     /* `_Exit` tells the libraries first, which takes more stack than the end
@@ -398,20 +415,64 @@ _Noreturn void grz_sched_exit(void) {
     _Exit(101);
 }
 
+#if defined(GRZ_SUPERVISED)
+static _Noreturn void grz_fail(grz_sched_t *t, const char *kind, const char *file, int line);
+
+static bool grz_is(const char *a, const char *b) {
+    while (*a && *a == *b) a++, b++;
+    return *a == *b;
+}
+/* The task that the trap ends, or none when it stops the program. */
+static grz_sched_t *grz_fails(const char *kind) {
+    grz_worker_t *w = grz_me();
+    grz_sched_t *t = w ? w->task : NULL;
+    if (!t || !t->group || !t->group->supervised || t->failing) return NULL;
+    return grz_is(kind, "stack") || grz_is(kind, "deadlock") ? NULL : t;
+}
+void grz_sched_telling(const char *kind, const char *file, int line) {
+    grz_sched_t *t = grz_me()->task;
+    if (t->failing) return;
+    t->failure = (grz_failure_t){kind, file, line};
+}
+#endif
+_Noreturn void grz_sched_told(void) {
+#if defined(GRZ_SUPERVISED)
+    grz_failure_t f = grz_me()->task->failure;
+    grz_sched_t *t = grz_fails(f.kind);
+    if (t) {
+        fflush(stderr);
+        atomic_store(&grz_told, false);
+        grz_fail(t, f.kind, f.file, f.line);
+    }
+#endif
+    grz_sched_exit();
+}
+
 typedef struct grz_trap_words {
     const char *kind, *file;
     int line;
+    bool goes_on;
 } grz_trap_words_t;
 static void grz_trap_say(void *p) {
     grz_trap_words_t *t = p;
     grz_sched_last_words();
     fprintf(stderr, "trap: %s at %s:%d\n", t->kind, t->file, t->line);
-    grz_sched_exit();
+    if (!t->goes_on) grz_sched_exit();
+    fflush(stderr);
+    atomic_store(&grz_told, false);
 }
 _Noreturn GRZ_APART void grz_sched_trap(const char *kind, const char *file, int line) {
-    grz_trap_words_t t = {kind, file, line};
+    grz_trap_words_t t = {kind, file, line, false};
+#if defined(GRZ_SUPERVISED)
+    grz_sched_t *one = grz_fails(kind);
+    t.goes_on = one != NULL;
+#endif
     GRZ_OUTSIDE(grz_trap_say, &t);
+#if defined(GRZ_SUPERVISED)
+    grz_fail(one, kind, file, line);
+#else
     abort();
+#endif
 }
 
 void *grz_sched_own(void) { return grz_me()->task->own; }
@@ -571,6 +632,12 @@ GRZ_APART void grz_outside(void (*work)(void *), void *arg) {
 
 static _Noreturn void grz_schedule(void);
 
+static _Noreturn void grz_task_over(grz_sched_t *t) {
+    atomic_store(&t->state, GRZ_DONE);
+    grz_go(&t->context, &grz_me()->context, true);
+    abort();
+}
+
 /* The first function of a task, and of the scheduler that runs beside `main`. */
 static void grz_begin(void) {
 #if defined(GRZ_ASAN) && !defined(_WIN32)
@@ -587,9 +654,7 @@ static void grz_begin(void) {
     if (t == &grz_main) grz_schedule();
     atomic_store(&t->state, GRZ_RUNNING);
     t->run(t->env);
-    atomic_store(&t->state, GRZ_DONE);
-    grz_go(&t->context, &grz_me()->context, true);
-    abort();
+    grz_task_over(t);
 }
 
 #if defined(_WIN32)
@@ -1226,6 +1291,35 @@ void grz_sched_main(void *own, size_t own_size, const char *file, int line) {
     if (!grz_make(&first.context, &stack)) grz_sched_trap("stack", file, line);
 }
 
+/* ---- who waits ---- */
+
+static void grz_waiters_add(grz_waiters_t *l, grz_case_t *c) {
+    c->next = NULL;
+    c->prev = l->last;
+    if (l->last) l->last->next = c;
+    else l->first = c;
+    l->last = c;
+}
+static void grz_waiters_remove(grz_waiters_t *l, grz_case_t *c) {
+    if (c->prev) c->prev->next = c->next;
+    else l->first = c->next;
+    if (c->next) c->next->prev = c->prev;
+    else l->last = c->prev;
+    c->task = NULL;
+}
+/* Calls the first task of the list that nobody called yet, or all of them. */
+static void grz_waiters_call(grz_waiters_t *l, bool all) {
+    grz_case_t *c;
+    while ((c = l->first)) {
+        grz_sched_t *t = c->task;
+        grz_waiters_remove(l, c);
+        if (grz_call(t)) {
+            grz_ready(t);
+            if (!all) return;
+        }
+    }
+}
+
 /* ---- groups ---- */
 
 grz_group_t *grz_group_new(const char *file, int line) {
@@ -1380,6 +1474,9 @@ static void grz_group_left(grz_group_t *g, grz_sched_t *t) {
         g->over = t;
     }
     grz_sched_t *joiner = --g->live == 0 ? g->joiner : NULL;
+#if defined(GRZ_SUPERVISED)
+    if (g->live == 0) grz_waiters_call(&g->asking, true);
+#endif
     if (joiner && !grz_call(joiner)) joiner = NULL;
     /* From here on the group may be gone. */
     grz_unlock(&g->lock);
@@ -1420,7 +1517,8 @@ static void grz_group_stops(void *p) {
 }
 void grz_group_stop(grz_group_t *g) { GRZ_OUTSIDE(grz_group_stops, g); }
 
-void grz_group_join(grz_group_t *g, const char *file, int line) {
+/* Waits until every task of the group is over. */
+static void grz_group_wait(grz_group_t *g, const char *file, int line) {
     grz_sched_t *t = grz_me()->task;
     for (;;) {
         grz_lock(&g->lock);
@@ -1431,9 +1529,14 @@ void grz_group_join(grz_group_t *g, const char *file, int line) {
             atomic_store(&t->called, false);
         }
         grz_unlock(&g->lock);
-        if (over) break;
+        if (over) return;
         grz_leave(GRZ_LEAVING, "`join`", file, line);
     }
+}
+
+void grz_group_join(grz_group_t *g, const char *file, int line) {
+    grz_group_wait(g, file, line);
+    grz_sched_t *t = grz_me()->task;
     if (t->group) grz_lock(&t->group->lock);
     grz_group_t **at = &t->groups;
     while (*at != g) at = &(*at)->next;
@@ -1450,8 +1553,100 @@ void grz_group_join(grz_group_t *g, const char *file, int line) {
         }
     }
 #endif
+#if defined(GRZ_SUPERVISED)
+    for (struct grz_failed *f = g->failed, *next; f; f = next) {
+        next = f->next;
+        free(f);
+    }
+#endif
     free(g);
 }
+
+#if defined(GRZ_SUPERVISED)
+/* ---- a task that fails ---- */
+
+atomic_int grz_failing;
+static void (*grz_ends)(void);
+void grz_sched_ends_with(void (*ends)(void)) { grz_ends = ends; }
+
+grz_group_t *grz_group_supervised(const char *file, int line) {
+    grz_group_t *g = grz_group_new(file, line);
+    g->supervised = true;
+    return g;
+}
+
+/* What is left of the task: the groups it made use what it owns, so they are
+ * waited for first. A `defer` may still join them, so they go at the end. */
+static void grz_fail_run(void *unused) {
+    (void)unused;
+    grz_sched_t *t = grz_me()->task;
+    const char *file = t->failure.file;
+    int line = t->failure.line;
+    for (grz_group_t *g = t->groups; g; g = g->next) {
+        grz_group_stop(g);
+        grz_group_wait(g, file, line);
+    }
+    grz_ends();
+    while (t->groups) {
+        grz_group_stop(t->groups);
+        grz_group_join(t->groups, file, line);
+    }
+    atomic_fetch_sub(&grz_failing, 1);
+    struct grz_failed *f = malloc(sizeof *f);
+    if (!f) grz_sched_trap("stack", file, line);
+    f->is = t->failure;
+    f->next = NULL;
+    grz_group_t *g = t->group;
+    grz_lock(&g->lock);
+    if (g->last_failed) g->last_failed->next = f;
+    else g->failed = f;
+    g->last_failed = f;
+    grz_waiters_call(&g->asking, true);
+    grz_unlock(&g->lock);
+}
+
+/* The task goes on from here only to end. Its calls never return: what they
+ * own is in the list of the program. */
+static _Noreturn void grz_fail(grz_sched_t *t, const char *kind, const char *file, int line) {
+    t->failure = (grz_failure_t){kind, file, line};
+    t->failing = true;
+    atomic_fetch_add(&grz_failing, 1);
+    t->run = grz_fail_run;
+#if defined(GRZ_ROOMS)
+    if (t->room) {
+        /* The size of its stack does not count this. The scheduler gives it
+         * another one, and the values stay where they are, in the block. */
+        grz_context_t old = t->context;
+        memset(&t->context, 0, sizeof t->context);
+        t->room = 0;
+        t->stack = NULL;
+        atomic_store(&t->state, GRZ_READY);
+        grz_go(&old, &grz_me()->context, false);
+        abort();
+    }
+#endif
+    t->run(NULL);
+    grz_task_over(t);
+}
+
+/* Takes the first failure. Under the lock of the group. */
+static bool grz_failed_take(grz_group_t *g, grz_failure_t *out) {
+    struct grz_failed *f = g->failed;
+    if (!f) return false;
+    *out = f->is;
+    g->failed = f->next;
+    if (!g->failed) g->last_failed = NULL;
+    free(f);
+    return true;
+}
+
+bool grz_group_failed(grz_group_t *g, grz_failure_t *out, const char *file, int line) {
+    grz_case_t one = {.kind = GRZ_WAIT_FAILED, .group = g, .until_over = true, .value = out};
+    bool ok;
+    grz_select(&one, 1, false, &ok, file, line);
+    return ok;
+}
+#endif
 
 bool grz_sched_stopping(void) {
     grz_sched_t *t = grz_me()->task;
@@ -1465,33 +1660,6 @@ void grz_sched_yield(void) {
 }
 
 /* ---- channels and `select` ---- */
-
-static void grz_waiters_add(grz_waiters_t *l, grz_case_t *c) {
-    c->next = NULL;
-    c->prev = l->last;
-    if (l->last) l->last->next = c;
-    else l->first = c;
-    l->last = c;
-}
-static void grz_waiters_remove(grz_waiters_t *l, grz_case_t *c) {
-    if (c->prev) c->prev->next = c->next;
-    else l->first = c->next;
-    if (c->next) c->next->prev = c->prev;
-    else l->last = c->prev;
-    c->task = NULL;
-}
-/* Calls the first task of the list that nobody called yet, or all of them. */
-static void grz_waiters_call(grz_waiters_t *l, bool all) {
-    grz_case_t *c;
-    while ((c = l->first)) {
-        grz_sched_t *t = c->task;
-        grz_waiters_remove(l, c);
-        if (grz_call(t)) {
-            grz_ready(t);
-            if (!all) return;
-        }
-    }
-}
 
 static bool grz_no_more(const grz_chan_t *c, bool sending) {
     return sending ? c->had_receiver && c->receivers == 0 : c->had_sender && c->senders == 0;
@@ -1563,37 +1731,78 @@ bool grz_chan_try(grz_chan_t *c, void *value, bool send) {
 /* How many times a task looks at a lock before it leaves its thread. */
 #define GRZ_GUARD_TRIES 100
 
-/* Waits for a lock that another task has. `stop` does not end this wait. */
-void grz_guard_wait(grz_guard_t *g, const char *file, int line) {
+/* The lock of a task that failed (`grz_guard_free_failing`). */
+#define GRZ_POISONED 3
+
+/* Waits for a lock that another task has. `stop` does not end this wait.
+ * Gives `false` when a task failed with it. */
+static bool grz_guard_waits(grz_guard_t *g, const char *file, int line) {
     /* A lock is held for a short time, and to leave the thread takes longer. */
     for (int n = 0; n < GRZ_GUARD_TRIES; n++) {
         unsigned word = atomic_load_explicit(&g->word, memory_order_relaxed);
-        if (word == 2) break;
+        if (word >= 2) break;
         if (word == 0 && atomic_compare_exchange_strong_explicit(&g->word, &word, 1, memory_order_acquire,
                                                                  memory_order_relaxed)) {
-            return;
+            return true;
         }
         grz_relax();
     }
     grz_sched_t *t = grz_me()->task;
     grz_case_t one = {.task = t};
     grz_lock(&g->lock);
+#if defined(GRZ_SUPERVISED)
+    /* It only becomes this one under the lock. */
+    if (atomic_load(&g->word) == GRZ_POISONED) {
+        grz_unlock(&g->lock);
+        return false;
+    }
+#endif
     if (atomic_exchange(&g->word, 2) == 0) {
         if (!g->waiting.first) atomic_store(&g->word, 1);
         grz_unlock(&g->lock);
-        return;
+        return true;
     }
     atomic_store(&t->stoppable, false);
     atomic_store(&t->called, false);
     grz_waiters_add(&g->waiting, &one);
     grz_unlock(&g->lock);
     grz_leave(GRZ_LEAVING, "`lock`, another task has it", file, line);
+#if defined(GRZ_SUPERVISED)
+    /* Who had it gave it to this task, or failed. */
+    return atomic_load(&g->word) != GRZ_POISONED;
+#else
+    return true;
+#endif
 }
+void grz_guard_wait(grz_guard_t *g, const char *file, int line) {
+    if (!grz_guard_waits(g, file, line)) grz_sched_trap("poisoned", file, line);
+}
+
+#if defined(GRZ_SUPERVISED)
+/* `false` when the lock is `poisoned`. The locks a task takes while it ends
+ * are counted: they are freed as any other. */
+static bool grz_guard_try(grz_guard_t *g, const char *file, int line) {
+    unsigned none = 0;
+    if (!atomic_compare_exchange_strong(&g->word, &none, 1) && !grz_guard_waits(g, file, line)) return false;
+    grz_sched_t *t = grz_me()->task;
+    if (t->failing) t->locks++;
+    return true;
+}
+#endif
 
 void grz_guard_both(grz_guard_t *a, grz_guard_t *b, const char *file, int line) {
     if (a == b) grz_sched_trap("contract", file, line);
-    grz_guard_take((uintptr_t)a < (uintptr_t)b ? a : b, file, line);
-    grz_guard_take((uintptr_t)a < (uintptr_t)b ? b : a, file, line);
+    grz_guard_t *first = (uintptr_t)a < (uintptr_t)b ? a : b, *second = first == a ? b : a;
+    grz_guard_take(first, file, line);
+#if defined(GRZ_SUPERVISED)
+    /* Nobody else frees the first when the second is a trap. */
+    if (!grz_guard_try(second, file, line)) {
+        grz_guard_free(first);
+        grz_sched_trap("poisoned", file, line);
+    }
+#else
+    grz_guard_take(second, file, line);
+#endif
 }
 
 /* Gives the lock to who waits for it the longest. */
@@ -1611,6 +1820,28 @@ void grz_guard_next(grz_guard_t *g) {
     grz_unlock(&g->lock);
     if (grz_call(t)) grz_ready(t);
 }
+
+#if defined(GRZ_SUPERVISED)
+void grz_guard_take_failing(grz_guard_t *g, const char *file, int line) {
+    if (!grz_guard_try(g, file, line)) grz_sched_trap("poisoned", file, line);
+}
+
+/* A lock that a task had when it failed guards a value half changed: it is
+ * never free again, and who waits for it is told. */
+void grz_guard_free_failing(grz_guard_t *g) {
+    grz_sched_t *t = grz_me()->task;
+    if (t->failing && t->locks == 0) {
+        grz_lock(&g->lock);
+        atomic_store(&g->word, GRZ_POISONED);
+        grz_waiters_call(&g->waiting, true);
+        grz_unlock(&g->lock);
+        return;
+    }
+    if (t->failing) t->locks--;
+    unsigned held = 1;
+    if (!atomic_compare_exchange_strong(&g->word, &held, 0)) grz_guard_next(g);
+}
+#endif
 
 /* Locks the channels of the cases, in the order of their addresses, each one
  * once: `next` finds the first one after `last`. */
@@ -1644,6 +1875,9 @@ int grz_select(grz_case_t *cases, int n, bool has_default, bool *ok, const char 
     const char *why = n > 1 ? "`select`"
                       : cases[0].kind == GRZ_WAIT_RECEIVE ? "`receive`, the channel is empty"
                       : cases[0].kind == GRZ_WAIT_SEND    ? "`send`, the channel is full"
+#if defined(GRZ_SUPERVISED)
+                      : cases[0].kind == GRZ_WAIT_FAILED ? "`failed`"
+#endif
                                                           : "`sleep`";
     for (;;) {
         *ok = true;
@@ -1671,6 +1905,18 @@ int grz_select(grz_case_t *cases, int n, bool has_default, bool *ok, const char 
             case GRZ_WAIT_STOPPED:
                 if (grz_sched_stopping()) found = k;
                 break;
+#if defined(GRZ_SUPERVISED)
+            case GRZ_WAIT_FAILED:
+                grz_lock(&c->group->lock);
+                if (grz_failed_take(c->group, c->value)) {
+                    found = k;
+                } else if (c->until_over && c->group->live == 0) {
+                    *ok = false;
+                    found = k;
+                }
+                grz_unlock(&c->group->lock);
+                break;
+#endif
             }
         }
         if (found < 0 && !has_default && grz_sched_stopping()) {
@@ -1681,6 +1927,9 @@ int grz_select(grz_case_t *cases, int n, bool has_default, bool *ok, const char 
                 if (cases[k].chan) found = k;
             }
             *ok = cases[found].chan == NULL;
+#if defined(GRZ_SUPERVISED)
+            if (cases[found].kind == GRZ_WAIT_FAILED) *ok = false;
+#endif
         }
         if (found >= 0 || has_default) {
             grz_chans_unlock(cases, n);
@@ -1695,6 +1944,17 @@ int grz_select(grz_case_t *cases, int n, bool has_default, bool *ok, const char 
             if (c->kind == GRZ_WAIT_SEND) grz_waiters_add(&c->chan->sending, c);
             if (c->kind == GRZ_WAIT_TIME && c->when != INT64_MAX) grz_time_add(c, file, line);
             else if (!c->chan) c->task = NULL;
+#if defined(GRZ_SUPERVISED)
+            if (c->kind == GRZ_WAIT_FAILED) {
+                grz_lock(&c->group->lock);
+                c->task = t;
+                grz_waiters_add(&c->group->asking, c);
+                /* It came since this looked. */
+                bool came = c->group->failed || (c->until_over && c->group->live == 0);
+                grz_unlock(&c->group->lock);
+                if (came && grz_call(t)) grz_ready(t);
+            }
+#endif
         }
         grz_chans_unlock(cases, n);
         /* `stop` writes before it looks for who waits, and this reads after
@@ -1711,6 +1971,13 @@ int grz_select(grz_case_t *cases, int n, bool has_default, bool *ok, const char 
             } else if (c->chan && c->task) {
                 grz_waiters_remove(c->kind == GRZ_WAIT_SEND ? &c->chan->sending : &c->chan->receiving, c);
             }
+#if defined(GRZ_SUPERVISED)
+            if (c->kind == GRZ_WAIT_FAILED) {
+                grz_lock(&c->group->lock);
+                if (c->task) grz_waiters_remove(&c->group->asking, c);
+                grz_unlock(&c->group->lock);
+            }
+#endif
         }
         for (int k = 0; k < n; k++) {
             if (cases[k].chan) grz_chan_tell(cases[k].chan);

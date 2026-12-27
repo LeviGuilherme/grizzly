@@ -245,7 +245,7 @@ impl FnEmitter<'_> {
             Some(TStmt::Return(..) | TStmt::Break(_) | TStmt::Continue(_))
         );
         if !ends {
-            self.drop_scope(last);
+            self.leave(last);
         }
         self.scopes.pop();
     }
@@ -347,17 +347,36 @@ impl FnEmitter<'_> {
         self.line("}");
     }
 
+    /// Cleans up the resources of the open blocks from `first` on, newest
+    /// first.
+    pub(super) fn leave(&mut self, first: usize) {
+        let mut listed = None;
+        for i in (first..self.scopes.len()).rev() {
+            listed = self.drop_scope(i).or(listed);
+        }
+        self.gone(listed);
+    }
+
     /// Cleans up the resources of one open block, newest first. A resource
-    /// that was moved out is zero, and cleaning it up does nothing.
-    pub(super) fn drop_scope(&mut self, i: usize) {
+    /// that was moved out is zero, and cleaning it up does nothing. Gives the
+    /// first of them in the list of what the task owns: they stay there until
+    /// all are gone, for a trap in the middle.
+    fn drop_scope(&mut self, i: usize) -> Option<String> {
         let list = self.scopes[i].1.clone();
+        let mut listed = None;
         for exit in list.iter().rev() {
             match exit {
-                Exit::Drop(name, ty) | Exit::Part(name, ty) => {
+                Exit::Drop(name, ty, node) | Exit::Part(name, ty, node) => {
+                    listed = node.clone().or(listed);
                     let t = c_type(self.sigs, ty);
                     self.line(&format!("grz_drop_{t}(&{name});"));
                 }
-                Exit::Defer(stmt) => {
+                Exit::Defer(stmt, node) => {
+                    if let Some(node) = node {
+                        // It runs once.
+                        self.line(&format!("{node}.end = grz_end_nothing;"));
+                        listed = Some(node.clone());
+                    }
                     let at = self.at.clone();
                     self.stmt(stmt);
                     // Back to the line of the way out being taken.
@@ -368,16 +387,13 @@ impl FnEmitter<'_> {
                 }
             }
         }
+        listed
     }
 
     /// Cleans up the blocks a `break` or `continue` leaves.
     pub(super) fn drop_loop(&mut self) {
-        for i in (0..self.scopes.len()).rev() {
-            self.drop_scope(i);
-            if self.scopes[i].0 {
-                break;
-            }
-        }
+        let around = self.scopes.iter().rposition(|s| s.0);
+        self.leave(around.unwrap_or(0));
     }
 
     /// Whether `at` is known to be a place where `base`, a `str`, can be cut:
@@ -410,23 +426,29 @@ impl FnEmitter<'_> {
                 self.line(&format!("{t} {} = {v};", l.c_name));
                 self.line(&format!("(void){};", l.c_name));
                 if !l.by_ref && self.sigs.is_resource(&l.ty) {
-                    let last = self.scopes.len() - 1;
-                    self.scopes[last]
-                        .1
-                        .push(Exit::Drop(l.c_name.clone(), l.ty.clone()));
+                    self.own(l.c_name.clone(), &l.ty);
                 }
             }
             TStmt::Assign(place, op, value, span) => {
                 self.directive(*span);
                 let v = self.expr(value);
                 let v = self.hold(v, value, [place]);
-                let part =
-                    self.sigs.is_resource(&value.ty) && may_leave(place) && !owns_nothing(value);
+                let ends = op.is_none() && self.over_end(value, &place.ty);
+                let part = ends
+                    || self.sigs.is_resource(&value.ty)
+                        && self.stops(place)
+                        && !owns_nothing(value);
+                let v = match part && self.sites.live && !v.starts_with("grz_t") {
+                    true => self.temp(&value.ty, &v),
+                    false => v,
+                };
                 if part {
                     self.part(&value.ty, &v);
                 }
                 let p = self.place(place);
-                self.parts_given(usize::from(part));
+                if !ends {
+                    self.parts_given(usize::from(part));
+                }
                 // A place given to itself keeps what it holds: the C does
                 // nothing, which Clang would otherwise report (BUG-021), and
                 // a resource is not dropped before it is given back.
@@ -438,6 +460,9 @@ impl FnEmitter<'_> {
                     // The old value ends here.
                     let t = c_type(self.sigs, &place.ty);
                     self.line(&format!("grz_drop_{t}(&{p});"));
+                }
+                if ends {
+                    self.parts_given(1);
                 }
                 match op {
                     None => self.line(&format!("{p} = {v};")),
@@ -465,7 +490,12 @@ impl FnEmitter<'_> {
                     if self.sigs.is_resource(&e.ty) {
                         let t = c_type(self.sigs, &e.ty);
                         let tmp = self.temp(&e.ty, &v);
+                        let listed = match self.end_may_trap(&e.ty) {
+                            true => self.alive(&tmp, &e.ty),
+                            false => None,
+                        };
                         self.line(&format!("grz_drop_{t}(&{tmp});"));
+                        self.gone(listed);
                     } else {
                         self.line(&format!("(void){v};"));
                     }
@@ -643,8 +673,7 @@ impl FnEmitter<'_> {
                     }
                     let zero = self.zero_value(&ty);
                     self.line(&format!("{t} {name} = {zero};"));
-                    let last = self.scopes.len() - 1;
-                    self.scopes[last].1.push(Exit::Drop(name, ty));
+                    self.own(name, &ty);
                 }
             }
             TStmt::Break(span) => {
@@ -661,24 +690,27 @@ impl FnEmitter<'_> {
                 self.directive(*span);
                 match v {
                     None => {
-                        for i in (0..self.scopes.len()).rev() {
-                            self.drop_scope(i);
-                        }
+                        self.leave(0);
                         self.line("return;");
                     }
                     Some(e) => {
                         let r = self.expr(e);
                         let r = self.temp(&e.ty, &r);
-                        for i in (0..self.scopes.len()).rev() {
-                            self.drop_scope(i);
+                        // It leaves the list with the blocks, or by itself.
+                        let mut listed = None;
+                        if self.over_blocks(e) {
+                            listed = self.alive(&r, &e.ty);
                         }
+                        self.leave(0);
+                        self.gone(listed);
                         self.line(&format!("return {r};"));
                     }
                 }
             }
             TStmt::Defer(inner, _) => {
+                let node = self.deferred(inner);
                 let last = self.scopes.len() - 1;
-                self.scopes[last].1.push(Exit::Defer(inner.clone()));
+                self.scopes[last].1.push(Exit::Defer(inner.clone(), node));
             }
             TStmt::Block(b, _) => {
                 self.line("{");
@@ -738,8 +770,7 @@ impl FnEmitter<'_> {
         let owned = moved && self.sigs.is_resource(&ty);
         self.scopes.push((false, Vec::new()));
         if owned {
-            let last = self.scopes.len() - 1;
-            self.scopes[last].1.push(Exit::Drop(s.clone(), ty.clone()));
+            self.own(s.clone(), &ty);
         }
         let simple = match &ty {
             Ty::Enum(_) => {
@@ -825,8 +856,7 @@ impl FnEmitter<'_> {
                 self.line("}");
             }
         }
-        let last = self.scopes.len() - 1;
-        self.drop_scope(last);
+        self.leave(self.scopes.len() - 1);
         self.scopes.pop();
         self.indent -= 1;
         self.line("}");
@@ -850,10 +880,7 @@ impl FnEmitter<'_> {
                 if owned {
                     self.line(&format!("memset(&{from}, 0, sizeof {from});"));
                 }
-                let last = self.scopes.len() - 1;
-                self.scopes[last]
-                    .1
-                    .push(Exit::Drop(l.c_name.clone(), l.ty.clone()));
+                self.own(l.c_name.clone(), &l.ty);
             }
         }
         self.stmts(&c.body);
@@ -863,7 +890,7 @@ impl FnEmitter<'_> {
             Some(TStmt::Return(..) | TStmt::Break(_) | TStmt::Continue(_))
         );
         if !ends {
-            self.drop_scope(last);
+            self.leave(last);
         }
         self.scopes.pop();
         self.indent -= 1;

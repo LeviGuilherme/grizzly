@@ -32,6 +32,13 @@ impl Checker<'_> {
             TaskFn::Open | TaskFn::Send | TaskFn::Receive => {
                 return self.chan_call(f, args, span);
             }
+            TaskFn::Failed => {
+                let ExprKind::Borrow(held) = &args[1].kind else {
+                    unreachable!("only the library calls `mem.task_failed`")
+                };
+                let held = self.expr(held, None).ty;
+                (vec![group(), param("held", held, ParamMode::Ref)], Ty::Void)
+            }
             TaskFn::Atomic(op) => return self.atomic_call(op, args, span),
             TaskFn::Leave => (
                 vec![
@@ -47,7 +54,7 @@ impl Checker<'_> {
                 let state = |n| param(n, words(), ParamMode::Value);
                 (vec![state("a"), state("b")], Ty::Void)
             }
-            TaskFn::Group => (vec![], Ty::Int(IntTy::Usize)),
+            TaskFn::Group | TaskFn::Supervised => (vec![], Ty::Int(IntTy::Usize)),
             TaskFn::GroupIn => {
                 let alloc = match self.mem_module().map(|m| self.sigs.lookup(m, "Allocator")) {
                     Some(Some(ItemRef::Iface(i))) => Ty::Dyn(i, false),

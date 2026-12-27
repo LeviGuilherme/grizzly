@@ -19,9 +19,10 @@ pub(super) fn uses_tasks(sigs: &Sigs) -> bool {
     sigs.modules.iter().any(|m| of(&m.key))
 }
 
-/// The scheduler. `packed` when a stack of the program does not grow.
-pub(super) fn runtime_files(packed: bool) -> Vec<CFile> {
-    let first = if packed { PACKED } else { "" };
+/// The scheduler. `packed` when a stack of the program does not grow, and
+/// `live` when a trap may end one task.
+pub(super) fn runtime_files(packed: bool, live: bool) -> Vec<CFile> {
+    let first = if packed { PACKED } else { "" }.to_string() + if live { SUPERVISED } else { "" };
     let mut out = vec![
         CFile {
             name: "grz_sched.h".into(),
@@ -162,16 +163,20 @@ pub(super) fn packed_fns(sigs: &Sigs, fns: &[TFn]) -> String {
 
 /// The start of the C `main`: it becomes a task, and the one that waits when
 /// the program stops with every task waiting.
-pub(super) fn main_task(sigs: &Sigs, sources: &SourceMap, at: Span) -> String {
+pub(super) fn main_task(sigs: &Sigs, sources: &SourceMap, at: Span, live: bool) -> String {
     if !uses_tasks(sigs) {
         return String::new();
     }
     let file = c_string(sources.file(at.file).display.as_bytes());
     let line = sources.line_col(at.file, at.lo).0;
+    let ends = match live {
+        true => "    grz_sched_ends_with(grz_own_end);\n",
+        false => "",
+    };
     format!(
         "    static grz_own_t own;\n#ifdef GRZ_ERROR_PATH\n    \
          static grz_err_place path[GRZ_ERR_RING];\n    own.err_ring = path;\n#endif\n    \
-         grz_sched_main(&own, sizeof own, {file}, {line});\n"
+         grz_sched_main(&own, sizeof own, {file}, {line});\n{ends}"
     )
 }
 
@@ -243,6 +248,22 @@ fn held_value(lent: &TExpr, held: &str, ok: &str) -> (String, Option<String>) {
     }
 }
 
+/// The group that a number of the library stands for.
+fn group_of(raw: &str) -> String {
+    format!("(grz_group_t *)(uintptr_t){raw}")
+}
+
+/// Moves the failure `from` of the runtime to the `task.Failure?` that `held`
+/// points to.
+fn failure_to(held: &str, from: &str) -> String {
+    let text = |f: &str| format!("(grz_sl_u8){{(uint8_t *){from}.{f}, strlen({from}.{f})}}");
+    format!(
+        "{{ ({held})->some = true; ({held})->value.kind = {}; ({held})->value.file = {}; ({held})->value.line = (uint32_t){from}.line; }}",
+        text("kind"),
+        text("file")
+    )
+}
+
 impl FnEmitter<'_> {
     /// The wait of a `select`: the case that happened.
     fn select_wait(&mut self, args: &[TExpr], vals: &[String], loc: &str) -> String {
@@ -260,6 +281,16 @@ impl FnEmitter<'_> {
         {
             items.push(match &a[0].ty {
                 Ty::Bool => "{ .kind = GRZ_WAIT_STOPPED }".to_string(),
+                Ty::Int(IntTy::Usize) => {
+                    let failure = self.fresh("grz_failure");
+                    self.line(&format!("grz_failure_t {failure};"));
+                    let to = failure_to(&v[1], &failure);
+                    after.push(format!("if (grz_k == {k} && grz_ok) {to}"));
+                    format!(
+                        "{{ .kind = GRZ_WAIT_FAILED, .group = {}, .value = &{failure} }}",
+                        group_of(&v[0])
+                    )
+                }
                 Ty::Int(_) => format!(
                     "{{ .kind = GRZ_WAIT_TIME, .when = grz_later({}, {}) }}",
                     v[0], v[1]
@@ -371,10 +402,23 @@ impl FnEmitter<'_> {
         vals: &[String],
         loc: &str,
     ) -> Option<String> {
-        let group = |v: &String| format!("(grz_group_t *)(uintptr_t){v}");
+        let group = |v: &String| group_of(v);
         let chan = |v: &String| format!("(grz_chan_t *){v}.ptr");
         let call = match f {
             TaskFn::Group => return Some(format!("(size_t)(uintptr_t)grz_group_new({loc})")),
+            TaskFn::Supervised => {
+                return Some(format!("(size_t)(uintptr_t)grz_group_supervised({loc})"))
+            }
+            TaskFn::Failed => {
+                let failure = self.fresh("grz_failure");
+                self.line(&format!("grz_failure_t {failure};"));
+                let to = failure_to(&vals[1], &failure);
+                self.line(&format!(
+                    "if (grz_group_failed({}, &{failure}, {loc})) {to}",
+                    group(&vals[0])
+                ));
+                return None;
+            }
             TaskFn::GroupIn => {
                 let a = self.temp(&args[0].ty, &vals[0]);
                 return Some(format!(

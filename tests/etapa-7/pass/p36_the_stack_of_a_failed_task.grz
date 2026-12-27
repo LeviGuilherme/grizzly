@@ -1,0 +1,61 @@
+// A task with a declared stack fails as any other: what it owns ends, though
+// its size does not count that (Chapter 26).
+//
+// expect-stdout:
+// drop 1
+// drop 0
+// div
+// 100 failures
+import std.io;
+import std.list: List;
+import std.mem;
+import std.sync: Atomic;
+import std.task;
+
+Atomic<u32> dropped = {};
+
+struct Noisy : Drop {
+    i32 n;
+    bool says;
+
+    void drop(ref Self x) {
+        u8[4096] large = {};
+        _ = dropped.add(1 + u32(large[usize(x.n) % 4096]));
+        if (x.says) {
+            io.println("drop {x.n}");
+        }
+    }
+}
+
+struct Work : task.Job {
+    i32 zero;
+    bool says;
+
+    void run(Self w) {
+        Noisy first = { .n = 0, .says = w.says };
+        List<i32> some_ = list.new(mem.heap);
+        try some_.push(first.n) else panic("no memory");
+        Noisy second = { .n = 1, .says = w.says };
+        assert(second.n / w.zero == 1);
+    }
+}
+
+void main() {
+    task.Supervised workers = task.supervised();
+    Work one = { .zero = 0, .says = true };
+    workers.start_sized(16 * 1024, one);
+    if (workers.failed() is some info) {
+        io.println("{info.kind}");
+    }
+    for (_ in 0..100) {
+        Work more = { .zero = 0, .says = false };
+        workers.start_sized(16 * 1024, more);
+    }
+    u32 failures = 0;
+    while (workers.failed() is some _) {
+        failures += 1;
+    }
+    workers.join();
+    assert(dropped.get() == 202);
+    io.println("{failures} failures");
+}

@@ -825,8 +825,8 @@ struct Share : task.Job {
 
 ```console
 $ grizzly run shares.grz
-trap: div at shares.grz:25
-div na linha 25
+trap: div at shares.grz:24
+div na linha 24
 1 de 4 falharam
 ```
 

@@ -542,13 +542,22 @@ impl Sigs {
         self.has_cell(ty, &mut Vec::new())
     }
 
-    /// The `Group` of `std.task`, which keeps what its tasks use until
-    /// `join` (Chapter 26).
-    pub fn is_task_group(&self, ty: &Ty) -> bool {
+    /// The `Supervised` of `std.task`.
+    pub fn is_supervised(&self, ty: &Ty) -> bool {
         matches!(ty, Ty::Struct(s) if {
             let info = &self.structs[s.0];
-            info.name == "Group" && self.modules[info.module].key == "std.task"
+            info.name == "Supervised" && self.modules[info.module].key == "std.task"
         })
+    }
+
+    /// The `Group` or the `Supervised` of `std.task`, which keeps what its tasks use until
+    /// `join` (Chapter 26).
+    pub fn is_task_group(&self, ty: &Ty) -> bool {
+        self.is_supervised(ty)
+            || matches!(ty, Ty::Struct(s) if {
+                let info = &self.structs[s.0];
+                info.name == "Group" && self.modules[info.module].key == "std.task"
+            })
     }
 
     /// Whether some type a value of type `ty` holds in its own storage, or

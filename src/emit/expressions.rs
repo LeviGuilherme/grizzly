@@ -602,7 +602,18 @@ impl FnEmitter<'_> {
                 // Again in the condition of a loop: the one before ends.
                 if self.sigs.is_resource(&l.ty) {
                     let t = c_type(self.sigs, &l.ty);
+                    let (v, listed) = match self.over_end(value, &l.ty) {
+                        true => {
+                            let v = self.temp(&l.ty, &v);
+                            let node = self.alive(&v, &l.ty);
+                            (v, node)
+                        }
+                        false => (v, None),
+                    };
                     self.line(&format!("grz_drop_{t}(&{});", l.c_name));
+                    self.gone(listed);
+                    self.line(&format!("{} = {v};", l.c_name));
+                    return l.c_name;
                 }
                 self.line(&format!("{} = {v};", l.c_name));
                 l.c_name
@@ -649,7 +660,10 @@ impl FnEmitter<'_> {
             TExprKind::CallFn(f, args) => self.call_value(f, args, e),
             TExprKind::Move(id) => {
                 let l = self.local(*id).clone();
-                let t = self.temp(&l.ty, &l.c_name);
+                let t = match self.move_out(&l) {
+                    Some(t) => t,
+                    None => self.temp(&l.ty, &l.c_name),
+                };
                 self.line(&format!("memset(&{0}, 0, sizeof {0});", l.c_name));
                 t
             }
@@ -1588,13 +1602,16 @@ impl FnEmitter<'_> {
                 let parts: Vec<_> = exits[ok.exits..]
                     .iter()
                     .filter_map(|e| match e {
-                        Exit::Part(name, ty) => Some((name.clone(), c_type(self.sigs, ty))),
+                        Exit::Part(name, ty, node) => {
+                            Some((name.clone(), c_type(self.sigs, ty), node.clone()))
+                        }
                         _ => None,
                     })
                     .collect();
-                for (name, t) in parts.iter().rev() {
+                for (name, t, _) in parts.iter().rev() {
                     self.line(&format!("grz_drop_{t}(&{name});"));
                 }
+                self.gone(parts.into_iter().find_map(|(_, _, node)| node));
                 self.line("break;");
             }
             None => {
@@ -1621,9 +1638,7 @@ impl FnEmitter<'_> {
                     }
                     _ => self.line(&format!("{r}.as.err = {t}.as.err;")),
                 }
-                for i in (0..self.scopes.len()).rev() {
-                    self.drop_scope(i);
-                }
+                self.leave(0);
                 self.line(&format!("return {r};"));
             }
         }

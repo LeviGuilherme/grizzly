@@ -2822,6 +2822,9 @@ impl Checker<'_> {
                     Builtin::Task(TaskFn::Send | TaskFn::Receive) => {
                         ("channel", vec![ParamMode::Value, ParamMode::Ref])
                     }
+                    Builtin::Task(TaskFn::Failed) => {
+                        ("task", vec![ParamMode::Value, ParamMode::Ref])
+                    }
                     Builtin::Task(TaskFn::Select) => (
                         "select",
                         args.iter()
