@@ -9,6 +9,18 @@ fn words() -> Ty {
     Ty::Slice(Box::new(Ty::Int(IntTy::U64)), View::Const)
 }
 
+/// The function a task runs: the one of a closure, or `run`. `None` when the
+/// type is still a parameter.
+pub fn work_of(sigs: &Sigs, ty: &Ty) -> Option<usize> {
+    match ty {
+        Ty::Struct(s) if sigs.structs[s.0].closure.is_some() => {
+            sigs.structs[s.0].closure.as_ref().map(|c| c.f)
+        }
+        Ty::Struct(_) | Ty::Enum(_) => sigs.method_of(ty, "run"),
+        _ => None,
+    }
+}
+
 impl Checker<'_> {
     /// A call of one of these functions.
     pub(super) fn task_call(&mut self, f: TaskFn, name: &str, args: &[Expr], span: Span) -> TExpr {

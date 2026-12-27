@@ -478,6 +478,17 @@ impl Sigs {
         })
     }
 
+    /// Whether a value of the type has a `Group` of tasks in it.
+    pub fn holds_group(&self, ty: &Ty) -> bool {
+        self.any_part(ty, &mut Vec::new(), &|t| self.is_task_group(t))
+    }
+
+    /// Whether a part of the value changes through a `const ref`: the mark of
+    /// an arena.
+    pub fn owns_cell(&self, ty: &Ty) -> bool {
+        self.has_cell(ty, &mut Vec::new())
+    }
+
     /// The `Group` of `std.task`, which keeps what its tasks use until
     /// `join` (Chapter 26).
     pub fn is_task_group(&self, ty: &Ty) -> bool {
@@ -680,7 +691,7 @@ impl Sigs {
     /// there. A `const` slice never goes where a slice that changes its
     /// elements is kept, so `text.append(s)` keeps nothing of `s`.
     pub fn can_keep(&self, place: &Ty, value: &Ty) -> bool {
-        if self.any_part(place, &mut Vec::new(), &|t| self.is_task_group(t)) {
+        if self.holds_group(place) {
             return self.holds_refs(value);
         }
         let (mut slots, mut parts) = (Vec::new(), Vec::new());

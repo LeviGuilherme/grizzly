@@ -399,6 +399,13 @@ impl Found {
             }
             _ => {}
         }
+        // The task runs beside who made it, which answers for what it does.
+        if let TExprKind::Builtin(Builtin::Task(TaskFn::Start), args) = &e.kind {
+            match crate::check::work_of(sigs, &args[1].ty) {
+                Some(g) => self.calls.extend([g]),
+                None => self.unknown = true,
+            }
+        }
         if let TExprKind::Builtin(Builtin::Hash, args) = &e.kind {
             args.iter().for_each(|a| self.parts(sigs, &a.ty, "hash"));
         }
