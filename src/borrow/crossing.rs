@@ -114,9 +114,11 @@ impl Checker<'_> {
             Ty::Struct(s) => {
                 seen.push((ty.clone(), write));
                 let info = &self.sigs.structs[s.0];
-                if info.fields.iter().any(|f| f.cell) {
+                if self.sigs.is_arena(*s) {
                     return Asks::Memory;
                 }
+                // What a lock protects changes in the task that has it.
+                let write = write || self.sigs.shared_type(ty).is_some_and(|t| t.0 == "Mutex");
                 let std = crate::modules::is_std(&self.sigs.modules[info.module].key);
                 if info.own_blocks || std && !write && info.closure.is_none() {
                     return Asks::Nothing;
@@ -300,6 +302,13 @@ impl Checker<'_> {
     /// channel keeps what the arguments refer to, if a `t` can.
     fn sent(&mut self, t: &Ty, k: usize, r: &Received<'_>, select: bool, st: &mut State) {
         let is_channel = |c: &Self, l: &Loan| c.channel_of(&c.place_type(&l.place)).is_some();
+        // The end of a channel of a module, by its name or from a function
+        // that gave it with nothing of the caller.
+        let is_global = |c: &Self, l: &Loan| c.f.locals[l.place.root].global;
+        let lasts = r.full[k].iter().any(|(_, l)| is_global(self, l))
+            || !r.full[k].iter().any(|(_, l)| {
+                l.external || is_channel(self, l) || self.f.locals[l.place.root].by_ref
+            });
         let asks = self.asks(t, true, &mut Vec::new());
         let mut kept: Vec<(Loan, Span)> = Vec::new();
         for (j, held) in r.full.iter().enumerate() {
@@ -310,10 +319,12 @@ impl Checker<'_> {
                 // The place of a value sent by a `select` is only where it
                 // waits.
                 let waits = select && r.whole[j].as_ref() == Some(&l.place);
-                if l.external || waits || is_channel(self, l) {
+                if l.external && !lasts || waits || is_channel(self, l) {
                     continue;
                 }
-                if self.sigs.can_point_into(t, &self.place_type(&l.place)) {
+                // What a parameter refers to has no place here.
+                let ty = self.place_type(&l.place);
+                if l.external && self.holds_refs(&ty) || self.sigs.can_point_into(t, &ty) {
                     let mut l = l.clone();
                     // Who receives a list grows it in the arena it came from.
                     l.write |= self.lends_memory(&l, asks);
@@ -322,6 +333,20 @@ impl Checker<'_> {
             }
         }
         if kept.is_empty() {
+            return;
+        }
+        if lasts {
+            let (l, at) = &kept[0];
+            let origin = self.place_name(&l.place);
+            let d = Diagnostic::new(
+                "E0504",
+                *at,
+                format!("a reference to `{origin}` is sent through a channel of the module"),
+            )
+            .label(format!("this refers to `{origin}`"))
+            .note("the channel lasts as long as the program, and so does what is in it")
+            .help("send the value itself, as a `Text<N>` in place of a `str`");
+            self.push(d);
             return;
         }
         let channels: Vec<Place> = r.full[k]

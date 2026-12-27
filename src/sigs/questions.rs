@@ -78,6 +78,59 @@ impl Sigs {
     }
 
     /// The C variable of a pool of a module.
+    pub fn const_c_name(&self, c: usize) -> String {
+        let info = &self.consts[c];
+        format!("{}_{}", self.modules[info.module].c_prefix, info.name)
+    }
+
+    /// `Atomic`, `Mutex` or `Channel` of `std.sync`, when the type is one of
+    /// the made to be shared by tasks (Chapter 26), and its arguments.
+    pub fn shared_type(&self, ty: &Ty) -> Option<(&str, &[GenArg])> {
+        let Ty::Struct(s) = ty else { return None };
+        let info = &self.structs[s.0];
+        if self.modules[info.module].key != "std.sync" {
+            return None;
+        }
+        let inst = &self.instances[info.inst?];
+        let name = crate::modules::plain_name(&self.templates[inst.template].name);
+        matches!(name, "Atomic" | "Mutex" | "Channel").then_some((name, &inst.args))
+    }
+
+    /// `E0205`: an `Atomic` holds what the processor changes at once.
+    pub fn atomic_arg(&self, t: usize, ty: &Ty, at: Span) -> Option<Diagnostic> {
+        let info = &self.templates[t];
+        if self.modules[info.module].key != "std.sync"
+            || !matches!(info.name.as_str(), "Atomic" | "atomic")
+        {
+            return None;
+        }
+        let fits = match ty {
+            Ty::Int(it) => it.bits() <= 64,
+            _ => matches!(ty, Ty::Bool | Ty::Param(..) | Ty::Error),
+        };
+        (!fits).then(|| {
+            let tn = self.type_name(ty);
+            Diagnostic::new("E0205", at, format!("an `Atomic` cannot hold a `{tn}`"))
+                .label("an integer of up to 64 bits or a `bool` is expected")
+                .help(format!("a `Mutex<{tn}>` protects a value of any type"))
+        })
+    }
+
+    /// Whether a value has one of them inside.
+    pub fn holds_shared(&self, ty: &Ty) -> bool {
+        match ty {
+            Ty::Array(t, _) | Ty::Opt(t) => self.holds_shared(t),
+            Ty::Struct(s) => {
+                self.shared_type(ty).is_some()
+                    || self.structs[s.0]
+                        .fields
+                        .iter()
+                        .any(|f| self.holds_shared(&f.ty))
+            }
+            _ => false,
+        }
+    }
+
     pub fn pool_c_name(&self, s: StructId) -> String {
         format!("{}_pool", self.structs[s.0].c_name)
     }
@@ -758,12 +811,20 @@ impl Sigs {
         seen.push(ty.clone());
         match ty {
             Ty::Array(t, _) | Ty::Opt(t) => self.has_cell(t, seen),
-            Ty::Struct(s) => self.structs[s.0]
-                .fields
-                .iter()
-                .any(|f| f.cell || self.has_cell(&f.ty, seen)),
+            Ty::Struct(s) => {
+                let fields = &self.structs[s.0].fields;
+                self.is_arena(*s) || fields.iter().any(|f| self.has_cell(&f.ty, seen))
+            }
             _ => false,
         }
+    }
+
+    /// Whether a struct is a block with the mark of what was given of it, in
+    /// a `@cell`: a value that tasks share is no `ref struct`, and is used by
+    /// all of them at once.
+    pub fn is_arena(&self, s: StructId) -> bool {
+        let info = &self.structs[s.0];
+        info.is_ref && info.fields.iter().any(|f| f.cell)
     }
 
     /// Whether a value of the type reaches memory of its owner's caller
@@ -885,7 +946,8 @@ impl Sigs {
             Ty::File => true,
             Ty::Struct(s) => {
                 let info = &self.structs[s.0];
-                info.release.is_some() || info.kept.is_some() || info.drops || info.linear
+                let shared = !info.is_ref && info.fields.iter().any(|f| f.cell);
+                info.release.is_some() || info.kept.is_some() || info.drops || info.linear || shared
             }
             _ => false,
         })

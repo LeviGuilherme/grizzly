@@ -82,3 +82,47 @@ pub ref struct Receiver<T> : Iterator<T>, Drop {
         mem.chan_leave(input.state, false);
     }
 }
+
+/// One number, or one `bool`, that tasks share. Each operation happens at
+/// once, and every task sees all of them in the same order.
+pub struct Atomic<T> : Zero {
+    @cell
+    T value;
+
+    /// The value.
+    pub T get(const ref Self number) {
+        return mem.atomic_get(&number.value);
+    }
+
+    /// Changes the value.
+    pub void set(const ref Self number, T value) {
+        mem.atomic_set(&number.value, value);
+    }
+
+    /// Changes the value, and gives the one before.
+    pub T swap(const ref Self number, T value) {
+        return mem.atomic_swap(&number.value, value);
+    }
+
+    /// Changes the value only when it is `expected`. Whether it changed.
+    pub bool compare_set(const ref Self number, T expected, T value) {
+        return mem.atomic_compare(&number.value, expected, value);
+    }
+
+    /// Adds, and gives the value before. Trap `overflow` when the sum does
+    /// not fit.
+    pub T add(const ref Self number, T n) where T: Ord {
+        return mem.atomic_add(&number.value, n);
+    }
+
+    /// Takes, and gives the value before. Trap `overflow` when the rest does
+    /// not fit.
+    pub T sub(const ref Self number, T n) where T: Ord {
+        return mem.atomic_sub(&number.value, n);
+    }
+}
+
+/// An atomic that starts with a value.
+pub Atomic<T> atomic<T>(T value) {
+    return { .value = value };
+}

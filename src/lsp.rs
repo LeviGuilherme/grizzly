@@ -274,9 +274,10 @@ fn tell(sigs: &Sigs, prog: &Program, sources: &SourceMap, def: &Def) -> Option<T
         Def::Const(c) => {
             let info = &sigs.consts[*c];
             let ty = sigs.type_name(&info.ty);
+            let word = if info.global { "" } else { "const " };
             Told {
                 value: Some(info.ty.clone()),
-                ..told(info.span, format!("const {ty} {}", info.name))
+                ..told(info.span, format!("{word}{ty} {}", info.name))
             }
         }
         Def::Range(r) => {

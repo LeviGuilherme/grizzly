@@ -98,6 +98,7 @@ fn with_pools(sigs: &Sigs, fns: &[TFn], changes: &Changes) -> Option<Vec<TFn>> {
                     read_only: false,
                     span: sigs.structs[s.0].span,
                     pool: true,
+                    global: false,
                 });
             }
         }
@@ -1194,6 +1195,10 @@ impl Checker<'_> {
     /// Keeps where the result comes from, for the callers of an instance.
     fn note_origins(&mut self, held: &Held) {
         for (_, l) in held {
+            // A global lasts as long as the program, and nothing changes it.
+            if self.f.locals[l.place.root].global {
+                continue;
+            }
             if let (true, Ty::Struct(s)) = self.pool_root(l.place.root) {
                 self.origins.pools.insert(*s);
                 continue;
@@ -1361,6 +1366,10 @@ impl Checker<'_> {
             return false;
         };
         let pool = self.name(dest).to_string();
+        let kind = match self.f.locals[dest].global {
+            true => "the global",
+            false => "the pool",
+        };
         let origin = self.place_name(&l.place);
         let short = !l.external && !self.f.locals[l.place.root].by_ref;
         let ends = if short {
@@ -1372,7 +1381,7 @@ impl Checker<'_> {
             Diagnostic::new(
                 "E0504",
                 span,
-                format!("a value stored in the pool `{pool}` holds a reference to {ends}"),
+                format!("a value stored in {kind} `{pool}` holds a reference to {ends}"),
             )
             .label(format!("this refers to `{origin}`"))
             .help("keep the text itself in the value, in a `Text<N>` field, or a handle"),

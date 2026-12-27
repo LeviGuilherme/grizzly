@@ -188,7 +188,8 @@ pub fn emit_program(
             if info.module == mi && const_in_memory(sigs, c) {
                 let _ = writeln!(
                     text,
-                    "\nconst {} {} = {};",
+                    "\n{}{} {} = {};",
+                    if info.global { "" } else { "const " },
                     c_type(sigs, &info.ty),
                     const_c_name(sigs, c),
                     const_init(sigs, &info.ty, &info.value)

@@ -1,0 +1,23 @@
+// Rule 15: a variable of a module has a type made to be shared, starts with
+// a constant, and a constant never has one of them.
+//
+// expect-error: E0201 @ 16
+// expect-error: E0201 @ 17
+// expect-error: E0201 @ 18
+// expect-error: E0201 @ 19
+// expect-error: E0201 @ 20
+// expect-errors: 5
+import std.sync: Atomic, Channel;
+
+u32 start() {
+    return 5;
+}
+
+u32 counter = 0;
+pub str name = "none";
+Atomic<u32> total = sync.atomic(start());
+const Atomic<u32> fixed = {};
+Channel<u32, 2> numbers = { .state = {} };
+
+void main() {
+}
