@@ -1,6 +1,6 @@
 # Implementation Plan: Shared data
 
-**Branch**: `levix/project-thread-6ha4k4` | **Date**: 2026-12-27 | **Spec**: [spec.md](spec.md)
+**Branch**: `feat/029-shared-data` | **Date**: 2026-12-27 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 

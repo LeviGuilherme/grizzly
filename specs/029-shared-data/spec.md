@@ -1,6 +1,6 @@
 # Feature Specification: Shared data
 
-**Feature Branch**: `levix/project-thread-6ha4k4`
+**Feature Branch**: `feat/029-shared-data`
 
 **Created**: 2026-12-27
 
