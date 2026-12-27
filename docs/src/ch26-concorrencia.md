@@ -144,7 +144,7 @@ Um canal é uma fila de capacidade fixa, com pontas de envio e de recebimento.
 
 Um canal não é fechado por ninguém. Ele se encerra quando a última ponta de envio deixa de existir e a fila esvazia, e as pontas deixam de existir pelo `Drop`. Os dois defeitos clássicos de Go com canais, fechar duas vezes e enviar para um canal fechado, não têm como ser escritos. Os valores que ainda estavam na fila quando o canal deixa de existir terminam com ele, com o `drop` de cada um.
 
-Um canal sem nenhuma ponta de envio pode ser um canal que acabou, ou um que ainda não começou. A diferença é se já houve uma: antes de a primeira ser criada, quem recebe espera. Com as pontas de recebimento é igual.
+Um canal sem nenhuma ponta de envio pode ser um canal que acabou, ou um que ainda não começou. A diferença é se já houve uma: antes de a primeira ser criada, quem recebe espera. Com as pontas de recebimento é igual. Por isso, quem cria tarefas num laço guarda uma ponta de cada lado até a última começar: sem ela, as primeiras tarefas podem terminar, e encerrar o canal, antes de as outras receberem as suas.
 
 A capacidade fixa é uma escolha. Um canal sem limite esconde o problema de um produtor mais rápido que o consumidor até a memória acabar. Com limite, o produtor espera, e o programa encontra o seu ritmo.
 
