@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 82d04dcd72fba805f00abbf2790a816b4e0e2ca05ad19475e2c6ffafbbab28b1
-content-sha256: e5c1c962c1b34b2f1a2102f1d3a2a596c4c74699bdb33605bce28464d3d91c10
+sources-sha256: 643ff426a93ee7d3b1fa700ea2e6603f8528fec7da0f72f1d414e7a23d41ac11
+content-sha256: e77aac9e62987378ab8ef66eef57e6b76cb4e1f68a25edd250ff07087dc6a432
 -->
 # grizzly Constitution
 
@@ -218,6 +218,8 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0046: What a letter is comes from tables of Unicode that only the programs that ask carry (`docs/adr/0046-what-a-letter-is-comes-from-tables-of-unicode-that-only-the.md`)
 - ADR-0047: A pool is written as a struct of the library and the compiler notes what each function changes (`docs/adr/0047-a-pool-is-written-as-a-struct-of-the-library-and-the-compile.md`)
 - ADR-0048: A type says how its values end and a place left empty says so (`docs/adr/0048-a-type-says-how-its-values-end-and-a-place-left-empty-says-s.md`)
+- ADR-0049: Grizzly is a general systems language and competes head-on (`docs/adr/0049-grizzly-is-a-general-systems-language-and-competes-head-on.md`)
+- ADR-0050: Every claim of the message has a public number (`docs/adr/0050-every-claim-of-the-message-has-a-public-number.md`)
 
 ## Governance
 
@@ -225,4 +227,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.26.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-24
+**Version**: 1.27.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-27

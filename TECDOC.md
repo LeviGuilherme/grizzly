@@ -37,6 +37,8 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0050](docs/adr/0050-every-claim-of-the-message-has-a-public-number.md) | Every claim of the message has a public number | accepted | v0.7.0 | 2026-12-26 |
+| [ADR-0049](docs/adr/0049-grizzly-is-a-general-systems-language-and-competes-head-on.md) | Grizzly is a general systems language and competes head-on | accepted | v0.7.0 | 2026-12-26 |
 | [ADR-0048](docs/adr/0048-a-type-says-how-its-values-end-and-a-place-left-empty-says-s.md) | A type says how its values end and a place left empty says so | accepted | v0.6.0 | 2026-12-24 |
 | [ADR-0047](docs/adr/0047-a-pool-is-written-as-a-struct-of-the-library-and-the-compile.md) | A pool is written as a struct of the library and the compiler notes what each function changes | accepted | v0.6.0 | 2026-12-24 |
 | [ADR-0046](docs/adr/0046-what-a-letter-is-comes-from-tables-of-unicode-that-only-the.md) | What a letter is comes from tables of Unicode that only the programs that ask carry | accepted | v0.6.0 | 2026-12-24 |

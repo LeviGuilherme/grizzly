@@ -7,7 +7,7 @@ version: v0.7.0
 status: planned
 author: LeviGuilherme
 created_at: '2026-12-27T00:19:58'
-updated_at: '2026-12-27T00:19:58'
+updated_at: '2026-12-27T00:22:09'
 session_id: null
 tags: []
 supersedes: null
@@ -18,11 +18,15 @@ backlog_items:
 - IMP-083
 milestones:
 - name: Message and competitors
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 - name: Blood in the suites
   done: false
 - name: Gaps recorded
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-27T00:19:58'
   by: LeviGuilherme
@@ -32,6 +36,12 @@ status_log:
   by: LeviGuilherme
   status: planned
   note: Plan updated
+- at: '2026-12-27T00:20:16'
+  by: LeviGuilherme
+  note: Milestone 'Gaps recorded' completed
+- at: '2026-12-27T00:22:09'
+  by: LeviGuilherme
+  note: Milestone 'Message and competitors' completed
 ---
 
 Path: full. Work base: `dev`. Target release: v0.7.0 for milestones 1 and 2; FEAT-109 is scheduled in v0.7.0 and the other items of milestone 3 stay unscheduled until the owner decides.
@@ -43,7 +53,7 @@ Grizzly stops presenting itself as a language for one niche. It is a general sys
 Decisions, each recorded as an ADR:
 
 - **ADR-0049: Grizzly is a general systems language and competes head-on.** The opening sentence everywhere becomes "Grizzly is a C-like systems programming language, as fast and light as C and as safe and robust as Rust.". Systems and service developers stand beside embedded developers as primary users. Alternative refused by the owner: narrowing the message to firmware and the reach of C.
-- **ADR-0050: every claim of the message has a public number.** "As fast and light as C" and "as safe as Rust" point to the latest stage evaluation, and the README shows where Grizzly is ahead and where it is behind. Today, at v0.6.0, Grizzly is at or under C's time in 10 of 16 programs and behind in `hailstone` (1.24), `text_parts` (1.58), `modules` (1.15), `list_ops` (1.05) and `loop_runtime` (1.04); executables are 1 to 10 KB larger than C's. Alternative refused: a message with no numbers attached.
+- **ADR-0050: every claim of the message has a public number.** "As fast and light as C" and "as safe as Rust" point to the latest stage evaluation, and the README shows where Grizzly is ahead and where it is behind. Today, at v0.6.0, Grizzly is at or under C's time in 11 of 16 programs and behind in `hailstone` (1.24), `text_parts` (1.58), `modules` (1.15), `list_ops` (1.05) and `loop_runtime` (1.04); executables are 1 to 10 KB larger than C's. Alternative refused: a message with no numbers attached.
 - **ADR-0051: Blood joins the performance suite and the safety set**, as C++, Rust and Go did (amends ADR-0014 and ADR-0022). The row is measured when Blood is installed, at a version pinned in the suite, because Blood is pre-alpha and breaks compatibility between versions. Rattle stays out until it can build the suite's programs: it needs a written proof per function and runs on one platform.
 
 ## 2. Design
@@ -92,6 +102,9 @@ The Blood toolchain is downloaded only on the machine that runs the evaluation, 
    - `FEAT-109`: tests of tasks that run on a virtual clock with a repeatable schedule, proposed for v0.7.0 next to `--schedules` (FEAT-039).
    - `FEAT-110`: study of services a function names and a test replaces (file system, clock, hardware), to test board logic on the computer. A change to the language, so it starts in the book if accepted.
    - `IMP-084`: limits a test can set and the runner enforces (no heap allocation, a step count).
+   - `FEAT-111`: a guide in the book for people who come from C and the other C-like languages, the proof of the short learning curve.
+   - `IMP-085`: a public migration of an existing C project, one module at a time, after stage 8, the proof of the easy migration.
+   - `FEAT-112`: study of `grizzly port`, a first translation of a C file into Grizzly.
    - `IMP-048` (existing): the public study of agent-written programs also covers Blood and C++.
 
 ## 9. The owner's answers at approval
@@ -100,3 +113,5 @@ The Blood toolchain is downloaded only on the machine that runs the evaluation, 
 2. The README shows the table of the latest evaluation as it is, with the programs where Grizzly is behind.
 3. Rattle stays out of the suites for now.
 4. Milestones 1 and 2 and FEAT-109 go in v0.7.0; the rest is unscheduled until decided.
+
+After the approval the owner added two claims to the message of milestone 1: a programmer of any C-like language learns Grizzly fast, and a project in C migrates easily. They are in the vision, the book's introduction and ADR-0049; the README claims only the first, because calling C arrives with stage 8.

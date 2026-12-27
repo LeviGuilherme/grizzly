@@ -424,6 +424,20 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: A function names the services it uses (the file system, the clock, a hardware register) and a test gives it another one, resolved at compile time with no cost at run time, so board logic is tested on the computer. Blood does it with needs and provide. A change to the language: a study with a proposal for the book (ADR-0004) before any plan, weighed against passing the service as an argument, which Grizzly already allows.
 
+### FEAT-111: A guide in the book for people who come from C and the other C-like languages
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: -
+- **Description**: An appendix of the book, Grizzly for people who come from C, C++, C#, Java, Go and JavaScript: for each language, what is written the same, what is written differently and what does not exist, in tables with short examples, and the order of chapters each reader can skim. It is the proof of the short learning curve the message claims (ADR-0049). The book first, then its translations.
+
+### FEAT-112: Study: grizzly port, a first translation of a C file into Grizzly
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: -
+- **Description**: A command that reads a C file and writes the Grizzly module closest to it, with a mark at each place a person must decide (who owns a pointer, the length of an array received as a pointer), as a starting point for a migration. A study with a proposal before any plan: what part of C can be translated without guessing, and whether it belongs in the compiler or in a separate tool, given ADR-0002.
+
 ## Improvements
 
 ### IMP-001: Code-sign the Windows setup.exe
@@ -712,6 +726,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: A test names a limit, such as no allocation on the heap or a number of steps, and grizzly test fails it with a located error when the limit is passed, so a program proves in its tests that a path does not allocate. Blood has it as a budget on a test.
 
+### IMP-085: A public migration of an existing C project, one module at a time
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: -
+- **Description**: The message says a project in C migrates easily (ADR-0049) and every claim has a public number (ADR-0050). A small, known, open C project is migrated to Grizzly one module at a time with import c and @export (FEAT-042), keeping its own tests passing after each module, and the result is published next to bench/ with its method: the lines changed per module, the time each took, the defects the compiler refused and the speed and size before and after. After stage 8.
+
 ## Adjustments
 
 ### ADJ-003: Chapter 26: indirect calls, recursion through them and C callbacks in the stack rule
@@ -764,7 +785,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: planned
 - **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
 - **Plan**: grizzly_competes_head_on
-- **Description**: The opening sentence of the vision, the README, the book, the package description and the agent instructions becomes: Grizzly is a C-like systems programming language, as fast and light as C and as safe and robust as Rust. The vision names C++ and Blood next to C, Rust, Go and Rattle, each with what it does well and where Grizzly intends to be better, and puts systems and service developers beside embedded developers as primary users; firmware stays as one of the territories, not the reason to exist. Every claim of the message points to a public number: the README shows the table of the latest stage evaluation as it is, with the programs where Grizzly is behind. Two decision records: Grizzly competes head-on; every claim has a public number.
+- **Description**: The opening sentence of the vision, the README, the book, the package description and the agent instructions becomes: Grizzly is a C-like systems programming language, as fast and light as C and as safe and robust as Rust. The vision names C++ and Blood next to C, Rust, Go and Rattle, each with what it does well and where Grizzly intends to be better, and puts systems and service developers beside embedded developers as primary users; firmware stays as one of the territories, not the reason to exist. Every claim of the message points to a public number: the README shows the table of the latest stage evaluation as it is, with the programs where Grizzly is behind. The message also says that a programmer of any C-like language learns Grizzly fast and that a project in C migrates easily, one module at a time (asked by the owner after the approval; proofs in FEAT-111 and IMP-085). Two decision records: Grizzly competes head-on; every claim has a public number.
 
 ### ADJ-018: Decide whether the speed step of v1.0.0 moves towards equality with C
 - **Priority**: medium
