@@ -1,0 +1,52 @@
+---
+plan_id: grizzly_the_command
+project: grizzly
+title: The command
+kind: feature
+version: v0.7.0
+status: draft
+author: LeviGuilherme
+created_at: '2026-12-27T20:25:45'
+updated_at: '2026-12-27T20:25:45'
+session_id: null
+tags: []
+supersedes: null
+superseded_by: null
+parent_plan_id: null
+backlog_items:
+- FEAT-102
+- FEAT-105
+- IMP-080
+- IMP-081
+spec_dir: specs/034-the-command
+milestones:
+- name: Book
+  done: false
+- name: The path of the program
+  done: false
+- name: The version of the project
+  done: false
+- name: The C compiler
+  done: false
+- name: Docs and close
+  done: false
+status_log:
+- at: '2026-12-27T20:25:45'
+  by: LeviGuilherme
+  status: draft
+  note: Plan created
+---
+
+The complete detail lives in `specs/034-the-command/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
+
+## Goal and decisions
+
+The fifth of the six plans of stage 7 (v0.7.0): a program knows where its file is, a project says the version of Grizzly it needs, and the command always finds or offers a C compiler.
+
+- `process.executable()` asks the system once and keeps the answer, with no allocator.
+- `grizzly = "0.7"` in `[package]`; another version stops with one error, `E0310`. `grizzly new` writes the field.
+- `gcc` and `cc` are the last compilers tried, with a warning. `grizzly toolchain` downloads the Clang of the version, and a build without a compiler offers it in a terminal.
+
+## Detail
+
+Five milestones: the book, the path of the program, the version of the project, the C compiler, and the documents.

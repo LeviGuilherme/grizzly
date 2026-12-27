@@ -343,9 +343,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-102: The path of the running program, process.executable()
 - **Priority**: medium
 - **Epic**: EPIC-007
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-23, owner's question
-- **Plan**: -
+- **Plan**: grizzly_the_command
 - **Description**: Decided with the owner on 2026-12-23: a function of std.process that asks the operating system for the path of the running program, instead of argv[0], which whoever started the program chooses. Rust (env::current_exe) and Go (os.Executable) leave to the system whether a symbolic link is followed; Rust may return a path ending in ' (deleted)' on Linux. The form is str!process.Error executable(): the path is always absolute and with links resolved, an error when the file is gone or the path is not UTF-8, and no allocator. The path is for finding files next to the program, not for a security decision, since the file can be replaced after the call. Only on targets with an operating system. In the book: Chapter 26, with std.process. Depends on BUG-040.
 
 ### FEAT-103: Settings file read into a struct: std.config
@@ -366,9 +366,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### FEAT-105: grizzly.toml names the version of Grizzly the project needs
 - **Priority**: medium
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
-- **Plan**: -
+- **Plan**: grizzly_the_command
 - **Description**: A field of the project file, as grizzly = "0.7", read with the rule of a dependency's version (ADR-0031). A command run by a version that does not meet it stops with one error that names the version asked, the version running and how to get the right one, instead of the errors another version of the language would give. The first of two deliveries; the second (FEAT-106) keeps several versions side by side and downloads the one the project asks. In the book first: Chapter 34, the project file.
 
 ### FEAT-106: Several versions of Grizzly side by side, the project's one downloaded on first use
@@ -722,16 +722,16 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-080: With no C compiler, grizzly says where it looked and offers to download its Clang
 - **Priority**: medium
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
-- **Plan**: -
+- **Plan**: grizzly_the_command
 - **Description**: The Clang task of setup.exe can be unchecked and its download can fail, and the first build then stops with one line that sends the person back to the installer. Grizzly does not need Clang on the PATH: the driver finds the toolchain of its own installation, so the task that adds Clang to the PATH stays unchecked (ADR-0009). When there is no C compiler, the command says where it looked and offers to download the pinned Clang into the installation, with the system's curl and refused unless its SHA-256 matches, the same files and checks as the installers (ADR-0021); without a terminal it prints the command that does it. The same download serves the versions side by side (FEAT-106) and FEAT-075.
 
 ### IMP-081: gcc and cc on the PATH as the last C compilers tried, without support
 - **Priority**: medium
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
-- **Plan**: -
+- **Plan**: grizzly_the_command
 - **Description**: The driver tries CC, the Clang of the installation and clang on the PATH, and stops when none exists; ADR-0021 took gcc and cc out of that search. They come back as the last ones tried, with the warning CC already gives (only the C compiler of the installation is supported) naming the one used, and grizzly --version says it is not supported. CI already runs the whole suite with GCC on Linux (job test-gcc). --fuzz stays with Clang. On Windows it helps little: the runtime uses forms MSVC does not have. Amends ADR-0021; IMP-026 stays the way GCC becomes a supported compiler. In the book first: Chapters 2 and 34, where CC is explained.
 
 ### IMP-082: The search for a short text and the walk of words cost text_parts its target
@@ -2546,6 +2546,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-27, this pull request
 - **Description**: Found on 2026-12-27 while looking for the cause of text_build's time against Blood: the Blood version wrote each number straight into the line, and every other version writes it into a small text first and appends that. The program now does the same steps; measured on a hosted runner, Blood goes from 0.065 s to 0.105 s, against 0.193 s for Grizzly.
+
 ### IMP-083: Blood in the performance suite and the safety set
 - **Priority**: medium
 - **Status**: done
