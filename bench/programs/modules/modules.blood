@@ -1,0 +1,18 @@
+// The Blood version of modules: hailstone with its step in collatz.blood.
+namespace modules
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    provide { std.sys.Host } {
+        let text = std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
+        let limit = std.num.parse_u64(text.trim())?
+        let total: u64 = 0
+        for start in 1..limit {
+            let n = start
+            while n != 1 {
+                n = modules.collatz.next(n)
+                total += 1
+            }
+        }
+        std.sys.Stdio.write_out("${total}\n")?
+    }
+}

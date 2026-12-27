@@ -174,7 +174,7 @@ def sources(program: Path, version: Version) -> list[Path]:
     main = program / f"{program.name}.{version.source}"
     if version.source == "grz":
         return [program] if (program / "main.grz").exists() else [main]
-    if version.source in ("c", "cpp", "go"):
+    if version.source in ("c", "cpp", "go", "blood"):
         rest = sorted(p for p in program.glob(f"*.{version.source}") if p != main)
         return [main] + rest
     return [main]
@@ -270,7 +270,8 @@ def build(program: Path, version: Version, tools: dict[str, list[str]], out: Pat
         package.mkdir()
         (package / "package.blood").write_text(
             f'Package {{\n    name: "{program.name}"\n    entry: "{program.name}.main"\n}}\n', encoding="utf-8")
-        shutil.copy(srcs[0], package)  # under its own name, which the diagnostics show
+        for src in srcs:
+            shutil.copy(src, package)  # under its own name, which the diagnostics show
         env["BLOOD_CPU"] = "generic"
         env["XDG_CACHE_HOME"] = str(out / "blood-cache")
         cmd = tools["blood"] + ["build", f"{program.name}.main", "-o", str(exe)]
