@@ -1,0 +1,40 @@
+// US1 (specs/030-calculated-stacks): ten thousand tasks that wait, each one in
+// the memory it needs.
+//
+// expect-stdout:
+// 10000
+import std.io;
+import std.mem;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+
+struct Wait : task.Job {
+    Receiver<u32> start;
+    Sender<u32> output;
+
+    void run(Self job) {
+        _ = job.start.receive();
+        _ = job.output.send(1);
+    }
+}
+
+void main() {
+    Channel<u32, 1> start = {};
+    Channel<u32, 64> done = {};
+    Sender<u32> open = start.sender();
+    task.Group workers = task.group_in(mem.heap);
+    for (_ in 0..10_000) {
+        Wait job = { .start = start.receiver(), .output = done.sender() };
+        workers.start(job);
+    }
+    for (_ in 0..10_000) {
+        assert(open.send(0));
+    }
+    Receiver<u32> input = done.receiver();
+    u32 total = 0;
+    while (input.receive() is some one) {
+        total += one;
+    }
+    workers.join();
+    io.println("{total}");
+}

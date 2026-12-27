@@ -78,7 +78,7 @@ Compiles the package. The result goes to the `build` folder, in the root of the 
 
 | Option | What it does |
 | --- | --- |
-| `--stacks` | Shows the calculated stack for each task |
+| `--stacks` | Shows the stack calculated for each task and for `main` |
 | `--lib` | Generates a library and a C header with functions marked with `@export` |
 
 The C compiler comes with the command, and it is what allows you to compile for any target without installing anything else. The environment variable `CC` chooses another.

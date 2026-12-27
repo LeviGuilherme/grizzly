@@ -28,15 +28,16 @@ Each case is a `.grz` file, or a directory with `main.grz` when the case uses se
 | `// args: a "" b` | The arguments the program receives, one per word; `""` is an empty one |
 | `// stdin:` | The following `// text` lines are written to standard input, one per line |
 | `// expect-stderr:` | The following `// text` lines are the expected standard error, as for `expect-stdout`. A place is written without the folder of the case (`p07.grz:12`). In the release build, which keeps no error path, the lines that start with `  at ` or `  ... ` do not count |
-| `// expect-trap: kind` | Exit code 101 and standard error contains `trap: kind`; `assert` stands for a false `assert`, whose standard error starts with `assert failed at` |
+| `// expect-trap: kind` | Exit code 101 and standard error contains `trap: kind`; `kind @ LINE` also asks for the line; `assert` stands for a false `assert`, whose standard error starts with `assert failed at` |
 | `// test-args: ...` | In a `test/` case, the arguments after the file: a filter, `--list` |
 | `// only-on: os` | The case runs only on that system (`linux`, `macos`, `windows`), for behavior that needs something of that system, such as `/dev/full` |
 | `// expect-error: E0000 @ L` | The compiler exits with code 1 and reports `E0000` on line `L` of the file |
+| `// expect-build-error: CODE @ LINE` | In a `fail/` case, an error that only the build finds, as the stack of a task past the size it declares: `check` accepts the program, and `build` refuses it with and without `--release` |
 | `// expect-errors: N` | In a `fail/` case, the compiler reports exactly `N` errors in all, so a refusal does not bring other errors in cascade |
 | `// expect-no-check: kind @ L` | The C of the case (`grizzly emit-c`) has no check of that kind for line `L`: `bounds` (an index or a slice), `overflow` (`+`, `-`, `*`, negation) or `handle` (`Name[id]` of a pool). `L` may be `file.grz:L` for another module of a folder case. Checked before the case is built |
 | `// expect-check: kind @ L` | The same check is in the C: the near miss that shows a proof needs its facts |
 
-In a `fail/` case without `expect-errors`, the compiler may report additional errors, but the expected error must appear, and the C compiler must not be called.
+In a `fail/` case without `expect-errors`, the compiler may report additional errors, but the expected error must appear, and the C compiler must not be called (except with `expect-build-error`).
 
 ## Other runs
 

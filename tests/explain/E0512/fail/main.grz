@@ -1,0 +1,17 @@
+import std.mem;
+import std.task;
+
+u32 sum_to(u32 n) {
+    if (n == 0) {
+        return 0;
+    }
+    return n + sum_to(n - 1);
+}
+
+void main() {
+    task.Group workers = task.group_in(mem.heap);
+    workers.spawn(() => {
+        _ = sum_to(10);
+    });
+    workers.join();
+}

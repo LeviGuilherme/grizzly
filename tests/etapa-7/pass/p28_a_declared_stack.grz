@@ -1,0 +1,78 @@
+// Rule 6 (specs/030-calculated-stacks): a task with no calculated size has the
+// one it declares, in either kind of group; for the others the size is only a
+// ceiling, also when it is a `const`.
+//
+// expect-stdout:
+// 55
+// 55
+// 7
+// 3
+import std.io;
+import std.mem;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+
+const usize ROOM = 32 * 1024;
+
+u32 sum_to(u32 n) {
+    if (n == 0) {
+        return 0;
+    }
+    return n + sum_to(n - 1);
+}
+
+struct Seven : task.Job {
+    Sender<u32> output;
+
+    void run(Self job) {
+        _ = job.output.send(7);
+    }
+}
+
+bool even(u32 n) {
+    return n == 0 || odd(n - 1);
+}
+
+bool odd(u32 n) {
+    return n != 0 && even(n - 1);
+}
+
+void main() {
+    u8[100_000] space = {};
+    mem.Arena arena = mem.arena(&space);
+    Channel<u32, 1> done = {};
+    Sender<u32> output = done.sender();
+    Receiver<u32> input = done.receiver();
+
+    task.Group packed = task.group_in(arena);
+    packed.spawn_sized(ROOM, () => {
+        assert(output.send(sum_to(10)));
+    });
+    show(input);
+    packed.join();
+
+    task.Group workers = task.group();
+    workers.spawn_sized(ROOM, () => {
+        assert(output.send(sum_to(10)));
+    });
+    show(input);
+    Seven seven = { .output = done.sender() };
+    workers.start_sized(8192, seven);
+    show(input);
+    workers.spawn_sized(ROOM, () => {
+        u32 n = 0;
+        for (k in 0..6) {
+            if (even(u32(k))) {
+                n += 1;
+            }
+        }
+        assert(output.send(n));
+    });
+    show(input);
+    workers.join();
+}
+
+void show(const ref Receiver<u32> input) {
+    u32 value = input.receive() else 0;
+    io.println("{value}");
+}

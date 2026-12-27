@@ -23,6 +23,9 @@ struct Expect {
     trap: Option<String>,
     /// `expect-error`: a code, a file (empty for the entry file) and a line.
     errors: Vec<(String, String, usize)>,
+    /// `expect-build-error`: the errors are the ones of `build`, and `check`
+    /// finds none.
+    only_build: bool,
     /// `expect-errors: N`: the compiler reports exactly N errors in all.
     error_count: Option<usize>,
     only_on: Option<String>,
@@ -80,7 +83,12 @@ fn parse_directives(src: &str) -> Expect {
         } else if let Some(v) = rest.strip_prefix("expect-errors:") {
             // An unreadable count fails the case rather than checking nothing.
             e.error_count = Some(v.trim().parse().unwrap_or(usize::MAX));
-        } else if let Some(v) = rest.strip_prefix("expect-error:") {
+        } else if let Some((v, build)) = rest
+            .strip_prefix("expect-error:")
+            .map(|v| (v, false))
+            .or_else(|| rest.strip_prefix("expect-build-error:").map(|v| (v, true)))
+        {
+            e.only_build |= build;
             let mut it = v.split('@');
             let code = it.next().unwrap_or("").trim().to_string();
             let place = it.next().unwrap_or("0").trim();
@@ -339,16 +347,25 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
             return Err(format!("[{label}] the detectors reported:\n{stderr}"));
         }
         if case.kind == "trap" {
-            let kind = exp.trap.clone().unwrap_or_default();
+            // `kind @ line` also says where.
+            let trap = exp.trap.clone().unwrap_or_default();
+            let (kind, line) = match trap.split_once('@') {
+                Some((kind, line)) => (kind.trim(), Some(format!(":{}", line.trim()))),
+                None => (trap.as_str(), None),
+            };
             // A false `assert` stops like a trap, with its own first words.
             let said = if kind == "assert" {
                 "assert failed at ".to_string()
             } else {
                 format!("trap: {kind}")
             };
-            if code != 101 || !stderr.contains(&said) {
+            let told = stderr.lines().any(|l| {
+                let place = line.as_ref().is_none_or(|n| l.trim_end().ends_with(n));
+                l.contains(&said) && place
+            });
+            if code != 101 || !told {
                 return Err(format!(
-                    "[{label}] expected trap `{kind}` (exit 101), got exit {code}\nstderr: {stderr}"
+                    "[{label}] expected trap `{trap}` (exit 101), got exit {code}\nstderr: {stderr}"
                 ));
             }
         } else if let Some(want) = exp.exit {
@@ -679,7 +696,39 @@ fn run_test(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
     Ok(())
 }
 
+/// A program that `check` accepts and `build` refuses, with either kind of
+/// build: only the C compiler knows the size of a function.
+fn run_fail_in_build(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
+    for (what, args, code) in [
+        ("check", &[][..], 0),
+        ("build", &[], 1),
+        ("build", &["--release"], 1),
+    ] {
+        let mut cmd = Command::new(bin);
+        cmd.arg(what).args(args).arg(&case.path);
+        if what == "build" {
+            let name = format!("grizzly-suite-never-linked-{}", std::process::id());
+            cmd.arg("-o").arg(std::env::temp_dir().join(name));
+        }
+        let out = cmd.output().map_err(|e| e.to_string())?;
+        let stderr = String::from_utf8_lossy(&out.stderr).to_string();
+        if out.status.code() != Some(code) {
+            return Err(format!(
+                "[{what} {args:?}] expected exit {code}, got {:?}\n{stderr}",
+                out.status.code()
+            ));
+        }
+        if code != 0 {
+            check_errors(&stderr, case, exp).map_err(|e| format!("[{what} {args:?}] {e}"))?;
+        }
+    }
+    Ok(())
+}
+
 fn run_fail(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
+    if exp.only_build {
+        return run_fail_in_build(bin, case, exp);
+    }
     // A C compiler that does not exist: if it were called, the build would
     // fail with a different message.
     let out = Command::new(bin)

@@ -1,5 +1,6 @@
 //! The command line. Runs the phases in order and calls the C compiler.
 
+use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -9,15 +10,17 @@ use crate::json::Json;
 
 use crate::deps::{self, Graph};
 use crate::diag::Diags;
-use crate::emit::{self, CFile, TASK_RUNTIME};
+use crate::emit::{self, CFile, Stacks, SIZES, TASK_RUNTIME};
 use crate::span::SourceMap;
 use crate::{
-    borrow, bounds, cache, check, doc, fields, fix, manage, modules, project, sigs, temps, watch,
+    borrow, bounds, cache, check, doc, fields, fix, manage, modules, project, sigs, stacks, temps,
+    watch,
 };
 
 const USAGE: &str = "\
 usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
                          [--format json] [--watch]
+       grizzly build [file.grz | folder] --stacks
        grizzly run [file.grz | folder] [argument]... [-- <argument>...]
        grizzly check [file.grz | folder] --temps, traps
        grizzly check [file.grz | folder] --docs [--deny-warnings]
@@ -40,7 +43,8 @@ folder: the nearest folder, going up, with a grizzly.toml.
 
 commands:
   build    compile the program: a package into its build folder, a program
-           of one file into an executable next to it
+           of one file into an executable next to it; --stacks lists the
+           stack calculated for each task and for main
   run      compile and run the program, with the arguments after the file or
            folder; every argument after -- goes to the program as it is, an
            option too
@@ -334,6 +338,7 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     let mut input = None;
     let mut output = None;
     let mut release = false;
+    let mut show = false;
     let mut filter = None;
     let mut list = false;
     let mut traps = false;
@@ -352,6 +357,7 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
                 None => return usage_error("`-o` needs a path"),
             },
             "--release" => release = true,
+            "--stacks" => show = true,
             "--fuzz" => match it.next() {
                 Some(t) => fuzz = Some(t.clone()),
                 None => return usage_error("`--fuzz` needs the name of a test"),
@@ -406,6 +412,9 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     }
     if (seconds.is_some() || max_len.is_some()) && fuzz.is_none() {
         return usage_error("`--seconds` and `--max-len` go with `--fuzz`");
+    }
+    if show && command != "build" {
+        return usage_error("`--stacks` goes with `build`");
     }
     if open && command != "doc" {
         return usage_error("`--open` goes with `doc`");
@@ -509,9 +518,10 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
             mode,
             release,
             (command == "run").then_some(program),
+            show,
         );
     }
-    let (files, tests) = match compile(&entry, &graph, &mut sources, mode, for_tests) {
+    let (made, tests) = match compile(&entry, &graph, &mut sources, mode, for_tests) {
         Ok(f) => f,
         Err(Failure::Diagnostics(d)) => return report(&d, &sources, &entry),
         Err(Failure::Io(msg)) => {
@@ -519,6 +529,7 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
             return 1;
         }
     };
+    let told = |e: Failure| failed(e, &sources, &entry);
     match command.as_str() {
         "check" => 0,
         "test" => {
@@ -534,18 +545,19 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
             }
             if let Some(name) = &fuzz {
                 return fuzz_command(
-                    &files,
+                    &made,
                     &tests,
                     name,
                     &graph.root().root,
                     seconds,
                     max_len.unwrap_or(crate::fuzz::DEFAULT_MAX_LEN),
+                    &told,
                 );
             }
-            run_tests(&files, &tests, release, &graph.root().root)
+            run_tests(&made, &tests, release, &graph.root().root, &told)
         }
         "emit-c" => {
-            for f in &files {
+            for f in &made.files {
                 outln!("/* ==== {} ==== */", f.name);
                 out!("{}", f.text);
             }
@@ -570,23 +582,17 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
                 }
                 None => default_output(&input),
             };
-            match build(&files, &out, release) {
+            match build(&made, &out, release, show) {
                 Ok(()) => 0,
-                Err(msg) => {
-                    error_line(&msg);
-                    1
-                }
+                Err(e) => told(e),
             }
         }
         _ => {
             let dir = scratch_dir();
             let exe = dir.join(format!("program{}", std::env::consts::EXE_SUFFIX));
-            let code = match build(&files, &exe, release) {
+            let code = match build(&made, &exe, release, false) {
                 Ok(()) => run_program(&exe, program),
-                Err(msg) => {
-                    error_line(&msg);
-                    1
-                }
+                Err(e) => told(e),
             };
             let _ = std::fs::remove_dir_all(&dir);
             code
@@ -861,8 +867,12 @@ fn list_traps(entry: &Path, graph: &Graph, sources: &mut SourceMap, for_tests: b
         PROOFS.store(proofs, Ordering::Relaxed);
         let r = compile(entry, graph, sources, Mode::Build, for_tests);
         PROOFS.store(true, Ordering::Relaxed);
-        r.map(|(files, _)| {
-            crate::traps::sites(files.iter().map(|f| (f.name.as_str(), f.text.as_str())))
+        r.map(|(made, _)| {
+            crate::traps::sites(
+                made.files
+                    .iter()
+                    .map(|f| (f.name.as_str(), f.text.as_str())),
+            )
         })
     };
     let left = match places(true, sources) {
@@ -1092,6 +1102,17 @@ fn grz_files(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
+/// Tells why a program was not built.
+fn failed(e: Failure, sources: &SourceMap, entry: &Path) -> i32 {
+    match e {
+        Failure::Diagnostics(d) => report(&d, sources, entry),
+        Failure::Io(msg) => {
+            error_line(&msg);
+            1
+        }
+    }
+}
+
 fn usage_error(msg: &str) -> i32 {
     errln!("error: {msg}\n");
     err!("{USAGE}");
@@ -1101,6 +1122,12 @@ fn usage_error(msg: &str) -> i32 {
 enum Failure {
     Diagnostics(Diags),
     Io(String),
+}
+
+/// The C of a program, and what its tasks need.
+struct Emitted {
+    files: Vec<CFile>,
+    stacks: Stacks,
 }
 
 /// What a compilation is for.
@@ -1122,7 +1149,7 @@ fn compile(
     sources: &mut SourceMap,
     mode: Mode,
     for_tests: bool,
-) -> Result<(Vec<CFile>, Vec<TestCase>), Failure> {
+) -> Result<(Emitted, Vec<TestCase>), Failure> {
     compile_saving(entry, graph, sources, mode, for_tests, None)
 }
 
@@ -1135,7 +1162,7 @@ fn compile_saving(
     mode: Mode,
     for_tests: bool,
     summaries: Option<(&Path, bool)>,
-) -> Result<(Vec<CFile>, Vec<TestCase>), Failure> {
+) -> Result<(Emitted, Vec<TestCase>), Failure> {
     let mut load_diags = Diags::default();
     let program =
         modules::load_package(entry, graph, sources, &mut load_diags).map_err(Failure::Io)?;
@@ -1243,7 +1270,12 @@ fn compile_saving(
         .collect();
     if mode == Mode::Check {
         crate::changes::keep(crate::changes::notes(&table, &fns));
-        return Ok((Vec::new(), tests));
+        let stacks = Stacks {
+            packed: false,
+            tasks: Vec::new(),
+        };
+        let files = Vec::new();
+        return Ok((Emitted { files, stacks }, tests));
     }
     // The tests are checked with the program, but a build leaves them out,
     // and the tests of the dependencies are theirs to run.
@@ -1267,10 +1299,8 @@ fn compile_saving(
         cache::save_summaries(dir, &program, sources, &table, &notes, release)
             .map_err(Failure::Io)?;
     }
-    Ok((
-        emit::emit_program(&table, &fns, &ranges, sources, mode == Mode::Test),
-        tests,
-    ))
+    let (files, stacks) = emit::emit_program(&table, &fns, &ranges, sources, mode == Mode::Test);
+    Ok((Emitted { files, stacks }, tests))
 }
 
 /// How many rounds of instances a program may need: a template used inside
@@ -1301,14 +1331,19 @@ const SANITIZERS: [&str; 3] = [
 /// `grizzly test`: builds the test program once, runs every test in its own
 /// process, as many at a time as the machine has threads, and writes the
 /// results in the order the tests are written (research.md R1 to R3).
-fn run_tests(files: &[CFile], tests: &[TestCase], release: bool, root: &Path) -> i32 {
+fn run_tests(
+    made: &Emitted,
+    tests: &[TestCase],
+    release: bool,
+    root: &Path,
+    told: &dyn Fn(Failure) -> i32,
+) -> i32 {
     let dir = scratch_dir();
     let exe = dir.join(format!("tests{}", std::env::consts::EXE_SUFFIX));
     let extra: &[&str] = if cfg!(windows) { &[] } else { &SANITIZERS };
-    if let Err(msg) = build_with(files, &exe, release, extra) {
-        error_line(&msg);
+    if let Err(e) = build_with(made, &exe, release, extra) {
         let _ = std::fs::remove_dir_all(&dir);
-        return 1;
+        return told(e);
     }
     let n = tests.len();
     outln!("running {n} test{}", if n == 1 { "" } else { "s" });
@@ -1360,12 +1395,13 @@ fn run_tests(files: &[CFile], tests: &[TestCase], release: bool, root: &Path) ->
 /// program built with the C compiler's coverage instrumentation, which only
 /// Clang has.
 fn fuzz_command(
-    files: &[CFile],
+    made: &Emitted,
     tests: &[TestCase],
     name: &str,
     root: &Path,
     seconds: Option<u64>,
     max_len: usize,
+    told: &dyn Fn(Failure) -> i32,
 ) -> i32 {
     let found: Vec<&TestCase> = tests
         .iter()
@@ -1404,10 +1440,9 @@ fn fuzz_command(
     if !cfg!(windows) {
         extra.extend(SANITIZERS);
     }
-    if let Err(msg) = build_with(files, &exe, true, &extra) {
-        error_line(&msg);
+    if let Err(e) = build_with(made, &exe, true, &extra) {
         let _ = std::fs::remove_dir_all(&dir);
-        return 1;
+        return told(e);
     }
     let short = test.name.rsplit('.').next().unwrap_or(&test.name);
     let inputs = format!("tests/inputs/{short}");
@@ -1649,49 +1684,240 @@ fn system_flags(origin: &Origin) -> Vec<String> {
         .unwrap_or_default()
 }
 
-fn build(files: &[CFile], out: &Path, release: bool) -> Result<(), String> {
-    build_with(files, out, release, &[])
+/// A program of one file, or into the place `-o` names. `show` lists the
+/// stacks of the tasks.
+fn build(made: &Emitted, out: &Path, release: bool, show: bool) -> Result<(), Failure> {
+    if !made.stacks.packed && !show {
+        return build_with(made, out, release, &[]);
+    }
+    let dir = scratch_dir();
+    let result = build_cached(made, out, release, &dir, show);
+    let _ = std::fs::remove_dir_all(&dir);
+    result
 }
 
 /// [`build`], with flags for the C compiler before those of `GRIZZLY_CFLAGS`.
-fn build_with(files: &[CFile], out: &Path, release: bool, extra: &[&str]) -> Result<(), String> {
-    let cc = c_compiler()?;
+fn build_with(made: &Emitted, out: &Path, release: bool, extra: &[&str]) -> Result<(), Failure> {
+    let cc = c_compiler().map_err(Failure::Io)?;
     if cc.origin == Origin::Cc {
         warning_line("CC is set; only the C compiler of the installation is supported");
     }
     let dir = scratch_dir();
-    let mut sources = Vec::new();
-    for f in files {
-        let p = dir.join(&f.name);
-        std::fs::write(&p, &f.text).map_err(|e| format!("cannot write `{}`: {e}", p.display()))?;
-        if f.name.ends_with(".c") {
+    // The flags change what a function uses, and the sizes are the ones of
+    // the build without them.
+    let sizes = match made.stacks.packed {
+        true => {
+            let dir = dir.join("sizes");
+            let units = objects(&cc, &made.files, release, &dir)
+                .map_err(Failure::Io)?
+                .units;
+            Some(measured(&cc, made, release, &dir, &units)?.file())
+        }
+        false => None,
+    };
+    let write = || {
+        let mut sources = Vec::new();
+        for f in made.files.iter().chain(&sizes) {
+            let p = dir.join(&f.name);
+            cache::write(&p, &f.text)?;
+            if f.name.ends_with(".c") {
+                sources.push(p);
+            }
+        }
+        if release {
+            let unit = single_unit(&made.files);
+            let p = dir.join(&unit.name);
+            cache::write(&p, &unit.text)?;
+            sources.retain(|p| {
+                p.file_name()
+                    .is_some_and(|n| n == TASK_RUNTIME || n == SIZES)
+            });
             sources.push(p);
         }
-    }
-    if release {
-        // One unit that includes every module, with the program's functions
-        // internal, so the C compiler can inline across modules.
-        let mut unit = String::from("#define GRZ_SINGLE_UNIT 1\n");
-        let (own, modules): (Vec<_>, Vec<_>) = sources
-            .into_iter()
-            .partition(|p| p.file_name().is_some_and(|n| n == TASK_RUNTIME));
-        for p in &modules {
-            let name = p.file_name().unwrap_or_default().to_string_lossy();
-            unit += &format!("#include \"{name}\"\n");
-        }
-        let p = dir.join("grz_unit.c");
-        std::fs::write(&p, unit).map_err(|e| format!("cannot write `{}`: {e}", p.display()))?;
-        sources = own;
-        sources.push(p);
-    }
-    let mut cmd = Command::new(&cc.cmd[0]);
-    cmd.args(c_flags(&cc, release, uses_tasks(files), extra));
-    cmd.arg("-I").arg(&dir);
-    cmd.args(&sources);
-    cmd.arg("-o").arg(out);
-    let result = cmd.output();
+        let mut cmd = Command::new(&cc.cmd[0]);
+        cmd.args(c_flags(&cc, release, uses_tasks(&made.files), extra));
+        cmd.args(link_flags(&made.stacks));
+        cmd.arg("-I").arg(&dir);
+        cmd.args(&sources);
+        cmd.arg("-o").arg(out);
+        c_result(&cc, cmd.output())
+    };
+    let result = write();
     let _ = std::fs::remove_dir_all(&dir);
-    c_result(&cc, result)
+    result.map_err(Failure::Io)
+}
+
+/// One unit that includes every module, with the program's functions
+/// internal, so the C compiler can inline across modules.
+fn single_unit(files: &[CFile]) -> CFile {
+    let mut text = String::from("#define GRZ_SINGLE_UNIT 1\n");
+    let modules = files.iter().filter(|f| f.name.ends_with(".c"));
+    for f in modules.filter(|f| f.name != TASK_RUNTIME) {
+        text += &format!("#include \"{}\"\n", f.name);
+    }
+    CFile {
+        name: "grz_unit.c".into(),
+        text,
+    }
+}
+
+/// The C library is found when the program starts, and not at the first call
+/// of each function: that would run on the stack of a task.
+fn link_flags(stacks: &Stacks) -> &'static [&'static str] {
+    match stacks.packed {
+        true if cfg!(target_os = "linux") => &["-Wl,-z,now"],
+        true if cfg!(target_os = "macos") => &["-Wl,-bind_at_load"],
+        _ => &[],
+    }
+}
+
+/// The sizes of the tasks of a program.
+struct Measured {
+    /// The size of each task of the program, or why it has none.
+    tasks: Vec<Result<u64, String>>,
+    main: Result<u64, String>,
+    rooms: Vec<(String, u64)>,
+    needs: BTreeMap<String, u64>,
+}
+
+impl Measured {
+    /// Every stack grows, and no size is the one of the program.
+    fn with_sanitizers(stacks: &Stacks, program: &stacks::Program) -> Measured {
+        let none = || Err("not calculated with the sanitizers".to_string());
+        // Zero is a task with no size: any other number is one that has it.
+        let room = |t: &emit::Task| (t.run.clone(), u64::from(t.endless.is_none()));
+        let rooms: BTreeMap<String, u64> = stacks.tasks.iter().map(room).collect();
+        Measured {
+            tasks: stacks.tasks.iter().map(|_| none()).collect(),
+            main: none(),
+            rooms: rooms.into_iter().collect(),
+            needs: program.asking().map(|f| (f.to_string(), 0)).collect(),
+        }
+    }
+
+    fn file(&self) -> CFile {
+        emit::sizes_file(&self.rooms, &self.needs)
+    }
+
+    /// The table of `--stacks`.
+    fn show(&self, stacks: &Stacks) {
+        let mut rows: Vec<(&str, String)> = Vec::new();
+        let said = |size: &Result<u64, String>| match size {
+            Ok(n) => format!("{n} bytes"),
+            Err(why) => why.clone(),
+        };
+        for (t, size) in stacks.tasks.iter().zip(&self.tasks) {
+            let row = (t.name.as_str(), said(size));
+            if !rows.contains(&row) {
+                rows.push(row);
+            }
+        }
+        rows.push(("main", said(&self.main)));
+        let wide = rows.iter().map(|r| r.0.chars().count()).max().unwrap_or(0);
+        outln!("{:wide$}    stack", "task");
+        for (name, size) in rows {
+            outln!("{name:wide$}    {size}");
+        }
+    }
+}
+
+/// The stack of each task, from the C of a program and the report of the C
+/// compiler beside each object. `E0512` for a size that is not enough.
+fn measured(
+    cc: &CCompiler,
+    made: &Emitted,
+    release: bool,
+    dir: &Path,
+    units: &[cache::Unit],
+) -> Result<Measured, Failure> {
+    let mut program = stacks::Program::default();
+    let mut reports = String::new();
+    for u in units {
+        let mut cmd = Command::new(&cc.cmd[0]);
+        cmd.args(c_flags(cc, release, true, &["-E", "-P"]))
+            .arg("-I")
+            .arg(dir.join("c"))
+            .arg(&u.source);
+        let out = cmd.output();
+        let text = out
+            .as_ref()
+            .map(|o| String::from_utf8_lossy(&o.stdout).to_string());
+        program.read(&text.unwrap_or_default());
+        c_result(cc, out).map_err(Failure::Io)?;
+        let report = std::fs::read_to_string(u.object.with_extension("su"));
+        reports += &report.unwrap_or_default();
+    }
+    if program.sanitized() {
+        return Ok(Measured::with_sanitizers(&made.stacks, &program));
+    }
+    program.report(&reports).map_err(Failure::Io)?;
+    if !program.measured() {
+        let why = "the C compiler gives no sizes of stacks (`-fstack-usage`)";
+        return Err(Failure::Io(why.into()));
+    }
+    let mut sizes = stacks::Sizes::new(&program);
+    let mut out = Measured {
+        tasks: Vec::new(),
+        main: Ok(0),
+        rooms: Vec::new(),
+        needs: BTreeMap::new(),
+    };
+    let mut diags = Diags::default();
+    let endless = |f: String| format!("`{f}` calls itself");
+    for t in &made.stacks.tasks {
+        let least = sizes.task(&t.run).map_err(endless);
+        if made.stacks.packed {
+            let enough = match (&least, &t.endless, t.declared) {
+                (Err(why), ..) if t.packed || t.declared.is_some() => Err(why.clone()),
+                (Ok(n), Some(_), Some(d)) if *n > d => {
+                    Err(format!("its first calls need {n} bytes"))
+                }
+                (Ok(n), None, Some(d)) if *n > d => Err(format!("this task needs {n} bytes")),
+                _ => Ok(()),
+            };
+            if let Err(why) = enough {
+                diags.push(too_small(t, &least, why, release));
+            }
+        }
+        let size = match &t.endless {
+            Some(why) => Err(why.clone()),
+            None => least,
+        };
+        if out.rooms.iter().all(|(run, _)| *run != t.run) {
+            out.rooms
+                .push((t.run.clone(), *size.as_ref().unwrap_or(&0)));
+        }
+        out.tasks.push(size.map_err(|why| why.replace('`', "")));
+    }
+    if !diags.is_empty() {
+        return Err(Failure::Diagnostics(diags));
+    }
+    out.main = sizes.main().map_err(|f| format!("{f} calls itself"));
+    out.needs = sizes.needs().map_err(|f| Failure::Io(endless(f)))?;
+    Ok(out)
+}
+
+/// `E0512`: a declared size that the task passes, or a stack that turned out
+/// to have no size.
+fn too_small(
+    t: &emit::Task,
+    least: &Result<u64, String>,
+    why: String,
+    release: bool,
+) -> crate::diag::Diagnostic {
+    let (Some(declared), Ok(n)) = (t.declared, least) else {
+        let what = "the stack this task needs cannot be calculated";
+        return crate::diag::Diagnostic::new("E0512", t.at, what).label(why);
+    };
+    let what = format!("this task may need {n} bytes of stack, and {declared} are declared");
+    let d = crate::diag::Diagnostic::new("E0512", t.at, what).label(why);
+    let d = match release {
+        true => d,
+        false => d.note("the sizes are the ones of this build, and `--release` has smaller ones"),
+    };
+    d.help(format!(
+        "declare {n} or more, or put less in the variables of the functions it calls"
+    ))
 }
 
 fn uses_tasks(files: &[CFile]) -> bool {
@@ -1753,6 +1979,7 @@ fn build_package(
     mode: Mode,
     release: bool,
     run: Option<&[OsString]>,
+    show: bool,
 ) -> i32 {
     let out = graph.root().root.join("build").join(format!(
         "{}{}",
@@ -1766,9 +1993,8 @@ fn build_package(
         std::env::var("CC").unwrap_or_default()
     );
     let print = cache::fingerprint(graph, &how);
-    if !cache::up_to_date(&dir, &print, &out) {
-        let files = match compile_saving(entry, graph, sources, mode, false, Some((&dir, release)))
-        {
+    if show || !cache::up_to_date(&dir, &print, &out) {
+        let made = match compile_saving(entry, graph, sources, mode, false, Some((&dir, release))) {
             Ok((f, _)) => f,
             Err(Failure::Diagnostics(d)) => return report(&d, sources, entry),
             Err(Failure::Io(msg)) => {
@@ -1776,11 +2002,10 @@ fn build_package(
                 return 1;
             }
         };
-        let built = build_cached(&files, &out, release, &dir)
-            .and_then(|()| cache::save_fingerprint(&dir, &print, &out));
-        if let Err(msg) = built {
-            error_line(&msg);
-            return 1;
+        let built = build_cached(&made, &out, release, &dir, show)
+            .and_then(|()| cache::save_fingerprint(&dir, &print, &out).map_err(Failure::Io));
+        if let Err(e) = built {
+            return failed(e, sources, entry);
         }
     }
     match run {
@@ -1794,11 +2019,61 @@ fn build_package(
 /// C, the headers or the flags change, as many at a time as the machine has
 /// threads, then linked. The release build is one unit, so the C compiler
 /// can inline across modules, kept while its C stays the same.
-fn build_cached(files: &[CFile], out: &Path, release: bool, dir: &Path) -> Result<(), String> {
-    let cc = c_compiler()?;
+fn build_cached(
+    made: &Emitted,
+    out: &Path,
+    release: bool,
+    dir: &Path,
+    show: bool,
+) -> Result<(), Failure> {
+    let cc = c_compiler().map_err(Failure::Io)?;
     if cc.origin == Origin::Cc {
         warning_line("CC is set; only the C compiler of the installation is supported");
     }
+    let built = objects(&cc, &made.files, release, dir).map_err(Failure::Io)?;
+    if !built.fresh {
+        // The program of before is not the one of these objects, also when
+        // what follows refuses them.
+        let _ = std::fs::remove_file(out);
+    }
+    let done = built.fresh && out.is_file();
+    let mut sizes = None;
+    if show || made.stacks.packed {
+        let measured = measured(&cc, made, release, dir, &built.units)?;
+        if show {
+            measured.show(&made.stacks);
+        }
+        if made.stacks.packed {
+            let file = measured.file();
+            sizes = Some(dir.join("c").join(&file.name));
+            cache::write_changed(&dir.join("c"), &[file]).map_err(Failure::Io)?;
+        }
+    }
+    if done {
+        return Ok(());
+    }
+    if let Some(d) = out.parent().filter(|d| !d.as_os_str().is_empty()) {
+        std::fs::create_dir_all(d)
+            .map_err(|e| Failure::Io(format!("cannot create `{}`: {e}", d.display())))?;
+    }
+    let mut link = Command::new(&cc.cmd[0]);
+    link.args(c_flags(&cc, release, uses_tasks(&made.files), &[]));
+    link.args(link_flags(&made.stacks));
+    link.args(built.units.iter().map(|u| &u.object));
+    link.args(sizes);
+    link.arg("-o").arg(out);
+    c_result(&cc, link.output()).map_err(Failure::Io)
+}
+
+/// The objects of a program.
+struct Objects {
+    units: Vec<cache::Unit>,
+    /// None was made again.
+    fresh: bool,
+}
+
+/// Compiles the C that changed since the last time, in `dir`.
+fn objects(cc: &CCompiler, files: &[CFile], release: bool, dir: &Path) -> Result<Objects, String> {
     let mkdir = |d: &Path| {
         std::fs::create_dir_all(d).map_err(|e| format!("cannot create `{}`: {e}", d.display()))
     };
@@ -1807,7 +2082,13 @@ fn build_cached(files: &[CFile], out: &Path, release: bool, dir: &Path) -> Resul
     mkdir(&c_dir)?;
     mkdir(&obj_dir)?;
     cache::write_changed(&c_dir, files)?;
-    let flags = c_flags(&cc, release, uses_tasks(files), &[]);
+    // The report of the stacks is written beside the object.
+    let report: &[&str] = if uses_tasks(files) {
+        &["-fstack-usage"]
+    } else {
+        &[]
+    };
+    let flags = c_flags(cc, release, uses_tasks(files), report);
     let headers: String = files
         .iter()
         .filter(|f| f.name.ends_with(".h"))
@@ -1826,19 +2107,8 @@ fn build_cached(files: &[CFile], out: &Path, release: bool, dir: &Path) -> Resul
         key: crate::sha256::hex(format!("{base}\0{}", f.text).as_bytes()),
     };
     let units: Vec<cache::Unit> = if release {
-        let mut unit = String::from("#define GRZ_SINGLE_UNIT 1\n");
-        let modules = files.iter().filter(|f| f.name.ends_with(".c"));
-        for f in modules.filter(|f| f.name != TASK_RUNTIME) {
-            unit += &format!("#include \"{}\"\n", f.name);
-        }
         let all: String = files.iter().map(|f| f.text.as_str()).collect();
-        cache::write_changed(
-            &c_dir,
-            &[CFile {
-                name: "grz_unit.c".into(),
-                text: unit,
-            }],
-        )?;
+        cache::write_changed(&c_dir, &[single_unit(files)])?;
         let mut units = vec![cache::Unit {
             source: c_dir.join("grz_unit.c"),
             object: obj_dir.join("grz_unit.o"),
@@ -1876,7 +2146,8 @@ fn build_cached(files: &[CFile], out: &Path, release: bool, dir: &Path) -> Resul
                     .arg(&u.source)
                     .arg("-o")
                     .arg(&tmp);
-                let r = c_result(&cc, cmd.output()).and_then(|()| {
+                let r = c_result(cc, cmd.output()).and_then(|()| {
+                    keep_report(&tmp, &u.object)?;
                     std::fs::rename(&tmp, &u.object)
                         .map_err(|e| format!("cannot write `{}`: {e}", u.object.display()))?;
                     cache::write(&u.object.with_extension("key"), &u.key)
@@ -1892,18 +2163,22 @@ fn build_cached(files: &[CFile], out: &Path, release: bool, dir: &Path) -> Resul
     if let Some(e) = errors.into_iter().next() {
         return Err(e);
     }
-    if stale.is_empty() && out.is_file() {
+    let fresh = stale.is_empty();
+    Ok(Objects { units, fresh })
+}
+
+/// The report of the C compiler has the name of the object it wrote.
+fn keep_report(written: &Path, object: &Path) -> Result<(), String> {
+    let from = written.with_extension("su");
+    let to = object.with_extension("su");
+    if !from.is_file() {
+        // A file with no functions has no report.
+        let _ = std::fs::remove_file(&to);
         return Ok(());
     }
-    if let Some(d) = out.parent() {
-        mkdir(d)?;
-    }
-    let mut link = Command::new(&cc.cmd[0]);
-    link.args(&flags);
-    link.args(units.iter().map(|u| &u.object));
-    link.arg("-o").arg(out);
-    c_result(&cc, link.output())
+    std::fs::rename(&from, &to).map_err(|e| format!("cannot write `{}`: {e}", to.display()))
 }
+
 #[cfg(test)]
 mod tests {
     use super::{find_c_compiler, Args, CCompiler, Origin};
@@ -2049,7 +2324,7 @@ mod tests {
         else {
             panic!("the program does not compile");
         };
-        files.into_iter().map(|f| f.text).collect()
+        files.files.into_iter().map(|f| f.text).collect()
     }
 
     /// A build leaves the tests out: the C, and so the executable, is the

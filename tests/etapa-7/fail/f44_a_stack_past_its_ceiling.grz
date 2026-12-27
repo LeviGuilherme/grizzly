@@ -1,0 +1,38 @@
+// Rules 6 and 8 (specs/030-calculated-stacks): only the build knows the size
+// of each function, and it refuses a task that may pass the one declared, and a
+// size where the first calls of a task that calls itself do not fit.
+//
+// expect-build-error: E0512 @ 35
+// expect-build-error: E0512 @ 36
+// expect-errors: 2
+import std.io;
+import std.task;
+
+void wide() {
+    u8[4096] line = {};
+    line[0] = 'a';
+    show(line);
+}
+
+void show(const ref u8[] line) {
+    u8 first = line[0];
+    io.println("{first}");
+}
+
+u32 down(u32 n) {
+    u8[1024] line = {};
+    line[n % 1024] = 1;
+    show(line);
+    if (n == 0) {
+        return 0;
+    }
+    return down(n - 1) + 1;
+}
+
+void main() {
+    task.Group workers = task.group();
+    workers.spawn_sized(16_384, () => wide());
+    workers.spawn_sized(2048, () => wide());
+    workers.spawn_sized(1024, () => { _ = down(3); });
+    workers.join();
+}

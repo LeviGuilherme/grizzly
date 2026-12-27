@@ -92,7 +92,7 @@ msgstr "5"
 msgid "6"
 msgstr "6"
 
-#: src/ch12-erros.md src/ch16-colecoes.md src/ch18-generics.md src/ch24-pools.md src/ch26-concorrencia.md
+#: src/ch12-erros.md src/ch16-colecoes.md src/ch18-generics.md src/ch24-pools.md
 msgid "Situação"
 msgstr "Situation"
 
@@ -8630,7 +8630,7 @@ msgstr "The `join` cannot be forgotten"
 msgid "Apague a linha do `join` e rode:"
 msgstr "Delete the `join` line and run:"
 
-#: src/ch25-sensor-pipeline.md
+#: src/ch25-sensor-pipeline.md src/ch26-concorrencia.md
 msgid "\"{total}\""
 msgstr "\"{total}\""
 
@@ -8911,10 +8911,6 @@ msgid "`task.group_in(arena)`"
 msgstr "`task.group_in(arena)`"
 
 #: src/ch26-concorrencia.md
-msgid "Cria um grupo, com as pilhas tiradas de um alocador"
-msgstr "Creates a group, with stacks taken from an allocator"
-
-#: src/ch26-concorrencia.md
 msgid "`workers.spawn(closure)`"
 msgstr "`workers.spawn(closure)`"
 
@@ -9091,14 +9087,6 @@ msgid "Cada tarefa tem a sua pilha, e a pergunta de sempre é de que tamanho. Pe
 msgstr "Each task has its own stack, and the usual question is how big. Too small, it bursts. Too big, a thousand tasks don't fit in memory. In C the answer is a guess, and the overflow corrupts neighboring memory silently."
 
 #: src/ch26-concorrencia.md
-msgid "Em Grizzly o compilador conhece todas as funções do programa, e na maior parte dos casos consegue somar quanto de pilha uma tarefa pode chegar a usar. São três situações:"
-msgstr "In Grizzly the compiler knows all the program's functions, and in most cases it can add up how much stack a task can use. There are three situations:"
-
-#: src/ch26-concorrencia.md
-msgid "A pilha"
-msgstr "The pile"
-
-#: src/ch26-concorrencia.md
 msgid "O compilador calcula o tamanho"
 msgstr "The compiler calculates the size"
 
@@ -9107,36 +9095,16 @@ msgid "Tem o tamanho exato. Não pode estourar, e nada é conferido ao rodar"
 msgstr "It's the exact size. It cannot burst, and nothing is checked when running"
 
 #: src/ch26-concorrencia.md
-msgid "Não calcula, e há sistema operacional"
-msgstr "Does not calculate, and there is operating system"
-
-#: src/ch26-concorrencia.md
 msgid "Cresce sob demanda até um limite. Passar dele é o trap `stack`"
 msgstr "Grows on demand up to a limit. Getting past it is the trap `stack`"
-
-#: src/ch26-concorrencia.md
-msgid "Não calcula, e não há sistema operacional"
-msgstr "Does not calculate, and there is no operating system"
 
 #: src/ch26-concorrencia.md
 msgid "Tem o tamanho que você declarar. Passar dele é o trap `stack`"
 msgstr "It has the size you declare. Getting past it is the trap `stack`"
 
 #: src/ch26-concorrencia.md
-msgid "O cálculo não é possível quando a profundidade das chamadas depende dos dados: uma função que chama a si mesma, uma chamada por um valor `fn`, ou uma função importada do C."
-msgstr "Calculation is not possible when call depth depends on data: a function that calls itself, a call by a value `fn`, or a function imported from C."
-
-#: src/ch26-concorrencia.md
-msgid "No terceiro caso, o compilador pede o número:"
-msgstr "In the third case, the compiler asks for the number:"
-
-#: src/ch26-concorrencia.md
 msgid "O comando `grizzly build --stacks` mostra o resultado para cada tarefa do programa:"
 msgstr "The command `grizzly build --stacks` shows the result for each task in the program:"
-
-#: src/ch26-concorrencia.md
-msgid "O tamanho exato tem um efeito prático. Uma tarefa simples ocupa algumas centenas de bytes, e não um mínimo fixo de alguns kilobytes. Com `task.group_in`, dez mil tarefas assim cabem numa arena de poucos megabytes, e num microcontrolador o uso de memória de todas as tarefas é conhecido antes de o programa rodar."
-msgstr "The exact size has a practical effect. A simple task takes up a few hundred bytes, not a fixed minimum of a few kilobytes. With `task.group_in`, ten thousand such tasks fit into an arena of a few megabytes, and on a microcontroller the memory usage of all tasks is known before the program runs."
 
 #: src/ch26-concorrencia.md
 msgid "Dados divididos"
@@ -9417,10 +9385,6 @@ msgstr "A value reaches another task by borrow, with `spawn`, or by delivery, wi
 #: src/ch26-concorrencia.md
 msgid "Um canal tem capacidade fixa e se encerra sozinho. O `select` espera por vários, e exige os dois resultados de cada um."
 msgstr "A channel has a fixed capacity and closes itself. `select` waits for several, and requires both results of each."
-
-#: src/ch26-concorrencia.md
-msgid "A pilha de uma tarefa é calculada pelo compilador. Quando não dá, ela cresce sob demanda ou tem tamanho declarado, e o estouro é um trap."
-msgstr "The stack of a task is calculated by the compiler. When it doesn't, it grows on demand or has a declared size, and the overflow is a trap."
 
 #: src/ch26-concorrencia.md
 msgid "`Atomic<T>` serve para um número, e `Mutex<T>` para qualquer valor, alcançado só dentro de `lock`."
@@ -12593,10 +12557,6 @@ msgid "`--stacks`"
 msgstr "`--stacks`"
 
 #: src/ch34-comando.md
-msgid "Mostra a pilha calculada para cada tarefa"
-msgstr "Shows the calculated stack for each task"
-
-#: src/ch34-comando.md
 msgid "Gera uma biblioteca e um cabeçalho C com as funções marcadas com `@export`"
 msgstr "Generates a library and a C header with functions marked with `@export`"
 
@@ -14127,10 +14087,6 @@ msgstr "`E0511`"
 #: src/ap-c-erros.md
 msgid "`E0512`"
 msgstr "`E0512`"
-
-#: src/ap-c-erros.md
-msgid "Uma pilha que não pode ser calculada nem crescer"
-msgstr "A stack that can neither be calculated nor grow"
 
 #: src/ap-c-erros.md
 msgid "E06: enums, opcionais e erros"
@@ -22147,10 +22103,6 @@ msgid "Um `Ticker` não acumula. Se o programa demorou e três tiques passaram s
 msgstr "A `Ticker` does not accumulate. If the program took a long time and three ticks passed without anyone expecting them, the next one `tick()` is worth all three."
 
 #: src/ch26-concorrencia.md
-msgid "No segundo caso, o sistema operacional reserva uma faixa de endereços para a pilha e só entrega memória de verdade para as partes que forem usadas. A pilha cresce sem mudar de lugar, e por isso as referências para variáveis locais continuam valendo. O limite é de 1 MiB por tarefa, e a recursão sem fim da `main` termina no mesmo trap `stack`."
-msgstr "In the second case, the operating system reserves a range of addresses for the stack and only gives real memory to the parts that are used. The stack grows without changing location, and therefore references to local variables remain valid. The limit is 1 MiB per task, and the endless recursion of `main` ends at the same trap `stack`."
-
-#: src/ch26-concorrencia.md
 msgid "Uma tarefa parada ocupa poucos kilobytes. O sistema também limita quantas pilhas um programa pode ter: no Linux, sem mudar a configuração, são cerca de 32 mil tarefas ao mesmo tempo. Quando não há lugar para mais uma, o trap é `stack`, na linha do `spawn` ou do `start`."
 msgstr "A stopped task takes up a few kilobytes. The system also limits how many stacks a program can have: in Linux, without changing the configuration, there are around 32 thousand tasks at the same time. When there is no room for one more, trap is `stack`, in line with `spawn` or `start`."
 
@@ -22161,10 +22113,6 @@ msgstr "The scheduler realizes that all the tasks in a group, and whoever waits 
 #: src/ch26-concorrencia.md
 msgid "Um laço longo não impede as outras tarefas de rodar, e uma tarefa pode ter prioridade."
 msgstr "A long loop does not stop other tasks from running, and one task can take priority."
-
-#: src/ap-c-erros.md
-msgid "Uma tarefa que precisou de mais pilha do que tem, ou para a qual não havia memória"
-msgstr "A task that required more battery than it has, or for which there was no memory"
 
 #: src/ap-e-gramatica.md
 msgid ""
@@ -22597,3 +22545,115 @@ msgstr "// 2\n"
 #: src/ch04-conceitos-comuns.md
 msgid "O resultado é sempre um `u32`, e os três nunca falham. Quando o número é zero não há bit ligado para encontrar, e `trailing_zeros` e `leading_zeros` devolvem a largura do tipo, 8 num `u8` e 64 num `u64`. Num tipo com sinal, o que se conta são os bits como estão guardados: `i8 n = -1;` tem os oito bits ligados. Achar o primeiro bit ligado é o que um programa de sistemas faz o tempo todo, para saber qual interrupção chegou, qual bloco de um mapa de bits está livre ou quantos bits um número ocupa, e o processador tem uma instrução para cada uma dessas perguntas. É essa instrução que o programa usa."
 msgstr "The result is always a `u32`, and the three never fail. When the number is zero there is no bit that is on to find, and `trailing_zeros` and `leading_zeros` return the width of the type, 8 for a `u8` and 64 for a `u64`. In a signed type, what is counted are the bits as they are stored: `i8 n = -1;` has all eight bits on. Finding the lowest bit that is on is what a systems program does all the time, to know which interrupt arrived, which block of a bit map is free or how many bits a number takes, and the processor has an instruction for each of these questions. That instruction is what the program uses."
+
+#: src/ch26-concorrencia.md
+msgid "`task.group_in(allocator)`"
+msgstr "`task.group_in(allocator)`"
+
+#: src/ch26-concorrencia.md
+msgid "Cria um grupo, com as pilhas tiradas de um alocador, no tamanho exato"
+msgstr "Creates a group, with the stacks taken from an allocator, at their exact size"
+
+#: src/ch26-concorrencia.md
+msgid "`workers.spawn_sized(bytes, closure)`, `workers.start_sized(bytes, job)`"
+msgstr "`workers.spawn_sized(bytes, closure)`, `workers.start_sized(bytes, job)`"
+
+#: src/ch26-concorrencia.md
+msgid "O mesmo, com o tamanho da pilha declarado"
+msgstr "The same, with the size of the stack declared"
+
+#: src/ch26-concorrencia.md
+msgid "Em Grizzly o compilador conhece todas as funções do programa, e na maior parte dos casos consegue somar quanto de pilha uma tarefa pode chegar a usar: o caminho mais fundo de chamadas a partir da função dela. Numa chamada por um valor `fn` ou por um `dyn`, ele conta a função mais funda que o programa guarda ali. O cálculo só não é possível quando uma função pode chegar a chamar a si mesma, porque aí a profundidade depende dos dados."
+msgstr "In Grizzly the compiler knows every function of the program, and in most cases it can add up how much stack a task may come to use: the deepest path of calls starting at its function. In a call through a `fn` value or a `dyn`, it counts the deepest function the program stores there. The calculation is only impossible when a function may end up calling itself, because then the depth depends on the data."
+
+#: src/ch26-concorrencia.md
+msgid "De onde vem a pilha depende do grupo:"
+msgstr "Where the stack comes from depends on the group:"
+
+#: src/ch26-concorrencia.md
+msgid "O grupo"
+msgstr "The group"
+
+#: src/ch26-concorrencia.md
+msgid "Não calcula"
+msgstr "It cannot"
+
+#: src/ch26-concorrencia.md
+msgid "O mesmo"
+msgstr "The same"
+
+#: src/ch26-concorrencia.md
+msgid "A pilha que cresce"
+msgstr "The stack that grows"
+
+#: src/ch26-concorrencia.md
+msgid "Em `task.group()`, o sistema operacional reserva uma faixa de endereços para a pilha e só entrega memória de verdade para as partes que forem usadas. A pilha cresce sem mudar de lugar, e por isso as referências para variáveis locais continuam valendo. O limite é de 1 MiB por tarefa, e a recursão sem fim da `main` termina no mesmo trap `stack`."
+msgstr "In `task.group()`, the operating system reserves a range of addresses for the stack and only provides real memory for the parts that are used. The stack grows without moving, so references to local variables remain valid. The limit is 1 MiB per task, and endless recursion in `main` ends in the same `stack` trap."
+
+#: src/ch26-concorrencia.md
+msgid "A pilha de tamanho exato"
+msgstr "The stack of exact size"
+
+#: src/ch26-concorrencia.md
+msgid "Uma tarefa simples precisa de algumas centenas de bytes, e não de um mínimo fixo de alguns kilobytes. Em `task.group_in`, as pilhas saem de um alocador, uma ao lado da outra, cada uma com o tamanho calculado:"
+msgstr "A simple task needs a few hundred bytes, not a fixed minimum of a few kilobytes. In `task.group_in`, the stacks come from an allocator, side by side, each with the calculated size:"
+
+#: src/ch26-concorrencia.md
+msgid "A pilha de uma tarefa que terminou serve à próxima do mesmo tipo. O alocador fica emprestado ao grupo até o `join`, que devolve tudo a ele. Quando ele não tem memória para mais uma tarefa, o trap é `stack`, na linha que a cria."
+msgstr "The stack of a task that has ended serves the next one of the same type. The allocator is lent to the group until `join`, which gives everything back to it. When it has no memory for one more task, the trap is `stack`, on the line that creates the task."
+
+#: src/ch26-concorrencia.md
+msgid "Uma pilha assim não tem para onde crescer. Se o tamanho não pode ser calculado, o compilador pede o número:"
+msgstr "Such a stack has nowhere to grow. If the size cannot be calculated, the compiler asks for the number:"
+
+#: src/ch26-concorrencia.md
+msgid "O tamanho declarado"
+msgstr "The declared size"
+
+#: src/ch26-concorrencia.md
+msgid "`spawn_sized` e `start_sized` recebem o tamanho da pilha em bytes, uma constante, antes da closure ou do trabalho. Valem nos dois tipos de grupo, e o que o número quer dizer depende do cálculo:"
+msgstr "`spawn_sized` and `start_sized` take the size of the stack in bytes, a constant, before the closure or the job. They work in both kinds of group, and what the number means depends on the calculation:"
+
+#: src/ch26-concorrencia.md
+msgid "quando o compilador não consegue calcular, o número é o tamanho da pilha. Passar dele é o trap `stack`, na função que não coube, e nada é escrito fora da pilha;"
+msgstr "when the compiler cannot calculate it, the number is the size of the stack. Going past it is the `stack` trap, at the function that did not fit, and nothing is written outside the stack;"
+
+#: src/ch26-concorrencia.md
+msgid "quando consegue, o número é um teto. Se a tarefa pode precisar de mais do que ele, o programa não compila, com o mesmo erro `E0512`, que mostra os dois números."
+msgstr "when it can, the number is a ceiling. If the task may need more than that, the program does not compile, with the same error `E0512`, which shows both numbers."
+
+#: src/ch26-concorrencia.md
+msgid "O teto serve para um programa que tem um orçamento de memória: se uma mudança distante deixar a tarefa mais funda, você fica sabendo ao compilar."
+msgstr "The ceiling is for a program with a memory budget: if a distant change makes the task deeper, you find out when you compile."
+
+#: src/ch26-concorrencia.md
+msgid "O tamanho de cada função é o que o compilador C usou, e por isso só é conhecido depois que ele roda. `grizzly build`, `grizzly run` e `grizzly test` conferem o teto, e `grizzly check`, que não chama o compilador C, não. Pela mesma razão, os números da compilação de desenvolvimento são maiores que os de `--release`."
+msgstr "The size of each function is the one the C compiler used, so it is only known after that compiler runs. `grizzly build`, `grizzly run` and `grizzly test` check the ceiling, and `grizzly check`, which does not call the C compiler, does not. For the same reason, the numbers of the development build are larger than those of `--release`."
+
+#: src/ch26-concorrencia.md
+msgid "Os números mudam com o sistema e com a versão do compilador C. Uma closure aparece pelo arquivo e pela linha onde a tarefa é criada. Quando não há número, a linha diz por quê, como em `walk calls itself`."
+msgstr "The numbers change with the system and with the version of the C compiler. A closure appears by the file and the line where the task is created. When there is no number, the line says why, as in `walk calls itself`."
+
+#: src/ch26-concorrencia.md
+msgid "O número conta todas as funções do programa e da biblioteca de Grizzly, e não as da biblioteca C, que nenhum compilador informa. Uma tarefa cuja pilha não cresce chama a biblioteca C na pilha da thread, e por isso o tamanho dela é exato. Quando ela cresce, essas chamadas usam a própria pilha da tarefa, que aumenta o que for preciso."
+msgstr "The number counts every function of the program and of Grizzly's library, but not those of the C library, which no compiler reports. A task whose stack does not grow calls the C library on the stack of the thread, and that is why its size is exact. When the stack grows, those calls use the task's own stack, which grows as much as needed."
+
+#: src/ch26-concorrencia.md
+msgid "A pilha de uma tarefa é calculada pelo compilador. Com `task.group_in`, cada uma ocupa só esse tamanho. Quando não dá para calcular, ela cresce sob demanda ou tem tamanho declarado, e o estouro é um trap."
+msgstr "The stack of a task is calculated by the compiler. With `task.group_in`, each one takes only that size. When it cannot be calculated, it grows on demand or has a declared size, and an overflow is a trap."
+
+#: src/ch34-comando.md
+msgid "Mostra a pilha calculada para cada tarefa e para a `main`"
+msgstr "Shows the stack calculated for each task and for `main`"
+
+#: src/ap-c-erros.md
+msgid "Uma pilha que não pode ser calculada nem crescer, ou que passa do tamanho declarado"
+msgstr "A stack that can neither be calculated nor grow, or that passes the declared size"
+
+#: src/ap-c-erros.md
+msgid "Uma tarefa que passou do limite da pilha dela, ou para a qual não havia memória"
+msgstr "A task that went past the limit of its stack, or for which there was no memory"
+
+#: src/ch26-concorrencia.md
+msgid "As cem tarefas esperam ao mesmo tempo, e as pilhas de todas cabem nos 256 KiB de `space`. Com `--release` caberiam umas duzentas."
+msgstr "The hundred tasks wait at the same time, and all their stacks fit in the 256 KiB of `space`. With `--release`, about two hundred would fit."
