@@ -7,7 +7,7 @@ version: v0.7.0
 status: planned
 author: LeviGuilherme
 created_at: '2026-12-27T18:40:38'
-updated_at: '2026-12-27T19:12:05'
+updated_at: '2026-12-27T19:14:24'
 session_id: null
 tags: []
 supersedes: null
@@ -23,7 +23,9 @@ milestones:
   done_at: '2026-12-27'
   by: LeviGuilherme
 - name: Text appends
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-27T18:40:38'
   by: LeviGuilherme
@@ -32,6 +34,9 @@ status_log:
 - at: '2026-12-27T19:12:05'
   by: LeviGuilherme
   note: Milestone 'Map lookups' completed
+- at: '2026-12-27T19:14:24'
+  by: LeviGuilherme
+  note: Milestone 'Text appends' completed
 ---
 
 # Plan: small library functions are placed in their caller

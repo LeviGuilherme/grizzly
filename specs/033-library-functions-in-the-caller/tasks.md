@@ -11,8 +11,8 @@
 - [X] T006 ADR-0061, the compiler and runtime pages, IMP-093, the protocol's checks, the pull request
 
 ## Phase 2: Text appends (M2)
-- [ ] T007 `src/std/text.grz`: the fast path of append marked and measured (IMP-094)
+- [X] T007 `src/std/text.grz`: the append of a text with an allocator marked and measured on text_build, locally: 0.166 s before and 0.170 s after, no gain, so it is not marked; the cost of text_build is in the short copies and in `format` (IMP-094, IMP-095)
 
 ## Order
 
-Phase 1 is one pull request. Phase 2 is another, after it.
+Both phases are in one pull request: phase 2 measured no gain and changes no code.
