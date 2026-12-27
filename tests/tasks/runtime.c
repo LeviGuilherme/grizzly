@@ -39,6 +39,32 @@ static void open_channel(grz_chan_t *c, int64_t *data, size_t cap, int ends) {
     }
 }
 
+/* A lock that many want at once protects a sum, and who waits for it the
+ * longest is the next that has it. */
+static grz_guard_t guard;
+static long guarded;
+static void take_often(void *env) {
+    (void)env;
+    for (int i = 0; i < 50000; i++) {
+        grz_guard_take(&guard, AT);
+        guarded++;
+        grz_guard_free(&guard);
+    }
+}
+static int order[32], taken;
+static void take_in_turn(void *env) {
+    grz_guard_take(&guard, AT);
+    order[taken++] = *(int *)env;
+    grz_guard_free(&guard);
+}
+static int waiting(void) {
+    int n = 0;
+    while (atomic_exchange(&guard.lock.held, 1)) continue;
+    for (grz_case_t *c = guard.waiting.first; c; c = c->next) n++;
+    atomic_store(&guard.lock.held, 0);
+    return n;
+}
+
 /* Two tasks that answer each other. */
 static void ping(void *env) {
     (void)env;
@@ -198,6 +224,18 @@ int main(int argc, char **argv) {
             open_channel(&b, b_data, 1, 1);
             START(g, ping, one, 1);
             START(g, pong, one, 1);
+        } else if (IS("lock")) {
+            for (int i = 0; i < 8; i++) START(g, take_often, one, 1);
+        } else if (IS("turns")) {
+            taken = 0;
+            grz_guard_take(&guard, AT);
+            for (int i = 0; i < 32; i++) {
+                START(g, take_in_turn, i, 1);
+                while (waiting() <= i) grz_sched_yield();
+            }
+            grz_group_stop(g);
+            CHECK(taken == 0);
+            grz_guard_free(&guard);
         } else if (IS("start")) {
             want = 10000;
             for (int i = 0; i < 10000; i++) START(g, add, one, 1);
@@ -256,6 +294,10 @@ int main(int argc, char **argv) {
             return 2;
         }
         grz_group_join(g, AT);
+        if (IS("lock")) {
+            CHECK(guarded == 400000L * (k + 1));
+        }
+        for (int i = 0; i < 32 && IS("turns"); i++) CHECK(order[i] == i);
         if (atomic_load(&sum) != want) {
             printf("failed: the sum is %ld, not %ld\n", atomic_load(&sum), want);
             return 1;

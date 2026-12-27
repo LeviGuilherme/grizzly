@@ -1,0 +1,76 @@
+// Rules 4 to 8: a value of any type behind a lock.
+//
+// expect-stdout:
+// 4000 999
+import std.io;
+import std.list: List;
+import std.mem;
+import std.sync: Mutex;
+import std.task;
+
+struct Stats {
+    u32 count;
+    u32 highest;
+}
+
+Mutex<Stats> stats = {};
+Mutex<Stats> later = sync.mutex({ .count = 7 });
+
+void record(u32 value) {
+    stats.lock(s => {
+        s.count += 1;
+        if (value > s.highest) {
+            s.highest = value;
+        }
+    });
+}
+
+enum Error {
+    Empty,
+}
+
+// The lock is free again also when the closure leaves with an error.
+u32!Error first(const ref Mutex<List<u32>> all) {
+    return all.lock<u32!Error>(xs => {
+        u32 n = try positive(xs.len());
+        return xs[0] + n - n;
+    });
+}
+
+u32!Error positive(usize n) {
+    if (n == 0) {
+        return Error.Empty;
+    }
+    return u32(n);
+}
+
+void main() {
+    task.Group workers = task.group();
+    for (_ in 0..4) {
+        workers.spawn(() => {
+            for (n in 0..1000) {
+                record(u32(n));
+            }
+        });
+    }
+    workers.join();
+    assert(later.lock(s => s.count) == 7);
+
+    Mutex<List<u32>> all = sync.mutex(list.new<u32>(mem.heap));
+    u32 missing = try first(all) else 77;
+    assert(missing == 77);
+    task.Group more = task.group();
+    for (_ in 0..3) {
+        more.spawn(() => all.lock(xs => {
+            try xs.push(5) else panic("no memory");
+        }));
+    }
+    more.join();
+    u32 found = try first(all) else 0;
+    assert(found == 5);
+    assert(all.lock(xs => xs.len()) == 3);
+
+    u32 count = stats.lock(s => s.count);
+    u32 highest = stats.lock(s => s.highest);
+    io.println("{count} {highest}");
+}

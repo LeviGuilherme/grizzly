@@ -1259,6 +1259,54 @@ bool grz_chan_try(grz_chan_t *c, void *value, bool send) {
     return ok;
 }
 
+/* ---- a `Mutex` ---- */
+
+/* How many times a task looks at a lock before it leaves its thread. */
+#define GRZ_GUARD_TRIES 100
+
+/* Waits for a lock that another task has. `stop` does not end this wait. */
+void grz_guard_wait(grz_guard_t *g, const char *file, int line) {
+    /* A lock is held for a short time, and to leave the thread takes longer. */
+    for (int n = 0; n < GRZ_GUARD_TRIES; n++) {
+        unsigned word = atomic_load_explicit(&g->word, memory_order_relaxed);
+        if (word == 2) break;
+        if (word == 0 && atomic_compare_exchange_strong_explicit(&g->word, &word, 1, memory_order_acquire,
+                                                                 memory_order_relaxed)) {
+            return;
+        }
+        grz_relax();
+    }
+    grz_sched_t *t = grz_me()->task;
+    grz_case_t one = {.task = t};
+    grz_lock(&g->lock);
+    if (atomic_exchange(&g->word, 2) == 0) {
+        if (!g->waiting.first) atomic_store(&g->word, 1);
+        grz_unlock(&g->lock);
+        return;
+    }
+    atomic_store(&t->stoppable, false);
+    atomic_store(&t->called, false);
+    grz_waiters_add(&g->waiting, &one);
+    grz_unlock(&g->lock);
+    grz_leave(GRZ_LEAVING, "`lock`, another task has it", file, line);
+}
+
+/* Gives the lock to who waits for it the longest. */
+void grz_guard_next(grz_guard_t *g) {
+    grz_lock(&g->lock);
+    grz_case_t *c = g->waiting.first;
+    if (!c) {
+        atomic_store(&g->word, 0);
+        grz_unlock(&g->lock);
+        return;
+    }
+    grz_sched_t *t = c->task;
+    grz_waiters_remove(&g->waiting, c);
+    if (!g->waiting.first) atomic_store(&g->word, 1);
+    grz_unlock(&g->lock);
+    if (grz_call(t)) grz_ready(t);
+}
+
 /* Locks the channels of the cases, in the order of their addresses, each one
  * once: `next` finds the first one after `last`. */
 static grz_chan_t *grz_chan_next(const grz_case_t *cases, int n, grz_chan_t *last) {

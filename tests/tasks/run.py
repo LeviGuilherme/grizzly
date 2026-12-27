@@ -20,6 +20,8 @@ ROOT = Path(__file__).resolve().parents[2]
 # The case, how many times it runs, and the trap that ends it, if one does.
 CASES = [
     ("ping", 1, None),
+    ("lock", 5, None),
+    ("turns", 50, None),
     ("start", 5, None),
     ("loops", 5, None),
     ("many", 5, None),

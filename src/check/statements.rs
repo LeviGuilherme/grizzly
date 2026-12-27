@@ -652,6 +652,15 @@ impl Checker<'_> {
                         TStmt::Return(Some(t), *sp)
                     }
                     Some(v) => {
+                        // In a template, what gives nothing for this `T`.
+                        if ret == Ty::Void && self.env.template.is_some() {
+                            let t = self.expr(v, None);
+                            if t.ty != Ty::Void && !t.ty.is_error() {
+                                self.unused(&t, v.span);
+                            }
+                            let stmts = vec![TStmt::Expr(t, v.span), TStmt::Return(None, *sp)];
+                            return Some(TStmt::Block(stmts, *sp));
+                        }
                         if ret == Ty::Void {
                             self.diags
                                 .error("E0201", v.span, "a `void` function returns no value");
