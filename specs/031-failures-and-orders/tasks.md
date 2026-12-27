@@ -7,14 +7,14 @@
 - [x] T002 The holder of an end of a channel, when it is given to a task (R3)
 
 ## Phase 2: The book (M2)
-- [ ] T003 `docs/src/ch26-concorrencia.md`, `ch27-counter-server.md`, `ch34-comando.md` and the appendices: rules 1 to 14
+- [x] T003 `docs/src/ch26-concorrencia.md`, `ch27-counter-server.md`, `ch34-comando.md` and the appendices: rules 1 to 14
 
 ## Phase 3: Supervised groups (M3)
-- [ ] T004 Cases of rules 1 to 8, seen failing
-- [ ] T005 `src/emit/`: the list of the values alive (R1)
-- [ ] T006 `src/rt/grz_sched.c`: the end of a task that failed, `failed()`, `poisoned` (R2)
-- [ ] T007 `src/std/task.grz` and `src/check/tasks.rs`: `supervised`, `Failure`, `spawn` refused
-- [ ] T008 A trap at each check of each program of tasks (SC-002)
+- [x] T004 Cases of rules 1 to 8, seen failing
+- [x] T005 `src/emit/`: the list of the values alive (R1)
+- [x] T006 `src/rt/grz_sched.c`: the end of a task that failed, `failed()`, `poisoned` (R2)
+- [x] T007 `src/std/task.grz` and `src/check/tasks.rs`: `supervised`, `Failure`, `spawn` refused
+- [x] T008 A trap at each check of each program of tasks (SC-002)
 
 ## Phase 4: Deadlock in part (M4)
 - [ ] T009 Cases of rules 9 and 10, seen failing

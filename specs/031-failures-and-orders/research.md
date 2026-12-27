@@ -19,9 +19,15 @@ What is proposed here is a design. Each point marked **to prove** is measured in
   The cause is not the list, which is two or three writes. A value that the list points at has to be in memory and not in registers, and the C compiler no longer knows what its fields hold, such as which allocator the list has. Two changes reduce it for small values: the error of a `T!E` beside its value and not over it, and a move made field by field. Neither takes it under 5%.
 - **Proof, the exceptions of the C compiler**: measured too, as (a) with `cleanup` variables and `-fexceptions`: `list_ops` +18% to +51%, the small lists +31% to +60%, `letters` up to +78%, `text_build` up to +21%. Values stay out of registers for the same reason. It is not faster than the list, so (a) does not come back.
 
+- **As built** (2026-12-27, the same machine, the best of 9 runs, a program with `task.supervised()` against the same one with `task.group()`): `list_ops` +7%, the small lists, `text_parts` and `map_lookup` within noise, `text_build`, `registry` and `letters` faster, the last by 40%. The list only has what can still be needed: a group ends in the runtime, and a value is not listed when nothing after it can stop the task. The gains are of the C compiler, which lays out the same loops in another way; they are not a promise.
+- **As built, what the proof did not see**: a `ref` parameter is `restrict` in C, which says that nobody else reaches the value while the function runs, and what ends a failed task does. A program with supervised groups has no `restrict`. The end of a value may also stop half way, by a trap in a `drop` of the program: each one is marked when it begins, and the list goes on from there without running it twice.
+- **As built, the traps at each check**: `tests/tasks/fail_everywhere.py` puts the `main` of a program in a supervised task and makes each check it passes through fail, one run for each, with the sanitizers of addresses and of leaks. About 3,500 traps in 300 programs of the suite leave nothing behind. One case stays open and is not tested: an allocator of the program that traps while a `Map` or a pool changes one block for another loses the new block.
+
 ## R2. `failed()` and `poisoned`
 
-- **Decision**: a group keeps its failures in a list, and the wait for one is a case of `grz_select`, like the end of a time. A `Mutex` is entered in the list of R1 while it is held, and what runs for it marks the lock and frees it.
+- **Decision**: a group keeps its failures in a list, and the wait for one is a case of `grz_select`, like the end of a time. A lock is freed by the `defer` of `lock`, which is in the list of R1. While its task fails, freeing a lock that it had before the trap marks it instead, and calls everyone who waits for it. The runtime looks at one counter to know that no task is failing.
+- **Decision**: a failure waits in its group only after the task ended what it owned, so who starts another task in its place finds the files and the ends free. The channel may then be over before the failure is seen: who restarts a task keeps an end of its own (Chapter 26).
+- **Decision**: a task with a calculated stack ends on another stack, given by the system, because the size does not count what a trap runs.
 
 ## R3. `deadlock` for each group
 
