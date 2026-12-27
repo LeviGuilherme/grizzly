@@ -66,6 +66,10 @@ typedef int8_t grz_i8;
 #if defined(GRZ_TASKS)
 #include "grz_sched.h"
 #endif
+/* And one with tasks whose stack has the calculated size. */
+#if defined(GRZ_PACKED)
+#include "grz_out.h"
+#endif
 
 /* The hash of `Hash` (Chapter 18). Two secret numbers, drawn from the system
  * when the program starts, enter every hash: whoever chooses the keys that a

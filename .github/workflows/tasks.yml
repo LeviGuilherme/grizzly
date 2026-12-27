@@ -51,6 +51,11 @@ jobs:
         run: |
           clang -std=c11 -O2 tests/tasks/switch.c -o switch.exe ${{ runner.os != 'Windows' && '-lm' || '' }}
           ./switch.exe
+      - name: Stack of each task against the calculated one
+        if: ${{ !matrix.sanitizer }}
+        run: |
+          cargo build --release
+          python tests/tasks/stacks.py --grizzly target/release/grizzly${{ runner.os == 'Windows' && '.exe' || '' }}
 
   # Each program of tasks of the suite, 1,000 times on Linux and 100 on the
   # others (SC-003 of specs/028-tasks-and-channels).
