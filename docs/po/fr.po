@@ -213,14 +213,6 @@ msgid "Grizzly foi feito para programas limitados por CPU e por memória: firmwa
 msgstr "Grizzly a été conçu pour les programmes liés au processeur et à la mémoire : micrologiciels, pilotes, cœurs du système d'exploitation, bases de données, cœurs numériques et bibliothèques de bas niveau. Le compilateur génère C11, ce qui a deux conséquences pratiques pour toute personne gérant un produit. La première est que Grizzly s'exécute partout où il y a un compilateur C, du plus petit microcontrôleur au serveur. La seconde est que l'adoption peut être progressive : un module dans Grizzly appelle et est appelé par du code C déjà existant, sans couche d'adaptation et sans coût d'exécution."
 
 #: src/introducao.md
-msgid "Desenvolvedores de código aberto"
-msgstr "Développeurs open source"
-
-#: src/introducao.md
-msgid "Grizzly é para quem quer construir a própria linguagem, suas ferramentas, suas bibliotecas e sua comunidade. O compilador, a especificação e este livro são abertos, e contribuições são bem-vindas."
-msgstr "Grizzly s'adresse à ceux qui souhaitent construire leur propre langage, leurs outils, leurs bibliothèques et leur communauté. Le compilateur, la spécification et ce livre sont ouverts et les contributions sont les bienvenues."
-
-#: src/introducao.md
 msgid "Pessoas que valorizam velocidade e estabilidade"
 msgstr "Les personnes qui apprécient la vitesse et la stabilité"
 
@@ -22417,3 +22409,15 @@ msgstr "Quiconque écrit déjà du C, C++, C#, Java, Go ou JavaScript lit Grizzl
 #: src/introducao.md
 msgid "Quem tem um projeto em C não precisa reescrevê-lo de uma vez. Um módulo em Grizzly chama o código C que já existe e é chamado por ele, sem camada de adaptação e sem custo em execução, e o compilador gera C11 legível, compilado pelo mesmo compilador C do projeto. A migração é feita um módulo por vez, com o resto intacto, e cada módulo migrado já ganha as verificações."
 msgstr "Quiconque a un projet en C n’a pas besoin de le réécrire d’un seul coup. Un module dans Grizzly appelle du code C qui existe déjà et est appelé par celui-ci, sans couche d'adaptation et sans coût d'exécution, et le compilateur génère un C11 lisible, compilé par le même compilateur C que le projet. La migration s'effectue module par module, le reste étant intact, et chaque module migré est déjà soumis à une vérification."
+
+#: src/introducao.md
+msgid "Quem quer ler o código e participar"
+msgstr "Ceux qui veulent lire le code et participer"
+
+#: src/introducao.md
+msgid "Grizzly é para quem quer ver por dentro a linguagem que usa. O código-fonte do compilador, das ferramentas e deste livro é público: você pode ler, usar, estudar e modificar tudo. A licença só não permite oferecer o Grizzly num produto ou serviço comercial que concorra com ele, e cada versão passa a valer sob a licença Apache 2.0 dois anos depois de publicada. Por isso dizemos que o Grizzly tem o código-fonte disponível, e não que é código aberto. Os programas que você compila com ele são seus, sem nenhuma obrigação com o projeto."
+msgstr "Grizzly s'adresse à ceux qui veulent voir de l'intérieur le langage qu'ils utilisent. Le code source du compilateur, des outils et de ce livre est public : vous pouvez tout lire, utiliser, étudier et modifier. La licence n'interdit qu'une chose, proposer Grizzly dans un produit ou un service commercial qui lui fait concurrence, et chaque version passe sous la licence Apache 2.0 deux ans après sa publication. C'est pourquoi nous disons que le code source de Grizzly est disponible, et non que Grizzly est open source. Les programmes que vous compilez avec lui sont à vous, sans aucune obligation envers le projet."
+
+#: src/introducao.md
+msgid "A participação abre em duas fases. Enquanto a linguagem está sendo definida, até a versão 1.2.0, o que mais ajuda é evidência: o relato de um defeito, um programa que compila e quebra uma garantia, um caso para a suíte de testes ou um programa para a suíte de desempenho. A partir da versão 1.2.0, mudanças no compilador, nas ferramentas e na própria linguagem são bem-vindas, cada uma revisada antes de entrar. Nas duas fases, os princípios da linguagem ficam com o autor dela. O arquivo `CONTRIBUTING.md`, no repositório, diz como participar em cada fase."
+msgstr "La participation s'ouvre en deux phases. Tant que le langage est en cours de définition, jusqu'à la version 1.2.0, ce qui aide le plus, ce sont des preuves : le signalement d'un défaut, un programme qui compile et qui rompt une garantie, un cas pour la suite de tests ou un programme pour la suite de performances. À partir de la version 1.2.0, les modifications du compilateur, des outils et du langage lui-même sont les bienvenues, chacune étant relue avant d'être intégrée. Dans les deux phases, les principes du langage restent entre les mains de son auteur. Le fichier `CONTRIBUTING.md`, dans le dépôt, explique comment participer à chaque phase."

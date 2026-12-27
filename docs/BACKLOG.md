@@ -886,13 +886,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The message says a project in C migrates easily, one module at a time (ADR-0049). The vision and the book say it; the README, which describes what is delivered, waits for import c and @export (FEAT-042). In the stage that delivers them, the README's opening and its section How Grizzly compares gain the claim, with a short example of a Grizzly module called from C, and the link to the public migration when it exists (IMP-085).
 
-### ADJ-022: The book's introduction matches the license and the phases of contribution
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-27, owner's decisions on the public launch
-- **Plan**: -
-- **Description**: The introduction of the book (docs/src/introducao.md) addresses open source developers and says that the compiler, the specification and the book are open and that contributions are welcome. With ADR-0055 and ADR-0056 the section says that the source is available to read, use, study and modify, what the project takes from outside today and the release that opens contributions of code. The owner decides the heading and the wording, since the book is his text; the three translations follow with book.py sync.
-
 ### ADJ-023: The launch article, written by the owner
 - **Priority**: high
 - **Epic**: EPIC-015
@@ -2503,3 +2496,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-27, #163
 - **Description**: The plan of the public launch, decided with the owner on 2026-12-26, named pieces that no item covered. They become EPIC-015 with FEAT-115 to FEAT-118, IMP-086, IMP-087 and ADJ-023 to ADJ-031, placed in v0.8.0, v0.9.0 and v1.0.0; the closed beta, the launch week and the article of answers come after v1.0.0 is released and stay outside a release. IMP-085 records the choice of zlib for the public migration and of cJSON for the rehearsal.
+
+### ADJ-022: The book's introduction matches the license and the phases of contribution
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Closed**: 2026-12-27, #163
+- **Description**: The introduction of the book (docs/src/introducao.md) addresses open source developers and says that the compiler, the specification and the book are open and that contributions are welcome. With ADR-0055 and ADR-0056 the section says that the source is available to read, use, study and modify, what the project takes from outside today and the release that opens contributions of code. The owner decides the heading and the wording, since the book is his text; the three translations follow with book.py sync.
