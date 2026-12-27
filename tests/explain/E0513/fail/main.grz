@@ -1,0 +1,12 @@
+import std.io;
+import std.task;
+
+void main() {
+    i32 total = 0;
+    task.Supervised workers = task.supervised();
+    workers.spawn(() => {
+        total += 1;
+    });
+    workers.join();
+    io.println("{total}");
+}

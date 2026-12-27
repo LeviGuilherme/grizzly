@@ -283,22 +283,27 @@ pub(super) fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut
                 // `@release(f)` runs first, while the fields still hold.
                 if let Some(f) = info.release.as_ref().and_then(|n| info.fns.get(n)) {
                     out.prototype(&prototype(sigs, &sigs.fns[*f]));
+                    let std = sigs.in_library(*f);
                     let f = &sigs.fns[*f].c_name;
-                    drops.insert(
-                        0,
-                        match out.live {
-                            // Once: what it releases is no longer there.
-                            true => {
-                                format!("{name} v = *x; memset(x, 0, sizeof *x); x = &v; {f}(x);")
-                            }
-                            false => format!("{f}(x);"),
-                        },
-                    );
+                    match (out.live, std) {
+                        (false, _) => drops.insert(0, format!("{f}(x);")),
+                        // The end of an element may stop it half way, and it
+                        // goes on from there: what ended is zeros.
+                        (true, true) => {
+                            drops.insert(0, format!("{f}(x);"));
+                            drops.push("memset(x, 0, sizeof *x);".into());
+                        }
+                        // Once: what it releases is no longer there.
+                        (true, false) => drops.insert(
+                            0,
+                            format!("{name} v = *x; memset(x, 0, sizeof *x); x = &v; {f}(x);"),
+                        ),
+                    }
                 }
                 if let Some(f) = info.fns.get("drop").filter(|_| info.drops) {
                     out.prototype(&prototype(sigs, &sigs.fns[*f]));
+                    let std = sigs.in_library(*f);
                     let f = &sigs.fns[*f].c_name;
-                    let std = crate::modules::is_std(&sigs.modules[info.module].key);
                     let own = match out.live && !std {
                         // A trap inside it is not a reason to run it again.
                         true => format!(

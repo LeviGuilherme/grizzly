@@ -674,7 +674,7 @@ fn function(
         e.assume_fields(fields);
     }
     e.stmts(&f.body);
-    e.leave(0);
+    e.leave(0, None);
     // A `void!E` function that reaches its end succeeded.
     if let Ty::Res(ok, _) = &info.ret {
         if **ok == Ty::Void && !matches!(f.body.last(), Some(TStmt::Return(..))) {

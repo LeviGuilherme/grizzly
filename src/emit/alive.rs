@@ -131,7 +131,8 @@ impl FnEmitter<'_> {
     /// Puts the value of a place in the list. The variable of C that has it
     /// there, when the program has a list.
     pub(super) fn alive(&mut self, place: &str, ty: &Ty) -> Option<String> {
-        if !self.sites.live {
+        // A group ends in the runtime, with the task that made it.
+        if !self.sites.live || self.sigs.is_task_group(ty) {
             return None;
         }
         let node = self.fresh("live");
@@ -158,10 +159,14 @@ impl FnEmitter<'_> {
             || self.sigs.owned_parts(ty).iter().any(|t| match t {
                 Ty::Struct(s) => {
                     let info = &self.sigs.structs[s.0];
-                    let std = crate::modules::is_std(&self.sigs.modules[info.module].key);
+                    let release = info.release.as_ref().and_then(|n| info.fns.get(n));
+                    let drop = info.fns.get("drop").filter(|_| info.drops);
                     info.kept.is_some()
                         || info.closure.is_some()
-                        || (!std && (info.drops || info.release.is_some()))
+                        || release
+                            .into_iter()
+                            .chain(drop)
+                            .any(|f| !self.sigs.in_library(*f))
                 }
                 _ => false,
             })

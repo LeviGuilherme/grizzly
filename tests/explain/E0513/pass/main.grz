@@ -1,0 +1,21 @@
+import std.io;
+import std.sync: Atomic;
+import std.task;
+
+Atomic<i32> total = {};
+
+struct Count : task.Job {
+    i32 n;
+
+    void run(Self count) {
+        _ = total.add(count.n);
+    }
+}
+
+void main() {
+    task.Supervised workers = task.supervised();
+    Count one = { .n = 1 };
+    workers.start(one);
+    workers.join();
+    io.println("{}", total.get());
+}

@@ -245,7 +245,7 @@ impl FnEmitter<'_> {
             Some(TStmt::Return(..) | TStmt::Break(_) | TStmt::Continue(_))
         );
         if !ends {
-            self.leave(last);
+            self.leave(last, None);
         }
         self.scopes.pop();
     }
@@ -348,9 +348,9 @@ impl FnEmitter<'_> {
     }
 
     /// Cleans up the resources of the open blocks from `first` on, newest
-    /// first.
-    pub(super) fn leave(&mut self, first: usize) {
-        let mut listed = None;
+    /// first. `value` is in the list since the way out began, if it is there.
+    pub(super) fn leave(&mut self, first: usize, value: Option<String>) {
+        let mut listed = value;
         for i in (first..self.scopes.len()).rev() {
             listed = self.drop_scope(i).or(listed);
         }
@@ -393,7 +393,7 @@ impl FnEmitter<'_> {
     /// Cleans up the blocks a `break` or `continue` leaves.
     pub(super) fn drop_loop(&mut self) {
         let around = self.scopes.iter().rposition(|s| s.0);
-        self.leave(around.unwrap_or(0));
+        self.leave(around.unwrap_or(0), None);
     }
 
     /// Whether `at` is known to be a place where `base`, a `str`, can be cut:
@@ -690,7 +690,7 @@ impl FnEmitter<'_> {
                 self.directive(*span);
                 match v {
                     None => {
-                        self.leave(0);
+                        self.leave(0, None);
                         self.line("return;");
                     }
                     Some(e) => {
@@ -701,8 +701,7 @@ impl FnEmitter<'_> {
                         if self.over_blocks(e) {
                             listed = self.alive(&r, &e.ty);
                         }
-                        self.leave(0);
-                        self.gone(listed);
+                        self.leave(0, listed);
                         self.line(&format!("return {r};"));
                     }
                 }
@@ -856,7 +855,7 @@ impl FnEmitter<'_> {
                 self.line("}");
             }
         }
-        self.leave(self.scopes.len() - 1);
+        self.leave(self.scopes.len() - 1, None);
         self.scopes.pop();
         self.indent -= 1;
         self.line("}");
@@ -890,7 +889,7 @@ impl FnEmitter<'_> {
             Some(TStmt::Return(..) | TStmt::Break(_) | TStmt::Continue(_))
         );
         if !ends {
-            self.leave(last);
+            self.leave(last, None);
         }
         self.scopes.pop();
         self.indent -= 1;

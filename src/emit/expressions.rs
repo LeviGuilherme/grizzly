@@ -1638,7 +1638,7 @@ impl FnEmitter<'_> {
                     }
                     _ => self.line(&format!("{r}.as.err = {t}.as.err;")),
                 }
-                self.leave(0);
+                self.leave(0, None);
                 self.line(&format!("return {r};"));
             }
         }
