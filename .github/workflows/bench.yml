@@ -35,6 +35,15 @@ on:
         required: false
         type: boolean
         default: false
+      blood:
+        description: Install Blood at the version the suite pins and measure its row too
+        required: false
+        type: boolean
+        default: false
+      args:
+        description: More arguments for the runner (for example `--quick --only hailstone`)
+        required: false
+        type: string
   workflow_call:
     inputs:
       ref:
@@ -137,13 +146,30 @@ jobs:
           mkdir "$RUNNER_TEMP/toolchain"
           tar -xf "$RUNNER_TEMP/toolchain.tar.xz" -C "$RUNNER_TEMP/toolchain" --strip-components=1
           echo "CC=$RUNNER_TEMP/toolchain/bin/clang" >> "$GITHUB_ENV"
+      # Blood comes from its public releases with its own installer, which
+      # checks the archive against the release's SHA-256 list, at the version
+      # bench/run.py pins (docs/adr/0051).
+      - name: Blood
+        if: ${{ inputs.blood }}
+        run: |
+          version="$(sed -n 's/^BLOOD_VERSION = "\(.*\)"$/\1/p' bench/run.py)"
+          curl -fsSL -o "$RUNNER_TEMP/blood-install.sh" \
+            "https://raw.githubusercontent.com/anomalyco/blood/v$version/tools/install/install.sh"
+          sh "$RUNNER_TEMP/blood-install.sh" --version "$version"
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+          "$HOME/.blood/bin/blood" --version
       - name: Measure
         if: ${{ !inputs.evaluate }}
-        run: python3 bench/run.py --save "ci-${REF//\//-}"
+        env:
+          ARGS: ${{ inputs.args }}
+        run: python3 bench/run.py ${ARGS:---save "ci-${REF//\//-}"}
       - name: Evaluate
         if: ${{ inputs.evaluate }}
-        run: python3 bench/evaluate.py --save "ci-${REF//\//-}"
+        env:
+          ARGS: ${{ inputs.args }}
+        run: python3 bench/evaluate.py ${ARGS:---save "ci-${REF//\//-}"}
       - uses: actions/upload-artifact@v4
         with:
           name: bench-report
           path: bench/results/ci-*
+          if-no-files-found: ignore
