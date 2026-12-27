@@ -1,0 +1,22 @@
+// The Blood version of text_build.grz, with Bytes, the buffer Blood builds
+// text in.
+namespace text_build
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    provide { std.sys.Host } {
+        let text = std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
+        let rounds = std.num.parse_u64(text.trim())?
+        let line = std.bytes.Bytes.new()
+        let total: u64 = 0
+        for round in 0..rounds {
+            line.clear()
+            for i in 0..200u64 {
+                line.push_str("item ")
+                line.push_u64((i.to_u32() + round.to_u32()).to_u64())
+                line.push_str(",")
+            }
+            total += line.len()
+        }
+        std.sys.Stdio.write_out("${total} ${line.len()}\n")?
+    }
+}

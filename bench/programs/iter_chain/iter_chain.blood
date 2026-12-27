@@ -1,0 +1,40 @@
+// The Blood version of iter_chain.grz. Blood's lazy iterators cannot hold a
+// closure that captures, so the chain is the loop written by hand, as in C
+// and Go.
+namespace iter_chain
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    provide { std.sys.Host } {
+        let data: [u32; 4096] = [0u32; 4096]
+        let seed: u32 = 1
+        for i in 0..4096u64 {
+            seed = seed.wrapping_mul(1664525u32).wrapping_add(1013904223u32)
+            data[i] = seed >> 16
+        }
+        let text = std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
+        let rounds = std.num.parse_u64(text.trim())?
+        let sum: u64 = 0
+        for r in 0..rounds {
+            let round = r.to_u32()
+            let limit = round % 32768
+            let skip: u32 = 8
+            let left: u32 = 2000
+            for i in 0..4096u64 {
+                if left == 0 {
+                    break
+                }
+                let x = data[i]
+                if x <= limit {
+                    continue
+                }
+                if skip > 0 {
+                    skip -= 1
+                    continue
+                }
+                sum += (x ^ round).to_u64()
+                left -= 1
+            }
+        }
+        std.sys.Stdio.write_out("${sum}\n")?
+    }
+}
