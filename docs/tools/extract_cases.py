@@ -211,7 +211,7 @@ def missing(code):
 # Functions of the standard library and of the types every program has,
 # called with a dot.
 BUILTIN_METHODS = {"len", "print", "println", "read_line", "ask_str", "bit", "with_bit", "field",
-                   "with_field", "rotl", "rotr", "wrap", "sat", "write", "open", "create", "from",
+                   "with_field", "rotl", "rotr", "trailing_zeros", "leading_zeros", "count_ones", "wrap", "sat", "write", "open", "create", "from",
                    # The collections of Chapter 16.
                    "push", "pop", "insert", "remove", "clear", "cap", "sort", "set", "append",
                    "format", "get", "has", "put", "find", "edit",

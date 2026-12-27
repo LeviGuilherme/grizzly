@@ -239,6 +239,17 @@ T rotl(count);
 /// (Chapter 4).
 T rotr(count);
 
+/// How many bits are off below the lowest bit that is on; the width of the
+/// type when the value is zero (Chapter 4).
+u32 trailing_zeros();
+
+/// How many bits are off above the highest bit that is on; the width of the
+/// type when the value is zero (Chapter 4).
+u32 leading_zeros();
+
+/// How many bits are on (Chapter 4).
+u32 count_ones();
+
 /// Replaces what a `Text` holds, with the format of `io.println`
 /// (Chapter 16).
 void!text.Error format(str format, ...);

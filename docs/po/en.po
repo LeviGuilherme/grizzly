@@ -17466,7 +17466,7 @@ msgstr "\"argument: {key}\""
 msgid "Com o texto `{\"tool\": \"search\", \"args\": {\"query\": \"urso\", \"limit\": 5}}`, a função escreve:"
 msgstr "With the text `{\"tool\": \"search\", \"args\": {\"query\": \"urso\", \"limit\": 5}}`, the function writes:"
 
-#: src/ch06-dono-unico.md src/ch24-pools.md
+#: src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch24-pools.md
 msgid "O que devolve"
 msgstr "What gives back"
 
@@ -22505,6 +22505,46 @@ msgstr "Grizzly is for people who want to see inside the language they use. The 
 #: src/introducao.md
 msgid "A participação abre em duas fases. Enquanto a linguagem está sendo definida, até a versão 1.2.0, o que mais ajuda é evidência: o relato de um defeito, um programa que compila e quebra uma garantia, um caso para a suíte de testes ou um programa para a suíte de desempenho. A partir da versão 1.2.0, mudanças no compilador, nas ferramentas e na própria linguagem são bem-vindas, cada uma revisada antes de entrar. Nas duas fases, os princípios da linguagem ficam com o autor dela. O arquivo `CONTRIBUTING.md`, no repositório, diz como participar em cada fase."
 msgstr "Participation opens in two phases. While the language is being defined, until version 1.2.0, what helps most is evidence: a report of a defect, a program that compiles and breaks a guarantee, a case for the test suite or a program for the performance suite. From version 1.2.0 on, changes to the compiler, the tools and the language itself are welcome, each one reviewed before it goes in. In both phases, the principles of the language stay with its author. The `CONTRIBUTING.md` file, in the repository, says how to take part in each phase."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Outros três métodos contam bits, e também existem em todo tipo inteiro:"
+msgstr "Three other methods count bits, and every integer type has them too:"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`x.trailing_zeros()`"
+msgstr "`x.trailing_zeros()`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Quantos bits desligados existem abaixo do primeiro bit ligado"
+msgstr "How many bits are off below the lowest bit that is on"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`x.leading_zeros()`"
+msgstr "`x.leading_zeros()`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Quantos bits desligados existem acima do último bit ligado"
+msgstr "How many bits are off above the highest bit that is on"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`x.count_ones()`"
+msgstr "`x.count_ones()`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Quantos bits estão ligados"
+msgstr "How many bits are on"
+
+#: src/ch04-conceitos-comuns.md
+msgid "// 3: o primeiro bit ligado é o bit 3\n"
+msgstr "// 3: the lowest bit that is on is bit 3\n"
+
+#: src/ch04-conceitos-comuns.md
+msgid "// 2\n"
+msgstr "// 2\n"
+
+#: src/ch04-conceitos-comuns.md
+msgid "O resultado é sempre um `u32`, e os três nunca falham. Quando o número é zero não há bit ligado para encontrar, e `trailing_zeros` e `leading_zeros` devolvem a largura do tipo, 8 num `u8` e 64 num `u64`. Num tipo com sinal, o que se conta são os bits como estão guardados: `i8 n = -1;` tem os oito bits ligados. Achar o primeiro bit ligado é o que um programa de sistemas faz o tempo todo, para saber qual interrupção chegou, qual bloco de um mapa de bits está livre ou quantos bits um número ocupa, e o processador tem uma instrução para cada uma dessas perguntas. É essa instrução que o programa usa."
+msgstr "The result is always a `u32`, and the three never fail. When the number is zero there is no bit that is on to find, and `trailing_zeros` and `leading_zeros` return the width of the type, 8 for a `u8` and 64 for a `u64`. In a signed type, what is counted are the bits as they are stored: `i8 n = -1;` has all eight bits on. Finding the lowest bit that is on is what a systems program does all the time, to know which interrupt arrived, which block of a bit map is free or how many bits a number takes, and the processor has an instruction for each of these questions. That instruction is what the program uses."
 
 #: src/ch26-concorrencia.md
 msgid "`task.group_in(allocator)`"
