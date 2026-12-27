@@ -1,4 +1,4 @@
-E0511: Travas pegas em ordens opostas, ou a mesma trava pega duas vezes
+E0511: Locks taken in opposite orders, or the same lock taken twice
 
 The Grizzly Language, Chapter 26, and Appendix C.
 
