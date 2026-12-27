@@ -2031,10 +2031,12 @@ fn build_cached(
         warning_line("CC is set; only the C compiler of the installation is supported");
     }
     let built = objects(&cc, &made.files, release, dir).map_err(Failure::Io)?;
-    let done = built.fresh && out.is_file();
-    if done && !show {
-        return Ok(());
+    if !built.fresh {
+        // The program of before is not the one of these objects, also when
+        // what follows refuses them.
+        let _ = std::fs::remove_file(out);
     }
+    let done = built.fresh && out.is_file();
     let mut sizes = None;
     if show || made.stacks.packed {
         let measured = measured(&cc, made, release, dir, &built.units)?;

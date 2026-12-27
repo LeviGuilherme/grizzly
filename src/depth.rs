@@ -34,9 +34,9 @@ pub struct Task {
     sized: bool,
 }
 
-#[derive(Default)]
 /// The functions that may reach themselves, each with the next one of the
 /// turn it is in.
+#[derive(Default)]
 pub struct Depth {
     calls: BTreeMap<usize, BTreeSet<usize>>,
     turns: HashMap<usize, usize>,
