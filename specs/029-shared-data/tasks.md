@@ -30,7 +30,7 @@
 - [X] T015 Speed beside Go (SC-005), the same machine code (SC-004), repeated runs (SC-003)
 - [X] T016 The editor, `grizzly fmt`, `grizzly help E0511` and the grammars (FR-009)
 - [X] T017 The three translations (FR-001)
-- [ ] T018 The ADR, `docs/architecture/`, the checks of the protocol, the pull request
+- [X] T018 The ADR, `docs/architecture/`, the checks of the protocol, the pull request
 
 ## Order
 

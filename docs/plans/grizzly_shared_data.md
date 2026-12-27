@@ -4,10 +4,10 @@ project: grizzly
 title: Shared data
 kind: feature
 version: v0.7.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-27T02:51:58'
-updated_at: '2026-12-27T03:32:31'
+updated_at: '2026-12-27T04:01:45'
 session_id: null
 tags: []
 supersedes: null
@@ -39,7 +39,9 @@ milestones:
   done_at: '2026-12-27'
   by: LeviGuilherme
 - name: Docs and close
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-27T02:51:58'
   by: LeviGuilherme
@@ -60,6 +62,13 @@ status_log:
 - at: '2026-12-27T03:32:31'
   by: LeviGuilherme
   note: Milestone 'Split' completed
+- at: '2026-12-27T04:01:45'
+  by: LeviGuilherme
+  note: Milestone 'Docs and close' completed
+- at: '2026-12-27T04:01:45'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 The complete detail lives in `specs/029-shared-data/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
