@@ -49,13 +49,23 @@ def plain(text, any_order):
     return sorted(lines) if any_order else lines
 
 
+# A program of the suite that counts time leaves 50 ms, as Chapter 25's does
+# before its deadline.
+MARGIN = 0.05
+again = []
+
+
 def run(exe, want, witness):
-    start = time.perf_counter()
-    wrong = once(exe, want)
-    if wrong:
+    for left in range(4, -1, -1):
+        start = time.perf_counter()
+        wrong = once(exe, want)
+        if not wrong:
+            return None
         pause = witness.longest(start, time.perf_counter())
-        wrong = f"while it ran the machine stopped for {pause * 1000:.0f} ms at most\n{wrong}"
-    return wrong
+        # Only when it counts time, ended well and printed something else.
+        if not (left and pause > MARGIN and want["time"] and wrong.startswith("exit code 0")):
+            return f"while it ran the machine stopped for {pause * 1000:.0f} ms at most\n{wrong}"
+        again.append(pause)
 
 
 def once(exe, want):
@@ -122,16 +132,19 @@ def main():
                 path = next(path.rglob("main.grz"))
             text = path.read_text(encoding="utf-8")
             if args.only in path.as_posix() and "import std.task" in text:
-                programs.append((path, expected(text)))
+                programs.append((path, expected(text) | {"time": "import std.time" in text}))
     with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(2 * (os.cpu_count() or 1)) as pool:
         for n, (path, want) in enumerate(programs):
             exe = Path(tmp) / f"p{n}.exe"
             subprocess.run([args.grizzly, "build", str(path), "-o", str(exe), "--release"], check=True)
             start = time.perf_counter()
+            again.clear()
             wrong = [w for w in pool.map(lambda _: run(exe, want, witness), range(args.runs)) if w]
             took = time.perf_counter() - start
             name = path.relative_to(ROOT / "tests/etapa-7").as_posix()
             print(f"{'FAIL' if wrong else 'ok  '} {name}: {args.runs - len(wrong)} of {args.runs}, {took:.0f} s", flush=True)
+            if again:
+                print(f"     {len(again)} run again: the machine stopped for up to {max(again) * 1000:.0f} ms", flush=True)
             if wrong:
                 failed = True
                 print(wrong[0])

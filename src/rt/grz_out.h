@@ -7,6 +7,7 @@
  * SPDX-License-Identifier: MIT-0 */
 #ifndef GRZ_OUT_H
 #define GRZ_OUT_H
+#pragma GCC system_header
 
 #include <stdarg.h>
 #include <stdio.h>
