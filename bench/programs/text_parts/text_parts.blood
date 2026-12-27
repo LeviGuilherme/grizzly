@@ -2,17 +2,34 @@
 // count of words is written by hand, since the library has none.
 namespace text_parts
 
+// The spaces of the input: those of ASCII, which the library trims, and U+3000.
+fn trim(s: str) -> str {
+    let t = s.trim()
+    loop {
+        if t.starts_with("　") {
+            t = t[3..t.len()].trim()
+        } else if t.ends_with("　") {
+            t = t[0..t.len() - 3].trim()
+        } else {
+            break
+        }
+    }
+    t
+}
+
 fn count_words(s: str) -> u64 {
     let words: u64 = 0
     let inside = false
-    for i in 0..s.len() {
+    let i: u64 = 0
+    while i < s.len() {
         let b = s.byte(i)
-        if b == ' ' || b == '\t' {
-            inside = false
-        } else if !inside {
-            inside = true
+        let wide = b == 0xE3 && i + 3 <= s.len() && s.byte(i + 1) == 0x80 && s.byte(i + 2) == 0x80
+        let space = wide || b == ' ' || (b >= '\t' && b <= '\r')
+        if !space && !inside {
             words += 1
         }
+        inside = !space
+        i += if wide { 3 } else { 1 }
     }
     words
 }
@@ -38,20 +55,20 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow, NotFound } {
         let total: u64 = 0
         for round in 0..rounds {
             for raw in settings.lines() {
-                let line = raw.trim()
+                let line = trim(raw)
                 if line.is_empty() || line.starts_with("#") || !line.contains("=") {
                     continue
                 }
                 let at = line.find("=")?
-                let key = line[0..at].trim()
-                let value = line[at + 1..line.len()].trim()
+                let key = trim(line[0..at])
+                let value = trim(line[at + 1..line.len()])
                 names += key.len()
                 if value.contains("cidade") {
                     found += 1
                 }
                 words += count_words(value)
                 for part in value.split(",") {
-                    parts += part.trim().len()
+                    parts += trim(part).len()
                 }
                 let copy = value.replace(" de ", " da antiga ")
                 total += copy.len()
