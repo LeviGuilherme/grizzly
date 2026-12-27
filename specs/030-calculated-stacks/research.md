@@ -5,14 +5,16 @@ Measured on 2026-12-27, Linux x86-64, 4 processors, Clang 18.
 ## R1. The size of each function
 
 - **Found**: `-fstack-usage` gives one line per function, also with `--release`, where the program is one unit of C. For `sensor-pipeline` with `-O2`: the task 152 bytes, `main` 440, `grz_select` 248, `grz_chan_wait` 72. A function that was put inside its caller has no line of its own, and its size is in the caller.
-- **Decision**: the graph of calls is the one of the typed program (as `src/changes.rs` and `src/locks.rs` follow it), and the sizes come from the report. A function with no line counts zero. The sum is never less than the real one, because a path of the C is a path of the program.
-- **To prove first (M1)**: that this holds for the functions the C compiler makes on its own (copies with a constant argument), on the three systems and for GCC.
+- **Decision**: the graph of calls is read from the C itself, after the preprocessor (`clang -E`), so it has the functions of the runtime, the ones that end values, and only the parts of the system it is built for. A function with no line in the report is inside its caller and counts zero. A call through a table of an interface or a `fn` goes to every function that may be there, which the compiler knows by name.
+- **Proved on Linux x86-64**: the 21 programs of tasks of the suite that end by themselves, with the C library on another stack and the stack filled before. In 156 measures, with Clang with and without optimization and with GCC, no task used more than the sum, which is 1.7 times what was used on average and at most 1,520 bytes. The only one that passes is the task of `p09` that calls itself, which cannot be calculated.
+- **Found**: without the calls through the tables of the interfaces the sum was too small for the tasks that ask an allocator for memory, so ADJ-003 is needed and not a refinement.
+- **To prove**: the same on macOS, Windows and arm64.
 
 ## R2. What the runtime and the C library use
 
 - **Found**: the largest functions of the scheduler use 248 bytes. The C library is another matter: nobody says what `fwrite` or `malloc` use, and the first call of each goes through the loader, which saves the registers on the stack.
 - **Decision**: a task of `group_in` calls the C library on the stack of the thread, not on its own. Measured with `malloc` and `free`: 8.4 ns called directly, 10.2 ns on the other stack.
-- **Decision**: the functions of the runtime are in the graph by a table in the compiler, which a test compares with the C.
+- **Found**: the runtime has two functions that call themselves: the one that asks a group and its inner groups to stop, and the one that lists the tasks of a `deadlock`. They run on the stack of the thread too.
 
 ## R3. The stack that grows stays as it is
 
@@ -27,7 +29,7 @@ Measured on 2026-12-27, Linux x86-64, 4 processors, Clang 18.
 ## R5. Windows
 
 - **Found**: tasks there are fibers, whose stack the system makes, never smaller than 64 KiB, so an allocator cannot give it.
-- **Decision**: a task of `group_in` uses, on Windows too, the change of stack written in assembly, with the limits of the stack that the system keeps for the thread changed with it. To prove first (M1).
+- **Decision**: a task of `group_in` uses, on Windows too, the change of stack written in assembly, with the limits of the stack that the system keeps for the thread changed with it. `tests/tasks/switch.c` does it alone: a thousand tasks of 2 KiB each in the memory of the program, which call the C library with 20 KB of variables. Proved on Linux; on Windows and macOS it runs in the `Tasks` workflow.
 
 ## R6. Two compilations
 

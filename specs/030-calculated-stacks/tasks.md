@@ -11,7 +11,7 @@
 
 ## Phase 3: Calculation (M3)
 - [ ] T004 Cases of rules 1, 2 and 7, seen failing
-- [ ] T005 The module of the graph, with calls through `fn` and `dyn` (ADJ-003) and the table of the runtime
+- [ ] T005 The module of the graph, read from the C, with calls through `fn` and `dyn` (ADJ-003)
 - [ ] T006 `src/driver.rs` and `src/cache.rs`: the report (IMP-007) and `--stacks`
 
 ## Phase 4: Stacks from an allocator (M4)

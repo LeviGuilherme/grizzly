@@ -45,6 +45,12 @@ jobs:
           python-version: "3.12"
       - name: Runtime of the tasks
         run: python tests/tasks/run.py --cc clang ${{ matrix.sanitizer && format('--sanitizer {0}', matrix.sanitizer) }}
+      - name: Tasks on the memory of the program
+        if: ${{ !matrix.sanitizer }}
+        shell: bash
+        run: |
+          clang -std=c11 -O2 tests/tasks/switch.c -o switch.exe ${{ runner.os != 'Windows' && '-lm' || '' }}
+          ./switch.exe
 
   # Each program of tasks of the suite, 1,000 times on Linux and 100 on the
   # others (SC-003 of specs/028-tasks-and-channels).
