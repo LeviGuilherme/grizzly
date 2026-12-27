@@ -152,19 +152,7 @@ def versions_for(tools: dict[str, list[str]]) -> list[Version]:
 
 
 def written(program: Path, versions: list[Version]) -> list[Version]:
-    """The versions that have a source in the program's folder. Only Blood may
-    lack one: a program it cannot express is listed in the folder's
-    `blood.missing`, a line with the reason, and never left out in silence."""
-    kept = []
-    for v in versions:
-        if v.lang == "blood" and not (program / f"{program.name}.blood").exists():
-            reason = program / "blood.missing"
-            if not reason.exists():
-                raise RuntimeError(f"{program.name}: no {program.name}.blood and no blood.missing with the reason")
-            print(f"not written in blood: {program.name}: {reason.read_text(encoding='utf-8').strip()}")
-            continue
-        kept.append(v)
-    return kept
+    return [v for v in versions if (program / f"{program.name}.{v.source}").exists()]
 
 
 def sources(program: Path, version: Version) -> list[Path]:

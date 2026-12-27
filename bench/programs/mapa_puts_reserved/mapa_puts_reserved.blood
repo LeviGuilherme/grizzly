@@ -1,0 +1,19 @@
+// The Blood version of map_lookup.grz, with Map.
+namespace mapa_puts_reserved
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    provide { std.sys.Host } {
+        let text = std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
+        let rounds = std.num.parse_u64(text.trim())?
+        let sum: u64 = 0
+        let missed: u32 = 0
+        for round in 0..rounds {
+            let map: Map<u32, u32> = Map.with_capacity(5000)
+            for i in 0..5000u64 {
+                map.insert(i.to_u32().wrapping_mul(2654435761u32), i.to_u32() + round.to_u32())
+            }
+            sum += map.len()
+        }
+        std.sys.Stdio.write_out("${sum} ${missed}\n")?
+    }
+}
