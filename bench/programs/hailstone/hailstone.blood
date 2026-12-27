@@ -1,4 +1,6 @@
 // The Blood version of hailstone.grz.
+namespace hailstone
+
 fn next(n: u64) -> u64 {
     if n % 2 == 0 {
         return n / 2
