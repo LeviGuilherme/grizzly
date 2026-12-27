@@ -22405,3 +22405,15 @@ msgstr ""
 "%ignore WS\n"
 "%ignore COMMENT\n"
 "```"
+
+#: src/introducao.md
+msgid "Quem vem do C e de linguagens parecidas"
+msgstr "Qui vient du C et des langages similaires"
+
+#: src/introducao.md
+msgid "Quem já escreve C, C++, C#, Java, Go ou JavaScript lê Grizzly no primeiro dia. Declarações, operadores, `if`, `while`, `for`, structs e funções se escrevem como em C, e não há macros nem headers para decorar. As regras novas são poucas e cabem em poucos capítulos: o dono único, as referências e os pools. O que muda de verdade é o que o compilador recusa, e cada recusa vem com o arquivo, a linha e a explicação."
+msgstr "Quiconque écrit déjà du C, C++, C#, Java, Go ou JavaScript lit Grizzly dès le premier jour. Les déclarations, opérateurs, `if`, `while`, `for`, les structures et les fonctions sont écrits comme en C, et il n'y a pas de macros ou d'en-têtes à décorer. Les nouvelles règles sont peu nombreuses et s'inscrivent dans quelques chapitres seulement : le propriétaire unique, les références et pools. Ce qui change vraiment, c'est ce que le compilateur rejette, et chaque refus est accompagné du fichier, de la ligne et de l'explication."
+
+#: src/introducao.md
+msgid "Quem tem um projeto em C não precisa reescrevê-lo de uma vez. Um módulo em Grizzly chama o código C que já existe e é chamado por ele, sem camada de adaptação e sem custo em execução, e o compilador gera C11 legível, compilado pelo mesmo compilador C do projeto. A migração é feita um módulo por vez, com o resto intacto, e cada módulo migrado já ganha as verificações."
+msgstr "Quiconque a un projet en C n’a pas besoin de le réécrire d’un seul coup. Un module dans Grizzly appelle du code C qui existe déjà et est appelé par celui-ci, sans couche d'adaptation et sans coût d'exécution, et le compilateur génère un C11 lisible, compilé par le même compilateur C que le projet. La migration s'effectue module par module, le reste étant intact, et chaque module migré est déjà soumis à une vérification."
