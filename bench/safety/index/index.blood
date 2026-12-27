@@ -1,0 +1,12 @@
+// The Blood version of index.grz.
+namespace index
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    provide { std.sys.Host } {
+        let text = std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
+        let values: [u32; 4] = [10, 20, 30, 40]
+        let pos = std.num.parse_u64(text.trim())?
+        let value = values[pos] // defect
+        std.sys.Stdio.write_out("${value}\n")?
+    }
+}

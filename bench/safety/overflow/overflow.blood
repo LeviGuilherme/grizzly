@@ -1,0 +1,14 @@
+// The Blood version of overflow.grz.
+namespace overflow
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    provide { std.sys.Host } {
+        let text = std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
+        let n = std.num.parse_u64(text.trim())?
+        let count: u8 = 0
+        for i in 0..n {
+            count += 1 // defect
+        }
+        std.sys.Stdio.write_out("${count}\n")?
+    }
+}
