@@ -965,13 +965,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: At the end of the launch week (ADJ-030), one article gathers the best questions of every channel with their answers, is published on the blog (FEAT-115) and is linked where the questions were asked. It is the second news of the launch and the way the owner answers without being live. Each new answer also goes into the page of the hard questions (FEAT-117).
 
-### ADJ-032: The pieces of the public launch are items of the backlog and the roadmap
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-27, owner's decisions on the public launch
-- **Plan**: -
-- **Description**: The plan of the public launch, decided with the owner on 2026-12-26, named pieces that no item covered. They become EPIC-015 with FEAT-115 to FEAT-118, IMP-086, IMP-087 and ADJ-023 to ADJ-031, placed in v0.8.0, v0.9.0 and v1.0.0; the closed beta, the launch week and the article of answers come after v1.0.0 is released and stay outside a release. IMP-085 records the choice of zlib for the public migration and of cJSON for the rehearsal.
-
 ## Epics
 
 ### EPIC-001: Stage 1: Core
@@ -2502,3 +2495,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-27, #162
 - **Description**: Owner's decisions of 2026-12-26. The rule of AGENTS.md on mentions of AI becomes a rule of authorship: a change is signed by the person who answers for it, whether written by hand or with a coding agent, so commits, pull requests and code name no tool as author, and the README says openly how Grizzly is built (ADR-0054). Contributions open in phases: until v1.2.0 the project takes reports of defects, acceptance cases and benchmark programs from outside and no change to the compiler or the language; from v1.2.0, code and proposals through the protocol; the principles stay with the owner (ADR-0055, amends ADR-0013). The license stays FSL-1.1-ALv2 and the project is called source-available, never open source (ADR-0056). Changes AGENTS.md, CONTRIBUTING.md, the README and the vision.
+
+### ADJ-032: The pieces of the public launch are items of the backlog and the roadmap
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Closed**: 2026-12-27, #163
+- **Description**: The plan of the public launch, decided with the owner on 2026-12-26, named pieces that no item covered. They become EPIC-015 with FEAT-115 to FEAT-118, IMP-086, IMP-087 and ADJ-023 to ADJ-031, placed in v0.8.0, v0.9.0 and v1.0.0; the closed beta, the launch week and the article of answers come after v1.0.0 is released and stay outside a release. IMP-085 records the choice of zlib for the public migration and of cJSON for the rehearsal.
