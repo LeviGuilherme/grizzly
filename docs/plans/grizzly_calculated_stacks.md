@@ -4,10 +4,10 @@ project: grizzly
 title: Calculated stacks
 kind: feature
 version: v0.7.0
-status: active
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-27T04:13:08'
-updated_at: '2026-12-27T04:13:08'
+updated_at: '2026-12-27T05:22:19'
 session_id: null
 tags: []
 supersedes: null
@@ -20,15 +20,25 @@ backlog_items:
 spec_dir: specs/030-calculated-stacks
 milestones:
 - name: Proof
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 - name: Book
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 - name: Calculation
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 - name: Stacks from an allocator
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 - name: Declared size
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 - name: Docs and close
   done: false
 status_log:
@@ -36,6 +46,21 @@ status_log:
   by: LeviGuilherme
   status: active
   note: Plan created
+- at: '2026-12-27T05:22:16'
+  by: LeviGuilherme
+  note: 'Milestone ''Proof'' completed: 530 measures on five machines, none above the sum'
+- at: '2026-12-27T05:22:17'
+  by: LeviGuilherme
+  note: 'Milestone ''Book'' completed: Chapters 26 and 34 and Appendix C, in four languages'
+- at: '2026-12-27T05:22:18'
+  by: LeviGuilherme
+  note: 'Milestone ''Calculation'' completed: depth and stacks, --stacks, E0512'
+- at: '2026-12-27T05:22:19'
+  by: LeviGuilherme
+  note: 'Milestone ''Stacks from an allocator'' completed: group_in on the three systems, 1.3 KiB a waiting task against 2.7 KiB of Go'
+- at: '2026-12-27T05:22:19'
+  by: LeviGuilherme
+  note: 'Milestone ''Declared size'' completed: spawn_sized and start_sized, as size and as ceiling'
 ---
 
 The complete detail lives in `specs/030-calculated-stacks/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.

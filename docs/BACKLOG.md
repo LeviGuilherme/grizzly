@@ -11,7 +11,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-038: Stack analysis and the deadlock trap
 - **Priority**: medium
 - **Epic**: EPIC-007
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-10
 - **Plan**: grizzly_calculated_stacks
 - **Description**: Stack analysis and the deadlock trap. To design in Chapter 26: a ceiling a task declares for its stack, so the build fails when the computed stack passes it.
@@ -487,7 +487,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### IMP-007: Frame sizes from the C compiler's -fstack-usage report
 - **Priority**: medium
 - **Epic**: EPIC-007
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-13, risk prototype report
 - **Plan**: grizzly_calculated_stacks
 - **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 8: the stack analysis (FEAT-038) reads frame sizes from -fstack-usage, which Clang and AVR GCC both produce, so it runs after C compilation.
@@ -785,7 +785,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### ADJ-003: Chapter 26: indirect calls, recursion through them and C callbacks in the stack rule
 - **Priority**: medium
 - **Epic**: EPIC-007
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-13, risk prototype report
 - **Plan**: grizzly_calculated_stacks
 - **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 7: a call through a fn value or an interface counts the deepest function the program stores there; recursion through such a call is recursion; a fn type that receives functions from C makes the stack incalculable unless its size is declared.
@@ -2459,6 +2459,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_competes_head_on
 - **Closed**: 2026-12-27, PR #160
 - **Description**: The opening sentence of the vision, the README, the book, the package description and the agent instructions becomes: Grizzly is a C-like systems programming language, as fast and light as C and as safe and robust as Rust. The vision names C++ and Blood next to C, Rust, Go and Rattle, each with what it does well and where Grizzly intends to be better, and puts systems and service developers beside embedded developers as primary users; firmware stays as one of the territories, not the reason to exist. Every claim of the message points to a public number: the README shows the table of the latest stage evaluation as it is, with the programs where Grizzly is behind. The message also says that a programmer of any C-like language learns Grizzly fast and that a project in C migrates easily, one module at a time (asked by the owner after the approval; proofs in FEAT-111 and IMP-085). Two decision records: Grizzly competes head-on; every claim has a public number.
+
 ### FEAT-035: Task groups with spawn and start
 - **Priority**: medium
 - **Epic**: EPIC-007
