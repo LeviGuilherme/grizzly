@@ -49,22 +49,22 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 ## v0.7.0: Tasks
 - **Status**: planned
 - **Goal**: Split work into tasks and channels with data races and lock-order errors refused; sensor-pipeline and counter-server run.
-- **Items**: FEAT-035, FEAT-036, FEAT-037, FEAT-038, FEAT-039, ADJ-003, IMP-007, IMP-022, FEAT-092, FEAT-102, FEAT-105, IMP-080, IMP-081, IMP-055, IMP-067, FEAT-107, FEAT-108, ADJ-017, IMP-083, FEAT-109, ADJ-021
+- **Items**: FEAT-035, FEAT-036, FEAT-037, FEAT-038, FEAT-039, ADJ-003, IMP-007, IMP-022, FEAT-092, FEAT-102, FEAT-105, IMP-080, IMP-081, IMP-055, IMP-067, FEAT-107, FEAT-108, ADJ-017, IMP-083, FEAT-109, ADJ-021, ADJ-032
 
 ## v0.8.0: Hardware and C
 - **Status**: planned
 - **Goal**: Program the ESP32-S3 and the Arduino Uno and mix Grizzly with C; uart-driver and heartbeat run.
-- **Items**: FEAT-040, FEAT-041, FEAT-042, FEAT-043, FEAT-044, FEAT-054, IMP-008, FEAT-060, IMP-045, FEAT-085, FEAT-086, IMP-049, IMP-051, FEAT-090, ADJ-015, ADJ-020, FEAT-111, FEAT-113
+- **Items**: FEAT-040, FEAT-041, FEAT-042, FEAT-043, FEAT-044, FEAT-054, IMP-008, FEAT-060, IMP-045, FEAT-085, FEAT-086, IMP-049, IMP-051, FEAT-090, ADJ-015, ADJ-020, FEAT-111, FEAT-113, FEAT-115, ADJ-028
 
 ## v0.9.0: Library and publishing
 - **Status**: planned
 - **Goal**: Publish packages and write network services; ranger drives counter-server and the board demonstration runs.
-- **Items**: FEAT-045, FEAT-046, FEAT-047, FEAT-048, FEAT-049, IMP-023, FEAT-087, IMP-050, FEAT-088, ADJ-013, FEAT-103, FEAT-104, FEAT-106, IMP-085, FEAT-114
+- **Items**: FEAT-045, FEAT-046, FEAT-047, FEAT-048, FEAT-049, IMP-023, FEAT-087, IMP-050, FEAT-088, ADJ-013, FEAT-103, FEAT-104, FEAT-106, IMP-085, FEAT-114, FEAT-116, IMP-086, IMP-087
 
 ## v1.0.0: The complete language
 - **Status**: planned
 - **Goal**: The nine stages of the book accepted together on Linux, macOS and Windows, built by the compiler written in Rust on the C output; the first step of the performance goal is measured and reported.
-- **Items**: IMP-024, IMP-048, ADJ-016, FEAT-112
+- **Items**: IMP-024, IMP-048, ADJ-016, FEAT-112, FEAT-117, FEAT-118, ADJ-023, ADJ-024, ADJ-025, ADJ-026, ADJ-027
 
 ## v1.1.0: The compiler in Grizzly
 - **Status**: planned
