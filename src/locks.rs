@@ -6,6 +6,8 @@
 //! A lock has the name of where it is: a variable of a module, a variable of
 //! a function, or a field of a type, one for all the values of the type. The
 //! lock that a function receives has the name of the one its caller gave.
+//! A lock that comes from a call, or from a slice that a struct keeps, may be
+//! any lock of the program: it is taken only when no other is held.
 //! Also found here: which functions may wait, for the promise of `@pure` and
 //! for `grizzly doc`.
 
@@ -26,6 +28,8 @@ enum Name {
     At((u32, u32, u32), String, bool),
     /// The parameter of the function: a lock of whoever calls it.
     Param(usize),
+    /// A lock that only running the program tells, and how it is written.
+    Any(String),
 }
 
 fn key(s: Span) -> (u32, u32, u32) {
@@ -35,7 +39,7 @@ fn key(s: Span) -> (u32, u32, u32) {
 impl Name {
     fn shown(&self) -> &str {
         match self {
-            Name::At(_, n, _) => n,
+            Name::At(_, n, _) | Name::Any(n) => n,
             Name::Param(_) => "a lock it receives",
         }
     }
@@ -63,6 +67,9 @@ struct Does {
     unseen: Option<Span>,
     waits: bool,
 }
+
+/// The locks behind the variables of a function that are references.
+type Behind = HashMap<(u32, u32, u32), Name>;
 
 /// The parts of a function that matter here.
 enum Op {
@@ -103,16 +110,20 @@ impl Locks {
         let closures = sigs.structs.iter().filter_map(|s| s.closure.as_ref());
         out.homes = closures.filter_map(|c| Some((c.f, c.home?))).collect();
         out.used = sigs.fns.all().any(|(f, _)| is_lock(sigs, f));
-        let ops: Vec<(&TFn, Vec<Op>)> = fns
+        let ops: Vec<(&TFn, Vec<Op>, Behind)> = fns
             .iter()
             .filter(|f| !is_lock(sigs, f.id))
-            .map(|f| (f, ops(sigs, f, out.used)))
+            .map(|f| {
+                let (ops, behind) = ops(sigs, f, out.used);
+                (f, ops, behind)
+            })
             .collect();
         loop {
             let mut grew = false;
-            for (f, ops) in &ops {
+            for (f, ops, behind) in &ops {
                 let mut does = out.fns.get(&f.id).cloned().unwrap_or_default();
-                ops.iter().for_each(|op| out.add(sigs, f, op, &mut does));
+                ops.iter()
+                    .for_each(|op| out.add(sigs, (f, behind), op, &mut does));
                 if out.fns.get(&f.id) != Some(&does) {
                     out.fns.insert(f.id, does);
                     grew = true;
@@ -124,12 +135,13 @@ impl Locks {
         }
     }
 
-    fn add(&self, sigs: &Sigs, f: &TFn, op: &Op, does: &mut Does) {
+    fn add(&self, sigs: &Sigs, (f, behind): (&TFn, &Behind), op: &Op, does: &mut Does) {
         let none = Does::default();
         let of = |g: &usize| self.fns.get(g).unwrap_or(&none);
         // The name in this function of a lock of one it calls: a closure has
         // the names of the function it is written in.
         let mine = |n: &Name| match n {
+            Name::At(at, ..) if behind.contains_key(at) => behind[at].clone(),
             Name::At(at, ..) => {
                 let own = f.params.iter().position(|p| {
                     let l = &f.locals[*p];
@@ -140,11 +152,14 @@ impl Locks {
                     None => n.clone(),
                 }
             }
-            Name::Param(_) => n.clone(),
+            Name::Param(_) | Name::Any(_) => n.clone(),
         };
         let given = |n: &Name, args: &[Option<Name>]| match n {
-            Name::Param(k) => args.get(*k).cloned().flatten(),
-            _ => Some(mine(n)),
+            Name::Param(k) => match args.get(*k) {
+                Some(Some(n)) => n.clone(),
+                _ => Name::Any("a lock it receives".into()),
+            },
+            _ => mine(n),
         };
         let mut by = f.id;
         while let Some(h) = self.homes.get(&by).filter(|h| **h != by) {
@@ -161,7 +176,7 @@ impl Locks {
                 if inner.unseen.is_some() {
                     does.unseen.get_or_insert(*at);
                 }
-                for n in inner.takes.keys().filter_map(|n| given(n, args)) {
+                for n in inner.takes.keys().map(|n| given(n, args)) {
                     does.takes.entry(n).or_insert(Taken { at: *at, by });
                 }
                 does.more_pairs(inner, &|n| given(n, args));
@@ -181,7 +196,7 @@ impl Locks {
                     does.unseen.get_or_insert(at);
                 }
                 for (n, taken) in &inner.takes {
-                    let Some(n) = given(n, &[]) else { continue };
+                    let n = given(n, &[]);
                     for (first, _) in held {
                         let pair = (first.clone(), n.clone());
                         does.pairs.entry(pair).or_insert(*taken);
@@ -205,7 +220,7 @@ impl Locks {
         let pairs = self.fns.values().flat_map(|d| &d.pairs);
         let mut all: Vec<Pair> = pairs
             .map(|((a, b), t)| (a, b, *t))
-            .filter(|p| matches!(p, (Name::At(..), Name::At(..), _)))
+            .filter(|(a, b, _)| ![a, b].iter().any(|n| matches!(n, Name::Param(_))))
             .collect();
         // One after the other as they are in the program: the error is at the
         // later one, and says where the first is.
@@ -215,6 +230,11 @@ impl Locks {
         let mut told: HashSet<(u32, u32, u32)> = HashSet::new();
         for (a, b, t) in all {
             if told.contains(&key(t.at)) {
+                continue;
+            }
+            if [a, b].iter().any(|n| matches!(n, Name::Any(_))) {
+                told.insert(key(t.at));
+                diags.push(any(a, b, t.at));
                 continue;
             }
             if a == b {
@@ -237,7 +257,7 @@ impl Locks {
     fn unseen(&self, sigs: &Sigs, fns: &[TFn], diags: &mut Diags) {
         let mut told = BTreeMap::new();
         for f in fns.iter().filter(|f| !is_lock(sigs, f.id)) {
-            for op in ops(sigs, f, true) {
+            for op in ops(sigs, f, true).0 {
                 let Op::Lock(held, work, at) = op else {
                     continue;
                 };
@@ -274,7 +294,9 @@ impl Locks {
     pub fn impure(&self, f: usize) -> Option<String> {
         let does = self.fns.get(&f)?;
         match does.takes.keys().next() {
-            Some(n @ Name::At(..)) => Some(format!("takes the lock `{}`", n.shown())),
+            Some(n @ (Name::At(..) | Name::Any(_))) => {
+                Some(format!("takes the lock `{}`", n.shown()))
+            }
             Some(_) => Some("takes a lock".into()),
             None => does.waits.then(|| "may wait".into()),
         }
@@ -297,6 +319,7 @@ impl Locks {
                     (*field || global).then_some(shown.as_str())
                 }
                 Name::Param(k) => Some(sigs.fns[f].params[*k].name.as_str()),
+                Name::Any(shown) => Some(shown.as_str()),
             })
             .collect();
         if !shared.is_empty() {
@@ -311,11 +334,9 @@ impl Locks {
 }
 
 impl Does {
-    fn more_pairs(&mut self, inner: &Does, name: &dyn Fn(&Name) -> Option<Name>) {
+    fn more_pairs(&mut self, inner: &Does, name: &dyn Fn(&Name) -> Name) {
         for ((a, b), t) in &inner.pairs {
-            if let (Some(a), Some(b)) = (name(a), name(b)) {
-                self.pairs.entry((a, b)).or_insert(*t);
-            }
+            self.pairs.entry((name(a), name(b))).or_insert(*t);
         }
     }
 }
@@ -364,6 +385,18 @@ fn twice(lock: &Name, at: Span) -> Diagnostic {
     }
 }
 
+fn any(held: &Name, taken: &Name, at: Span) -> Diagnostic {
+    let (a, b) = (held.shown(), taken.shown());
+    let n = match taken {
+        Name::Any(_) => b,
+        _ => a,
+    };
+    Diagnostic::new("E0511", at, format!("`{b}` is locked while `{a}` is held"))
+        .label(format!("the compiler cannot tell which lock `{n}` is"))
+        .note("it may be the one that is held, or one that is taken in the opposite order elsewhere")
+        .help("lock one after the other, or name the lock here and not through a function or a struct")
+}
+
 fn opposite(sigs: &Sigs, sources: &SourceMap, (held, taken, t): Pair, back: &[Pair]) -> Diagnostic {
     let (a, b) = (held.shown(), taken.shown());
     let mut d = Diagnostic::new(
@@ -387,17 +420,25 @@ fn opposite(sigs: &Sigs, sources: &SourceMap, (held, taken, t): Pair, back: &[Pa
         })
 }
 
-/// The variables of a function that are references, and what each names.
-fn references<'a>(stmts: &'a [TStmt], out: &mut HashMap<LocalId, &'a TExpr>) {
+/// The variables of a function that are references, and what each one is of.
+/// `None` for one that changes.
+type Refs<'a> = HashMap<LocalId, Option<&'a TExpr>>;
+
+fn references<'a>(stmts: &'a [TStmt], out: &mut Refs<'a>) {
     for s in stmts {
         match s {
             TStmt::Let(id, e, _) if matches!(e.ty, Ty::Ref(..) | Ty::Slice(..)) => {
-                out.insert(*id, e);
+                out.entry(*id).or_insert(Some(e));
+            }
+            TStmt::Assign(to, ..) if matches!(to.ty, Ty::Slice(..)) => {
+                if let TExprKind::Local(id) = to.kind {
+                    out.insert(id, None);
+                }
             }
             TStmt::ForEach {
                 var, iter, body, ..
             } => {
-                out.insert(*var, iter);
+                out.insert(*var, Some(iter));
                 references(body, out);
             }
             TStmt::If(_, a, b, _) => {
@@ -414,53 +455,60 @@ fn references<'a>(stmts: &'a [TStmt], out: &mut HashMap<LocalId, &'a TExpr>) {
 }
 
 /// The name of the lock a place is, or of the locks that are in it.
-fn name_of(
-    sigs: &Sigs,
-    f: &TFn,
-    refs: &HashMap<LocalId, &TExpr>,
-    e: &TExpr,
-    depth: usize,
-) -> Option<Name> {
+fn name_of(sigs: &Sigs, f: &TFn, refs: &Refs, e: &TExpr, depth: usize) -> Name {
     let again = |e: &TExpr| name_of(sigs, f, refs, e, depth);
+    let any = |n: &str| Name::Any(n.into());
     match &e.kind {
+        // One of many slices.
+        TExprKind::Index { base: b, .. }
+            if matches!(b.ty, Ty::Slice(..)) && matches!(b.kind, TExprKind::Index { .. }) =>
+        {
+            any("this lock")
+        }
         TExprKind::Borrow(b)
         | TExprKind::Deref(b)
         | TExprKind::Index { base: b, .. }
         | TExprKind::SliceOf { base: b, .. } => again(b),
         TExprKind::Field(b, k) => {
-            let Ty::Struct(s) = &b.ty else { return None };
+            let Ty::Struct(s) = &b.ty else {
+                return any("this lock");
+            };
             let info = &sigs.structs[s.0];
             let field = &info.fields[*k];
             // What a closure captured has the name of the variable.
-            let name = match info.closure.is_some() {
-                true => field.name.clone(),
-                false => format!("{}.{}", sigs.type_name(&b.ty), field.name),
-            };
-            Some(Name::At(key(field.span), name, true))
+            if info.closure.is_some() {
+                return Name::At(key(field.span), field.name.clone(), false);
+            }
+            let name = format!("{}.{}", sigs.type_name(&b.ty), field.name);
+            // A collection has the values its slice shows, and any other
+            // struct shows the ones of somebody else.
+            let own = sigs.modules[info.module].key.starts_with("std.");
+            match matches!(field.ty, Ty::Slice(..) | Ty::Ref(..)) && !own {
+                true => Name::Any(name),
+                false => Name::At(key(field.span), name, true),
+            }
         }
         TExprKind::Local(id) => {
             let l = &f.locals[*id];
-            if let Some(e) = refs.get(id).filter(|_| depth < 8) {
-                return name_of(sigs, f, refs, e, depth + 1);
+            match refs.get(id) {
+                Some(Some(e)) if depth < 8 => return name_of(sigs, f, refs, e, depth + 1),
+                Some(_) => return any(&l.name),
+                None => {}
             }
-            let own = f.params.iter().position(|p| p == id).filter(|k| {
-                let through = l.by_ref || matches!(l.ty, Ty::Slice(..) | Ty::Ref(..));
-                through && !sigs.fns[f.id].params[*k].captured
-            });
-            Some(match own {
-                Some(k) => Name::Param(k),
-                None => Name::At(key(l.span), l.name.clone(), false),
-            })
+            let through = l.by_ref || matches!(l.ty, Ty::Slice(..) | Ty::Ref(..));
+            match f.params.iter().position(|p| p == id) {
+                Some(k) if through && !sigs.fns[f.id].params[k].captured => Name::Param(k),
+                // The value of a case.
+                None if through && !l.pool => any(&l.name),
+                _ => Name::At(key(l.span), l.name.clone(), false),
+            }
         }
-        TExprKind::Call(g, _) => {
-            let info = &sigs.fns[*g];
-            Some(Name::At(key(info.span), format!("{}()", info.name), true))
-        }
-        _ => None,
+        TExprKind::Call(g, _) => any(&format!("{}()", sigs.fns[*g].name)),
+        _ => any("this lock"),
     }
 }
 
-fn ops(sigs: &Sigs, f: &TFn, locks: bool) -> Vec<Op> {
+fn ops(sigs: &Sigs, f: &TFn, locks: bool) -> (Vec<Op>, Behind) {
     let mut out = Vec::new();
     let mut refs = HashMap::new();
     if locks {
@@ -489,8 +537,7 @@ fn ops(sigs: &Sigs, f: &TFn, locks: bool) -> Vec<Op> {
                             TExprKind::Borrow(b) => b.span,
                             _ => a.span,
                         };
-                        let unnamed = || Name::At(key(at), "this lock".into(), false);
-                        (name(a).unwrap_or_else(unnamed), at)
+                        (name(a), at)
                     })
                     .collect();
                 if work.is_some() || known {
@@ -535,7 +582,7 @@ fn ops(sigs: &Sigs, f: &TFn, locks: bool) -> Vec<Op> {
                     }
                     _ => return,
                 };
-                let names = args.iter().map(|a| if locks { name(a) } else { None });
+                let names = args.iter().map(|a| locks.then(|| name(a)));
                 let names = std::iter::repeat_n(None, skip).chain(names).collect();
                 out.push(Op::Call(g, names, e.span));
             }
@@ -552,5 +599,20 @@ fn ops(sigs: &Sigs, f: &TFn, locks: bool) -> Vec<Op> {
     rest.sort_unstable();
     let at = sigs.fns[f.id].span;
     out.extend(rest.into_iter().map(|g| Op::Call(g, Vec::new(), at)));
-    out
+    // A closure that captures a reference names the variable.
+    let mut behind = Behind::new();
+    for (id, l) in f.locals.iter().enumerate() {
+        let known = refs.contains_key(&id) || matches!(l.ty, Ty::Slice(..) | Ty::Ref(..));
+        if locks && known && (refs.contains_key(&id) || !f.params.contains(&id)) {
+            let kind = TExprKind::Local(id);
+            let e = TExpr {
+                kind,
+                ty: l.ty.clone(),
+                span: l.span,
+                cval: None,
+            };
+            behind.insert(key(l.span), name_of(sigs, f, &refs, &e, 0));
+        }
+    }
+    (out, behind)
 }

@@ -57,7 +57,7 @@ Not in this plan: `Critical<T>` and interrupts (stage 8); what a task that fails
 ### The order of the locks
 
 9. For each function the compiler finds which locks it takes and which ones it takes while it holds another, through every function it calls. Two orders that close a cycle in the program, of two locks or more, are `E0511`, at the second one, with the place of the other. The functions do not need to run in tasks.
-10. A lock is known by its name: the global, the variable of a function, or the field of a type. Two values of one type behind the same field, or two elements of one list, are the same lock. A lock received as a parameter is the one of each caller.
+10. A lock is known by its name: the global, the variable of a function, or the field of a type. Two values of one type behind the same field, or two elements of one list, are the same lock. A lock received as a parameter is the one of each caller. A reference has the name of the lock it was made from. When only running the program tells which one it is (the result of a function, the value of a case, a slice in a struct), it may be any lock, and is `E0511` when it is taken with another.
 11. A lock taken while the same one is held is `E0511`.
 12. `sync.lock_both(&a, &b, closure)` takes two locks of the same type in one fixed order, and gives the closure both values. The same lock twice is the trap `contract`.
 13. While a lock is held, a call the compiler cannot see, of a stored `fn` or a `dyn`, is `E0511`, unless it promises `@pure`. A wait inside a lock is allowed.

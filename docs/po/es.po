@@ -22549,3 +22549,7 @@ msgstr "Con un bloqueo retenido, la misma llamada es el `E0511`, porque la funci
 #: src/ap-c-erros.md
 msgid "Travas pegas em ordens opostas, ou a mesma trava pega duas vezes"
 msgstr "Bloqueos tomados en órdenes opuestos, o el mismo bloqueo tomado dos veces"
+
+#: src/ch26-concorrencia.md
+msgid "Uma referência a uma trava tem o nome da trava de onde ela saiu. Quando só a execução diz qual é, porque a referência veio de uma função, de um `switch` ou de um slice guardado num struct, a trava pode ser qualquer uma: sozinha ela pode ser pega, mas junto com outra é o `E0511`."
+msgstr "Una referencia a un bloqueo tiene el nombre del bloqueo del que salió. Cuando solo la ejecución dice cuál es, porque la referencia vino de una función, de un `switch` o de un slice guardado en un struct, puede ser cualquier bloqueo: sin otro se puede tomar, pero junto con otro es el `E0511`."

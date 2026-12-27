@@ -586,6 +586,8 @@ void transfer(const ref Account source, const ref Account target, u32 amount) {
 
 Entregar a mesma trava nos dois lugares é o trap `contract`.
 
+Uma referência a uma trava tem o nome da trava de onde ela saiu. Quando só a execução diz qual é, porque a referência veio de uma função, de um `switch` ou de um slice guardado num struct, a trava pode ser qualquer uma: sozinha ela pode ser pega, mas junto com outra é o `E0511`.
+
 Há um caso que só aparece ao rodar: criar um grupo de dentro da closure de um `lock`, e esperar por ele ali, com uma tarefa que precisa da mesma trava. O programa para com o trap `deadlock`.
 
 ### Um array em duas partes
