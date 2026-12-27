@@ -1,0 +1,11 @@
+// Rule 19: a channel has room for one value or more.
+//
+// expect-error: E0201 @ 8
+// expect-errors: 1
+import std.sync: Channel, Sender;
+
+void main() {
+    Channel<u32, 0> ch = {};
+    Sender<u32> output = ch.sender();
+    assert(!output.send(1));
+}

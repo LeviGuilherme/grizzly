@@ -57,12 +57,16 @@ impl Checker<'_> {
             PatKind::Variant(path, _)
                 if path.last().is_some_and(|n| crate::names::is_cursor(n)) =>
             {
-                // `case text.` is a module, whose enum comes next.
-                let module = match &path[..] {
-                    [m, _] => self.sigs.modules[self.module].imports.get(m).copied(),
-                    _ => None,
+                let place = match (&path[..], ty) {
+                    // `case i32.`, where `min` and `max` come next.
+                    ([name, _], Ty::Int(it)) if name == it.name() => Place::Type(ty.clone()),
+                    // `case text.` is a module, whose enum comes next.
+                    ([m, _], _) => match self.sigs.modules[self.module].imports.get(m) {
+                        Some(module) => Place::Module(*module),
+                        None => Place::Variant(ty.clone()),
+                    },
+                    _ => Place::Variant(ty.clone()),
                 };
-                let place = module.map_or(Place::Variant(ty.clone()), Place::Module);
                 self.at_cursor(place, p.span);
                 TPat::Wild
             }
@@ -133,6 +137,24 @@ impl Checker<'_> {
                 _ => self.wrong_pattern(p, ty, "`some`"),
             },
             PatKind::Variant(path, args) => {
+                // `i32.max`: the last value of the type, as a number.
+                if let (Ty::Int(it), [name, end], None) = (ty, &path[..], args) {
+                    let value = match end.as_str() {
+                        "min" => Some(it.min()),
+                        "max" => Some(it.max()),
+                        _ => None,
+                    };
+                    if let Some(v) = value.filter(|_| name == it.name()) {
+                        let last = Span::new(
+                            p.span.file,
+                            p.span.hi as usize - end.len(),
+                            p.span.hi as usize,
+                        );
+                        let word = crate::names::Def::Member(ty.clone(), false, end.clone());
+                        crate::names::record(last, word);
+                        return TPat::Int(v);
+                    }
+                }
                 let Ty::Enum(e) = ty else {
                     return self.wrong_pattern(p, ty, "a variant");
                 };

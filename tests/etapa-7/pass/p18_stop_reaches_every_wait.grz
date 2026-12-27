@@ -1,0 +1,89 @@
+// Rules 11 to 13: `stop` asks, a wait of the group gives `false` or `none`,
+// and it reaches the groups inside and the tasks made after it.
+//
+// expect-stdout:
+// receive none
+// send false
+// slept
+// selected
+// inside
+// after true
+// what fits still goes: true 5
+// main false
+import std.io;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+import std.time;
+
+void waits(const ref Receiver<u32> input) {
+    if (input.receive() is none) {
+        io.println("receive none");
+    }
+}
+
+void fills(const ref Sender<u32> output) {
+    while (output.send(1)) {
+    }
+    io.println("send false");
+}
+
+void sleeps() {
+    task.sleep(time.min(5));
+    io.println("slept");
+}
+
+void selects(const ref Receiver<u32> input) {
+    select {
+        case input.receive() is some v {
+            io.println("{v}");
+        } else {
+            io.println("over");
+        }
+        case task.stopped() {
+            io.println("selected");
+        }
+    }
+}
+
+void has_a_group() {
+    task.Group inner = task.group();
+    inner.spawn(() => task.sleep(time.min(5)));
+    inner.join();
+    io.println("inside");
+}
+
+void main() {
+    Channel<u32, 1> idle = {};
+    Sender<u32> open = idle.sender();
+    Receiver<u32> input = idle.receiver();
+    Channel<u32, 2> full = {};
+    Receiver<u32> unread = full.receiver();
+    Sender<u32> output = full.sender();
+    // One group at a time, so the lines come in order.
+    for (k in 0..5) {
+        task.Group workers = task.group();
+        switch (k) {
+            case 0: workers.spawn(() => waits(input));
+            case 1: workers.spawn(() => fills(output));
+            case 2: workers.spawn(() => sleeps());
+            case 3: workers.spawn(() => selects(input));
+            default: workers.spawn(() => has_a_group());
+        }
+        task.sleep(time.ms(2));
+        workers.stop();
+        workers.stop();
+        workers.join();
+    }
+    task.Group late = task.group();
+    late.stop();
+    late.spawn(() => {
+        bool stopping = task.stopping();
+        io.println("after {stopping}");
+        // There is room, and then a value.
+        bool sent = open.send(5);
+        u32 got = input.receive() else 0;
+        io.println("what fits still goes: {sent} {got}");
+    });
+    late.join();
+    io.println("main {}", task.stopping());
+}

@@ -340,7 +340,7 @@ void main() {
 
 De uma dependência você só enxerga o que é `pub`. A fronteira entre pacotes é a mesma que existe entre módulos.
 
-Uma dependência é uma biblioteca: uma pasta com o seu próprio `grizzly.toml` e um `src/lib.grz`. O nome com que você a declara é o nome que ela dá a si mesma em `[package]`. `import ansi;` traz o `lib.grz` dela, e `import ansi.color;` traz o `src/color.grz`. Dentro da dependência, os caminhos de `import` são contados a partir do `src` dela, e não do seu: cada pacote só conhece os próprios módulos e as próprias dependências. As dependências de uma dependência entram no programa sem que você as declare, mas só ela as enxerga.
+Uma dependência é uma biblioteca: uma pasta com o seu próprio `grizzly.toml` e um `src/lib.grz`. O nome com que você a declara é o nome que ela dá a si mesma em `[package]`. Quando ele tem mais de uma palavra, elas são separadas por hífen, e o `import` usa sublinhado, como no nome de um arquivo: o pacote `wire-format` é importado com `import wire_format;`. `import ansi;` traz o `lib.grz` dela, e `import ansi.color;` traz o `src/color.grz`. Dentro da dependência, os caminhos de `import` são contados a partir do `src` dela, e não do seu: cada pacote só conhece os próprios módulos e as próprias dependências. As dependências de uma dependência entram no programa sem que você as declare, mas só ela as enxerga.
 
 Um programa tem um pacote de cada nome, e dois pacotes não podem depender um do outro, nem por um caminho mais longo. Esses erros, e uma dependência que não é uma biblioteca ou cuja pasta não existe, apontam a linha do arquivo de projeto que a declara:
 

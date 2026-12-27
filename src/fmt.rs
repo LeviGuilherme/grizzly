@@ -314,7 +314,21 @@ impl<'a> Printer<'a> {
     /// An opening bracket indents the lines inside it when they are lines of
     /// their own.
     fn indents(&self, o: usize) -> bool {
-        self.multiline(o)
+        self.multiline(o) && !self.holds_a_closure(o)
+    }
+
+    /// A call whose lines are only the body of the closure in it, as
+    /// `workers.spawn(() => {`: the body has one step, and `});` none.
+    fn holds_a_closure(&self, o: usize) -> bool {
+        let Some(end) = self.close[o].filter(|_| *self.tok(o) == Tok::LParen) else {
+            return false;
+        };
+        let together = |from: usize, to: usize| (from + 1..=to).all(|k| self.newlines(k) == 0);
+        (o + 1..end)
+            .take_while(|&k| self.newlines(k) == 0)
+            .find(|&k| self.is_block(k) && self.multiline(k))
+            .and_then(|b| self.close[b])
+            .is_some_and(|b| together(b, end))
     }
 
     /// The number of line breaks before token `i`: 0 keeps it on the line, 2
@@ -435,6 +449,13 @@ impl<'a> Printer<'a> {
         }
         if self.is_prefix(p) {
             return false;
+        }
+        // `[job] () => ...`, unlike the call `handlers[0](...)`.
+        if *t == Tok::LParen && *prev == Tok::RBracket {
+            let after = self.close[i]
+                .map(|c| c + 1)
+                .filter(|c| *c < self.toks.len());
+            return after.is_some_and(|c| *self.tok(c) == Tok::Arrow);
         }
         match t {
             // A piece of a constant text: `"ação"[0..2]`.
@@ -574,6 +595,12 @@ mod tests {
             fmt("struct S {\n    Entry<K, V> [N] entries;\n}\n"),
             "struct S {\n    Entry<K, V>[N] entries;\n}\n"
         );
+    }
+
+    #[test]
+    fn the_body_of_a_closure_in_a_call_has_one_step() {
+        let src = "void main() {\n    workers.spawn([tx] () => {\n        select {\n            case tx.send(1) {\n                f();\n            } else {\n                return;\n            }\n            default {\n            }\n        }\n    });\n    each(xs,\n        b => {\n            f();\n        });\n    held[0](1);\n}\n";
+        assert_eq!(fmt(src), src);
     }
 
     #[test]

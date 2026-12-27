@@ -1,0 +1,32 @@
+// Rule 10: what one call writes is never cut by another task.
+//
+// expect-stdout:
+// one line with 1 number and 2 texts: abc, defghijklmnopqrstuvwxyz
+// one line with 1 number and 2 texts: abc, defghijklmnopqrstuvwxyz
+// one line with 1 number and 2 texts: abc, defghijklmnopqrstuvwxyz
+// one line with 1 number and 2 texts: abc, defghijklmnopqrstuvwxyz
+// one line with 1 number and 2 texts: abc, defghijklmnopqrstuvwxyz
+// one line with 1 number and 2 texts: abc, defghijklmnopqrstuvwxyz
+// one line with 1 number and 2 texts: abc, defghijklmnopqrstuvwxyz
+// one line with 1 number and 2 texts: abc, defghijklmnopqrstuvwxyz
+// one line with 1 number and 2 texts: abc, defghijklmnopqrstuvwxyz
+// one line with 1 number and 2 texts: abc, defghijklmnopqrstuvwxyz
+// one line with 1 number and 2 texts: abc, defghijklmnopqrstuvwxyz
+// one line with 1 number and 2 texts: abc, defghijklmnopqrstuvwxyz
+import std.io;
+import std.task;
+
+void main() {
+    str a = "abc";
+    str b = "defghijklmnopqrstuvwxyz";
+    task.Group workers = task.group();
+    for (k in 0..4) {
+        workers.spawn(() => {
+            for (i in 0..3) {
+                io.println("one line with {} number and {} texts: {a}, {b}", 1, 2);
+                task.yield();
+            }
+        });
+    }
+    workers.join();
+}

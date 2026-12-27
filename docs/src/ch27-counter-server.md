@@ -381,13 +381,13 @@ Ninguém avisou ninguém. O encerramento percorreu o programa pelo mesmo caminho
 
 ```console
 $ grizzly test counter-server
-running 4 tests
-test command.parses_set ... ok
-test command.refuses_a_number_too_large ... ok
-test store.add_creates_and_sums ... ok
-test store.add_does_not_overflow ... ok
-
-4 passed, 0 failed
+running 5 tests
+  example.example ... ok
+  command.parses_set ... ok
+  command.refuses_a_number_too_large ... ok
+  store.add_creates_and_sums ... ok
+  store.add_does_not_overflow ... ok
+5 passed, 0 failed
 ```
 
 ```console

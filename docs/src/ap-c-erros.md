@@ -144,7 +144,7 @@ Um trap interrompe o programa no ponto em que um defeito foi detectado. Num comp
 | `shift` | Um deslocamento de bits maior ou igual ao tamanho do tipo | 4 |
 | `handle` | O handle de um valor que já saiu do pool | 24 |
 | `empty` | Um lugar de onde o valor foi retirado | 24 |
-| `stack` | Uma tarefa que precisou de mais pilha do que tem | 26 |
+| `stack` | Uma tarefa que precisou de mais pilha do que tem, ou para a qual não havia memória | 26 |
 | `deadlock` | Tarefas que esperam umas pelas outras | 26 |
 | `poisoned` | Uma trava marcada pela falha de outra tarefa | 26 |
 | `contract` | Uma chamada que não cumpre o contrato da função | 12 |

@@ -9,7 +9,7 @@ use crate::json::Json;
 
 use crate::deps::{self, Graph};
 use crate::diag::Diags;
-use crate::emit::{self, CFile};
+use crate::emit::{self, CFile, TASK_RUNTIME};
 use crate::span::SourceMap;
 use crate::{
     borrow, bounds, cache, check, doc, fields, fix, manage, modules, project, sigs, temps, watch,
@@ -1675,16 +1675,20 @@ fn build_with(files: &[CFile], out: &Path, release: bool, extra: &[&str]) -> Res
         // One unit that includes every module, with the program's functions
         // internal, so the C compiler can inline across modules.
         let mut unit = String::from("#define GRZ_SINGLE_UNIT 1\n");
-        for p in &sources {
+        let (own, modules): (Vec<_>, Vec<_>) = sources
+            .into_iter()
+            .partition(|p| p.file_name().is_some_and(|n| n == TASK_RUNTIME));
+        for p in &modules {
             let name = p.file_name().unwrap_or_default().to_string_lossy();
             unit += &format!("#include \"{name}\"\n");
         }
         let p = dir.join("grz_unit.c");
         std::fs::write(&p, unit).map_err(|e| format!("cannot write `{}`: {e}", p.display()))?;
-        sources = vec![p];
+        sources = own;
+        sources.push(p);
     }
     let mut cmd = Command::new(&cc.cmd[0]);
-    cmd.args(c_flags(&cc, release, extra));
+    cmd.args(c_flags(&cc, release, uses_tasks(files), extra));
     cmd.arg("-I").arg(&dir);
     cmd.args(&sources);
     cmd.arg("-o").arg(out);
@@ -1693,8 +1697,12 @@ fn build_with(files: &[CFile], out: &Path, release: bool, extra: &[&str]) -> Res
     c_result(&cc, result)
 }
 
+fn uses_tasks(files: &[CFile]) -> bool {
+    files.iter().any(|f| f.name == TASK_RUNTIME)
+}
+
 /// The arguments of every call of the C compiler, before the files.
-fn c_flags(cc: &CCompiler, release: bool, extra: &[&str]) -> Vec<String> {
+fn c_flags(cc: &CCompiler, release: bool, tasks: bool, extra: &[&str]) -> Vec<String> {
     let mut args: Vec<String> = cc.cmd[1..].to_vec();
     args.extend(system_flags(&cc.origin));
     let own: &[&str] = if release {
@@ -1710,7 +1718,15 @@ fn c_flags(cc: &CCompiler, release: bool, extra: &[&str]) -> Vec<String> {
         // R6 of `specs/020-diagnostics-and-tools`).
         &["-std=c11", "-g", "-O0", "-DGRZ_ERROR_PATH", "-DGRZ_DEBUG"]
     };
-    args.extend(own.iter().chain(extra).map(|s| s.to_string()));
+    // A task that ends its stack is found by touching what is below it: a
+    // large array does not step over it (ADR-0052).
+    let of_tasks: &[&str] = match tasks {
+        true if cfg!(target_os = "linux") => &["-pthread", "-fstack-clash-protection"],
+        true if cfg!(unix) => &["-pthread"],
+        _ => &[],
+    };
+    let all = own.iter().chain(of_tasks).chain(extra);
+    args.extend(all.map(|s| s.to_string()));
     if let Ok(extra) = std::env::var("GRIZZLY_CFLAGS") {
         args.extend(extra.split_whitespace().map(String::from));
     }
@@ -1794,7 +1810,7 @@ fn build_cached(files: &[CFile], out: &Path, release: bool, dir: &Path) -> Resul
     mkdir(&c_dir)?;
     mkdir(&obj_dir)?;
     cache::write_changed(&c_dir, files)?;
-    let flags = c_flags(&cc, release, &[]);
+    let flags = c_flags(&cc, release, uses_tasks(files), &[]);
     let headers: String = files
         .iter()
         .filter(|f| f.name.ends_with(".h"))
@@ -1807,9 +1823,15 @@ fn build_cached(files: &[CFile], out: &Path, release: bool, dir: &Path) -> Resul
         cc.cmd[0],
         flags.join("\0")
     );
+    let unit_of = |f: &CFile| cache::Unit {
+        source: c_dir.join(&f.name),
+        object: obj_dir.join(format!("{}.o", f.name.trim_end_matches(".c"))),
+        key: crate::sha256::hex(format!("{base}\0{}", f.text).as_bytes()),
+    };
     let units: Vec<cache::Unit> = if release {
         let mut unit = String::from("#define GRZ_SINGLE_UNIT 1\n");
-        for f in files.iter().filter(|f| f.name.ends_with(".c")) {
+        let modules = files.iter().filter(|f| f.name.ends_with(".c"));
+        for f in modules.filter(|f| f.name != TASK_RUNTIME) {
             unit += &format!("#include \"{}\"\n", f.name);
         }
         let all: String = files.iter().map(|f| f.text.as_str()).collect();
@@ -1820,20 +1842,18 @@ fn build_cached(files: &[CFile], out: &Path, release: bool, dir: &Path) -> Resul
                 text: unit,
             }],
         )?;
-        vec![cache::Unit {
+        let mut units = vec![cache::Unit {
             source: c_dir.join("grz_unit.c"),
             object: obj_dir.join("grz_unit.o"),
             key: crate::sha256::hex(format!("{base}\0{all}").as_bytes()),
-        }]
+        }];
+        units.extend(files.iter().filter(|f| f.name == TASK_RUNTIME).map(unit_of));
+        units
     } else {
         files
             .iter()
             .filter(|f| f.name.ends_with(".c"))
-            .map(|f| cache::Unit {
-                source: c_dir.join(&f.name),
-                object: obj_dir.join(format!("{}.o", f.name.trim_end_matches(".c"))),
-                key: crate::sha256::hex(format!("{base}\0{}", f.text).as_bytes()),
-            })
+            .map(unit_of)
             .collect()
     };
     let stale = cache::stale(&units);

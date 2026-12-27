@@ -1,0 +1,17 @@
+import std.io;
+import std.sync: Channel, Receiver;
+import std.time;
+
+void main() {
+    Channel<u32, 1> channel = {};
+    Receiver<u32> input = channel.receiver();
+    time.Timer timer = time.timer(time.ms(20));
+    select {
+        case input.receive() is some v {
+            io.println("{v}");
+        }
+        case timer.done() {
+            io.println("nothing came");
+        }
+    }
+}

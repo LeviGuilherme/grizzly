@@ -10,6 +10,7 @@ mod header;
 mod indirect;
 mod names;
 mod statements;
+mod tasks;
 mod values;
 
 use std::collections::{HashMap, HashSet};
@@ -31,6 +32,8 @@ use header::*;
 use indirect::*;
 pub use names::*;
 use statements::*;
+pub use tasks::TASK_RUNTIME;
+use tasks::*;
 use values::*;
 
 pub const RUNTIME: &str = include_str!("rt/grz_rt.h");
@@ -60,6 +63,9 @@ pub fn emit_program(
         name: "grz_rt.h".into(),
         text: RUNTIME.to_string(),
     }];
+    if uses_tasks(sigs) {
+        files.extend(runtime_files());
+    }
     if tests
         && sigs
             .tests()
@@ -125,14 +131,20 @@ pub fn emit_program(
         // The C entry point comes before any `#line`, so a debugger shows it
         // in the generated file and not on a line of the Grizzly source.
         if mi == sigs.entry && (tests || sigs.main_fn.is_some()) {
+            // With tasks, the others belong to each task.
+            let own = if uses_tasks(sigs) {
+                "atomic_bool grz_out_pending = false;\n"
+            } else {
+                "bool grz_out_pending = false;\ngrz_sink_t *grz_sink = NULL;\ngrz_site_t grz_site;\n#ifdef GRZ_ERROR_PATH\ngrz_err_place grz_err_ring[GRZ_ERR_RING];\nunsigned grz_err_count;\n#endif\n"
+            };
             let _ = write!(
                 text,
-                "\nbool grz_out_pending = false;\ngrz_sink_t *grz_sink = NULL;\ngrz_site_t grz_site;\nuint64_t grz_key[2] = GRZ_KEY;\n#ifdef GRZ_ERROR_PATH\ngrz_err_place grz_err_ring[GRZ_ERR_RING];\nunsigned grz_err_count;\n#endif\n#ifdef GRZ_CONSOLE\ngrz_console_t grz_console;\n#endif\n"
+                "\n{own}uint64_t grz_key[2] = GRZ_KEY;\n#ifdef GRZ_CONSOLE\ngrz_console_t grz_console;\n#endif\n"
             );
             text += &gdb_script();
         }
         if mi == sigs.entry && tests {
-            text += &test_main(sigs, &ends);
+            text += &test_main(sigs, sources, &ends);
         } else if mi == sigs.entry {
             if let Some(main) = sigs.main_fn {
                 let info = &sigs.fns[main];
@@ -149,13 +161,14 @@ pub fn emit_program(
                     ),
                     None => ("void", String::new(), ""),
                 };
+                let task = main_task(sigs, sources, info.span);
                 match &info.ret {
                     // An error that reaches `main`: written to standard
                     // error with its path, and exit code 1 (Chapter 12).
                     Ty::Res(_, err) => {
                         let _ = write!(
                             text,
-                            "\nint main({takes}) {{\n    grz_start();\n{read}    {} r = {}({args});\n    if (r.is_err) {{\n        fflush(stdout);\n        fputs(\"error: \", stderr);\n        grz_eprint_{}(r.as.err);\n        fputc('\\n', stderr);\n        grz_err_report();\n        fflush(stderr);\n    {ends}    return 1;\n    }}\n{ends}    return 0;\n}}\n",
+                            "\nint main({takes}) {{\n    grz_start();\n{task}{read}    {} r = {}({args});\n    if (r.is_err) {{\n        fflush(stdout);\n        fputs(\"error: \", stderr);\n        grz_eprint_{}(r.as.err);\n        fputc('\\n', stderr);\n        grz_err_report();\n        fflush(stderr);\n    {ends}    return 1;\n    }}\n{ends}    return 0;\n}}\n",
                             c_type(sigs, &info.ret),
                             info.c_name,
                             c_type(sigs, err)
@@ -164,7 +177,7 @@ pub fn emit_program(
                     _ => {
                         let _ = write!(
                             text,
-                            "\nint main({takes}) {{\n    grz_start();\n{read}    {}({args});\n{ends}    return 0;\n}}\n",
+                            "\nint main({takes}) {{\n    grz_start();\n{task}{read}    {}({args});\n{ends}    return 0;\n}}\n",
                             info.c_name
                         );
                     }
@@ -522,7 +535,7 @@ fn gdb_script() -> String {
 /// 1; a trap or a false `assert` exits with 101 on its own. A test that
 /// receives bytes runs through a function of one slice, with the input of the
 /// file named after it, or under the search of `--fuzz` (Chapter 20).
-fn test_main(sigs: &Sigs, ends: &str) -> String {
+fn test_main(sigs: &Sigs, sources: &SourceMap, ends: &str) -> String {
     let tests = sigs.tests();
     let is_bytes = |id: usize| sigs.fns[id].test.as_ref().is_some_and(|t| t.bytes);
     let mut out = String::new();
@@ -545,8 +558,9 @@ fn test_main(sigs: &Sigs, ends: &str) -> String {
         for (id, name) in &bytes {
             let _ = writeln!(
                 out,
-                "        if (strcmp(argv[2], {}) == 0) return grz_fuzz_main(grz_bytes_{id}, argv);",
-                c_string(name.as_bytes())
+                "        if (strcmp(argv[2], {}) == 0) {{\n    {}        return grz_fuzz_main(grz_bytes_{id}, argv);\n        }}",
+                c_string(name.as_bytes()),
+                main_task(sigs, sources, sigs.fns[*id].span)
             );
         }
         out += "        fprintf(stderr, \"no test named `%s`\\n\", argv[2]);\n        return 2;\n    }\n#endif\n";
@@ -562,6 +576,7 @@ fn test_main(sigs: &Sigs, ends: &str) -> String {
             "    if (strcmp(argv[1], {}) == 0) {{",
             c_string(name.as_bytes())
         );
+        out += &main_task(sigs, sources, sigs.fns[*id].span);
         if is_bytes(*id) {
             let _ = writeln!(out, "        grz_bytes_{id}(grz_test_input(argc, argv));");
         } else {

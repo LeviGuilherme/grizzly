@@ -1,0 +1,39 @@
+// Rule 17: a reference to what was made before the channel is sent through
+// it, and what arrives still refers to it after the channel is over.
+//
+// expect-stdout:
+// abc
+// constant
+// abc constant
+import std.io;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+import std.text: Text;
+
+void tell(const ref Sender<str> output, str word) {
+    assert(output.send(word));
+}
+
+void main() {
+    Text<8> name = "abc";
+    str[2] kept = {};
+    {
+        str word = name;
+        Channel<str, 1> words = {};
+        Receiver<str> input = words.receiver();
+        Sender<str> output = words.sender();
+        task.Group workers = task.group();
+        workers.spawn([output, word] () => {
+            tell(output, word);
+            tell(output, "constant");
+        });
+        usize k = 0;
+        for (w in input) {
+            io.println("{w}");
+            kept[k] = w;
+            k += 1;
+        }
+        workers.join();
+    }
+    io.println("{} {}", kept[0], kept[1]);
+}

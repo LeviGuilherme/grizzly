@@ -1,0 +1,93 @@
+//! What the library of tasks asks the runtime (Chapters 25 and 26): the
+//! functions of `std.mem` that `std.task`, `std.sync` and `std.time` call,
+//! and that no program can.
+
+use super::*;
+
+/// The state of a channel, as its ends refer to it.
+fn words() -> Ty {
+    Ty::Slice(Box::new(Ty::Int(IntTy::U64)), View::Const)
+}
+
+/// The function a task runs: the one of a closure, or `run`. `None` when the
+/// type is still a parameter.
+pub fn work_of(sigs: &Sigs, ty: &Ty) -> Option<usize> {
+    match ty {
+        Ty::Struct(s) if sigs.structs[s.0].closure.is_some() => {
+            sigs.structs[s.0].closure.as_ref().map(|c| c.f)
+        }
+        Ty::Struct(_) | Ty::Enum(_) => sigs.method_of(ty, "run"),
+        _ => None,
+    }
+}
+
+impl Checker<'_> {
+    /// A call of one of these functions.
+    pub(super) fn task_call(&mut self, f: TaskFn, name: &str, args: &[Expr], span: Span) -> TExpr {
+        let group = || param("group", Ty::Int(IntTy::Usize), ParamMode::Value);
+        let time = |n| param(n, Ty::Int(IntTy::U64), ParamMode::Value);
+        let (params, ret) = match f {
+            TaskFn::Select | TaskFn::Sent => unreachable!("written by `select`"),
+            TaskFn::Start => return self.task_start(args, span),
+            TaskFn::Open | TaskFn::Send | TaskFn::Receive => {
+                return self.chan_call(f, args, span);
+            }
+            TaskFn::Leave => (
+                vec![
+                    param("state", words(), ParamMode::Value),
+                    param("sends", Ty::Bool, ParamMode::Value),
+                ],
+                Ty::Void,
+            ),
+            TaskFn::Group => (vec![], Ty::Int(IntTy::Usize)),
+            TaskFn::Stop | TaskFn::Join => (vec![group()], Ty::Void),
+            TaskFn::Stopping => (vec![], Ty::Bool),
+            TaskFn::Yield => (vec![], Ty::Void),
+            TaskFn::Sleep => (vec![time("from"), time("ns")], Ty::Void),
+            TaskFn::Now => (vec![], Ty::Int(IntTy::U64)),
+            TaskFn::Tick => (vec![time("last"), time("ns")], Ty::Int(IntTy::U64)),
+        };
+        let name = format!("mem.{name}");
+        self.builtin(Builtin::Task(f), &name, &params, ret, args, span)
+    }
+
+    /// A call with the state of a channel, its data or the `T?` that has the
+    /// value, and a `bool`.
+    fn chan_call(&mut self, f: TaskFn, args: &[Expr], span: Span) -> TExpr {
+        let (value, mode, ret) = match &args[1].kind {
+            ExprKind::Borrow(held) => (held.as_ref(), ParamMode::Ref, Ty::Bool),
+            _ => (&args[1], ParamMode::ConstRef, Ty::Void),
+        };
+        let ty = self.expr(value, None).ty;
+        let params = [
+            param("state", words(), ParamMode::Value),
+            param("value", ty, mode),
+            param("flag", Ty::Bool, ParamMode::Value),
+        ];
+        self.builtin(Builtin::Task(f), "mem.channel", &params, ret, args, span)
+    }
+
+    /// `mem.task_start(group, work, priority)`: `work` is a closure with no
+    /// parameters, or a value of a type with `Job`, and the task owns it.
+    fn task_start(&mut self, args: &[Expr], span: Span) -> TExpr {
+        let [group, work, priority] = args else {
+            unreachable!("only the library calls `mem.task_start`")
+        };
+        let group = self.expr(group, Some(&Ty::Int(IntTy::Usize)));
+        let work = self.expr(work, None);
+        let work = self.consume(work);
+        let priority = self.expr(priority, Some(&Ty::Int(IntTy::I32)));
+        if [&group, &work, &priority].iter().any(|t| t.ty.is_error()) {
+            return error_expr(span);
+        }
+        if !self.fn_uses.contains(&work.ty) {
+            self.fn_uses.push(work.ty.clone());
+        }
+        let all = vec![group, work, priority];
+        texpr(
+            TExprKind::Builtin(Builtin::Task(TaskFn::Start), all),
+            Ty::Void,
+            span,
+        )
+    }
+}

@@ -1,0 +1,108 @@
+// The same work as speed.go: `speed <what> <times>` (tests/tasks/speed.py).
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+import std.text;
+import std.time;
+
+/// Answers each value that arrives.
+struct Echo : task.Job {
+    Receiver<u32> input;
+    Sender<u32> output;
+
+    void run(Self echo) {
+        while (echo.input.receive() is some v) {
+            bool sent = echo.output.send(v);
+            assert(sent);
+        }
+    }
+}
+
+/// Reads until the channel closes.
+struct Reader : task.Job {
+    Receiver<u32> input;
+
+    void run(Self reader) {
+        while (reader.input.receive() is some v) {
+            assert(v < u32.max);
+        }
+    }
+}
+
+struct Nothing : task.Job {
+    void run(Self _) {
+    }
+}
+
+struct Sleeper : task.Job {
+    void run(Self _) {
+        task.sleep(time.ms(500));
+    }
+}
+
+/// A value that goes and comes between two tasks.
+void ping(u32 times) {
+    Channel<u32, 1> there = {};
+    Channel<u32, 1> back = {};
+    task.Group group = task.group();
+    Echo echo = { .input = there.receiver(), .output = back.sender() };
+    group.start(echo);
+    Receiver<u32> answer = back.receiver();
+    {
+        Sender<u32> ask = there.sender();
+        for (i in 0..times) {
+            bool sent = ask.send(i);
+            assert(sent);
+            assert(answer.receive() is some _);
+        }
+    }
+    group.join();
+}
+
+/// Tasks created and ended, ten thousand at a time.
+void start(u32 times) {
+    for (_ in 0..times / 10_000) {
+        task.Group group = task.group();
+        for (_ in 0..10_000) {
+            Nothing nothing = {};
+            group.start(nothing);
+        }
+        group.join();
+    }
+}
+
+/// Values through a channel with room for 64.
+void stream(u32 times) {
+    Channel<u32, 64> channel = {};
+    task.Group group = task.group();
+    Reader reader = { .input = channel.receiver() };
+    group.start(reader);
+    {
+        Sender<u32> output = channel.sender();
+        for (i in 0..times) {
+            bool sent = output.send(i);
+            assert(sent);
+        }
+    }
+    group.join();
+}
+
+/// Tasks that are all asleep at once.
+void asleep(u32 times) {
+    task.Group group = task.group();
+    for (_ in 0..times) {
+        Sleeper sleeper = {};
+        group.start(sleeper);
+    }
+    group.join();
+}
+
+void!text.ParseError main(const str[] args) {
+    u32 times = try u32.parse(args[1]);
+    switch (args[0]) {
+        case "ping": ping(times);
+        case "start": start(times);
+        case "stream": stream(times);
+        case "asleep": asleep(times);
+        case _: panic("ping, start, stream or asleep");
+    }
+}

@@ -1,0 +1,44 @@
+// Rule 17: a value sent holds only references to what outlives the channel.
+//
+// expect-error: E0504 @ 14
+// expect-error: E0504 @ 20
+// expect-error: E0504 @ 34
+// expect-error: E0504 @ 43
+// expect-errors: 4
+import std.sync: Channel, Receiver, Sender;
+import std.text: Text;
+
+// Who receives is another task, and may read after this one is over.
+void tell(const ref Sender<str> output) {
+    Text<8> name = "abc";
+    assert(output.send(name));
+}
+
+void tell_or_not(const ref Sender<str> output) {
+    Text<8> name = "abc";
+    select {
+        case output.send(name) {
+        } else {
+        }
+    }
+}
+
+void main() {
+    Channel<str, 2> words = {};
+    Sender<str> output = words.sender();
+    Receiver<str> input = words.receiver();
+    tell(output);
+    tell_or_not(output);
+    {
+        Text<8> name = "abc";
+        assert(output.send(name));
+    }
+    str word = input.receive() else "";
+    assert(word.len() == 3);
+
+    // Declared after the channel, it ends before it.
+    Channel<str, 1> last = {};
+    Sender<str> end = last.sender();
+    Text<8> late = "abc";
+    assert(end.send(late));
+}

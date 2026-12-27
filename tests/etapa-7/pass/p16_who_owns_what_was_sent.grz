@@ -1,0 +1,91 @@
+// Rule 20: a value belongs to whoever receives it, to the channel while it
+// waits, and to nobody else. One that is not sent ends in the call.
+//
+// expect-stdout:
+// ends 1
+// not sent
+// ends 2
+// got 3
+// ends 3
+// over
+// ends 4
+// ends 5
+// through an end: 42
+import std.io;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+
+struct Guard : Drop {
+    u32 id;
+
+    void drop(ref Self g) {
+        io.println("ends {g.id}");
+    }
+}
+
+void nobody_receives() {
+    Channel<Guard, 2> guards = {};
+    Sender<Guard> output = guards.sender();
+    {
+        Receiver<Guard> input = guards.receiver();
+    }
+    if (!output.send({ .id = 1 })) {
+        io.println("not sent");
+    }
+    Guard? back = output.try_send({ .id = 2 });
+    assert(back is some _);
+}
+
+void left_inside() {
+    Channel<Guard, 4> guards = {};
+    Sender<Guard> output = guards.sender();
+    Receiver<Guard> input = guards.receiver();
+    assert(output.send({ .id = 3 }));
+    assert(output.send({ .id = 4 }));
+    assert(output.send({ .id = 5 }));
+    {
+        Guard g = input.receive() else {
+            return;
+        }
+        io.println("got {g.id}");
+    }
+    io.println("over");
+}
+
+struct Answers : task.Job {
+    Receiver<Sender<u32>> input;
+
+    void run(Self job) {
+        while (true) {
+            switch (job.input.receive()) {
+                case some reply: assert(reply.send(42));
+                case none: return;
+            }
+        }
+    }
+}
+
+void an_end_through_a_channel() {
+    Channel<u32, 1> answers = {};
+    Channel<Sender<u32>, 1> asks = {};
+    Receiver<Sender<u32>> input = asks.receiver();
+    Receiver<u32> answer = answers.receiver();
+    task.Group workers = task.group();
+    Answers job = { .input = input };
+    workers.start(job);
+    {
+        Sender<Sender<u32>> ask = asks.sender();
+        assert(ask.send(answers.sender()));
+    }
+    u32 said = answer.receive() else 0;
+    io.println("through an end: {said}");
+    // The end that was sent is gone with the task's turn.
+    assert(answer.receive() is none);
+    workers.join();
+}
+
+void main() {
+    nobody_receives();
+    left_inside();
+    an_end_through_a_channel();
+}

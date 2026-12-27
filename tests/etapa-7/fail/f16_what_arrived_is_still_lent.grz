@@ -1,0 +1,31 @@
+// Rule 17: what a `receive` or a `select` gives refers to what was sent.
+//
+// expect-error: E0501 @ 29
+// expect-errors: 1
+import std.sync: Channel, Receiver, Sender;
+import std.text: Text;
+
+void main() {
+    Text<8> name = "abc";
+    str word = "";
+    {
+        Channel<str, 2> words = {};
+        Sender<str> output = words.sender();
+        Receiver<str> input = words.receiver();
+        select {
+            case output.send(name) {
+            } else {
+            }
+        }
+        select {
+            case input.receive() is some w {
+                word = w;
+            } else {
+            }
+        }
+    }
+
+    // The channel is over, and `word` is not.
+    name.clear();
+    assert(word.len() == 3);
+}

@@ -1,0 +1,55 @@
+// Rule 15: a pool is lent until `join`, also through `run`, a function that
+// receives the group, and one that gives it back.
+//
+// expect-error: E0501 @ 26
+// expect-error: E0501 @ 37
+// expect-error: E0501 @ 41
+// expect-error: E0501 @ 49
+// expect-errors: 4
+import std.task;
+
+pool Marks : u32[16];
+
+void clear() {
+    Marks.clear();
+}
+
+struct Work : task.Job {
+    void run(Self work) {
+        clear();
+    }
+}
+
+void launch(ref task.Group workers) {
+    workers.spawn(() => clear());
+    // The task runs after this function returns.
+    clear();
+}
+
+task.Group made() {
+    task.Group workers = task.group();
+    workers.spawn(() => clear());
+    return workers;
+}
+
+void after(ref task.Group workers) {
+    launch(&workers);
+    assert(Marks.len() == 0);
+}
+
+void many(ref task.Group workers) {
+    for (i in 0..2) { workers.spawn(() => clear()); }
+}
+
+void main() {
+    task.Group workers = task.group();
+    Work work = {};
+    workers.start(work);
+    // `run` is not named here.
+    clear();
+    workers.join();
+    clear();
+    task.Group others = made();
+    others.join();
+    clear();
+}

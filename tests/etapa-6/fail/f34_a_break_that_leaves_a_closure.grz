@@ -9,8 +9,8 @@ void each(const u8[] bytes, void fn(u8) f) {
 void main() {
     for (i in 0..3) {
         each("ab", b => {
-                io.println("{b}");
-                break;
-            });
+            io.println("{b}");
+            break;
+        });
     }
 }

@@ -1,0 +1,16 @@
+// Rule 8: the others do not go on, and `join` does not return.
+//
+// expect-trap: bounds
+import std.io;
+import std.task;
+import std.time;
+
+void main() {
+    const u8[] few = "ab";
+    usize at = few.len();
+    task.Group workers = task.group();
+    workers.spawn(() => task.sleep(time.min(5)));
+    workers.spawn(() => io.println("{}", few[at]));
+    workers.join();
+    io.println("never");
+}

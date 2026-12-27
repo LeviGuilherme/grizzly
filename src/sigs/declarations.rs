@@ -763,17 +763,8 @@ pub(super) fn param_type(
     let mutable = view == View::Mut;
     match p.mode {
         ParamMode::Ref if mutable => (Ty::Slice(elem, View::Mut), ParamMode::Ref),
-        ParamMode::Ref => {
-            diags.push(
-                Diagnostic::new(
-                    "E0201",
-                    p.ty.span,
-                    "a `str` cannot be changed through a parameter",
-                )
-                .help("to let the function write text, pass `ref u8[]`"),
-            );
-            (Ty::Error, ParamMode::Value)
-        }
+        // The caller's variable: the function can make it another text.
+        ParamMode::Ref => (Ty::Slice(elem, view), ParamMode::Ref),
         ParamMode::ConstRef => (Ty::Slice(elem, view.read_only()), ParamMode::Value),
         ParamMode::Value if p.is_const || !mutable => {
             (Ty::Slice(elem, view.read_only()), ParamMode::Value)

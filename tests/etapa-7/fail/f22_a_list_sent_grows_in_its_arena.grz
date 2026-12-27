@@ -1,0 +1,47 @@
+// Rule 16: who receives a list may grow it, in the arena it came from, so
+// who sent it no longer asks that arena for memory.
+//
+// expect-error: E0501 @ 42
+// expect-errors: 1
+import std.list;
+import std.mem;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+
+struct Grow : task.Job {
+    Receiver<list.List<u32>> input;
+
+    void run(Self grow) {
+        switch (grow.input.receive()) {
+            case some numbers: {
+                try numbers.push(1) else {
+                    return;
+                }
+            }
+            case none: {}
+        }
+    }
+}
+
+void main() {
+    u8[256] space = {};
+    mem.Arena arena = mem.arena(&space);
+    Channel<list.List<u32>, 1> lists = {};
+    task.Group workers = task.group();
+    Grow grow = { .input = lists.receiver() };
+    workers.start(grow);
+    list.List<u32> mine = list.new(arena);
+    {
+        Sender<list.List<u32>> output = lists.sender();
+        list.List<u32> sent = list.new(arena);
+        assert(output.send(sent));
+    }
+    u32 count = 0;
+    while (count < 9) {
+        count += 1;
+        try mine.push(count) else {
+            break;
+        }
+    }
+    workers.join();
+}

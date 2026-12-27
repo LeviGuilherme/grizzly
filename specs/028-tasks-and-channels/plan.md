@@ -26,7 +26,7 @@ The first of the six plans of stage 7. Functions run at the same time in tasks, 
 
 **Constraints**: one crate, no dependencies, no `unsafe` in the compiler; tests check codes and lines, never the text; the book first
 
-**Scale/Scope**: `parser`, `sigs`, `check`, `changes`, `borrow`, `emit`, `modules`, `fmt`, `complete`, `lsp`, `explain`; `src/std/task.grz`, `sync.grz` and `time.grz`; `src/rt/grz_task.h`; Chapters 25 to 28 and Appendices A, C and E, with translations; the grammars of the editors
+**Scale/Scope**: `parser`, `sigs`, `check`, `changes`, `borrow`, `emit`, `modules`, `fmt`, `complete`, `lsp`, `explain`; `src/std/task.grz`, `sync.grz` and `time.grz`; `src/rt/grz_sched.h`; Chapters 25 to 28 and Appendices A, C and E, with translations; the grammars of the editors
 
 ## Constitution Check
 
@@ -37,7 +37,7 @@ The first of the six plans of stage 7. Functions run at the same time in tasks, 
 | III. Architecture Style: pipeline | No new phase. The split keeps the table of `tests/architecture.rs`. |
 | IV. Development Cycle | The book, then failing cases, then code, by milestone. |
 | Product requirements (TECH_SPEC) | No data race in a program that compiles; no hidden cost in a program with no task; three systems. |
-| Architecture decisions | Follows ADR-0001 to ADR-0048. Adds ADR-0049 (the scheduler, its threads and stacks, as `specs/performance-path.md` A4 asks) and ADR-0050 (channels, `select` and what crosses between tasks). |
+| Architecture decisions | Follows ADR-0001 to ADR-0048. Adds ADR-0052 (the scheduler, its threads and stacks, as `specs/performance-path.md` A4 asks) and ADR-0053 (channels, `select` and what crosses between tasks). |
 
 ## Project Structure
 
@@ -70,7 +70,7 @@ FEAT-035, FEAT-036 and IMP-055, in release v0.7.0, "Tasks". The trap `deadlock` 
 
 ### Documentation (architecture-docs, user-docs)
 
-- ADR-0049 and ADR-0050; the runtime and compiler pages of `docs/architecture/`; README.
+- ADR-0052 and ADR-0053; the runtime and compiler pages of `docs/architecture/`; README.
 - The book and its three translations.
 
 ### CI, release and observability (devops-release)

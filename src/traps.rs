@@ -42,7 +42,7 @@ const WRITTEN: &[&str] = &["overflow", "bounds", "convert", "div", "shift", "con
 pub fn sites<'a>(files: impl IntoIterator<Item = (&'a str, &'a str)>) -> Vec<Site> {
     let mut out = std::collections::BTreeSet::new();
     for (name, text) in files {
-        if !name.ends_with(".c") {
+        if !name.ends_with(".c") || name == crate::emit::TASK_RUNTIME {
             continue;
         }
         for line in text.lines() {

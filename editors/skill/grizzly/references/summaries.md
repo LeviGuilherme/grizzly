@@ -162,7 +162,7 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 - The stack of a task is calculated by the compiler. When it doesn't, it grows on demand or has a declared size, and the overflow is a trap.
 - `Atomic<T>` is good for a number, and `Mutex<T>` for any value, reached only within `lock`.
 - Locks taken in opposite orders do not compile.
-- The scheduler swaps tasks by time, and one task can take priority.
+- A long loop does not stop other tasks from running, and one task can take priority.
 - The compiler notes what each function does with pools, locks, waits and the stack. In a call through a stored `fn` or a `dyn` it assumes the worst, unless the type promises `@pure` or `@changes`.
 - In a supervised group, the trap of a task ends only with it, and whoever created the group decides what to do.
 - A global is `const`, a type of `std.sync` or a pool.

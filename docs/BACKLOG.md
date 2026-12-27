@@ -8,22 +8,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Features
 
-### FEAT-035: Task groups with spawn and start
-- **Priority**: medium
-- **Epic**: EPIC-007
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_tasks_and_channels
-- **Description**: Task groups with spawn and start.
-
-### FEAT-036: Channels and select
-- **Priority**: medium
-- **Epic**: EPIC-007
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_tasks_and_channels
-- **Description**: Channels and select.
-
 ### FEAT-037: Atomic and Mutex with lock order
 - **Priority**: medium
 - **Epic**: EPIC-007
@@ -653,13 +637,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-20, Rattle comparison
 - **Plan**: -
 - **Description**: A small neural network running on the ESP32-S3 using its vector instructions, with size and time against the same program in C.
-
-### IMP-055: Split check.rs, sigs.rs and emit.rs into folders before the translation
-- **Priority**: low
-- **Status**: in_progress
-- **Found**: 2026-12-20, review of an external analysis of v0.4.0
-- **Plan**: grizzly_tasks_and_channels
-- **Description**: At v0.4.0 check.rs has 6,601 lines, sigs.rs 4,249 and emit.rs 3,892, and five more stages add to them. A mechanical split into one folder per phase with one file per concern (expressions, statements, calls, patterns), with tests/architecture.rs still holding the phases, before the translation of stage 10 (FEAT-061), which goes module by module. No behaviour changes.
 
 ### IMP-056: A struct with two reference fields keeps their origins apart
 - **Priority**: low
@@ -2368,3 +2345,29 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-27, #162
 - **Description**: Owner's decisions of 2026-12-26. The rule of AGENTS.md on mentions of AI becomes a rule of authorship: a change is signed by the person who answers for it, whether written by hand or with a coding agent, so commits, pull requests and code name no tool as author, and the README says openly how Grizzly is built (ADR-0054). Contributions open in phases: until v1.2.0 the project takes reports of defects, acceptance cases and benchmark programs from outside and no change to the compiler or the language; from v1.2.0, code and proposals through the protocol; the principles stay with the owner (ADR-0055, amends ADR-0013). The license stays FSL-1.1-ALv2 and the project is called source-available, never open source (ADR-0056). Changes AGENTS.md, CONTRIBUTING.md, the README and the vision.
+
+### FEAT-035: Task groups with spawn and start
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_tasks_and_channels
+- **Closed**: 2026-12-27, plan grizzly_tasks_and_channels
+- **Description**: Task groups with spawn and start.
+
+### FEAT-036: Channels and select
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_tasks_and_channels
+- **Closed**: 2026-12-27, plan grizzly_tasks_and_channels
+- **Description**: Channels and select.
+
+### IMP-055: Split check.rs, sigs.rs and emit.rs into folders before the translation
+- **Priority**: low
+- **Status**: done
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: grizzly_tasks_and_channels
+- **Closed**: 2026-12-27, plan grizzly_tasks_and_channels
+- **Description**: At v0.4.0 check.rs has 6,601 lines, sigs.rs 4,249 and emit.rs 3,892, and five more stages add to them. A mechanical split into one folder per phase with one file per concern (expressions, statements, calls, patterns), with tests/architecture.rs still holding the phases, before the translation of stage 10 (FEAT-061), which goes module by module. No behaviour changes.

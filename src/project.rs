@@ -128,14 +128,21 @@ pub struct Project {
     pub mirror: Option<String>,
 }
 
-/// Whether a name can be written after `import`: letters, digits and `_`,
-/// not starting with a digit.
+/// Turns the name of a file or of a package into the one `import` uses:
+/// hyphens become underscores (FR-045).
+pub fn module_name(name: &str) -> String {
+    name.replace('-', "_")
+}
+
+/// Whether a package can have this name: letters, digits, `_` and hyphens
+/// between words, not starting with a digit. `import` writes it as the name
+/// of a file, with `_` in place of the hyphen (Chapter 14).
 pub fn valid_name(name: &str) -> bool {
-    let mut chars = name.chars();
-    chars
-        .next()
-        .is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
-        && chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
+    let word = |c: char| c.is_ascii_alphanumeric() || c == '_';
+    name.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
+        && name.ends_with(word)
+        && !name.contains("--")
+        && name.chars().all(|c| word(c) || c == '-')
 }
 
 /// Reads the project file of the folder `root`, when it has one. `display`
@@ -560,10 +567,14 @@ mod tests {
         assert_eq!(checked("[package]\nname = \"x\"\n").1, vec![1]);
         assert_eq!(checked("[package]\nversion = \"0.1.0\"\n").1, vec![1]);
         assert_eq!(checked("[dependencies]\n").1, vec![1]);
-        assert_eq!(
-            checked("[package]\nname = \"my-app\"\nversion = \"0.1.0\"\n").1,
-            vec![2]
-        );
+        let named =
+            |n: &str| checked(&format!("[package]\nname = \"{n}\"\nversion = \"0.1.0\"\n")).1;
+        for good in ["my-app", "my_app", "a-b-c", "x1"] {
+            assert!(named(good).is_empty(), "{good}");
+        }
+        for bad in ["-app", "app-", "my--app", "my app", "1app", "std", ""] {
+            assert_eq!(named(bad), vec![2], "{bad}");
+        }
     }
 
     #[test]

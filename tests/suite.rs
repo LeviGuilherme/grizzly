@@ -16,6 +16,8 @@ use std::sync::Mutex;
 struct Expect {
     exit: Option<i32>,
     stdout: Option<Vec<String>>,
+    /// `expect-any-order`: the lines of `expect-stdout` come from tasks.
+    any_order: bool,
     stderr: Option<Vec<String>>,
     stdin: Vec<String>,
     trap: Option<String>,
@@ -47,7 +49,9 @@ fn parse_directives(src: &str) -> Expect {
             break;
         };
         let rest = rest.trim();
-        if let Some(v) = rest.strip_prefix("expect-exit:") {
+        if rest == "expect-any-order" {
+            e.any_order = true;
+        } else if let Some(v) = rest.strip_prefix("expect-exit:") {
             e.exit = v.trim().parse().ok();
         } else if let Some(v) = rest.strip_prefix("test-args:") {
             e.args = v.split_whitespace().map(String::from).collect();
@@ -365,7 +369,11 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
             // show.
             let plain = |s: &str| -> Vec<String> {
                 let lines = s.trim_end().lines();
-                lines.map(|l| l.trim_end().to_string()).collect()
+                let mut lines: Vec<String> = lines.map(|l| l.trim_end().to_string()).collect();
+                if exp.any_order {
+                    lines.sort();
+                }
+                lines
             };
             if plain(&got) != plain(&want) {
                 return Err(format!(
