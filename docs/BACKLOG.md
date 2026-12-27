@@ -450,6 +450,38 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The compiler, a single Rust crate with no dependencies (ADR-0002), built for WebAssembly and run in a page of the site with no server: the visitor edits Grizzly and sees the errors, with code and line, and the C11 the compiler emits, as they type. It also proves the readable C the message claims. Running the program needs a C compiler in the browser or a server and is studied apart. The pairs of the side-by-side page (FEAT-113) open in it, and grizzly port (FEAT-112) later runs in it, so a visitor pastes C and gets Grizzly with a mark at each place C did not say who owns a pointer or how long an array is.
 
+### FEAT-115: The site of the language at grizzly-lang.org, with a home, the book and a blog
+- **Priority**: high
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: The language has its own domain, grizzly-lang.org (owner's decision; the name was checked and the domain registered on 2026-12-26, and the organization grizzly-lang exists on GitHub). The site has a home with the sentence of the message, the table of the latest stage evaluation as it is, the install line and a first program; the book in its four languages; and a blog with a feed, where the articles of the launch and of each release are published. The addresses the book has today redirect to it, the company's subdomain redirects to it, and the footer names the company as the home of the project. The pages of FEAT-113, FEAT-114, FEAT-116 and FEAT-117 live in it. It is built and published by CI, as the book is today. The domain is registered by the owner, who sets its DNS when the site exists, the only step a session cannot take.
+
+### FEAT-116: A page of what Grizzly guarantees and what it does not
+- **Priority**: medium
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: The message says as safe and robust as Rust (ADR-0049). One page of the site lists each guarantee of the language in a line, with the paragraph of the specification that states it (FEAT-107, FEAT-108) and the cases of the acceptance suite and of the safety set that hold the compiler to it, and says how a failed check ends: a refusal at compile time or a trap that names the file and line. It lists with the same care what is outside the guarantees, such as code inside unsafe (FEAT-041), C called through import c (FEAT-042) and errors of logic. Every line links to something a reader can run. It is the page the challenge to the guarantees points to (FEAT-118).
+
+### FEAT-117: A page of the hard questions, answered in writing
+- **Priority**: high
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: The questions a launch always brings, each with a short answer and a link to the record or the number behind it: the license, and why Grizzly is source-available and not open source (ADR-0056); how it is built, with coding agents under a written process in which the owner approves each plan and accepts each release (ADR-0054, the README); a single maintainer, and what the project does about it; who can contribute and from when (ADR-0055); whether it is ready for production; and why not C, C++, Rust, Zig, Go, Blood or Rattle, each with what that language does well and the numbers of the evaluation. Nobody answers live at the launch, so every answer given anywhere points to this page, and a question it did not foresee comes back into it (ADJ-031).
+
+### FEAT-118: Break Grizzly, a standing public challenge to the guarantees
+- **Priority**: medium
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: A public challenge with no end date: bring a program the compiler accepts, with no unsafe and no C, that reads or writes memory it should not, races on data or behaves in a way the book does not define. A page of the site says what counts (FEAT-116), how to report it, as an issue with the program, which is what CONTRIBUTING.md takes from outside in its first phase (ADR-0055), and the time within which a report gets its first answer. A report that holds becomes a bug with a failing case in the acceptance suite, is fixed, and is listed on the page with the name of who found it. It opens with the closed beta (ADJ-029).
+
 ## Improvements
 
 ### IMP-001: Code-sign the Windows setup.exe
@@ -731,12 +763,29 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: A test names a limit, such as no allocation on the heap or a number of steps, and grizzly test fails it with a located error when the limit is passed, so a program proves in its tests that a path does not allocate. Blood has it as a budget on a test.
 
-### IMP-085: A public migration of an existing C project, one module at a time
+### IMP-085: A public migration of zlib, one module at a time, after a rehearsal with cJSON
 - **Priority**: medium
+- **Epic**: EPIC-015
 - **Status**: open
 - **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
 - **Plan**: -
-- **Description**: The message says a project in C migrates easily (ADR-0049) and every claim has a public number (ADR-0050). A small, known, open C project is migrated to Grizzly one module at a time with import c and @export (FEAT-042), keeping its own tests passing after each module, and the result is published next to bench/ with its method: the lines changed per module, the time each took, the defects the compiler refused and the speed and size before and after. After stage 8.
+- **Description**: The message says a project in C migrates easily (ADR-0049) and every claim has a public number (ADR-0050). A small, known, open C project is migrated to Grizzly one module at a time with import c and @export (FEAT-042), keeping its own tests passing after each module, and the result is published next to bench/ with its method: the lines changed per module, the time each took, the defects the compiler refused and the speed and size before and after. After stage 8. The owner chose the projects on 2026-12-26. zlib is the public migration: about 13,000 lines in 15 modules, its own tests (example, minigzip, infcover), a library almost every system carries and a public history of memory defects, each of which is tried against the Grizzly version and listed as refused at compile time or stopped by a located trap. cJSON comes first as a rehearsal that is not announced: about 4,700 lines in two files, with its tests and fuzzers, small enough to show what the language and import c still lack before the public migration starts.
+
+### IMP-086: The published times reproduced with one command, and a guide to bring a benchmark
+- **Priority**: high
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: The message says as fast and light as C, and every claim has a public number (ADR-0050). A number is believed when the reader gets it on their own machine. One command, shown at the top of bench/README.md and on the site, builds the suite in every language installed, runs it and prints the reader's table beside the published one. A guide says how to propose a program for the suite or a defect for the safety set, with the rules the suite already follows: the same work in every language, each written as an ordinary programmer of that language would. The challenge Bring your benchmark is that guide made public: a program where Grizzly loses enters the suite, and the report shows the loss. Programs for the suite are what CONTRIBUTING.md takes from outside in its first phase (ADR-0055).
+
+### IMP-087: Grizzly where developers already look: Compiler Explorer, the extension stores and the package managers
+- **Priority**: medium
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: Before the launch the language is present in the places a developer tries one without installing it or installs it the usual way. Compiler Explorer lists Grizzly with the C it emits; this needs a pull request in that project's repository, which only the owner opens or authorizes (AGENTS.md, section 3). The VS Code extension is published on the Marketplace and on Open VSX at every release; publishing is manual today (editors/vscode/PUBLISHING.md), so confirm it is published and make the release workflow do it. A package in the AUR, next to Homebrew, winget and .deb (FEAT-052). Each place links to grizzly-lang.org (FEAT-115).
 
 ## Adjustments
 
@@ -814,12 +863,77 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The message says a project in C migrates easily, one module at a time (ADR-0049). The vision and the book say it; the README, which describes what is delivered, waits for import c and @export (FEAT-042). In the stage that delivers them, the README's opening and its section How Grizzly compares gain the claim, with a short example of a Grizzly module called from C, and the link to the public migration when it exists (IMP-085).
 
-### ADJ-022: The book's introduction matches the license and the phases of contribution
-- **Priority**: medium
+### ADJ-023: The launch article, written by the owner
+- **Priority**: high
+- **Epic**: EPIC-015
 - **Status**: open
 - **Found**: 2026-12-27, owner's decisions on the public launch
 - **Plan**: -
-- **Description**: The introduction of the book (docs/src/introducao.md) addresses open source developers and says that the compiler, the specification and the book are open and that contributions are welcome. With ADR-0055 and ADR-0056 the section says that the source is available to read, use, study and modify, what the project takes from outside today and the release that opens contributions of code. The owner decides the heading and the wording, since the book is his text; the three translations follow with book.py sync.
+- **Description**: One article of 1,500 to 2,500 words, the link every channel of the launch points to: why another systems language, what Grizzly is in one program, the table of the evaluation with the programs where it is behind, the migration of zlib (IMP-085), how the language is built, what it does not do yet and how to try it in a minute. The owner writes it, since he signs it; a session brings the outline, the numbers and a review. Published on the blog (FEAT-115) in English first, then in the other three languages of the book.
+
+### ADJ-024: A short video of the language
+- **Priority**: medium
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: Two to three minutes for the home of the site, the README and the posts of the launch: a defect that C compiles and that corrupts memory in silence, the same code in Grizzly, the refusal or the trap with its file and line, and the same guarantee on a board (FEAT-040). Every program shown is a case of the book or of the side-by-side page (FEAT-113), so what the video shows is checked in CI.
+
+### ADJ-025: A press kit page
+- **Priority**: low
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: One page of the site (FEAT-115) for whoever writes about the language: the logo and the icon of docs/brand in the formats a publication needs, the sentence of the message, three numbers of the latest evaluation with their source, screenshots of the editor and of a trap, a paragraph about the project and its owner, the trademark policy (TRADEMARKS.md) and one address for contact.
+
+### ADJ-026: The community's home: GitHub Discussions, a code of conduct and labelled issues
+- **Priority**: high
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: Owner's decision: the only home of the community is GitHub Discussions, which is asynchronous. There is no chat server, and the owner answers nowhere live. Discussions is turned on with its categories (questions, ideas, what people built, the two challenges) and a pinned post that says the time within which a question gets an answer. The repository gains a code of conduct, which it does not have, issue forms for a defect and for a report of the challenge (FEAT-118), and labels for the issues a newcomer can take in the first phase of contributions (ADR-0055). Nothing is posted in the owner's name by anyone but him: an answer may be drafted for him, and he posts it.
+
+### ADJ-027: The README in the order a visitor reads, and the repository's description, topics and site
+- **Priority**: medium
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: The repository page is where most visitors of a launch land. The README opens with the sentence of the message, one program with its trap, the install line, the table of the evaluation and the links to the site, the playground and the book; the reference of the commands goes below them or to the book. The repository's description becomes the sentence of the message (today it says Programming Language), its topics are filled (today there are none), its site is grizzly-lang.org (FEAT-115) and its social preview image uses the logo.
+
+### ADJ-028: Decide when the repository moves to the grizzly-lang organization
+- **Priority**: high
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: The organization grizzly-lang exists on GitHub and is empty; the repository lives under the owner's account. Its address is written in install.sh, the installers, the README, the book, the workflows that publish the book and the releases, the VS Code extension and the agent instructions, whose section 3 names the only repository the project writes to. GitHub redirects a repository's old address after a transfer, but the address of the book published on GitHub Pages changes with the owner of the repository. Decide whether and when it moves, before the site (FEAT-115) and the closed beta (ADJ-029), so that no public link is born with an address that changes later, and list what changes with it. A decision record.
+
+### ADJ-029: A closed beta before the launch
+- **Priority**: high
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: After v1.0.0 is released and before anything is announced, 10 to 20 invited people who write C and firmware, Rust, C++ and Go use the language for two to three weeks. Each is asked to install it, follow the guide for people who come from C (FEAT-111), write a small program of their own, try to break a guarantee (FEAT-118) and read the launch article (ADJ-023). The launch waits for three things: every report closed or documented; from the install line to a first program running in under 10 minutes on Linux, macOS and Windows; and at least 5 programs written by people outside the project. The owner invites; the reports arrive as issues and in Discussions (ADJ-026).
+
+### ADJ-030: The launch week, with nobody live
+- **Priority**: medium
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: The order of the announcement, once the gate of the closed beta is passed (ADJ-029). Tuesday morning: the launch article (ADJ-023) on Hacker News as an ordinary link, not as Show HN, which expects the author in the conversation, and on r/ProgrammingLanguages with the semantics and the memory model. Wednesday: r/C_Programming and r/embedded with the migration (IMP-085) and the board, and r/programming with the article. Thursday: the communities in Portuguese, Spanish and French, each with the book in its language, and short threads on X and Bluesky. Friday: newsletters and people who make videos, with the numbers of the week. Each post is written before the week and posted by the owner. Nobody answers live: the questions are collected and answered in writing (ADJ-031). The Rust forums wait for a technical article that compares the two languages with respect.
+
+### ADJ-031: The article Answers to the launch questions
+- **Priority**: medium
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: At the end of the launch week (ADJ-030), one article gathers the best questions of every channel with their answers, is published on the blog (FEAT-115) and is linked where the questions were asked. It is the second news of the launch and the way the owner answers without being live. Each new answer also goes into the page of the hard questions (FEAT-117).
 
 ## Epics
 
@@ -906,6 +1020,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-10
 - **Description**: After v1.0.0 the compiler is translated faithfully to Grizzly, as a stress test of pools and collections: the same C and diagnostics as the Rust compiler for every case, and a fixed point building itself. specs/performance-path.md, stage 10; ADR-0019.
+
+### EPIC-015: The public launch
+- **Priority**: high
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Description**: The language is announced once, after v1.0.0 and a closed beta, and nobody answers live (owner's decisions of 2026-12-26). The launch is built to run alone: every claim of the message (ADR-0049) has a piece that proves it (ADR-0050), and every question has a written answer. This epic holds the pieces that belong to no stage. The others are already items: the specification (FEAT-107, FEAT-108), the guide for people who come from C (FEAT-111), the side-by-side page (FEAT-113), the playground (FEAT-114), grizzly port (FEAT-112), the migration of a C project (IMP-085), the study of agent-written programs (IMP-048), the agent tool server (IMP-050) and the v1.0.0 performance report (IMP-024).
 
 ## Closed
 
@@ -2371,3 +2491,19 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_tasks_and_channels
 - **Closed**: 2026-12-27, plan grizzly_tasks_and_channels
 - **Description**: At v0.4.0 check.rs has 6,601 lines, sigs.rs 4,249 and emit.rs 3,892, and five more stages add to them. A mechanical split into one folder per phase with one file per concern (expressions, statements, calls, patterns), with tests/architecture.rs still holding the phases, before the translation of stage 10 (FEAT-061), which goes module by module. No behaviour changes.
+
+### ADJ-032: The pieces of the public launch are items of the backlog and the roadmap
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Closed**: 2026-12-27, #163
+- **Description**: The plan of the public launch, decided with the owner on 2026-12-26, named pieces that no item covered. They become EPIC-015 with FEAT-115 to FEAT-118, IMP-086, IMP-087 and ADJ-023 to ADJ-031, placed in v0.8.0, v0.9.0 and v1.0.0; the closed beta, the launch week and the article of answers come after v1.0.0 is released and stay outside a release. IMP-085 records the choice of zlib for the public migration and of cJSON for the rehearsal.
+
+### ADJ-022: The book's introduction matches the license and the phases of contribution
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Closed**: 2026-12-27, #163
+- **Description**: The introduction of the book (docs/src/introducao.md) addresses open source developers and says that the compiler, the specification and the book are open and that contributions are welcome. With ADR-0055 and ADR-0056 the section says that the source is available to read, use, study and modify, what the project takes from outside today and the release that opens contributions of code. The owner decides the heading and the wording, since the book is his text; the three translations follow with book.py sync.
