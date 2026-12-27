@@ -20005,10 +20005,6 @@ msgstr ""
 "```"
 
 #: src/ch14-modulos.md
-msgid "Uma dependência é uma biblioteca: uma pasta com o seu próprio `grizzly.toml` e um `src/lib.grz`. O nome com que você a declara é o nome que ela dá a si mesma em `[package]`. `import ansi;` traz o `lib.grz` dela, e `import ansi.color;` traz o `src/color.grz`. Dentro da dependência, os caminhos de `import` são contados a partir do `src` dela, e não do seu: cada pacote só conhece os próprios módulos e as próprias dependências. As dependências de uma dependência entram no programa sem que você as declare, mas só ela as enxerga."
-msgstr "Une dépendance est une bibliothèque : un dossier avec son propre `grizzly.toml` et un `src/lib.grz`. Le nom avec lequel vous la déclarez est le nom qu'elle se donne dans `[package]`. `import ansi;` apporte son `lib.grz`, et `import ansi.color;` apporte son `src/color.grz`. À l'intérieur de la dépendance, les chemins d'`import` partent de son `src`, et non du vôtre : chaque package ne connaît que ses propres modules et ses propres dépendances. Les dépendances d'une dépendance entrent dans le programme sans que vous les déclariez, mais seule elle les voit."
-
-#: src/ch14-modulos.md
 msgid "Um programa tem um pacote de cada nome, e dois pacotes não podem depender um do outro, nem por um caminho mais longo. Esses erros, e uma dependência que não é uma biblioteca ou cuja pasta não existe, apontam a linha do arquivo de projeto que a declara:"
 msgstr "Un programme a un package de chaque nom, et deux packages ne peuvent pas dépendre l'un de l'autre, pas même par un chemin plus long. Ces erreurs, et une dépendance qui n'est pas une bibliothèque ou dont le dossier n'existe pas, indiquent la ligne du fichier de projet qui la déclare :"
 
@@ -22489,3 +22485,7 @@ msgstr ""
 "%ignore WS\n"
 "%ignore COMMENT\n"
 "```"
+
+#: src/ch14-modulos.md
+msgid "Uma dependência é uma biblioteca: uma pasta com o seu próprio `grizzly.toml` e um `src/lib.grz`. O nome com que você a declara é o nome que ela dá a si mesma em `[package]`. Quando ele tem mais de uma palavra, elas são separadas por hífen, e o `import` usa sublinhado, como no nome de um arquivo: o pacote `wire-format` é importado com `import wire_format;`. `import ansi;` traz o `lib.grz` dela, e `import ansi.color;` traz o `src/color.grz`. Dentro da dependência, os caminhos de `import` são contados a partir do `src` dela, e não do seu: cada pacote só conhece os próprios módulos e as próprias dependências. As dependências de uma dependência entram no programa sem que você as declare, mas só ela as enxerga."
+msgstr "Une dépendance est une bibliothèque : un dossier avec son propre `grizzly.toml` et un `src/lib.grz`. Le nom avec lequel vous la déclarez est le nom qu'elle se donne dans `[package]`. Lorsqu'il comporte plusieurs mots, ils sont séparés par un trait d'union, et `import` utilise un trait de soulignement, comme dans le nom d'un fichier : le package `wire-format` est importé avec `import wire_format;`. `import ansi;` lui amène `lib.grz`, et `import ansi.color;` lui amène `src/color.grz`. Au sein de la dépendance, les chemins de `import` sont comptés à partir de son `src`, pas à partir du vôtre : chaque package ne connaît que ses propres modules et ses propres dépendances. Les dépendances d'une dépendance entrent dans le programme sans que vous les déclariez, mais seul le programme les voit."

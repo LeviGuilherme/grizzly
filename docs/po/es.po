@@ -20005,10 +20005,6 @@ msgstr ""
 "```"
 
 #: src/ch14-modulos.md
-msgid "Uma dependência é uma biblioteca: uma pasta com o seu próprio `grizzly.toml` e um `src/lib.grz`. O nome com que você a declara é o nome que ela dá a si mesma em `[package]`. `import ansi;` traz o `lib.grz` dela, e `import ansi.color;` traz o `src/color.grz`. Dentro da dependência, os caminhos de `import` são contados a partir do `src` dela, e não do seu: cada pacote só conhece os próprios módulos e as próprias dependências. As dependências de uma dependência entram no programa sem que você as declare, mas só ela as enxerga."
-msgstr "Una dependencia es una biblioteca: una carpeta con su propio `grizzly.toml` y un `src/lib.grz`. El nombre con que la declaras es el nombre que ella se da en `[package]`. `import ansi;` trae su `lib.grz`, e `import ansi.color;` trae su `src/color.grz`. Dentro de la dependencia, las rutas de `import` se cuentan desde su `src`, y no desde el tuyo: cada paquete solo conoce sus propios módulos y sus propias dependencias. Las dependencias de una dependencia entran en el programa sin que las declares, pero solo ella las ve."
-
-#: src/ch14-modulos.md
 msgid "Um programa tem um pacote de cada nome, e dois pacotes não podem depender um do outro, nem por um caminho mais longo. Esses erros, e uma dependência que não é uma biblioteca ou cuja pasta não existe, apontam a linha do arquivo de projeto que a declara:"
 msgstr "Un programa tiene un paquete de cada nombre, y dos paquetes no pueden depender uno del otro, ni siquiera por un camino más largo. Estos errores, y una dependencia que no es una biblioteca o cuya carpeta no existe, señalan la línea del archivo del proyecto que la declara:"
 
@@ -22489,3 +22485,7 @@ msgstr ""
 "%ignore WS\n"
 "%ignore COMMENT\n"
 "```"
+
+#: src/ch14-modulos.md
+msgid "Uma dependência é uma biblioteca: uma pasta com o seu próprio `grizzly.toml` e um `src/lib.grz`. O nome com que você a declara é o nome que ela dá a si mesma em `[package]`. Quando ele tem mais de uma palavra, elas são separadas por hífen, e o `import` usa sublinhado, como no nome de um arquivo: o pacote `wire-format` é importado com `import wire_format;`. `import ansi;` traz o `lib.grz` dela, e `import ansi.color;` traz o `src/color.grz`. Dentro da dependência, os caminhos de `import` são contados a partir do `src` dela, e não do seu: cada pacote só conhece os próprios módulos e as próprias dependências. As dependências de uma dependência entram no programa sem que você as declare, mas só ela as enxerga."
+msgstr "Una dependencia es una biblioteca: una carpeta con su propio `grizzly.toml` y un `src/lib.grz`. El nombre con el que la declaras es el nombre que ella misma se da en `[package]`. Cuando tiene más de una palabra, se separan con un guión, y `import` usa un guión bajo, como en el nombre de un archivo: el paquete `wire-format` se importa con `import wire_format;`. `import ansi;` la trae a `lib.grz`, y `import ansi.color;` la trae a `src/color.grz`. Dentro de la dependencia, las rutas de `import` se cuentan desde su `src`, no desde el suyo: cada paquete sólo conoce sus propios módulos y sus propias dependencias. Las dependencias de una dependencia entran al programa sin que tú las declares, pero sólo el programa las ve."
