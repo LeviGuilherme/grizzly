@@ -340,7 +340,7 @@ impl Checker<'_> {
         true
     }
 
-    /// `bit`, `with_bit`, `field` and `with_field` on an integer. Positions
+    /// The bit methods of an integer, the three that count bits included. Positions
     /// and values known at compile time are checked here (`E0401`, `E0214`);
     /// the others by the runtime (traps `bounds` and `convert`).
     pub(super) fn bit_method(
@@ -359,7 +359,10 @@ impl Checker<'_> {
                     mspan,
                     format!("`{}` has no method `{method}`", it.name()),
                 )
-                .help("integers have `bit`, `with_bit`, `field`, `with_field`, `rotl` and `rotr`"),
+                .help(
+                    "integers have `bit`, `with_bit`, `field`, `with_field`, `rotl`, `rotr`, \
+                     `trailing_zeros`, `leading_zeros` and `count_ones`",
+                ),
             );
             self.args_only(args);
             return error_expr(span);
@@ -385,6 +388,7 @@ impl Checker<'_> {
         let positions = match op {
             BitOp::Bit | BitOp::WithBit | BitOp::Rotl | BitOp::Rotr => 1,
             BitOp::Field | BitOp::WithField => 2,
+            BitOp::TrailingZeros | BitOp::LeadingZeros | BitOp::CountOnes => 0,
         };
         let mut targs = Vec::new();
         let mut ok = true;
@@ -425,7 +429,11 @@ impl Checker<'_> {
         };
         let cv = |k: usize| targs[k].cval;
         match op {
-            BitOp::Rotl | BitOp::Rotr => {}
+            BitOp::Rotl
+            | BitOp::Rotr
+            | BitOp::TrailingZeros
+            | BitOp::LeadingZeros
+            | BitOp::CountOnes => {}
             BitOp::Bit | BitOp::WithBit => {
                 if let Some(p) = cv(0) {
                     if p < 0 || p >= width {
@@ -485,10 +493,10 @@ impl Checker<'_> {
                 }
             }
         }
-        let ty = if op == BitOp::Bit {
-            Ty::Bool
-        } else {
-            Ty::Int(it)
+        let ty = match op {
+            BitOp::Bit => Ty::Bool,
+            BitOp::TrailingZeros | BitOp::LeadingZeros | BitOp::CountOnes => Ty::Int(IntTy::U32),
+            _ => Ty::Int(it),
         };
         texpr(TExprKind::BitMethod(op, Box::new(recv), targs), ty, span)
     }

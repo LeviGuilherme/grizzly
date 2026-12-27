@@ -1,0 +1,7 @@
+// expect-error: E0201 @ 6
+
+void main() {
+    bool on = true;
+    u32 n = 0;
+    n = on.count_ones();
+}

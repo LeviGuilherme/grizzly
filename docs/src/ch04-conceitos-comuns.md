@@ -417,6 +417,23 @@ status = status.with_field(4, 3, 2);   // 0b0010_0010
 
 As posições são conferidas como as de um array. Uma posição que o tipo não tem, como `status.bit(8)` num `u8`, é um erro de compilação quando está escrita no programa e um trap quando só é conhecida ao rodar. Um valor que não cabe no campo, como 9 em três bits, segue a mesma regra.
 
+Outros três métodos contam bits, e também existem em todo tipo inteiro:
+
+| Método | O que devolve |
+| --- | --- |
+| `x.trailing_zeros()` | Quantos bits desligados existem abaixo do primeiro bit ligado |
+| `x.leading_zeros()` | Quantos bits desligados existem acima do último bit ligado |
+| `x.count_ones()` | Quantos bits estão ligados |
+
+```c,grizzly
+u8 flags = 0b0010_1000;
+u32 lowest = flags.trailing_zeros();   // 3: o primeiro bit ligado é o bit 3
+u32 above = flags.leading_zeros();     // 2
+u32 on = flags.count_ones();           // 2
+```
+
+O resultado é sempre um `u32`, e os três nunca falham. Quando o número é zero não há bit ligado para encontrar, e `trailing_zeros` e `leading_zeros` devolvem a largura do tipo, 8 num `u8` e 64 num `u64`. Num tipo com sinal, o que se conta são os bits como estão guardados: `i8 n = -1;` tem os oito bits ligados. Achar o primeiro bit ligado é o que um programa de sistemas faz o tempo todo, para saber qual interrupção chegou, qual bloco de um mapa de bits está livre ou quantos bits um número ocupa, e o processador tem uma instrução para cada uma dessas perguntas. É essa instrução que o programa usa.
+
 No C gerado, cada método vira a máscara e o deslocamento que você escreveria à mão. Os operadores `&`, `|`, `^` e `<<` continuam disponíveis para os outros casos. O Capítulo 30 mostra como dar nome aos campos de um registrador de hardware.
 
 ### Misturando tipos

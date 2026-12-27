@@ -37,6 +37,7 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0060](docs/adr/0060-an-integer-counts-its-bits-with-three-methods-that-never-fail.md) | An integer counts its bits with three methods that never fail | accepted | v0.7.0 | 2026-12-27 |
 | [ADR-0059](docs/adr/0059-the-heap-keeps-up-to-1-mib-of-free-memory-between-a-release.md) | The heap keeps up to 1 MiB of free memory between a release and the next request | accepted | v0.7.0 | 2026-12-27 |
 | [ADR-0057](docs/adr/0057-a-lock-keeps-its-value-and-the-compiler-finds-the-order-of-t.md) | A lock keeps its value, and the compiler finds the order of the locks of the whole program | accepted | v0.7.0 | 2026-12-27 |
 | [ADR-0056](docs/adr/0056-grizzly-is-source-available-and-does-not-call-itself-open-so.md) | Grizzly is source-available and does not call itself open source | accepted | v0.7.0 | 2026-12-27 |

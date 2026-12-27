@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: e79bc09a3394617dbb232dce0cc42eb4b8a214a5d6d412fdb05fa7de8ce2af7e
-content-sha256: 972c8ec51e3e2cdb90777d53895e12741d89fa21d303f7f8f72dec3601b73e35
+sources-sha256: cb2e4a4e0f99a31b0b0cba3603d426b794a3c4b7f769a12e86d8c1218d0789b9
+content-sha256: b877340e388d081efa0e7d19f6a664c39ac6edad2a64410a055fea9c99d61827
 -->
 # grizzly Constitution
 
@@ -228,6 +228,7 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0056: Grizzly is source-available and does not call itself open source (`docs/adr/0056-grizzly-is-source-available-and-does-not-call-itself-open-so.md`)
 - ADR-0057: A lock keeps its value, and the compiler finds the order of the locks of the whole program (`docs/adr/0057-a-lock-keeps-its-value-and-the-compiler-finds-the-order-of-t.md`)
 - ADR-0059: The heap keeps up to 1 MiB of free memory between a release and the next request (`docs/adr/0059-the-heap-keeps-up-to-1-mib-of-free-memory-between-a-release.md`)
+- ADR-0060: An integer counts its bits with three methods that never fail (`docs/adr/0060-an-integer-counts-its-bits-with-three-methods-that-never-fail.md`)
 
 ## Governance
 
@@ -235,4 +236,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.32.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-27
+**Version**: 1.33.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-27

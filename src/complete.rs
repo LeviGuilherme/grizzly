@@ -485,13 +485,27 @@ pub fn of_value(sigs: &Sigs, module: usize, ty: &Ty, env: &Env) -> Vec<Item> {
 /// The bit methods of an integer (Chapter 4).
 fn bit_methods(it: IntTy) -> impl Iterator<Item = Item> {
     use BitOp::*;
-    [Bit, WithBit, Field, WithField, Rotl, Rotr]
-        .into_iter()
-        .map(move |op| {
-            let ret = if op == Bit { "bool" } else { it.name() };
-            let sig = format!("{ret} {}{}", op.name(), op.params());
-            item(op.name(), kind::METHOD, sig)
-        })
+    [
+        Bit,
+        WithBit,
+        Field,
+        WithField,
+        Rotl,
+        Rotr,
+        TrailingZeros,
+        LeadingZeros,
+        CountOnes,
+    ]
+    .into_iter()
+    .map(move |op| {
+        let ret = match op {
+            Bit => "bool",
+            TrailingZeros | LeadingZeros | CountOnes => "u32",
+            _ => it.name(),
+        };
+        let sig = format!("{ret} {}{}", op.name(), op.params());
+        item(op.name(), kind::METHOD, sig)
+    })
 }
 
 /// What goes after the `.` of the name of a type.
