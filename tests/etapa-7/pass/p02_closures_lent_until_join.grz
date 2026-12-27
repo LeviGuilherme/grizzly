@@ -1,0 +1,40 @@
+// Rule 2: a task changes a variable that only it uses, and many tasks read
+// the same one. After `join` the variables are free again.
+//
+// expect-stdout:
+// 500500 10 10 11
+// ab
+import std.io;
+import std.task;
+import std.text: Text;
+
+void main() {
+    const u32[4] table = { 1, 2, 3, 4 };
+    u32 sum = 0;
+    u32 first = 0;
+    u32 second = 0;
+    Text<8> name = "a";
+    task.Group workers = task.group();
+    workers.spawn(() => {
+        for (i in 1..1001) {
+            sum += u32(i);
+        }
+    });
+    workers.spawn(() => {
+        for (x in table) {
+            first += x;
+        }
+    });
+    workers.spawn(() => {
+        for (x in table) {
+            second += x;
+        }
+    });
+    workers.spawn(() => {
+        _ = name.append("b");
+    });
+    workers.join();
+    first += 0;
+    io.println("{sum} {first} {second} {}", first + 1);
+    io.println("{name}");
+}

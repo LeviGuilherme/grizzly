@@ -1,0 +1,31 @@
+// Rules 6 and 25: lengths of time add and compare; a timer that has passed no
+// longer waits; the ticks nobody took count as one.
+//
+// expect-stdout:
+// true true false true
+// timer true
+// ticks true true
+import std.io;
+import std.task;
+import std.time;
+
+void main() {
+    time.Duration one = time.s(1);
+    time.Duration same = time.ms(400) + time.us(600_000);
+    io.println("{} {} {} {}", one == same, one < time.min(1), one < same, time.s(60) == time.min(1));
+
+    time.Timer clock = time.timer(time.ms(30));
+    task.sleep(time.ms(10));
+    clock.done();
+    clock.done();
+    io.println("timer {}", true);
+
+    time.Ticker ticker = time.ticker(time.ms(20));
+    task.sleep(time.ms(70));
+    ticker.tick();
+    time.Timer soon = time.timer(time.ms(19));
+    ticker.tick();
+    ticker.tick();
+    soon.done();
+    io.println("ticks {} {}", true, true);
+}

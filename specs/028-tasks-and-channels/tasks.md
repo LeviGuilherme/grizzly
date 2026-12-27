@@ -12,7 +12,7 @@
 - [x] T005 `ch27-counter-server.md`, `ch28-desenho.md` and Appendices A, C and E, where they differ from the rules (FR-001)
 
 ## Phase 3: Runtime (M3)
-- [ ] T006 `src/rt/grz_task.h`: the change of tasks for x86_64 and arm64, the fibers of Windows, the calls of the sanitizers (R2)
+- [ ] T006 `src/rt/grz_sched.h`: the change of tasks for x86_64 and arm64, the fibers of Windows, the calls of the sanitizers (R2)
 - [ ] T007 The variables of the runtime that become of a thread or of a task (R6), rule 10
 - [ ] T008 T006 on GitHub's runners, on the three systems and arm64, before T009
 - [ ] T009 Threads, queues, priorities and the watcher (R1, R3); stacks and the trap `stack` (R4, rule 9); timers
@@ -29,7 +29,7 @@
 
 ## Phase 6: Channels (M6)
 - [ ] T016 Cases of rules 19 to 22, seen failing
-- [ ] T017 `src/std/sync.grz` and `src/rt/grz_task.h` (FR-005)
+- [ ] T017 `src/std/sync.grz` and `src/rt/grz_sched.h` (FR-005)
 
 ## Phase 7: Select and deadlock (M7)
 - [ ] T018 Cases of rules 23 and 24, seen failing; `sensor-pipeline` and `counter-server` in the suite (SC-001)

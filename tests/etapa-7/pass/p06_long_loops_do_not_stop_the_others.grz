@@ -1,0 +1,39 @@
+// Rule 7: tasks that calculate without an end in sight, more than any machine
+// here has processors, and `main`, that still wakes up and goes on.
+//
+// expect-stdout:
+// awake
+import std.io;
+import std.task;
+import std.time;
+
+u64 long_count(u64 n) {
+    u64 x = n;
+    for (i in 0..60_000_000) {
+        x = (x ^ (x << 7)) & 0xffff_ffff;
+        x = (x ^ (x >> 9)) & 0xffff_ffff;
+    }
+    return x;
+}
+
+struct Count : task.Job {
+    u64 n;
+
+    void run(Self count) {
+        if (long_count(count.n) == 0) {
+            io.println("zero");
+        }
+    }
+}
+
+void main() {
+    task.Group workers = task.group();
+    for (i in 1..9) {
+        Count count = { .n = u64(i) };
+        workers.start(count);
+    }
+    time.Timer limit = time.timer(time.ms(20));
+    limit.done();
+    io.println("awake");
+    workers.join();
+}

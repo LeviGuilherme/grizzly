@@ -1,0 +1,14 @@
+// Rule 14: until `join`, the function that made the group follows the same
+// rule as the tasks.
+//
+// expect-error: E0501 @ 12
+import std.io;
+import std.task;
+
+void main() {
+    u32 total = 0;
+    task.Group workers = task.group();
+    workers.spawn(() => { total += 1; });
+    io.println("{total}");
+    workers.join();
+}

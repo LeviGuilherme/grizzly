@@ -474,6 +474,16 @@ impl Sigs {
     pub fn holds_refs(&self, ty: &Ty) -> bool {
         self.any_part(ty, &mut Vec::new(), &|t| {
             matches!(t, Ty::Slice(..) | Ty::Dyn(..) | Ty::Ref(..) | Ty::Fn(_))
+                || self.is_task_group(t)
+        })
+    }
+
+    /// The `Group` of `std.task`, which keeps what its tasks use until
+    /// `join` (Chapter 26).
+    pub fn is_task_group(&self, ty: &Ty) -> bool {
+        matches!(ty, Ty::Struct(s) if {
+            let info = &self.structs[s.0];
+            info.name == "Group" && self.modules[info.module].key == "std.task"
         })
     }
 
@@ -670,6 +680,9 @@ impl Sigs {
     /// there. A `const` slice never goes where a slice that changes its
     /// elements is kept, so `text.append(s)` keeps nothing of `s`.
     pub fn can_keep(&self, place: &Ty, value: &Ty) -> bool {
+        if self.any_part(place, &mut Vec::new(), &|t| self.is_task_group(t)) {
+            return self.holds_refs(value);
+        }
         let (mut slots, mut parts) = (Vec::new(), Vec::new());
         self.ref_atoms(place, &mut slots, &mut Vec::new());
         self.ref_atoms(value, &mut parts, &mut Vec::new());

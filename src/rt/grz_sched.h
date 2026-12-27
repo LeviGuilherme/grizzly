@@ -1,17 +1,17 @@
 /* The tasks of a program (Chapters 25 and 26, ADR-0052): groups, channels,
  * `select` and time. Included only in a program that uses `std.task`,
- * `std.sync` or `std.time`; the code is in `grz_task.c`, compiled once.
+ * `std.sync` or `std.time`; the code is in `grz_sched.c`, compiled once.
  *
  * SPDX-License-Identifier: MIT-0 */
-#ifndef GRZ_TASK_H
-#define GRZ_TASK_H
+#ifndef GRZ_SCHED_H
+#define GRZ_SCHED_H
 
 #include <stdatomic.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
-typedef struct grz_task grz_task_t;
+typedef struct grz_task grz_sched_t;
 typedef struct grz_group grz_group_t;
 
 /* A lock held for a few instructions. Zeros are a free lock, so a channel of
@@ -35,7 +35,7 @@ typedef struct grz_case {
     void *value;  /* where the value is, or goes */
     int64_t when; /* the instant, for a time */
     /* The place in the list of the channel, or in the heap of the times. */
-    grz_task_t *task;
+    grz_sched_t *task;
     struct grz_case *next, *prev;
     size_t at;
 } grz_case_t;
@@ -54,8 +54,23 @@ typedef struct grz_chan {
     grz_waiters_t receiving, sending;
 } grz_chan_t;
 
+/* A `Channel` has twelve words for it, and an address that a word can hold. */
+_Static_assert(sizeof(grz_chan_t) <= 12 * sizeof(uint64_t), "the state of a channel");
+
 /* The first call of the program: `main` becomes a task. */
-void grz_task_main(const char *file, int line);
+void grz_sched_main(void *own, size_t own_size, const char *file, int line);
+
+/* What the program keeps for the task that runs, `own_size` bytes that start
+ * as zeros. A task has the same ones in every thread. */
+#if defined(__clang__) || defined(__GNUC__)
+__attribute__((const))
+#endif
+void *grz_sched_own(void);
+
+/* A trap, and the two halves of one that writes more than a line. */
+_Noreturn void grz_sched_trap(const char *kind, const char *file, int line);
+void grz_sched_last_words(void);
+_Noreturn void grz_sched_exit(void);
 
 /* Groups. `run` receives the copy of `size` bytes of `env` that the task has. */
 grz_group_t *grz_group_new(const char *file, int line);
@@ -65,11 +80,12 @@ void grz_group_stop(grz_group_t *g);
 void grz_group_join(grz_group_t *g, const char *file, int line);
 
 /* The task that is running. */
-bool grz_task_stopping(void);
-void grz_task_yield(void);
-void grz_task_sleep(int64_t ns, const char *file, int line);
+bool grz_sched_stopping(void);
+void grz_sched_yield(void);
+/* Waits until `ns` after `from`. */
+void grz_sched_sleep(uint64_t from, uint64_t ns, const char *file, int line);
 /* Around a call that may wait inside the system. */
-void grz_task_enter_system(void);
+void grz_sched_enter_system(void);
 
 /* Channels. */
 void grz_chan_use(grz_chan_t *c, void *data, size_t cap, size_t size, bool sender);
@@ -82,6 +98,8 @@ int grz_select(grz_case_t *cases, int n, bool has_default, bool *ok, const char 
 
 /* Nanoseconds of a clock that never goes back. */
 int64_t grz_now(void);
-int64_t grz_later(int64_t from, int64_t ns);
+int64_t grz_later(uint64_t from, uint64_t ns);
+/* The last tick that has passed, of the ones at each `ns` after `last`. */
+uint64_t grz_tick(uint64_t last, uint64_t ns);
 
 #endif

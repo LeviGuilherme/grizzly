@@ -756,6 +756,10 @@ impl FnEmitter<'_> {
                         self.line(&format!("grz_sys_free({});", vals[0]));
                         return String::new();
                     }
+                    Builtin::Task(f) => match self.task_fn(*f, args, &vals, &loc) {
+                        Some(call) => call,
+                        None => return String::new(),
+                    },
                     Builtin::MemSlideDown | Builtin::MemSlideUp => {
                         let Ty::Slice(elem, _) = &args[0].ty else {
                             unreachable!("`slide` takes a slice")
@@ -942,6 +946,12 @@ impl FnEmitter<'_> {
                 if let Some(on) = self.sink_on.take() {
                     self.line(&on);
                 }
+                // With tasks, what one call writes is not mixed with what
+                // another task does (Chapter 26).
+                let whole = uses_tasks(self.sigs);
+                if whole {
+                    self.line("GRZ_LINE_BEGIN();");
+                }
                 let mut vals = vals.into_iter();
                 for p in parts {
                     match p {
@@ -962,6 +972,9 @@ impl FnEmitter<'_> {
                 }
                 if *newline {
                     self.line("grz_print_nl();");
+                }
+                if whole {
+                    self.line("GRZ_LINE_END();");
                 }
                 String::new()
             }

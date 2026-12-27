@@ -62,6 +62,10 @@ typedef int8_t grz_i8;
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+/* A program that uses `std.task`, `std.sync` or `std.time`. */
+#if defined(GRZ_TASKS)
+#include "grz_sched.h"
+#endif
 
 /* The hash of `Hash` (Chapter 18). Two secret numbers, drawn from the system
  * when the program starts, enter every hash: whoever chooses the keys that a
@@ -136,11 +140,25 @@ static uint64_t grz_hash_bytes(const void *p, size_t n) {
 #endif
 
 static _Noreturn GRZ_COLD void grz_trap(const char *kind, const char *file, int line) {
+#if defined(GRZ_TASKS)
+    grz_sched_trap(kind, file, line);
+#else
     fflush(stdout);
     fprintf(stderr, "trap: %s at %s:%d\n", kind, file, line);
     fflush(stderr);
     exit(101);
+#endif
 }
+/* Before a trap writes what it has to say, and after it. */
+#if defined(GRZ_TASKS)
+#define GRZ_TRAP_BEGIN() grz_sched_last_words()
+#define GRZ_TRAP_END() grz_sched_exit()
+#define GRZ_IN_SYSTEM() grz_sched_enter_system()
+#else
+#define GRZ_TRAP_BEGIN() fflush(stdout)
+#define GRZ_TRAP_END() (fflush(stderr), exit(101))
+#define GRZ_IN_SYSTEM() ((void)0)
+#endif
 
 /* On arm64 an unsigned sum is checked by comparing it with a part of it: the C
  * compiler uses the carry of the sum itself, and the builtin leaves a second sum
@@ -447,8 +465,13 @@ static inline size_t grz_pool_place_of(const uint64_t *uses, uint64_t pool, uint
 
 /* The number of a pool of a struct, never the same twice in a program. */
 static inline uint64_t grz_pool_number(void) {
+#if defined(GRZ_TASKS)
+    static atomic_ullong last;
+    return atomic_fetch_add(&last, 1) + 1;
+#else
     static uint64_t last;
     return ++last;
+#endif
 }
 
 /* A slice: a pointer to the first element and the number of elements. `str`
@@ -522,23 +545,21 @@ static inline size_t grz_pad(grz_sl_u8 s, size_t align) {
 
 /* `panic(text)`: trap `panic`, with the program's own message (Chapter 12). */
 static _Noreturn GRZ_COLD void grz_panic(grz_sl_u8 text, const char *file, int line) {
-    fflush(stdout);
+    GRZ_TRAP_BEGIN();
     fprintf(stderr, "trap: panic at %s:%d: ", file, line);
     if (text.len > 0) fwrite(text.ptr, 1, text.len, stderr);
     fputc('\n', stderr);
-    fflush(stderr);
-    exit(101);
+    GRZ_TRAP_END();
 }
 
 /* A false `assert`: the condition as written, then the program's message,
  * if any, on the next line, and the same exit as every trap. */
 static GRZ_COLD void grz_assert_begin(const char *cond, const char *file, int line) {
-    fflush(stdout);
+    GRZ_TRAP_BEGIN();
     fprintf(stderr, "assert failed at %s:%d: %s\n", file, line, cond);
 }
 static _Noreturn GRZ_COLD void grz_assert_end(void) {
-    fflush(stderr);
-    exit(101);
+    GRZ_TRAP_END();
 }
 
 /* A range `lo..hi` of something with `n` elements (trap `bounds`). */
@@ -836,7 +857,11 @@ static inline void grz_cut_check(const uint8_t *p, uint64_t at, uint64_t n, cons
  * `grz_out_pending` says something was written since the last flush, so
  * reading a line flushes only when there is a question or an answer to show
  * first (IMP-011). It is defined once, next to the C `main`. */
+#if defined(GRZ_TASKS)
+extern atomic_bool grz_out_pending;
+#else
 extern bool grz_out_pending;
+#endif
 /* Where the writers write: standard output, or the bytes of a `Text` while
  * its `format` runs (Chapter 16). A text that would overflow is marked
  * `full` and keeps what it had. */
@@ -849,7 +874,9 @@ typedef struct grz_sink {
      * a text with an allocator grows to. */
     size_t need;
 } grz_sink_t;
+#if !defined(GRZ_TASKS)
 extern grz_sink_t *grz_sink;
+#endif
 /* The value of a decimal number that `std.text` has already checked
  * (Chapter 16), for `strtod` and `strtof`, which need the text to end with a
  * zero. The text is written again into a buffer on the stack as
@@ -930,7 +957,81 @@ typedef struct grz_site {
     const char *file;
     int line;
 } grz_site_t;
+/* The path of an error (research.md R10): the place where it was created,
+ * then every `try` that passed it on, in a fixed ring of the last 32 places.
+ * Kept only when GRZ_ERROR_PATH is set, which the development build does;
+ * the ring is defined once, next to the C `main`. */
+#ifdef GRZ_ERROR_PATH
+typedef struct grz_err_place {
+    const char *file;
+    int line;
+    const char *fn;
+} grz_err_place;
+#define GRZ_ERR_RING 32
+#if !defined(GRZ_TASKS)
+extern grz_err_place grz_err_ring[GRZ_ERR_RING];
+extern unsigned grz_err_count;
+#endif
+#endif
+#if !defined(GRZ_TASKS)
 extern grz_site_t grz_site;
+/* What one `print` writes, between the two. */
+#define GRZ_LINE_BEGIN() ((void)0)
+#define GRZ_LINE_END() ((void)0)
+#else
+/* With tasks, each of these is of the task that runs, which may go on in
+ * another thread after it waits. What one call prints is joined first, and
+ * written at once, so the text of another task never enters it. */
+typedef struct grz_own {
+    grz_site_t site;
+    grz_sink_t *sink;
+#ifdef GRZ_ERROR_PATH
+    grz_err_place err_ring[GRZ_ERR_RING];
+    unsigned err_count;
+#endif
+    unsigned printing;
+    size_t line_len, more_cap;
+    uint8_t *more;
+    uint8_t line[256];
+} grz_own_t;
+#define GRZ_OWN ((grz_own_t *)grz_sched_own())
+#define grz_site (GRZ_OWN->site)
+#define grz_sink (GRZ_OWN->sink)
+#define grz_err_ring (GRZ_OWN->err_ring)
+#define grz_err_count (GRZ_OWN->err_count)
+#define GRZ_LINE_BEGIN() ((void)GRZ_OWN->printing++)
+#define GRZ_LINE_END() grz_line_end()
+static void grz_line_write(grz_own_t *own) {
+    if (own->line_len > 0) fwrite(own->more ? own->more : own->line, 1, own->line_len, stdout);
+    own->line_len = 0;
+}
+static void grz_line_end(void) {
+    grz_own_t *own = GRZ_OWN;
+    if (--own->printing > 0) return;
+    grz_line_write(own);
+    free(own->more);
+    own->more = NULL;
+    own->more_cap = 0;
+}
+static void grz_line_add(grz_own_t *own, const void *p, size_t n) {
+    size_t cap = own->more ? own->more_cap : sizeof own->line;
+    if (n > cap - own->line_len) {
+        size_t want = own->line_len + n > 2 * cap ? own->line_len + n : 2 * cap;
+        uint8_t *more = realloc(own->more, want);
+        if (!more) {
+            /* With no memory left, the line is written in parts. */
+            grz_line_write(own);
+            fwrite(p, 1, n, stdout);
+            return;
+        }
+        if (!own->more) memcpy(more, own->line, own->line_len);
+        own->more = more;
+        own->more_cap = want;
+    }
+    memcpy((own->more ? own->more : own->line) + own->line_len, p, n);
+    own->line_len += n;
+}
+#endif
 static inline void grz_out(const void *p, size_t n) {
     if (grz_sink) {
         grz_sink->need = n > SIZE_MAX - grz_sink->need ? SIZE_MAX : grz_sink->need + n;
@@ -943,6 +1044,12 @@ static inline void grz_out(const void *p, size_t n) {
         return;
     }
     grz_out_pending = true;
+#if defined(GRZ_TASKS)
+    if (GRZ_OWN->printing > 0) {
+        if (n > 0) grz_line_add(GRZ_OWN, p, n);
+        return;
+    }
+#endif
     if (n > 0) fwrite(p, 1, n, stdout);
 }
 /* The decimal digits of a number, two at a time, at the end of `b`, and
@@ -1040,19 +1147,7 @@ static inline void grz_eprint_str(grz_sl_u8 s) {
     if (s.len > 0) fwrite(s.ptr, 1, s.len, stderr);
 }
 
-/* The path of an error (research.md R10): the place where it was created,
- * then every `try` that passed it on, in a fixed ring of the last 32 places.
- * Kept only when GRZ_ERROR_PATH is set, which the development build does;
- * the ring is defined once, next to the C `main`. */
 #ifdef GRZ_ERROR_PATH
-typedef struct grz_err_place {
-    const char *file;
-    int line;
-    const char *fn;
-} grz_err_place;
-#define GRZ_ERR_RING 32
-extern grz_err_place grz_err_ring[GRZ_ERR_RING];
-extern unsigned grz_err_count;
 static inline void grz_err_step(const char *file, int line, const char *fn) {
     grz_err_place p = {file, line, fn};
     grz_err_ring[grz_err_count % GRZ_ERR_RING] = p;
@@ -1382,6 +1477,7 @@ static grz_sl_u8 grz_read_line_from(FILE *in, grz_sl_u8 buf, bool *over, bool *a
 static grz_sl_u8 grz_read_line_sl(grz_sl_u8 buf) {
     grz_flush_pending();
     bool over = false, ascii;
+    GRZ_IN_SYSTEM();
     grz_sl_u8 r = grz_read_line_from(stdin, buf, &over, &ascii);
     if (ascii) return r;
     size_t i = 0;
@@ -1485,6 +1581,7 @@ static inline void grz_drop_grz_file(grz_file *file) {
  * line is a decimal number within [min, max]. The end of the input is trap
  * `input`. */
 static int grz_read_line(char *buf, size_t size) {
+    GRZ_IN_SYSTEM();
 #if defined(GRZ_CONSOLE)
     /* A console is read through the same reader as `io.read_line`, so both
      * take their bytes from one place; a line longer than the buffer is read

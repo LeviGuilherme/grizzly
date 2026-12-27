@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The runtime of the tasks on its own: builds tests/tasks/runtime.c with
-src/rt/grz_task.c and runs every case, some of them many times.
+src/rt/grz_sched.c and runs every case, some of them many times.
 
     python3 tests/tasks/run.py [--cc clang] [--sanitizer address|thread]
 
@@ -68,7 +68,7 @@ def main():
             exe = Path(tmp) / ("runtime" + "".join(kind).replace("=", "-") + ".exe")
             subprocess.run(
                 [*args.cc.split(), *flags, *kind, "-I", str(ROOT / "src/rt"),
-                 str(ROOT / "tests/tasks/runtime.c"), str(ROOT / "src/rt/grz_task.c"), "-o", str(exe)],
+                 str(ROOT / "tests/tasks/runtime.c"), str(ROOT / "src/rt/grz_sched.c"), "-o", str(exe)],
                 check=True,
             )
             # Two at a time: each case has a thread for every processor.

@@ -1,0 +1,36 @@
+// Rule 9: a task may use most of its 1 MiB, in one large array or in many
+// calls, and the next task finds a stack that works.
+//
+// expect-stdout:
+// 700 3000
+import std.io;
+import std.task;
+
+u32 large(u8 seed) {
+    u8[700_000] block = {};
+    for (i in 0..700) {
+        block[i * 1000] = seed;
+    }
+    u32 sum = 0;
+    for (x in block) {
+        sum += u32(x);
+    }
+    return sum;
+}
+
+u32 deep(u32 n) {
+    if (n == 0) {
+        return 0;
+    }
+    return 1 + deep(n - 1);
+}
+
+void main() {
+    u32 a = 0;
+    u32 b = 0;
+    task.Group workers = task.group();
+    workers.spawn(() => { a = large(1); });
+    workers.spawn(() => { b = deep(3000); });
+    workers.join();
+    io.println("{a} {b}");
+}

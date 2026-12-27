@@ -26,7 +26,7 @@ The first of the six plans of stage 7. Functions run at the same time in tasks, 
 
 **Constraints**: one crate, no dependencies, no `unsafe` in the compiler; tests check codes and lines, never the text; the book first
 
-**Scale/Scope**: `parser`, `sigs`, `check`, `changes`, `borrow`, `emit`, `modules`, `fmt`, `complete`, `lsp`, `explain`; `src/std/task.grz`, `sync.grz` and `time.grz`; `src/rt/grz_task.h`; Chapters 25 to 28 and Appendices A, C and E, with translations; the grammars of the editors
+**Scale/Scope**: `parser`, `sigs`, `check`, `changes`, `borrow`, `emit`, `modules`, `fmt`, `complete`, `lsp`, `explain`; `src/std/task.grz`, `sync.grz` and `time.grz`; `src/rt/grz_sched.h`; Chapters 25 to 28 and Appendices A, C and E, with translations; the grammars of the editors
 
 ## Constitution Check
 

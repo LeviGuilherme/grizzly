@@ -12,6 +12,7 @@ mod places;
 mod pools;
 mod sequences;
 mod statements;
+mod tasks;
 
 use std::collections::HashMap;
 

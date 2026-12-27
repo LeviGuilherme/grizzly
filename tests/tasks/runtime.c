@@ -1,7 +1,7 @@
-/* The runtime of the tasks (src/rt/grz_task.c) on its own, before any Grizzly
+/* The runtime of the tasks (src/rt/grz_sched.c) on its own, before any Grizzly
  * code: `runtime <case> [times]`. tests/tasks/run.py builds it and says what
  * each case must do. */
-#include "grz_task.h"
+#include "grz_sched.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -91,7 +91,7 @@ static void choose(void *env) {
     bool more_a = true, more_b = true;
     while (more_a || more_b) {
         grz_case_t cases[3] = {
-            {.kind = GRZ_WAIT_TIME, .when = grz_later(grz_now(), 60000000000)},
+            {.kind = GRZ_WAIT_TIME, .when = grz_later((uint64_t)grz_now(), 60000000000)},
             {.kind = GRZ_WAIT_RECEIVE, .chan = more_a ? &a : &b, .value = more_a ? &x : &y},
             {.kind = GRZ_WAIT_RECEIVE, .chan = more_b ? &b : &a, .value = more_b ? &y : &x},
         };
@@ -119,7 +119,7 @@ static void send_b(void *env) {
 static void rest(void *env) {
     (void)env;
     int64_t from = grz_now();
-    grz_task_sleep(50000000, AT);
+    grz_sched_sleep((uint64_t)grz_now(), 50000000, AT);
     CHECK(grz_now() - from >= 50000000);
     atomic_fetch_add(&sum, 1);
 }
@@ -127,7 +127,7 @@ static void rest(void *env) {
 /* Until `stop`, which reaches the groups inside. */
 static void until_stop(void *env) {
     (void)env;
-    while (!grz_task_stopping()) grz_task_sleep(3600000000000, AT);
+    while (!grz_sched_stopping()) grz_sched_sleep((uint64_t)grz_now(), 3600000000000, AT);
     atomic_fetch_add(&sum, 1);
 }
 static void inside(void *env) {
@@ -159,15 +159,18 @@ static void receive_nothing(void *env) {
  * values that live across them in every kind of register. */
 static void wander(void *env) {
     int id = *(int *)env;
+    double *own = grz_sched_own();
+    CHECK(own[0] == 0 && own[1] == 0);
+    own[1] = id;
     double x = id, y = 1.5, z = id * 0.25;
     for (int i = 0; i < 300; i++) {
         double before = x * y + z;
-        if (i % 50 == 0) grz_task_sleep(1000, AT);
-        else grz_task_yield();
+        if (i % 50 == 0) grz_sched_sleep((uint64_t)grz_now(), 1000, AT);
+        else grz_sched_yield();
         CHECK(x * y + z == before);
         x += 1;
     }
-    CHECK(x == id + 300);
+    CHECK(x == id + 300 && own[1] == id && grz_sched_own() == own);
     atomic_fetch_add(&sum, 1);
 }
 
@@ -175,7 +178,8 @@ int main(int argc, char **argv) {
     const char *name = argc > 1 ? argv[1] : "";
     int times = argc > 2 ? atoi(argv[2]) : 1;
 #define IS(s) (strcmp(name, s) == 0)
-    grz_task_main("main.grz", 3);
+    static double own[2];
+    grz_sched_main(own, sizeof own, "main.grz", 3);
     int64_t from = grz_now();
     for (int k = 0; k < times; k++) {
         int one = 1;
@@ -220,7 +224,7 @@ int main(int argc, char **argv) {
                 START(g, until_stop, one, 1);
                 START(g, inside, one, 1);
             }
-            if (k % 2) grz_task_sleep(200000, AT);
+            if (k % 2) grz_sched_sleep((uint64_t)grz_now(), 200000, AT);
             grz_group_stop(g);
         } else if (IS("stack")) {
             grz_group_start(g, overflow, NULL, 0, 1, 1, "overflow", "task.grz", 7);

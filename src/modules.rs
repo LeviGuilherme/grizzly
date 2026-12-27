@@ -54,6 +54,9 @@ pub const STD_MODULES: &[(&str, &str)] = &[
     ("letters", include_str!("std/letters.grz")),
     ("map", include_str!("std/map.grz")),
     ("mem", include_str!("std/mem.grz")),
+    ("sync", include_str!("std/sync.grz")),
+    ("task", include_str!("std/task.grz")),
+    ("time", include_str!("std/time.grz")),
 ];
 
 /// What a function of `LETTERS_FNS` is called on.

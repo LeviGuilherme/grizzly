@@ -2736,6 +2736,10 @@ impl Checker<'_> {
                     Builtin::SysAlloc => ("system_alloc", Vec::new()),
                     Builtin::SysGrow => ("system_grow", Vec::new()),
                     Builtin::SysFree => ("system_free", Vec::new()),
+                    Builtin::Task(TaskFn::Send | TaskFn::Receive) => {
+                        ("channel", vec![ParamMode::Value, ParamMode::Ref])
+                    }
+                    Builtin::Task(_) => ("task", Vec::new()),
                 };
                 let ret = e.ty.clone();
                 self.call(name, None, &modes, args, &ret, st)

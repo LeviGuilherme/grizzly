@@ -345,6 +345,57 @@ pub enum Builtin {
     SysAlloc,
     SysGrow,
     SysFree,
+    /// A function of the runtime of tasks, for the library alone.
+    Task(TaskFn),
+}
+
+/// What the library of tasks asks the runtime (Chapters 25 and 26).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TaskFn {
+    /// `mem.task_group()`: a new group.
+    Group,
+    /// `mem.task_start(group, work, priority)`: a task that owns `work`.
+    Start,
+    Stop,
+    Join,
+    Stopping,
+    Yield,
+    /// `mem.task_sleep(from, ns)`: waits until `ns` after `from`.
+    Sleep,
+    Now,
+    /// `mem.task_tick(last, ns)`: the last tick that has passed.
+    Tick,
+    /// `mem.chan_open(state, data, sends)`: one more end of the channel.
+    Open,
+    /// `mem.chan_leave(state, sends)`: one end less.
+    Leave,
+    /// `mem.chan_send(state, &held, waits)`: moves the value of a `T?` to the
+    /// channel and leaves `none`. Whether it was sent.
+    Send,
+    /// `mem.chan_receive(state, &held, waits)`: moves a value from the
+    /// channel to a `T?` that is `none`.
+    Receive,
+}
+
+impl TaskFn {
+    pub fn from_name(name: &str) -> Option<TaskFn> {
+        Some(match name {
+            "task_group" => TaskFn::Group,
+            "task_start" => TaskFn::Start,
+            "task_stop" => TaskFn::Stop,
+            "task_join" => TaskFn::Join,
+            "task_stopping" => TaskFn::Stopping,
+            "task_yield" => TaskFn::Yield,
+            "task_sleep" => TaskFn::Sleep,
+            "task_now" => TaskFn::Now,
+            "task_tick" => TaskFn::Tick,
+            "chan_open" => TaskFn::Open,
+            "chan_leave" => TaskFn::Leave,
+            "chan_send" => TaskFn::Send,
+            "chan_receive" => TaskFn::Receive,
+            _ => return None,
+        })
+    }
 }
 
 /// The bit methods every integer type has (Chapter 4).

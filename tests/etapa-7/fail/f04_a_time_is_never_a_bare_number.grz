@@ -1,0 +1,10 @@
+// Rule 25: a number is not a `time.Duration`.
+//
+// expect-error: E0205 @ 8
+import std.task;
+import std.time;
+
+void main() {
+    task.sleep(200);
+    time.Duration d = 5;
+}

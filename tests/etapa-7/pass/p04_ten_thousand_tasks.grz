@@ -1,0 +1,29 @@
+// Rule 7: many more tasks than threads, all of them asleep at once, in much
+// less time than one after the other would take. A task that ended before
+// `join`, and a group with none, are nothing special.
+//
+// expect-stdout:
+// 10000 slept
+import std.io;
+import std.task;
+import std.time;
+
+struct Sleeper : task.Job {
+    void run(Self sleeper) {
+        task.sleep(time.ms(100));
+    }
+}
+
+void main() {
+    task.Group none_at_all = task.group();
+    none_at_all.join();
+    task.Group workers = task.group();
+    u32 count = 0;
+    while (count < 10_000) {
+        Sleeper sleeper = {};
+        workers.start(sleeper);
+        count += 1;
+    }
+    workers.join();
+    io.println("{count} slept");
+}

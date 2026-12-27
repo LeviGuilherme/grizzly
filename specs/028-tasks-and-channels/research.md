@@ -43,7 +43,7 @@ The prototypes were in C, on Linux x86_64 with 4 processors and Clang 18, and we
 ## R6. What the runtime shares
 
 - **Found**: `grz_site`, `grz_sink`, `grz_out_pending` and the path of an error are variables of the whole program. With tasks each one belongs to the thread or to the task, because a task may go on in another thread after it waits.
-- **Decision**: the runtime of tasks is a header of its own, `src/rt/grz_task.h`, included only in a program that uses tasks; the others keep the variables, and the machine code, they have (SC-004).
+- **Decision**: the runtime of tasks is a header of its own, `src/rt/grz_sched.h`, included only in a program that uses tasks; the others keep the variables, and the machine code, they have (SC-004).
 
 ## R7. `select`
 

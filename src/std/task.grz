@@ -1,0 +1,82 @@
+//! Tasks (`import std.task;`, Chapters 25 and 26).
+//!
+//! A task is a function that runs at the same time as the others, with a
+//! stack of its own. Each one belongs to a group, and the group must reach
+//! `join`, which waits for all of them.
+
+import std.mem;
+import std.time;
+
+/// Which task runs first when a processor is free (Chapter 26).
+pub enum Priority {
+    Low,
+    Normal,
+    High,
+}
+
+/// What `start` runs: the task owns the value, and calls `run`.
+pub interface Job {
+    /// The work of the task. The value ends when `run` returns.
+    void run(Self job);
+}
+
+/// A set of tasks. It is made by `task.group()` and must reach `join`.
+pub ref struct Group : Linear {
+    usize raw;
+
+    /// Creates a task that runs `work`. The variables the closure uses are
+    /// lent until `join`; a name in brackets goes with the task.
+    pub void spawn<F: void fn()>(ref Self group, F work) {
+        mem.task_start(group.raw, work, 1);
+    }
+
+    /// Creates a task that owns `job` and calls `job.run()`.
+    pub void start<J: Job>(ref Self group, J job) {
+        mem.task_start(group.raw, job, 1);
+    }
+
+    /// Creates a task as `start` does. When a processor is free, a task of
+    /// higher priority runs first.
+    pub void start_at<J: Job>(ref Self group, Priority priority, J job) {
+        i32 rank = 1;
+        if (priority == Priority.Low) {
+            rank = 0;
+        } else if (priority == Priority.High) {
+            rank = 2;
+        }
+        mem.task_start(group.raw, job, rank);
+    }
+
+    /// Asks the tasks of the group, and those of the groups they made, to
+    /// end: `task.stopping()` is `true` for them, and they no longer wait.
+    pub void stop(ref Self group) {
+        mem.task_stop(group.raw);
+    }
+
+    /// Waits for every task of the group, which ends here.
+    pub void join(Self group) {
+        mem.task_join(group.raw);
+    }
+}
+
+/// A group with no tasks yet.
+pub Group group() {
+    return { .raw = mem.task_group() };
+}
+
+/// Whether the group of this task was asked to stop. In `main` it is always
+/// `false`.
+pub bool stopping() {
+    return mem.task_stopping();
+}
+
+/// The task does nothing for this long. Others run in its place.
+pub void sleep(time.Duration duration) {
+    time.Timer timer = time.timer(duration);
+    timer.done();
+}
+
+/// Lets the other tasks run before this one goes on.
+pub void yield() {
+    mem.task_yield();
+}

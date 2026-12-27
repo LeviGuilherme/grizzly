@@ -1,0 +1,37 @@
+// Rules 5 and 13: a task has groups of its own, and `stop` reaches them. A
+// task started after `stop` runs, and finds out.
+//
+// expect-stdout:
+// inside stopped true
+// after stop true
+// main false
+import std.io;
+import std.task;
+import std.time;
+
+void wait_for_stop() {
+    while (!task.stopping()) {
+        task.sleep(time.min(60));
+    }
+}
+
+void main() {
+    task.Group outer = task.group();
+    outer.spawn(() => {
+        task.Group inner = task.group();
+        for (i in 0..5) {
+            inner.spawn(() => wait_for_stop());
+        }
+        inner.join();
+        io.println("inside stopped {}", task.stopping());
+    });
+    task.sleep(time.ms(5));
+    outer.stop();
+    outer.stop();
+    outer.join();
+    task.Group late = task.group();
+    late.stop();
+    late.spawn(() => io.println("after stop {}", task.stopping()));
+    late.join();
+    io.println("main {}", task.stopping());
+}

@@ -1,0 +1,17 @@
+// Rules 2 and 3: `start` takes a type that declares `task.Job`, and `spawn` a
+// closure with no parameters and no result.
+//
+// expect-error: E0702 @ 15
+import std.task;
+
+struct Work {
+    u32 n;
+}
+
+void main() {
+    task.Group workers = task.group();
+    Work work = { .n = 1 };
+
+    workers.start(work);
+    workers.join();
+}

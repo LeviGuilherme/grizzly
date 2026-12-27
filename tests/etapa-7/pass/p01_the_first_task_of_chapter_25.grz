@@ -1,0 +1,15 @@
+// Rules 1, 2 and 5: `join` waits for the task, so its line is before the last
+// one, whichever of the first two comes first.
+//
+// expect-stdout:
+// da tarefa
+// fim
+import std.io;
+import std.task;
+
+void main() {
+    task.Group workers = task.group();
+    workers.spawn(() => io.println("da tarefa"));
+    workers.join();
+    io.println("fim");
+}

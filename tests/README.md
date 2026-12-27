@@ -55,4 +55,4 @@ In a `fail/` case without `expect-errors`, the compiler may report additional er
 - Tests check the code and line of the error, never the text of the message.
 - An existing test is not changed to make it pass. If it is wrong, it is fixed together with the matching requirement.
 - Every new rule of the language comes with a case in `pass/` and one in `fail/`.
-- `tests/tasks/run.py` builds the runtime of the tasks (`src/rt/grz_task.c`) with a C program of its own and runs each of its cases: tasks that answer each other, long loops, `select`, sleep, stop, the end of a stack and a deadlock. The `Tasks` workflow runs it on the three systems, on x86-64 and arm64, and with the sanitizers of addresses and of threads, when the runtime changes.
+- `tests/tasks/run.py` builds the runtime of the tasks (`src/rt/grz_sched.c`) with a C program of its own and runs each of its cases: tasks that answer each other, long loops, `select`, sleep, stop, the end of a stack and a deadlock. The `Tasks` workflow runs it on the three systems, on x86-64 and arm64, and with the sanitizers of addresses and of threads, when the runtime changes.
