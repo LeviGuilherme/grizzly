@@ -2539,6 +2539,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Closed**: 2026-12-27, #163
 - **Description**: The introduction of the book (docs/src/introducao.md) addresses open source developers and says that the compiler, the specification and the book are open and that contributions are welcome. With ADR-0055 and ADR-0056 the section says that the source is available to read, use, study and modify, what the project takes from outside today and the release that opens contributions of code. The owner decides the heading and the wording, since the book is his text; the three translations follow with book.py sync.
 
+### BUG-066: The Blood text_build skips the small buffer the other versions write the number into
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-27
+- **Plan**: -
+- **Closed**: 2026-12-27, this pull request
+- **Description**: Found on 2026-12-27 while looking for the cause of text_build's time against Blood: the Blood version wrote each number straight into the line, and every other version writes it into a small text first and appends that. The program now does the same steps; measured on a hosted runner, Blood goes from 0.065 s to 0.105 s, against 0.193 s for Grizzly.
 ### IMP-083: Blood in the performance suite and the safety set
 - **Priority**: medium
 - **Status**: done
