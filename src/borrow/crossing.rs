@@ -154,7 +154,7 @@ impl Checker<'_> {
     }
 
     /// Whether the caller has the place, and may have given it twice.
-    fn from_caller(&self, l: &Loan) -> bool {
+    fn callers_own(&self, l: &Loan) -> bool {
         let root = &self.f.locals[l.place.root];
         l.external || root.by_ref && !root.pool
     }
@@ -192,7 +192,7 @@ impl Checker<'_> {
             r.at = a.span;
         }
         self.ask_twice(&r, st);
-        self.to_group(r, select, st);
+        self.give_group(r, select, st);
     }
 
     /// `E0501` for an allocator that a task may ask at the same time.
@@ -219,7 +219,7 @@ impl Checker<'_> {
                         k.write
                             && self.lends_memory(k, Asks::Memory)
                             && (k.place.overlaps(&l.place)
-                                || self.from_caller(k) && self.from_caller(l))
+                                || self.callers_own(k) && self.callers_own(l))
                     };
                     held.iter().find(|(_, k)| same(k)).map(|(_, k)| (*h, k))
                 });
@@ -254,7 +254,7 @@ impl Checker<'_> {
         }
     }
 
-    fn to_group(&mut self, r: Received<'_>, select: bool, st: &mut State) {
+    fn give_group(&mut self, r: Received<'_>, select: bool, st: &mut State) {
         let group = r
             .args
             .iter()
@@ -322,7 +322,7 @@ impl Checker<'_> {
         }
         let channels: Vec<Place> = r.full[k]
             .iter()
-            .filter(|(_, l)| !self.from_caller(l) && is_channel(self, l))
+            .filter(|(_, l)| !self.callers_own(l) && is_channel(self, l))
             .map(|(_, l)| l.place.clone())
             .collect();
         if channels.is_empty() {

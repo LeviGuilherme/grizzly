@@ -1,0 +1,114 @@
+// Rules 19 to 22: capacity 1 and more, many ends on each side, and the calls
+// that do not wait.
+//
+// expect-stdout:
+// true none none
+// 7 none
+// 5050
+// 20000
+// 3
+import std.io;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+
+struct Mark {
+}
+
+void without_waiting() {
+    Channel<u32, 1> one = {};
+    Sender<u32> output = one.sender();
+    Receiver<u32> input = one.receiver();
+    u32? back = output.try_send(7);
+    u32? full = output.try_send(8);
+    bool sent = back is none;
+    bool refused = full is some 8;
+    assert(refused);
+    u32? got = input.try_receive();
+    u32? empty = input.try_receive();
+    io.println("{sent} {} {}", if_none(back), if_none(empty));
+    u32 first = got else 0;
+    io.println("{first} {}", if_none(input.try_receive()));
+}
+
+str if_none(u32? v) {
+    if (v is none) {
+        return "none";
+    }
+    return "some";
+}
+
+void in_order() {
+    Channel<u32, 1> one = {};
+    Receiver<u32> input = one.receiver();
+    Sender<u32> output = one.sender();
+    u32 sum = 0;
+    task.Group workers = task.group();
+    workers.spawn([output] () => {
+        for (i in 1..101) {
+            assert(output.send(u32(i)));
+        }
+    });
+    u32 last = 0;
+    for (v in input) {
+        assert(v == last + 1);
+        last = v;
+        sum += v;
+    }
+    workers.join();
+    io.println("{sum}");
+}
+
+void many_ends() {
+    Channel<u32, 8> work = {};
+    Channel<u32, 8> done = {};
+    task.Group workers = task.group();
+    for (k in 0..4) {
+        Sender<u32> output = work.sender();
+        workers.spawn([output] () => {
+            for (i in 0..5000) {
+                assert(output.send(1));
+            }
+        });
+        Receiver<u32> input = work.receiver();
+        Sender<u32> total = done.sender();
+        workers.spawn([input, total] () => {
+            u32 mine = 0;
+            while (input.receive() is some v) {
+                mine += v;
+            }
+            assert(total.send(mine));
+        });
+    }
+    Receiver<u32> totals = done.receiver();
+    u32 sum = 0;
+    for (t in totals) {
+        sum += t;
+    }
+    workers.join();
+    io.println("{sum}");
+}
+
+void nothing_inside() {
+    Channel<Mark, 4> marks = {};
+    Receiver<Mark> input = marks.receiver();
+    Sender<Mark> output = marks.sender();
+    task.Group workers = task.group();
+    workers.spawn([output] () => {
+        for (i in 0..3) {
+            assert(output.send({}));
+        }
+    });
+    u32 n = 0;
+    for (m in input) {
+        n += 1;
+    }
+    workers.join();
+    io.println("{n}");
+}
+
+void main() {
+    without_waiting();
+    in_order();
+    many_ends();
+    nothing_inside();
+}

@@ -110,7 +110,13 @@ impl FnEmitter<'_> {
         let cases = self.fresh("grz_cases");
         let mut items = Vec::new();
         let mut after = Vec::new();
-        for (k, (a, v)) in args.chunks_exact(3).zip(vals.chunks_exact(3)).enumerate() {
+        for (k, (a, v)) in args
+            .as_chunks::<3>()
+            .0
+            .iter()
+            .zip(vals.as_chunks::<3>().0)
+            .enumerate()
+        {
             items.push(match &a[0].ty {
                 Ty::Bool => "{ .kind = GRZ_WAIT_STOPPED }".to_string(),
                 Ty::Int(_) => format!(

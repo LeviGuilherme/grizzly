@@ -1,0 +1,222 @@
+// Rule 23: one case runs, the value of a `send` not chosen stays, and
+// `break`, `continue`, `return` and `try` leave the `select`.
+//
+// expect-stdout:
+// sent
+// full, still 2
+// got 1
+// nothing now
+// closed
+// nobody
+// ends 2
+// time
+// 3 then out
+// ends 9
+// early 5
+// ends 7
+// failed
+// 100
+import std.io;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+import std.time;
+
+struct Guard : Drop {
+    u32 id;
+
+    void drop(ref Self g) {
+        io.println("ends {g.id}");
+    }
+}
+
+void the_cases() {
+    Channel<u32, 1> ch = {};
+    Guard second = { .id = 2 };
+    {
+        Receiver<u32> input = ch.receiver();
+        {
+            Sender<u32> output = ch.sender();
+            select {
+                case output.send(1) {
+                    io.println("sent");
+                } else {
+                    io.println("closed");
+                }
+            }
+            u32 two = 2;
+            select {
+                case output.send(two) {
+                    io.println("sent");
+                } else {
+                    io.println("closed");
+                }
+                default {
+                    io.println("full, still {two}");
+                }
+            }
+            select {
+                case input.receive() is some v {
+                    io.println("got {v}");
+                } else {
+                    io.println("closed");
+                }
+            }
+            select {
+                case input.receive() is some v {
+                    io.println("got {v}");
+                } else {
+                    io.println("closed");
+                }
+                default {
+                    io.println("nothing now");
+                }
+            }
+        }
+        select {
+            case input.receive() is some v {
+                io.println("got {v}");
+            } else {
+                io.println("closed");
+            }
+        }
+    }
+    Sender<u32> alone = ch.sender();
+    select {
+        case alone.send(1) {
+            io.println("sent");
+        } else {
+            io.println("nobody");
+        }
+    }
+}
+
+void time_and_loops() {
+    Channel<u32, 4> ch = {};
+    Sender<u32> output = ch.sender();
+    Receiver<u32> input = ch.receiver();
+    time.Timer timer = time.timer(time.ms(1));
+    select {
+        case input.receive() is some v {
+            io.println("got {v}");
+        } else {
+            io.println("closed");
+        }
+        case timer.done() {
+            io.println("time");
+        }
+    }
+    for (i in 0..4) {
+        assert(output.send(u32(i)));
+    }
+    u32 n = 0;
+    while (true) {
+        select {
+            case input.receive() is some v {
+                if (v < 3) {
+                    n += 1;
+                    continue;
+                }
+                break;
+            } else {
+                return;
+            }
+        }
+    }
+    io.println("{n} then out");
+}
+
+// The value received ends on the way out.
+u32 leaves(const ref Receiver<Guard> input) {
+    select {
+        case input.receive() is some g {
+            return g.id - 4;
+        } else {
+            return 0;
+        }
+    }
+}
+
+enum Error {
+    Refused,
+}
+
+u32!Error check(u32 v) {
+    if (v == 7) {
+        return Error.Refused;
+    }
+    return v;
+}
+
+u32!Error fails(const ref Receiver<Guard> input) {
+    select {
+        case input.receive() is some g {
+            u32 v = try check(g.id);
+            return v;
+        } else {
+            return 0;
+        }
+    }
+}
+
+// The same channel in two cases, and a `select` on each side.
+void both_sides() {
+    Channel<u32, 1> ch = {};
+    Receiver<u32> input = ch.receiver();
+    task.Group workers = task.group();
+    {
+        Sender<u32> output = ch.sender();
+        workers.spawn([output] () => {
+            u32 sent = 0;
+            while (sent < 100) {
+                select {
+                    case output.send(1) {
+                        sent += 1;
+                    } else {
+                        return;
+                    }
+                    case output.send(1) {
+                        sent += 1;
+                    } else {
+                        return;
+                    }
+                }
+            }
+        });
+    }
+    u32 sum = 0;
+    bool more = true;
+    while (more) {
+        select {
+            case input.receive() is some v {
+                sum += v;
+            } else {
+                more = false;
+            }
+            case input.receive() is some v {
+                sum += v;
+            } else {
+                more = false;
+            }
+        }
+    }
+    workers.join();
+    io.println("{sum}");
+}
+
+void main() {
+    the_cases();
+    time_and_loops();
+    Channel<Guard, 2> guards = {};
+    Sender<Guard> output = guards.sender();
+    Receiver<Guard> input = guards.receiver();
+    assert(output.send({ .id = 9 }));
+    u32 early = leaves(input);
+    io.println("early {early}");
+    assert(output.send({ .id = 7 }));
+    u32 v = try fails(input) else {
+        io.println("failed");
+        both_sides();
+        return;
+    }
+    io.println("{v}");
+}

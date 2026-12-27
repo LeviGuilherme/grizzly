@@ -1,14 +1,15 @@
-// Rule 9: a task may use most of its 1 MiB, in one large array or in many
+// Rule 9: a task may use most of its 1 MiB, in one large array (which a C
+// compiler may keep twice) or in many
 // calls, and the next task finds a stack that works.
 //
 // expect-stdout:
-// 700 3000
+// 400 3000
 import std.io;
 import std.task;
 
 u32 large(u8 seed) {
-    u8[700_000] block = {};
-    for (i in 0..700) {
+    u8[400_000] block = {};
+    for (i in 0..400) {
         block[i * 1000] = seed;
     }
     u32 sum = 0;

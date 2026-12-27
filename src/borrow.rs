@@ -2784,7 +2784,7 @@ impl Checker<'_> {
                 match b {
                     Builtin::Task(TaskFn::Receive) => self.arrives(&args[0], &args[1], st),
                     Builtin::Task(TaskFn::Select) => {
-                        for a in args.chunks_exact(3) {
+                        for a in args.as_chunks::<3>().0 {
                             self.arrives(&a[0], &a[1], st);
                         }
                     }

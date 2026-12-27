@@ -1,0 +1,25 @@
+// Rule 15, as Chapter 26 shows it: what the functions of two tasks do to a
+// pool, which no argument names.
+//
+// expect-error: E0501 @ 23
+// expect-errors: 1
+import std.task;
+
+struct Timer {
+    u32 at;
+}
+
+pool Timers : Timer[16];
+
+void arm_all() {
+    Timers.Id id = try Timers.add({ .at = 1 }) else {
+        return;
+    }
+    assert(Timers.has(id));
+}
+void main() {
+    task.Group workers = task.group();
+    workers.spawn(() => arm_all());
+    workers.spawn(() => Timers.clear());
+    workers.join();
+}

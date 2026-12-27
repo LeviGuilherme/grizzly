@@ -1,0 +1,50 @@
+// Rule 16: handing out memory changes the arena, also through a list that
+// grows in it, and also when the second one is not a task.
+//
+// expect-error: E0501 @ 29
+// expect-error: E0501 @ 38
+// expect-error: E0501 @ 39
+// expect-errors: 3
+import std.list;
+import std.mem;
+import std.task;
+
+void fill(const ref mem.Arena arena) {
+    u8[] block = try arena.allocate(8, 1) else {
+        return;
+    }
+    assert(block.len() == 8);
+}
+
+void grow(ref list.List<u32> xs) {
+    try xs.push(1) else {
+    }
+}
+
+void direct() {
+    u8[1024] space = {};
+    mem.Arena arena = mem.arena(&space);
+    task.Group workers = task.group();
+    workers.spawn(() => fill(arena));
+    workers.spawn(() => fill(arena));
+    workers.join();
+}
+
+void lists(const ref mem.Arena arena) {
+    list.List<u32> a = list.new(arena);
+    list.List<u32> b = list.new(arena);
+    task.Group workers = task.group();
+    workers.spawn(() => grow(&a));
+    grow(&b);
+    workers.spawn(() => grow(&b));
+    workers.join();
+    grow(&a);
+    grow(&b);
+}
+
+void main() {
+    u8[1024] space = {};
+    mem.Arena arena = mem.arena(&space);
+    direct();
+    lists(arena);
+}
