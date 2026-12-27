@@ -25,8 +25,9 @@ from repeat import expected
 
 ROOT = Path(__file__).resolve().parents[2]
 
-# Tasks that call themselves: no size is calculated for them.
-NO_SIZE = ("p09_",)
+# Tasks that call themselves, or a closure of the type of their own: no size is
+# calculated for them.
+NO_SIZE = ("p09_", "p37_")
 
 MORE = 16 * 1024
 
@@ -69,7 +70,9 @@ def once(text, old, new):
 
 
 def package(program, folder):
-    """The program as a package, with its groups in `mem.heap`."""
+    """The program as a package, with its groups in `mem.heap`. Whether it has
+    one: the stacks of a supervised group always grow."""
+    found = False
     if program.name == "main.grz":
         shutil.copytree(program.parents[1], folder, dirs_exist_ok=True)
     else:
@@ -81,16 +84,20 @@ def package(program, folder):
         text = path.read_bytes().decode("utf-8").replace("\r\n", "\n")
         if "task.group" not in text:
             continue
+        found = True
         text = re.sub(r"task\.group(\(\)|_in\([\w.]+\))", "task.group_in(mem.heap)", text)
         if "import std.mem;" not in text:
             text = text.replace("import std.task;", "import std.mem;\nimport std.task;", 1)
         path.write_bytes(text.encode("utf-8"))
+    return found
 
 
 def measure(args, program, release, folder):
     name = f"{program.stem if program.name != 'main.grz' else program.parents[2].name}"[:28]
     how = "release" if release else "development"
-    package(program, folder / "package")
+    if not package(program, folder / "package"):
+        print(f"none {name} {how}: no group", flush=True)
+        return True
     built = subprocess.run([args.grizzly, "build", *(["--release"] if release else [])], cwd=folder / "package",
                            capture_output=True, text=True, encoding="utf-8")
     if built.returncode != 0:
