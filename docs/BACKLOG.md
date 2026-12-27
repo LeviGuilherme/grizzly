@@ -11,7 +11,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-039: Supervised groups and --schedules
 - **Priority**: medium
 - **Epic**: EPIC-007
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-10
 - **Plan**: grizzly_failures_and_orders
 - **Description**: Supervised groups and --schedules.
@@ -387,7 +387,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-109: Tests of tasks on a virtual clock with a repeatable schedule
 - **Priority**: medium
 - **Epic**: EPIC-007
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
 - **Plan**: grizzly_failures_and_orders
 - **Description**: A test of tasks runs with a clock that the test moves and a schedule chosen by a seed, so a wait of seconds takes no time and a failure is replayed with the same seed. Next to --schedules (FEAT-039), in the stage of tasks.
@@ -2550,6 +2550,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-27, this pull request
 - **Description**: Found on 2026-12-27 while looking for the cause of text_build's time against Blood: the Blood version wrote each number straight into the line, and every other version writes it into a small text first and appends that. The program now does the same steps; measured on a hosted runner, Blood goes from 0.065 s to 0.105 s, against 0.193 s for Grizzly.
+
 ### IMP-083: Blood in the performance suite and the safety set
 - **Priority**: medium
 - **Status**: done

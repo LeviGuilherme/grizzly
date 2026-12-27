@@ -3,8 +3,8 @@
 **Input**: `spec.md`, `plan.md` and `research.md`
 
 ## Phase 1: Proof (M1)
-- [ ] T001 The list of the values alive in the C of three programs of `bench/`, by hand, and its cost (R1)
-- [ ] T002 The holder of an end of a channel, when it is given to a task (R3)
+- [x] T001 The list of the values alive in the C of three programs of `bench/`, by hand, and its cost (R1)
+- [x] T002 The holder of an end of a channel, when it is given to a task (R3)
 
 ## Phase 2: The book (M2)
 - [ ] T003 `docs/src/ch26-concorrencia.md`, `ch27-counter-server.md`, `ch34-comando.md` and the appendices: rules 1 to 14

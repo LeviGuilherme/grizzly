@@ -4,10 +4,10 @@ project: grizzly
 title: Failures and orders
 kind: feature
 version: v0.7.0
-status: draft
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-27T05:44:02'
-updated_at: '2026-12-27T05:44:02'
+updated_at: '2026-12-27T18:45:15'
 session_id: null
 tags: []
 supersedes: null
@@ -35,6 +35,10 @@ status_log:
   by: LeviGuilherme
   status: draft
   note: Plan created
+- at: '2026-12-27T18:45:15'
+  by: LeviGuilherme
+  status: in_progress
+  note: Approved by the owner on 2026-12-27; the proof found a cost above SC-004, which goes back to the owner
 ---
 
 The complete detail lives in `specs/031-failures-and-orders/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
