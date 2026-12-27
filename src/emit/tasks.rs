@@ -165,6 +165,63 @@ impl FnEmitter<'_> {
         turn
     }
 
+    /// One operation on the value of an `Atomic`, all of them in one order
+    /// that every task sees.
+    fn atomic(
+        &mut self,
+        op: AtomicOp,
+        args: &[TExpr],
+        vals: &[String],
+        loc: &str,
+    ) -> Option<String> {
+        let TExprKind::Borrow(place) = &args[0].kind else {
+            unreachable!("an atomic lends its value")
+        };
+        let (at, ty) = (&vals[0], &place.ty);
+        match op {
+            AtomicOp::Get => {
+                Some(self.temp(ty, &format!("__atomic_load_n({at}, __ATOMIC_SEQ_CST)")))
+            }
+            AtomicOp::Set => {
+                self.line(&format!(
+                    "__atomic_store_n({at}, {}, __ATOMIC_SEQ_CST);",
+                    vals[1]
+                ));
+                None
+            }
+            AtomicOp::Swap => Some(self.temp(
+                ty,
+                &format!("__atomic_exchange_n({at}, {}, __ATOMIC_SEQ_CST)", vals[1]),
+            )),
+            AtomicOp::Compare => {
+                let expected = self.temp(ty, &vals[1]);
+                Some(self.temp(
+                    &Ty::Bool,
+                    &format!(
+                        "__atomic_compare_exchange_n({at}, &{expected}, {}, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST)",
+                        vals[2]
+                    ),
+                ))
+            }
+            AtomicOp::Add | AtomicOp::Sub => {
+                let name = if op == AtomicOp::Add { "add" } else { "sub" };
+                let n = self.temp(ty, &vals[1]);
+                let old = self.temp(
+                    ty,
+                    &format!("__atomic_fetch_{name}({at}, {n}, __ATOMIC_SEQ_CST)"),
+                );
+                // The value that did not fit is there until the trap ends the
+                // program.
+                let new = self.fresh("new");
+                self.line(&format!("{} {new};", c_type(self.sigs, ty)));
+                self.line(&format!(
+                    "if (__builtin_{name}_overflow({old}, {n}, &{new})) grz_trap(\"overflow\", {loc});"
+                ));
+                Some(old)
+            }
+        }
+    }
+
     /// A call of the runtime. What it gives, when it gives something.
     pub(super) fn task_fn(
         &mut self,
@@ -210,7 +267,14 @@ impl FnEmitter<'_> {
                     vals[2]
                 )
             }
+            TaskFn::Atomic(op) => return self.atomic(op, args, vals, loc),
             TaskFn::Leave => format!("grz_chan_leave({}, {})", chan(&vals[0]), vals[1]),
+            TaskFn::Take => format!("grz_guard_take((grz_guard_t *){}.ptr, {loc})", vals[0]),
+            TaskFn::TakeBoth => format!(
+                "grz_guard_both((grz_guard_t *){}.ptr, (grz_guard_t *){}.ptr, {loc})",
+                vals[0], vals[1]
+            ),
+            TaskFn::Free => format!("grz_guard_free((grz_guard_t *){}.ptr)", vals[0]),
             TaskFn::Send | TaskFn::Receive => {
                 let held = &vals[1];
                 let sends = f == TaskFn::Send;

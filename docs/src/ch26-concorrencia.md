@@ -468,14 +468,16 @@ Canais resolvem a maior parte dos casos. Para o resto há dois tipos em `std.syn
 
 ### `Atomic<T>`
 
-Um atômico guarda um número ou um `bool`, e cada operação acontece de uma vez, sem meio do caminho.
+Um atômico guarda um número inteiro de até 64 bits ou um `bool`, e cada operação acontece de uma vez, sem meio do caminho. Ele começa em zero com `{}`, ou em outro valor com `sync.atomic(5)`.
 
 | Operação | O que faz |
 | --- | --- |
 | `get()` e `set(value)` | Lê, e grava |
 | `add(n)` e `sub(n)` | Soma e subtrai, devolvendo o valor anterior |
 | `swap(value)` | Grava, devolvendo o valor anterior |
-| `compare_set(expected, value)` | Grava só se o valor atual for o esperado |
+| `compare_set(expected, value)` | Grava só se o valor atual for o esperado, e diz se gravou |
+
+`add` e `sub` existem só para os números. Uma soma que não cabe no tipo é o trap `overflow`, como a do operador `+`. Todas as tarefas veem as operações na mesma ordem, de todos os atômicos do programa.
 
 Cada operação é indivisível. Uma sequência de duas não é:
 
@@ -507,9 +509,19 @@ void record(i32 value) {
 }
 ```
 
-`lock` espera a trava ficar livre, entrega à closure uma referência para o valor, e solta a trava quando a closure termina. Não existe `unlock` para esquecer. A referência `s` não pode ser guardada nem devolvida, pela regra que vale para toda referência, e portanto não há como mexer no valor fora da trava. As duas alterações acima acontecem juntas: nenhuma outra tarefa vê `count` atualizado e `highest` ainda antigo.
+`lock` espera a trava ficar livre, entrega à closure uma referência para o valor, e solta a trava quando a closure termina, também se for por um `return` ou um `try`. Não existe `unlock` para esquecer. A referência `s` não pode ser guardada nem devolvida, pela regra que vale para toda referência, e portanto não há como mexer no valor fora da trava. As duas alterações acima acontecem juntas: nenhuma outra tarefa vê `count` atualizado e `highest` ainda antigo.
 
 Em C, a trava e o dado são duas variáveis, e lembrar de pegar a primeira antes de mexer na segunda é uma convenção. Aqui o dado está dentro da trava.
+
+O que a closure devolve, `lock` devolve. É assim que se lê um valor protegido:
+
+```c,grizzly
+    u32 count = stats.lock(s => s.count);
+```
+
+Com `{}` o valor começa em zero. Para começar com outro, `sync.mutex(value)` move o valor para dentro da trava.
+
+Enquanto uma tarefa espera uma trava, a thread dela roda outras. Quem espera há mais tempo é o próximo. `workers.stop()` não interrompe essa espera, porque `lock` sempre roda a closure e não tem como dizer que desistiu. Isso não costuma importar: uma trava é segurada por pouco tempo. Esperar um canal ou dormir de dentro da closure é permitido, e faz todos os outros esperarem junto.
 
 ### A ordem das travas
 
@@ -555,7 +567,58 @@ error[E0511]: `savings` is locked while `checking` is held, and elsewhere the or
 
 Pegar de novo uma trava que a própria tarefa já segura, de dentro da closure do `lock`, é o mesmo erro: a tarefa esperaria por si mesma.
 
-O erro aparece mesmo que as duas funções nunca tenham rodado ao mesmo tempo num teste. Para travar dois valores do mesmo tipo, como duas contas quaisquer de uma lista, `sync.lock_both(&a, &b, (x, y) => ...)` pega as duas numa ordem fixa.
+O erro aparece mesmo que as duas funções nunca tenham rodado ao mesmo tempo num teste, e vale para uma volta de qualquer tamanho: a primeira antes da segunda, a segunda antes da terceira e a terceira antes da primeira.
+
+O compilador conhece uma trava pelo nome: a global, a variável da função, ou o campo do tipo em que ela está. As contas de uma lista têm todas a sua trava no mesmo campo, e por isso contam como uma só. Pegar duas delas, uma dentro da outra, é o erro acima. Para isso existe `sync.lock_both`, que pega duas travas do mesmo tipo numa ordem fixa, qualquer que seja a ordem dos argumentos:
+
+```c,grizzly
+struct Account {
+    Mutex<u32> balance;
+}
+
+void transfer(const ref Account source, const ref Account target, u32 amount) {
+    sync.lock_both(source.balance, target.balance, (a, b) => {
+        a -= amount;
+        b += amount;
+    });
+}
+```
+
+Entregar a mesma trava nos dois lugares é o trap `contract`.
+
+Uma referência a uma trava tem o nome da trava de onde ela saiu. Quando só a execução diz qual é, porque a referência veio de uma função, de um `switch` ou de um slice guardado num struct, a trava pode ser qualquer uma: sozinha ela pode ser pega, mas junto com outra é o `E0511`.
+
+Há um caso que só aparece ao rodar: criar um grupo de dentro da closure de um `lock`, e esperar por ele ali, com uma tarefa que precisa da mesma trava. O programa para com o trap `deadlock`.
+
+### Um array em duas partes
+
+Duas tarefas não podem alterar o mesmo array, nem quando cada uma só mexe na sua metade: o compilador não sabe quais índices cada uma vai usar. `slice.split` divide os elementos em duas partes que não se tocam, e entrega as duas a uma closure:
+
+```c,grizzly
+import std.slice;
+import std.task;
+
+void main() {
+    u32[8] squares = {};
+    slice.split(&squares, 4, (left, right) => {
+        task.Group workers = task.group();
+        workers.spawn(() => fill(&left, 0));
+        workers.spawn(() => fill(&right, 4));
+        workers.join();
+    });
+    assert(squares[7] == 49);
+}
+
+void fill(ref u32[] part, u32 first) {
+    u32 n = first;
+    for (i in 0..part.len()) {
+        part[i] = n * n;
+        n += 1;
+    }
+}
+```
+
+A primeira parte vai até o elemento 4, sem ele, e a segunda começa nele. Um ponto depois do fim é o trap `bounds`. Cada parte é um slice comum, e pode ser dividida de novo para mais tarefas. Enquanto a closure roda, `squares` está emprestado, e usá-lo ali dentro é o `E0501`.
 
 ## Variáveis globais
 
@@ -566,6 +629,16 @@ Uma variável declarada fora das funções é alcançada por todas as tarefas, e
 | `const` | Ninguém altera |
 | `Atomic<T>`, `Mutex<T>`, `Channel<T, N>` | Feitos para serem divididos |
 | `pool` | O compilador confere quais tarefas o alteram |
+
+```c,grizzly
+import std.sync: Atomic, Mutex;
+
+Atomic<u32> total = {};
+pub Atomic<bool> ready = sync.atomic(false);
+Mutex<Stats> stats = {};
+```
+
+Ela começa com `{}`, ou com `sync.atomic` ou `sync.mutex` de um valor constante, e existe até o fim do programa. O que ela guarda não termina ali, e um `drop` não roda, como num pool.
 
 Uma global comum, como um `u32 counter` solto no módulo, não compila. Em C ela é a origem da maior parte das corridas de dados.
 
@@ -612,6 +685,8 @@ error[E0501]: `rule.test` may change `Tasks` while a reference to it is still in
   note: the `for` on line 7 uses `Tasks` until line 11
   help: declare the field as `@pure bool fn(Tasks.Id) test`
 ```
+
+Com uma trava segurada, a mesma chamada é o `E0511`, porque a função guardada pode pegar qualquer outra.
 
 O atributo `@pure` num tipo `fn`, ou numa função de uma interface, é uma promessa conferida: a função não altera pools, não pega travas e não espera. O compilador a exige de toda função guardada ali, e passa a confiar nela nas chamadas. A maior parte das funções pequenas, como testes e comparações, cumpre a promessa sem esforço. O `@changes` do Capítulo 24 promete menos: diz quais pools a função pode alterar, e nada sobre travas e esperas.
 

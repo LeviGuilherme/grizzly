@@ -1,0 +1,26 @@
+// Rule 7: a slice of what a lock protects does not leave it either.
+//
+// expect-error: E0504 @ 15
+// expect-error: E0504 @ 16
+// expect-error: E0508 @ 19
+// expect-error: E0504 @ 22
+// expect-error: E0504 @ 24
+// expect-error: E0511 @ 24
+// expect-errors: 6
+import std.sync: Mutex;
+
+Mutex<u32[4]> last = {};
+
+void main() {
+    const u32[] a = last.lock(s => s[0..4]);
+    u32[] b = last.lock(s => &s[0..4]);
+    u32[] c = {};
+    last.lock(s => {
+        c = &s[0..4];
+    });
+    Mutex<u32[4]> here = {};
+    const u32[] d = here.lock(s => s[0..2]);
+    u32[] fn(ref u32[4]) part = xs => &xs[0..2];
+    u32[] e = here.lock(part);
+    assert(a.len() == b.len() + c.len() + d.len() + e.len());
+}

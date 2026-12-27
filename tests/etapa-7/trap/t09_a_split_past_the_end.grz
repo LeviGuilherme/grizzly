@@ -1,0 +1,13 @@
+// Rule 17: a point after the end is the trap `bounds`, at the line of the
+// program.
+//
+// expect-trap: bounds
+import std.slice;
+
+void main() {
+    u32[8] all = {};
+    usize at = all.len() + 1;
+    slice.split(&all, at, (left, right) => {
+        assert(left.len() + right.len() == 8);
+    });
+}

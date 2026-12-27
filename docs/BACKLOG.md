@@ -8,14 +8,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Features
 
-### FEAT-037: Atomic and Mutex with lock order
-- **Priority**: medium
-- **Epic**: EPIC-007
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: Atomic and Mutex with lock order.
-
 ### FEAT-038: Stack analysis and the deadlock trap
 - **Priority**: medium
 - **Epic**: EPIC-007
@@ -340,13 +332,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-20, review of an external analysis of v0.4.0
 - **Plan**: -
 - **Description**: The form for one function of forbid = [trap] of Chapter 30 (FEAT-044): a function marked @no_traps compiles only if no check is left in it after the proofs, so an edit that brings a check back into a hot loop is a compile error and not a silent cost. Starts in the book, Chapter 30 and Appendix D.
-
-### FEAT-092: Splitting a slice into two parts that two tasks change at once
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-20, review of an external analysis of v0.4.0
-- **Plan**: -
-- **Description**: Chapter 26 lets several tasks read a variable or one task change it, so two tasks cannot change the two halves of one array. A function of the standard library divides a slice for writing into two parts that do not overlap; the origin stays frozen until both end, and each part can be captured for writing by a different task of a group. Starts in the book, Chapter 26; the form of the result is part of the design.
 
 ### FEAT-094: Compare and change the case of text in any language
 - **Priority**: medium
@@ -2520,6 +2505,23 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_tasks_and_channels
 - **Closed**: 2026-12-27, plan grizzly_tasks_and_channels
 - **Description**: At v0.4.0 check.rs has 6,601 lines, sigs.rs 4,249 and emit.rs 3,892, and five more stages add to them. A mechanical split into one folder per phase with one file per concern (expressions, statements, calls, patterns), with tests/architecture.rs still holding the phases, before the translation of stage 10 (FEAT-061), which goes module by module. No behaviour changes.
+
+### FEAT-037: Atomic and Mutex with lock order
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_shared_data
+- **Closed**: 2026-12-27, plan grizzly_shared_data
+- **Description**: Atomic and Mutex with lock order.
+
+### FEAT-092: Splitting a slice into two parts that two tasks change at once
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: grizzly_shared_data
+- **Closed**: 2026-12-27, plan grizzly_shared_data
+- **Description**: Chapter 26 lets several tasks read a variable or one task change it, so two tasks cannot change the two halves of one array. A function of the standard library divides a slice for writing into two parts that do not overlap; the origin stays frozen until both end, and each part can be captured for writing by a different task of a group. Starts in the book, Chapter 26; the form of the result is part of the design.
 
 ### ADJ-032: The pieces of the public launch are items of the backlog and the roadmap
 - **Priority**: medium

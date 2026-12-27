@@ -69,6 +69,41 @@ pub(super) fn range_bounds(
     info.max = hi - 1;
 }
 
+/// The type of a variable of a module is one made to be shared, and the type
+/// of a constant is not (Chapter 26). One that is wrong gets no value.
+pub(super) fn check_shared(sigs: &mut Sigs, id: usize, decl: &ast::ConstDecl, diags: &mut Diags) {
+    let ty = &sigs.consts[id].ty;
+    if ty.is_error() {
+        return;
+    }
+    let shown = sigs.type_name(ty);
+    let name = &decl.name;
+    let d = if decl.global && sigs.shared_type(ty).is_none() {
+        Diagnostic::new(
+            "E0201",
+            decl.ty.span,
+            format!("`{name}` is a variable of the module, and a `{shown}` is not made to be shared by tasks"),
+        )
+        .label("every task reaches it")
+        .note("a variable of a module is an `Atomic`, a `Mutex` or a `Channel` of `std.sync`")
+        .help(format!(
+            "write `const {shown} {name}` if it never changes, or `Mutex<{shown}> {name} = {{}};`"
+        ))
+    } else if !decl.global && sigs.holds_shared(ty) {
+        Diagnostic::new(
+            "E0201",
+            decl.ty.span,
+            format!("a `{shown}` changes, and `{name}` is a constant"),
+        )
+        .label("made to be changed by tasks")
+        .help("remove the `const`")
+    } else {
+        return;
+    };
+    diags.push(d);
+    sigs.consts[id].ty = Ty::Error;
+}
+
 /// Computes the value of a module constant. A constant is made only of
 /// literals, other constants, `T.min`, `T.max` and operators (D26).
 pub(super) fn eval_const(
@@ -107,8 +142,11 @@ pub(super) fn eval_const(
                 diags,
                 module: info.module,
             };
-            ev.eval(sigs, &c.value, &info.ty, ArithMode::Checked)
-                .unwrap_or(ConstVal::Error)
+            let value = match c.global {
+                true => ev.global(sigs, &c.value, &info.ty),
+                false => ev.eval(sigs, &c.value, &info.ty, ArithMode::Checked),
+            };
+            value.unwrap_or(ConstVal::Error)
         }
         _ => {
             // The type is not known yet (a constant of a struct type asked
@@ -131,6 +169,57 @@ pub(super) struct ConstEval<'a, 'b> {
 }
 
 impl ConstEval<'_, '_> {
+    /// The value a variable of a module starts with: `{}`, or `sync.atomic`
+    /// or `sync.mutex` of a constant.
+    fn global(&mut self, sigs: &mut Sigs, e: &ast::Expr, ty: &Ty) -> Option<ConstVal> {
+        if matches!(&e.kind, ExprKind::InitList(items) if items.is_empty()) {
+            return Some(ConstVal::Zero);
+        }
+        let (kind, inner) = match sigs.shared_type(ty) {
+            Some((k, [GenArg::Ty(t), ..])) => (k.to_lowercase(), t.clone()),
+            _ => return None,
+        };
+        if let ExprKind::Call(callee, args) = &e.kind {
+            let found = match &callee.kind {
+                ExprKind::Name(n) => sigs.lookup(self.module, n),
+                ExprKind::Field(b, n, _) => match &b.kind {
+                    ExprKind::Name(b) => match sigs.modules[self.module].imports.get(b) {
+                        Some(Target::Module(m)) => sigs.lookup(*m, n),
+                        _ => None,
+                    },
+                    _ => None,
+                },
+                _ => None,
+            };
+            let Some(ItemRef::Template(t)) = found else {
+                return self.not_const(e.span);
+            };
+            let info = &sigs.templates[t];
+            let library = sigs.modules[info.module].key == "std.sync";
+            if let (true, true, [value]) = (library, info.name == kind, &args[..]) {
+                let value = self.eval(sigs, value, &inner, ArithMode::Checked)?;
+                let Ty::Struct(s) = ty else { return None };
+                let fields = &sigs.structs[s.0].fields;
+                let at = |f: &FieldInfo| (f.name == "value").then(|| value.clone());
+                return Some(ConstVal::Struct(fields.iter().map(at).collect()));
+            }
+        }
+        let mut d = Diagnostic::new(
+            "E0201",
+            e.span,
+            "a variable of a module starts with a constant value",
+        )
+        .label("known when the program is compiled");
+        d = match kind.as_str() {
+            "channel" => d.help("a channel starts empty: `= {};`"),
+            _ => d.help(format!(
+                "write `= {{}};`, or `= sync.{kind}(...);` of a constant"
+            )),
+        };
+        self.diags.push(d);
+        None
+    }
+
     fn not_const(&mut self, span: Span) -> Option<ConstVal> {
         self.diags.push(
             Diagnostic::new(

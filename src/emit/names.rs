@@ -107,10 +107,9 @@ pub(super) fn variant_c(name: &str) -> String {
     c_ident(name)
 }
 
-/// The C name of a module constant.
+/// The C name of a constant or a variable of a module.
 pub(super) fn const_c_name(sigs: &Sigs, c: usize) -> String {
-    let info = &sigs.consts[c];
-    format!("{}_{}", sigs.modules[info.module].c_prefix, info.name)
+    sigs.const_c_name(c)
 }
 
 /// The C declaration of a parameter.

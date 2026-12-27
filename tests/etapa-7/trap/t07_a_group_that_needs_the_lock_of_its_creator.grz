@@ -1,0 +1,21 @@
+// Rule 8: who waits for a lock that is never free is the trap `deadlock`,
+// which says where each task waits.
+//
+// expect-trap: deadlock
+import std.sync: Mutex;
+import std.task;
+
+Mutex<u32> total = {};
+
+void main() {
+    total.lock(n => {
+        task.Group workers = task.group();
+        workers.spawn(() => {
+            total.lock(m => {
+                m += 1;
+            });
+        });
+        workers.join();
+        n += 1;
+    });
+}

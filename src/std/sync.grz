@@ -82,3 +82,78 @@ pub ref struct Receiver<T> : Iterator<T>, Drop {
         mem.chan_leave(input.state, false);
     }
 }
+
+/// One number, or one `bool`, that tasks share. Each operation happens at
+/// once, and every task sees all of them in the same order.
+pub struct Atomic<T> : Zero {
+    @cell
+    T value;
+
+    /// The value.
+    pub T get(const ref Self number) {
+        return mem.atomic_get(&number.value);
+    }
+
+    /// Changes the value.
+    pub void set(const ref Self number, T value) {
+        mem.atomic_set(&number.value, value);
+    }
+
+    /// Changes the value, and gives the one before.
+    pub T swap(const ref Self number, T value) {
+        return mem.atomic_swap(&number.value, value);
+    }
+
+    /// Changes the value only when it is `expected`. Whether it changed.
+    pub bool compare_set(const ref Self number, T expected, T value) {
+        return mem.atomic_compare(&number.value, expected, value);
+    }
+
+    /// Adds, and gives the value before. Trap `overflow` when the sum does
+    /// not fit.
+    pub T add(const ref Self number, T n) where T: Ord {
+        return mem.atomic_add(&number.value, n);
+    }
+
+    /// Takes, and gives the value before. Trap `overflow` when the rest does
+    /// not fit.
+    pub T sub(const ref Self number, T n) where T: Ord {
+        return mem.atomic_sub(&number.value, n);
+    }
+}
+
+/// An atomic that starts with a value.
+pub Atomic<T> atomic<T>(T value) {
+    return { .value = value };
+}
+
+/// A value of any type that one task at a time reaches, inside `lock`.
+pub struct Mutex<T> : Zero {
+    @cell
+    u64[3] state;
+    @cell
+    T value;
+
+    /// Waits until no other task has the value, runs the function with it,
+    /// and gives what the function gives.
+    pub R lock<R, F: R fn(ref T)>(const ref Self mutex, F work) {
+        mem.lock_take(mutex.state);
+        defer mem.lock_free(mutex.state);
+        return work(&mutex.value);
+    }
+}
+
+/// A lock with a value in it, which starts free.
+pub Mutex<T> mutex<T>(T value) {
+    return { .value = value };
+}
+
+/// Takes two locks of one type, in an order that is the same whichever comes
+/// first, and runs the function with the two values. The same lock twice is
+/// the trap `contract`.
+pub R lock_both<T, R, F: R fn(ref T, ref T)>(const ref Mutex<T> a, const ref Mutex<T> b, F work) {
+    mem.lock_both(a.state, b.state);
+    defer mem.lock_free(a.state);
+    defer mem.lock_free(b.state);
+    return work(&a.value, &b.value);
+}

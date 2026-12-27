@@ -775,7 +775,11 @@ pub(super) fn resolve_generic(
     // Each type must be what its parameter is bound by (E0702).
     for (i, a) in out.iter().enumerate() {
         let GenArg::Ty(ty) = a else { continue };
-        if let Some(d) = sigs.linear_arg(ty, args.get(i).map_or(te.span, |x| x.span)) {
+        let at = args.get(i).map_or(te.span, |x| x.span);
+        if let Some(d) = sigs
+            .linear_arg(ty, at)
+            .or_else(|| sigs.atomic_arg(t, ty, at))
+        {
             diags.push(d);
             return Ty::Error;
         }

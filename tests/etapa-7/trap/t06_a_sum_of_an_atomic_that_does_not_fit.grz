@@ -1,0 +1,12 @@
+// Rule 3: a sum that does not fit is a trap.
+//
+// expect-trap: overflow
+import std.sync: Atomic;
+
+Atomic<i8> level = {};
+
+void main() {
+    level.set(-100);
+    assert(level.sub(28) == -100);
+    _ = level.sub(1);
+}
