@@ -8,22 +8,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Features
 
-### FEAT-035: Task groups with spawn and start
-- **Priority**: medium
-- **Epic**: EPIC-007
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_tasks_and_channels
-- **Description**: Task groups with spawn and start.
-
-### FEAT-036: Channels and select
-- **Priority**: medium
-- **Epic**: EPIC-007
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_tasks_and_channels
-- **Description**: Channels and select.
-
 ### FEAT-037: Atomic and Mutex with lock order
 - **Priority**: medium
 - **Epic**: EPIC-007
@@ -611,13 +595,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: A small neural network running on the ESP32-S3 using its vector instructions, with size and time against the same program in C.
 
-### IMP-055: Split check.rs, sigs.rs and emit.rs into folders before the translation
-- **Priority**: low
-- **Status**: in_progress
-- **Found**: 2026-12-20, review of an external analysis of v0.4.0
-- **Plan**: grizzly_tasks_and_channels
-- **Description**: At v0.4.0 check.rs has 6,601 lines, sigs.rs 4,249 and emit.rs 3,892, and five more stages add to them. A mechanical split into one folder per phase with one file per concern (expressions, statements, calls, patterns), with tests/architecture.rs still holding the phases, before the translation of stage 10 (FEAT-061), which goes module by module. No behaviour changes.
-
 ### IMP-056: A struct with two reference fields keeps their origins apart
 - **Priority**: low
 - **Status**: open
@@ -743,6 +720,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
 - **Plan**: -
 - **Description**: The releases v1.1.0 to v1.5.0 change the compiler and nothing in the language, so from then on the version of the command no longer says which language a program is written in. From v1.0.0 the book, which defines the language (ADR-0004), carries the version of the language, apart from the version of the command, and grizzly --version shows both. Needs a decision record, which also decides whether grizzly.toml names the version of the language.
+
+### ADJ-022: The book's introduction matches the license and the phases of contribution
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: The introduction of the book (docs/src/introducao.md) addresses open source developers and says that the compiler, the specification and the book are open and that contributions are welcome. With ADR-0055 and ADR-0056 the section says that the source is available to read, use, study and modify, what the project takes from outside today and the release that opens contributions of code. The owner decides the heading and the wording, since the book is his text; the three translations follow with book.py sync.
 
 ## Epics
 
@@ -2260,3 +2244,37 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-25, bench/places.py --against
 - **Description**: MT-PERF-001 compares a candidate with a table saved on another day and asks two runs to agree within 5%. On v0.5.0-rc.4 it ended Blocked on that criterion alone: the C programs themselves varied by up to 18% between runs, and five Grizzly to C ratios moved by more than 5%. Timing the programs built by two compilers side by side is what settled BUG-029. Proposal: the performance test of a candidate builds each program with the new compiler and with the previous release's, runs them alternately on the same machine and judges the candidate by the ratio between the two, so the noise falls on both alike; MT-PERF-001 then follows it.
+
+### ADJ-021: The repository says how Grizzly is built, contributions open in phases and the project is called source-available
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Closed**: 2026-12-27, #162
+- **Description**: Owner's decisions of 2026-12-26. The rule of AGENTS.md on mentions of AI becomes a rule of authorship: a change is signed by the person who answers for it, whether written by hand or with a coding agent, so commits, pull requests and code name no tool as author, and the README says openly how Grizzly is built (ADR-0054). Contributions open in phases: until v1.2.0 the project takes reports of defects, acceptance cases and benchmark programs from outside and no change to the compiler or the language; from v1.2.0, code and proposals through the protocol; the principles stay with the owner (ADR-0055, amends ADR-0013). The license stays FSL-1.1-ALv2 and the project is called source-available, never open source (ADR-0056). Changes AGENTS.md, CONTRIBUTING.md, the README and the vision.
+
+### FEAT-035: Task groups with spawn and start
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_tasks_and_channels
+- **Closed**: 2026-12-27, plan grizzly_tasks_and_channels
+- **Description**: Task groups with spawn and start.
+
+### FEAT-036: Channels and select
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_tasks_and_channels
+- **Closed**: 2026-12-27, plan grizzly_tasks_and_channels
+- **Description**: Channels and select.
+
+### IMP-055: Split check.rs, sigs.rs and emit.rs into folders before the translation
+- **Priority**: low
+- **Status**: done
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: grizzly_tasks_and_channels
+- **Closed**: 2026-12-27, plan grizzly_tasks_and_channels
+- **Description**: At v0.4.0 check.rs has 6,601 lines, sigs.rs 4,249 and emit.rs 3,892, and five more stages add to them. A mechanical split into one folder per phase with one file per concern (expressions, statements, calls, patterns), with tests/architecture.rs still holding the phases, before the translation of stage 10 (FEAT-061), which goes module by module. No behaviour changes.

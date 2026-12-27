@@ -8,7 +8,7 @@ subsystems: [compiler, repository]
 supersedes: []
 superseded_by: []
 amends: []
-amended_by: []
+amended_by: [55]
 ---
 
 # ADR-0013: Contributions go through reviewed pull requests and the Dev Cycle Protocol

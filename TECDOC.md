@@ -37,6 +37,9 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0056](docs/adr/0056-grizzly-is-source-available-and-does-not-call-itself-open-so.md) | Grizzly is source-available and does not call itself open source | accepted | v0.7.0 | 2026-12-27 |
+| [ADR-0055](docs/adr/0055-contributions-open-in-phases-and-the-owner-keeps-the-princip.md) | Contributions open in phases, and the owner keeps the principles | accepted | v0.7.0 | 2026-12-27 |
+| [ADR-0054](docs/adr/0054-a-change-is-signed-by-the-person-who-answers-for-it-and-the.md) | A change is signed by the person who answers for it, and the project says how it is built | accepted | v0.7.0 | 2026-12-27 |
 | [ADR-0053](docs/adr/0053-a-channel-lives-where-it-was-made-and-what-crosses-to-a-task.md) | A channel lives where it was made, and what crosses to a task follows the rules of the references | accepted | v0.7.0 | 2026-12-27 |
 | [ADR-0052](docs/adr/0052-a-task-has-its-own-stack-over-a-few-threads-and-only-the-pro.md) | A task has its own stack over a few threads, and only the programs that use tasks carry the scheduler | accepted | v0.7.0 | 2026-12-27 |
 | [ADR-0048](docs/adr/0048-a-type-says-how-its-values-end-and-a-place-left-empty-says-s.md) | A type says how its values end and a place left empty says so | accepted | v0.6.0 | 2026-12-24 |

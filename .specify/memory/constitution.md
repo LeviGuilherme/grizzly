@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 9b8378c6d2af09dfc60cc914731b8c5a7b8ac5259b5041c2d40c333145b49396
-content-sha256: c3658522ae15426203e025df67fcf32dc22fda68919b9f45d703130b2f9f35bd
+sources-sha256: 0706fde878d63f0d9cc86373673f3c6bb5284995226068df9c47062b443738cf
+content-sha256: 83ff38d137c6c559664ef400c2ab4b87ee82a28b3479ffd2d165636ca0d059ae
 -->
 # grizzly Constitution
 
@@ -220,6 +220,9 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0048: A type says how its values end and a place left empty says so (`docs/adr/0048-a-type-says-how-its-values-end-and-a-place-left-empty-says-s.md`)
 - ADR-0052: A task has its own stack over a few threads, and only the programs that use tasks carry the scheduler (`docs/adr/0052-a-task-has-its-own-stack-over-a-few-threads-and-only-the-pro.md`)
 - ADR-0053: A channel lives where it was made, and what crosses to a task follows the rules of the references (`docs/adr/0053-a-channel-lives-where-it-was-made-and-what-crosses-to-a-task.md`)
+- ADR-0054: A change is signed by the person who answers for it, and the project says how it is built (`docs/adr/0054-a-change-is-signed-by-the-person-who-answers-for-it-and-the.md`)
+- ADR-0055: Contributions open in phases, and the owner keeps the principles (`docs/adr/0055-contributions-open-in-phases-and-the-owner-keeps-the-princip.md`)
+- ADR-0056: Grizzly is source-available and does not call itself open source (`docs/adr/0056-grizzly-is-source-available-and-does-not-call-itself-open-so.md`)
 
 ## Governance
 
@@ -227,4 +230,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.27.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-27
+**Version**: 1.28.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-27
