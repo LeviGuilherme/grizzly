@@ -279,7 +279,7 @@ void!ConfigError update(ref Wave wave, str line) {
 
 A saída é marcada como ocupada no começo. A linha do `defer` garante que a marca será retirada, quer a função chegue ao fim, quer um dos dois `try` saia antes. Sem o `defer`, cada saída precisaria repetir a limpeza, e a que fosse esquecida deixaria a lâmpada ocupada para sempre.
 
-Quando há mais de um `defer`, eles rodam na ordem inversa em que foram escritos, e o último agendado é o primeiro a rodar. Um trap não executa os `defer`: depois de um defeito, o programa para onde está.
+Quando há mais de um `defer`, eles rodam na ordem inversa em que foram escritos, e o último agendado é o primeiro a rodar. Um trap não executa os `defer`: depois de um defeito, o programa para onde está. A exceção são as tarefas dos grupos supervisionados, do Capítulo 26.
 
 ## Contratos
 

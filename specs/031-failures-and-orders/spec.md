@@ -40,12 +40,12 @@ Not in this plan: `on_trap` and what a microcontroller does with a trap (stage 8
 
 ### Supervised groups
 
-1. `task.supervised()` makes a group in which a trap ends only the task it happened in. The program does not stop, and the message of the trap goes to standard error as always.
+1. `task.supervised()` makes a group, of the type `task.Supervised`, in which a trap ends only the task it happened in. The program does not stop, and the message of the trap goes to standard error as always.
 2. A task that failed ends as if it had returned: every `defer` it had reached runs and every value it owned is dropped, the last one first, and its ends of channels close. A value being built when the trap came is dropped by the parts that were ready.
 3. `stack` and `deadlock` stop the program, in a supervised group too. So does a trap inside a `drop` that runs because of another trap.
 4. A group that a task made is stopped and waited for before the task that failed is over.
-5. `workers.failed()` is a case of a `select` and gives a `task.Failure` with the kind, the file and the line. Failures wait in the order they came, and none is lost: `join` with failures that nobody asked for returns as usual.
-6. A supervised group takes only `start` and `start_at`. `spawn` in it is a new code, `E0513`, at the line that calls it: the task would leave a variable of another half changed.
+5. `workers.failed()` is a case of a `select` and gives a `task.Failure` with the kind, the file and the line. Outside a `select` it waits, and gives `none` when every task of the group is over. Failures wait in the order they came, and none is lost: `join` with failures that nobody asked for returns as usual.
+6. A supervised group has its own type, so what it takes is known where it is used, also in a function that receives it. It takes only `start`, `start_at` and `start_sized`. `spawn` in it is a new code, `E0513`, at the line that calls it: the task would leave a variable of another half changed.
 7. A lock held by a task that failed is marked, and the next `lock` of it is the trap `poisoned`, at the line that asks. This trap may be held by a supervised group like any other.
 8. A program without `task.supervised()` has the same C as before.
 
@@ -59,7 +59,7 @@ Not in this plan: `on_trap` and what a microcontroller does with a trap (stage 8
 11. `grizzly test --schedules n` runs each test that uses tasks `n` times, each time with another order, chosen by a seed. A test that uses none runs once. The first order that fails stops the test, and the report has `schedule 37 of 1000, seed 4821`.
 12. `--seed s` runs the tests once with that order. The same program with the same seed runs the same steps, on the three systems, except for what comes from outside.
 13. In these runs the tasks take turns, one at a time. A task may give its place at every operation that another task can see: a channel, a lock, an `Atomic`, `yield`, a wait, the start and the end of a task. The clock is virtual: when every task waits, it moves to the next time that somebody waits for, so `task.sleep(time.s(60))` takes no time. `time.now()` reads the same clock.
-14. `--schedules` and `--seed` go with `text`, `--list` does not, and `--fuzz` does not.
+14. `--schedules` and `--seed` are used one at a time and go with `text`, `--list` does not, and `--fuzz` does not.
 
 ## User Scenarios & Testing
 
