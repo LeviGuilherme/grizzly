@@ -213,14 +213,6 @@ msgid "Grizzly foi feito para programas limitados por CPU e por memória: firmwa
 msgstr "Grizzly was made for CPU- and memory-bound programs: firmware, drivers, operating system cores, databases, numeric cores, and low-level libraries. The compiler generates C11, and this has two practical consequences for anyone maintaining a product. The first is that Grizzly runs anywhere there is a C compiler, from the smallest microcontroller to the server. The second is that adoption can be gradual: a module in Grizzly calls and is called by already existing C code, with no adaptation layer and no execution cost."
 
 #: src/introducao.md
-msgid "Desenvolvedores de código aberto"
-msgstr "Open source developers"
-
-#: src/introducao.md
-msgid "Grizzly é para quem quer construir a própria linguagem, suas ferramentas, suas bibliotecas e sua comunidade. O compilador, a especificação e este livro são abertos, e contribuições são bem-vindas."
-msgstr "Grizzly is for those who want to build their own language, their tools, their libraries and their community. The compiler, specification, and this book are open, and contributions are welcome."
-
-#: src/introducao.md
 msgid "Pessoas que valorizam velocidade e estabilidade"
 msgstr "People who value speed and stability"
 
@@ -22553,3 +22545,15 @@ msgstr "Locks taken in opposite orders, or the same lock taken twice"
 #: src/ch26-concorrencia.md
 msgid "Uma referência a uma trava tem o nome da trava de onde ela saiu. Quando só a execução diz qual é, porque a referência veio de uma função, de um `switch` ou de um slice guardado num struct, a trava pode ser qualquer uma: sozinha ela pode ser pega, mas junto com outra é o `E0511`."
 msgstr "A reference to a lock has the name of the lock it was made from. When only running the program tells which one it is, because the reference came from a function, from a `switch` or from a slice kept in a struct, it may be any lock: alone it can be taken, but together with another it is `E0511`."
+
+#: src/introducao.md
+msgid "Quem quer ler o código e participar"
+msgstr "People who want to read the code and take part"
+
+#: src/introducao.md
+msgid "Grizzly é para quem quer ver por dentro a linguagem que usa. O código-fonte do compilador, das ferramentas e deste livro é público: você pode ler, usar, estudar e modificar tudo. A licença só não permite oferecer o Grizzly num produto ou serviço comercial que concorra com ele, e cada versão passa a valer sob a licença Apache 2.0 dois anos depois de publicada. Por isso dizemos que o Grizzly tem o código-fonte disponível, e não que é código aberto. Os programas que você compila com ele são seus, sem nenhuma obrigação com o projeto."
+msgstr "Grizzly is for people who want to see inside the language they use. The source code of the compiler, the tools and this book is public: you can read, use, study and modify all of it. The license forbids only one thing, offering Grizzly in a commercial product or service that competes with it, and each version becomes available under the Apache 2.0 license two years after it is published. That is why we say that Grizzly is source-available, and not that it is open source. The programs you compile with it are yours, with no obligation to the project."
+
+#: src/introducao.md
+msgid "A participação abre em duas fases. Enquanto a linguagem está sendo definida, até a versão 1.2.0, o que mais ajuda é evidência: o relato de um defeito, um programa que compila e quebra uma garantia, um caso para a suíte de testes ou um programa para a suíte de desempenho. A partir da versão 1.2.0, mudanças no compilador, nas ferramentas e na própria linguagem são bem-vindas, cada uma revisada antes de entrar. Nas duas fases, os princípios da linguagem ficam com o autor dela. O arquivo `CONTRIBUTING.md`, no repositório, diz como participar em cada fase."
+msgstr "Participation opens in two phases. While the language is being defined, until version 1.2.0, what helps most is evidence: a report of a defect, a program that compiles and breaks a guarantee, a case for the test suite or a program for the performance suite. From version 1.2.0 on, changes to the compiler, the tools and the language itself are welcome, each one reviewed before it goes in. In both phases, the principles of the language stay with its author. The `CONTRIBUTING.md` file, in the repository, says how to take part in each phase."
