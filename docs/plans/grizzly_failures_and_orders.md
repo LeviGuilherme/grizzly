@@ -7,7 +7,7 @@ version: v0.7.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-27T05:44:02'
-updated_at: '2026-12-27T19:31:24'
+updated_at: '2026-12-27T19:59:25'
 session_id: null
 tags: []
 supersedes: null
@@ -31,7 +31,9 @@ milestones:
   done_at: '2026-12-27'
   by: LeviGuilherme
 - name: Deadlock in part
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 - name: Chosen orders
   done: false
 - name: Docs and close
@@ -54,6 +56,9 @@ status_log:
 - at: '2026-12-27T19:31:24'
   by: LeviGuilherme
   note: 'Milestone ''Supervised groups'' completed: Rules 1 to 8: 13 cases, and about 3,500 traps forced at each check of 300 programs leave nothing behind.'
+- at: '2026-12-27T19:59:25'
+  by: LeviGuilherme
+  note: 'Milestone ''Deadlock in part'' completed: Five cases (t17 to t20, p37); found in under 20 ms while others run; no false alarm in 60 runs of each program with the watcher looking without a pause; no change in the times of tests/tasks/speed.py.'
 ---
 
 The complete detail lives in `specs/031-failures-and-orders/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
