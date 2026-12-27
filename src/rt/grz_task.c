@@ -340,8 +340,15 @@ static void grz_begin(void) {
 }
 
 #if defined(_WIN32)
+/* Room for the handler of the end of a stack, on the stack that ended. The
+ * system keeps this for each fiber. */
+static void grz_stack_room(void) {
+    ULONG room = 16384;
+    SetThreadStackGuarantee(&room);
+}
 static VOID CALLBACK grz_begin_fiber(LPVOID unused) {
     (void)unused;
+    grz_stack_room();
     grz_begin();
 }
 static bool grz_make(grz_context_t *c, unsigned char **stack) {
@@ -781,11 +788,7 @@ static LONG CALLBACK grz_fault(EXCEPTION_POINTERS *e) {
     if (!t) return EXCEPTION_CONTINUE_SEARCH;
     grz_task_trap("stack", t->file, t->line);
 }
-static void grz_thread_ready(void) {
-    /* Room for the handler, on the stack that ended. */
-    ULONG room = 32768;
-    SetThreadStackGuarantee(&room);
-}
+static void grz_thread_ready(void) { grz_stack_room(); }
 static DWORD WINAPI grz_worker_run(LPVOID p) {
 #else
 static unsigned char *grz_main_top;
