@@ -7,7 +7,7 @@ version: v0.7.0
 status: planned
 author: LeviGuilherme
 created_at: '2026-12-27T00:19:58'
-updated_at: '2026-12-27T00:22:09'
+updated_at: '2026-12-27T04:38:28'
 session_id: null
 tags: []
 supersedes: null
@@ -22,7 +22,9 @@ milestones:
   done_at: '2026-12-27'
   by: LeviGuilherme
 - name: Blood in the suites
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 - name: Gaps recorded
   done: true
   done_at: '2026-12-27'
@@ -42,6 +44,9 @@ status_log:
 - at: '2026-12-27T00:22:09'
   by: LeviGuilherme
   note: Milestone 'Message and competitors' completed
+- at: '2026-12-27T04:38:28'
+  by: LeviGuilherme
+  note: Milestone 'Blood in the suites' completed
 ---
 
 Path: full. Work base: `dev`. Target release: v0.7.0 for milestones 1 and 2; FEAT-109 is scheduled in v0.7.0 and the other items of milestone 3 stay unscheduled until the owner decides.
