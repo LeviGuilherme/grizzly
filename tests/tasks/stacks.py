@@ -79,9 +79,9 @@ def package(program, folder):
         (folder / "grizzly.toml").write_text(project, encoding="utf-8")
     for path in folder.rglob("*.grz"):
         text = path.read_bytes().decode("utf-8").replace("\r\n", "\n")
-        if "task.group()" not in text:
+        if "task.group" not in text:
             continue
-        text = text.replace("task.group()", "task.group_in(mem.heap)")
+        text = re.sub(r"task\.group(\(\)|_in\([\w.]+\))", "task.group_in(mem.heap)", text)
         if "import std.mem;" not in text:
             text = text.replace("import std.task;", "import std.mem;\nimport std.task;", 1)
         path.write_bytes(text.encode("utf-8"))

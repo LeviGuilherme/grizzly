@@ -273,7 +273,9 @@ impl Program {
             };
             let name = at.rsplit(':').next().unwrap_or(at);
             let name = name.split('.').next().unwrap_or(name);
-            let bytes = bytes.parse::<u64>().ok().filter(|_| how == "static");
+            // GCC also says `dynamic,bounded`, with the most it can be.
+            let known = how == "static" || how.ends_with(",bounded");
+            let bytes = bytes.parse::<u64>().ok().filter(|_| known);
             let Some(bytes) = bytes else {
                 return Err(format!("the C compiler gives no size for `{name}`: {line}"));
             };
@@ -492,5 +494,7 @@ int asks(int n) { room(grz_need_asks); return low(n) + asks(n - 1); }
     #[test]
     fn a_size_that_changes_when_it_runs_is_refused() {
         assert!(Program::default().report("a.c:1:f\t16\tdynamic\n").is_err());
+        let most = "a.c:1:f\t16\tdynamic,bounded\n";
+        assert!(Program::default().report(most).is_ok());
     }
 }

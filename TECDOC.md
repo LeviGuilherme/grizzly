@@ -37,6 +37,7 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0058](docs/adr/0058-the-stack-of-a-task-is-added-up-from-the-c-and-only-a-group.md) | The stack of a task is added up from the C, and only a group with an allocator uses the exact size | accepted | v0.7.0 | 2026-12-27 |
 | [ADR-0057](docs/adr/0057-a-lock-keeps-its-value-and-the-compiler-finds-the-order-of-t.md) | A lock keeps its value, and the compiler finds the order of the locks of the whole program | accepted | v0.7.0 | 2026-12-27 |
 | [ADR-0056](docs/adr/0056-grizzly-is-source-available-and-does-not-call-itself-open-so.md) | Grizzly is source-available and does not call itself open source | accepted | v0.7.0 | 2026-12-27 |
 | [ADR-0055](docs/adr/0055-contributions-open-in-phases-and-the-owner-keeps-the-princip.md) | Contributions open in phases, and the owner keeps the principles | accepted | v0.7.0 | 2026-12-27 |

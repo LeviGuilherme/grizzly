@@ -67,7 +67,9 @@ def once(exe, want):
     except subprocess.TimeoutExpired:
         return "it did not end in 120 s"
     if want["trap"]:
-        ok = p.returncode == 101 and f"trap: {want['trap']} at " in p.stderr
+        kind, _, line = (part.strip() for part in want["trap"].partition("@"))
+        told = [said for said in p.stderr.splitlines() if f"trap: {kind} at " in said]
+        ok = p.returncode == 101 and any(said.endswith(f":{line}" if line else "") for said in told)
     else:
         ok = p.returncode == 0
     if ok and want["stdout"] is not None:

@@ -1,4 +1,4 @@
-E0512: A stack that can neither be calculated nor grow
+E0512: A stack that can neither be calculated nor grow, or that passes the declared size
 
 The Grizzly Language, Chapter 26, and Appendix C.
 

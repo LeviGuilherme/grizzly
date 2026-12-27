@@ -8,7 +8,8 @@ Measured on 2026-12-27, Linux x86-64, 4 processors, Clang 18.
 - **Decision**: the graph of calls is read from the C itself, after the preprocessor (`clang -E`), so it has the functions of the runtime, the ones that end values, and only the parts of the system it is built for. A function with no line in the report is inside its caller and counts zero. A call through a table of an interface or a `fn` goes to every function that may be there, which the compiler knows by name.
 - **Proved on Linux x86-64**: 21 of the 23 programs of tasks of the suite (`p07` starts no task that ends, and `p06` is long), with the C library on another stack and the stack filled before. In 156 measures, with Clang with and without optimization and with GCC, no task used more than the sum, which is 1.7 times what was used on average and at most 1,520 bytes. The only one that passes is the task of `p09` that calls itself, which cannot be calculated.
 - **Found**: without the calls through the tables of the interfaces the sum was too small for the tasks that ask an allocator for memory, so ADJ-003 is needed and not a refinement.
-- **To prove**: the same on macOS, Windows and arm64.
+- **Proved on the five machines** (Linux x86-64 and arm64, Windows, macOS on Intel and arm64): 530 measures, none above the sum, whose mean is 1.5 to 2.1 times what was used. `tests/tasks/stacks.py` now takes the sum from the compiler itself, builds each program with `task.group_in`, and runs in the `Tasks` workflow, also with GCC by hand. One function used 16 bytes below its frame, so the sum has 128 bytes more for that area.
+- **GCC** says `dynamic,bounded` for some functions, with the most they may use, which is what the sum needs.
 
 ## R2. What the runtime and the C library use
 
@@ -29,9 +30,25 @@ Measured on 2026-12-27, Linux x86-64, 4 processors, Clang 18.
 ## R5. Windows
 
 - **Found**: tasks there are fibers, whose stack the system makes, never smaller than 64 KiB, so an allocator cannot give it.
-- **Decision**: a task of `group_in` uses, on Windows too, the change of stack written in assembly, with the limits of the stack that the system keeps for the thread changed with it. `tests/tasks/switch.c` does it alone: a thousand tasks of 2 KiB each in the memory of the program, which call the C library with 20 KB of variables. Proved on Linux; on Windows and macOS it runs in the `Tasks` workflow.
+- **Decision**: a task of `group_in` uses, on Windows too, the change of stack written in assembly, with the limits of the stack that the system keeps for the thread changed with it. `tests/tasks/switch.c` does it alone: a thousand tasks of 2 KiB each in the memory of the program, which call the C library with 20 KB of variables. Proved on the five machines in the `Tasks` workflow.
 
 ## R6. Two compilations
 
 - **Found**: the size a task asks for is only known after the C is compiled.
 - **Decision**: the program reads the sizes from a small table, compiled last, after the report is read. Only programs with `group_in` or a declared size have it, and the cache keeps the report with the object.
+
+## R7. What was built, beside Go and beside before
+
+`tests/tasks/speed.py` on Linux x86-64, 4 processors, Go 1.27.5:
+
+| | Grizzly | Go | Grizzly / Go |
+| --- | --- | --- | --- |
+| A task created and ended, in `task.group()` | 1123 ns | 699 ns | 1.61 |
+| The same in `task.group_in` | 1194 ns | 681 ns | 1.75 |
+| Memory of a task asleep, of 10,000, in `task.group()` | 4.5 KiB | 2.7 KiB | 1.64 |
+| Memory of a task asleep, of 10,000, in `task.group_in` | 1.3 KiB | 2.7 KiB | 0.46 |
+
+- **SC-003**: met, with less than half the memory of a goroutine. The memory is now read while the tasks sleep: the number the system keeps for a process that ended included the one of the Python that started it, so the 3.0 and 1.3 KiB of `specs/028-tasks-and-channels` were both too low, and by the same amount.
+- **SC-005**: a `malloc` and a `free` take 32.0 ns in `task.group()` and 34.2 ns in `task.group_in`, so each call costs about 1 ns more.
+- **SC-004**: a program without tasks is the same file, byte by byte. In one with tasks and without `group_in`, 3 of 87 functions differ, all of the runtime: `grz_group_start`, which shares its parts with the new one; `grz_sched_trap`; and `grz_group_stop`, which no longer calls itself, so that `main` and every task that stops a group has a size to show. None of them runs in a loop of the program, and creating a task did not become slower.
+- **Found on Windows and macOS**: `mem.heap` refused a stack, because `max_align_t` asks for 8 bytes there while `malloc` gives 16.
