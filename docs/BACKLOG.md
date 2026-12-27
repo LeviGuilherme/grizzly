@@ -757,6 +757,41 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: With four tasks at one lock, Grizzly takes 118.6 ns and Go 86.8 ns, because the lock always goes to who has waited longest. Try in the plan of the measures what Go does: a task that runs takes a lock that is free, and the queue is the rule only when someone has waited for more than 1 ms. Nobody waits for ever, but the rule of Chapter 26 (who waits longest is next) and ADR-0057 change, so the numbers go to the owner before the change is made.
 
+### IMP-092: A map that grows pays less for its memory: no block given back and faulted again at every map, and less to zero
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-27
+- **Plan**: -
+- **Description**: Measured on 2026-12-27 on map_lookup (Linux x86_64, 1000 rounds, the best of 25 runs), in smaller programs and with stopwatches in the generated C. The whole program takes 115 ms and 35 ms with reserve(5000) before the puts; the puts alone take 82 ms growing and 14 ms with the room reserved, so growing costs 68 ms. Of those, 30 ms go away when the C library is told not to give memory back to the system (MALLOC_TRIM_THRESHOLD_): the last two blocks of a map of 5000 pairs add up to 130 KB, just over the 128 KB at which glibc returns the top of the heap, so every map of every round asks the system for its pages again (2 brk calls a round). Of the rest, the stopwatches give, for each 1000 rounds: 30 million cycles to zero 126 MB of tables, 30 million to place the pairs in the new tables (3.7 cycles a pair), 26 million in the blocks renewed, and the puts between growths cost 20 cycles each against 8 with the room reserved, because they write memory not yet in the cache. A first proposal, to keep the hash of each pair and build the table from it, was written as a prototype and measured: it is slower (the puts 107 ms against 81 ms, the whole program with the room reserved 60 ms against 42 ms), because hashing and comparing were never the cost and the hashes are 8 bytes more for each pair; it is dropped. On a hosted runner, the program in parts, Grizzly against Blood 0.0.23: the puts growing 0.104 s against 0.025 s, the puts with the room reserved 0.015 s against 0.020 s. Proposal: measure (a) a table with fewer bytes for each pair (IMP-093), which also takes this program under the 128 KB, (b) the runtime keeping the memory of mem.heap from being returned at each release, with its cost in memory held, and (c) a growth that does not zero twice; keep what measures better.
+
+### IMP-093: The map with an allocator uses a smaller table and starts with room for 16 pairs
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-27
+- **Plan**: -
+- **Description**: Measured on 2026-12-27 with IMP-092 on map_lookup: the table has 2 to 4 slots of 4 bytes for each pair (66 KB for 5000 pairs) and is zeroed at every growth, and a map starts at 4 pairs, so 5000 pairs cost 12 growths. Blood uses one control byte for each slot, groups of 16 slots compared at once and 75% of occupation, and starts with a group of 16. Rust's map (hashbrown) and Go's are tables of the same kind, with one control byte for each slot, groups of 16 and of 8 slots and 7/8 of occupation, and all three place a pair in a table built again without comparing keys (`prepare_insert_index` in hashbrown, `uncheckedPutSlot` in Go); Rust and Go hash the key again, Blood does not. Proposal: measure a table at 75% of occupation with one byte of the hash for each slot beside the index, and start at 16 pairs; keep what measures better on map_lookup and on a program with the room reserved, with no loss on the form with a capacity in the type. On a hosted runner, with the room reserved, the 6000 lookups and the 10 removes of each round take Grizzly 0.032 s and Blood 0.011 s (0.047 s against 0.031 s for the whole program, less the puts): get is a call that takes the key through a reference and reads the table and then the pair, with four bounds checks for each probe; the item also measures get placed in the caller.
+
+### IMP-094: Short copies are done in place and append takes its fast path without a call
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-27
+- **Plan**: -
+- **Description**: Measured on 2026-12-27 on text_build with callgrind: 248 instructions for each item, 82 of them in two calls of Text.append and 61 in calls of the C library's memcpy for 5 or 6 bytes. Blood marks the fast path of its appends to be placed in the caller and keeps the growth in a separate cold function. Proposal: mem.copy copies a short length in place instead of calling the library, and Text.append and List.push are generated so that the caller keeps the test of the room and the copy, with the growth in a function of its own.
+
+### IMP-095: format can append to a text with an allocator, with no text in between
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-27
+- **Plan**: -
+- **Description**: Measured on 2026-12-27 on text_build: Grizzly takes 0.193 s against 0.105 s for Blood 0.0.23 on a hosted runner, both writing the number into a small text first. In Grizzly the digits are written three times: into the runtime's buffer, through the sink into the small text, and into the line; 91 of the 248 instructions of each item are in format and 13 zero the small text. Blood writes the digits straight into the spare end of its buffer when 20 bytes fit. Proposal: a way to append formatted values to a Text with an allocator, writing the digits where they will stay; it starts in the book (Chapter 16), and text_build keeps its present form beside a program that uses the new one.
+
+### IMP-096: Find how Blood keeps loop_runtime level with C and what is left of text_build against Rust
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-27
+- **Plan**: -
+- **Description**: Radar of the owner's goal of 2026-12-27, to be ahead of Rust and Blood in every program of the suite. On a hosted runner loop_runtime runs at 1.05 times C in Grizzly and at 0.99 in Blood 0.0.23, and at 1.35 in Rust: the cause in Grizzly is the bounds check that C does not make, and how Blood's check costs nothing is not known yet; read the code both compilers generate for the loop. text_build is 3% behind Rust (0.177 s against 0.172 s), to be measured again after IMP-094. Every other program is level with or ahead of Rust, and ahead of or level with Blood except map_lookup (IMP-092, IMP-093) and text_build (IMP-094, IMP-095).
+
 ## Adjustments
 
 ### ADJ-004: Remove the Rust compiler after the translation release
