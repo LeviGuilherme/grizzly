@@ -1,0 +1,32 @@
+// Rule 9: a turn of any length: the first before the second, the second
+// before the third, and the third before the first.
+//
+// expect-error: E0511 @ 26
+// expect-errors: 1
+import std.sync: Mutex;
+import std.task;
+
+void before(const ref Mutex<u32> a, const ref Mutex<u32> b) {
+    a.lock(x => {
+        b.lock(y => {
+            y += x;
+        });
+    });
+}
+
+void main() {
+    Mutex<u32> red = {};
+    Mutex<u32> green = {};
+    Mutex<u32> blue = {};
+    task.Group workers = task.group();
+    workers.spawn(() => before(red, green));
+    workers.spawn(() => before(green, blue));
+    workers.spawn(() => {
+        blue.lock(x => {
+            red.lock(y => {
+                y += x;
+            });
+        });
+    });
+    workers.join();
+}

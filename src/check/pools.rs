@@ -119,6 +119,7 @@ impl Checker<'_> {
     pub(super) fn forget_locals(&mut self, count: usize) {
         self.locals.truncate(count);
         self.pools.retain(|_, id| *id < count);
+        self.globals.retain(|_, id| *id < count);
     }
 
     fn pool_local(&mut self, s: StructId, span: Span) -> TExpr {
@@ -134,10 +135,31 @@ impl Checker<'_> {
                 read_only: false,
                 span: info.span,
                 pool: true,
+                global: false,
             });
             self.locals.len() - 1
         });
         texpr(TExprKind::Local(id), ty, span)
+    }
+
+    /// A variable of a module, by one of the function that stands for it.
+    pub(super) fn global_local(&mut self, c: usize, span: Span) -> TExpr {
+        let info = &self.sigs.consts[c];
+        let id = *self.globals.entry(c).or_insert_with(|| {
+            self.locals.push(Local {
+                name: info.name.clone(),
+                ty: info.ty.clone(),
+                mutable: false,
+                c_name: format!("&{}", self.sigs.const_c_name(c)),
+                by_ref: true,
+                read_only: true,
+                span: info.span,
+                pool: true,
+                global: true,
+            });
+            self.locals.len() - 1
+        });
+        texpr(TExprKind::Local(id), info.ty.clone(), span)
     }
 
     /// `E0201`: a pool is not a value to be given or kept.

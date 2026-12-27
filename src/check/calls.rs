@@ -61,6 +61,17 @@ impl Checker<'_> {
             }
             // `value.name<u32>(...)`: a method with parameters of its own.
             if let ExprKind::Field(base, name, mspan) = &inner.kind {
+                // `sync.atomic<u32>(...)`: a function of a module.
+                if let Some((alias, Target::Module(m))) = self.module_alias(base) {
+                    if let Some(ItemRef::Template(t)) = self.sigs.lookup(m, name) {
+                        if self.sigs.templates[t].kind == crate::sigs::TemplKind::Fn {
+                            if !self.sigs.templates[t].is_pub {
+                                self.private(name, &alias, span);
+                            }
+                            return self.call_generic(t, Some(targs), args, *mspan, span);
+                        }
+                    }
+                }
                 let of_type = match &base.kind {
                     ExprKind::Name(b) if self.find_local(b).is_none() => {
                         match self.sigs.lookup(self.module, b) {
@@ -637,7 +648,8 @@ impl Checker<'_> {
         // the argument that gave it.
         for (i, ta) in targs.iter().enumerate() {
             let GenArg::Ty(ty) = ta else { continue };
-            if let Some(d) = self.sigs.linear_arg(ty, nspan) {
+            let wrong = self.sigs.linear_arg(ty, nspan);
+            if let Some(d) = wrong.or_else(|| self.sigs.atomic_arg(t, ty, nspan)) {
                 self.diags.push(d);
                 self.args_only(args);
                 return error_expr(span);

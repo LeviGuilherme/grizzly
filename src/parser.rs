@@ -594,6 +594,7 @@ impl Parser<'_> {
                 self.expect(Tok::Semi)?;
                 Ok(Item::Const(ConstDecl {
                     is_pub,
+                    global: false,
                     ty,
                     name,
                     name_span,
@@ -603,6 +604,18 @@ impl Parser<'_> {
             Tok::Void | Tok::Ident(_) => {
                 let ret = self.type_expr()?;
                 let (name, name_span) = self.ident("a function name")?;
+                if self.eat(&Tok::Eq) {
+                    let value = self.expr()?;
+                    self.expect(Tok::Semi)?;
+                    return Ok(Item::Const(ConstDecl {
+                        is_pub,
+                        global: true,
+                        ty: ret,
+                        name,
+                        name_span,
+                        value,
+                    }));
+                }
                 let mut f = self.fn_rest(is_pub, ret, name, name_span)?;
                 f.attrs = attrs;
                 Ok(Item::Fn(f))

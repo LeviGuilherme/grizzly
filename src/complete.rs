@@ -658,7 +658,10 @@ fn of_item(sigs: &Sigs, name: &str, i: ItemRef) -> Item {
         ItemRef::Enum(_) => (kind::ENUM, format!("enum {name}")),
         ItemRef::Const(c) => {
             let ty = sigs.type_name(&sigs.consts[c].ty);
-            (kind::CONSTANT, format!("const {ty} {name}"))
+            match sigs.consts[c].global {
+                true => (kind::VARIABLE, format!("{ty} {name}")),
+                false => (kind::CONSTANT, format!("const {ty} {name}")),
+            }
         }
         ItemRef::Range(_) => (kind::STRUCT, format!("type {name}")),
         ItemRef::Template(t) => {

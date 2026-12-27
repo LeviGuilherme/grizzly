@@ -9151,10 +9151,6 @@ msgid "`Atomic<T>`"
 msgstr "`Atomic<T>`"
 
 #: src/ch26-concorrencia.md
-msgid "Um atômico guarda um número ou um `bool`, e cada operação acontece de uma vez, sem meio do caminho."
-msgstr "Un atome contient un nombre ou un `bool`, et chaque opération se produit en même temps, sans chemin intermédiaire."
-
-#: src/ch26-concorrencia.md
 msgid "`get()` e `set(value)`"
 msgstr "`get()` et `set(value)`"
 
@@ -9183,10 +9179,6 @@ msgid "`compare_set(expected, value)`"
 msgstr "`compare_set(expected, value)`"
 
 #: src/ch26-concorrencia.md
-msgid "Grava só se o valor atual for o esperado"
-msgstr "Écrit uniquement si la valeur actuelle est celle attendue"
-
-#: src/ch26-concorrencia.md
 msgid "Cada operação é indivisível. Uma sequência de duas não é:"
 msgstr "Chaque opération est indivisible. Une séquence de deux n'est pas :"
 
@@ -9203,12 +9195,8 @@ msgid "Uma **trava** protege um valor de qualquer tipo. O valor só é alcançad
 msgstr "Un **lock** protège une valeur de n'importe quel type. La valeur n'est atteinte qu'au sein de `lock`, qui reçoit un closure :"
 
 #: src/ch26-concorrencia.md
-msgid "`lock` espera a trava ficar livre, entrega à closure uma referência para o valor, e solta a trava quando a closure termina. Não existe `unlock` para esquecer. A referência `s` não pode ser guardada nem devolvida, pela regra que vale para toda referência, e portanto não há como mexer no valor fora da trava. As duas alterações acima acontecem juntas: nenhuma outra tarefa vê `count` atualizado e `highest` ainda antigo."
-msgstr "`lock` attend que le verrou se libère, donne à closure une référence à la valeur et libère le verrou lorsque closure a terminé. Il n’y a pas de `unlock` à oublier. La référence `s` ne peut pas être stockée ou renvoyée, selon la règle qui s'applique à toutes les références, et il n'y a donc aucun moyen de modifier la valeur en dehors du verrou. Les deux changements ci-dessus se produisent ensemble : aucune autre tâche ne voit `count` mis à jour et `highest` toujours ancien."
-
-#: src/ch26-concorrencia.md
 msgid "Em C, a trava e o dado são duas variáveis, e lembrar de pegar a primeira antes de mexer na segunda é uma convenção. Aqui o dado está dentro da trava."
-msgstr "En C, le verrou et les données sont deux variables, et se rappeler d'obtenir le premier avant de modifier le second est une convention. Ici, le dé est à l'intérieur de la serrure."
+msgstr "En C, le verrou et les données sont deux variables, et se rappeler d'obtenir le premier avant de modifier le second est une convention. Ici, la donnée est à l'intérieur du verrou."
 
 #: src/ch26-concorrencia.md
 msgid "A ordem das travas"
@@ -9221,10 +9209,6 @@ msgstr "Le défaut classique des verrous est le **blocage** : une tâche détie
 #: src/ch26-concorrencia.md
 msgid "O compilador registra quais travas cada função pega, e em que ordem, como faz com os pools. Duas ordens opostas no mesmo programa são um erro de compilação:"
 msgstr "Le compilateur enregistre les verrous pris par chaque fonction et dans quel ordre, comme il le fait avec pools. Deux ordres opposés dans le même programme sont une erreur de compilation :"
-
-#: src/ch26-concorrencia.md
-msgid "O erro aparece mesmo que as duas funções nunca tenham rodado ao mesmo tempo num teste. Para travar dois valores do mesmo tipo, como duas contas quaisquer de uma lista, `sync.lock_both(&a, &b, (x, y) => ...)` pega as duas numa ordem fixa."
-msgstr "L'erreur apparaît même si les deux fonctions n'ont jamais été exécutées en même temps lors d'un test. Pour verrouiller deux valeurs du même type, comme deux comptes d'une liste, `sync.lock_both(&a, &b, (x, y) => ...)` les prend tous les deux dans un ordre fixe."
 
 #: src/ch26-concorrencia.md
 msgid "Variáveis globais"
@@ -14139,10 +14123,6 @@ msgstr "`E0510`"
 #: src/ap-c-erros.md
 msgid "`E0511`"
 msgstr "`E0511`"
-
-#: src/ap-c-erros.md
-msgid "Travas pegas em ordens opostas"
-msgstr "Serrures prises dans des ordres opposés"
 
 #: src/ap-c-erros.md
 msgid "`E0512`"
@@ -22493,6 +22473,78 @@ msgstr "Quiconque écrit déjà du C, C++, C#, Java, Go ou JavaScript lit Grizzl
 #: src/introducao.md
 msgid "Quem tem um projeto em C não precisa reescrevê-lo de uma vez. Um módulo em Grizzly chama o código C que já existe e é chamado por ele, sem camada de adaptação e sem custo em execução, e o compilador gera C11 legível, compilado pelo mesmo compilador C do projeto. A migração é feita um módulo por vez, com o resto intacto, e cada módulo migrado já ganha as verificações."
 msgstr "Quiconque a un projet en C n’a pas besoin de le réécrire d’un seul coup. Un module dans Grizzly appelle du code C qui existe déjà et est appelé par celui-ci, sans couche d'adaptation et sans coût d'exécution, et le compilateur génère un C11 lisible, compilé par le même compilateur C que le projet. La migration s'effectue module par module, le reste étant intact, et chaque module migré est déjà soumis à une vérification."
+
+#: src/ch26-concorrencia.md
+msgid "Um atômico guarda um número inteiro de até 64 bits ou um `bool`, e cada operação acontece de uma vez, sem meio do caminho. Ele começa em zero com `{}`, ou em outro valor com `sync.atomic(5)`."
+msgstr "Un atomique contient un entier d'au plus 64 bits ou un `bool`, et chaque opération se fait d'un seul coup, jamais à moitié. Il commence à zéro avec `{}`, ou à une autre valeur avec `sync.atomic(5)`."
+
+#: src/ch26-concorrencia.md
+msgid "Grava só se o valor atual for o esperado, e diz se gravou"
+msgstr "N'écrit que si la valeur actuelle est celle attendue, et dit si elle a été écrite"
+
+#: src/ch26-concorrencia.md
+msgid "`add` e `sub` existem só para os números. Uma soma que não cabe no tipo é o trap `overflow`, como a do operador `+`. Todas as tarefas veem as operações na mesma ordem, de todos os atômicos do programa."
+msgstr "`add` et `sub` n'existent que pour les nombres. Une somme qui ne tient pas dans le type est le trap `overflow`, comme celle de l'opérateur `+`. Toutes les tâches voient les opérations dans le même ordre, pour tous les atomiques du programme."
+
+#: src/ch26-concorrencia.md
+msgid "`lock` espera a trava ficar livre, entrega à closure uma referência para o valor, e solta a trava quando a closure termina, também se for por um `return` ou um `try`. Não existe `unlock` para esquecer. A referência `s` não pode ser guardada nem devolvida, pela regra que vale para toda referência, e portanto não há como mexer no valor fora da trava. As duas alterações acima acontecem juntas: nenhuma outra tarefa vê `count` atualizado e `highest` ainda antigo."
+msgstr "`lock` attend que le verrou soit libre, donne au closure une référence vers la valeur, et libère le verrou quand le closure se termine, même par un `return` ou un `try`. Il n'y a pas de `unlock` à oublier. La référence `s` ne peut être ni gardée ni renvoyée, par la règle qui vaut pour toute référence, et il n'y a donc aucun moyen de toucher à la valeur hors du verrou. Les deux changements ci-dessus se font ensemble : aucune autre tâche ne voit `count` à jour et `highest` encore ancien."
+
+#: src/ch26-concorrencia.md
+msgid "O que a closure devolve, `lock` devolve. É assim que se lê um valor protegido:"
+msgstr "Ce que le closure renvoie, `lock` le renvoie. C'est ainsi qu'on lit une valeur protégée :"
+
+#: src/ch26-concorrencia.md
+msgid "Com `{}` o valor começa em zero. Para começar com outro, `sync.mutex(value)` move o valor para dentro da trava."
+msgstr "Avec `{}`, la valeur commence à zéro. Pour commencer avec une autre, `sync.mutex(value)` déplace la valeur dans le verrou."
+
+#: src/ch26-concorrencia.md
+msgid "Enquanto uma tarefa espera uma trava, a thread dela roda outras. Quem espera há mais tempo é o próximo. `workers.stop()` não interrompe essa espera, porque `lock` sempre roda a closure e não tem como dizer que desistiu. Isso não costuma importar: uma trava é segurada por pouco tempo. Esperar um canal ou dormir de dentro da closure é permitido, e faz todos os outros esperarem junto."
+msgstr "Pendant qu'une tâche attend un verrou, son thread en exécute d'autres. Celle qui attend depuis le plus longtemps est la suivante. `workers.stop()` n'interrompt pas cette attente, car `lock` exécute toujours le closure et n'a aucun moyen de dire qu'il a abandonné. Cela importe rarement : un verrou est tenu peu de temps. Attendre un canal ou dormir à l'intérieur du closure est permis, et fait attendre toutes les autres."
+
+#: src/ch26-concorrencia.md
+msgid "O erro aparece mesmo que as duas funções nunca tenham rodado ao mesmo tempo num teste, e vale para uma volta de qualquer tamanho: a primeira antes da segunda, a segunda antes da terceira e a terceira antes da primeira."
+msgstr "L'erreur apparaît même si les deux fonctions n'ont jamais tourné en même temps dans un test, et elle vaut pour un cycle de toute taille : le premier avant le deuxième, le deuxième avant le troisième et le troisième avant le premier."
+
+#: src/ch26-concorrencia.md
+msgid "O compilador conhece uma trava pelo nome: a global, a variável da função, ou o campo do tipo em que ela está. As contas de uma lista têm todas a sua trava no mesmo campo, e por isso contam como uma só. Pegar duas delas, uma dentro da outra, é o erro acima. Para isso existe `sync.lock_both`, que pega duas travas do mesmo tipo numa ordem fixa, qualquer que seja a ordem dos argumentos:"
+msgstr "Le compilateur connaît un verrou par son nom : la globale, la variable de la fonction, ou le champ du type où il se trouve. Les comptes d'une liste ont tous leur verrou dans le même champ, et comptent donc pour un seul. En prendre deux, l'un dans l'autre, est l'erreur ci-dessus. Pour cela il y a `sync.lock_both`, qui prend deux verrous du même type dans un ordre fixe, quel que soit l'ordre des arguments :"
+
+#: src/ch26-concorrencia.md
+msgid "Entregar a mesma trava nos dois lugares é o trap `contract`."
+msgstr "Donner le même verrou aux deux endroits est le trap `contract`."
+
+#: src/ch26-concorrencia.md
+msgid "Há um caso que só aparece ao rodar: criar um grupo de dentro da closure de um `lock`, e esperar por ele ali, com uma tarefa que precisa da mesma trava. O programa para com o trap `deadlock`."
+msgstr "Il y a un cas qui n'apparaît qu'à l'exécution : créer un groupe à l'intérieur du closure d'un `lock`, et l'attendre là, avec une tâche qui a besoin du même verrou. Le programme s'arrête avec le trap `deadlock`."
+
+#: src/ch26-concorrencia.md
+msgid "Um array em duas partes"
+msgstr "Un tableau en deux parties"
+
+#: src/ch26-concorrencia.md
+msgid "Duas tarefas não podem alterar o mesmo array, nem quando cada uma só mexe na sua metade: o compilador não sabe quais índices cada uma vai usar. `slice.split` divide os elementos em duas partes que não se tocam, e entrega as duas a uma closure:"
+msgstr "Deux tâches ne peuvent pas modifier le même tableau, même quand chacune ne touche qu'à sa moitié : le compilateur ne sait pas quels indices chacune utilisera. `slice.split` divise les éléments en deux parties qui ne se chevauchent pas, et donne les deux à un closure :"
+
+#: src/ch26-concorrencia.md
+msgid "A primeira parte vai até o elemento 4, sem ele, e a segunda começa nele. Um ponto depois do fim é o trap `bounds`. Cada parte é um slice comum, e pode ser dividida de novo para mais tarefas. Enquanto a closure roda, `squares` está emprestado, e usá-lo ali dentro é o `E0501`."
+msgstr "La première partie va jusqu'à l'élément 4, sans lui, et la seconde commence à lui. Un point au-delà de la fin est le trap `bounds`. Chaque partie est un slice ordinaire, et peut être divisé à nouveau pour plus de tâches. Pendant que le closure s'exécute, `squares` est emprunté, et l'utiliser à l'intérieur est l'erreur `E0501`."
+
+#: src/ch26-concorrencia.md
+msgid "Ela começa com `{}`, ou com `sync.atomic` ou `sync.mutex` de um valor constante, e existe até o fim do programa. O que ela guarda não termina ali, e um `drop` não roda, como num pool."
+msgstr "Elle commence par `{}`, ou par `sync.atomic` ou `sync.mutex` d'une valeur constante, et existe jusqu'à la fin du programme. Ce qu'elle garde ne se termine pas là, et un `drop` ne s'exécute pas, comme dans un pool."
+
+#: src/ch26-concorrencia.md
+msgid "Com uma trava segurada, a mesma chamada é o `E0511`, porque a função guardada pode pegar qualquer outra."
+msgstr "Quand un verrou est tenu, le même appel est l'erreur `E0511`, car la fonction gardée peut en prendre n'importe quel autre."
+
+#: src/ap-c-erros.md
+msgid "Travas pegas em ordens opostas, ou a mesma trava pega duas vezes"
+msgstr "Des verrous pris dans des ordres opposés, ou le même verrou pris deux fois"
+
+#: src/ch26-concorrencia.md
+msgid "Uma referência a uma trava tem o nome da trava de onde ela saiu. Quando só a execução diz qual é, porque a referência veio de uma função, de um `switch` ou de um slice guardado num struct, a trava pode ser qualquer uma: sozinha ela pode ser pega, mas junto com outra é o `E0511`."
+msgstr "Une référence à un verrou a le nom du verrou d'où elle vient. Quand seule l'exécution dit lequel c'est, parce que la référence vient d'une fonction, d'un `switch` ou d'un slice gardé dans un struct, il peut s'agir de n'importe quel verrou : seul, il peut être pris, mais avec un autre c'est l'erreur `E0511`."
 
 #: src/introducao.md
 msgid "Quem quer ler o código e participar"

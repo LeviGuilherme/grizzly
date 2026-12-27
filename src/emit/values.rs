@@ -243,22 +243,61 @@ pub(super) fn const_init(sigs: &Sigs, ty: &Ty, v: &ConstVal) -> String {
         (ConstVal::Fn(id), _) => format!("{{ {}, NULL }}", fn_thunk(sigs, *id)),
         (ConstVal::Struct(fields), Ty::Struct(s)) => {
             let info = &sigs.structs[s.0];
+            // What is not written is zero, but for an enum that starts at
+            // another number.
             let parts: Vec<String> = info
                 .fields
                 .iter()
                 .zip(fields)
-                .map(|(f, v)| match v {
-                    Some(v) => const_init(sigs, &f.ty, v),
-                    None => zero_init(&f.ty),
+                .filter_map(|(f, v)| {
+                    let value = match v {
+                        Some(ConstVal::Zero) | None => zero_const(sigs, &f.ty)?,
+                        Some(v) => const_init(sigs, &f.ty, v),
+                    };
+                    Some(format!(".{} = {value}", c_ident(&f.name)))
                 })
                 .collect();
-            format!("{{ {} }}", parts.join(", "))
+            match parts.is_empty() {
+                true => "{0}".into(),
+                false => format!("{{ {} }}", parts.join(", ")),
+            }
         }
         (ConstVal::Array(items), Ty::Array(elem, _)) => {
             let parts: Vec<String> = items.iter().map(|v| const_init(sigs, elem, v)).collect();
             format!("{{ {{ {} }} }}", parts.join(", "))
         }
-        _ => zero_init(ty),
+        _ => zero_const(sigs, ty).unwrap_or_else(|| zero_init(ty)),
+    }
+}
+
+/// The initializer of `{}` for a type with an enum whose first variant is not
+/// zero. `None` when every byte is zero.
+fn zero_const(sigs: &Sigs, ty: &Ty) -> Option<String> {
+    match ty {
+        Ty::Enum(e) => {
+            let info = &sigs.enums[e.0];
+            let first = info.variants.first().map_or(0, |v| v.value);
+            let tag = int_lit(info.tag_ty(), first);
+            (first != 0).then(|| match info.has_data() {
+                true => format!("{{ .tag = {tag} }}"),
+                false => tag,
+            })
+        }
+        Ty::Struct(s) => {
+            let fields = sigs.structs[s.0].fields.iter();
+            let one = |f: &FieldInfo| {
+                let value = zero_const(sigs, &f.ty)?;
+                Some(format!(".{} = {value}", c_ident(&f.name)))
+            };
+            let parts: Vec<String> = fields.filter_map(one).collect();
+            (!parts.is_empty()).then(|| format!("{{ {} }}", parts.join(", ")))
+        }
+        Ty::Array(t, n) => {
+            let one = zero_const(sigs, t)?;
+            let all = vec![one; *n as usize];
+            Some(format!("{{ {{ {} }} }}", all.join(", ")))
+        }
+        _ => None,
     }
 }
 

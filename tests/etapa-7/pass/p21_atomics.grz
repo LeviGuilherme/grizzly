@@ -1,0 +1,60 @@
+// Rules 1 to 3: the operations of an atomic, of every width.
+//
+// expect-stdout:
+// 4000
+import std.io;
+import std.sync: Atomic;
+import std.task;
+
+void numbers() {
+    Atomic<u8> a = {};
+    assert(a.get() == 0);
+    a.set(250);
+    assert(a.add(5) == 250);
+    assert(a.sub(255) == 255);
+    assert(a.swap(7) == 0);
+    assert(!a.compare_set(8, 1));
+    assert(a.get() == 7);
+    assert(a.compare_set(7, 1));
+    assert(a.get() == 1);
+
+    Atomic<i64> b = sync.atomic<i64>(-3);
+    assert(b.add(i64.max) == -3);
+    assert(b.get() == i64.max - 3);
+    b.set(i64.min);
+    assert(b.add(-0) == i64.min);
+    Atomic<i16> c = sync.atomic(i16(5));
+    assert(c.sub(10) == 5);
+    assert(c.get() == -5);
+}
+
+void flags() {
+    Atomic<bool> ready = {};
+    assert(!ready.swap(true));
+    assert(ready.get());
+    assert(ready.compare_set(true, false));
+    assert(!ready.compare_set(true, false));
+}
+
+struct Counters {
+    Atomic<u32> hits;
+    Atomic<usize> bytes;
+}
+
+void main() {
+    numbers();
+    flags();
+    Counters all = {};
+    task.Group workers = task.group();
+    for (_ in 0..4) {
+        workers.spawn(() => {
+            for (_ in 0..1000) {
+                _ = all.hits.add(1);
+                _ = all.bytes.add(10);
+            }
+        });
+    }
+    workers.join();
+    assert(all.bytes.get() == 40000);
+    io.println("{}", all.hits.get());
+}

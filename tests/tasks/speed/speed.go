@@ -5,6 +5,7 @@ import (
 	"os"
 	"strconv"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -55,6 +56,48 @@ func stream(times uint32) {
 	group.Wait()
 }
 
+func lock(times uint32) {
+	var m sync.Mutex
+	var count uint32
+	for range times {
+		m.Lock()
+		count++
+		m.Unlock()
+	}
+	if count != times {
+		panic("a lock that does not protect")
+	}
+}
+
+func contend(times uint32) {
+	var m sync.Mutex
+	var count uint32
+	var group sync.WaitGroup
+	for range 4 {
+		group.Go(func() {
+			for range times / 4 {
+				m.Lock()
+				count++
+				m.Unlock()
+			}
+		})
+	}
+	group.Wait()
+	if count != times {
+		panic("a lock that does not protect")
+	}
+}
+
+func add(times uint32) {
+	var count atomic.Uint32
+	for range times {
+		count.Add(1)
+	}
+	if count.Load() != times {
+		panic("a sum that was lost")
+	}
+}
+
 func asleep(times uint32) {
 	var group sync.WaitGroup
 	for range times {
@@ -78,7 +121,13 @@ func main() {
 		stream(times)
 	case "asleep":
 		asleep(times)
+	case "lock":
+		lock(times)
+	case "contend":
+		contend(times)
+	case "add":
+		add(times)
 	default:
-		panic("ping, start, stream or asleep")
+		panic("what is measured comes first")
 	}
 }

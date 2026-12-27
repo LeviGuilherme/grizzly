@@ -1,0 +1,24 @@
+// Rule 17: while the function of `split` runs the array is lent, and each
+// part goes to one task.
+//
+// expect-error: E0501 @ 15
+// expect-error: E0501 @ 21
+// expect-errors: 2
+import std.slice;
+import std.task;
+
+void one(ref u32[] part) {
+}
+
+void main() {
+    u32[8] all = {};
+    slice.split(&all, 4, (left, right) => {
+        left[0] = right[0] + all[0];
+    });
+    slice.split(&all, 4, (left, right) => {
+        task.Group workers = task.group();
+        workers.spawn(() => one(&left));
+        workers.spawn(() => one(&left));
+        workers.join();
+    });
+}

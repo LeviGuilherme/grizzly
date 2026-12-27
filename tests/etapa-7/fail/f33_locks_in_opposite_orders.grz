@@ -1,0 +1,60 @@
+// Rules 9 and 10: two locks taken in opposite orders, in two functions of the
+// program, also when one of them is taken inside another function.
+//
+// expect-error: E0511 @ 28
+// expect-error: E0511 @ 50
+// expect-errors: 2
+import std.sync: Mutex;
+
+struct Account {
+    u32 balance;
+}
+
+Mutex<Account> savings = {};
+Mutex<Account> checking = {};
+Mutex<u32> log = {};
+
+void deposit(u32 amount) {
+    savings.lock(s => {
+        checking.lock(c => {
+            c.balance -= amount;
+            s.balance += amount;
+        });
+    });
+}
+
+void withdraw(u32 amount) {
+    checking.lock(c => {
+        savings.lock(s => {
+            s.balance -= amount;
+            c.balance += amount;
+        });
+    });
+}
+
+void note(const ref Mutex<u32> any) {
+    any.lock(n => {
+        n += 1;
+    });
+}
+
+void first() {
+    log.lock(n => {
+        n += 1;
+        deposit(n);
+    });
+}
+
+void second() {
+    checking.lock(c => {
+        note(log);
+        c.balance = 0;
+    });
+}
+
+void main() {
+    deposit(1);
+    withdraw(1);
+    first();
+    second();
+}

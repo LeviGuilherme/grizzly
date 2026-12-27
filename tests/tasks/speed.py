@@ -25,6 +25,9 @@ WORK = [
     ("ping", 300_000, "A value that goes and comes"),
     ("start", 300_000, "A task created and ended"),
     ("stream", 3_000_000, "A value through a channel of 64"),
+    ("lock", 10_000_000, "A lock nobody else wants"),
+    ("contend", 4_000_000, "A lock that four tasks want"),
+    ("add", 20_000_000, "A sum to an atomic"),
 ]
 ASLEEP = 10_000
 
@@ -50,6 +53,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--grizzly", default=str(ROOT / "target/release/grizzly"))
     parser.add_argument("--runs", type=int, default=11)
+    parser.add_argument("--only", nargs="*", help="what to measure, as `lock add`")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
         grz, go = Path(tmp) / "speed-grz.exe", Path(tmp) / "speed-go.exe"
@@ -58,7 +62,7 @@ def main():
         )
         subprocess.run(["go", "build", "-o", str(go), str(SOURCES / "speed.go")], check=True)
         print("| | Grizzly | Go | Grizzly / Go |\n| --- | --- | --- | --- |")
-        for what, times, name in WORK:
+        for what, times, name in (w for w in WORK if not args.only or w[0] in args.only):
             took = {grz: [], go: []}
             empty = {grz: [], go: []}
             # One after the other, so that a slow moment is of both.
@@ -69,8 +73,8 @@ def main():
             each = {
                 e: (statistics.median(took[e]) - statistics.median(empty[e])) / times * 1e9 for e in took
             }
-            print(f"| {name} | {each[grz]:.0f} ns | {each[go]:.0f} ns | {each[grz] / each[go]:.2f} |", flush=True)
-        if sys.platform == "linux":
+            print(f"| {name} | {each[grz]:.1f} ns | {each[go]:.1f} ns | {each[grz] / each[go]:.2f} |", flush=True)
+        if sys.platform == "linux" and not args.only:
             each = {e: (peak(e, ASLEEP) - peak(e, 0)) / ASLEEP / 1024 for e in (grz, go)}
             print(
                 f"| Memory of a task asleep, of {ASLEEP:,} | {each[grz]:.1f} KiB | {each[go]:.1f} KiB "

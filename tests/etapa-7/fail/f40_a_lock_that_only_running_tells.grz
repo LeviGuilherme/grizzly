@@ -1,0 +1,87 @@
+// Rule 10: a reference is the lock it was made from, also inside a closure,
+// and a lock that comes from a call, from a case or from the slice of a struct
+// may be any lock, so no other is held with it.
+//
+// expect-error: E0511 @ 44
+// expect-error: E0511 @ 50
+// expect-error: E0511 @ 56
+// expect-error: E0511 @ 62
+// expect-error: E0511 @ 74
+// expect-errors: 5
+import std.sync: Mutex;
+
+Mutex<u32> first = {};
+Mutex<u32> second = {};
+
+struct Part {
+    const Mutex<u32>[] all;
+}
+
+const ref Mutex<u32> pick(u32 n) {
+    if (n == 0) {
+        return first;
+    }
+    return second;
+}
+
+const ref? Mutex<u32> maybe(u32 n) {
+    if (n == 0) {
+        return none;
+    }
+    return second;
+}
+
+void in_order() {
+    first.lock(a => {
+        second.lock(b => {
+            b += a;
+        });
+    });
+}
+
+void both(const ref Mutex<u32> held) {
+    held.lock(a => {
+        first.lock(b => { b += a; });
+    });
+}
+
+void a_call() {
+    pick(1).lock(a => {
+        first.lock(b => { b += a; });
+    });
+}
+
+void a_variable() {
+    const ref Mutex<u32> it = first;
+    second.lock(a => { it.lock(b => { b += a; }); });
+}
+
+void a_struct(const Mutex<u32>[] all) {
+    Part part = { .all = all };
+    second.lock(a => {
+        part.all[0].lock(b => { b += a; });
+    });
+}
+
+void a_slice(ref Mutex<u32>[] all, ref Mutex<u32>[] others) {
+    Mutex<u32>[] some = &all[0..1];
+    if (all.len() > 1) {
+        some = &others[0..1];
+    }
+    // Alone, any lock is right.
+    pick(0).lock(a => { a += 1; });
+    some[0].lock(a => {
+        second.lock(b => { b += a; });
+    });
+}
+
+void main() {
+    in_order();
+    a_call();
+    a_variable();
+    Mutex<u32>[2] here = {};
+    a_struct(here);
+    Mutex<u32>[2] there = {};
+    a_slice(&here, &there);
+    switch (maybe(1)) { case some m { both(m); } case none {} }
+}

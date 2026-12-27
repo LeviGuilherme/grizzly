@@ -1,0 +1,11 @@
+// Rule 3: `add` and `sub` are only for numbers.
+//
+// expect-error: E0702 @ 10
+// expect-errors: 1
+import std.sync: Atomic;
+
+void main() {
+    Atomic<bool> ready = {};
+    ready.set(true);
+    _ = ready.add(true);
+}

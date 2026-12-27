@@ -75,7 +75,8 @@ pub(super) fn header(sigs: &Sigs, fns: &[TFn]) -> String {
         if const_in_memory(sigs, c) {
             let _ = writeln!(
                 out,
-                "extern const {} {};",
+                "extern {}{} {};",
+                if info.global { "" } else { "const " },
                 c_type(sigs, &info.ty),
                 const_c_name(sigs, c)
             );

@@ -1,0 +1,63 @@
+E0511: Locks taken in opposite orders, or the same lock taken twice
+
+The Grizzly Language, Chapter 26, and Appendix C.
+
+An example of the error:
+
+    import std.sync: Mutex;
+
+    Mutex<u32> savings = {};
+    Mutex<u32> checking = {};
+
+    void deposit(u32 amount) {
+        savings.lock(s => {
+            checking.lock(c => {
+                c -= amount;
+                s += amount;
+            });
+        });
+    }
+
+    void withdraw(u32 amount) {
+        checking.lock(c => {
+            savings.lock(s => {
+                s -= amount;
+                c += amount;
+            });
+        });
+    }
+
+    void main() {
+        deposit(0);
+        withdraw(0);
+    }
+
+The same program, fixed:
+
+    import std.sync: Mutex;
+
+    Mutex<u32> savings = {};
+    Mutex<u32> checking = {};
+
+    void deposit(u32 amount) {
+        savings.lock(s => {
+            checking.lock(c => {
+                c -= amount;
+                s += amount;
+            });
+        });
+    }
+
+    void withdraw(u32 amount) {
+        savings.lock(s => {
+            checking.lock(c => {
+                s -= amount;
+                c += amount;
+            });
+        });
+    }
+
+    void main() {
+        deposit(0);
+        withdraw(0);
+    }

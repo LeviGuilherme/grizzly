@@ -85,6 +85,85 @@ fn the_list_says_what_a_function_changes() {
     );
 }
 
+/// Under each function the locks it takes, and whether it may wait
+/// (Chapter 26).
+#[test]
+fn the_list_says_what_a_function_locks() {
+    let dir = std::env::temp_dir().join(format!("grizzly-doc-lock-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let main = dir.join("main.grz");
+    std::fs::write(&main, LOCKS).unwrap();
+    let out = Command::new(bin())
+        .args(["doc", "--list"])
+        .arg(&main)
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_eq!(
+        String::from_utf8_lossy(&out.stdout).replace("\r\n", "\n"),
+        "main
+  Atomic<u32> count
+  struct Account
+    void add(const ref Self, u32)
+      locks Account.balance, total
+      may wait
+  u32 own()
+    may wait
+  void rest()
+    may wait
+  u32 plain()
+"
+    );
+}
+
+const LOCKS: &str = r#"import std.sync: Atomic, Mutex;
+import std.task;
+import std.time;
+
+/// How many there were.
+pub Atomic<u32> count = {};
+Mutex<u32> total = {};
+
+/// Whose money it is.
+pub struct Account {
+    Mutex<u32> balance;
+
+    /// More money.
+    pub void add(const ref Self account, u32 amount) {
+        account.balance.lock(b => {
+            b += amount;
+        });
+        sum(total, amount);
+    }
+}
+
+void sum(const ref Mutex<u32> any, u32 amount) {
+    any.lock(t => {
+        t += amount;
+    });
+}
+
+/// With a lock that nobody else sees.
+pub u32 own() {
+    Mutex<u32> mine = sync.mutex(3);
+    return mine.lock(m => m);
+}
+
+/// A moment.
+pub void rest() {
+    task.sleep(time.ms(1));
+}
+
+/// Nothing of this.
+pub u32 plain() {
+    return count.get();
+}
+
+void main() {
+}
+"#;
+
 const POOLS: &str = r#"import std.io;
 import std.list: List;
 import std.mem;

@@ -1,0 +1,38 @@
+// Rule 8: who waits for a lock leaves its thread, `stop` does not end the
+// wait, and all of them have the lock in the end.
+//
+// expect-stdout:
+// 64 took it
+import std.io;
+import std.sync: Atomic, Mutex;
+import std.task;
+import std.time;
+
+Mutex<u32> count = {};
+Atomic<u32> came = {};
+
+void take() {
+    _ = came.add(1);
+    count.lock(n => {
+        n += 1;
+    });
+}
+
+void main() {
+    task.Group workers = task.group();
+    count.lock(n => {
+        for (_ in 0..64) {
+            workers.spawn(take);
+        }
+        // More tasks than threads: they come only if the ones before leave.
+        while (came.get() < 64) {
+            task.sleep(time.ms(1));
+        }
+        workers.stop();
+        task.sleep(time.ms(20));
+        assert(n == 0);
+    });
+    workers.join();
+    u32 all = count.lock(n => n);
+    io.println("{all} took it");
+}

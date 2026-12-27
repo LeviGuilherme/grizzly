@@ -23,6 +23,9 @@ pub struct Local {
     /// Stands for a pool of a module (Chapter 24): one variable of the
     /// program, which every function that uses it has under its name.
     pub pool: bool,
+    /// Stands for a variable of a module (Chapter 26), as one for a pool
+    /// does. `pool` is also `true`.
+    pub global: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -384,6 +387,29 @@ pub enum TaskFn {
     Select,
     /// A value that a `select` sent: its place is left empty.
     Sent,
+    /// `mem.lock_take(state)`: waits for a `Mutex`.
+    Take,
+    /// `mem.lock_both(state, state)`: waits for two, in the order they are in
+    /// memory; trap `contract` when they are one.
+    TakeBoth,
+    /// `mem.lock_free(state)`: gives it to who waits, if someone does.
+    Free,
+    /// `mem.atomic_get(value)` and the others: the first argument is the
+    /// place, by reference.
+    Atomic(AtomicOp),
+}
+
+/// One operation on the value of an `Atomic` (Chapter 26).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AtomicOp {
+    Get,
+    Set,
+    Swap,
+    /// Writes only over the value expected. Whether it wrote.
+    Compare,
+    /// Gives the value before; trap `overflow` when the new one does not fit.
+    Add,
+    Sub,
 }
 
 impl TaskFn {
@@ -402,6 +428,15 @@ impl TaskFn {
             "chan_leave" => TaskFn::Leave,
             "chan_send" => TaskFn::Send,
             "chan_receive" => TaskFn::Receive,
+            "lock_take" => TaskFn::Take,
+            "lock_both" => TaskFn::TakeBoth,
+            "lock_free" => TaskFn::Free,
+            "atomic_get" => TaskFn::Atomic(AtomicOp::Get),
+            "atomic_set" => TaskFn::Atomic(AtomicOp::Set),
+            "atomic_swap" => TaskFn::Atomic(AtomicOp::Swap),
+            "atomic_compare" => TaskFn::Atomic(AtomicOp::Compare),
+            "atomic_add" => TaskFn::Atomic(AtomicOp::Add),
+            "atomic_sub" => TaskFn::Atomic(AtomicOp::Sub),
             _ => return None,
         })
     }

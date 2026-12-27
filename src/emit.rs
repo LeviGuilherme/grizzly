@@ -21,7 +21,7 @@ use crate::ast::{ArithMode, BinOp, UnOp};
 use crate::check::c_ident;
 use crate::fields::FieldRanges;
 use crate::pools::USES;
-use crate::sigs::{ConstVal, ParamInfo, Sigs};
+use crate::sigs::{ConstVal, FieldInfo, ParamInfo, Sigs};
 use crate::span::{SourceMap, Span};
 use crate::tast::*;
 use crate::temps;
@@ -188,7 +188,8 @@ pub fn emit_program(
             if info.module == mi && const_in_memory(sigs, c) {
                 let _ = writeln!(
                     text,
-                    "\nconst {} {} = {};",
+                    "\n{}{} {} = {};",
+                    if info.global { "" } else { "const " },
                     c_type(sigs, &info.ty),
                     const_c_name(sigs, c),
                     const_init(sigs, &info.ty, &info.value)

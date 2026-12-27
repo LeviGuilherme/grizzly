@@ -478,8 +478,12 @@ impl Checker<'_> {
                             "E0503",
                             t.span,
                             format!(
-                                "cannot move `{}`, which is only lent to this function",
-                                l.name
+                                "cannot move `{}`, which {}",
+                                l.name,
+                                match l.global {
+                                    true => "every function of the program reaches",
+                                    false => "is only lent to this function",
+                                }
                             ),
                         )
                         .label("moved here"),

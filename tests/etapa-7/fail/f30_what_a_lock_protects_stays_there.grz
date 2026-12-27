@@ -1,0 +1,19 @@
+// Rules 4 and 7: the value is reached only inside `lock`, and no reference to
+// it leaves.
+//
+// expect-error: E0303 @ 16
+// expect-error: E0504 @ 17
+// expect-errors: 2
+import std.sync: Mutex;
+
+struct Stats {
+    u32 count;
+}
+
+Mutex<Stats> stats = {};
+
+void main() {
+    u32 a = stats.value.count;
+    ref Stats b = stats.lock(s => s);
+    assert(a == b.count);
+}

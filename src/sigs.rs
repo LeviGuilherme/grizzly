@@ -488,6 +488,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                         span: c.name_span,
                         ty: Ty::Error,
                         value: ConstVal::Error,
+                        global: c.global,
                     });
                     ItemRef::Const(sigs.consts.len() - 1)
                 }
@@ -626,7 +627,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
         .collect();
     let mut state = vec![0u8; sigs.consts.len()];
     for (mi, c) in &decls {
-        if !matches!(c.ty.kind, ast::TypeKind::Named(..)) {
+        if c.global || !matches!(c.ty.kind, ast::TypeKind::Named(..)) {
             continue;
         }
         if let Some(ItemRef::Const(id)) = sigs.lookup(*mi, &c.name) {
@@ -897,6 +898,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
     for (mi, c) in &decls {
         if let Some(ItemRef::Const(id)) = sigs.lookup(*mi, &c.name) {
             if sigs.consts[id].span == c.name_span {
+                check_shared(&mut sigs, id, c, diags);
                 eval_const(&mut sigs, &decls, id, &mut state, diags);
             }
         }

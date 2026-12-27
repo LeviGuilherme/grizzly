@@ -127,7 +127,12 @@ fn entries(m: &LoadedModule, sources: &SourceMap, notes: &Notes) -> Vec<Entry> {
             }
             Item::Const(c) if c.is_pub => out.push(Entry {
                 path: c.name.clone(),
-                sig: format!("const {} {}", text(c.ty.span), c.name),
+                sig: format!(
+                    "{}{} {}",
+                    if c.global { "" } else { "const " },
+                    text(c.ty.span),
+                    c.name
+                ),
                 member: false,
                 text: doc_of(&c.name),
                 span: c.name_span,

@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 93aaddba1c7c3ca36430be691970d8445ff8420c5dd0e07af60fae62117bb2d4
-content-sha256: 247648bb3d2160c30cd3400a4694f04bac85dc11b920cc2c2a0fcf28a6cc1030
+sources-sha256: 67643c6bbb15271a7044f65a986955d37b3bc0e8870b747d17f20e67231c687a
+content-sha256: 4e5c0e2258a971e4a0265928462b6b7d1f5e91e76e375eac9fbd6ef8ddbc7b0c
 -->
 # grizzly Constitution
 
@@ -226,6 +226,7 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0054: A change is signed by the person who answers for it, and the project says how it is built (`docs/adr/0054-a-change-is-signed-by-the-person-who-answers-for-it-and-the.md`)
 - ADR-0055: Contributions open in phases, and the owner keeps the principles (`docs/adr/0055-contributions-open-in-phases-and-the-owner-keeps-the-princip.md`)
 - ADR-0056: Grizzly is source-available and does not call itself open source (`docs/adr/0056-grizzly-is-source-available-and-does-not-call-itself-open-so.md`)
+- ADR-0057: A lock keeps its value, and the compiler finds the order of the locks of the whole program (`docs/adr/0057-a-lock-keeps-its-value-and-the-compiler-finds-the-order-of-t.md`)
 
 ## Governance
 
@@ -233,4 +234,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.30.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-27
+**Version**: 1.31.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-27
