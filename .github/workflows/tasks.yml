@@ -43,6 +43,31 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Probe
+        if: runner.os == 'macOS'
+        run: |
+          cat > probe.c <<'E'
+          #include <mach/mach.h>
+          #include <mach/mach_time.h>
+          #include <mach/thread_policy.h>
+          #include <pthread.h>
+          #include <stdio.h>
+          #include <sys/event.h>
+          #include <time.h>
+          #include <unistd.h>
+          static double now(void){struct timespec t;clock_gettime(CLOCK_MONOTONIC,&t);return t.tv_sec*1e3+t.tv_nsec/1e6;}
+          static void cw(void){static pthread_mutex_t m=PTHREAD_MUTEX_INITIALIZER;static pthread_cond_t c=PTHREAD_COND_INITIALIZER;struct timespec t={0,200000000};pthread_mutex_lock(&m);pthread_cond_timedwait_relative_np(&c,&m,&t);pthread_mutex_unlock(&m);}
+          static void ke(int f){int q=kqueue();struct kevent k,o;EV_SET(&k,2,EVFILT_TIMER,EV_ADD|EV_ONESHOT,NOTE_NSECONDS|f,200000000,NULL);kevent(q,&k,1,&o,1,NULL);close(q);}
+          static void k0(void){ke(0);}static void kc(void){ke(NOTE_CRITICAL);}
+          static void ns(void){struct timespec t={0,200000000};nanosleep(&t,NULL);}
+          static void mw(void){mach_timebase_info_data_t b;mach_timebase_info(&b);mach_wait_until(mach_absolute_time()+200000000ull*b.denom/b.numer);}
+          static void sp(void){double f=now();while(now()-f<200)usleep(1000);}
+          static void go(const char*n,void(*f)(void)){double a=now();for(int i=0;i<5;i++)f();printf("%s %.1f\n",n,(now()-a)/5);}
+          static void all(const char*w){printf("-- %s\n",w);go("cond",cw);go("kevent",k0);go("critical",kc);go("nanosleep",ns);go("mach_wait",mw);go("1ms steps",sp);}
+          int main(void){all("default");pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE,0);all("interactive");
+          thread_time_constraint_policy_data_t p={1000000,100000,1000000,1};thread_policy_set(mach_thread_self(),THREAD_TIME_CONSTRAINT_POLICY,(thread_policy_t)&p,THREAD_TIME_CONSTRAINT_POLICY_COUNT);all("realtime");}
+          E
+          clang -O1 probe.c -o probe && ./probe
       - name: Runtime of the tasks
         run: python tests/tasks/run.py --cc clang ${{ matrix.sanitizer && format('--sanitizer {0}', matrix.sanitizer) }}
 

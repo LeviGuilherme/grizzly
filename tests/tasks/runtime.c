@@ -155,6 +155,12 @@ static void receive_nothing(void *env) {
     grz_chan_wait(&a, &v, false, AT);
 }
 
+static void receive_stopped(void *env) {
+    (void)env;
+    int64_t v;
+    CHECK(!grz_chan_wait(&a, &v, false, AT));
+}
+
 /* A channel, a sleep and a `yield`, each time perhaps in another thread, with
  * values that live across them in every kind of register. */
 static void wander(void *env) {
@@ -218,6 +224,14 @@ int main(int argc, char **argv) {
         } else if (IS("late")) {
             /* It says 200.0 ms on a system that wakes who sleeps on time. */
             grz_sched_sleep((uint64_t)grz_now(), 200000000, AT);
+        } else if (IS("alarm")) {
+            /* The watcher looks every 10 ms, so it and the thread that counts
+             * the time find that it came at once. One task waits for good, and
+             * that is no deadlock while `main` sleeps. */
+            open_channel(&a, a_data, 1, 1);
+            START(g, receive_stopped, one, 1);
+            for (int i = 0; i < 100; i++) grz_sched_sleep((uint64_t)grz_now(), 10000000 + i % 8 * 20000, AT);
+            grz_group_stop(g);
         } else if (IS("wander")) {
             want = 200;
             for (int i = 0; i < 200; i++) START(g, wander, i, 1);

@@ -27,8 +27,7 @@
 #include <time.h>
 #include <unistd.h>
 #if defined(__APPLE__)
-#include <mach/mach.h>
-#include <mach/thread_policy.h>
+#include <sys/event.h>
 #endif
 #endif
 
@@ -98,11 +97,58 @@ int64_t grz_now(void) {
 }
 #else
 typedef pthread_mutex_t grz_mutex_t;
-typedef pthread_cond_t grz_cond_t;
 #define GRZ_MUTEX PTHREAD_MUTEX_INITIALIZER
-#define GRZ_COND PTHREAD_COND_INITIALIZER
 static void grz_mutex_lock(grz_mutex_t *m) { pthread_mutex_lock(m); }
 static void grz_mutex_unlock(grz_mutex_t *m) { pthread_mutex_unlock(m); }
+#if defined(__APPLE__)
+/* This system wakes who waits up to a quarter later, several at once, to save
+ * energy, and a program that sleeps often adds the delays. A critical timer of
+ * a queue of events comes on time. One thread waits with a time on each
+ * condition, and who signals has the lock. */
+typedef struct {
+    pthread_cond_t cond;
+    int events; /* the queue plus one, or none yet */
+    bool timed;
+} grz_cond_t;
+#define GRZ_COND {PTHREAD_COND_INITIALIZER, 0, false}
+static void grz_cond_signal(grz_cond_t *c) {
+    if (!c->timed) {
+        pthread_cond_signal(&c->cond);
+        return;
+    }
+    struct kevent call;
+    EV_SET(&call, 1, EVFILT_USER, 0, NOTE_TRIGGER, 0, NULL);
+    kevent(c->events - 1, &call, 1, NULL, 0, NULL);
+}
+static void grz_cond_wait(grz_cond_t *c, grz_mutex_t *m, int64_t ns) {
+    struct kevent wait[2], came;
+    if (c->events == 0) {
+        c->events = kqueue() + 1;
+        EV_SET(&wait[0], 1, EVFILT_USER, EV_ADD | EV_CLEAR, 0, 0, NULL);
+        if (c->events) kevent(c->events - 1, wait, 1, NULL, 0, NULL);
+    }
+    if (ns < 0 || c->events == 0) {
+        /* Without a queue, whoever waits looks again now and then. */
+        struct timespec soon = {0, 1000000};
+        if (ns < 0) pthread_cond_wait(&c->cond, m);
+        else pthread_cond_timedwait_relative_np(&c->cond, m, &soon);
+        return;
+    }
+    EV_SET(&wait[0], 2, EVFILT_TIMER, EV_ADD | EV_ONESHOT, NOTE_NSECONDS | NOTE_CRITICAL, ns, NULL);
+    c->timed = true;
+    pthread_mutex_unlock(m);
+    kevent(c->events - 1, wait, 1, &came, 1, NULL);
+    pthread_mutex_lock(m);
+    c->timed = false;
+    /* What did not come is not for the next wait. */
+    struct timespec now = {0, 0};
+    EV_SET(&wait[0], 2, EVFILT_TIMER, EV_DELETE, 0, 0, NULL);
+    kevent(c->events - 1, wait, 1, NULL, 0, NULL);
+    while (kevent(c->events - 1, NULL, 0, &came, 1, &now) > 0) continue;
+}
+#else
+typedef pthread_cond_t grz_cond_t;
+#define GRZ_COND PTHREAD_COND_INITIALIZER
 static void grz_cond_signal(grz_cond_t *c) { pthread_cond_signal(c); }
 static void grz_cond_wait(grz_cond_t *c, grz_mutex_t *m, int64_t ns) {
     if (ns < 0) {
@@ -120,6 +166,7 @@ static void grz_cond_wait(grz_cond_t *c, grz_mutex_t *m, int64_t ns) {
     t.tv_nsec = (long)(n % 1000000000LL);
     pthread_cond_timedwait(c, m, &t);
 }
+#endif
 static void grz_pause(void) { sched_yield(); }
 static int grz_processors(void) {
     long n = sysconf(_SC_NPROCESSORS_ONLN);
@@ -241,11 +288,14 @@ static atomic_int grz_searching;
 static int grz_procs;
 static grz_queue_t grz_shared[3]; /* Low, Normal and High */
 
-static grz_mutex_t grz_rest = GRZ_MUTEX; /* for what follows, until `grz_watching` */
+static grz_mutex_t grz_rest = GRZ_MUTEX; /* for what follows, until `grz_passing` */
 static grz_cond_t grz_watch = GRZ_COND;
 static grz_worker_t *grz_resting, *grz_keeper; /* the keeper waits for the next time */
 static int grz_idle;
 static bool grz_watching, grz_has_watcher;
+/* The watcher may have a task in its hands, out of the times and not yet in a
+ * queue: every thread rests, and it is no deadlock. */
+static bool grz_passing;
 
 /* The times someone waits for, the first at the top of the heap. */
 static grz_lock_t grz_times_lock;
@@ -707,7 +757,7 @@ static grz_sched_t *grz_wait_for_work(grz_worker_t *w, bool surplus) {
     grz_idle++;
     while (w->rests) {
         int64_t next = atomic_load(&grz_next_time);
-        if (next == INT64_MAX && grz_idle == atomic_load(&grz_threads)) {
+        if (next == INT64_MAX && !grz_passing && grz_idle == atomic_load(&grz_threads)) {
             /* Every thread is here, so nothing else runs: look once more. */
             t = grz_pick(w);
             if (!t) grz_deadlock();
@@ -832,8 +882,14 @@ static void grz_watch_threads(void) {
         }
         grz_watching = true;
         grz_cond_wait(&grz_watch, &grz_rest, GRZ_SLICE_NS);
+        grz_passing = true;
         grz_mutex_unlock(&grz_rest);
         grz_time_pass();
+        grz_mutex_lock(&grz_rest);
+        grz_passing = false;
+        /* One of them looks again, now that it can tell. */
+        if (grz_idle == atomic_load(&grz_threads)) grz_cond_signal(&grz_resting->called);
+        grz_mutex_unlock(&grz_rest);
         bool ready = grz_any_ready();
         int n = atomic_load(&grz_threads);
         for (int k = 0; k < n; k++) {
@@ -883,14 +939,6 @@ static void grz_thread_ready(void) {
     s.ss_sp = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     s.ss_size = size;
     if (s.ss_sp != MAP_FAILED) sigaltstack(&s, NULL);
-#if defined(__APPLE__)
-    /* This system wakes threads late, several at once, to save energy, and a
-     * program that sleeps often adds the delays. This asks for the time that
-     * was said. */
-    thread_latency_qos_policy_data_t on_time = {.thread_latency_qos_tier = LATENCY_QOS_TIER_0};
-    thread_policy_set(pthread_mach_thread_np(pthread_self()), THREAD_LATENCY_QOS_POLICY,
-                      (thread_policy_t)&on_time, THREAD_LATENCY_QOS_POLICY_COUNT);
-#endif
 }
 static void *grz_worker_run(void *p) {
 #endif
