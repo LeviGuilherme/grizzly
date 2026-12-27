@@ -467,6 +467,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: A public challenge with no end date: bring a program the compiler accepts, with no unsafe and no C, that reads or writes memory it should not, races on data or behaves in a way the book does not define. A page of the site says what counts (FEAT-116), how to report it, as an issue with the program, which is what CONTRIBUTING.md takes from outside in its first phase (ADR-0055), and the time within which a report gets its first answer. A report that holds becomes a bug with a failing case in the acceptance suite, is fixed, and is listed on the page with the name of who found it. It opens with the closed beta (ADJ-029).
 
+### FEAT-119: Integers count their bits: trailing_zeros, leading_zeros and count_ones
+- **Priority**: medium
+- **Status**: planned
+- **Found**: 2026-12-27
+- **Plan**: grizzly_counting_bits
+- **Description**: Chapter 4: x.trailing_zeros(), x.leading_zeros() and x.count_ones() on every integer type. They never fail, give a u32, and of zero the first two give the width of the type. The generated C uses the builtins of Clang and GCC, which become one instruction of the processor. Asked for by the map with control bytes (IMP-093), whose search spent 17 of its 66 instructions finding which byte of a group agreed.
+
 ## Improvements
 
 ### IMP-001: Code-sign the Windows setup.exe
@@ -774,9 +781,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-093: The map with an allocator uses a smaller table and starts with room for 16 pairs
 - **Priority**: medium
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-27
-- **Plan**: -
+- **Plan**: grizzly_counting_bits
 - **Description**: Measured on 2026-12-27 with IMP-092 on map_lookup: the table has 2 to 4 slots of 4 bytes for each pair (66 KB for 5000 pairs) and is zeroed at every growth, and a map starts at 4 pairs, so 5000 pairs cost 12 growths. Blood uses one control byte for each slot, groups of 16 slots compared at once and 75% of occupation, and starts with a group of 16. Rust's map (hashbrown) and Go's are tables of the same kind, with one control byte for each slot, groups of 16 and of 8 slots and 7/8 of occupation, and all three place a pair in a table built again without comparing keys (`prepare_insert_index` in hashbrown, `uncheckedPutSlot` in Go); Rust and Go hash the key again, Blood does not. Proposal: measure a table at 75% of occupation with one byte of the hash for each slot beside the index, and start at 16 pairs; keep what measures better on map_lookup and on a program with the room reserved, with no loss on the form with a capacity in the type. On a hosted runner, with the room reserved, the 6000 lookups and the 10 removes of each round take Grizzly 0.032 s and Blood 0.011 s (0.047 s against 0.031 s for the whole program, less the puts): get is a call that takes the key through a reference and reads the table and then the pair, with four bounds checks for each probe; the item also measures get placed in the caller.
 
 ### IMP-094: Short copies are done in place and append takes its fast path without a call

@@ -984,6 +984,13 @@ impl FnEmitter<'_> {
                 };
                 let x = self.expr(recv);
                 let x = self.hold(x, recv, args);
+                if matches!(
+                    op,
+                    BitOp::TrailingZeros | BitOp::LeadingZeros | BitOp::CountOnes
+                ) {
+                    let call = format!("grz_{}_{}({x})", op.name(), it.name());
+                    return self.temp(&e.ty, &call);
+                }
                 if matches!(op, BitOp::Rotl | BitOp::Rotr) {
                     let c = self.expr(&args[0]);
                     let count = match &args[0].ty {

@@ -17510,7 +17510,7 @@ msgstr "\"argumento: {key}\""
 msgid "Com o texto `{\"tool\": \"search\", \"args\": {\"query\": \"urso\", \"limit\": 5}}`, a função escreve:"
 msgstr "Con el texto `{\"tool\": \"search\", \"args\": {\"query\": \"urso\", \"limit\": 5}}`, la función escribe:"
 
-#: src/ch06-dono-unico.md src/ch24-pools.md
+#: src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch24-pools.md
 msgid "O que devolve"
 msgstr "Lo que devuelve"
 
@@ -22557,3 +22557,43 @@ msgstr "Grizzly es para quienes quieren ver por dentro el lenguaje que usan. El 
 #: src/introducao.md
 msgid "A participação abre em duas fases. Enquanto a linguagem está sendo definida, até a versão 1.2.0, o que mais ajuda é evidência: o relato de um defeito, um programa que compila e quebra uma garantia, um caso para a suíte de testes ou um programa para a suíte de desempenho. A partir da versão 1.2.0, mudanças no compilador, nas ferramentas e na própria linguagem são bem-vindas, cada uma revisada antes de entrar. Nas duas fases, os princípios da linguagem ficam com o autor dela. O arquivo `CONTRIBUTING.md`, no repositório, diz como participar em cada fase."
 msgstr "La participación se abre en dos fases. Mientras el lenguaje se está definiendo, hasta la versión 1.2.0, lo que más ayuda es la evidencia: el informe de un defecto, un programa que compila y rompe una garantía, un caso para la suite de pruebas o un programa para la suite de rendimiento. A partir de la versión 1.2.0, los cambios en el compilador, en las herramientas y en el propio lenguaje son bienvenidos, cada uno revisado antes de entrar. En las dos fases, los principios del lenguaje quedan en manos de su autor. El archivo `CONTRIBUTING.md`, en el repositorio, explica cómo participar en cada fase."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Outros três métodos contam bits, e também existem em todo tipo inteiro:"
+msgstr "Otros tres métodos cuentan bits, y también existen en todo tipo entero:"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`x.trailing_zeros()`"
+msgstr "`x.trailing_zeros()`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Quantos bits desligados existem abaixo do primeiro bit ligado"
+msgstr "Cuántos bits apagados hay por debajo del primer bit encendido"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`x.leading_zeros()`"
+msgstr "`x.leading_zeros()`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Quantos bits desligados existem acima do último bit ligado"
+msgstr "Cuántos bits apagados hay por encima del último bit encendido"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`x.count_ones()`"
+msgstr "`x.count_ones()`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Quantos bits estão ligados"
+msgstr "Cuántos bits están encendidos"
+
+#: src/ch04-conceitos-comuns.md
+msgid "// 3: o primeiro bit ligado é o bit 3\n"
+msgstr "// 3: el primer bit encendido es el bit 3\n"
+
+#: src/ch04-conceitos-comuns.md
+msgid "// 2\n"
+msgstr "// 2\n"
+
+#: src/ch04-conceitos-comuns.md
+msgid "O resultado é sempre um `u32`, e os três nunca falham. Quando o número é zero não há bit ligado para encontrar, e `trailing_zeros` e `leading_zeros` devolvem a largura do tipo, 8 num `u8` e 64 num `u64`. Num tipo com sinal, o que se conta são os bits como estão guardados: `i8 n = -1;` tem os oito bits ligados. Achar o primeiro bit ligado é o que um programa de sistemas faz o tempo todo, para saber qual interrupção chegou, qual bloco de um mapa de bits está livre ou quantos bits um número ocupa, e o processador tem uma instrução para cada uma dessas perguntas. É essa instrução que o programa usa."
+msgstr "El resultado es siempre un `u32`, y los tres nunca fallan. Cuando el número es cero no hay ningún bit encendido que encontrar, y `trailing_zeros` y `leading_zeros` devuelven el ancho del tipo, 8 en un `u8` y 64 en un `u64`. En un tipo con signo, lo que se cuenta son los bits tal como están guardados: `i8 n = -1;` tiene los ocho bits encendidos. Encontrar el primer bit encendido es lo que un programa de sistemas hace todo el tiempo, para saber qué interrupción llegó, qué bloque de un mapa de bits está libre o cuántos bits ocupa un número, y el procesador tiene una instrucción para cada una de estas preguntas. Esa instrucción es la que usa el programa."
