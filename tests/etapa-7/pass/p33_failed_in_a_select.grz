@@ -1,12 +1,13 @@
 // `workers.failed()` is a case of a `select`: the one that takes care of the
 // group starts another task, and the values of the others still arrive
-// (Chapter 26, rule 5).
+// (Chapter 26, rule 5). `main` keeps an end, or the channel would be over
+// between a task and the next.
 //
 // expect-stdout:
 // failed: div
 // failed: div
 // failed: div
-// 40 values, 3 failures
+// 35 values, 3 failures
 import std.io;
 import std.sync: Channel, Receiver, Sender;
 import std.task;
@@ -28,6 +29,7 @@ struct Counter : task.Job {
 
 void main() {
     Channel<i32, 2> values = {};
+    Sender<i32> spare = values.sender();
     task.Supervised workers = task.supervised();
     Counter first = { .lives = 0, .output = values.sender() };
     workers.start(first);
@@ -35,7 +37,7 @@ void main() {
     time.Timer limit = time.timer(time.s(30));
     u32 count = 0;
     u32 failures = 0;
-    while (count < 40) {
+    while (count < 35) {
         select {
             case input.receive() is some _ {
                 count += 1;

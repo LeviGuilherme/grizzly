@@ -766,6 +766,7 @@ Um grupo criado com `task.supervised()` tem um tipo próprio, `task.Supervised`,
 ```c,grizzly
 void main() {
     Channel<Reading, 4> readings = {};
+    Sender<Reading> spare = readings.sender();
     task.Supervised workers = task.supervised();
     workers.start(new_sensor(readings.sender()));
 
@@ -789,7 +790,7 @@ void main() {
 
 Quando uma tarefa de um grupo supervisionado gera um trap, só ela termina. A mensagem do trap é escrita como sempre, e o resto do programa continua. Tudo o que era dela é encerrado como se ela tivesse retornado: os `defer` e os `drop` rodam, do último para o primeiro, e as pontas de canal se fecham. Um grupo que ela tivesse criado para de rodar antes de ela terminar.
 
-`workers.failed()` entrega um `task.Failure`, com o tipo do trap em `kind`, o arquivo em `file` e a linha em `line`, e o programa decide. Aqui ele cria um sensor novo. As falhas esperam em fila, na ordem em que aconteceram, e `join` não reclama das que ninguém pediu.
+`workers.failed()` entrega um `task.Failure`, com o tipo do trap em `kind`, o arquivo em `file` e a linha em `line`, e o programa decide. Aqui ele cria um sensor novo. A ponta `spare`, que `main` não usa para enviar, mantém o canal aberto entre um sensor e outro: sem ela, o canal terminaria com o sensor que falhou, e o `select` poderia sair do laço antes de saber da falha. As falhas esperam em fila, na ordem em que aconteceram, e `join` não reclama das que ninguém pediu.
 
 Fora de um `select`, `failed()` espera a próxima falha, e devolve `none` quando todas as tarefas do grupo terminaram. Um laço junta todas as falhas de um trabalho dividido:
 
