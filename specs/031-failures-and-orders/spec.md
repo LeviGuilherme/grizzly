@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft
+**Status**: Approved
 
 **Input**: The fourth of the six plans of stage 7 (`specs/028-tasks-and-channels/spec.md`), release v0.7.0:
 
@@ -41,7 +41,7 @@ Not in this plan: `on_trap` and what a microcontroller does with a trap (stage 8
 ### Supervised groups
 
 1. `task.supervised()` makes a group in which a trap ends only the task it happened in. The program does not stop, and the message of the trap goes to standard error as always.
-2. A task that failed ends as if it had returned: every value it owned is dropped, the last one made first, and its ends of channels close. A value being built when the trap came is dropped by the parts that were ready.
+2. A task that failed ends as if it had returned: every `defer` it had reached runs and every value it owned is dropped, the last one first, and its ends of channels close. A value being built when the trap came is dropped by the parts that were ready.
 3. `stack` and `deadlock` stop the program, in a supervised group too. So does a trap inside a `drop` that runs because of another trap.
 4. A group that a task made is stopped and waited for before the task that failed is over.
 5. `workers.failed()` is a case of a `select` and gives a `task.Failure` with the kind, the file and the line. Failures wait in the order they came, and none is lost: `join` with failures that nobody asked for returns as usual.
@@ -84,7 +84,7 @@ Not in this plan: `on_trap` and what a microcontroller does with a trap (stage 8
 - **SC-001**: The programs of the book run or are refused as it says, on the three systems.
 - **SC-002**: For every program of tasks of the suite, moved into a supervised group and made to trap at each of its checks in turn, nothing is left behind (address sanitizer, and the count of open ends).
 - **SC-003**: No program of the suite that ends well gives `deadlock`, in 1,000 runs of each on Linux and 100 on macOS and Windows.
-- **SC-004**: A program that uses no supervised group has the same machine code, and one that does pays at most 5% in `bench/`-like work of values with `Drop`; past that, the cause goes to the owner.
+- **SC-004**: A program that uses no supervised group has the same machine code, and one that does loses nothing that can be told from noise in programs that do not live on small lists. The first goal was 5% everywhere; the proof measured 20% to 60% in loops that only fill lists (`research.md`, R1), and the owner accepted it on 2026-12-27, with the two changes that reduce it.
 - **SC-005**: One seed gives the same steps on the five machines of the CI.
 
 ## Assumptions

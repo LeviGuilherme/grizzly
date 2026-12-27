@@ -7,7 +7,7 @@ version: v0.7.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-27T05:44:02'
-updated_at: '2026-12-27T18:45:15'
+updated_at: '2026-12-27T18:59:13'
 session_id: null
 tags: []
 supersedes: null
@@ -19,7 +19,9 @@ backlog_items:
 spec_dir: specs/031-failures-and-orders
 milestones:
 - name: Proof
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 - name: Book
   done: false
 - name: Supervised groups
@@ -39,6 +41,9 @@ status_log:
   by: LeviGuilherme
   status: in_progress
   note: Approved by the owner on 2026-12-27; the proof found a cost above SC-004, which goes back to the owner
+- at: '2026-12-27T18:59:13'
+  by: LeviGuilherme
+  note: 'Milestone ''Proof'' completed: List of values alive kept, with its cost accepted by the owner; holders of ends hold on paper'
 ---
 
 The complete detail lives in `specs/031-failures-and-orders/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
