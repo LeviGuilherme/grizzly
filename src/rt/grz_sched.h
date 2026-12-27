@@ -154,6 +154,15 @@ bool grz_sched_stopping(void);
 void grz_sched_yield(void);
 /* Waits until `ns` after `from`. */
 void grz_sched_sleep(uint64_t from, uint64_t ns, const char *file, int line);
+/* A test with a chosen order (`GRZ_CHOSEN`, `grizzly test --schedules`): here
+ * the task may give its place to another, before something that the others can
+ * see. In any other program it is nothing. */
+#if defined(GRZ_CHOSEN)
+void grz_sched_step(void);
+#define GRZ_STEP() grz_sched_step()
+#else
+#define GRZ_STEP() ((void)0)
+#endif
 /* Around a call that may wait inside the system. */
 void grz_sched_enter_system(void);
 
@@ -185,6 +194,7 @@ void grz_guard_free_failing(grz_guard_t *g);
 #define GRZ_FAILING() __builtin_expect(atomic_load_explicit(&grz_failing, memory_order_relaxed) != 0, 0)
 #endif
 static inline void grz_guard_take(grz_guard_t *g, const char *file, int line) {
+    GRZ_STEP();
 #if defined(GRZ_SUPERVISED)
     if (GRZ_FAILING()) {
         grz_guard_take_failing(g, file, line);

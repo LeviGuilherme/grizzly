@@ -1375,7 +1375,7 @@ static bool grz_random(void *p, size_t n) { return getentropy(p, n) == 0; }
 static bool grz_random(void *p, size_t n) { return (void)p, (void)n, false; }
 #endif
 static void grz_draw_key(void) {
-#if !defined(GRZ_FUZZ)
+#if !defined(GRZ_FUZZ) && !defined(GRZ_CHOSEN)
     uint64_t key[2];
     if (!grz_random(key, sizeof key)) return;
     grz_key[0] = key[0];

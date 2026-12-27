@@ -93,6 +93,7 @@ pub fn emit_program(
     sites.empties = empties(sigs, fns);
     sites.leaves = leaves(sigs, fns);
     sites.packed = packed;
+    sites.tests = tests;
     sites.live = live;
     sites.loud = live && loud(sigs, fns);
     if packed && depth.tasks.iter().any(|t| depth.endless(t.f).is_some()) {
@@ -335,6 +336,9 @@ struct Sites {
     /// that may reach themselves there: each one asks for its room.
     packed: bool,
     rooms: HashSet<usize>,
+    /// Whether it is the program of `grizzly test`, whose tasks may run in a
+    /// chosen order.
+    tests: bool,
     /// Whether a trap may end one task: what each one owns is listed
     /// (`emit/alive.rs`).
     live: bool,

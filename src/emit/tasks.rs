@@ -374,6 +374,9 @@ impl FnEmitter<'_> {
             unreachable!("an atomic lends its value")
         };
         let (at, ty) = (&vals[0], &place.ty);
+        if self.sites.tests {
+            self.line("GRZ_STEP();");
+        }
         match op {
             AtomicOp::Get => {
                 Some(self.temp(ty, &format!("__atomic_load_n({at}, __ATOMIC_SEQ_CST)")))

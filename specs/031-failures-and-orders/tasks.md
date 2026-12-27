@@ -21,9 +21,9 @@
 - [x] T010 `src/rt/grz_sched.c`: what can still be woken (R3)
 
 ## Phase 5: Chosen orders (M5)
-- [ ] T011 Cases of rules 11 to 14, seen failing
-- [ ] T012 `src/rt/grz_sched.c`: one thread, the seed and the virtual clock (R4)
-- [ ] T013 `src/driver.rs`: `--schedules`, `--seed` and the report
+- [x] T011 Cases of rules 11 to 14, seen failing
+- [x] T012 `src/rt/grz_sched.c`: one thread, the seed and the virtual clock (R4)
+- [x] T013 `src/driver.rs`: `--schedules`, `--seed` and the report
 
 ## Phase 6: Docs and close (M6)
 - [ ] T014 The `Tasks` workflow, the editor, `grizzly help`, the three translations

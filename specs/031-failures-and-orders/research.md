@@ -52,3 +52,8 @@ What is proposed here is a design. Each point marked **to prove** is measured in
 - **Decision**: a build of the tests for `--schedules` has one thread, and the scheduler takes the next task by a generator of numbers that starts at the seed, written here so that it is the same on every system. The points where a task gives its place (rule 13) are calls that already enter the runtime, but for `Atomic` and the free lock, which gain one in this build only.
 - **Decision**: the clock starts at zero and moves only when no task is ready. A wait on the outside, such as a line of input, waits for real.
 - **Alternatives**: every possible order, as `loom` does for Rust: complete for small tests, and impossible for the ones of a program.
+- **As built** (2026-12-27): the same C file with `GRZ_CHOSEN`, each order in a process of its own, as many at a time as the machine has processors; the seed goes in the environment. 1,000 orders of a small test take 2 s after the build, and 100 orders of a test that sleeps for 30 and 60 seconds take a quarter of a second.
+  - Each look at the clock, each step and each turn also moves it by a microsecond. Without this, a loop that asks for the time, or for a value that another task writes after a `sleep`, never ends.
+  - `lock_both` takes the two locks in an order that does not depend on their addresses, and the keys of the hashes are fixed, so a seed gives the same steps with Clang and GCC, with the sanitizers and in the release build.
+  - The test itself tells, at the first number it draws, that it has more than one order. The others run once.
+  - The search of R3 runs at every 4,096 steps, so a part that is stuck is found here too.

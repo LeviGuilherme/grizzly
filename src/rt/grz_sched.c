@@ -52,14 +52,15 @@
 #if defined(GRZ_TSAN)
 #include <sanitizer/tsan_interface.h>
 #endif
-#if defined(GRZ_ASAN) || defined(GRZ_TSAN)
+#if defined(GRZ_ASAN) || defined(GRZ_TSAN) || defined(GRZ_CHOSEN)
 /* Tells the compiler that no size it calculates is the one of this build. */
 static inline __attribute__((unused)) void grz_every_stack_grows(void) {}
 #endif
 #if defined(GRZ_PACKED)
 #include "grz_out.h"
-/* The sanitizers change what a function uses, so every stack grows. */
-#if !defined(GRZ_ASAN) && !defined(GRZ_TSAN)
+/* The sanitizers, and a chosen order, change what a function uses, so every
+ * stack grows. */
+#if !defined(GRZ_ASAN) && !defined(GRZ_TSAN) && !defined(GRZ_CHOSEN)
 #define GRZ_ROOMS 1
 #endif
 #endif
@@ -191,7 +192,15 @@ static int64_t grz_clock(void) {
 #endif
 
 /* A task with a calculated stack asks the system on the stack of its thread. */
-#if defined(GRZ_ROOMS)
+#if defined(GRZ_CHOSEN)
+#pragma GCC diagnostic ignored "-Wunused-function" /* the threads and the queues */
+/* The clock of a chosen order starts at zero and moves when every task waits,
+ * to the next time that one waits for. Each look, step and turn moves it a
+ * microsecond, so that a loop that waits for a time without a wait ends. */
+#define GRZ_MOMENT 1000
+static int64_t grz_moment;
+int64_t grz_now(void) { return grz_moment += GRZ_MOMENT; }
+#elif defined(GRZ_ROOMS)
 static void grz_out_lock(void *m) { grz_mutex_lock(m); }
 static void grz_out_unlock(void *m) { grz_mutex_unlock(m); }
 static void grz_out_signal(void *c) { grz_cond_signal(c); }
@@ -768,6 +777,59 @@ static void grz_unmake(grz_context_t *c, unsigned char *stack) {
 }
 #endif
 
+#if defined(GRZ_CHOSEN)
+/* ---- a chosen order ---- */
+
+/* One thread, and the tasks take turns: the ones that are ready are in a list,
+ * and a generator that starts at the seed says which one goes next. Nothing
+ * here depends on an address or on the time, so a seed gives the same steps on
+ * every system. */
+static uint64_t grz_seed;
+static grz_sched_t **grz_turns;
+static size_t grz_turns_len, grz_turns_cap;
+#define GRZ_LOOK_STEPS 4096 /* how often it looks for who is stuck */
+
+static void grz_chosen_start(void) {
+    const char *seed = getenv("GRZ_SEED");
+    grz_seed = seed ? strtoull(seed, NULL, 10) : 0;
+}
+
+/* A number below `n` (SplitMix64). The first one tells who runs the tests that
+ * this one has more than one order. */
+static size_t grz_chosen(size_t n) {
+    static bool told;
+    if (!told) {
+        const char *path = getenv("GRZ_ORDERS");
+        FILE *f = path ? fopen(path, "wb") : NULL;
+        if (f) fclose(f);
+        told = true;
+    }
+    uint64_t z = grz_seed += 0x9E3779B97F4A7C15u;
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9u;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBu;
+    return (size_t)((z ^ (z >> 31)) % n);
+}
+
+static void grz_turn_add(grz_sched_t *t) {
+    if (grz_turns_len == grz_turns_cap) {
+        size_t cap = grz_turns_cap ? 2 * grz_turns_cap : 64;
+        grz_sched_t **more = realloc(grz_turns, cap * sizeof *more);
+        if (!more) grz_sched_trap("stack", t->file, t->line);
+        grz_turns = more;
+        grz_turns_cap = cap;
+    }
+    grz_turns[grz_turns_len++] = t;
+}
+
+static grz_sched_t *grz_turn_take(void) {
+    if (grz_turns_len == 0) return NULL;
+    size_t k = grz_turns_len > 1 ? grz_chosen(grz_turns_len) : 0;
+    grz_sched_t *t = grz_turns[k];
+    grz_turns[k] = grz_turns[--grz_turns_len];
+    return t;
+}
+#endif
+
 /* ---- the queues ---- */
 
 static void grz_push(grz_queue_t *q, grz_sched_t *t) {
@@ -831,6 +893,10 @@ static void grz_wake(void) {
 
 /* Puts a task that is off its thread where a thread will take it. */
 static void grz_enqueue(grz_sched_t *t, bool next) {
+#if defined(GRZ_CHOSEN)
+    (void)next;
+    grz_turn_add(t);
+#else
     grz_worker_t *w = grz_me();
     if (t->priority != 1 || !w || atomic_load(&w->lent)) {
         grz_push(&grz_shared[t->priority], t);
@@ -842,6 +908,7 @@ static void grz_enqueue(grz_sched_t *t, bool next) {
         grz_push(&w->queue, t);
     }
     grz_wake();
+#endif
 }
 
 /* Ends the wait of a task. It may still be on its way out of its thread, and
@@ -870,6 +937,28 @@ static void grz_leave(int state, const char *why, const char *file, int line) {
     /* What it waited for is on this stack. */
     while (atomic_load(&grz_looks)) grz_pause();
 }
+
+#if defined(GRZ_CHOSEN)
+static void grz_time_pass(void);
+static void grz_look(void);
+/* Before each step and turn: the time, and what the watcher does in the other
+ * programs. */
+static void grz_chosen_pass(void) {
+    static unsigned passed;
+    grz_moment += GRZ_MOMENT;
+    grz_time_pass();
+    if (++passed % GRZ_LOOK_STEPS == 0) grz_look();
+}
+
+void grz_sched_step(void) {
+    grz_worker_t *w = grz_me();
+    if (!w || !w->task) return;
+    grz_chosen_pass();
+    if (grz_turns_len == 0 || grz_chosen(grz_turns_len + 1) == 0) return;
+    atomic_store(&w->task->state, GRZ_READY);
+    grz_leave(GRZ_LEAVING, "`yield`", NULL, 0);
+}
+#endif
 
 /* ---- time ---- */
 
@@ -927,7 +1016,11 @@ static void grz_time_add(grz_case_t *c, const char *file, int line) {
 /* Calls the tasks whose time came. */
 static void grz_time_pass(void) {
     if (atomic_load(&grz_next_time) == INT64_MAX) return;
+#if defined(GRZ_CHOSEN)
+    int64_t now = grz_moment;
+#else
     int64_t now = grz_now();
+#endif
     while (atomic_load(&grz_next_time) <= now) {
         grz_sched_t *t = NULL;
         grz_lock(&grz_times_lock);
@@ -1331,6 +1424,16 @@ static _Noreturn void grz_schedule(void) {
             else if (!atomic_compare_exchange_strong(&t->state, &leaving, GRZ_WAITING)) grz_enqueue(t, false);
         }
         t = NULL;
+#if defined(GRZ_CHOSEN)
+        grz_chosen_pass();
+        for (;;) {
+            grz_time_pass();
+            if ((t = grz_turn_take())) break;
+            int64_t next = atomic_load(&grz_next_time);
+            if (next == INT64_MAX) grz_deadlock();
+            grz_moment = next;
+        }
+#else
         if (atomic_exchange(&w->lent, false) && atomic_fetch_add(&grz_active, 1) >= grz_procs) {
             /* Its place is taken. What it had is for the others. */
             if ((t = atomic_exchange(&w->slot, NULL))) grz_push(&w->queue, t);
@@ -1351,6 +1454,7 @@ static _Noreturn void grz_schedule(void) {
         }
         /* While it looked, nobody was called for what else is ready. */
         if (searched && grz_any_ready()) grz_wake();
+#endif
         if (!t->stack && t != &grz_main && !grz_make(&t->context, &t->stack)) {
             grz_sched_trap("stack", t->file, t->line);
         }
@@ -1363,6 +1467,10 @@ static _Noreturn void grz_schedule(void) {
 /* The place of a thread goes to another: it is in a long loop, or inside the
  * system. It may come back at any moment, and then `grz_schedule` sees it. */
 static void grz_lend(grz_worker_t *w) {
+#if defined(GRZ_CHOSEN)
+    (void)w;
+    return;
+#endif
     if (atomic_exchange(&w->lent, true)) return;
     atomic_fetch_sub(&grz_active, 1);
     if (grz_any_ready()) grz_wake();
@@ -1519,6 +1627,9 @@ void grz_sched_main(void *own, size_t own_size, const char *file, int line) {
     grz_main.own = own;
     grz_own_size = own_size;
     grz_procs = grz_processors();
+#if defined(GRZ_CHOSEN)
+    grz_chosen_start();
+#endif
     grz_main.name = "main";
     grz_main.file = file;
     grz_main.line = line;
@@ -1604,9 +1715,11 @@ grz_group_t *grz_group_new(const char *file, int line) {
         atomic_store(&g->stopping, atomic_load(&t->group->stopping));
         grz_unlock(&t->group->lock);
     }
+#if !defined(GRZ_CHOSEN)
     grz_mutex_lock(&grz_rest);
     if (!grz_has_watcher) grz_has_watcher = grz_thread(true, NULL);
     grz_mutex_unlock(&grz_rest);
+#endif
     return g;
 }
 
@@ -1663,6 +1776,7 @@ static void grz_task_go(grz_group_t *g, grz_sched_t *t) {
     grz_unlock(&g->lock);
     grz_free_all(over);
     grz_enqueue(t, false);
+    GRZ_STEP();
 }
 
 void grz_group_start(grz_group_t *g, void (*run)(void *), const void *env, size_t size, size_t align,
@@ -1798,7 +1912,10 @@ static void grz_group_stops(void *p) {
         }
     }
 }
-void grz_group_stop(grz_group_t *g) { GRZ_OUTSIDE(grz_group_stops, g); }
+void grz_group_stop(grz_group_t *g) {
+    GRZ_STEP();
+    GRZ_OUTSIDE(grz_group_stops, g);
+}
 
 /* Waits until every task of the group is over. */
 static void grz_group_wait(grz_group_t *g, const char *file, int line) {
@@ -1933,9 +2050,13 @@ bool grz_group_failed(grz_group_t *g, grz_failure_t *out, const char *file, int 
 }
 #endif
 
-bool grz_sched_stopping(void) {
+static bool grz_told_to_stop(void) {
     grz_sched_t *t = grz_me()->task;
     return t->group && atomic_load(&t->group->stopping);
+}
+bool grz_sched_stopping(void) {
+    GRZ_STEP();
+    return grz_told_to_stop();
 }
 
 void grz_sched_yield(void) {
@@ -1977,6 +2098,7 @@ void grz_chan_use(grz_chan_t *c, void *data, size_t cap, size_t size, bool sende
 }
 
 void grz_chan_leave(grz_chan_t *c, bool sender) {
+    GRZ_STEP();
     grz_lock(&c->lock);
     if (--*(sender ? &c->senders : &c->receivers) == 0) {
         grz_waiters_call(sender ? &c->receiving : &c->sending, true);
@@ -2007,6 +2129,7 @@ static bool grz_chan_move(grz_chan_t *c, void *value, bool send) {
 }
 
 bool grz_chan_try(grz_chan_t *c, void *value, bool send) {
+    GRZ_STEP();
     grz_lock(&c->lock);
     bool ok = grz_chan_move(c, value, send);
     if (ok) grz_chan_tell(c);
@@ -2082,6 +2205,29 @@ static bool grz_guard_try(grz_guard_t *g, const char *file, int line) {
 
 void grz_guard_both(grz_guard_t *a, grz_guard_t *b, const char *file, int line) {
     if (a == b) grz_sched_trap("contract", file, line);
+#if defined(GRZ_CHOSEN)
+    /* An order that does not depend on where they are: it never waits for one
+     * with the other in its hands. */
+    grz_guard_take(a, file, line);
+    while (atomic_load(&b->word) != 0) {
+#if defined(GRZ_SUPERVISED)
+        if (atomic_load(&b->word) == GRZ_POISONED) {
+            grz_guard_free(a);
+            grz_sched_trap("poisoned", file, line);
+        }
+#endif
+        grz_guard_t *other = a;
+        grz_guard_free(a);
+        a = b;
+        b = other;
+        grz_guard_take(a, file, line);
+    }
+#if defined(GRZ_SUPERVISED)
+    grz_guard_try(b, file, line);
+#else
+    atomic_store(&b->word, 1);
+#endif
+#else
     grz_guard_t *first = (uintptr_t)a < (uintptr_t)b ? a : b, *second = first == a ? b : a;
     grz_guard_take(first, file, line);
 #if defined(GRZ_SUPERVISED)
@@ -2092,6 +2238,7 @@ void grz_guard_both(grz_guard_t *a, grz_guard_t *b, const char *file, int line) 
     }
 #else
     grz_guard_take(second, file, line);
+#endif
 #endif
 }
 
@@ -2155,12 +2302,17 @@ static void grz_chans_unlock(const grz_case_t *cases, int n) {
 }
 
 int grz_select(grz_case_t *cases, int n, bool has_default, bool *ok, const char *file, int line) {
+    GRZ_STEP();
     grz_sched_t *t = grz_me()->task;
     unsigned from = 0;
     if (n > 1) {
+#if defined(GRZ_CHOSEN)
+        from = (unsigned)grz_chosen((size_t)n);
+#else
         grz_worker_t *w = grz_me();
         w->random = w->random * 1103515245u + 12345u;
         from = (w->random >> 8) % (unsigned)n;
+#endif
     }
     const char *why = n > 1 ? "`select`"
                       : cases[0].kind == GRZ_WAIT_RECEIVE ? "`receive`, the channel is empty"
@@ -2193,7 +2345,7 @@ int grz_select(grz_case_t *cases, int n, bool has_default, bool *ok, const char 
                 if (grz_now() >= c->when) found = k;
                 break;
             case GRZ_WAIT_STOPPED:
-                if (grz_sched_stopping()) found = k;
+                if (grz_told_to_stop()) found = k;
                 break;
 #if defined(GRZ_SUPERVISED)
             case GRZ_WAIT_FAILED:
@@ -2209,7 +2361,7 @@ int grz_select(grz_case_t *cases, int n, bool has_default, bool *ok, const char 
 #endif
             }
         }
-        if (found < 0 && !has_default && grz_sched_stopping()) {
+        if (found < 0 && !has_default && grz_told_to_stop()) {
             /* What would wait does not: a channel says that it is over, and a
              * time comes at once. */
             found = 0;
@@ -2249,7 +2401,7 @@ int grz_select(grz_case_t *cases, int n, bool has_default, bool *ok, const char 
         grz_chans_unlock(cases, n);
         /* `stop` writes before it looks for who waits, and this reads after
          * it says that it waits. */
-        if (grz_sched_stopping() && grz_call(t)) grz_ready(t);
+        if (grz_told_to_stop() && grz_call(t)) grz_ready(t);
         t->cases = cases;
         t->waits_for = n;
         grz_leave(GRZ_LEAVING, why, file, line);

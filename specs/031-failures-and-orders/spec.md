@@ -58,8 +58,8 @@ Not in this plan: `on_trap` and what a microcontroller does with a trap (stage 8
 
 11. `grizzly test --schedules n` runs each test that uses tasks `n` times, each time with another order, chosen by a seed. A test that uses none runs once. The first order that fails stops the test, and the report has `schedule 37 of 1000, seed 4821`.
 12. `--seed s` runs the tests once with that order. The same program with the same seed runs the same steps, on the three systems, except for what comes from outside.
-13. In these runs the tasks take turns, one at a time. A task may give its place at every operation that another task can see: a channel, a lock, an `Atomic`, `yield`, a wait, the start and the end of a task. The clock is virtual: when every task waits, it moves to the next time that somebody waits for, so `task.sleep(time.s(60))` takes no time. `time.now()` reads the same clock.
-14. `--schedules` and `--seed` are used one at a time and go with `text`, `--list` does not, and `--fuzz` does not.
+13. In these runs the tasks take turns, one at a time. A task may give its place at every operation that another task can see: a channel, a lock, an `Atomic`, `yield`, a wait, the start and the end of a task. The clock is virtual: when every task waits, it moves to the next time that somebody waits for, so `task.sleep(time.s(60))` takes no time. Each step also moves it by a microsecond, so a loop that looks at the time ends. `time.now()` reads the same clock.
+14. `--schedules` and `--seed` are used one at a time and go with `test`, without `--list` or `--fuzz`.
 
 ## User Scenarios & Testing
 
