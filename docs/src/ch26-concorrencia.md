@@ -519,11 +519,13 @@ O comando `grizzly build --stacks` mostra o resultado para cada tarefa do progra
 ```console
 $ grizzly build --release --stacks sensor-pipeline.grz
 task          stack
-Sensor.run    528 bytes
-main          792 bytes
+Sensor.run    864 bytes
+main          1024 bytes
 ```
 
-Quando não há número, a linha diz por quê, como em `walk calls itself`.
+Os números mudam com o sistema e com a versão do compilador C. Uma closure aparece pelo arquivo e pela linha onde a tarefa é criada. Quando não há número, a linha diz por quê, como em `walk calls itself`.
+
+O número conta todas as funções do programa e da biblioteca de Grizzly, e não as da biblioteca C, que nenhum compilador informa. Uma tarefa cuja pilha não cresce chama a biblioteca C na pilha da thread, e por isso o tamanho dela é exato. Quando ela cresce, essas chamadas usam a própria pilha da tarefa, que aumenta o que for preciso.
 
 ## Dados divididos
 

@@ -1,0 +1,47 @@
+// Stopping a group stops the groups inside it, at any depth, and the stack of
+// who stops it has a size (specs/030-calculated-stacks).
+//
+// expect-stdout:
+// 120
+import std.io;
+import std.sync: Atomic;
+import std.task;
+import std.time;
+
+Atomic<u32> stopped = {};
+
+void leaf() {
+    while (!task.stopping()) {
+        task.sleep(time.ms(1000));
+    }
+    _ = stopped.add(1);
+}
+
+void middle() {
+    task.Group a = task.group();
+    a.spawn(() => leaf());
+    a.spawn(() => leaf());
+    task.Group b = task.group();
+    b.spawn(() => {
+        task.Group c = task.group();
+        c.spawn(() => leaf());
+        c.join();
+        leaf();
+    });
+    b.spawn(() => leaf());
+    a.join();
+    b.join();
+    leaf();
+}
+
+void main() {
+    task.Group top = task.group();
+    for (_ in 0..20) {
+        top.spawn(() => middle());
+    }
+    task.sleep(time.ms(20));
+    top.stop();
+    top.join();
+    u32 n = stopped.get();
+    io.println("{n}");
+}

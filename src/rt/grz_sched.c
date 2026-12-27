@@ -1386,15 +1386,37 @@ static void grz_group_left(grz_group_t *g, grz_sched_t *t) {
     if (joiner) grz_ready(joiner);
 }
 
-static void grz_group_stops(void *p) {
-    grz_group_t *g = p;
+static grz_sched_t *grz_group_told(grz_group_t *g) {
     grz_lock(&g->lock);
     atomic_store(&g->stopping, true);
-    for (grz_sched_t *t = g->tasks; t; t = t->group_next) {
-        for (grz_group_t *inner = t->groups; inner; inner = inner->next) grz_group_stops(inner);
-        if (atomic_load(&t->stoppable) && grz_call(t)) grz_ready(t);
+    return g->tasks;
+}
+
+/* The group and the ones inside it, each locked until its tasks are called.
+ * It walks from one to the next and does not call itself, so the stack of who
+ * stops a group has a size. */
+static void grz_group_stops(void *p) {
+    grz_group_t *top = p, *g = top;
+    grz_sched_t *t = grz_group_told(g);
+    bool back = false; /* the groups of `t` are already told */
+    for (;;) {
+        if (t && t->groups && !back) {
+            g = t->groups;
+            t = grz_group_told(g);
+        } else if (t) {
+            if (atomic_load(&t->stoppable) && grz_call(t)) grz_ready(t);
+            t = t->group_next;
+            back = false;
+        } else {
+            grz_group_t *next = g == top ? NULL : g->next;
+            grz_sched_t *owner = g->owner;
+            grz_unlock(&g->lock);
+            if (g == top) return;
+            back = !next;
+            g = next ? next : owner->group;
+            t = next ? grz_group_told(next) : owner;
+        }
     }
-    grz_unlock(&g->lock);
 }
 void grz_group_stop(grz_group_t *g) { GRZ_OUTSIDE(grz_group_stops, g); }
 

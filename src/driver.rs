@@ -20,6 +20,7 @@ use crate::{
 const USAGE: &str = "\
 usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
                          [--format json] [--watch]
+       grizzly build [file.grz | folder] --stacks
        grizzly run [file.grz | folder] [argument]... [-- <argument>...]
        grizzly check [file.grz | folder] --temps, traps
        grizzly check [file.grz | folder] --docs [--deny-warnings]
@@ -42,7 +43,8 @@ folder: the nearest folder, going up, with a grizzly.toml.
 
 commands:
   build    compile the program: a package into its build folder, a program
-           of one file into an executable next to it
+           of one file into an executable next to it; --stacks lists the
+           stack calculated for each task and for main
   run      compile and run the program, with the arguments after the file or
            folder; every argument after -- goes to the program as it is, an
            option too
