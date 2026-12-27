@@ -7,7 +7,7 @@ version: v0.7.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-26T18:17:01'
-updated_at: '2026-12-27T00:15:54'
+updated_at: '2026-12-27T00:55:54'
 session_id: null
 tags: []
 supersedes: null
@@ -30,13 +30,21 @@ milestones:
 - name: Runtime
   done: false
 - name: Groups
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 - name: What crosses
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 - name: Channels
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 - name: Select and deadlock
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 - name: Speed
   done: false
 - name: Docs and close
@@ -60,6 +68,18 @@ status_log:
 - at: '2026-12-27T00:15:54'
   by: LeviGuilherme
   note: Milestone 'Book' completed
+- at: '2026-12-27T00:55:52'
+  by: LeviGuilherme
+  note: Milestone 'Groups' completed
+- at: '2026-12-27T00:55:53'
+  by: LeviGuilherme
+  note: Milestone 'What crosses' completed
+- at: '2026-12-27T00:55:54'
+  by: LeviGuilherme
+  note: Milestone 'Channels' completed
+- at: '2026-12-27T00:55:54'
+  by: LeviGuilherme
+  note: Milestone 'Select and deadlock' completed
 ---
 
 The complete detail lives in `specs/028-tasks-and-channels/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
