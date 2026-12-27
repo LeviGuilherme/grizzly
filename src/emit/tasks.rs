@@ -168,7 +168,11 @@ pub(super) fn main_task(sigs: &Sigs, sources: &SourceMap, at: Span) -> String {
     }
     let file = c_string(sources.file(at.file).display.as_bytes());
     let line = sources.line_col(at.file, at.lo).0;
-    format!("    static grz_own_t own;\n    grz_sched_main(&own, sizeof own, {file}, {line});\n")
+    format!(
+        "    static grz_own_t own;\n#ifdef GRZ_ERROR_PATH\n    \
+         static grz_err_place path[GRZ_ERR_RING];\n    own.err_ring = path;\n#endif\n    \
+         grz_sched_main(&own, sizeof own, {file}, {line});\n"
+    )
 }
 
 /// The function a task runs for a value of type `ty`, which it owns.
