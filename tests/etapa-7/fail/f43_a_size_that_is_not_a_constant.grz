@@ -1,0 +1,23 @@
+// Rule 6 (specs/030-calculated-stacks): the size declared is a constant, from
+// one byte to the size of a stack that grows.
+//
+// expect-error: E0512 @ 18
+// expect-error: E0512 @ 19
+// expect-error: E0512 @ 20
+// expect-errors: 3
+import std.task;
+
+const usize ROOM = 8 * 1024;
+
+void nothing() {
+}
+
+void main() {
+    usize size = 4096;
+    task.Group workers = task.group();
+    workers.spawn_sized(size, () => nothing());
+    workers.spawn_sized(0, () => nothing());
+    workers.spawn_sized(2_000_000, () => nothing());
+    workers.spawn_sized(ROOM, () => nothing());
+    workers.join();
+}

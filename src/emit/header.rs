@@ -4,7 +4,7 @@ use super::*;
 
 /// The internal header: every struct and array type in dependency order, a
 /// zero value for each, and every function prototype.
-pub(super) fn header(sigs: &Sigs, fns: &[TFn]) -> String {
+pub(super) fn header(sigs: &Sigs, fns: &[TFn], packed: bool) -> String {
     let mut types: Vec<Ty> = Vec::new();
     // An instance that checks a template on its own, or that depends on the
     // parameters of another template, is never emitted.
@@ -63,6 +63,9 @@ pub(super) fn header(sigs: &Sigs, fns: &[TFn]) -> String {
     if uses_tasks(sigs) {
         out += "#define GRZ_TASKS 1\n";
     }
+    if packed {
+        out += PACKED;
+    }
     out += "#include \"grz_rt.h\"\n\n";
     for s in sigs.structs.iter().filter(|s| !abstract_struct(s)) {
         let _ = writeln!(out, "typedef struct {0} {0};", s.c_name);
@@ -101,6 +104,9 @@ pub(super) fn header(sigs: &Sigs, fns: &[TFn]) -> String {
     out += &vtables(sigs, fns);
     out += &fn_thunks(sigs, fns);
     out += &run_fns(sigs, fns);
+    if packed {
+        out += &packed_fns(sigs, fns);
+    }
     out
 }
 

@@ -23,7 +23,7 @@ The book in `docs/src/` stays the source of truth (ADR-0004) and changes first. 
 | 3. Stacks | The stack each task needs, calculated; `--stacks`, `spawn_sized`, `task.group_in` | FEAT-038, ADJ-003, IMP-007 |
 | 4. Failures and orders | Supervised groups, `deadlock` found per group, `grizzly test --schedules` and `--seed` | FEAT-039 |
 | 5. The command | `process.executable()`, the version in `grizzly.toml`, the search for a C compiler | FEAT-102, FEAT-105, IMP-080, IMP-081 |
-| 6. Measures | Task programs against Go, and the fuzzer that mixes owners and references | IMP-022, IMP-067 |
+| 6. Measures | Task programs against Go, the lock that many tasks want, and the fuzzer that mixes owners and references | IMP-022, IMP-088, IMP-067 |
 
 The evaluation of the stage, the integration round and the release candidate come after the sixth (ADR-0022, ADR-0030).
 

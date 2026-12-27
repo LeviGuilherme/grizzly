@@ -52,6 +52,17 @@
 #if defined(GRZ_TSAN)
 #include <sanitizer/tsan_interface.h>
 #endif
+#if defined(GRZ_ASAN) || defined(GRZ_TSAN)
+/* Tells the compiler that no size it calculates is the one of this build. */
+static inline __attribute__((unused)) void grz_every_stack_grows(void) {}
+#endif
+#if defined(GRZ_PACKED)
+#include "grz_out.h"
+/* The sanitizers change what a function uses, so every stack grows. */
+#if !defined(GRZ_ASAN) && !defined(GRZ_TSAN)
+#define GRZ_ROOMS 1
+#endif
+#endif
 
 #define GRZ_STACK ((size_t)1 << 20)   /* the addresses of one task */
 #define GRZ_GUARD ((size_t)1 << 20)   /* what is never given, below them */
@@ -87,7 +98,7 @@ static int grz_processors(void) {
     GetSystemInfo(&info);
     return (int)info.dwNumberOfProcessors;
 }
-int64_t grz_now(void) {
+static int64_t grz_clock(void) {
     static LARGE_INTEGER per_second;
     LARGE_INTEGER n;
     if (per_second.QuadPart == 0) QueryPerformanceFrequency(&per_second);
@@ -172,11 +183,34 @@ static int grz_processors(void) {
     long n = sysconf(_SC_NPROCESSORS_ONLN);
     return n < 1 ? 1 : (int)n;
 }
-int64_t grz_now(void) {
+static int64_t grz_clock(void) {
     struct timespec t;
     clock_gettime(CLOCK_MONOTONIC, &t);
     return (int64_t)t.tv_sec * 1000000000LL + t.tv_nsec;
 }
+#endif
+
+/* A task with a calculated stack asks the system on the stack of its thread. */
+#if defined(GRZ_ROOMS)
+static void grz_out_lock(void *m) { grz_mutex_lock(m); }
+static void grz_out_unlock(void *m) { grz_mutex_unlock(m); }
+static void grz_out_signal(void *c) { grz_cond_signal(c); }
+static void grz_out_pause(void *unused) {
+    (void)unused;
+    grz_pause();
+}
+static void grz_out_clock(void *now) { *(int64_t *)now = grz_clock(); }
+int64_t grz_now(void) {
+    int64_t now;
+    grz_outside(grz_out_clock, &now);
+    return now;
+}
+#define grz_mutex_lock(m) grz_outside(grz_out_lock, m)
+#define grz_mutex_unlock(m) grz_outside(grz_out_unlock, m)
+#define grz_cond_signal(c) grz_outside(grz_out_signal, c)
+#define grz_pause() grz_outside(grz_out_pause, NULL)
+#else
+int64_t grz_now(void) { return grz_clock(); }
 #endif
 
 int64_t grz_later(uint64_t from, uint64_t ns) {
@@ -213,6 +247,10 @@ enum { GRZ_RUNNING, GRZ_LEAVING, GRZ_WAITING, GRZ_READY, GRZ_DONE };
 /* A place to go on from: the stack pointer, or the fiber on Windows. */
 typedef struct grz_context {
     void *sp;
+#if defined(GRZ_ROOMS) && defined(_WIN32)
+    void *raw; /* of a fiber, where it goes on after a packed task */
+    bool packed;
+#endif
 #if defined(GRZ_ASAN)
     void *fake;
     const void *bottom;
@@ -237,6 +275,14 @@ struct grz_task {
     grz_sched_t *group_next, *group_prev; /* under the lock of the group */
     grz_group_t *groups;                /* the ones this task made */
     unsigned char *stack;               /* none before it runs */
+#if defined(GRZ_PACKED)
+    /* The memory of a task of `group_in`, or of one with a declared size: its
+     * stack of `room` bytes and, above it, what is here. */
+    unsigned char *block;
+    size_t block_size;
+    size_t room;       /* zero for a stack that grows */
+    grz_sched_t *pile; /* the next pile of its group */
+#endif
     void (*run)(void *);
     void *env;
     void *own; /* what the program keeps for each task */
@@ -252,6 +298,14 @@ struct grz_group {
     /* The ones that ended. The task that starts others frees them: memory
      * given back by another thread makes both wait for each other. */
     grz_sched_t *over;
+#if defined(GRZ_PACKED)
+    /* Where the memory comes from, and the memory of the ones that ended, a
+     * pile for each size: the next task of the size takes it. */
+    void *(*take)(const void *self, const void *table, size_t size);
+    void (*give)(const void *self, const void *table, void *block, size_t size);
+    const void *self, *table;
+    grz_sched_t *piles;
+#endif
     grz_group_t *next; /* of the same owner */
 };
 
@@ -264,6 +318,9 @@ typedef struct grz_queue {
 typedef struct grz_worker {
     grz_context_t context;
     grz_sched_t *task;
+#if defined(GRZ_ROOMS)
+    bool outside; /* the task is in `grz_outside` */
+#endif
     grz_queue_t queue;
     /* The task just called by the one that is running: it goes next. */
     _Atomic(grz_sched_t *) slot;
@@ -317,6 +374,12 @@ static GRZ_APART grz_worker_t *grz_me(void) {
     return grz_this_worker;
 }
 
+#if defined(GRZ_ROOMS)
+#define GRZ_OUTSIDE(work, arg) grz_outside(work, arg)
+#else
+#define GRZ_OUTSIDE(work, arg) work(arg)
+#endif
+
 /* Two tasks may trap at once: one is told. */
 void grz_sched_last_words(void) {
     static atomic_bool once;
@@ -335,17 +398,61 @@ _Noreturn void grz_sched_exit(void) {
     _Exit(101);
 }
 
-_Noreturn GRZ_APART void grz_sched_trap(const char *kind, const char *file, int line) {
+typedef struct grz_trap_words {
+    const char *kind, *file;
+    int line;
+} grz_trap_words_t;
+static void grz_trap_say(void *p) {
+    grz_trap_words_t *t = p;
     grz_sched_last_words();
-    fprintf(stderr, "trap: %s at %s:%d\n", kind, file, line);
+    fprintf(stderr, "trap: %s at %s:%d\n", t->kind, t->file, t->line);
     grz_sched_exit();
+}
+_Noreturn GRZ_APART void grz_sched_trap(const char *kind, const char *file, int line) {
+    grz_trap_words_t t = {kind, file, line};
+    GRZ_OUTSIDE(grz_trap_say, &t);
+    abort();
 }
 
 void *grz_sched_own(void) { return grz_me()->task->own; }
 
 /* ---- the change from one stack to another ---- */
 
-#if !defined(_WIN32)
+#if defined(GRZ_ROOMS)
+/* Calls `work(arg)` on a stack that ends below `top`. */
+void grz_on_thread(void (*work)(void *), void *arg, void *top);
+#endif
+#if defined(_WIN32)
+#if defined(GRZ_ROOMS)
+void grz_switch(void **from, void *to);
+/* Windows keeps the two ends of the stack of a thread, and looks at them when
+ * a function has a large frame and when an exception looks for who takes it.
+ * They change with the stack. */
+__asm__(".text\n.globl grz_switch\n.p2align 4\ngrz_switch:\n"
+        "pushq %rbp\npushq %rbx\npushq %rdi\npushq %rsi\npushq %r12\npushq %r13\npushq %r14\npushq %r15\n"
+        "subq $168, %rsp\n"
+        "movups %xmm6, 0(%rsp)\nmovups %xmm7, 16(%rsp)\nmovups %xmm8, 32(%rsp)\nmovups %xmm9, 48(%rsp)\n"
+        "movups %xmm10, 64(%rsp)\nmovups %xmm11, 80(%rsp)\nmovups %xmm12, 96(%rsp)\nmovups %xmm13, 112(%rsp)\n"
+        "movups %xmm14, 128(%rsp)\nmovups %xmm15, 144(%rsp)\n"
+        "pushq %gs:0x08\npushq %gs:0x10\npushq %gs:0x1478\n"
+        "movq %rsp, (%rcx)\nmovq %rdx, %rsp\n"
+        "popq %gs:0x1478\npopq %gs:0x10\npopq %gs:0x08\n"
+        "movups 0(%rsp), %xmm6\nmovups 16(%rsp), %xmm7\nmovups 32(%rsp), %xmm8\nmovups 48(%rsp), %xmm9\n"
+        "movups 64(%rsp), %xmm10\nmovups 80(%rsp), %xmm11\nmovups 96(%rsp), %xmm12\nmovups 112(%rsp), %xmm13\n"
+        "movups 128(%rsp), %xmm14\nmovups 144(%rsp), %xmm15\n"
+        "addq $168, %rsp\n"
+        "popq %r15\npopq %r14\npopq %r13\npopq %r12\npopq %rsi\npopq %rdi\npopq %rbx\npopq %rbp\nretq\n"
+        /* The two ends of the stack of the thread are where it left them. */
+        ".globl grz_on_thread\n.p2align 4\ngrz_on_thread:\n"
+        "pushq %rbp\nmovq %rsp, %rbp\npushq %gs:0x08\npushq %gs:0x10\npushq %gs:0x1478\n"
+        "movq 0(%r8), %rax\nmovq %rax, %gs:0x1478\nmovq 8(%r8), %rax\nmovq %rax, %gs:0x10\n"
+        "movq 16(%r8), %rax\nmovq %rax, %gs:0x08\n"
+        "leaq -160(%r8), %rsp\nandq $-16, %rsp\nmovq %rcx, %rax\nmovq %rdx, %rcx\ncallq *%rax\n"
+        "leaq -24(%rbp), %rsp\npopq %gs:0x1478\npopq %gs:0x10\npopq %gs:0x08\npopq %rbp\nretq\n");
+#define GRZ_FRAME 33 /* words: three of the stack, 21 of xmm, eight registers and the return */
+#define GRZ_FRAME_PC 32
+#endif
+#else
 #if defined(__APPLE__)
 #define GRZ_SYMBOL(name) "_" name
 #define GRZ_HIDDEN(name) ".private_extern _" name "\n"
@@ -361,6 +468,12 @@ __asm__(".text\n.globl " GRZ_SYMBOL("grz_switch") "\n" GRZ_HIDDEN("grz_switch") 
         "pushq %rbp\npushq %rbx\npushq %r12\npushq %r13\npushq %r14\npushq %r15\n"
         "movq %rsp, (%rdi)\nmovq %rsi, %rsp\n"
         "popq %r15\npopq %r14\npopq %r13\npopq %r12\npopq %rbx\npopq %rbp\nretq\n");
+#if defined(GRZ_ROOMS)
+__asm__(".text\n.globl " GRZ_SYMBOL("grz_on_thread") "\n" GRZ_HIDDEN("grz_on_thread") ".p2align 4\n"
+        GRZ_SYMBOL("grz_on_thread") ":\n"
+        "pushq %rbp\nmovq %rsp, %rbp\nmovq %rdx, %rsp\nmovq %rdi, %rax\nmovq %rsi, %rdi\n"
+        "callq *%rax\nmovq %rbp, %rsp\npopq %rbp\nretq\n");
+#endif
 #define GRZ_FRAME 8 /* words: six registers, the return and one to align */
 #define GRZ_FRAME_PC 6
 #elif defined(__aarch64__)
@@ -375,6 +488,12 @@ __asm__(".text\n.globl " GRZ_SYMBOL("grz_switch") "\n" GRZ_HIDDEN("grz_switch") 
         "ldp x25, x26, [sp, #48]\nldp x27, x28, [sp, #64]\nldp x29, x30, [sp, #80]\n"
         "ldp d8, d9, [sp, #96]\nldp d10, d11, [sp, #112]\nldp d12, d13, [sp, #128]\nldp d14, d15, [sp, #144]\n"
         "add sp, sp, #160\nret\n");
+#if defined(GRZ_ROOMS)
+__asm__(".text\n.globl " GRZ_SYMBOL("grz_on_thread") "\n" GRZ_HIDDEN("grz_on_thread") ".p2align 2\n"
+        GRZ_SYMBOL("grz_on_thread") ":\n"
+        "stp x29, x30, [sp, #-16]!\nmov x29, sp\nmov sp, x2\nmov x9, x0\nmov x0, x1\nblr x9\n"
+        "mov sp, x29\nldp x29, x30, [sp], #16\nret\n");
+#endif
 #define GRZ_FRAME 20
 #define GRZ_FRAME_PC 11
 #else
@@ -391,6 +510,12 @@ static void grz_go(grz_context_t *from, grz_context_t *to, bool ends) {
     __tsan_switch_to_fiber(to->fiber, 0);
 #endif
 #if defined(_WIN32)
+#if defined(GRZ_ROOMS)
+    if (to->packed || from->packed) {
+        grz_switch(from->packed ? &from->sp : &from->raw, to->packed ? to->sp : to->raw);
+        return;
+    }
+#endif
     (void)from;
     SwitchToFiber(to->sp);
 #else
@@ -400,6 +525,49 @@ static void grz_go(grz_context_t *from, grz_context_t *to, bool ends) {
     __sanitizer_finish_switch_fiber(from->fake, NULL, NULL);
 #endif
 }
+
+#if defined(GRZ_ROOMS)
+GRZ_APART void grz_outside(void (*work)(void *), void *arg) {
+    grz_worker_t *w = grz_me();
+    if (!w || !w->task || !w->task->room || w->outside) {
+        work(arg);
+        return;
+    }
+    /* The scheduler of the thread waits for the task, and what is below it
+     * is free. */
+    w->outside = true;
+#if defined(_WIN32)
+    grz_on_thread(work, arg, w->context.raw);
+#else
+    grz_on_thread(work, arg, (void *)(((uintptr_t)w->context.sp - 256) & ~(uintptr_t)15));
+#endif
+    w->outside = false;
+}
+
+static void grz_begin(void);
+
+/* A stack in the memory `low`, of `room` bytes, for a task that never ran. */
+static void grz_make_packed(grz_context_t *c, unsigned char *low, size_t room) {
+    void **top = (void **)(((uintptr_t)low + room) & ~(uintptr_t)15);
+#if defined(_WIN32)
+    top -= 1;
+    c->packed = true;
+#endif
+    top -= GRZ_FRAME;
+    memset(top, 0, GRZ_FRAME * sizeof *top);
+    top[GRZ_FRAME_PC] = (void *)grz_begin;
+#if defined(_WIN32)
+    top[0] = low;
+    top[1] = low;
+    top[2] = low + room;
+#endif
+    c->sp = top;
+}
+#elif defined(GRZ_PACKED)
+GRZ_APART void grz_outside(void (*work)(void *), void *arg) {
+    work(arg);
+}
+#endif
 
 static _Noreturn void grz_schedule(void);
 
@@ -793,6 +961,9 @@ static void grz_group_left(grz_group_t *g, grz_sched_t *t);
 
 static void grz_sched_free(grz_sched_t *t) {
     grz_group_t *g = t->group;
+#if defined(GRZ_PACKED)
+    if (!t->room)
+#endif
     grz_unmake(&t->context, t->stack);
     grz_group_left(g, t);
 }
@@ -993,7 +1164,8 @@ static void grz_cond_init(grz_cond_t *c) {
 }
 
 /* One more thread for the tasks. Under `grz_rest`. */
-static void grz_worker_new(void) {
+static void grz_worker_start(void *unused) {
+    (void)unused;
     grz_worker_t *w = calloc(1, sizeof *w);
     if (!w) return;
     int n = atomic_load(&grz_threads);
@@ -1009,6 +1181,7 @@ static void grz_worker_new(void) {
         atomic_fetch_sub(&grz_active, 1);
     }
 }
+static void grz_worker_new(void) { GRZ_OUTSIDE(grz_worker_start, NULL); }
 
 void grz_sched_main(void *own, size_t own_size, const char *file, int line) {
     static grz_worker_t first;
@@ -1082,14 +1255,11 @@ static void grz_free_all(grz_sched_t *t) {
     }
 }
 
-void grz_group_start(grz_group_t *g, void (*run)(void *), const void *env, size_t size, size_t align,
-                     int priority, const char *name, const char *file, int line) {
-    /* Its own and what it receives stay beside it. The stack comes when it
-     * runs: most tasks start on the stack of one that ended. */
-    size_t head = (sizeof(grz_sched_t) + 15) / 16 * 16 + grz_own_size;
-    grz_sched_t *t = calloc(1, head + size + align);
-    if (!t) grz_sched_trap("stack", file, line);
-    t->own = (unsigned char *)t + (head - grz_own_size);
+/* What a task is, with a copy of what it receives, in memory of zeros. */
+static void grz_task_set(grz_sched_t *t, grz_group_t *g, void (*run)(void *), const void *env, size_t size,
+                         size_t align, int priority, const char *name, const char *file, int line) {
+    unsigned char *own = (unsigned char *)t + (sizeof(grz_sched_t) + 15) / 16 * 16;
+    t->own = own;
     t->run = run;
     t->priority = priority;
     t->group = g;
@@ -1098,9 +1268,15 @@ void grz_group_start(grz_group_t *g, void (*run)(void *), const void *env, size_
     t->line = line;
     atomic_store(&t->called, true);
     atomic_store(&t->state, GRZ_READY);
-    unsigned char *room = (unsigned char *)t + head;
+    unsigned char *room = own + grz_own_size;
     t->env = room + (align - (uintptr_t)room % align) % align;
     if (size) memcpy(t->env, env, size);
+}
+static size_t grz_task_size(size_t size, size_t align) {
+    return (sizeof(grz_sched_t) + 15) / 16 * 16 + grz_own_size + size + align;
+}
+
+static void grz_task_go(grz_group_t *g, grz_sched_t *t) {
     grz_lock(&g->lock);
     t->group_next = g->tasks;
     if (g->tasks) g->tasks->group_prev = t;
@@ -1113,13 +1289,96 @@ void grz_group_start(grz_group_t *g, void (*run)(void *), const void *env, size_
     grz_enqueue(t, false);
 }
 
+void grz_group_start(grz_group_t *g, void (*run)(void *), const void *env, size_t size, size_t align,
+                     int priority, const char *name, const char *file, int line) {
+    /* Its own and what it receives stay beside it. The stack comes when it
+     * runs: most tasks start on the stack of one that ended. */
+    grz_sched_t *t = calloc(1, grz_task_size(size, align));
+    if (!t) grz_sched_trap("stack", file, line);
+    grz_task_set(t, g, run, env, size, align, priority, name, file, line);
+    grz_task_go(g, t);
+}
+
+#if defined(GRZ_PACKED)
+grz_group_t *grz_group_new_in(void *(*take)(const void *, const void *, size_t),
+                              void (*give)(const void *, const void *, void *, size_t), const void *self,
+                              const void *table, const char *file, int line) {
+    grz_group_t *g = grz_group_new(file, line);
+    g->take = take;
+    g->give = give;
+    g->self = self;
+    g->table = table;
+    return g;
+}
+
+/* `room` is the size calculated, or zero, and `declared` the one given. */
+void grz_group_start_in(grz_group_t *g, void (*run)(void *), const void *env, size_t size, size_t align,
+                        int priority, const char *name, const char *file, int line, size_t room,
+                        size_t declared) {
+    if (!g->take && (room != 0 || declared == 0)) {
+        grz_group_start(g, run, env, size, align, priority, name, file, line);
+        return;
+    }
+    if (room == 0) room = declared;
+    if (room == 0) grz_sched_trap("stack", file, line);
+    room = (room + 15) / 16 * 16;
+    size_t all = room + (grz_task_size(size, align) + 15) / 16 * 16;
+    grz_lock(&g->lock);
+    grz_sched_t **at = &g->piles;
+    while (*at && (*at)->block_size != all) at = &(*at)->pile;
+    grz_sched_t *old = *at;
+    if (old) {
+        *at = old->group_next ? old->group_next : old->pile;
+        if (old->group_next) old->group_next->pile = old->pile;
+    }
+    grz_unlock(&g->lock);
+    unsigned char *block = old ? old->block : g->take ? g->take(g->self, g->table, all) : malloc(all);
+    if (!block) grz_sched_trap("stack", file, line);
+    grz_sched_t *t = (grz_sched_t *)(void *)(block + room);
+    memset(t, 0, all - room);
+    t->block = block;
+    t->block_size = all;
+#if defined(GRZ_ROOMS)
+    t->room = room;
+    t->stack = block;
+    grz_make_packed(&t->context, block, room);
+#endif
+    grz_task_set(t, g, run, env, size, align, priority, name, file, line);
+    grz_task_go(g, t);
+}
+
+/* Whether what is left of the stack below `frame` is less than `need`. */
+bool grz_sched_short(const void *frame, size_t need) {
+    const grz_sched_t *t = grz_me()->task;
+#if defined(GRZ_ROOMS)
+    return t->room && (size_t)((const unsigned char *)frame - t->stack) < need;
+#elif defined(_WIN32)
+    return (void)frame, (void)need, (void)t, false;
+#else
+    /* Half of a stack that grows is for what the sanitizers add. */
+    return t->block && (size_t)((const unsigned char *)frame - t->stack) < GRZ_STACK / 2 + need;
+#endif
+}
+#endif
+
 static void grz_group_left(grz_group_t *g, grz_sched_t *t) {
     grz_lock(&g->lock);
     if (t->group_prev) t->group_prev->group_next = t->group_next;
     else g->tasks = t->group_next;
     if (t->group_next) t->group_next->group_prev = t->group_prev;
-    t->group_next = g->over;
-    g->over = t;
+#if defined(GRZ_PACKED)
+    if (t->block) {
+        grz_sched_t **at = &g->piles;
+        while (*at && (*at)->block_size != t->block_size) at = &(*at)->pile;
+        t->group_next = *at;
+        t->pile = *at ? (*at)->pile : NULL;
+        *at = t;
+    } else
+#endif
+    {
+        t->group_next = g->over;
+        g->over = t;
+    }
     grz_sched_t *joiner = --g->live == 0 ? g->joiner : NULL;
     if (joiner && !grz_call(joiner)) joiner = NULL;
     /* From here on the group may be gone. */
@@ -1127,15 +1386,39 @@ static void grz_group_left(grz_group_t *g, grz_sched_t *t) {
     if (joiner) grz_ready(joiner);
 }
 
-void grz_group_stop(grz_group_t *g) {
+static grz_sched_t *grz_group_told(grz_group_t *g) {
     grz_lock(&g->lock);
     atomic_store(&g->stopping, true);
-    for (grz_sched_t *t = g->tasks; t; t = t->group_next) {
-        for (grz_group_t *inner = t->groups; inner; inner = inner->next) grz_group_stop(inner);
-        if (atomic_load(&t->stoppable) && grz_call(t)) grz_ready(t);
-    }
-    grz_unlock(&g->lock);
+    return g->tasks;
 }
+
+/* The group and the ones inside it, each locked until its tasks are called.
+ * It walks from one to the next and does not call itself, so the stack of who
+ * stops a group has a size. */
+static void grz_group_stops(void *p) {
+    grz_group_t *top = p, *g = top;
+    grz_sched_t *t = grz_group_told(g);
+    bool back = false; /* the groups of `t` are already told */
+    for (;;) {
+        if (t && t->groups && !back) {
+            g = t->groups;
+            t = grz_group_told(g);
+        } else if (t) {
+            if (atomic_load(&t->stoppable) && grz_call(t)) grz_ready(t);
+            t = t->group_next;
+            back = false;
+        } else {
+            grz_group_t *next = g == top ? NULL : g->next;
+            grz_sched_t *owner = g->owner;
+            grz_unlock(&g->lock);
+            if (g == top) return;
+            back = !next;
+            g = next ? next : owner->group;
+            t = next ? grz_group_told(next) : owner;
+        }
+    }
+}
+void grz_group_stop(grz_group_t *g) { GRZ_OUTSIDE(grz_group_stops, g); }
 
 void grz_group_join(grz_group_t *g, const char *file, int line) {
     grz_sched_t *t = grz_me()->task;
@@ -1157,6 +1440,16 @@ void grz_group_join(grz_group_t *g, const char *file, int line) {
     *at = g->next;
     if (t->group) grz_unlock(&t->group->lock);
     grz_free_all(g->over);
+#if defined(GRZ_PACKED)
+    for (grz_sched_t *pile = g->piles, *more; pile; pile = more) {
+        more = pile->pile;
+        for (grz_sched_t *one = pile, *next; one; one = next) {
+            next = one->group_next;
+            if (g->give) g->give(g->self, g->table, one->block, one->block_size);
+            else free(one->block);
+        }
+    }
+#endif
     free(g);
 }
 

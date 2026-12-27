@@ -20,7 +20,7 @@ pub interface Job {
     void run(Self job);
 }
 
-/// A set of tasks. It is made by `task.group()` and must reach `join`.
+/// A set of tasks. It is made by `task.group()` or `task.group_in(alloc)` and must reach `join`.
 pub ref struct Group : Linear {
     usize raw;
 
@@ -47,6 +47,18 @@ pub ref struct Group : Linear {
         mem.task_start(group.raw, job, rank);
     }
 
+    /// Creates a task as `spawn` does, with the size of its stack in bytes,
+    /// a constant (Chapter 26). When the compiler can calculate the stack and
+    /// it needs more, the program does not build.
+    pub void spawn_sized<F: void fn()>(ref Self group, usize bytes, F work) {
+        mem.task_start(group.raw, work, 1, bytes);
+    }
+
+    /// Creates a task as `start` does, with the size of its stack.
+    pub void start_sized<J: Job>(ref Self group, usize bytes, J job) {
+        mem.task_start(group.raw, job, 1, bytes);
+    }
+
     /// Asks the tasks of the group, and those of the groups they made, to
     /// end: `task.stopping()` is `true` for them, and they no longer wait.
     pub void stop(ref Self group) {
@@ -62,6 +74,12 @@ pub ref struct Group : Linear {
 /// A group with no tasks yet.
 pub Group group() {
     return { .raw = mem.task_group() };
+}
+
+/// A group with no tasks yet. Each stack has the size its task needs, in the
+/// memory of `alloc`, which is lent until `join`.
+pub Group group_in(const ref dyn mem.Allocator alloc) {
+    return { .raw = mem.task_group_in(alloc) };
 }
 
 /// Whether the group of this task was asked to stop. In `main` it is always
