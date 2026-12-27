@@ -1,0 +1,39 @@
+// Rules 2 and 3: the value given to `start`, and the one in the brackets of a
+// closure, end in the task: before `join` returns.
+//
+// expect-stdout:
+// runs 1
+// ends 1
+// runs 2
+// ends 2
+// fim
+import std.io;
+import std.task;
+
+struct Guard : Drop {
+    u32 id;
+
+    void drop(ref Self guard) {
+        io.println("ends {guard.id}");
+    }
+}
+
+struct Work : task.Job {
+    Guard guard;
+
+    void run(Self work) {
+        io.println("runs {work.guard.id}");
+    }
+}
+
+void main() {
+    task.Group first = task.group();
+    Work work = { .guard = { .id = 1 } };
+    first.start(work);
+    first.join();
+    task.Group second = task.group();
+    Guard guard = { .id = 2 };
+    second.spawn([guard] () => io.println("runs {guard.id}"));
+    second.join();
+    io.println("fim");
+}

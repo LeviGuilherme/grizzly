@@ -101,6 +101,34 @@ fn new_inside_a_repository_makes_no_other() {
 }
 
 #[test]
+fn a_package_with_a_hyphen_is_imported_with_an_underscore() {
+    let dir = scratch("hyphen");
+    ok(&dir, &["new", "counter-server"]);
+    ok(&dir, &["new", "wire-format", "--lib"]);
+    let pkg = dir.join("counter-server");
+    ok(&pkg, &["add", "wire-format", "--path", "../wire-format"]);
+    assert!(read(&pkg.join("grizzly.toml")).contains("wire-format = { path"));
+    std::fs::write(
+        pkg.join("src/main.grz"),
+        "import std.io;\nimport wire_format;\n\nvoid main() {\n    io.println(\"{}\", wire_format.add(2, 3));\n}\n",
+    )
+    .unwrap();
+    assert_eq!(ok(&pkg, &["run"]), "5\n");
+    ok(&pkg, &["build"]);
+    let exe = format!("counter-server{}", std::env::consts::EXE_SUFFIX);
+    assert!(pkg.join("build").join(exe).is_file());
+    // A library is known by the same name in its own tests.
+    let lib = dir.join("wire-format");
+    std::fs::write(
+        lib.join("tests/adds.grz"),
+        "import wire_format;\n\n@test\nvoid adds() {\n    assert(wire_format.add(1, 1) == 2);\n}\n",
+    )
+    .unwrap();
+    ok(&lib, &["test"]);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn new_makes_a_library_and_a_container() {
     let dir = scratch("lib");
     ok(&dir, &["new", "ansi", "--lib", "--container"]);
@@ -126,8 +154,8 @@ fn new_refuses_a_folder_that_is_not_empty_and_a_name_import_cannot_write() {
     std::fs::write(dir.join("taken/notes.txt"), "mine").unwrap();
     assert_eq!(grizzly(&dir, &["new", "taken"]).status.code(), Some(1));
     assert_eq!(read(&dir.join("taken/notes.txt")), "mine");
-    assert_eq!(grizzly(&dir, &["new", "my-app"]).status.code(), Some(1));
-    assert!(!dir.join("my-app").exists());
+    assert_eq!(grizzly(&dir, &["new", "my app"]).status.code(), Some(1));
+    assert!(!dir.join("my app").exists());
     let _ = std::fs::remove_dir_all(&dir);
 }
 

@@ -1,0 +1,16 @@
+// Rule 19: a channel is not copied, does not move while it has an end, and
+// has room for something.
+//
+// expect-error: E0503 @ 14
+// expect-errors: 1
+import std.sync: Channel, Sender;
+
+void takes(Channel<u32, 2> ch) {
+}
+
+void main() {
+    Channel<u32, 2> ch = {};
+    takes(ch);
+    Sender<u32> output = ch.sender();
+    assert(!output.send(1));
+}

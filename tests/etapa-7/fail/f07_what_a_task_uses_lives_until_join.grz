@@ -1,0 +1,15 @@
+// Rule 14: a variable of a block that ends before `join`.
+//
+// expect-error: E0504 @ 12
+import std.io;
+import std.task;
+
+void main() {
+    task.Group workers = task.group();
+    {
+        u32 n = 5;
+        n += 1;
+        workers.spawn(() => io.println("{n}"));
+    }
+    workers.join();
+}

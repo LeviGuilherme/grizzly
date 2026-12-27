@@ -23,6 +23,7 @@ Each case is a `.grz` file, or a directory with `main.grz` when the case uses se
 | --- | --- |
 | `// expect-exit: N` | The process exits with code `N` |
 | `// expect-stdout:` | The following `// text` lines are the expected standard output, one per line. The block ends at the first blank line or line that is not a comment. Spaces at the end of a line and newlines at the very end of the output do not count, so a program that ends at a prompt matches the book's last line |
+| `// expect-any-order` | The lines of `expect-stdout` may come in any order, because tasks write them; each one comes whole and as many times as it is there |
 | `// file: name` | The following `// text` lines are a file of the folder the program runs in, as `sample.txt` of Chapter 21 |
 | `// args: a "" b` | The arguments the program receives, one per word; `""` is an empty one |
 | `// stdin:` | The following `// text` lines are written to standard input, one per line |
@@ -55,3 +56,5 @@ In a `fail/` case without `expect-errors`, the compiler may report additional er
 - Tests check the code and line of the error, never the text of the message.
 - An existing test is not changed to make it pass. If it is wrong, it is fixed together with the matching requirement.
 - Every new rule of the language comes with a case in `pass/` and one in `fail/`.
+- `tests/tasks/run.py` builds the runtime of the tasks (`src/rt/grz_sched.c`) with a C program of its own and runs each of its cases: tasks that answer each other, long loops, `select`, sleep, stop, the end of a stack and a deadlock. The `Tasks` workflow runs it on the three systems, on x86-64 and arm64, and with the sanitizers of addresses and of threads, when the runtime changes.
+- `tests/tasks/repeat.py` runs each program of tasks of the suite many times in a row and compares every result; the same workflow runs it 1,000 times on Linux and 100 on macOS and Windows. `tests/tasks/speed.py` times tasks and channels beside the same work in Go, and measures the memory of 10,000 tasks asleep.

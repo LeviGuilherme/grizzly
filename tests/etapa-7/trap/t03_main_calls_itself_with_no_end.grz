@@ -1,0 +1,17 @@
+// Rule 9: the end of the stack of `main` is the same trap.
+//
+// expect-trap: stack
+import std.io;
+import std.task;
+
+u32 deep(u32 n) {
+    if (n == u32.max) {
+        return 0;
+    }
+    return deep((n + 1) % 1_000_000) + n % 7;
+}
+
+void main() {
+    task.yield();
+    io.println("{}", deep(0));
+}

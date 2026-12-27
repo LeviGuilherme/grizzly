@@ -54,14 +54,16 @@ CHAPTERS = [
     "ch22-closures-iteradores",
     "ch23-task-graph",
     "ch24-pools",
+    "ch25-sensor-pipeline",
+    "ch26-concorrencia",
 ]
 
 # A chapter the compiler knows only in part: its cases stop before the
 # `## ` section with this number (counted from 1), or before the `### `
 # section with this position among them (counted from 1), so they stay the
-# same in every language. Every chapter up to the current stage is known in
-# full.
-UNTIL_SECTION = {}
+# same in every language. Chapter 26 is known up to the network, which the
+# next plans of stage 7 bring with what follows it.
+UNTIL_SECTION = {"ch26-concorrencia": 4}
 
 
 # A transcript of a program run after the change the text asks for: the
@@ -222,7 +224,10 @@ BUILTIN_METHODS = {"len", "print", "println", "read_line", "ask_str", "bit", "wi
                    "read", "next", "iter", "runes", "count", "any", "all", "filter", "map", "limit",
                    "skip", "add_all",
                    # The pools of Chapter 24.
-                   "add", "ids"} | {
+                   "add", "ids",
+                   # The tasks, the channels and the time of Chapter 25.
+                   "group", "spawn", "start", "start_at", "stop", "join", "stopping", "sleep",
+                   "sender", "receiver", "send", "receive", "ms", "timer", "done"} | {
     f"ask_{t}" for t in ("i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "usize")}
 
 
@@ -289,7 +294,9 @@ def as_program(body, earlier=None):
     for key, lines in (earlier or {}).items():
         if key.startswith("import ") and lines[0] not in body and lines[0] not in head:
             names = re.findall(r"\w+", lines[0].split("std.")[1])
-            if any(re.search(rf"\b{name}[.<]", text) for name in names):
+            module = re.match(r"import std\.\w+", lines[0]).group(0)
+            here = any(re.match(rf"{re.escape(module)}\b", line) for line in body)
+            if not here and any(re.search(rf"\b{name}[.<]", text) for name in names):
                 head = [lines[0]] + (head or [""])
     if not added and not head:
         return body
@@ -401,6 +408,9 @@ def render(source, kind, body, stdin=(), stdout=None, trap=None, error=None, arg
         head.append("// stdin:")
         head += [f"// {s}" for s in stdin]
     if stdout is not None:
+        # Two tasks may write their lines in any order.
+        if any("task.group()" in line for line in body):
+            head.append("// expect-any-order")
         head.append("// expect-stdout:")
         lines = stdout.split("\n")
         if lines and lines[-1] == "":

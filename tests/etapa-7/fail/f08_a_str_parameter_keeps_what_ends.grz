@@ -1,0 +1,18 @@
+// What a `ref str` parameter refers to lasts after the call, so it is never
+// a variable of the function.
+//
+// expect-error: E0504 @ 11
+import std.text: Text;
+
+void name(ref str out) {
+    Text<8> text = "abc";
+    // The caller would read `text` after its end.
+    //
+    out = text;
+}
+
+void main() {
+    str a = "x";
+    name(&a);
+    assert(a.len() == 3);
+}

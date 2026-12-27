@@ -78,12 +78,12 @@ void main() {
     // `return` leaves the closure alone.
     u32 odd = 0;
     each(items, x => {
-            if (x % 2 == 0) { return; }
-            for (i in 0..10) {
-                if (i == 2) { break; }
-                odd += x;
-            }
-        });
+        if (x % 2 == 0) { return; }
+        for (i in 0..10) {
+            if (i == 2) { break; }
+            odd += x;
+        }
+    });
     io.println("{odd}");
 
     // A closure inside a closure, and through `ref Self`.
@@ -98,9 +98,9 @@ void main() {
     // `try` leaves with the error of the closure.
     list.List<u32> out = list.new(mem.heap);
     try keep(&out, items, x => {
-            if (x > 2) { return mem.Error.OutOfMemory; }
-            return x * 10;
-        }) else { io.println("stopped"); }
+        if (x > 2) { return mem.Error.OutOfMemory; }
+        return x * 10;
+    }) else { io.println("stopped"); }
     io.println("{} {}", out.len(), out[1]);
 
     // Arrays, texts and structs are changed in place.

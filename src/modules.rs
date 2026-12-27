@@ -54,6 +54,9 @@ pub const STD_MODULES: &[(&str, &str)] = &[
     ("letters", include_str!("std/letters.grz")),
     ("map", include_str!("std/map.grz")),
     ("mem", include_str!("std/mem.grz")),
+    ("sync", include_str!("std/sync.grz")),
+    ("task", include_str!("std/task.grz")),
+    ("time", include_str!("std/time.grz")),
 ];
 
 /// What a function of `LETTERS_FNS` is called on.
@@ -321,10 +324,7 @@ pub fn is_std(key: &str) -> bool {
         .is_some_and(|n| STD_MODULES.iter().any(|(m, _)| *m == n))
 }
 
-/// Turns a file name into a module name: hyphens become underscores (FR-045).
-pub fn module_name(stem: &str) -> String {
-    stem.replace('-', "_")
-}
+pub use crate::project::module_name;
 
 /// Loads the program whose entry point is `entry` (a `.grz` file) without a
 /// package around it: imports are relative to the entry file's folder.
@@ -352,7 +352,7 @@ pub fn load_package(
     // A library's `lib.grz` is the module of the package's name, as its
     // dependents import it.
     let name = if stem == "lib" && !graph.root().name.is_empty() {
-        graph.root().name.clone()
+        graph.root().module()
     } else {
         module_name(&stem)
     };
@@ -640,7 +640,7 @@ impl Loader<'_> {
             .filter(|p| p.is_file() && p.extension().is_some_and(|x| x == "grz"))
             .collect();
         files.sort();
-        let package = root.name.clone();
+        let package = root.module();
         let src = root.src.clone();
         for file in files {
             let Some(stem) = file.file_stem().and_then(|s| s.to_str()) else {
@@ -694,7 +694,7 @@ impl Loader<'_> {
                 .map(|c| module_name(&c.to_string_lossy()))
                 .collect();
             if path == ["lib"] && !root.name.is_empty() {
-                path = vec![root.name.clone()];
+                path = vec![root.module()];
             }
             let key = path.join(".");
             let main = path == ["main"];
@@ -794,7 +794,7 @@ impl Loader<'_> {
             let found = if package == TESTS {
                 let root = self.graph.root();
                 let rest = &imp.path[1..];
-                if imp.path[0] != root.name {
+                if imp.path[0] != root.module() {
                     dependency(0)
                 } else {
                     let file = if rest.is_empty() {
@@ -805,7 +805,7 @@ impl Loader<'_> {
                     // A library's `lib.grz` is the entry, kept under the
                     // package's name.
                     let path = if rest.is_empty() {
-                        root.name.clone()
+                        root.module()
                     } else {
                         rest.join(".")
                     };
@@ -831,9 +831,9 @@ impl Loader<'_> {
                         let key = if pkg == 0 {
                             path.clone()
                         } else {
-                            let name = &self.graph.packages[pkg].name;
+                            let name = self.graph.packages[pkg].module();
                             if path.is_empty() {
-                                name.clone()
+                                name
                             } else {
                                 format!("{name}.{path}")
                             }

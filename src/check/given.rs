@@ -25,7 +25,7 @@ pub(super) fn is_mem_builtin(name: &str) -> bool {
             | "find_last"
             | "system_grow"
             | "system_free"
-    )
+    ) || TaskFn::from_name(name).is_some()
 }
 
 /// What goes after the `:` in the braces of a format: `x`, `0Nx` or `c`.
@@ -74,6 +74,7 @@ pub(super) fn builtin_name(b: Builtin) -> &'static str {
         Builtin::SysAlloc => "mem.system_alloc",
         Builtin::SysGrow => "mem.system_grow",
         Builtin::SysFree => "mem.system_free",
+        Builtin::Task(_) => "mem.task",
     }
 }
 
@@ -624,6 +625,9 @@ impl Checker<'_> {
     /// `pad`, `renew`, `discard`, `system_alloc`, `system_grow` and
     /// `system_free`.
     pub(super) fn mem_call(&mut self, name: &str, nspan: Span, args: &[Expr], span: Span) -> TExpr {
+        if let Some(f) = TaskFn::from_name(name) {
+            return self.task_call(f, name, args, span);
+        }
         let usize_ty = Ty::Int(IntTy::Usize);
         let u8s = || Ty::Slice(Box::new(Ty::Int(IntTy::U8)), View::Mut);
         let m = self.mem_module().expect("a call into `std.mem`");

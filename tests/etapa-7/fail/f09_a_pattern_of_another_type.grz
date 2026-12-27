@@ -1,0 +1,12 @@
+// The end of another type is not a value of this one.
+//
+// expect-error: E0201 @ 7
+bool is_top(i32 n) {
+    // A `u8` never says what an `i32` is.
+    //
+    return n is u8.max;
+}
+
+void main() {
+    assert(!is_top(255));
+}

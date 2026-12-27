@@ -1,0 +1,26 @@
+// Rule 17: the text is lent while the channel lasts, whoever sent it, and
+// while what arrived is used.
+//
+// expect-error: E0501 @ 21
+// expect-errors: 1
+import std.sync: Channel, Receiver, Sender;
+import std.text: Text;
+
+void tell(const ref Sender<str> output, str word) {
+    assert(output.send(word));
+}
+
+void main() {
+    Text<8> name = "abc";
+    str word = "";
+    {
+        Channel<str, 2> words = {};
+        Sender<str> output = words.sender();
+        Receiver<str> input = words.receiver();
+        tell(output, name);
+        name.clear();
+        word = input.receive() else "";
+    }
+    assert(word.len() == 3);
+    name.clear();
+}

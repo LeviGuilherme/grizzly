@@ -15,6 +15,8 @@
 //! and the variables that may have been moved, until nothing changes; a
 //! last pass reports the errors.
 
+mod crossing;
+
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
@@ -1858,6 +1860,7 @@ impl Checker<'_> {
                 }
             }
         }
+        self.told_by_channel(&mut found);
         for (h, l, bottom, at) in found {
             let origin = self.name(bottom).to_string();
             let hn = self.name(h).to_string();
@@ -2123,7 +2126,12 @@ impl Checker<'_> {
             if *h == p.root || Some(*h) == def {
                 continue;
             }
-            let Some(next) = live.get(h) else { continue };
+            let after = BTreeSet::new();
+            let next = match live.get(h) {
+                Some(next) => next,
+                None if self.runs_after(*h) => &after,
+                None => continue,
+            };
             for (_, l) in held {
                 if (l.external && !self.through_caller)
                     || !l.place.overlaps(p)
@@ -2176,6 +2184,27 @@ impl Checker<'_> {
                         self.line(l.since)
                     ))
                     .help("give it a name in a block of its own")
+                } else if self.sigs.holds_group(&self.f.locals[*h].ty) {
+                    let until = match at == (span.lo, span.hi) {
+                        true => "after this function returns".to_string(),
+                        false => format!("until line {}, at least", self.line(at)),
+                    };
+                    let mut d = d;
+                    d.message = match (write, l.write) {
+                        (true, true) => format!("`{pn}` is changed by two tasks at the same time"),
+                        (true, false) => format!("`{pn}` is changed while another task reads it"),
+                        _ => format!("`{pn}` is read while another task changes it"),
+                    };
+                    let help = match self.sigs.owns_cell(&self.f.locals[p.root].ty) {
+                        true => "handing out memory changes an arena: give each task its own",
+                        false => "let one task own it, and send it requests through a `Channel`",
+                    };
+                    d.note(format!(
+                        "a task of `{hn}`, made on line {}, uses `{origin}`",
+                        self.line(l.since)
+                    ))
+                    .note(format!("the tasks run {until}"))
+                    .help(help)
                 } else {
                     let what = match origin.as_str() {
                         "#for" => "the item",
@@ -2736,9 +2765,32 @@ impl Checker<'_> {
                     Builtin::SysAlloc => ("system_alloc", Vec::new()),
                     Builtin::SysGrow => ("system_grow", Vec::new()),
                     Builtin::SysFree => ("system_free", Vec::new()),
+                    Builtin::Task(TaskFn::Send | TaskFn::Receive) => {
+                        ("channel", vec![ParamMode::Value, ParamMode::Ref])
+                    }
+                    Builtin::Task(TaskFn::Select) => (
+                        "select",
+                        args.iter()
+                            .map(|a| match (&a.kind, &a.ty) {
+                                (TExprKind::Borrow(_), Ty::Ref(_, true)) => ParamMode::Ref,
+                                _ => ParamMode::Value,
+                            })
+                            .collect(),
+                    ),
+                    Builtin::Task(_) => ("task", Vec::new()),
                 };
                 let ret = e.ty.clone();
-                self.call(name, None, &modes, args, &ret, st)
+                let held = self.call(name, None, &modes, args, &ret, st);
+                match b {
+                    Builtin::Task(TaskFn::Receive) => self.arrives(&args[0], &args[1], st),
+                    Builtin::Task(TaskFn::Select) => {
+                        for a in args.as_chunks::<3>().0 {
+                            self.arrives(&a[0], &a[1], st);
+                        }
+                    }
+                    _ => {}
+                }
+                held
             }
             TExprKind::InitStruct(_, fields) => {
                 let mut out = Held::new();
@@ -2911,7 +2963,21 @@ impl Checker<'_> {
         ret: &Ty,
         st: &mut State,
     ) -> Held {
-        let Does { set, at, unseen } = std::mem::take(&mut self.does);
+        let Does {
+            set,
+            mut at,
+            unseen,
+        } = std::mem::take(&mut self.does);
+        // What a task does is told where its work is written.
+        if let [TExpr {
+            kind: TExprKind::Borrow(g),
+            ..
+        }, work, ..] = args
+        {
+            if self.sigs.is_task_group(&g.ty) {
+                at = work.span;
+            }
+        }
         let mut accesses: Vec<Access> = Vec::new();
         let mut result = Held::new();
         // What each argument refers to, and the places lent for writing.
@@ -2961,7 +3027,10 @@ impl Checker<'_> {
                                 held: false,
                             });
                             let mut h = self.held_at(st, &p);
-                            if declared.is_none() && !self.sigs.can_point_into(ret, &inner.ty) {
+                            // The words a `ref str` gives are of the text, and
+                            // not of the variable that refers to it.
+                            let narrowed = declared.is_none() || inner.ty.is_slice();
+                            if narrowed && !self.sigs.can_point_into(ret, &inner.ty) {
                                 lent.push(p.clone());
                             }
                             h.insert((
@@ -3100,6 +3169,15 @@ impl Checker<'_> {
                 }
             }
         }
+        let received = crossing::Received {
+            args,
+            whole: &whole,
+            given: &mut given,
+            full: &mut full,
+            pools: self.pool_places(&set),
+            at,
+        };
+        self.crossing(received, callee.is_none() && fname == "select", st);
         let from = declared.and_then(|f| self.sigs.fns[f].from.clone());
         let mut origins = from.as_ref().and_then(|f| f.result.clone());
         if let (Some(Callee::Fn(f)), None) = (callee, declared) {
@@ -3211,7 +3289,13 @@ impl Checker<'_> {
         if !self.holds_refs(ret) {
             return Held::new();
         }
+        if matches!(callee, Some(Callee::Fn(f)) if self.is_receive(f)) {
+            return self.received(result);
+        }
         let write = gives_write(ret);
+        if self.sigs.holds_group(ret) {
+            result.extend(crossing::pool_loans(&self.pool_places(&set), at));
+        }
         // The result of a function that uses pools may refer into them.
         if !set.is_empty() {
             let known = match callee {

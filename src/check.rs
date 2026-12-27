@@ -10,8 +10,11 @@ mod given;
 mod matching;
 mod places;
 mod pools;
+mod select;
 mod sequences;
 mod statements;
+mod tasks;
+pub use tasks::work_of;
 
 use std::collections::HashMap;
 

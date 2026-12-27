@@ -518,6 +518,11 @@ impl Checker<'_> {
                 cases,
                 span,
             } => self.switch(scrutinee, cases, *span),
+            Stmt::Select {
+                cases,
+                default,
+                span,
+            } => self.select(cases, default.as_ref(), *span),
             Stmt::For {
                 var,
                 var_span,

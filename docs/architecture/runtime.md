@@ -1,16 +1,16 @@
 ---
 title: C Runtime
-summary: 'The C header embedded in every generated program: traps, checked operations and output.'
+summary: 'The C header embedded in every generated program: traps, checked operations and output, and the scheduler of the programs that use tasks.'
 code: [src/rt, src/rt/debug]
 ---
 
 # C Runtime
 
-The C header embedded in every generated program: traps, checked operations and output.
+The C header embedded in every generated program: traps, checked operations and output, and the scheduler of the programs that use tasks.
 
 ## Responsibilities
 
-The C header `grz_rt.h`, embedded in the compiler binary and included by every generated file. It holds every operation that can fail at run time, so the emitter never writes raw C arithmetic, division, shift or conversion. It has no allocator and no threads; its only global state is the output flag, the sink of the printing functions, the place of the last call into the library and the error path described below, and a file is the only resource it holds. It is licensed under MIT-0 because it ends up in every compiled program.
+The C header `grz_rt.h`, embedded in the compiler binary and included by every generated file. It holds every operation that can fail at run time, so the emitter never writes raw C arithmetic, division, shift or conversion. It has no allocator, and threads only in a program that uses tasks; its only global state is the output flag, the sink of the printing functions, the place of the last call into the library and the error path described below, and a file is the only resource it holds. It is licensed under MIT-0 because it ends up in every compiled program.
 
 ## Structure
 
@@ -41,9 +41,11 @@ The C header `grz_rt.h`, embedded in the compiler binary and included by every g
 
 - The error path ([ADR-0016](../adr/0016-an-error-union-is-a-c-struct-with-a-flag-and-a-union-and-its.md)): a ring of the last 32 places (file, line, function) where an error started or a `try` passed it on, defined once next to the C `main` and compiled only when `GRZ_ERROR_PATH` is set, as in the development build. `grz_err_report` writes it under the `error:` line when `main` returns an error, and `grz_eprint_*` write values to standard error.
 
+- The tasks ([ADR-0052](../adr/0052-a-task-has-its-own-stack-over-a-few-threads-and-only-the-pro.md)): `grz_sched.h` and `grz_sched.c`, part of the build only when the program starts a task or opens a channel, which defines `GRZ_TASKS`. `grz_sched_main` runs `main` as the first task over one thread per processor. A group (`grz_group_new`, `start`, `stop`, `join`) keeps a list of its tasks and of the groups they make; a channel (`grz_chan_t`, twelve words before its values) keeps the tasks that wait on each side; a time is in a heap that the idle thread sleeps on, on macOS with a critical timer of `kqueue`, because a condition wakes late there. A thread with nothing to do looks for 20 µs before it rests, and a task has a stack only from its first run to its end. A wait is written in a node on the stack of the task, one for each case of a `select` (`grz_select`), and the first to happen takes the task. `GRZ_OWN` is what the runtime keeps for each task and no longer for the program: `grz_site`, `grz_sink` and the error path. `GRZ_LINE_BEGIN` and `GRZ_LINE_END` gather what one call prints, so it comes out whole. When no thread has a task, nothing is inside the system and no time counts, the program stops with the trap `deadlock` and one line for each task.
+
 ## Behavior
 
-Checked arithmetic uses the overflow builtins of GCC and Clang; wrapping arithmetic is done in unsigned types and converted back. Divisors and shift counts are checked before the operation, and the shifted value is always unsigned. Trap kinds: `bounds`, `convert`, `div`, `shift`, `overflow`, `input` (stage 1), `io` (stage 2, now only for `fs.write`), `panic` (stage 3, `grz_panic`, which writes `trap: panic at <file>:<line>: <text>`), `contract` (stage 3, a call that breaks the contract of the function, at the line of the call) and `utf8` (stage 6, a text cut in the middle of a letter). A conversion into a type with a range is tested by the generated C, which calls `grz_trap` with `convert`. The header is marked as a system header, so `-Wall -Wextra` on the generated program does not report its unused functions.
+Checked arithmetic uses the overflow builtins of GCC and Clang; wrapping arithmetic is done in unsigned types and converted back. Divisors and shift counts are checked before the operation, and the shifted value is always unsigned. Trap kinds: `bounds`, `convert`, `div`, `shift`, `overflow`, `input` (stage 1), `io` (stage 2, now only for `fs.write`), `panic` (stage 3, `grz_panic`, which writes `trap: panic at <file>:<line>: <text>`), `contract` (stage 3, a call that breaks the contract of the function, at the line of the call), `utf8` (stage 6, a text cut in the middle of a letter), and `stack` and `deadlock` (stage 7, in a program that uses tasks). A conversion into a type with a range is tested by the generated C, which calls `grz_trap` with `convert`. The header is marked as a system header, so `-Wall -Wextra` on the generated program does not report its unused functions.
 
 ## Interfaces
 
@@ -72,3 +74,5 @@ Included by the C that the [compiler](compiler.md) emits. Calls only the C stand
 - [ADR-0046](../adr/0046-what-a-letter-is-comes-from-tables-of-unicode-that-only-the.md): the tables of the letters, of which the runtime has none.
 - [ADR-0047](../adr/0047-a-pool-is-written-as-a-struct-of-the-library-and-the-compile.md): the traps `handle` and `full`, and how the debuggers show an optional handle.
 - [ADR-0048](../adr/0048-a-type-says-how-its-values-end-and-a-place-left-empty-says-s.md): the trap `empty`.
+- [ADR-0052](../adr/0052-a-task-has-its-own-stack-over-a-few-threads-and-only-the-pro.md): tasks with a stack of their own, over a few threads.
+- [ADR-0053](../adr/0053-a-channel-lives-where-it-was-made-and-what-crosses-to-a-task.md): a channel has its values inside, and the trap `deadlock`.

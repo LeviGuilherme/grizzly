@@ -4,10 +4,10 @@ project: grizzly
 title: Tasks and channels
 kind: feature
 version: v0.7.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-26T18:17:01'
-updated_at: '2026-12-26T20:54:47'
+updated_at: '2026-12-27T02:51:27'
 session_id: null
 tags: []
 supersedes: null
@@ -24,21 +24,37 @@ milestones:
   done_at: '2026-12-26'
   by: LeviGuilherme
 - name: Book
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 - name: Runtime
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 - name: Groups
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 - name: What crosses
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 - name: Channels
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 - name: Select and deadlock
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 - name: Speed
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 - name: Docs and close
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-26T18:17:01'
   by: LeviGuilherme
@@ -55,6 +71,34 @@ status_log:
 - at: '2026-12-26T20:54:47'
   by: LeviGuilherme
   note: Milestone 'Split' completed
+- at: '2026-12-27T00:15:54'
+  by: LeviGuilherme
+  note: Milestone 'Book' completed
+- at: '2026-12-27T00:55:52'
+  by: LeviGuilherme
+  note: Milestone 'Groups' completed
+- at: '2026-12-27T00:55:53'
+  by: LeviGuilherme
+  note: Milestone 'What crosses' completed
+- at: '2026-12-27T00:55:54'
+  by: LeviGuilherme
+  note: Milestone 'Channels' completed
+- at: '2026-12-27T00:55:54'
+  by: LeviGuilherme
+  note: Milestone 'Select and deadlock' completed
+- at: '2026-12-27T01:29:25'
+  by: LeviGuilherme
+  note: Milestone 'Speed' completed
+- at: '2026-12-27T01:53:46'
+  by: LeviGuilherme
+  note: Milestone 'Docs and close' completed
+- at: '2026-12-27T02:51:27'
+  by: LeviGuilherme
+  note: Milestone 'Runtime' completed
+- at: '2026-12-27T02:51:27'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 The complete detail lives in `specs/028-tasks-and-channels/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.

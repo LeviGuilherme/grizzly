@@ -1,0 +1,11 @@
+// Rule 1: a path that does not reach `join`.
+//
+// expect-error: E0510 @ 9
+// expect-errors: 1
+import std.io;
+import std.task;
+
+void main() {
+    task.Group workers = task.group();
+    workers.spawn(() => io.println("da tarefa"));
+}
