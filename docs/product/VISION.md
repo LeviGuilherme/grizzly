@@ -31,7 +31,7 @@ More and more of this code is now written by coding agents. An agent writes fast
 
 ## Business Model
 
-Open source with no revenue for now. The compiler is licensed under FSL-1.1-ALv2 and the runtime that is embedded in compiled programs under MIT-0, with a trademark policy and a contributor agreement. A future source of revenue (support, commercial licences or services) is an open question.
+Source-available, with no revenue for now ([ADR-0056](../adr/0056-grizzly-is-source-available-and-does-not-call-itself-open-so.md)). The compiler is licensed under FSL-1.1-ALv2, which allows any use except a competing commercial product or service and turns each release into Apache-2.0 two years after it is published, and the runtime that is embedded in compiled programs under MIT-0, with a trademark policy and a contributor agreement. A future source of revenue (support, commercial licences or services) is an open question.
 
 ## Success Metrics
 

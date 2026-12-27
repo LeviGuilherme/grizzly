@@ -193,9 +193,22 @@ Edit only the Portuguese text. A translation can be corrected by hand in its `.p
 - `docs/product/`: vision and technical specification.
 - `tests/README.md`: the acceptance suite.
 
+## How Grizzly is built
+
+Grizzly is built with coding agents, and not by vibe coding. Every feature follows the same path, the [Dev Cycle Protocol](https://github.com/Levix-Digital/dev-cycle-protocol) with [Spec Kit](https://github.com/github/spec-kit): a written specification, a plan the owner approves, the implementation, the tests the book defines and a release candidate the owner accepts or refuses. A small fix or a correction to the documentation takes a shorter path, named in its pull request. Nothing is merged without the owner.
+
+What keeps the result honest is in this repository, for anyone to check:
+
+- The book defines the language, and every example in it is a case of the acceptance suite (`tests/`), which also runs with the C compiler's sanitizers.
+- Each feature has its specification (`specs/`), its plan (`docs/plans/`) and its decisions with the alternatives refused (`docs/adr/`); what is still to do is in `docs/BACKLOG.md` and `docs/ROADMAP.md`.
+- Every stage ends with an integration round that runs everything delivered so far and fuzzes the compiler, and with an evaluation against C, C++, Rust and Go committed as it is, including the programs where Grizzly is behind (`bench/results/`).
+- The owner uses the language as each stage lands, following the book, and part of the backlog comes from that use.
+
+Commits and pull requests carry no tool attribution: a change is signed by the person who answers for it, whether it was written by hand or with an agent (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+
 ## Contributing
 
-Contributions are welcome; read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+Until v1.2.0 is released, when the compiler is written in Grizzly, the project takes from outside reports of defects, failing cases for the acceptance suite and programs for the performance suite and the safety set, and no change to the compiler or the language; after it, code and proposals for the language are welcome too. <!-- readme-ok --> Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 | Command | What it does |
 | --- | --- |
@@ -207,7 +220,7 @@ Contributions are welcome; read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 ## License
 
-Grizzly is source-available. You can read, use, study and modify it, and contributions are welcome.
+Grizzly is source-available, not open source. You can read, use, study and modify it.
 
 - **Compiler, tools, documentation and tests:** [Functional Source License 1.1, ALv2 Future License](LICENSE) (FSL-1.1-ALv2). Any use is allowed except offering it in a commercial product or service that competes with Grizzly. Each version becomes Apache-2.0 two years after its release.
 - **Runtime (`src/rt/`):** [MIT No Attribution](LICENSE-RUNTIME) (MIT-0).
