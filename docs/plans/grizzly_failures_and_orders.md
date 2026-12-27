@@ -7,7 +7,7 @@ version: v0.7.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-27T05:44:02'
-updated_at: '2026-12-27T18:59:13'
+updated_at: '2026-12-27T19:00:47'
 session_id: null
 tags: []
 supersedes: null
@@ -23,7 +23,9 @@ milestones:
   done_at: '2026-12-27'
   by: LeviGuilherme
 - name: Book
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 - name: Supervised groups
   done: false
 - name: Deadlock in part
@@ -44,6 +46,9 @@ status_log:
 - at: '2026-12-27T18:59:13'
   by: LeviGuilherme
   note: 'Milestone ''Proof'' completed: List of values alive kept, with its cost accepted by the owner; holders of ends hold on paper'
+- at: '2026-12-27T19:00:47'
+  by: LeviGuilherme
+  note: 'Milestone ''Book'' completed: Chapters 12, 24, 26 and 34 and Appendix C; translations with the last milestone'
 ---
 
 The complete detail lives in `specs/031-failures-and-orders/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
