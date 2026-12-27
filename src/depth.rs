@@ -44,7 +44,7 @@ pub struct Depth {
 }
 
 /// The function of `std.task` that a call names.
-fn of_tasks<'a>(sigs: &'a Sigs, f: usize) -> Option<&'a str> {
+fn of_tasks(sigs: &Sigs, f: usize) -> Option<&str> {
     let f = &sigs.fns[f];
     let name = f.inst.map_or(f.name.as_str(), |i| {
         &sigs.templates[sigs.instances[i].template].name

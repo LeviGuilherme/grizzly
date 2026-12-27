@@ -7,6 +7,7 @@
 //! The C library is not: a task whose stack has this size calls it on the
 //! stack of its thread (`src/rt/grz_out.h`).
 
+use crate::emit::NEED;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// Below the deepest function: 128 bytes that one that calls nobody may use,
@@ -27,10 +28,6 @@ fn assembly(name: &str) -> Option<u64> {
         _ => None,
     }
 }
-
-/// The name of the constant with the room a function asks for, when it may
-/// reach itself.
-pub const NEED: &str = "grz_need_";
 
 /// A call through an address that is none of the ones known here.
 const UNKNOWN: &str = "? ";

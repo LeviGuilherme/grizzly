@@ -34,7 +34,7 @@ use indirect::*;
 pub use names::*;
 use statements::*;
 use tasks::*;
-pub use tasks::{sizes_file, Stacks, Task, SIZES, TASK_RUNTIME};
+pub use tasks::{sizes_file, Stacks, Task, NEED, SIZES, TASK_RUNTIME};
 use values::*;
 
 pub const RUNTIME: &str = include_str!("rt/grz_rt.h");
@@ -657,7 +657,7 @@ fn function(
     let mut kind = "";
     if sites.rooms.contains(&f.id) {
         let name = &info.c_name;
-        let need = crate::stacks::NEED;
+        let need = NEED;
         let loc = e.loc(info.span);
         e.line(&format!("extern const size_t {need}{name};"));
         e.line(&format!("GRZ_ROOM({need}{name}, {loc});"));

@@ -47,6 +47,10 @@ pub(super) const PACKED: &str = "#define GRZ_PACKED 1\n";
 /// compiled last.
 const ROOM: &str = "grz_room_";
 
+/// The name of the constant with the room a function asks for, when it may
+/// reach itself.
+pub const NEED: &str = "grz_need_";
+
 /// The file with the sizes.
 pub const SIZES: &str = "grz_stacks.c";
 
@@ -102,7 +106,7 @@ pub fn sizes_file(rooms: &[(String, u64)], needs: &BTreeMap<String, u64>) -> CFi
         let _ = writeln!(text, "const size_t {ROOM}{run} = {n};");
     }
     for (f, n) in needs {
-        let _ = writeln!(text, "const size_t {}{f} = {n};", crate::stacks::NEED);
+        let _ = writeln!(text, "const size_t {}{f} = {n};", NEED);
     }
     CFile {
         name: SIZES.into(),
