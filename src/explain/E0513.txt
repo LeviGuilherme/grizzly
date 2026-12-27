@@ -1,0 +1,42 @@
+E0513: A `spawn` in a supervised group
+
+The Grizzly Language, Chapter 26, and Appendix C.
+
+An example of the error:
+
+    import std.io;
+    import std.task;
+
+    void main() {
+        i32 total = 0;
+        task.Supervised workers = task.supervised();
+        workers.spawn(() => {
+            total += 1;
+        });
+        workers.join();
+        io.println("{total}");
+    }
+
+The same program, fixed:
+
+    import std.io;
+    import std.sync: Atomic;
+    import std.task;
+
+    Atomic<i32> total = {};
+
+    struct Count : task.Job {
+        i32 n;
+
+        void run(Self count) {
+            _ = total.add(count.n);
+        }
+    }
+
+    void main() {
+        task.Supervised workers = task.supervised();
+        Count one = { .n = 1 };
+        workers.start(one);
+        workers.join();
+        io.println("{}", total.get());
+    }

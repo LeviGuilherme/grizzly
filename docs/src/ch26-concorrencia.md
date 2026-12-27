@@ -919,13 +919,10 @@ void counts_every_reading() {
 ```console
 $ grizzly test contador --schedules 1000
 running 1 test
-test contador.counts_every_reading ... FAILED
-
-failures:
-
-contador.counts_every_reading
-    assertion failed at contador.grz:8
+  contador.counts_every_reading ... FAILED
+    assert failed at contador.grz:8: total.get() == 2
     schedule 37 of 1000, seed 4821
+0 passed, 1 failed
 
 $ grizzly test contador --seed 4821
 ```
