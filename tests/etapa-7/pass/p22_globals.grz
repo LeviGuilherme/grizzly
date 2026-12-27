@@ -3,7 +3,7 @@
 // expect-stdout:
 // 100 true 42
 import std.io;
-import std.sync: Atomic, Channel, Receiver, Sender;
+import std.sync: Atomic, Channel, Mutex, Receiver, Sender;
 import std.task;
 
 const u32 FIRST = 40;
@@ -12,6 +12,23 @@ Atomic<u32> total = {};
 pub Atomic<bool> ready = sync.atomic(false);
 Atomic<u32> next = sync.atomic(FIRST + 1);
 Channel<u32, 4> numbers = {};
+
+// The zero of an enum is its first variant.
+enum Phase : u8 {
+    Off = 3,
+    On = 4,
+}
+
+struct Place {
+    u32[2] at;
+    Phase[2] phases;
+    str name;
+}
+
+Mutex<Place> place = {};
+Mutex<Place> other = sync.mutex({ .name = "a" });
+Mutex<Phase> phase = {};
+const Place[2] PLACES = { {}, { .name = "b" } };
 
 void produce(const ref Sender<u32> output) {
     for (_ in 0..100) {
@@ -41,6 +58,11 @@ const ref Atomic<u32> which(bool first) {
 
 void main() {
     assert(!ready.get());
+    assert(place.lock(p => p.phases[1]) == Phase.Off);
+    assert(other.lock(p => p.phases[0]) == Phase.Off);
+    assert(other.lock(p => p.name) == "a");
+    assert(phase.lock(p => p) == Phase.Off);
+    assert(PLACES[0].phases[1] == Phase.Off && PLACES[1].phases[0] == Phase.Off);
     Sender<u32> output = numbers.sender();
     Receiver<u32> input = numbers.receiver();
     task.Group workers = task.group();

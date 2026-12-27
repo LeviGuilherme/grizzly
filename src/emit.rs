@@ -21,7 +21,7 @@ use crate::ast::{ArithMode, BinOp, UnOp};
 use crate::check::c_ident;
 use crate::fields::FieldRanges;
 use crate::pools::USES;
-use crate::sigs::{ConstVal, ParamInfo, Sigs};
+use crate::sigs::{ConstVal, FieldInfo, ParamInfo, Sigs};
 use crate::span::{SourceMap, Span};
 use crate::tast::*;
 use crate::temps;
