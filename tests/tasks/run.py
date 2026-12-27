@@ -25,6 +25,7 @@ CASES = [
     ("many", 5, None),
     ("select", 5, None),
     ("sleep", 2, None),
+    ("late", 5, None),
     ("wander", 10, None),
     ("stop", 500, None),
     ("stack", 1, "trap: stack at task.grz:7"),

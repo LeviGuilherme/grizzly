@@ -215,6 +215,9 @@ int main(int argc, char **argv) {
         } else if (IS("sleep")) {
             want = 5000;
             for (int i = 0; i < 5000; i++) START(g, rest, one, 1);
+        } else if (IS("late")) {
+            /* It says 200.0 ms on a system that wakes who sleeps on time. */
+            grz_sched_sleep((uint64_t)grz_now(), 200000000, AT);
         } else if (IS("wander")) {
             want = 200;
             for (int i = 0; i < 200; i++) START(g, wander, i, 1);

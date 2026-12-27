@@ -26,6 +26,10 @@
 #include <sys/resource.h>
 #include <time.h>
 #include <unistd.h>
+#if defined(__APPLE__)
+#include <mach/mach.h>
+#include <mach/thread_policy.h>
+#endif
 #endif
 
 #if defined(__has_feature)
@@ -879,6 +883,14 @@ static void grz_thread_ready(void) {
     s.ss_sp = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     s.ss_size = size;
     if (s.ss_sp != MAP_FAILED) sigaltstack(&s, NULL);
+#if defined(__APPLE__)
+    /* This system wakes threads late, several at once, to save energy, and a
+     * program that sleeps often adds the delays. This asks for the time that
+     * was said. */
+    thread_latency_qos_policy_data_t on_time = {.thread_latency_qos_tier = LATENCY_QOS_TIER_0};
+    thread_policy_set(pthread_mach_thread_np(pthread_self()), THREAD_LATENCY_QOS_POLICY,
+                      (thread_policy_t)&on_time, THREAD_LATENCY_QOS_POLICY_COUNT);
+#endif
 }
 static void *grz_worker_run(void *p) {
 #endif
