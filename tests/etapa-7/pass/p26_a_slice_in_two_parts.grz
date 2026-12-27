@@ -1,0 +1,59 @@
+// Rule 17: two parts of an array that share nothing, one for each task, and
+// each part in two again.
+//
+// expect-stdout:
+// 49 0 28
+import std.io;
+import std.slice;
+import std.task;
+
+void fill(ref u32[] part, u32 first) {
+    u32 n = first;
+    for (i in 0..part.len()) {
+        part[i] = n * n;
+        n += 1;
+    }
+}
+
+u32 sum(const u32[] part) {
+    u32 all = 0;
+    for (n in part) {
+        all += n;
+    }
+    return all;
+}
+
+// Every part in two, until it is small.
+void ones(ref u32[] part) {
+    if (part.len() <= 4) {
+        for (i in 0..part.len()) {
+            part[i] += 1;
+        }
+        return;
+    }
+    usize half = part.len() / 2;
+    slice.split(&part, half, (left, right) => {
+        task.Group workers = task.group();
+        workers.spawn(() => ones(&left));
+        workers.spawn(() => ones(&right));
+        workers.join();
+    });
+}
+
+void main() {
+    u32[8] squares = {};
+    slice.split(&squares, 4, (left, right) => {
+        task.Group workers = task.group();
+        workers.spawn(() => fill(&left, 0));
+        workers.spawn(() => fill(&right, 4));
+        workers.join();
+    });
+    u32[28] many = {};
+    ones(&many);
+    usize empty = 9;
+    slice.split(&squares, 8, (left, right) => {
+        assert(left.len() == 8);
+        empty = right.len();
+    });
+    io.println("{} {empty} {}", squares[7], sum(many));
+}

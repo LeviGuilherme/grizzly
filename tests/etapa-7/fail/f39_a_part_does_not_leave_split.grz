@@ -1,0 +1,15 @@
+// Rule 17: a part is not kept after the function ends.
+//
+// expect-error: E0508 @ 12
+// expect-errors: 1
+import std.slice;
+
+void main() {
+    u32[8] all = {};
+    u32[] kept = {};
+    slice.split(&all, 4, (left, right) => {
+        right[0] = 1;
+        kept = &left[0..2];
+    });
+    assert(kept.len() == 2);
+}
