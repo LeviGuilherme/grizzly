@@ -147,7 +147,7 @@ fn a_package_asks_for_a_version_of_grizzly() {
         assert_eq!(err.matches("error[").count(), 1, "{args:?}: {err}");
         assert!(says(&out, "E0310"), "{args:?}: {err}");
     }
-    ok(&pkg, &["fmt", "--check"]);
+    ok(&pkg, &["fmt", ".", "--check"]);
     let _ = std::fs::remove_dir_all(&dir);
 }
 
