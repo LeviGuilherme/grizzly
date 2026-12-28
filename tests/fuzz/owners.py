@@ -52,6 +52,11 @@ struct Bag {
     Text name;
 }
 
+struct Work {
+    u32 fn(u32) go;
+    const u32[] on;
+}
+
 struct View : Show {
     const u32[] xs;
     u32 n;
@@ -254,7 +259,8 @@ class Maker:
     and their types, and no more: whether a name still has a value, and what
     refers to it, is for the compiler to say."""
 
-    KINDS = ("list", "text", "small", "bag", "both", "view", "str", "number", "ref_list", "ref_text", "words", "look")
+    KINDS = ("list", "text", "small", "bag", "both", "view", "str", "number", "ref_list", "ref_text", "words", "look",
+             "work")
 
     def __init__(self, seed):
         self.r = random.Random(seed)
@@ -293,6 +299,7 @@ class Maker:
         if at:
             ways += [f"{at}[0..{at}.len()]", f"{at}[{at}.len() / 2..{at}.len()]", at, f"tail({at})"] * 3
         ways += self.has("view") * 3 + [f"{b}.view" for b in self.has("both")] + [f"{v}.xs" for v in self.has("look")]
+        ways += [f"{w}.on" for w in self.has("work")]
         return r.choice(ways)
 
     def string(self):
@@ -332,6 +339,8 @@ class Maker:
         for call, at in (("lent", self.list_place()), ("lent_text", self.text_place())):
             if at:
                 ways.append(lambda call=call, at=at: f"{call}({at}, {self.more(deep)})")
+        if self.has("work"):
+            ways += [lambda: f"{r.choice(self.has('work'))}.go({self.more(deep)})"] * 2
         if self.has("bag"):
             ways.append(lambda: f"lent_bag({r.choice(self.has('bag'))}, {self.more(deep)})")
         if self.has("words"):
@@ -381,20 +390,26 @@ class Maker:
     def look(self):
         return f"{{ .xs = {self.view()}, .n = {self.number(1)} }}"
 
+    def work(self):
+        """A function kept beside a view of what it may change."""
+        return f"{{ .go = x => wrap(x + {self.number(1)}), .on = {self.view()} }}"
+
     # Statements.
 
     TYPES = {"list": "List<u32>", "text": "Text", "small": "Text<24>", "bag": "Bag", "both": "Both", "view": "const u32[]",
-             "str": "str", "number": "u32", "look": "View"}
+             "str": "str", "number": "u32", "look": "View", "work": "Work"}
 
     def value(self, kind):
         return {"list": self.list, "text": self.text, "small": lambda: f"small({self.seed()})", "bag": self.bag,
                 "both": self.both, "view": self.view, "str": self.string, "number": self.number,
-                "look": self.look}[kind]()
+                "look": self.look, "work": self.work}[kind]()
 
     def declare(self, kind=None):
         r = self.r
         kind = kind or r.choice(list(self.TYPES) + ["view", "str"])
         value = self.value(kind)
+        if kind == "str" and r.random() < 0.2:
+            value = f"head({value}) else {self.string()}"
         name = self.name(kind)
         self.add(kind, name)
         return f"{self.TYPES[kind]} {name} = {value};"
@@ -503,6 +518,21 @@ class Maker:
         self.names = scope
         return made
 
+    def named(self, inner, deep, few):
+        """A condition that names a part of a text, and what it does after."""
+        r = self.r
+        parts = [f"head({self.string()}) is some {inner}"]
+        if r.random() < 0.3:
+            parts.insert(0, f"{self.number(1)} != {self.seed()}")
+        # The rest of the condition may use the name.
+        self.add("str", inner)
+        parts += [f"{self.number(1)} != {self.seed()}" for _ in range(r.choice([0, 1, 1, 2]))]
+        self.names["str"].pop()
+        body = self.body(deep, few, [("str", inner)])
+        if r.random() < 0.3:
+            return Block(f"while ({' && '.join(parts)}) {{", body + ["break;"])
+        return Block(f"if ({' && '.join(parts)}) {{", body)
+
     def block(self, deep):
         r, few = self.r, self.r.randint(1, 4)
         kind = r.choice(["if", "for", "each", "some", "switch", "plain", "letters", "ids"])
@@ -519,7 +549,7 @@ class Maker:
             return Block(f"for ({inner} in {self.string()}.{r.choice(['words()', 'lines()', 'split(\"b\")'])}.limit(4)) {{",
                          self.body(deep, few, [("str", inner)]))
         if kind == "some":
-            return Block(f"if (head({self.string()}) is some {inner}) {{", self.body(deep, few, [("str", inner)]))
+            return self.named(inner, deep, few)
         if kind == "switch":
             inside = Block(f"case some {inner}: {{", self.body(deep, few, [("str", inner)]))
             return Block(f"switch (head({self.string()})) {{", [inside, Block("case none: {", [f"_ = {self.changed()};"])])
