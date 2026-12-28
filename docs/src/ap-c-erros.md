@@ -56,6 +56,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0307` | Uma dependência que não pode ser usada: a pasta não existe, não é uma biblioteca, tem outro nome, os pacotes dependem um do outro, ou não há como baixá-la | 14 |
 | `E0308` | Pedidos de versão que nenhuma tag atende | 14 |
 | `E0309` | Arquivos de uma dependência que não batem com o `grizzly.lock` | 14 |
+| `E0310` | Um pacote que pede outra versão do Grizzly | 14 e 34 |
 
 ### E04: posições conhecidas na compilação
 
@@ -80,6 +81,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0510` | Um valor de um tipo `Linear` que não foi consumido | 24 |
 | `E0511` | Travas pegas em ordens opostas, ou a mesma trava pega duas vezes | 26 |
 | `E0512` | Uma pilha que não pode ser calculada nem crescer, ou que passa do tamanho declarado | 26 |
+| `E0513` | Um `spawn` num grupo supervisionado | 26 |
 
 ### E06: enums, opcionais e erros
 

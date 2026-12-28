@@ -844,6 +844,27 @@ impl Checker<'_> {
                 self.args_only(args);
                 return error_expr(span);
             }
+            if matches!(name, "spawn" | "spawn_sized") && self.sigs.is_supervised(&owner) {
+                self.diags.push(
+                    Diagnostic::new(
+                        "E0513",
+                        nspan,
+                        "a supervised group does not lend variables to its tasks",
+                    )
+                    .label("a task that fails could leave them half changed")
+                    .help("give the task what it needs, with `start`"),
+                );
+                // The work keeps its own errors.
+                let work = Ty::Fn(Box::new(crate::types::FnTy {
+                    params: Vec::new(),
+                    ret: Ty::Void,
+                }));
+                if let Some((last, rest)) = args.split_last() {
+                    self.args_only(rest);
+                    self.expr(last, Some(&work));
+                }
+                return error_expr(span);
+            }
             let mut d =
                 Diagnostic::new("E0207", nspan, format!("`{sname}` has no method `{name}`"))
                     .label("unknown method");

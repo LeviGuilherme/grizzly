@@ -1,0 +1,22 @@
+// A supervised group must reach `join` as any other (Chapter 26).
+//
+// expect-error: E0510 @ 16
+// expect-errors: 1
+import std.io;
+import std.task;
+
+struct Work : task.Job {
+    void run(Self w) {
+        _ = w;
+        io.println("work");
+    }
+}
+
+void main() {
+    task.Supervised workers = task.supervised();
+    Work work = {};
+    workers.start(work);
+    while (workers.failed() is some info) {
+        io.println("{info.kind}");
+    }
+}

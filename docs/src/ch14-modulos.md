@@ -241,6 +241,7 @@ Um pacote que tem dependências, ou que será usado por outros, precisa de um ar
 [package]
 name = "probe"
 version = "0.1.0"
+grizzly = "0.7"
 
 [dependencies]
 ansi = { path = "../ansi" }
@@ -291,6 +292,19 @@ error[E0306]: `0.1` is not a version of three numbers, as `0.1.0`
 3 | version = "0.1"
   |           ^^^^^
 ```
+
+O campo `grizzly` diz para qual versão da linguagem o pacote foi escrito, e `grizzly new` o preenche com a versão que você está usando. A regra é a mesma das dependências, que a próxima seção explica: `"0.7"` aceita qualquer `0.7.x`. Uma versão que não serve para o projeto para antes de olhar o código, com um erro só:
+
+```console
+error[E0310]: this package needs Grizzly 0.9, and this is Grizzly 0.7.0
+ --> probe/grizzly.toml:4:11
+  |
+4 | grizzly = "0.9"
+  |           ^^^^^
+  help: get a version it accepts at https://github.com/LeviGuilherme/grizzly/releases
+```
+
+Sem esse campo, uma mudança da linguagem apareceria como uma lista de erros no seu código, e nenhum deles diria o motivo. O campo de uma dependência também vale: se ela pede outra versão, o erro aponta o arquivo de projeto dela.
 
 Se a pasta já está dentro de um repositório Git, o comando não cria outro. Com `--lib`, ele cria uma biblioteca, com um `src/lib.grz` no lugar do `src/main.grz`.
 
@@ -423,7 +437,7 @@ A organização em módulos também é o que torna a compilação rápida.
 - Tudo é privado, a menos que marcado com `pub`. O que é público é uma promessa.
 - Um campo de struct também é privado sem `pub`. Uma struct pública com campos privados só é alterada pelo próprio módulo, e só é criada de fora com `{}` se declarar `Zero`.
 - Uma struct pública que guarda referências é declarada como `pub ref struct`.
-- As dependências ficam no `grizzly.toml`, e as versões usadas, no `grizzly.lock`.
+- As dependências ficam no `grizzly.toml`, e as versões usadas, no `grizzly.lock`. O campo `grizzly` diz a versão da linguagem que o pacote pede.
 - Módulos são compilados em paralelo, e uma mudança que não toca a interface recompila um módulo só.
 
 Até aqui, todos os dados dos programas tinham um tamanho conhecido na compilação: um array de 8 bytes, um `buffer` de 64. No Capítulo 15 você vai escrever o registro de ferramentas do condutor, em que a quantidade de itens só é conhecida quando o programa roda.

@@ -2819,8 +2819,12 @@ impl Checker<'_> {
                     Builtin::SysAlloc => ("system_alloc", Vec::new()),
                     Builtin::SysGrow => ("system_grow", Vec::new()),
                     Builtin::SysFree => ("system_free", Vec::new()),
+                    Builtin::ProgramFile => ("program_file", Vec::new()),
                     Builtin::Task(TaskFn::Send | TaskFn::Receive) => {
                         ("channel", vec![ParamMode::Value, ParamMode::Ref])
+                    }
+                    Builtin::Task(TaskFn::Failed) => {
+                        ("task", vec![ParamMode::Value, ParamMode::Ref])
                     }
                     Builtin::Task(TaskFn::Select) => (
                         "select",

@@ -25,36 +25,37 @@ from repeat import expected
 
 ROOT = Path(__file__).resolve().parents[2]
 
-# Tasks that call themselves: no size is calculated for them.
-NO_SIZE = ("p09_",)
+# Tasks that call themselves, or a closure of the type of their own: no size is
+# calculated for them.
+NO_SIZE = ("p09_", "p37_")
 
 MORE = 16 * 1024
 
 SEEN = """
-typedef struct { void (*run)(void *); size_t asked; _Atomic(size_t) used; } grz_seen_t;
-static grz_seen_t grz_seen[64];
+typedef struct { void (*run)(void *); size_t asked; _Atomic(size_t) used; } grz_most_t;
+static grz_most_t grz_most[64];
 static void grz_see(const grz_sched_t *t, size_t used) {
     for (int i = 0; i < 64; i++) {
-        if (grz_seen[i].run != t->run) continue;
-        size_t most = atomic_load(&grz_seen[i].used);
-        while (used > most && !atomic_compare_exchange_weak(&grz_seen[i].used, &most, used)) continue;
+        if (grz_most[i].run != t->run) continue;
+        size_t most = atomic_load(&grz_most[i].used);
+        while (used > most && !atomic_compare_exchange_weak(&grz_most[i].used, &most, used)) continue;
     }
 }
 static void grz_tell(void) {
     FILE *f = fopen("used.txt", "w");
-    for (int i = 0; i < 64 && grz_seen[i].run; i++)
-        fprintf(f, "%d %zu %zu\\n", i, grz_seen[i].asked, atomic_load(&grz_seen[i].used));
+    for (int i = 0; i < 64 && grz_most[i].run; i++)
+        fprintf(f, "%d %zu %zu\\n", i, grz_most[i].asked, atomic_load(&grz_most[i].used));
     fclose(f);
 }
 static void grz_ask(void (*run)(void *), size_t asked) {
     static grz_lock_t lock;
     grz_lock(&lock);
     for (int i = 0; i < 64; i++) {
-        if (grz_seen[i].run == run) break;
-        if (grz_seen[i].run) continue;
+        if (grz_most[i].run == run) break;
+        if (grz_most[i].run) continue;
         if (i == 0) atexit(grz_tell);
-        grz_seen[i].asked = asked;
-        grz_seen[i].run = run;
+        grz_most[i].asked = asked;
+        grz_most[i].run = run;
         break;
     }
     grz_unlock(&lock);
@@ -69,7 +70,9 @@ def once(text, old, new):
 
 
 def package(program, folder):
-    """The program as a package, with its groups in `mem.heap`."""
+    """The program as a package, with its groups in `mem.heap`. Whether it has
+    one: the stacks of a supervised group always grow."""
+    found = False
     if program.name == "main.grz":
         shutil.copytree(program.parents[1], folder, dirs_exist_ok=True)
     else:
@@ -81,16 +84,20 @@ def package(program, folder):
         text = path.read_bytes().decode("utf-8").replace("\r\n", "\n")
         if "task.group" not in text:
             continue
+        found = True
         text = re.sub(r"task\.group(\(\)|_in\([\w.]+\))", "task.group_in(mem.heap)", text)
         if "import std.mem;" not in text:
             text = text.replace("import std.task;", "import std.mem;\nimport std.task;", 1)
         path.write_bytes(text.encode("utf-8"))
+    return found
 
 
 def measure(args, program, release, folder):
     name = f"{program.stem if program.name != 'main.grz' else program.parents[2].name}"[:28]
     how = "release" if release else "development"
-    package(program, folder / "package")
+    if not package(program, folder / "package"):
+        print(f"none {name} {how}: no group", flush=True)
+        return True
     built = subprocess.run([args.grizzly, "build", *(["--release"] if release else [])], cwd=folder / "package",
                            capture_output=True, text=True, encoding="utf-8")
     if built.returncode != 0:
@@ -114,7 +121,10 @@ def measure(args, program, release, folder):
     s = once(s, "static void grz_sched_free(grz_sched_t *t) {",
              "static void grz_see(const grz_sched_t *t, size_t used);\nstatic void grz_sched_free(grz_sched_t *t) {")
     (c / "grz_sched.c").write_text(s, encoding="utf-8", newline="\n")
-    units = ["grz_unit.c", "grz_sched.c", "grz_stacks.c"] if release else [p.name for p in c.glob("*.c")]
+    units = [p.name for p in c.glob("*.c")]
+    if release:
+        # One unit holds every module of the program.
+        units = [u for u in units if u in ("grz_unit.c", "grz_sched.c", "grz_stacks.c", "grz_exe.c")]
     flags = ["-std=c11", "-w", "-I."] + (["-O2"] if release else ["-g", "-O0", "-DGRZ_ERROR_PATH", "-DGRZ_DEBUG"])
     if sys.platform.startswith("linux"):
         flags += ["-pthread", "-fstack-clash-protection", "-Wl,-z,now"]

@@ -131,7 +131,8 @@ fn created(sigs: &Sigs, f: &TFn, out: &mut Vec<Task>) {
         };
         let grows = grows.get_or_insert_with(|| growing(sigs, f));
         let known = matches!(&args[0].kind, TExprKind::Borrow(b)
-            if matches!(b.kind, TExprKind::Local(id) if grows.contains(&id)));
+            if sigs.is_supervised(&b.ty)
+                || matches!(b.kind, TExprKind::Local(id) if grows.contains(&id)));
         out.push(Task {
             at: e.span,
             work: work.clone(),
@@ -153,6 +154,26 @@ pub fn packed(sigs: &Sigs, fns: &[TFn]) -> bool {
                 let name = of_tasks(sigs, *g);
                 found |= matches!(name, Some("group_in" | "spawn_sized" | "start_sized"));
             }
+        });
+    }
+    found
+}
+
+/// Whether the program makes a supervised group: a trap may end one task, and
+/// what each task owns has a list (Chapter 26).
+pub fn supervised(sigs: &Sigs, fns: &[TFn]) -> bool {
+    let makes = |g: usize| of_tasks(sigs, g) == Some("supervised");
+    let mut found = false;
+    for f in fns.iter().filter(|f| !makes(f.id)) {
+        each_expr(&f.body, &mut |e| {
+            if let TExprKind::Call(g, _) = &e.kind {
+                found |= makes(*g);
+            }
+        });
+        // `fn` values made of the function itself.
+        found |= f.fn_uses.iter().any(|u| {
+            matches!(u, Ty::Struct(s)
+                if sigs.structs[s.0].closure.as_ref().is_some_and(|c| makes(c.f)))
         });
     }
     found

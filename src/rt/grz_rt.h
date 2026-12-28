@@ -81,6 +81,12 @@ typedef int8_t grz_i8;
 #if defined(GRZ_PACKED)
 #include "grz_out.h"
 #endif
+/* A `ref` is the only way to its value while a function runs, and the C
+ * compiler is told so. A trap that ends one task is an exception: what ends
+ * the values reaches them on its own, before that function returns. */
+#if defined(GRZ_SUPERVISED)
+#define restrict
+#endif
 
 /* The hash of `Hash` (Chapter 18). Two secret numbers, drawn from the system
  * when the program starts, enter every hash: whoever chooses the keys that a
@@ -167,12 +173,18 @@ static _Noreturn GRZ_COLD void grz_trap(const char *kind, const char *file, int 
 /* Before a trap writes what it has to say, and after it. */
 #if defined(GRZ_TASKS)
 #define GRZ_TRAP_BEGIN() grz_sched_last_words()
-#define GRZ_TRAP_END() grz_sched_exit()
+#define GRZ_TRAP_END() grz_sched_told()
 #define GRZ_IN_SYSTEM() grz_sched_enter_system()
 #else
 #define GRZ_TRAP_BEGIN() fflush(stdout)
 #define GRZ_TRAP_END() (fflush(stderr), exit(101))
 #define GRZ_IN_SYSTEM() ((void)0)
+#endif
+/* Which trap it is, for the group that keeps it. */
+#if defined(GRZ_SUPERVISED)
+#define GRZ_TRAP_IS(kind, file, line) grz_sched_telling(kind, file, line)
+#else
+#define GRZ_TRAP_IS(kind, file, line) ((void)0)
 #endif
 
 /* On arm64 an unsigned sum is checked by comparing it with a part of it: the C
@@ -577,6 +589,7 @@ static inline size_t grz_pad(grz_sl_u8 s, size_t align) {
 /* `panic(text)`: trap `panic`, with the program's own message (Chapter 12). */
 static _Noreturn GRZ_COLD void grz_panic(grz_sl_u8 text, const char *file, int line) {
     GRZ_TRAP_BEGIN();
+    GRZ_TRAP_IS("panic", file, line);
     fprintf(stderr, "trap: panic at %s:%d: ", file, line);
     if (text.len > 0) fwrite(text.ptr, 1, text.len, stderr);
     fputc('\n', stderr);
@@ -587,6 +600,7 @@ static _Noreturn GRZ_COLD void grz_panic(grz_sl_u8 text, const char *file, int l
  * if any, on the next line, and the same exit as every trap. */
 static GRZ_COLD void grz_assert_begin(const char *cond, const char *file, int line) {
     GRZ_TRAP_BEGIN();
+    GRZ_TRAP_IS("assert", file, line);
     fprintf(stderr, "assert failed at %s:%d: %s\n", file, line, cond);
 }
 static _Noreturn GRZ_COLD void grz_assert_end(void) {
@@ -1040,7 +1054,18 @@ extern grz_site_t grz_site;
 /* With tasks, each of these is of the task that runs, which may go on in
  * another thread after it waits. What one call prints is joined first, and
  * written at once, so the text of another task never enters it. */
+#if defined(GRZ_SUPERVISED)
+/* What the task owns, the last one first: what ends when it fails. */
+typedef struct grz_live {
+    struct grz_live *next;
+    void (*end)(void *);
+    void *value;
+} grz_live_t;
+#endif
 typedef struct grz_own {
+#if defined(GRZ_SUPERVISED)
+    grz_live_t *live;
+#endif
     grz_site_t site;
     grz_sink_t *sink;
 #ifdef GRZ_ERROR_PATH
@@ -1090,6 +1115,30 @@ static void grz_line_add(grz_own_t *own, const void *p, size_t n) {
     memcpy((own->more ? own->more : own->line) + own->line_len, p, n);
     own->line_len += n;
 }
+#if defined(GRZ_SUPERVISED)
+#define GRZ_LIVE(node, end, value)                 \
+    grz_live_t node = {GRZ_OWN->live, end, value}; \
+    GRZ_OWN->live = &node
+#define GRZ_GONE(node) (GRZ_OWN->live = node.next)
+/* In the place of a `defer` that already runs. */
+static inline void grz_end_nothing(void *x) { (void)x; }
+/* The end of what a task that failed owned. Each value leaves the list before
+ * it ends. A line that was being joined is lost, as when the program stops. */
+static __attribute__((unused)) void grz_own_end(void) {
+    grz_own_t *own = GRZ_OWN;
+    own->sink = NULL;
+    own->printing = 0;
+    own->line_len = 0;
+    free(own->more);
+    own->more = NULL;
+    own->more_cap = 0;
+    while (own->live) {
+        grz_live_t *last = own->live;
+        own->live = last->next;
+        last->end(last->value);
+    }
+}
+#endif
 #endif
 static inline void grz_out(const void *p, size_t n) {
     if (grz_sink) {
@@ -1364,7 +1413,7 @@ static bool grz_random(void *p, size_t n) { return getentropy(p, n) == 0; }
 static bool grz_random(void *p, size_t n) { return (void)p, (void)n, false; }
 #endif
 static void grz_draw_key(void) {
-#if !defined(GRZ_FUZZ)
+#if !defined(GRZ_FUZZ) && !defined(GRZ_CHOSEN)
     uint64_t key[2];
     if (!grz_random(key, sizeof key)) return;
     grz_key[0] = key[0];

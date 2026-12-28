@@ -38,6 +38,7 @@ Grizzly looks like C: braces, semicolons, the type before the name, `if`, `while
 | `publish` | Publish a version of a library | 33 |
 | `emit-c` | Shows the generated C | 1 |
 | `clean` | Deletes what the compilation generated |  |
+| `toolchain` | Downloads Grizzly's C compiler, if it is not installed | 2 |
 | `lsp` | Serves the editor: errors when typing, completing, going to definition | 2 |
 | `help` | Explains a subcommand or error code |  |
 

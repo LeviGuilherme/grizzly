@@ -193,13 +193,13 @@ Every release attaches `grizzly-<version>.vsix`, which colors Grizzly code in VS
 
 | Variable | Default | Effect |
 | --- | --- | --- |
-| `CC` | Grizzly's Clang (`~/.grizzly/toolchain`), else `clang` on the `PATH` | Another C compiler to call, without support; Grizzly warns when it is set |
+| `CC` | Grizzly's Clang (`~/.grizzly/toolchain`), else `clang`, `gcc` or `cc` on the `PATH` | Another C compiler to call, without support; Grizzly warns when it is set |
 | `GRIZZLY_HOME` | `~/.grizzly` (`%LOCALAPPDATA%\grizzly` on Windows) | Where the cache of Git dependencies is kept, in `cache/` |
 | `GRIZZLY_CFLAGS` | empty | Extra flags for the C compiler, added after `-std=c11 -g -O0` (or `-std=c11 -O2` with `--release`) |
 
 ## Troubleshooting
 
-- **`no C compiler found`**: install Grizzly with `install.sh` or the `setup.exe`, which bring its Clang; `grizzly --version` shows the C compiler it uses.
+- **`no C compiler found`**: run `grizzly toolchain`, which downloads the Clang of your version of Grizzly into the installation (Linux x86_64, macOS arm64 and Windows x86_64); `grizzly --version` shows the C compiler it uses.
 - **`grizzly` is not found after installing**: open a new terminal, so it reads the new `PATH`. On Linux and macOS you can also run `. ~/.grizzly/env` in the current one.
 - **`install.sh` says there is no build for your system**: build from source with `cargo install --path .`.
 - **`E0307` because `git` is not found**: Git dependencies are fetched with the `git` on the `PATH`; install it, or build from a `vendor/` folder made with `grizzly vendor`.

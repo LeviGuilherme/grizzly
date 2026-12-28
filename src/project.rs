@@ -128,6 +128,23 @@ pub struct Project {
     pub mirror: Option<String>,
 }
 
+impl Project {
+    fn empty(root: &Path, file: FileId) -> Project {
+        Project {
+            root: root.to_path_buf(),
+            file,
+            name: String::new(),
+            version: Version {
+                major: 0,
+                minor: 0,
+                patch: 0,
+            },
+            deps: Vec::new(),
+            mirror: None,
+        }
+    }
+}
+
 /// Turns the name of a file or of a package into the one `import` uses:
 /// hyphens become underscores (FR-045).
 pub fn module_name(name: &str) -> String {
@@ -161,8 +178,53 @@ pub fn read(
     let text = std::fs::read_to_string(&path)
         .map_err(|e| format!("cannot read `{}`: {e}", path.display()))?;
     let file = sources.add(display, text.clone());
+    let before = diags.list.len();
     let doc = toml::parse(file, &text, diags);
+    if let Some(other) = another_grizzly(&doc) {
+        // Its other fields, and the way it is written, may be of that version.
+        diags.list.truncate(before);
+        diags.push(other);
+        return Ok(Some(Project::empty(root, file)));
+    }
     Ok(Some(check(root, file, &doc, diags)))
+}
+
+/// The version of this Grizzly.
+fn running() -> Version {
+    Version::parse(env!("CARGO_PKG_VERSION")).expect("three numbers")
+}
+
+/// What `grizzly new` writes in the field `grizzly`: the first two numbers.
+pub fn this_grizzly() -> String {
+    let v = running();
+    format!("{}.{}", v.major, v.minor)
+}
+
+/// The requirement of the field `grizzly`, of two or three numbers.
+fn grizzly_req(s: &str) -> Option<Req> {
+    Req::parse(s).filter(|_| s.contains('.'))
+}
+
+/// The error of a package that asks for another version of Grizzly. It is
+/// looked for before anything else in the file.
+fn another_grizzly(doc: &Doc) -> Option<Diagnostic> {
+    let package = doc.tables.iter().find(|t| t.name == ["package"])?;
+    let e = package.entries.iter().find(|e| e.key == "grizzly")?;
+    let Kind::Str(s) = &e.value.kind else {
+        return None;
+    };
+    let v = running();
+    if grizzly_req(s)?.accepts(v) {
+        return None;
+    }
+    Some(
+        Diagnostic::new(
+            "E0310",
+            e.value.span,
+            format!("this package needs Grizzly {s}, and this is Grizzly {v}"),
+        )
+        .help("get a version it accepts at https://github.com/LeviGuilherme/grizzly/releases"),
+    )
 }
 
 fn err(diags: &mut Diags, span: Span, msg: impl Into<String>) {
@@ -200,18 +262,7 @@ fn check(root: &Path, file: FileId, doc: &Doc, diags: &mut Diags) -> Project {
 
 fn check_tables(root: &Path, file: FileId, doc: &Doc, diags: &mut Diags) -> Project {
     let start = Span::new(file, 0, 1);
-    let mut p = Project {
-        root: root.to_path_buf(),
-        file,
-        name: String::new(),
-        version: Version {
-            major: 0,
-            minor: 0,
-            patch: 0,
-        },
-        deps: Vec::new(),
-        mirror: None,
-    };
+    let mut p = Project::empty(root, file);
     for e in &doc.root {
         err(
             diags,
@@ -281,6 +332,15 @@ fn check_tables(root: &Path, file: FileId, doc: &Doc, diags: &mut Diags) -> Proj
                             format!("`{s}` is not a version of three numbers, as `0.1.0`"),
                         ),
                     }
+                }
+            }
+            "grizzly" => {
+                if string(diags, e).is_some_and(|s| grizzly_req(s).is_none()) {
+                    err(
+                        diags,
+                        e.value.span,
+                        "the version of Grizzly is written `\"0.7\"`: two or three numbers and dots",
+                    );
                 }
             }
             "description" | "license" | "repository" => {

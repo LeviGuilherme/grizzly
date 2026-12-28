@@ -18,6 +18,7 @@ The tests that once lived here and a program decides now run in the Candidate wo
 | MT-INST-006: a Mac without the command line tools | `unix-install`, on a runner with the tools and Xcode moved aside |
 | MT-INST-007: MSYS2 and Git Bash | `windows-shells` |
 | MT-INST-008: a Debian without the C library's development files | `unix-install`, in a `debian:stable-slim` container |
+| MT-INST-009: `grizzly toolchain` in an installation without its Clang, with a wrong archive refused | `windows-silent` (`installer/test/setup-exe.ps1`); on Linux and macOS, `install-toolchain` of the `installer` workflow |
 | MT-REL-001: unpack a release archive | `archives` (`tests/candidate/archive.sh`), on the three systems |
 | MT-RUN-001, MT-RUN-003 to MT-RUN-008: the book's programs | `programs`: the acceptance suite with the installed `grizzly` (`GRIZZLY_BIN`), on the three systems |
 | MT-RUN-002, MT-RUN-009, MT-RUN-010: errors and traps, `fmt`, the C of the queue | `programs` (`tests/candidate/cli_checks.py`) |

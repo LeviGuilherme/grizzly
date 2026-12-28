@@ -68,7 +68,10 @@ fn new_makes_a_program_that_runs_tests_and_builds() {
     }
     assert_eq!(
         read(&pkg.join("grizzly.toml")),
-        "[package]\nname = \"ranger\"\nversion = \"0.1.0\"\n"
+        format!(
+            "[package]\nname = \"ranger\"\nversion = \"0.1.0\"\ngrizzly = \"{}\"\n",
+            running(2)
+        )
     );
     assert!(read(&pkg.join(".gitignore")).contains("/build/"));
     assert_eq!(ok(&pkg, &["run"]), "Hello from ranger!\n");
@@ -79,6 +82,72 @@ fn new_makes_a_program_that_runs_tests_and_builds() {
     // From a folder inside the package, and from outside with its name.
     assert_eq!(ok(&pkg.join("src"), &["run"]), "Hello from ranger!\n");
     assert_eq!(ok(&dir, &["run", "ranger"]), "Hello from ranger!\n");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The first numbers of the version of this Grizzly.
+fn running(numbers: usize) -> String {
+    let all: Vec<&str> = env!("CARGO_PKG_VERSION").split('.').collect();
+    all[..numbers].join(".")
+}
+
+/// Rules 6 to 11 of `specs/034-the-command`: which versions the field takes,
+/// and the commands that read it.
+#[test]
+fn a_package_asks_for_a_version_of_grizzly() {
+    let dir = scratch("version");
+    ok(&dir, &["new", "ranger"]);
+    let pkg = dir.join("ranger");
+    let asks = |v: &str| {
+        let text =
+            format!("[package]\nname = \"ranger\"\nversion = \"0.1.0\"\ngrizzly = \"{v}\"\n");
+        std::fs::write(pkg.join("grizzly.toml"), text).unwrap();
+    };
+    for v in [running(2), running(3)] {
+        asks(&v);
+        ok(&pkg, &["check"]);
+    }
+    let n: Vec<u64> = running(3).split('.').map(|n| n.parse().unwrap()).collect();
+    let mut others = vec![
+        format!("{}.{}.{}", n[0], n[1], n[2] + 1),
+        format!("{}.{}", n[0], n[1] + 1),
+        format!("{}.0", n[0] + 1),
+    ];
+    if n[0] == 0 && n[1] > 0 {
+        others.push(format!("0.{}", n[1] - 1));
+    }
+    for v in &others {
+        asks(v);
+        assert!(says(&grizzly(&pkg, &["check"]), "E0310"), "{v}");
+    }
+    for v in ["7", "0.7.x", "", "0.7.0.1", "0.07"] {
+        asks(v);
+        assert!(says(&grizzly(&pkg, &["check"]), "E0306"), "{v}");
+    }
+    let other = "[package]\nname = \"ranger\"\nversion = \"0.1.0\"\ngrizzly = \"99.1\"\n\n[dependencies]\nansi = { path = \"../ansi\" }\n";
+    std::fs::write(pkg.join("grizzly.toml"), other).unwrap();
+    // The files of the other version are not read either.
+    std::fs::write(pkg.join("grizzly.lock"), "version = 9\n").unwrap();
+    let lib = ["add", "crc", "--path", "../crc"];
+    for args in [
+        &["check"][..],
+        &["build"],
+        &["run"],
+        &["test"],
+        &["doc"],
+        &["update"],
+        &["vendor"],
+        &["remove", "ansi"],
+        &lib,
+    ] {
+        let out = grizzly(&pkg, args);
+        let err = String::from_utf8_lossy(&out.stderr).to_string();
+        assert!(!out.status.success(), "{args:?}");
+        assert!(!err.contains("E0306"), "{args:?}: {err}");
+        assert_eq!(err.matches("error[").count(), 1, "{args:?}: {err}");
+        assert!(says(&out, "E0310"), "{args:?}: {err}");
+    }
+    ok(&pkg, &["fmt", ".", "--check"]);
     let _ = std::fs::remove_dir_all(&dir);
 }
 

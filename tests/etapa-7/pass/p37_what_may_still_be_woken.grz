@@ -1,0 +1,266 @@
+// Rule 10: each of these waits for a long time while something else works,
+// and none is a `deadlock`, because one of the ones that work can end it.
+//
+// expect-stdout:
+// a value from another group: 7
+// a value from a task inside a task: 8
+// a channel of the module: 9
+// an end that came through a channel: 10
+// an end in a closure: 11
+// an end behind a `dyn`: 12
+// an end in a list: 13
+// a lock: 14
+// an end lent to a task: 15
+// a group stopped by another task: 0
+// a failure: panic
+import std.closure: Closure;
+import std.io;
+import std.list: List;
+import std.sync: Atomic, Channel, Mutex, Receiver, Sender;
+import std.task;
+import std.time;
+
+Channel<u32, 1> events = {};
+
+// Works, without a wait that the scheduler sees, for longer than it takes to
+// look for who is stuck.
+void work() {
+    time.Timer limit = time.timer(time.ms(250));
+    while (true) {
+        select {
+            case limit.done() {
+                return;
+            }
+            default {
+            }
+        }
+    }
+}
+
+// Waits for one value, and gives it.
+ref struct Waiter : task.Job {
+    Receiver<u32> input;
+    str what;
+
+    void run(Self waiter) {
+        u32 v = waiter.input.receive() else 0;
+        io.println("{waiter.what}: {v}");
+    }
+}
+
+ref struct Late : task.Job {
+    Sender<u32> output;
+    u32 value;
+
+    void run(Self late) {
+        work();
+        _ = late.output.send(late.value);
+    }
+}
+
+ref struct Outer : task.Job {
+    Sender<u32> output;
+
+    void run(Self outer) {
+        task.Group inner = task.group();
+        inner.spawn(() => {
+            work();
+            _ = outer.output.send(8);
+        });
+        inner.join();
+    }
+}
+
+struct Module : task.Job {
+    void run(Self m) {
+        work();
+        Sender<u32> output = events.sender();
+        _ = output.send(9);
+    }
+}
+
+ref struct Carrier : task.Job {
+    Receiver<Sender<u32>> ends;
+
+    void run(Self c) {
+        switch (c.ends.receive()) {
+            case some output: {
+                work();
+                _ = output.send(10);
+            }
+            case none: {
+            }
+        }
+    }
+}
+
+interface Reply {
+    void reply(const ref Self to, u32 value);
+}
+
+ref struct ByChannel : Reply {
+    Sender<u32> output;
+
+    void reply(const ref Self to, u32 value) {
+        _ = to.output.send(value);
+    }
+}
+
+ref struct Behind : task.Job {
+    const ref dyn Reply to;
+
+    void run(Self b) {
+        work();
+        b.to.reply(12);
+    }
+}
+
+void wait_for(Receiver<u32> input, str what) {
+    task.Group waiting = task.group();
+    Waiter waiter = { .input = input, .what = what };
+    waiting.start(waiter);
+    waiting.join();
+}
+
+void main() {
+    {
+        Channel<u32, 1> values = {};
+        task.Group others = task.group();
+        Late late = { .output = values.sender(), .value = 7 };
+        others.start(late);
+        wait_for(values.receiver(), "a value from another group");
+        others.join();
+    }
+    {
+        Channel<u32, 1> values = {};
+        task.Group others = task.group();
+        Outer outer = { .output = values.sender() };
+        others.start(outer);
+        wait_for(values.receiver(), "a value from a task inside a task");
+        others.join();
+    }
+    {
+        task.Group others = task.group();
+        Module m = {};
+        others.start(m);
+        wait_for(events.receiver(), "a channel of the module");
+        others.join();
+    }
+    {
+        Channel<u32, 1> values = {};
+        Channel<Sender<u32>, 1> ends = {};
+        task.Group others = task.group();
+        Carrier carrier = { .ends = ends.receiver() };
+        others.start(carrier);
+        {
+            Sender<Sender<u32>> give = ends.sender();
+            _ = give.send(values.sender());
+        }
+        wait_for(values.receiver(), "an end that came through a channel");
+        others.join();
+    }
+    {
+        Channel<u32, 1> values = {};
+        Sender<u32> output = values.sender();
+        void fn() send = () => {
+            _ = output.send(11);
+        };
+        task.Group others = task.group();
+        others.spawn(() => {
+            work();
+            send();
+        });
+        wait_for(values.receiver(), "an end in a closure");
+        others.join();
+    }
+    {
+        Channel<u32, 1> values = {};
+        ByChannel to = { .output = values.sender() };
+        task.Group others = task.group();
+        Behind behind = { .to = to };
+        others.start(behind);
+        wait_for(values.receiver(), "an end behind a `dyn`");
+        others.join();
+    }
+    {
+        Channel<u32, 1> values = {};
+        List<Sender<u32>, 2> ends = {};
+        assert(ends.push(values.sender()) is ok _);
+        task.Group others = task.group();
+        others.spawn(() => {
+            work();
+            _ = ends[0].send(13);
+        });
+        wait_for(values.receiver(), "an end in a list");
+        others.join();
+    }
+    {
+        Mutex<u32> value = {};
+        Atomic<bool> taken = {};
+        task.Group others = task.group();
+        others.spawn(() => {
+            value.lock(v => {
+                taken.set(true);
+                work();
+                v = 14;
+            });
+        });
+        while (!taken.get()) {
+            task.yield();
+        }
+        task.Group waiting = task.group();
+        waiting.spawn(() => {
+            u32 v = value.lock(v => v);
+            io.println("a lock: {v}");
+        });
+        waiting.join();
+        others.join();
+    }
+    {
+        Channel<u32, 1> values = {};
+        Sender<u32> output = values.sender();
+        task.Group others = task.group();
+        others.spawn(() => {
+            work();
+            _ = output.send(15);
+        });
+        wait_for(values.receiver(), "an end lent to a task");
+        others.join();
+    }
+    {
+        Channel<u32, 1> values = {};
+        Channel<u32, 1> done = {};
+        Sender<u32> output = values.sender();
+        Sender<u32> tell = done.sender();
+        task.Group waiting = task.group();
+        Waiter waiter = { .input = values.receiver(), .what = "a group stopped by another task" };
+        waiting.start(waiter);
+        task.Group others = task.group();
+        others.spawn(() => {
+            work();
+            waiting.stop();
+            _ = tell.send(1);
+        });
+        Receiver<u32> ended = done.receiver();
+        _ = ended.receive();
+        others.join();
+        waiting.join();
+        _ = output.send(0);
+    }
+    {
+        task.Supervised workers = task.supervised();
+        Falls falls = {};
+        workers.start(falls);
+        while (workers.failed() is some info) {
+            io.println("a failure: {info.kind}");
+        }
+        workers.join();
+    }
+}
+
+struct Falls : task.Job {
+    void run(Self f) {
+        work();
+        panic("late");
+    }
+}

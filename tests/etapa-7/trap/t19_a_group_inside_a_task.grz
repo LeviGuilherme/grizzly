@@ -1,0 +1,57 @@
+// Rule 9: the group that is stuck was made by a task, and another task of
+// the same outer group still works.
+//
+// expect-trap: deadlock @ 46
+// expect-stderr:
+// trap: deadlock at t19_a_group_inside_a_task.grz:46
+//   Office.run: waiting in `join`
+//   Clerk.run: waiting in `send`, the channel is full
+//   Clerk.run: waiting in `send`, the channel is full
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+import std.time;
+
+ref struct Clerk : task.Job {
+    Sender<u32> output;
+
+    void run(Self clerk) {
+        for (n in 0..100) {
+            if (!clerk.output.send(u32(n))) {
+                return;
+            }
+        }
+    }
+}
+
+struct Clock : task.Job {
+    void run(Self clock) {
+        while (!task.stopping()) {
+            task.sleep(time.ms(1));
+        }
+    }
+}
+
+struct Office : task.Job {
+    void run(Self office) {
+        Channel<u32, 2> letters = {};
+        Receiver<u32> input = letters.receiver();
+        task.Group clerks = task.group();
+        Clerk one = { .output = letters.sender() };
+        Clerk other = { .output = letters.sender() };
+        clerks.start(one);
+        clerks.start(other);
+        u32 first = input.receive() else 0;
+        assert(first == 0);
+        // Nobody receives the rest.
+        clerks.join();
+    }
+}
+
+void main() {
+    task.Group all = task.group();
+    Clock clock = {};
+    Office office = {};
+    all.start(clock);
+    all.start(office);
+    all.join();
+}

@@ -150,7 +150,13 @@ pub fn resolve(
     let Some(project) = project::read(&root, display, sources, diags)? else {
         return Ok(Graph::plain(&root));
     };
-    let (lock, lock_spans) = read_lock(&root, sources, diags)?.unwrap_or_default();
+    // The lock of a package for another version of Grizzly may be another too.
+    let another = diags.list.iter().any(|d| d.code == "E0310");
+    let lock = match another {
+        true => None,
+        false => read_lock(&root, sources, diags)?,
+    };
+    let (lock, lock_spans) = lock.unwrap_or_default();
     if !diags.is_empty() {
         let mut g = Graph::default();
         g.packages.push(Package {
