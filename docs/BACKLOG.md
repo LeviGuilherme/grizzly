@@ -349,9 +349,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### FEAT-107: The language specification as a second book, with numbered paragraphs
 - **Priority**: medium
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-26, 2026-12-26, owner's discussion of a formal specification of the language
-- **Plan**: -
+- **Plan**: grizzly_language_specification
 - **Description**: Languages such as C, C++, C# and ECMAScript have a formal specification; Grizzly has the book, which teaches. A specification of the language is written as the definitions arrive, so that when the book is complete the whole language is specified. It is a second mdBook in docs/spec, in English only, published beside the book on the same site, ordered by subject (lexical structure, types, expressions, single owner, modules, generics, concurrency) and not by the order of teaching. Each rule is a paragraph with a stable identifier, in normative wording, that names the chapter of the book and the acceptance cases that prove it; a preprocessor of the project turns the mark of a rule into a paragraph with an anchor and a permanent link. It lists every trap, since no behaviour is undefined. CI checks that identifiers are unique and that every error code and every rule of the grammar of Appendix E appears in it. The specification is under the book: where they differ the book wins (ADR-0004, unchanged). From this item on, a stage closes only with the paragraphs of its own rules written. Needs a decision record for the document, its format and its place under the book. This item delivers the book, the format, the tools, the publication and the rule of the stages; the paragraphs of stages 1 to 6 are a separate item.
 
 ### FEAT-108: The specification paragraphs of stages 1 to 6
