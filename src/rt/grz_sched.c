@@ -1678,6 +1678,13 @@ static void grz_waiters_add(grz_waiters_t *l, grz_case_t *c) {
     else l->first = c;
     l->last = c;
 }
+static void grz_waiters_add_first(grz_waiters_t *l, grz_case_t *c) {
+    c->prev = NULL;
+    c->next = l->first;
+    if (l->first) l->first->prev = c;
+    else l->last = c;
+    l->first = c;
+}
 static void grz_waiters_remove(grz_waiters_t *l, grz_case_t *c) {
     if (c->prev) c->prev->next = c->next;
     else l->first = c->next;
@@ -2145,6 +2152,13 @@ bool grz_chan_try(grz_chan_t *c, void *value, bool send) {
 /* The lock of a task that failed (`grz_guard_free_failing`). */
 #define GRZ_POISONED 3
 
+/* A lock that is freed belongs to whoever takes it first, which is mostly a
+ * task that runs already: to wait for the one that sleeps would leave it idle
+ * (ADR-0064). Who has waited for longer than this receives it instead. */
+#define GRZ_GUARD_PATIENCE 1000000
+/* `at` of the case of a task that received the lock. */
+#define GRZ_GIVEN 1
+
 /* Waits for a lock that another task has. `stop` does not end this wait.
  * Gives `false` when a task failed with it. */
 static bool grz_guard_waits(grz_guard_t *g, const char *file, int line) {
@@ -2159,33 +2173,35 @@ static bool grz_guard_waits(grz_guard_t *g, const char *file, int line) {
         grz_relax();
     }
     grz_sched_t *t = grz_me()->task;
-    grz_case_t one = {.task = t};
-    grz_lock(&g->lock);
+    int64_t since = grz_now();
+    for (bool again = false;; again = true) {
+        grz_case_t one = {.task = t, .when = since};
+        grz_lock(&g->lock);
 #if defined(GRZ_SUPERVISED)
-    /* It only becomes this one under the lock. */
-    if (atomic_load(&g->word) == GRZ_POISONED) {
-        grz_unlock(&g->lock);
-        return false;
-    }
+        /* It only becomes this one under the lock. */
+        if (atomic_load(&g->word) == GRZ_POISONED) {
+            grz_unlock(&g->lock);
+            return false;
+        }
 #endif
-    if (atomic_exchange(&g->word, 2) == 0) {
-        if (!g->waiting.first) atomic_store(&g->word, 1);
+        /* With 2, who frees it looks at the queue: this task was taken out of
+         * it, and nobody else would call the ones that are still there. */
+        if (atomic_exchange(&g->word, 2) == 0) {
+            if (!g->waiting.first) atomic_store(&g->word, 1);
+            grz_unlock(&g->lock);
+            return true;
+        }
+        atomic_store(&t->stoppable, false);
+        atomic_store(&t->called, false);
+        /* Who was called and came late keeps its turn. */
+        if (again) grz_waiters_add_first(&g->waiting, &one);
+        else grz_waiters_add(&g->waiting, &one);
         grz_unlock(&g->lock);
-        return true;
+        t->waits_for = 0;
+        t->joins = NULL;
+        grz_leave(GRZ_LEAVING, "`lock`, another task has it", file, line);
+        if (one.at == GRZ_GIVEN) return true;
     }
-    atomic_store(&t->stoppable, false);
-    atomic_store(&t->called, false);
-    grz_waiters_add(&g->waiting, &one);
-    grz_unlock(&g->lock);
-    t->waits_for = 0;
-    t->joins = NULL;
-    grz_leave(GRZ_LEAVING, "`lock`, another task has it", file, line);
-#if defined(GRZ_SUPERVISED)
-    /* Who had it gave it to this task, or failed. */
-    return atomic_load(&g->word) != GRZ_POISONED;
-#else
-    return true;
-#endif
 }
 void grz_guard_wait(grz_guard_t *g, const char *file, int line) {
     if (!grz_guard_waits(g, file, line)) grz_sched_trap("poisoned", file, line);
@@ -2242,7 +2258,7 @@ void grz_guard_both(grz_guard_t *a, grz_guard_t *b, const char *file, int line) 
 #endif
 }
 
-/* Gives the lock to who waits for it the longest. */
+/* Calls who waits for the lock the longest, or gives it. */
 void grz_guard_next(grz_guard_t *g) {
     grz_lock(&g->lock);
     grz_case_t *c = g->waiting.first;
@@ -2253,9 +2269,15 @@ void grz_guard_next(grz_guard_t *g) {
     }
     grz_sched_t *t = c->task;
     grz_waiters_remove(&g->waiting, c);
-    if (!g->waiting.first) atomic_store(&g->word, 1);
+    bool given = grz_now() - c->when > GRZ_GUARD_PATIENCE;
+    if (given) c->at = GRZ_GIVEN;
+    if (!given) atomic_store(&g->word, 0);
+    else if (!g->waiting.first) atomic_store(&g->word, 1);
     grz_unlock(&g->lock);
-    if (grz_call(t)) grz_ready(t);
+    if (!grz_call(t)) return;
+    /* This task goes on and may take it again, so another thread should run the
+     * one that was called; with the lock in its hands, it is the next here. */
+    if (atomic_exchange(&t->state, GRZ_READY) == GRZ_WAITING) grz_enqueue(t, given);
 }
 
 #if defined(GRZ_SUPERVISED)

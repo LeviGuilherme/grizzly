@@ -1,0 +1,45 @@
+// Two tasks take a lock again and again, with no pause, and a third one still
+// gets it each time (rules 1 and 2 of specs/035-measures).
+//
+// expect-stdout:
+// 100 turns
+import std.io;
+import std.sync: Atomic, Mutex;
+import std.task;
+
+/// Some work, so that the lock is held for longer than it is free.
+u64 mix(u64 from) {
+    u64 x = from | 1;
+    for (_ in 0..500) {
+        x = x ^ (x << 13);
+        x = x ^ (x >> 7);
+        x = x ^ (x << 17);
+    }
+    return x;
+}
+
+void main() {
+    Mutex<u64> value = {};
+    Atomic<bool> over = {};
+    u32 turns = 0;
+    task.Group group = task.group();
+    for (_ in 0..2) {
+        group.spawn(() => {
+            while (!over.get()) {
+                value.lock(v => {
+                    v = mix(v);
+                });
+            }
+        });
+    }
+    for (_ in 0..100) {
+        value.lock(v => {
+            v = mix(v);
+            turns += 1;
+        });
+    }
+    over.set(true);
+    group.join();
+    assert(value.lock(v => v) != 0);
+    io.println("{turns} turns");
+}

@@ -604,7 +604,7 @@ O que a closure devolve, `lock` devolve. É assim que se lê um valor protegido:
 
 Com `{}` o valor começa em zero. Para começar com outro, `sync.mutex(value)` move o valor para dentro da trava.
 
-Enquanto uma tarefa espera uma trava, a thread dela roda outras. Quem espera há mais tempo é o próximo. `workers.stop()` não interrompe essa espera, porque `lock` sempre roda a closure e não tem como dizer que desistiu. Isso não costuma importar: uma trava é segurada por pouco tempo. Esperar um canal ou dormir de dentro da closure é permitido, e faz todos os outros esperarem junto.
+Enquanto uma tarefa espera uma trava, a thread dela roda outras. Uma trava que fica livre é de quem a pedir primeiro, e uma tarefa que já está rodando pode passar na frente de quem espera, porque acordar a outra leva tempo. Isso tem um limite: quem espera há mais de 1 ms recebe a trava antes de todos, e assim ninguém espera para sempre. `workers.stop()` não interrompe essa espera, porque `lock` sempre roda a closure e não tem como dizer que desistiu. Isso não costuma importar: uma trava é segurada por pouco tempo. Esperar um canal ou dormir de dentro da closure é permitido, e faz todos os outros esperarem junto.
 
 ### A ordem das travas
 

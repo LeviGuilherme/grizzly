@@ -22379,10 +22379,6 @@ msgid "Com `{}` o valor começa em zero. Para começar com outro, `sync.mutex(va
 msgstr "Con `{}` el valor comienza en cero. Para comenzar con otro, `sync.mutex(value)` mueve el valor dentro del bloqueo."
 
 #: src/ch26-concorrencia.md
-msgid "Enquanto uma tarefa espera uma trava, a thread dela roda outras. Quem espera há mais tempo é o próximo. `workers.stop()` não interrompe essa espera, porque `lock` sempre roda a closure e não tem como dizer que desistiu. Isso não costuma importar: uma trava é segurada por pouco tempo. Esperar um canal ou dormir de dentro da closure é permitido, e faz todos os outros esperarem junto."
-msgstr "Mientras una tarea espera un bloqueo, su hilo ejecuta otras. La que lleva más tiempo esperando es la siguiente. `workers.stop()` no interrumpe esa espera, porque `lock` siempre ejecuta el closure y no tiene cómo decir que desistió. Eso no suele importar: un bloqueo se retiene poco tiempo. Esperar un canal o dormir dentro du closure está permitido, y hace esperar también a todas las demás."
-
-#: src/ch26-concorrencia.md
 msgid "O erro aparece mesmo que as duas funções nunca tenham rodado ao mesmo tempo num teste, e vale para uma volta de qualquer tamanho: a primeira antes da segunda, a segunda antes da terceira e a terceira antes da primeira."
 msgstr "El error aparece aunque las dos funciones nunca se hayan ejecutado al mismo tiempo en una prueba, y vale para un ciclo de cualquier tamaño: el primero antes del segundo, el segundo antes del tercero y el tercero antes del primero."
 
@@ -22827,3 +22823,7 @@ msgstr "`E0513`"
 #: src/ap-c-erros.md
 msgid "Um `spawn` num grupo supervisionado"
 msgstr "Un `spawn` en un grupo supervisado"
+
+#: src/ch26-concorrencia.md
+msgid "Enquanto uma tarefa espera uma trava, a thread dela roda outras. Uma trava que fica livre é de quem a pedir primeiro, e uma tarefa que já está rodando pode passar na frente de quem espera, porque acordar a outra leva tempo. Isso tem um limite: quem espera há mais de 1 ms recebe a trava antes de todos, e assim ninguém espera para sempre. `workers.stop()` não interrompe essa espera, porque `lock` sempre roda a closure e não tem como dizer que desistiu. Isso não costuma importar: uma trava é segurada por pouco tempo. Esperar um canal ou dormir de dentro da closure é permitido, e faz todos os outros esperarem junto."
+msgstr "Mientras una tarea espera un bloqueo, su hilo ejecuta otras. Un bloqueo que queda libre es de quien lo pide primero, y una tarea que ya se está ejecutando puede pasar delante de la que espera, porque despertar a la otra lleva tiempo. Esto tiene un límite: la que espera desde hace más de 1 ms recibe el bloqueo antes que todas, y así ninguna espera para siempre. `workers.stop()` no interrumpe esa espera, porque `lock` siempre ejecuta el closure y no tiene cómo decir que desistió. Eso no suele importar: un bloqueo se retiene poco tiempo. Esperar un canal o dormir dentro du closure está permitido, y hace esperar también a todas las demás."
