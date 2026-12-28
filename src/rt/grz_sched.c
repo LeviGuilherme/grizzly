@@ -2094,10 +2094,6 @@ static bool grz_no_more(const grz_chan_t *c, bool sending) {
     return sending ? c->had_receiver && c->receivers == 0 : c->had_sender && c->senders == 0;
 }
 
-/* After each change, and after each wait: while there is something for who
- * waits, someone is on the way. A task that was called and took another case
- * passes the call on here. */
-
 void grz_chan_use(grz_chan_t *c, void *data, size_t cap, size_t size, bool sender) {
     grz_sched_t *kin = grz_me()->task->kin;
     grz_lock(&c->lock);
@@ -2146,9 +2142,10 @@ static bool grz_chan_move(grz_chan_t *c, void *value, bool send) {
     }
     return true;
 }
-/* Under the lock of the channel: does for the tasks that wait what they wait
- * for, and calls them. To call them first, each to try by itself, takes one
- * more turn at the lock for each value. */
+/* Under the lock of the channel, after each change and after each wait: does
+ * for the tasks that wait what they wait for, and calls them. To call them
+ * first, each to try by itself, takes one more turn at the lock for each
+ * value. */
 static void grz_chan_tell(grz_chan_t *c) {
     for (;;) {
         bool send = !(c->receiving.first && c->len > 0);
