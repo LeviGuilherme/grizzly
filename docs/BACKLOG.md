@@ -2570,6 +2570,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-28, specs/034-the-command
 - **Description**: With no C compiler on the machine, the box of the finish page, checked by default, downloads and installs the Clang even in silent mode, where nobody sees it. The box is only for the wizard. Found by the test of grizzly toolchain in installer/test/setup-exe.ps1, which now holds it.
+
 ### FEAT-039: Supervised groups and --schedules
 - **Priority**: medium
 - **Epic**: EPIC-007
@@ -2595,3 +2596,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-28, this pull request
 - **Description**: Found by the owner on 2026-12-27: in VS Code, the variants of an enum, On and Level(u8 percent), had the color of a type where they are declared and that of an enum member where they are used. The TextMate grammar tried the rule of type names first, so a method with a capital also had the color of a type, and a function with generic parameters had the color of a variable. Decided with the owner: every variant, with or without data, has the color of an enum member in both places, and the color of a function is only for functions. The type of a module (gauge.Level), which had the color of an enum member, has the color of a type. The book's highlighter follows.
+
+### IMP-097: format writes its pieces to the sink of its statement, not through the pointer all printing shares
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-28
+- **Plan**: grizzly_format_writes_through_its_own_sink
+- **Closed**: 2026-12-28, the grz_into_ writers and the emitter of format; text_build 152 to 101 instructions for each item
+- **Description**: Measured on 2026-12-28 on text_build after IMP-094 with callgrind: 152 instructions for each item, 64 of them writing the number and the comma into the small text. Every write of format went through grz_sink, a pointer the whole program shares, so the C compiler kept the sink's length, room and count in memory and tested the pointer again at each piece. With writers that receive the sink of the statement the item costs 101 instructions and text_build goes from 0.132 s to 0.117 s locally. A piece that a function of the program writes (an enum, a show) keeps the shared pointer. What is left against Blood 0.0.23 is spread over the checked sums and slices of the two appends and the digits (IMP-095).

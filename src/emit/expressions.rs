@@ -470,10 +470,21 @@ impl FnEmitter<'_> {
                 self.line(&format!(
                     "grz_sink_t {sink} = {{ {buf}, {n}, 0, false, 0 }};"
                 ));
-                self.line(&format!("grz_sink_t *{prev} = grz_sink;"));
-                self.sink_on = Some(format!("grz_sink = &{sink};"));
+                // Pieces the runtime writes go to the sink of this statement
+                // by its name, so the C compiler keeps its length and room
+                // in registers; the sink all printing shares is set only for
+                // a piece that a function of the program writes.
+                let direct = direct_pieces(print);
+                if direct {
+                    self.sink_direct = Some(sink.clone());
+                } else {
+                    self.line(&format!("grz_sink_t *{prev} = grz_sink;"));
+                    self.sink_on = Some(format!("grz_sink = &{sink};"));
+                }
                 self.expr(print);
-                self.line(&format!("grz_sink = {prev};"));
+                if !direct {
+                    self.line(&format!("grz_sink = {prev};"));
+                }
                 let r = self.temp(&e.ty, &format!("grz_zero_{}()", c_type(self.sigs, &e.ty)));
                 self.line(&format!("if ({sink}.full) {{"));
                 self.indent += 1;
@@ -977,6 +988,7 @@ impl FnEmitter<'_> {
                 if let Some(on) = self.sink_on.take() {
                     self.line(&on);
                 }
+                let direct = self.sink_direct.take();
                 // With tasks, what one call writes is not mixed with what
                 // another task does (Chapter 26).
                 let whole = uses_tasks(self.sigs);
@@ -988,7 +1000,12 @@ impl FnEmitter<'_> {
                     match p {
                         FmtPart::Text(t) => {
                             let lit = c_string(t);
-                            self.line(&format!("grz_print_text({lit}, {});", t.len()));
+                            match &direct {
+                                Some(k) => {
+                                    self.line(&format!("grz_into_text(&{k}, {lit}, {});", t.len()))
+                                }
+                                None => self.line(&format!("grz_print_text({lit}, {});", t.len())),
+                            }
                         }
                         FmtPart::Value(_, form) => {
                             let (ty, s) = vals.next().expect("one value per part");
@@ -996,7 +1013,12 @@ impl FnEmitter<'_> {
                                 self.line(&format!("{s};"));
                                 continue;
                             }
-                            let call = print_form(self.sigs, &ty, &s, *form, "print");
+                            let call =
+                                match &direct {
+                                    Some(k) => print_form(self.sigs, &ty, &s, *form, "into")
+                                        .replacen('(', &format!("(&{k}, "), 1),
+                                    None => print_form(self.sigs, &ty, &s, *form, "print"),
+                                };
                             self.line(&call);
                         }
                     }
@@ -1415,7 +1437,10 @@ impl FnEmitter<'_> {
         let failed = self.fresh("grz_ff");
         self.line(&format!("size_t {start} = 0;"));
         self.line(&format!("grz_sink_t {sink} = {{0}};"));
-        self.line(&format!("grz_sink_t *{prev} = grz_sink;"));
+        let direct = direct_pieces(print);
+        if !direct {
+            self.line(&format!("grz_sink_t *{prev} = grz_sink;"));
+        }
         self.line(&format!("int {pass} = 0;"));
         self.line(&format!("size_t {first} = 0;"));
         self.line(&format!("bool {failed} = false;"));
@@ -1428,11 +1453,21 @@ impl FnEmitter<'_> {
         // Taking the values may change the text, so where it ends is read
         // after them.
         self.sink_on = Some(format!(
-            "{start} = {p}.{cn}; {sink} = (grz_sink_t){{ {p}.{dn}.ptr ? {p}.{dn}.ptr + {start} : NULL, {p}.{dn}.len - {start}, 0, false, 0 }}; for (;;) {{ grz_sink = &{sink};"
+            "{start} = {p}.{cn}; {sink} = (grz_sink_t){{ {p}.{dn}.ptr ? {p}.{dn}.ptr + {start} : NULL, {p}.{dn}.len - {start}, 0, false, 0 }}; for (;;) {{{}",
+            if direct {
+                String::new()
+            } else {
+                format!(" grz_sink = &{sink};")
+            }
         ));
+        if direct {
+            self.sink_direct = Some(sink.clone());
+        }
         self.sink_own = Some((own.clone(), format!("{p}.{dn}")));
         self.expr(print);
-        self.line(&format!("grz_sink = {prev};"));
+        if !direct {
+            self.line(&format!("grz_sink = {prev};"));
+        }
         self.line(&format!("if (!{sink}.full || {pass} == 1) break;"));
         self.line(&format!("{pass} = 1;"));
         self.line(&format!("{first} = {sink}.len;"));
@@ -1904,4 +1939,20 @@ impl FnEmitter<'_> {
             _ => format!("({av} {} {bv})", op.symbol()),
         }
     }
+}
+
+/// Whether every piece of a `format` is written by the runtime, and so can
+/// go to the sink of its statement by name.
+fn direct_pieces(print: &TExpr) -> bool {
+    let TExprKind::Print { newline, parts } = &print.kind else {
+        return false;
+    };
+    !*newline
+        && parts.iter().all(|p| match p {
+            FmtPart::Text(_) => true,
+            FmtPart::Value(v, _) => matches!(
+                v.ty,
+                Ty::Int(_) | Ty::Bool | Ty::Rune | Ty::Float(_) | Ty::Slice(..)
+            ),
+        })
 }
