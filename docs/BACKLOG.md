@@ -468,13 +468,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Measure what profile-guided optimization gives on the performance suite through the LLVM path before promising it as one command. specs/performance-path.md, stage 13.
 
-### IMP-022: Task programs against Go in the performance suite
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-14, performance path decision
-- **Plan**: -
-- **Description**: Start and join many tasks, two tasks exchanging through a channel, one producer with many workers, and many idle tasks (memory), written in Grizzly and Go, with sensor-pipeline and counter-server. specs/performance-path.md, A1; ADR-0017. Its numbers for the memory of an idle task decide whether compiling a task as a state machine, as an optional attribute, is ever reopened (dropped in ADR-0017).
-
 ### IMP-023: A network server under load, with latency and memory in the runner
 - **Priority**: medium
 - **Status**: open
@@ -651,13 +644,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: module.Type.function(...) is E0201 and needs the type imported by name; Box<u32>.make(...) has no way to be written. Both are the natural form of a constructor.
 
-### IMP-067: The compiler fuzzer writes programs that mix owners and references
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-24
-- **Plan**: -
-- **Description**: The fuzzer of the integration round changes programs that exist, and never found the defects of BUG-050 to BUG-055. A generator that writes lists, texts, slices, closures, iterators and values with no name, drops the lines the compiler refuses and runs what is left with the sanitizers found them in minutes. Bring it to tests/fuzz.
-
 ### IMP-078: ring_buffer behind Rust on AMD and arm64, and hailstone on some machines
 - **Priority**: medium
 - **Status**: open
@@ -711,14 +697,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Before the launch the language is present in the places a developer tries one without installing it or installs it the usual way. Compiler Explorer lists Grizzly with the C it emits; this needs a pull request in that project's repository, which only the owner opens or authorizes (AGENTS.md, section 3). The VS Code extension is published on the Marketplace and on Open VSX at every release; publishing is manual today (editors/vscode/PUBLISHING.md), so confirm it is published and make the release workflow do it. A package in the AUR, next to Homebrew, winget and .deb (FEAT-052). Each place links to grizzly-lang.org (FEAT-115).
 
-### IMP-088: A lock that many tasks want, near the speed of Go's
-- **Priority**: medium
-- **Epic**: EPIC-007
-- **Status**: open
-- **Found**: 2026-12-27, plan grizzly_shared_data, owner's request
-- **Plan**: -
-- **Description**: With four tasks at one lock, Grizzly takes 118.6 ns and Go 86.8 ns, because the lock always goes to who has waited longest. Try in the plan of the measures what Go does: a task that runs takes a lock that is free, and the queue is the rule only when someone has waited for more than 1 ms. Nobody waits for ever, but the rule of Chapter 26 (who waits longest is next) and ADR-0057 change, so the numbers go to the owner before the change is made.
-
 ### IMP-093: The map with an allocator uses a smaller table and starts with room for 16 pairs
 - **Priority**: medium
 - **Status**: planned
@@ -739,6 +717,22 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-27
 - **Plan**: -
 - **Description**: Radar of the owner's goal of 2026-12-27, to be ahead of Rust and Blood in every program of the suite. On a hosted runner loop_runtime runs at 1.05 times C in Grizzly and at 0.99 in Blood 0.0.23, and at 1.35 in Rust: the cause in Grizzly is the bounds check that C does not make, and how Blood's check costs nothing is not known yet; read the code both compilers generate for the loop. text_build is 3% behind Rust (0.177 s against 0.172 s), to be measured again after IMP-094. Every other program is level with or ahead of Rust, and ahead of or level with Blood except map_lookup (IMP-092, IMP-093) and text_build (IMP-094, IMP-095).
+
+### IMP-099: Several tasks at one small channel, as fast as Go's
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: open
+- **Found**: 2026-12-28, plan grizzly_measures, sensor_pipeline
+- **Plan**: -
+- **Description**: Two tasks that send to one channel of 4 take 1.7 times Go's time with four processors, and the same time with one or two: the tasks spread over the threads and meet at the lock of the channel. To look for work for 5 microseconds and not 20 gives 1.6 times and makes short tasks slower.
+
+### IMP-100: Thousands of tasks asleep, as fast to start as Go's
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: open
+- **Found**: 2026-12-28, plan grizzly_measures, task_idle
+- **Plan**: -
+- **Description**: Starting 20,000 tasks that sleep takes 0.96 s against 0.55 s in Go, though less memory: each stack is mapped by the system one at a time. To map several at once, or to keep the ones that ended for the next tasks, is what to measure first.
 
 ## Adjustments
 
@@ -2596,6 +2590,81 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-28, this pull request
 - **Description**: Found by the owner on 2026-12-27: in VS Code, the variants of an enum, On and Level(u8 percent), had the color of a type where they are declared and that of an enum member where they are used. The TextMate grammar tried the rule of type names first, so a method with a capital also had the color of a type, and a function with generic parameters had the color of a variable. Decided with the owner: every variant, with or without data, has the color of an enum member in both places, and the color of a function is only for functions. The type of a module (gauge.Level), which had the color of an enum member, has the color of a type. The book's highlighter follows.
+
+### BUG-068: A text shown and changed in the same line reads memory that was released
+- **Severity**: critical
+- **Status**: done
+- **Found**: 2026-12-28, the programs of tests/fuzz/owners.py, plan grizzly_measures
+- **Plan**: -
+- **Closed**: 2026-12-28, plan grizzly_measures
+- **Description**: io.println("{} {}", t, grow(&t)) was accepted: only the text itself was copied when its turn came, and the block it points to was read after grow had freed it. The same for a text in an assert or a format, for an element or a field, and for a type whose show writes what it refers to. Every version up to v0.6.0 has it. The line is E0501 now.
+
+### IMP-098: The two programs of tasks of the book were four and eleven times behind Go
+- **Priority**: high
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-28, plan grizzly_measures
+- **Plan**: grizzly_measures
+- **Closed**: 2026-12-28, plan grizzly_measures
+- **Description**: Found by the programs of IMP-022. A select with a limit of time called a thread each time it waited; each line read wrote out what was pending and lent the thread, though the line was already in the buffer; a task that waited at a channel was called to try again, not with its value; and the only task of a thread was taken by another. The counter server went from 1.15 s to 0.27 s (Go 0.29) and the sensor pipeline from 9.6 s to 1.3 s (Go 0.75). A program without tasks that answers a file of commands is ten times faster too.
+
+### BUG-070: A change through a reference, or by a closure, is not seen by the rest of the same line
+- **Severity**: critical
+- **Status**: done
+- **Found**: 2026-12-28, an hour of tests/fuzz/owners.py, plan grizzly_measures
+- **Plan**: -
+- **Closed**: 2026-12-28, plan grizzly_measures
+- **Description**: With ref Text r = &t, r.append(t.trim()) was accepted, and append read the block it had just freed. The same for a closure that changes a list, called in the position of that list, or in a line that shows a part of what it changes. The checker looked at the references used on later lines, and at a change made by name in the same one, never at a change made through a reference. Every version up to v0.6.0 has it. The line is E0501 now.
+
+### BUG-071: A closure or a value that reaches a place in two ways, one of them for writing, is accepted
+- **Severity**: critical
+- **Status**: done
+- **Found**: 2026-12-28, v0.6.0
+- **Plan**: -
+- **Closed**: 2026-12-28, plan grizzly_measures
+- **Description**: `x => x + sum(l[0..1], grow(&r))`, with `r = &l`, and a struct of a closure that changes `l` beside a slice of `l`: the parts are used in turns later, so a safe program reads a freed block. Found by the generator of programs after 49 minutes.
+
+### BUG-072: A reference changes what a name of the same condition refers to
+- **Severity**: critical
+- **Status**: done
+- **Found**: 2026-12-28, v0.6.0
+- **Plan**: -
+- **Closed**: 2026-12-28, plan grizzly_measures
+- **Description**: `if (head(l) is some s && grow(&r) == 7) { ... s[0] ... }`, with `r = &l`, or with a closure that changes `l`: `s` is read after its block was freed. The change with `&l` itself was refused. Found while BUG-071 was corrected.
+
+### IMP-022: Task programs against Go in the performance suite
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: grizzly_measures
+- **Closed**: 2026-12-28, plan grizzly_measures
+- **Description**: Start and join many tasks, two tasks exchanging through a channel, one producer with many workers, and many idle tasks (memory), written in Grizzly and Go, with sensor-pipeline and counter-server. specs/performance-path.md, A1; ADR-0017. Its numbers for the memory of an idle task decide whether compiling a task as a state machine, as an optional attribute, is ever reopened (dropped in ADR-0017).
+
+### IMP-067: The compiler fuzzer writes programs that mix owners and references
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-24
+- **Plan**: grizzly_measures
+- **Closed**: 2026-12-28, plan grizzly_measures
+- **Description**: The fuzzer of the integration round changes programs that exist, and never found the defects of BUG-050 to BUG-055. A generator that writes lists, texts, slices, closures, iterators and values with no name, drops the lines the compiler refuses and runs what is left with the sanitizers found them in minutes. Bring it to tests/fuzz.
+
+### IMP-088: A lock that many tasks want, near the speed of Go's
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-27, plan grizzly_shared_data, owner's request
+- **Plan**: grizzly_measures
+- **Closed**: 2026-12-28, plan grizzly_measures
+- **Description**: With four tasks at one lock, Grizzly takes 118.6 ns and Go 86.8 ns, because the lock always goes to who has waited longest. Try in the plan of the measures what Go does: a task that runs takes a lock that is free, and the queue is the rule only when someone has waited for more than 1 ms. Nobody waits for ever, but the rule of Chapter 26 (who waits longest is next) and ADR-0057 change, so the numbers go to the owner before the change is made.
+
+### IMP-101: A program with tasks prints at the speed of one without
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-28, plan grizzly_the_command, measures of the stage
+- **Plan**: grizzly_measures
+- **Closed**: 2026-12-28, plan grizzly_measures
+- **Description**: Five million lines take 0.22 s in a program that uses std.task and 0.08 s in one that does not, because each call joins its text in a buffer of the task before it is written.
 
 ### IMP-097: check --traps on a folder says which files it left out
 - **Priority**: medium

@@ -1,0 +1,47 @@
+// What a closure captures and the parts of a value may refer to the same place
+// when none of them changes it, and to an arena in any case (BUG-071).
+// expect-exit: 0
+// expect-stdout:
+// 5 5
+// 6
+// 1
+// 4 3
+
+import std.io;
+import std.list: List;
+import std.mem;
+
+struct Views {
+    const u32[] all;
+    const u32[] first;
+}
+
+struct Lists {
+    List<u32> a;
+    List<u32> b;
+}
+
+u32 add(ref List<u32> l, u32 x) {
+    try l.push(x) else { return 0; }
+    return x;
+}
+
+void main() {
+    u8[1000] room = {};
+    mem.Arena arena = mem.arena(&room);
+    List<u32> a = list.new(arena);
+    List<u32> b = list.new(arena);
+    _ = add(&a, 5);
+    Views views = { .all = a[0..a.len()], .first = a[0..1] };
+    io.println("{} {}", views.all[0], views.first[0]);
+    const u32[] seen = a[0..1];
+    u32 fn(u32) both = x => x + seen[0] * u32(a.len());
+    io.println("{}", both(1));
+    // The two lists have their blocks in one arena.
+    u32 fn(u32) into = x => add(&b, x) * u32(a.len());
+    io.println("{}", into(1));
+    u32 fn(u32) twice = x => into(x) + into(1);
+    u32 three = twice(3);
+    Lists lists = { .a = a, .b = b };
+    io.println("{} {}", three, lists.b.len());
+}

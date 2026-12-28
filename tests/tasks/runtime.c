@@ -40,7 +40,7 @@ static void open_channel(grz_chan_t *c, int64_t *data, size_t cap, int ends) {
 }
 
 /* A lock that many want at once protects a sum, and who waits for it the
- * longest is the next that has it. */
+ * longest is the first that is called. */
 static grz_guard_t guard;
 static long guarded;
 static void take_often(void *env) {

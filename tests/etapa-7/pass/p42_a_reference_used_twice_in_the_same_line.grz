@@ -1,0 +1,73 @@
+// A line may use the same reference, or the same closure, more than once: each
+// part ends before the next one, and what it gave is a copy (BUG-070).
+// expect-exit: 0
+// expect-stdout:
+// 14 12
+// 7 9
+// 8 8
+// 2 1 2
+// abcabc 2
+
+import std.io;
+import std.list: List;
+import std.mem;
+import std.text: Text;
+
+u32 three(u32 a, u32 b, u32 c) {
+    return a * 100 + b * 10 + c;
+}
+
+u32 twice(u32 fn(u32) f) {
+    return f(1) + f(2);
+}
+
+u32 size(const ref Text t) {
+    return u32(t.len());
+}
+
+u32 add(ref Text t) {
+    try t.append("x") else { return 0; }
+    return 1;
+}
+
+usize copy(ref List<u32> to, const ref List<u32> from) {
+    for (x in from) {
+        try to.push(x) else { return 0; }
+    }
+    return to.len();
+}
+
+void main() {
+    u32 all = 0;
+    u32 fn(u32) f = x => {
+        all += x;
+        return all;
+    };
+    io.println("{} {}", three(0, f(1), f(f(1))), twice(f));
+    Text<16> t = "abcdefg";
+    ref Text<16> r = &t;
+    r.clear();
+    try r.append("abcdefg") else { return; }
+    io.println("{} {}", r.len(), r.len() + 2);
+    List<u32> l = list.new(mem.heap);
+    try l.push(8) else { return; }
+    ref List<u32> same = &l;
+    try same.push(l[0]) else { return; }
+    io.println("{} {}", l[0], l[1]);
+
+    // Two lists of one arena are not references to each other.
+    u8[1000] room = {};
+    mem.Arena arena = mem.arena(&room);
+    List<u32> a = list.new(arena);
+    List<u32> b = list.new(arena);
+    try b.push(2) else { return; }
+    try a.add_all(b.iter()) else { return; }
+    io.println("{} {} {}", b[0], b.len(), copy(&a, b));
+    Text one = text.new(arena);
+    Text two = text.new(arena);
+    try one.append("abc") else { return; }
+    try two.append(one) else { return; }
+    try two.append(one.trim()) else { return; }
+    ref Text again = &one;
+    io.println("{} {}", two, size(two) / 3 * add(&again));
+}

@@ -112,7 +112,8 @@ def with_checks(files):
     sizes = {w for body in files.values() for w in re.findall(r"\bgrz_(?:room|need)_\w+", body)}
     files["grz_sched.c"] += "".join(f"const size_t {w} = {1024 if 'room' in w[:8] else 0};\n" for w in sorted(sizes))
     grows = re.compile(r"= (\w+_(?:resize|hid_more|_qmore|grow|List_\w+_insert)(?:_at)?\(.*\));")
-    calm = r"= ({ int c = grz_calm; grz_calm = 1; __auto_type r = \1; grz_calm = c; r; });"
+    # The wrapper has names that the cases do not use for their variables.
+    calm = r"= ({ int grz_was = grz_calm; grz_calm = 1; __auto_type grz_got = \1; grz_calm = grz_was; grz_got; });"
     for name in files:
         if name.endswith(".c") and name != "grz_sched.c":
             files[name] = grows.sub(calm, files[name])

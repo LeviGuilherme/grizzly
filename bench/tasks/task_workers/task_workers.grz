@@ -1,0 +1,59 @@
+// One producer and four workers: each value takes about half a microsecond of
+// work, and the workers send what they found to `main`.
+import std.io;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+
+struct Producer : task.Job {
+    u32 times;
+    Sender<u32> output;
+
+    void run(Self producer) {
+        for (i in 0..producer.times) {
+            if (!producer.output.send(i)) {
+                return;
+            }
+        }
+    }
+}
+
+struct Worker : task.Job {
+    Receiver<u32> input;
+    Sender<u32> output;
+
+    void run(Self worker) {
+        u32 found = 0;
+        while (worker.input.receive() is some v) {
+            u32 x = v | 1;
+            for (_ in 0..256) {
+                x = x ^ (x << 13);
+                x = x ^ (x >> 17);
+                x = x ^ (x << 5);
+            }
+            if (x % 3 == 0) {
+                found += 1;
+            }
+        }
+        _ = worker.output.send(found);
+    }
+}
+
+void main() {
+    u32 times = io.ask_u32("");
+    Channel<u32, 64> values = {};
+    Channel<u32, 4> results = {};
+    task.Group group = task.group();
+    Producer producer = { .times = times, .output = values.sender() };
+    group.start(producer);
+    for (_ in 0..4) {
+        Worker worker = { .input = values.receiver(), .output = results.sender() };
+        group.start(worker);
+    }
+    group.join();
+    Receiver<u32> found = results.receiver();
+    u32 sum = 0;
+    while (found.receive() is some n) {
+        sum += n;
+    }
+    io.println("{sum}");
+}

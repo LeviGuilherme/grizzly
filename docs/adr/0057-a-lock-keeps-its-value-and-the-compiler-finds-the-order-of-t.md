@@ -8,7 +8,7 @@ subsystems: [compiler, runtime]
 supersedes: []
 superseded_by: []
 amends: []
-amended_by: []
+amended_by: [64]
 ---
 
 # ADR-0057: A lock keeps its value, and the compiler finds the order of the locks of the whole program

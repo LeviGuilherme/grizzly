@@ -1,0 +1,52 @@
+// The name a condition gives to a part of a value is a reference from there to
+// the end of the block: no reference and no closure of the same condition may
+// change that value (BUG-072).
+// expect-error: E0501 @ 25
+// expect-error: E0501 @ 32
+// expect-error: E0501 @ 39
+// expect-error: E0501 @ 46
+
+import std.io;
+import std.list: List;
+
+u32 grow(ref List<u32> l) {
+    for (_ in 0..40) {
+        try l.push(1) else { return 0; }
+    }
+    return 7;
+}
+
+const u32[]? head(const u32[] xs) {
+    return xs[0..1];
+}
+
+void used_in_the_block(ref List<u32> l) {
+    ref List<u32> r = &l;
+    if (head(l) is some s && grow(&r) == 7) {
+        io.println("{}", s[0]);
+    }
+}
+
+void used_in_the_condition(ref List<u32> l) {
+    ref List<u32> r = &l;
+    if (head(l) is some s && grow(&r) == 7 && s[0] == 5) {
+        io.println("yes");
+    }
+}
+
+void by_a_closure(ref List<u32> l) {
+    u32 fn() f = () => grow(&l);
+    if (head(l) is some s && f() == 7) {
+        io.println("{}", s[0]);
+    }
+}
+
+void in_a_while(ref List<u32> l) {
+    ref List<u32> r = &l;
+    while (head(l) is some s && grow(&r) == 7) {
+        io.println("{}", s[0]);
+        break;
+    }
+}
+
+void main() {}

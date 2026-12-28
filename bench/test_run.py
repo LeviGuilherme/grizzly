@@ -53,6 +53,34 @@ class Table(unittest.TestCase):
         self.assertNotIn("slower", text)
 
 
+class Tasks(unittest.TestCase):
+    """The programs of tasks have Go in the place of C."""
+
+    def rows(self, ratio):
+        return [{"name": "p", "rows": [
+            {"lang": "go", "median_s": 1.0, "iqr_s": 0.0, "ratio_go": 1.0},
+            {"lang": "grizzly", "median_s": ratio, "iqr_s": 0.0, "ratio_go": ratio},
+        ]}]
+
+    def test_go_comes_first(self):
+        self.assertEqual([v.lang for v in run.versions_for({"cxx": ["c++"], "go": ["go"]}, "go")], ["go", "grizzly"])
+
+    def test_the_ratio_is_to_go(self):
+        text = run.table(self.rows(2.5), {"tasks": self.rows(2.0)}, "go")
+        self.assertIn("/ Go before", text)
+        self.assertIn("slower", text)
+
+    def test_nothing_without_go(self):
+        self.assertEqual(run.tasks({"cc": ["cc"]}, None, 1, True), [])
+
+    def test_each_program_is_in_both_languages(self):
+        for program in run.programs_in(run.TASKS, None):
+            self.assertTrue((program / "input.py").exists(), program.name)
+            for v in run.versions_for({}, "go"):
+                for source in run.sources(program, v):
+                    self.assertTrue(source.exists(), source)
+
+
 def folder(test, *names):
     """A program folder `prog` with empty files, removed after the test."""
     tmp = tempfile.TemporaryDirectory()

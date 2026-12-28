@@ -1,0 +1,43 @@
+// A change in a condition is accepted when the name taken before it is used no
+// more, and when it is made before the name is taken (BUG-072).
+// expect-exit: 0
+// expect-stdout:
+// changed after
+// 5
+// 47
+
+import std.io;
+import std.list: List;
+import std.mem;
+
+u32 grow(ref List<u32> l) {
+    for (_ in 0..40) {
+        try l.push(1) else { return 0; }
+    }
+    return 7;
+}
+
+const u32[]? head(const u32[] xs) {
+    return xs[0..1];
+}
+
+void main() {
+    mem.Heap heap = {};
+    List<u32> l = list.new(heap);
+    if (grow(&l) != 7) {
+        return;
+    }
+    l[0] = 5;
+    ref List<u32> r = &l;
+    if (head(l) is some s && s[0] == 5 && grow(&r) == 7) {
+        io.println("changed after");
+    }
+    ref List<u32> again = &l;
+    if (grow(&again) == 7 && head(l) is some s && s[0] == 5) {
+        io.println("{}", s[0]);
+    }
+    u32 fn(u32) f = x => x * 8 + grow(&l);
+    if (head(l) is some s && f(s[0]) == 47) {
+        io.println("47");
+    }
+}
