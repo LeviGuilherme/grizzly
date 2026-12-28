@@ -1,0 +1,17 @@
+// Chapter 26, rule 6: a task that fails could leave what it was lent half
+// changed.
+//
+// expect-error: E0513 @ 12
+// expect-errors: 1
+import std.io;
+import std.task;
+
+void main() {
+    i32 total = 0;
+    task.Supervised workers = task.supervised();
+    workers.spawn(() => {
+        total += 1;
+    });
+    workers.join();
+    io.println("{total}");
+}

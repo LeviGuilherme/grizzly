@@ -16,6 +16,8 @@ enum Does {
     Receive(String),
     /// The value that was sent, when it has to be left empty.
     Send(Option<TExpr>),
+    /// The failure that arrived, by its name.
+    Failed(String),
     /// `ticker.tick()`, which no longer waits, and moves to the next one.
     Tick(Expr),
     Nothing,
@@ -127,9 +129,9 @@ impl Checker<'_> {
                 body.extend(self.scoped_block(&c.body));
                 body
             }
-            Does::Receive(held) => {
+            Does::Receive(held) | Does::Failed(held) => {
                 let ExprKind::Is(_, pattern) = &c.cond.kind else {
-                    unreachable!("a `receive` has a pattern")
+                    unreachable!("what arrives has a pattern")
                 };
                 // No one wrote these names, so they have no place.
                 let nowhere = Span::new(at.file, at.lo as usize, at.lo as usize);
@@ -219,6 +221,7 @@ impl Checker<'_> {
         let kind = self.library_type(&end.ty);
         let does = match (kind.as_deref(), name) {
             (Some("Receiver"), "receive")
+            | (Some("Supervised"), "failed")
             | (Some("Sender"), "send")
             | (Some("Timer"), "done")
             | (Some("Ticker"), "tick") => name,
@@ -259,16 +262,17 @@ impl Checker<'_> {
             });
         }
         let state = field(0, self.sigs);
-        let inst = self.sigs.structs[s.0].inst?;
-        let GenArg::Ty(elem) = self.sigs.instances[inst].args[0].clone() else {
-            unreachable!("an end of a channel has the type of its values")
-        };
         let lend = |t: TExpr| {
             let ty = Ty::Ref(Box::new(t.ty.clone()), true);
             texpr(TExprKind::Borrow(Box::new(t)), ty, at)
         };
-        if does == "receive" {
-            let ty = Ty::Opt(Box::new(elem));
+        // What arrives is the value of the method's `T?`.
+        let gives = match does {
+            "send" => None,
+            _ => self.sigs.method_of(&end.ty, does),
+        };
+        if let Some(f) = gives {
+            let ty = self.sigs.fns[f].ret.clone();
             let name = format!("#held{k}");
             let id = self.unnamed(&name, ty.clone(), at);
             let none = texpr(TExprKind::NoneValue, ty.clone(), at);
@@ -276,9 +280,16 @@ impl Checker<'_> {
             let held = lend(texpr(TExprKind::Local(id), ty, at));
             return Some(Ready {
                 args: [state, held, flag(false)],
-                does: Does::Receive(name),
+                does: match does {
+                    "failed" => Does::Failed(name),
+                    _ => Does::Receive(name),
+                },
             });
         }
+        let inst = self.sigs.structs[s.0].inst?;
+        let GenArg::Ty(elem) = self.sigs.instances[inst].args[0].clone() else {
+            unreachable!("an end of a channel has the type of its values")
+        };
         let value = self.expr(&args[0], Some(&elem));
         let value = self.coerce(value, &elem, args[0].span);
         if value.ty.is_error() {
@@ -300,12 +311,12 @@ impl Checker<'_> {
         })
     }
 
-    /// The name of a type of `std.sync` or `std.time`, without its arguments.
+    /// The name of a type of `std.sync`, `std.time` or `std.task`, without its arguments.
     fn library_type(&self, ty: &Ty) -> Option<String> {
         let Ty::Struct(s) = ty else { return None };
         let info = &self.sigs.structs[s.0];
         let module = self.sigs.modules[info.module].key.as_str();
-        matches!(module, "std.sync" | "std.time").then(|| match info.inst {
+        matches!(module, "std.sync" | "std.time" | "std.task").then(|| match info.inst {
             Some(i) => {
                 let t = self.sigs.instances[i].template;
                 crate::modules::plain_name(&self.sigs.templates[t].name).to_string()
@@ -317,11 +328,11 @@ impl Checker<'_> {
     /// `is some x` and `else` go with a channel, and only with one.
     fn case_parts(&mut self, c: &ast::SelectCase, pattern: bool, call: &str) -> Option<()> {
         let at = c.cond.span;
-        let receives = call == "receive";
-        let channel = receives || call == "send";
+        let channel = matches!(call, "receive" | "send");
+        let receives = matches!(call, "receive" | "failed");
         // A program being written may not have its `else` yet.
         if channel && c.els.is_none() && !crate::names::has_cursor() {
-            let gives = if receives {
+            let gives = if call == "receive" {
                 "`receive` can also give `none`"
             } else {
                 "`send` can also give `false`"
@@ -340,10 +351,16 @@ impl Checker<'_> {
         let d = if receives && !pattern {
             Diagnostic::new("E0201", at, "this case does not keep the value it receives")
                 .label("a value arrives here")
-                .help("name it, as in `case input.receive() is some value { ... }`")
+                .help(format!(
+                    "name it, as in `case x.{call}() is some value {{ ... }}`"
+                ))
         } else if pattern && !receives {
-            Diagnostic::new("E0201", at, "only a `receive` has a value to compare")
-                .label("nothing arrives here")
+            Diagnostic::new(
+                "E0201",
+                at,
+                "only a `receive` or a `failed` has a value to compare",
+            )
+            .label("nothing arrives here")
         } else if let (Some(e), false) = (&c.els, channel) {
             Diagnostic::new("E0201", e.span, "this case has one result, and no `else`")
                 .label("only the cases of a channel have an `else`")
@@ -358,7 +375,7 @@ impl Checker<'_> {
         self.diags.push(
             Diagnostic::new("E0201", at, "a `select` cannot wait for this")
                 .label("not one of the waits")
-                .help("a case is `input.receive() is some x`, `output.send(x)`, `timer.done()`, `ticker.tick()` or `task.stopped()`"),
+                .help("a case is `input.receive() is some x`, `output.send(x)`, `timer.done()`, `ticker.tick()`, `workers.failed() is some x` or `task.stopped()`"),
         );
         None
     }

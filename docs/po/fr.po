@@ -3993,10 +3993,6 @@ msgid "Para as outras providências existe `defer`. Ele agenda um comando para o
 msgstr "Pour les autres mesures, il y a `defer`. Il planifie une commande pour la fin du bloc, quelle que soit la sortie :"
 
 #: src/ch12-erros.md
-msgid "Quando há mais de um `defer`, eles rodam na ordem inversa em que foram escritos, e o último agendado é o primeiro a rodar. Um trap não executa os `defer`: depois de um defeito, o programa para onde está."
-msgstr "Lorsqu'il y en a plusieurs `defer`, ils s'exécutent dans l'ordre inverse de celui dans lequel ils ont été écrits, et le dernier planifié est le premier à s'exécuter. Un trap n'exécute pas le `defer` : après un défaut, le programme s'arrête là où il est."
-
-#: src/ch12-erros.md
 msgid "Opcional, erro ou trap?"
 msgstr "Facultatif, erreur ou trap ?"
 
@@ -8479,10 +8475,6 @@ msgid "Um valor que mudou de dono não acaba ali. Quem o recebeu é que passa a 
 msgstr "Une valeur qui a changé de propriétaire ne s’arrête pas là. Celui qui l'a reçu en est responsable, et le `drop` ne s'exécute qu'une seule fois, à la fin du dernier propriétaire."
 
 #: src/ch24-pools.md
-msgid "Um trap não roda nenhum `drop`, como não roda nenhum `defer`. O programa para onde está."
-msgstr "Un trap n'exécute aucun `drop`, tout comme il n'exécute aucun `defer`. Le programme là où il se trouve."
-
-#: src/ch24-pools.md
 msgid "`Drop` ou `defer`"
 msgstr "`Drop` ou `defer`"
 
@@ -9281,10 +9273,6 @@ msgstr "Le trap `deadlock`"
 #: src/ch26-concorrencia.md
 msgid "No Capítulo 25, um dos exercícios era apagar o `workers.stop()`. Os sensores enchem o canal e ficam esperando lugar. A `main` está no `join`, esperando os sensores. Ninguém vai receber:"
 msgstr "Au chapitre 25, l'un des exercices consistait à effacer le `workers.stop()`. Les capteurs remplissent le canal et attendent de l'espace. `main` est à `join`, attendant les capteurs. Personne ne recevra :"
-
-#: src/ch26-concorrencia.md
-msgid "A detecção é por grupo. Um grupo travado é encontrado mesmo que o resto do programa continue trabalhando."
-msgstr "La détection se fait par groupe. Un groupe bloqué est détecté même si le reste du programme continue de fonctionner."
 
 #: src/ch26-concorrencia.md
 msgid "Testes com ordens controladas"
@@ -11031,16 +11019,8 @@ msgid "Um servidor que atende mil clientes, ou um equipamento com várias funç�
 msgstr "Un serveur qui sert un millier de clients, ou un équipement doté de plusieurs fonctions indépendantes, veut autre chose : qu'un défaut dans une pièce fasse tomber juste cette pièce. L'idée est utilisée depuis des décennies dans les échanges téléphoniques, en utilisant le langage Erlang : chaque tâche est isolée, et celui qui l'a créée est averti en cas d'échec et décide quoi faire."
 
 #: src/ch26-concorrencia.md
-msgid "Um grupo criado com `task.supervised()` funciona assim:"
-msgstr "Un groupe créé avec `task.supervised()` fonctionne comme ceci :"
-
-#: src/ch26-concorrencia.md
 msgid "\"o sensor falhou: {info.kind}, reiniciando\""
 msgstr "\"le capteur a échoué : {info.kind}, redémarrage\""
-
-#: src/ch26-concorrencia.md
-msgid "Quando uma tarefa de um grupo supervisionado gera um trap, só ela termina. Tudo o que era dela é encerrado como se ela tivesse retornado: os `drop` rodam, as pontas de canal se fecham. `workers.failed()` entrega as informações do trap, as mesmas que o tratador do Capítulo 12 recebe, e o programa decide. Aqui ele cria um sensor novo."
-msgstr "Lorsqu'une tâche dans un groupe supervisé génère un trap, elle ne fait que se terminer. Tout ce qui était à elle se ferme comme si elle était revenue : les `drop` tournent, les extrémités du canal se ferment. `workers.failed()` fournit les informations de trap, les mêmes que celles reçues par le gestionnaire du chapitre 12, et le programme décide. Ici, il crée un nouveau capteur."
 
 #: src/ch26-concorrencia.md
 msgid "O isolamento só é seguro porque a tarefa não divide nada. Por isso um grupo supervisionado só aceita `start`, com valores que passam a ser da tarefa. `spawn`, que empresta variáveis de quem criou o grupo, não compila nele: uma tarefa que morreu no meio de uma alteração deixaria a variável pela metade."
@@ -11081,10 +11061,6 @@ msgstr "Fermer le fil"
 #: src/ch26-concorrencia.md
 msgid "Para o programa, ou só a tarefa, à sua escolha"
 msgstr "Pour le programme, ou simplement la tâche, de votre choix"
-
-#: src/ch26-concorrencia.md
-msgid "Num grupo supervisionado, o trap de uma tarefa encerra só ela, e quem criou o grupo decide o que fazer."
-msgstr "Dans un groupe supervisé, le trap d'une tâche se termine uniquement par elle, et celui qui a créé le groupe décide quoi faire."
 
 #: src/ch29-uart-driver.md
 msgid "Ao assinar esta linha você garante duas coisas: que naquele endereço há uma porta serial com esse formato, e que nenhum outro trecho do programa vai pedir uma referência para o mesmo endereço. Na segunda o compilador ajuda: quando o endereço é uma constante, como aqui, dois pedidos pelo mesmo endereço no programa são um erro de compilação."
@@ -12591,10 +12567,6 @@ msgstr "Exécutez chaque test avec les tâches dans `n` ordres différents"
 #: src/ch34-comando.md
 msgid "`--seed n`"
 msgstr "`--seed n`"
-
-#: src/ch34-comando.md
-msgid "Repete a ordem de tarefas que fez um teste falhar"
-msgstr "Répéter l'ordre des tâches qui ont provoqué l'échec d'un test"
 
 #: src/ch34-comando.md
 msgid "`--checked`"
@@ -22657,3 +22629,75 @@ msgstr "Une tâche qui a dépassé la limite de sa pile, ou pour laquelle il n'y
 #: src/ch26-concorrencia.md
 msgid "As cem tarefas esperam ao mesmo tempo, e as pilhas de todas cabem nos 256 KiB de `space`. Com `--release` caberiam umas duzentas."
 msgstr "Les cent tâches attendent en même temps, et toutes leurs piles tiennent dans les 256 Kio de `space`. Avec `--release`, il en tiendrait environ deux cents."
+
+#: src/ch12-erros.md
+msgid "Quando há mais de um `defer`, eles rodam na ordem inversa em que foram escritos, e o último agendado é o primeiro a rodar. Um trap não executa os `defer`: depois de um defeito, o programa para onde está. A exceção são as tarefas dos grupos supervisionados, do Capítulo 26."
+msgstr "Quand il y a plusieurs `defer`, ils s'exécutent dans l'ordre inverse de celui où ils ont été écrits, et le dernier programmé est le premier à s'exécuter. Un trap n'exécute pas les `defer` : après un défaut, le programme s'arrête là où il est. L'exception est celle des tâches des groupes supervisés, au Chapitre 26."
+
+#: src/ch24-pools.md
+msgid "Um trap não roda nenhum `drop`, como não roda nenhum `defer`. O programa para onde está. A exceção são as tarefas dos grupos supervisionados, do Capítulo 26."
+msgstr "Un trap n'exécute aucun `drop`, comme il n'exécute aucun `defer`. Le programme s'arrête là où il est. L'exception est celle des tâches des groupes supervisés, au Chapitre 26."
+
+#: src/ch26-concorrencia.md
+msgid "Um grupo criado com `task.supervised()` tem um tipo próprio, `task.Supervised`, e funciona assim:"
+msgstr "Un groupe créé avec `task.supervised()` a son propre type, `task.Supervised`, et fonctionne ainsi :"
+
+#: src/ch26-concorrencia.md
+msgid "Quando uma tarefa de um grupo supervisionado gera um trap, só ela termina. A mensagem do trap é escrita como sempre, e o resto do programa continua. Tudo o que era dela é encerrado como se ela tivesse retornado: os `defer` e os `drop` rodam, do último para o primeiro, e as pontas de canal se fecham. Um grupo que ela tivesse criado para de rodar antes de ela terminar."
+msgstr "Quand une tâche d'un groupe supervisé provoque un trap, elle seule se termine. Le message du trap est écrit comme toujours, et le reste du programme continue. Tout ce qui était à elle se termine comme si elle avait retourné : les `defer` et les `drop` s'exécutent, du dernier au premier, et ses extrémités de canal se ferment. Un groupe qu'elle aurait créé cesse de s'exécuter avant qu'elle ne se termine."
+
+#: src/ch26-concorrencia.md
+msgid "`workers.failed()` entrega um `task.Failure`, com o tipo do trap em `kind`, o arquivo em `file` e a linha em `line`, e o programa decide. Aqui ele cria um sensor novo. A ponta `spare`, que `main` não usa para enviar, mantém o canal aberto entre um sensor e outro: sem ela, o canal terminaria com o sensor que falhou, e o `select` poderia sair do laço antes de saber da falha. As falhas esperam em fila, na ordem em que aconteceram, e `join` não reclama das que ninguém pediu."
+msgstr "`workers.failed()` donne un `task.Failure`, avec le type du trap dans `kind`, le fichier dans `file` et la ligne dans `line`, et le programme décide. Ici, il crée un nouveau capteur. L'extrémité `spare`, que `main` n'utilise pas pour envoyer, garde le canal ouvert entre un capteur et le suivant : sans elle, le canal se terminerait avec le capteur qui a échoué, et le `select` pourrait sortir de la boucle avant de connaître l'échec. Les échecs attendent dans une file, dans l'ordre où ils se sont produits, et `join` ne se plaint pas de ceux que personne n'a demandés."
+
+#: src/ch26-concorrencia.md
+msgid "Fora de um `select`, `failed()` espera a próxima falha, e devolve `none` quando todas as tarefas do grupo terminaram. Um laço junta todas as falhas de um trabalho dividido:"
+msgstr "En dehors d'un `select`, `failed()` attend l'échec suivant, et donne `none` quand toutes les tâches du groupe sont terminées. Une boucle rassemble tous les échecs d'un travail divisé :"
+
+#: src/ch26-concorrencia.md
+msgid "\"{info.kind} na linha {info.line}\""
+msgstr "\"{info.kind} à la ligne {info.line}\""
+
+#: src/ch26-concorrencia.md
+msgid "\"{failures} de 4 falharam\""
+msgstr "\"{failures} sur 4 ont échoué\""
+
+#: src/ch26-concorrencia.md
+msgid "Dois traps param o programa mesmo num grupo supervisionado. Um é `stack`: uma pilha que acabou não tem lugar para rodar os `drop`. O outro é `deadlock`, que é um defeito do grupo, e não de uma tarefa. Um trap dentro de um `drop` ou de um `defer` que roda por causa de outro trap também para tudo."
+msgstr "Deux traps arrêtent le programme même dans un groupe supervisé. L'un est `stack` : une pile épuisée n'a pas la place d'exécuter les `drop`. L'autre est `deadlock`, qui est un défaut du groupe, et non d'une tâche. Un trap dans un `drop` ou dans un `defer` qui s'exécute à cause d'un autre trap arrête aussi tout."
+
+#: src/ch26-concorrencia.md
+msgid "Saber o que cada tarefa possui tem um preço, pago só pelo programa que chama `task.supervised()`: cada valor com `Drop` entra numa lista enquanto existe. Na maior parte dos programas a diferença não aparece. Num laço que só enche listas ela pode chegar a um décimo do tempo."
+msgstr "Savoir ce que possède chaque tâche a un prix, payé seulement par le programme qui appelle `task.supervised()` : chaque valeur avec `Drop` entre dans une liste tant qu'elle existe. Dans la plupart des programmes, la différence ne se voit pas. Dans une boucle qui ne fait que remplir des listes, elle peut atteindre un dixième du temps."
+
+#: src/ch26-concorrencia.md
+msgid "A detecção é por grupo. Um grupo travado é encontrado mesmo que o resto do programa continue trabalhando. Se quem criou o grupo não está no `join`, a linha do trap é a que criou o grupo."
+msgstr "La détection se fait par groupe. Un groupe bloqué est trouvé même si le reste du programme continue de travailler. Si celui qui a créé le groupe n'est pas dans le `join`, la ligne du trap est celle qui a créé le groupe."
+
+#: src/ch26-concorrencia.md
+msgid "O escalonador só acusa o que tem certeza de que não anda mais. Uma tarefa que ainda pode ser acordada por outra que roda, por um tempo ou por uma entrada não é um `deadlock`, e por isso alguns grupos travados só são encontrados quando o programa inteiro para. O caso mais comum é o de uma tarefa que espera uma trava."
+msgstr "L'ordonnanceur n'accuse que ce dont il est certain qu'il n'avancera plus. Une tâche qui peut encore être réveillée par une autre qui s'exécute, par un délai ou par une entrée n'est pas un `deadlock`, et c'est pourquoi certains groupes bloqués ne sont trouvés que lorsque le programme entier s'arrête. Le cas le plus courant est celui d'une tâche qui attend un verrou."
+
+#: src/ch26-concorrencia.md
+msgid "Cada execução do comando começa por outra semente, e assim a integração contínua procura em ordens novas a cada vez. Um teste que não usa tarefas roda uma vez só. As ordens são sorteadas: mil delas sem falha são uma boa notícia, e não uma prova."
+msgstr "Chaque exécution de la commande commence par une autre graine, et ainsi l'intégration continue cherche à chaque fois dans de nouveaux ordres. Un test qui n'utilise pas de tâches s'exécute une seule fois. Les ordres sont tirés au hasard : mille d'entre eux sans échec sont une bonne nouvelle, et non une preuve."
+
+#: src/ch26-concorrencia.md
+msgid "Nesses testes as tarefas rodam uma de cada vez, e o relógio é de mentira. Quando todas esperam, ele salta para o próximo instante que alguém espera, e um teste com `task.sleep(time.s(30))` termina na hora. O que vem de fora do programa, como a leitura de um arquivo, continua no tempo real. Sem `--schedules` nem `--seed`, o relógio é o de verdade."
+msgstr "Dans ces tests, les tâches s'exécutent une à la fois, et l'horloge est fictive. Quand toutes attendent, elle saute au prochain instant que quelqu'un attend, et un test avec `task.sleep(time.s(30))` se termine aussitôt. Ce qui vient de l'extérieur du programme, comme la lecture d'un fichier, reste en temps réel. Sans `--schedules` ni `--seed`, l'horloge est la vraie."
+
+#: src/ch26-concorrencia.md
+msgid "Num grupo supervisionado, o trap de uma tarefa encerra só ela, com os seus `defer` e `drop`, e quem criou o grupo decide o que fazer."
+msgstr "Dans un groupe supervisé, le trap d'une tâche ne termine qu'elle, avec ses `defer` et ses `drop`, et celui qui a créé le groupe décide quoi faire."
+
+#: src/ch34-comando.md
+msgid "Repete a ordem de tarefas que fez um teste falhar. Não se combina com `--schedules`, `--list` nem `--fuzz`"
+msgstr "Répète l'ordre des tâches qui a fait échouer un test. Ne se combine pas avec `--schedules`, `--list` ni `--fuzz`"
+
+#: src/ap-c-erros.md
+msgid "`E0513`"
+msgstr "`E0513`"
+
+#: src/ap-c-erros.md
+msgid "Um `spawn` num grupo supervisionado"
+msgstr "Un `spawn` dans un groupe supervisé"

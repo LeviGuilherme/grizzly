@@ -1,0 +1,25 @@
+// `failed` in a `select` gives a value, and has one result (Chapter 26, rule
+// 5).
+//
+// expect-error: E0201 @ 13
+// expect-error: E0201 @ 20
+// expect-errors: 2
+import std.io;
+import std.task;
+
+void main() {
+    task.Supervised workers = task.supervised();
+    select {
+        case workers.failed() {
+            io.println("a failure");
+        }
+    }
+    select {
+        case workers.failed() is some info {
+            io.println("{info.kind}");
+        } else {
+            io.println("none");
+        }
+    }
+    workers.join();
+}

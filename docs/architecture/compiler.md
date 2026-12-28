@@ -69,6 +69,8 @@ flowchart LR
 | `emit` | Phase 4: one C file per module and the internal header; in the development build, the names of enum variants and the GDB script for the debugger ([runtime](runtime.md)) |
 | `emit/names`, `values`, `indirect`, `header`, `statements`, `expressions` | Phase 4, a file per concern: names and types in C; zeros, constants, equality and hash; tables of `dyn` and held functions; the header; the two halves of a body |
 | `emit/tasks` | Phase 4: whether a program uses tasks, the function each task runs, and the calls of the scheduler, [ADR-0052](../adr/0052-a-task-has-its-own-stack-over-a-few-threads-and-only-the-pro.md) |
+| `emit/ends` | Phase 4: which ends of channels a task gets when it starts, for the search for a group that is stuck while others run (`grz_look` in the runtime) |
+| `emit/alive` | Phase 4: in a program with a supervised group, the list of the values that are alive in each task, which end when a trap ends it |
 | `explain`, `traps`, `fix`, `watch`, `markdown`, `doc`, `lsp`, `cursor`, `complete`, `library` | The commands `help`, `check --traps`, `fix`, `--watch`, `doc` and `lsp` ([tools](tools.md)) |
 | `rt/grz_rt.h` | The [C runtime](runtime.md), embedded in the binary |
 | `rt/grz_sched.h`, `rt/grz_sched.c` | The [scheduler](runtime.md) of the tasks, built only into the programs that use them |
@@ -157,4 +159,5 @@ A module uses only modules of its own phase or of an earlier one (`span`, `diag`
 - [ADR-0047](../adr/0047-a-pool-is-written-as-a-struct-of-the-library-and-the-compile.md): how a pool becomes a struct, its handle and the pools each function changes.
 - [ADR-0048](../adr/0048-a-type-says-how-its-values-end-and-a-place-left-empty-says-s.md): how the end of a value is written, the byte of a value with `Drop` and the check of `Linear`.
 - [ADR-0052](../adr/0052-a-task-has-its-own-stack-over-a-few-threads-and-only-the-pro.md): tasks, and what a program that uses none does not carry.
+- [ADR-0062](../adr/0062-a-trap-may-end-one-task-and-a-stuck-group-is-found-while-oth.md): what a task owns is listed only in a program with a supervised group, and each task is told which ends of channels it gets.
 - [ADR-0053](../adr/0053-a-channel-lives-where-it-was-made-and-what-crosses-to-a-task.md): channels, `select` and what crosses to a task.

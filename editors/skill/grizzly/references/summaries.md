@@ -164,7 +164,7 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 - Locks taken in opposite orders do not compile.
 - A long loop does not stop other tasks from running, and one task can take priority.
 - The compiler notes what each function does with pools, locks, waits and the stack. In a call through a stored `fn` or a `dyn` it assumes the worst, unless the type promises `@pure` or `@changes`.
-- In a supervised group, the trap of a task ends only with it, and whoever created the group decides what to do.
+- In a supervised group, the trap of a task ends only that task, with its `defer`s and `drop`s, and whoever made the group decides what to do.
 - A global is `const`, a type of `std.sync` or a pool.
 - Tasks that wait forever are the trap `deadlock`. Order errors are looked for with `grizzly test --schedules`.
 

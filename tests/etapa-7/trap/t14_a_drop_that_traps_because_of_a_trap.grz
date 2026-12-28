@@ -1,0 +1,37 @@
+// A trap in what runs because of another trap stops the program (Chapter 26,
+// rule 3).
+//
+// expect-trap: bounds @ 16
+// expect-stdout:
+// the drop runs
+import std.io;
+import std.task;
+
+struct Bad : Drop {
+    usize at;
+
+    void drop(ref Self x) {
+        i32[2] xs = { 1, 2 };
+        io.println("the drop runs");
+        io.println("{}", xs[x.at]);
+    }
+}
+
+struct Work : task.Job {
+    i32 zero;
+
+    void run(Self w) {
+        Bad bad = { .at = 7 };
+        io.println("{}", usize(1 / w.zero) + bad.at);
+    }
+}
+
+void main() {
+    task.Supervised workers = task.supervised();
+    Work work = { .zero = 0 };
+    workers.start(work);
+    while (workers.failed() is some info) {
+        io.println("{info.kind}");
+    }
+    workers.join();
+}

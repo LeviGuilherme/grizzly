@@ -119,7 +119,7 @@ Um texto depois do pacote escolhe os testes cujo nome o contém.
 | --- | --- |
 | `--list` | Mostra os nomes dos testes, sem rodar |
 | `--schedules n` | Roda cada teste com as tarefas em `n` ordens diferentes |
-| `--seed n` | Repete a ordem de tarefas que fez um teste falhar |
+| `--seed n` | Repete a ordem de tarefas que fez um teste falhar. Não se combina com `--schedules`, `--list` nem `--fuzz` |
 | `--fuzz nome` | Procura entradas que derrubam um teste que recebe bytes |
 | `--seconds n` | Limita o tempo de `--fuzz` |
 | `--max-len n` | Limita o tamanho das entradas que `--fuzz` gera, 4096 bytes se não for dado |
