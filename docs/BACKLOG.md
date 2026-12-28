@@ -2562,7 +2562,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Closed**: 2026-12-28, specs/034-the-command
 - **Description**: The driver tries CC, the Clang of the installation and clang on the PATH, and stops when none exists; ADR-0021 took gcc and cc out of that search. They come back as the last ones tried, with the warning CC already gives (only the C compiler of the installation is supported) naming the one used, and grizzly --version says it is not supported. CI already runs the whole suite with GCC on Linux (job test-gcc). --fuzz stays with Clang. On Windows it helps little: the runtime uses forms MSVC does not have. Amends ADR-0021; IMP-026 stays the way GCC becomes a supported compiler. In the book first: Chapters 2 and 34, where CC is explained.
 
-### BUG-067: The silent setup.exe downloads the Clang that /MERGETASKS=!clang refused
+### BUG-069: The silent setup.exe downloads the Clang that /MERGETASKS=!clang refused
 - **Severity**: low
 - **Status**: done
 - **Found**: 2026-12-28, plan grizzly_the_command, installer workflow
