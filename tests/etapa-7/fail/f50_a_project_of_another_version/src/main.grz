@@ -1,0 +1,8 @@
+// A project of another version gives one error, and none of the fields that
+// this version does not know (Chapters 14 and 34).
+//
+// expect-error: E0310 @ grizzly.toml:5
+// expect-errors: 1
+
+void main() {
+}

@@ -175,8 +175,31 @@ try {
         if ((Read-Log 'clang-badhash.log') -notmatch 'Clang download failed') { Fail 'the log does not report the failed download' }
         Invoke-Uninstall $App
     }
+
+    Step 'grizzly toolchain downloads the Clang that was left out'
+    $env:Path = Get-PathWithoutCompilers
+    Invoke-Setup @('/CURRENTUSER', '/MERGETASKS=!clang') 'clang-later.log'
+    $program = Join-Path $Bin 'grizzly.exe'
+    & $program build $hello
+    if ($LASTEXITCODE -ne 1) { Fail "a build without a C compiler exited with $LASTEXITCODE" }
+    # Another file under the name of the archive is refused.
+    $wrong = Join-Path $Logs 'wrong'
+    $iss = Get-Content -Raw (Join-Path $PSScriptRoot '..\windows\grizzly.iss')
+    $tag = [regex]::Match($iss, '#define ClangTag "([^"]+)"').Groups[1].Value
+    New-Item -ItemType Directory -Force -Path (Join-Path $wrong $tag) | Out-Null
+    Set-Content -Path (Join-Path $wrong "$tag\llvm-mingw-$tag-ucrt-x86_64.zip") -Value 'another'
+    $env:GRIZZLY_DOWNLOAD_URL = $wrong
+    & $program toolchain
+    if ($LASTEXITCODE -ne 1 -or (Test-Path $Toolchain)) { Fail 'a wrong archive was not refused' }
+    Remove-Item Env:GRIZZLY_DOWNLOAD_URL
+    & $program toolchain
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $Clang)) { Fail "grizzly toolchain exited with $LASTEXITCODE" }
+    $got = & $program run $hello
+    if ($LASTEXITCODE -ne 0 -or $got -ne 'ok') { Fail "grizzly run printed '$got' (exit $LASTEXITCODE)" }
+    Invoke-Uninstall $App
 } finally {
     $env:Path = $savedPath
+    Remove-Item Env:GRIZZLY_DOWNLOAD_URL -ErrorAction SilentlyContinue
     if ($savedCC) { $env:CC = $savedCC }
 }
 

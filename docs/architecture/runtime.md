@@ -48,6 +48,7 @@ The C header `grz_rt.h`, embedded in the compiler binary and included by every g
 - The search for a stuck group (`grz_look`), called by the watcher every 50 ms, or less often with very many tasks, while `main` waits. With the locks of the groups held, it marks from the tasks that may run what each can wake: the channels whose ends it made or got when it started, the groups it made, and who waits for it. A task that is woken meanwhile stays in `grz_leave` until the search ends.
 - The chosen orders (`GRZ_CHOSEN`, a flag of the build of `grizzly test --schedules` and `--seed`): one thread and no watcher; `GRZ_STEP` before each operation that other tasks see, `grz_turn_take` for the next task and `grz_moment` for the clock. `GRZ_SEED` has the seed, and `GRZ_ORDERS` the file a test creates when it has more than one order.
 - The lock of a `Mutex` ([ADR-0057](../adr/0057-a-lock-keeps-its-value-and-the-compiler-finds-the-order-of-t.md)): `grz_guard_t`, three words, of which one says free, held or held with tasks waiting. `grz_guard_take` changes that word and enters the scheduler only when the lock is held, after a hundred tries; the task then goes to the end of a list, and `grz_guard_free` gives the lock to the first of it. `grz_guard_both` takes two in the order of their addresses. An `Atomic` is a call of the C compiler (`__atomic_*`) with the strongest order, and needs no scheduler.
+- The path of the program ([ADR-0063](../adr/0063-the-command-finds-or-downloads-its-c-compiler-and-a-package.md)): `grz_exe.c`, a unit of its own, part of the build only when the program calls `process.executable()`. The first task that finishes asking the system publishes the answer, which lives until the program ends.
 
 ## Behavior
 
@@ -82,4 +83,5 @@ Included by the C that the [compiler](compiler.md) emits. Calls only the C stand
 - [ADR-0048](../adr/0048-a-type-says-how-its-values-end-and-a-place-left-empty-says-s.md): the trap `empty`.
 - [ADR-0052](../adr/0052-a-task-has-its-own-stack-over-a-few-threads-and-only-the-pro.md): tasks with a stack of their own, over a few threads.
 - [ADR-0053](../adr/0053-a-channel-lives-where-it-was-made-and-what-crosses-to-a-task.md): a channel has its values inside, and the trap `deadlock`.
+- [ADR-0063](../adr/0063-the-command-finds-or-downloads-its-c-compiler-and-a-package.md): the path of the running program.
 - [ADR-0062](../adr/0062-a-trap-may-end-one-task-and-a-stuck-group-is-found-while-oth.md): a trap that ends one task, a stuck group found while others run, and chosen orders.

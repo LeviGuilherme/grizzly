@@ -47,6 +47,21 @@ pub const RUNTIME: &str = include_str!("rt/grz_rt.h");
 /// with a test that receives bytes (Chapter 20).
 pub const FUZZ: &str = include_str!("rt/grz_fuzz.h");
 
+/// Where the file of the program is (`std.process`), for a program that loads
+/// the module. The C file is compiled on its own, as the scheduler.
+const EXE_HEADER: &str = include_str!("rt/grz_exe.h");
+const EXE_SOURCE: &str = include_str!("rt/grz_exe.c");
+const PROGRAM_FILE: &str = "grz_exe.c";
+
+fn uses_process(sigs: &Sigs) -> bool {
+    sigs.modules.iter().any(|m| m.key == "std.process")
+}
+
+/// Whether the C file is one of the runtime, and no part of the program.
+pub fn of_the_runtime(name: &str) -> bool {
+    name == TASK_RUNTIME || name == PROGRAM_FILE
+}
+
 pub const PROGRAM_HEADER: &str = "grz_program.h";
 
 /// A generated C file.
@@ -76,6 +91,13 @@ pub fn emit_program(
     }];
     if uses_tasks(sigs) {
         files.extend(runtime_files(packed, live));
+    }
+    if uses_process(sigs) {
+        let texts = [("grz_exe.h", EXE_HEADER), (PROGRAM_FILE, EXE_SOURCE)];
+        files.extend(texts.map(|(name, text)| CFile {
+            name: name.into(),
+            text: text.into(),
+        }));
     }
     if tests
         && sigs

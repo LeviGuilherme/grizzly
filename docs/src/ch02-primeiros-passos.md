@@ -25,7 +25,13 @@ O Clang usa algumas peças do próprio sistema. No Linux, são os arquivos de de
 
 É também o que permite compilar para outros alvos. O mesmo comando que gera um programa para o seu computador gera um para outro sistema ou para um microcontrolador, como você verá no Capítulo 31.
 
-Se você precisar usar outro compilador C, ponha o nome dele na variável de ambiente `CC`. O Grizzly vai usá-lo, mas avisa que ele não é suportado.
+Se o Clang do Grizzly não estiver lá, porque o download falhou na instalação, por exemplo, a primeira compilação oferece baixá-lo. Você também pode pedir isso a qualquer momento:
+
+```console
+$ grizzly toolchain
+```
+
+Se você precisar usar outro compilador C, ponha o nome dele na variável de ambiente `CC`. O Grizzly vai usá-lo, mas avisa que ele não é suportado. Ele avisa o mesmo quando não encontra nenhum Clang e usa o `gcc` ou o `cc` do sistema.
 
 ### Quando algo dá errado
 

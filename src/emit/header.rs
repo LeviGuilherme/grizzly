@@ -73,6 +73,9 @@ pub(super) fn header(sigs: &Sigs, fns: &[TFn], packed: bool, live: bool) -> Stri
         out += SUPERVISED;
     }
     out += "#include \"grz_rt.h\"\n\n";
+    if uses_process(sigs) {
+        out += "#include \"grz_exe.h\"\n\n";
+    }
     for s in sigs.structs.iter().filter(|s| !abstract_struct(s)) {
         let _ = writeln!(out, "typedef struct {0} {0};", s.c_name);
     }

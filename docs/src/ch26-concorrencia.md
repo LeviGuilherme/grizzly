@@ -187,7 +187,7 @@ As tarefas foram desenhadas para programas que esperam por muitas coisas ao mesm
 | `std.net` | Conexões TCP e pacotes UDP, endereços e nomes |
 | `std.tls` | Conexões cifradas |
 | `std.http` | Cliente e servidor HTTP |
-| `std.process` | Outros programas: iniciar, conversar, encerrar |
+| `std.process` | Outros programas: iniciar, conversar, encerrar. E o caminho do próprio programa |
 | `std.serial` | Portas seriais do computador, para falar com um equipamento |
 | `std.crypto` | Resumos, assinaturas e números aleatórios seguros |
 
@@ -366,6 +366,24 @@ As variáveis de ambiente merecem atenção. É nelas que costumam morar chaves 
 Quem cumpre as permissões é o sistema operacional, e cada um tem os seus meios. A regra do módulo é não fingir: se o sistema em que o programa roda não consegue cumprir uma permissão pedida, `start_in` devolve `process.Error.Unsupported` e não inicia nada. Rodar sem a proteção e seguir em frente seria o pior resultado possível, porque o programa acreditaria numa garantia que não tem. `process.supports(limits)` responde a mesma pergunta de antemão, para o programa avisar na partida, e não no meio do trabalho.
 
 Vale saber o limite. Isto é a proteção que o sistema operacional oferece a um processo, e basta para conter um engano ou um comando malicioso comum. Para rodar código de quem pode atacar o próprio sistema, o passo seguinte é uma máquina virtual, e o processo iniciado por `start_in` pode ser o programa que a controla.
+
+### Onde está o próprio programa
+
+Um programa às vezes precisa de um arquivo que fica ao lado dele, como uma configuração de fábrica ou uma imagem. A pasta atual não serve para achá-lo, porque é a de quem chamou. `process.executable()` devolve o caminho do próprio programa:
+
+```c,grizzly
+import std.io;
+import std.process;
+
+void!process.Error main() {
+    str path = try process.executable();
+    io.println("{path}");
+}
+```
+
+O caminho é absoluto, com os links simbólicos resolvidos. Quem responde é o sistema operacional, e não o nome com que o programa foi chamado, que quem chama escolhe. O texto vive até o fim do programa, e por isso a função não pede um alocador. O sistema é consultado uma vez, na primeira chamada, e todas as tarefas recebem a mesma resposta.
+
+O erro é `process.Error.NotFound` se o arquivo foi apagado ou trocado enquanto o programa rodava, `process.Error.NotText` se o caminho não é um texto UTF-8 válido, e `process.Error.Other` para o resto. Use o caminho para achar arquivos, e não para decidir se algo é de confiança: o arquivo pode ser trocado logo depois da resposta.
 
 Como `std.io` e `std.fs`, o módulo só existe em alvos com sistema operacional.
 

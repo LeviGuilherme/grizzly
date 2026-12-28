@@ -1,0 +1,28 @@
+//! The programs of the system, and this one (`import std.process;`, Chapter
+//! 26).
+
+import std.fs;
+import std.mem;
+
+/// Why the system did not do what was asked.
+pub enum Error {
+    /// The file is not there.
+    NotFound,
+    /// What the system gave is not valid UTF-8.
+    NotText,
+    /// Any other reason.
+    Other,
+}
+
+/// The path of the file of this program: absolute, with every link resolved,
+/// as the system tells it. The text lives as long as the program. The system
+/// is asked once, at the first call. It is for finding files, and not for
+/// deciding what to trust: the file may be replaced after the answer.
+pub str!Error executable() {
+    switch (mem.program_file()) {
+        case ok path: return path;
+        case err fs.Error.NotFound: return Error.NotFound;
+        case err fs.Error.NotText: return Error.NotText;
+        case err _: return Error.Other;
+    }
+}

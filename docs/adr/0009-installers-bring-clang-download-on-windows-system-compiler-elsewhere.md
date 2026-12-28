@@ -8,7 +8,7 @@ subsystems: [distribution, compiler]
 supersedes: []
 superseded_by: []
 amends: [8]
-amended_by: [21]
+amended_by: [21, 63]
 ---
 
 # ADR-0009: Installers bring Clang: a pinned download on Windows, the system compiler elsewhere

@@ -80,7 +80,7 @@ msgstr "2"
 msgid "`grizzly fmt`"
 msgstr "`grizzly fmt`"
 
-#: src/ch04-conceitos-comuns.md src/ch28-desenho.md src/ch33-biblioteca.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-f-vindo-do-c.md
+#: src/ch04-conceitos-comuns.md src/ch28-desenho.md src/ch33-biblioteca.md src/ch34-comando.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-f-vindo-do-c.md
 msgid "4"
 msgstr "4"
 
@@ -4565,10 +4565,6 @@ msgstr "Everything is private unless marked with `pub`. What is public is a prom
 #: src/ch14-modulos.md
 msgid "Uma struct pública que guarda referências é declarada como `pub ref struct`."
 msgstr "A public struct that holds references is declared as `pub ref struct`."
-
-#: src/ch14-modulos.md
-msgid "As dependências ficam no `grizzly.toml`, e as versões usadas, no `grizzly.lock`."
-msgstr "The dependencies are in `grizzly.toml`, and the used versions are in `grizzly.lock`."
 
 #: src/ch14-modulos.md
 msgid "Módulos são compilados em paralelo, e uma mudança que não toca a interface recompila um módulo só."
@@ -14252,7 +14248,7 @@ msgstr "A request from the program itself"
 msgid "Apêndice D: atributos"
 msgstr "Appendix D: attributes"
 
-#: src/ap-d-atributos.md
+#: src/ch34-comando.md src/ap-d-atributos.md
 msgid "Onde"
 msgstr "Where"
 
@@ -14340,7 +14336,7 @@ msgstr "Notify the user that the item will be shipped"
 msgid "A ordem das contas"
 msgstr "The order of accounts"
 
-#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md
+#: src/ch04-conceitos-comuns.md src/ch34-comando.md src/ap-b-operadores.md
 msgid "Ordem"
 msgstr "Order"
 
@@ -14352,7 +14348,7 @@ msgstr "`-x` `!x` `~x`"
 msgid "`*` `/` `%`"
 msgstr "`*` `/` `%`"
 
-#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md src/ap-f-vindo-do-c.md
+#: src/ch04-conceitos-comuns.md src/ch34-comando.md src/ap-b-operadores.md src/ap-f-vindo-do-c.md
 msgid "3"
 msgstr "3"
 
@@ -14787,10 +14783,6 @@ msgstr "`--traps`"
 #: src/ch34-comando.md
 msgid "Lista os lugares em que o programa ainda pode parar com um trap"
 msgstr "Lists places where the program can still stop with a trap"
-
-#: src/ch34-comando.md
-msgid "O compilador C vem junto com o comando, e é ele que permite compilar para qualquer alvo sem instalar mais nada. A variável de ambiente `CC` escolhe outro."
-msgstr "The C compiler comes with the command, and it is what allows you to compile for any target without installing anything else. The environment variable `CC` chooses another."
 
 #: src/ch34-comando.md
 msgid "`--fuzz nome`"
@@ -17515,10 +17507,6 @@ msgid "`std.process`"
 msgstr "`std.process`"
 
 #: src/ch26-concorrencia.md
-msgid "Outros programas: iniciar, conversar, encerrar"
-msgstr "Other programs: start, chat, end"
-
-#: src/ch26-concorrencia.md
 msgid "Um pedido HTTP, lido aos poucos"
 msgstr "An HTTP request, read piecemeal"
 
@@ -18277,26 +18265,6 @@ msgstr "Here there are five modules: `main`, `command`, `ring`, `wave` and `util
 #: src/ch14-modulos.md
 msgid "A pasta `probe` do Capítulo 13 já era um pacote. Enquanto um pacote não usa nada além da biblioteca padrão, a pasta e o `main.grz` bastam."
 msgstr "Chapter 13's `probe` folder was already a package. As long as a package doesn't use anything other than the standard library, the folder and `main.grz` will do."
-
-#: src/ch14-modulos.md
-msgid ""
-"```toml\n"
-"[package]\n"
-"name = \"probe\"\n"
-"version = \"0.1.0\"\n"
-"\n"
-"[dependencies]\n"
-"ansi = { path = \"../ansi\" }\n"
-"```"
-msgstr ""
-"```toml\n"
-"[package]\n"
-"name = \"probe\"\n"
-"version = \"0.1.0\"\n"
-"\n"
-"[dependencies]\n"
-"ansi = { path = \"../ansi\" }\n"
-"```"
 
 #: src/SUMMARY.md src/ch15-registry.md
 msgid "O registro de ferramentas"
@@ -19734,10 +19702,6 @@ msgstr "You saw in Chapter 1 that your program is translated into C, and that it
 msgid "O Clang usa algumas peças do próprio sistema. No Linux, são os arquivos de desenvolvimento da biblioteca C. No macOS, são as ferramentas de linha de comando da Apple. Se faltar alguma delas, o script de instalação pergunta se pode instalá-la. No Windows, o instalador traz tudo."
 msgstr "Clang relies on a few parts of the system itself. On Linux, they are the C library's development files. On macOS, they are Apple's command line tools. If one of them is missing, the installation script asks whether it may install it. On Windows, the installer brings everything."
 
-#: src/ch02-primeiros-passos.md
-msgid "Se você precisar usar outro compilador C, ponha o nome dele na variável de ambiente `CC`. O Grizzly vai usá-lo, mas avisa que ele não é suportado."
-msgstr "If you need to use another C compiler, put its name in the `CC` environment variable. Grizzly will use it, but warns that it is not supported."
-
 #: src/ch20-testes.md
 msgid "Um teste não recebe parâmetros, a não ser o slice de bytes dos testes de entradas desconhecidas, que você vai ver adiante, e devolve `void` ou `void!E`. Ele não é chamado pelo programa: quem o chama é o comando `grizzly test`. Um atributo fora do lugar, como `@test` num teste com outros parâmetros ou que devolve um valor, é o erro `E0217`."
 msgstr "A test takes no parameters, except the byte slice of the tests of unexpected inputs, which you will see later, and returns `void` or `void!E`. The program never calls it: the `grizzly test` command does. An attribute out of place, such as `@test` on a test with other parameters or one that returns a value, is error `E0217`."
@@ -19937,10 +19901,6 @@ msgstr "When a dependency enters the project, the `grizzly` command downloads it
 #: src/ch34-comando.md
 msgid "O pacote da pasta em que você está, ou da primeira pasta acima dela que tem um `grizzly.toml`"
 msgstr "The package of the folder you are in, or of the first folder above it that has a `grizzly.toml`"
-
-#: src/ch34-comando.md
-msgid "O `grizzly.toml` fica na raiz do pacote. Um nome de campo que o comando não conhece é um erro, e não é ignorado. Os erros do arquivo de projeto e do `grizzly.lock` têm o código `E0306` e apontam a linha em que estão."
-msgstr "The `grizzly.toml` is at the root of the package. A field name that the command does not know is an error, and is not ignored. The errors of the project file and of `grizzly.lock` have the code `E0306` and point at the line they are on."
 
 #: src/ap-c-erros.md
 msgid "`E0306`"
@@ -22629,6 +22589,172 @@ msgstr "A task that went past the limit of its stack, or for which there was no 
 #: src/ch26-concorrencia.md
 msgid "As cem tarefas esperam ao mesmo tempo, e as pilhas de todas cabem nos 256 KiB de `space`. Com `--release` caberiam umas duzentas."
 msgstr "The hundred tasks wait at the same time, and all their stacks fit in the 256 KiB of `space`. With `--release`, about two hundred would fit."
+
+#: src/ch02-primeiros-passos.md
+msgid "Se o Clang do Grizzly não estiver lá, porque o download falhou na instalação, por exemplo, a primeira compilação oferece baixá-lo. Você também pode pedir isso a qualquer momento:"
+msgstr "If Grizzly's Clang is not there, because the download failed during the installation, for example, the first build offers to download it. You can also ask for it at any time:"
+
+#: src/ch02-primeiros-passos.md
+msgid "Se você precisar usar outro compilador C, ponha o nome dele na variável de ambiente `CC`. O Grizzly vai usá-lo, mas avisa que ele não é suportado. Ele avisa o mesmo quando não encontra nenhum Clang e usa o `gcc` ou o `cc` do sistema."
+msgstr "If you need to use another C compiler, put its name in the environment variable `CC`. Grizzly will use it, but it warns that it is not supported. It warns the same way when it finds no Clang and uses the system's `gcc` or `cc`."
+
+#: src/ch14-modulos.md
+msgid ""
+"```toml\n"
+"[package]\n"
+"name = \"probe\"\n"
+"version = \"0.1.0\"\n"
+"grizzly = \"0.7\"\n"
+"\n"
+"[dependencies]\n"
+"ansi = { path = \"../ansi\" }\n"
+"```"
+msgstr ""
+"```toml\n"
+"[package]\n"
+"name = \"probe\"\n"
+"version = \"0.1.0\"\n"
+"grizzly = \"0.7\"\n"
+"\n"
+"[dependencies]\n"
+"ansi = { path = \"../ansi\" }\n"
+"```"
+
+#: src/ch14-modulos.md
+msgid "O campo `grizzly` diz para qual versão da linguagem o pacote foi escrito, e `grizzly new` o preenche com a versão que você está usando. A regra é a mesma das dependências, que a próxima seção explica: `\"0.7\"` aceita qualquer `0.7.x`. Uma versão que não serve para o projeto para antes de olhar o código, com um erro só:"
+msgstr "The `grizzly` field says which version of the language the package was written for, and `grizzly new` fills it in with the version you are using. The rule is the same as for dependencies, which the next section explains: `\"0.7\"` accepts any `0.7.x`. A version that does not suit the project stops before looking at the code, with a single error:"
+
+#: src/ch14-modulos.md
+msgid ""
+"```console\n"
+"error[E0310]: this package needs Grizzly 0.9, and this is Grizzly 0.7.0\n"
+" --> probe/grizzly.toml:4:11\n"
+"  |\n"
+"4 | grizzly = \"0.9\"\n"
+"  |           ^^^^^\n"
+"  help: get a version it accepts at https://github.com/LeviGuilherme/grizzly/releases\n"
+"```"
+msgstr ""
+"```console\n"
+"error[E0310]: this package needs Grizzly 0.9, and this is Grizzly 0.7.0\n"
+" --> probe/grizzly.toml:4:11\n"
+"  |\n"
+"4 | grizzly = \"0.9\"\n"
+"  |           ^^^^^\n"
+"  help: get a version it accepts at https://github.com/LeviGuilherme/grizzly/releases\n"
+"```"
+
+#: src/ch14-modulos.md
+msgid "Sem esse campo, uma mudança da linguagem apareceria como uma lista de erros no seu código, e nenhum deles diria o motivo. O campo de uma dependência também vale: se ela pede outra versão, o erro aponta o arquivo de projeto dela."
+msgstr "Without this field, a change in the language would show up as a list of errors in your code, and none of them would say why. The field of a dependency counts too: if it asks for another version, the error points to its project file."
+
+#: src/ch14-modulos.md
+msgid "As dependências ficam no `grizzly.toml`, e as versões usadas, no `grizzly.lock`. O campo `grizzly` diz a versão da linguagem que o pacote pede."
+msgstr "Dependencies go in `grizzly.toml`, and the versions used in `grizzly.lock`. The `grizzly` field says the version of the language that the package asks for."
+
+#: src/ch26-concorrencia.md
+msgid "Outros programas: iniciar, conversar, encerrar. E o caminho do próprio programa"
+msgstr "Other programs: start them, talk to them, end them. And the path of the program itself"
+
+#: src/ch26-concorrencia.md
+msgid "Onde está o próprio programa"
+msgstr "Where the program itself is"
+
+#: src/ch26-concorrencia.md
+msgid "Um programa às vezes precisa de um arquivo que fica ao lado dele, como uma configuração de fábrica ou uma imagem. A pasta atual não serve para achá-lo, porque é a de quem chamou. `process.executable()` devolve o caminho do próprio programa:"
+msgstr "A program sometimes needs a file that sits next to it, such as a factory configuration or an image. The current folder is no use for finding it, because it is the folder of whoever called. `process.executable()` returns the path of the program itself:"
+
+#: src/ch26-concorrencia.md
+msgid "\"{path}\""
+msgstr "\"{path}\""
+
+#: src/ch26-concorrencia.md
+msgid "O caminho é absoluto, com os links simbólicos resolvidos. Quem responde é o sistema operacional, e não o nome com que o programa foi chamado, que quem chama escolhe. O texto vive até o fim do programa, e por isso a função não pede um alocador. O sistema é consultado uma vez, na primeira chamada, e todas as tarefas recebem a mesma resposta."
+msgstr "The path is absolute, with symbolic links resolved. The answer comes from the operating system, and not from the name the program was called by, which the caller chooses. The text lives until the end of the program, so the function does not ask for an allocator. The system is asked once, on the first call, and every task gets the same answer."
+
+#: src/ch26-concorrencia.md
+msgid "O erro é `process.Error.NotFound` se o arquivo foi apagado ou trocado enquanto o programa rodava, `process.Error.NotText` se o caminho não é um texto UTF-8 válido, e `process.Error.Other` para o resto. Use o caminho para achar arquivos, e não para decidir se algo é de confiança: o arquivo pode ser trocado logo depois da resposta."
+msgstr "The error is `process.Error.NotFound` if the file was deleted or replaced while the program ran, `process.Error.NotText` if the path is not valid UTF-8 text, and `process.Error.Other` for the rest. Use the path to find files, and not to decide whether something can be trusted: the file may be replaced right after the answer."
+
+#: src/ch34-comando.md
+msgid "`toolchain`"
+msgstr "`toolchain`"
+
+#: src/ch34-comando.md
+msgid "Baixa o compilador C do Grizzly, se ele não estiver instalado"
+msgstr "Downloads Grizzly's C compiler, if it is not installed"
+
+#: src/ch34-comando.md
+msgid "O compilador C vem junto com o comando, e é ele que permite compilar para qualquer alvo sem instalar mais nada. A variável de ambiente `CC` escolhe outro. A seção `grizzly toolchain` diz o que acontece quando ele falta."
+msgstr "The C compiler comes with the command, and it is what makes it possible to compile for any target without installing anything else. The environment variable `CC` chooses another one. The section `grizzly toolchain` says what happens when it is missing."
+
+#: src/ch34-comando.md
+msgid "`grizzly toolchain`"
+msgstr "`grizzly toolchain`"
+
+#: src/ch34-comando.md
+msgid "Baixa o Clang desta versão do Grizzly para a pasta `toolchain` da instalação. O arquivo é conferido por um hash antes de ser aberto, e o Clang novo só toma o lugar do antigo depois de rodar. Se algo falha no caminho, a instalação fica como estava. Se o Clang certo já está lá, o comando diz isso e termina. O download usa o `curl` ou o `wget` do sistema."
+msgstr "Downloads the Clang of this version of Grizzly into the `toolchain` folder of the installation. The file is checked against a hash before it is opened, and the new Clang only takes the place of the old one after it runs. If something fails along the way, the installation stays as it was. If the right Clang is already there, the command says so and ends. The download uses the system's `curl` or `wget`."
+
+#: src/ch34-comando.md
+msgid "O comando procura um compilador C nesta ordem:"
+msgstr "The command looks for a C compiler in this order:"
+
+#: src/ch34-comando.md
+msgid "Suportado"
+msgstr "Supported"
+
+#: src/ch34-comando.md
+msgid "A variável de ambiente `CC`"
+msgstr "The environment variable `CC`"
+
+#: src/ch34-comando.md
+msgid "O Clang da instalação"
+msgstr "The Clang of the installation"
+
+#: src/ch34-comando.md
+msgid "`clang` no `PATH`"
+msgstr "`clang` on the `PATH`"
+
+#: src/ch34-comando.md
+msgid "Só para quem compilou o Grizzly do código-fonte"
+msgstr "Only for those who built Grizzly from source"
+
+#: src/ch34-comando.md
+msgid "`gcc` e depois `cc` no `PATH`"
+msgstr "`gcc` and then `cc` on the `PATH`"
+
+#: src/ch34-comando.md
+msgid "Com um compilador que não é suportado, cada compilação avisa qual está em uso. O `--fuzz` de `grizzly test` só funciona com o Clang. Se `CC` indica um programa que não roda, isso é um erro, e nenhum outro é tentado no lugar."
+msgstr "With a compiler that is not supported, each build warns which one is in use. The `--fuzz` option of `grizzly test` only works with Clang. If `CC` names a program that does not run, that is an error, and no other is tried in its place."
+
+#: src/ch34-comando.md
+msgid "Sem nenhum compilador, `build`, `run` e `test` mostram os lugares em que procuraram. Num terminal, eles dizem o tamanho do download e perguntam se podem fazê-lo, e depois seguem com a compilação. Fora de um terminal, como na integração contínua, nada é perguntado, e o erro termina com o comando a rodar."
+msgstr "With no compiler at all, `build`, `run` and `test` show the places where they looked. In a terminal, they tell the size of the download and ask whether they may do it, and then go on with the build. Outside a terminal, as in continuous integration, nothing is asked, and the error ends with the command to run."
+
+#: src/ch34-comando.md
+msgid "A pasta `toolchain` só é baixada para um Grizzly instalado, nos sistemas em que ele traz o próprio Clang: Linux e Windows em x86_64, e macOS em arm64. Nos outros casos, a mensagem diz qual compilador instalar."
+msgstr "The `toolchain` folder is only downloaded for an installed Grizzly, on the systems where it brings its own Clang: Linux and Windows on x86_64, and macOS on arm64. In the other cases, the message says which compiler to install."
+
+#: src/ch34-comando.md
+msgid "O `grizzly.toml` fica na raiz do pacote. Um nome de campo que o comando não conhece é um erro, e não é ignorado. Os erros do arquivo de projeto e do `grizzly.lock` têm o código `E0306` e apontam a linha em que estão. Quando o campo `grizzly` pede outra versão, só esse erro aparece, porque os outros campos podem ser dela."
+msgstr "The `grizzly.toml` file sits at the root of the package. A field name that the command does not know is an error, and is not ignored. Errors in the project file and in `grizzly.lock` have the code `E0306` and point to the line they are on. When the `grizzly` field asks for another version, only that error appears, because the other fields may belong to it."
+
+#: src/ch34-comando.md
+msgid "`grizzly`"
+msgstr "`grizzly`"
+
+#: src/ch34-comando.md
+msgid "A versão do Grizzly de que o pacote precisa, em dois ou três números. `\"0.7\"` aceita qualquer `0.7.x`. Outra versão é o erro `E0310`. Sem o campo, qualquer versão serve"
+msgstr "The version of Grizzly the package needs, in two or three numbers. `\"0.7\"` accepts any `0.7.x`. Another version is the error `E0310`. Without the field, any version will do"
+
+#: src/ap-c-erros.md
+msgid "`E0310`"
+msgstr "`E0310`"
+
+#: src/ap-c-erros.md
+msgid "Um pacote que pede outra versão do Grizzly"
+msgstr "A package that asks for another version of Grizzly"
 
 #: src/ch12-erros.md
 msgid "Quando há mais de um `defer`, eles rodam na ordem inversa em que foram escritos, e o último agendado é o primeiro a rodar. Um trap não executa os `defer`: depois de um defeito, o programa para onde está. A exceção são as tarefas dos grupos supervisionados, do Capítulo 26."

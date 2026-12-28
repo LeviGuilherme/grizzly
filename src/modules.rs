@@ -54,6 +54,7 @@ pub const STD_MODULES: &[(&str, &str)] = &[
     ("letters", include_str!("std/letters.grz")),
     ("map", include_str!("std/map.grz")),
     ("mem", include_str!("std/mem.grz")),
+    ("process", include_str!("std/process.grz")),
     ("slice", include_str!("std/slice.grz")),
     ("sync", include_str!("std/sync.grz")),
     ("task", include_str!("std/task.grz")),

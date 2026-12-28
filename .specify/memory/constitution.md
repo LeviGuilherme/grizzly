@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: e3959204b0969b28972016236e99b4b95896d1eb7be939627acccd8795ea7048
-content-sha256: 86b508bd534988cdcca815e161a10ab22ca4fe70516e501ffb1b11156ad64d52
+sources-sha256: 65fb6212cfd318ebd03bd9f06f9fbbe33c022d1c23ea16eb11e4550d8a715cde
+content-sha256: 6ab67394be21a5ae6e7e8365520b07f1919822daf95ab77610e0a1182bef99b0
 -->
 # grizzly Constitution
 
@@ -232,6 +232,7 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0060: An integer counts its bits with three methods that never fail (`docs/adr/0060-an-integer-counts-its-bits-with-three-methods-that-never-fail.md`)
 - ADR-0061: The library marks the functions the C compiler places in the caller (`docs/adr/0061-the-library-marks-the-functions-the-c-compiler-places-in-the.md`)
 - ADR-0062: A trap may end one task, a stuck group is found while others run, and a test chooses the order of its tasks (`docs/adr/0062-a-trap-may-end-one-task-and-a-stuck-group-is-found-while-oth.md`)
+- ADR-0063: The command finds or downloads its C compiler, and a package names the Grizzly it needs (`docs/adr/0063-the-command-finds-or-downloads-its-c-compiler-and-a-package.md`)
 
 ## Governance
 
@@ -239,4 +240,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.36.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-28
+**Version**: 1.37.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-28

@@ -770,6 +770,9 @@ impl FnEmitter<'_> {
                         self.line(&format!("grz_sys_free({});", vals[0]));
                         return String::new();
                     }
+                    Builtin::ProgramFile => {
+                        return self.fs_result(&e.ty, "grz_program_file(grz_exe_find");
+                    }
                     Builtin::Task(f) => match self.task_fn(*f, args, &vals, &loc) {
                         Some(call) => call,
                         None => return String::new(),

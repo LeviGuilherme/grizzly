@@ -37,6 +37,7 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0063](docs/adr/0063-the-command-finds-or-downloads-its-c-compiler-and-a-package.md) | The command finds or downloads its C compiler, and a package names the Grizzly it needs | accepted | v0.7.0 | 2026-12-28 |
 | [ADR-0062](docs/adr/0062-a-trap-may-end-one-task-and-a-stuck-group-is-found-while-oth.md) | A trap may end one task, a stuck group is found while others run, and a test chooses the order of its tasks | accepted | v0.7.0 | 2026-12-27 |
 | [ADR-0061](docs/adr/0061-the-library-marks-the-functions-the-c-compiler-places-in-the.md) | The library marks the functions the C compiler places in the caller | accepted | v0.7.0 | 2026-12-27 |
 | [ADR-0060](docs/adr/0060-an-integer-counts-its-bits-with-three-methods-that-never-fail.md) | An integer counts its bits with three methods that never fail | accepted | v0.7.0 | 2026-12-27 |

@@ -324,14 +324,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The Unicode forms of FEAT-093, decided with the owner on 2026-12-22, after it and with the size of the table in a program measured first. On str and Text: a.eq_nocase(b). On Text only: lower and upper in place, and to_lower and to_upper, which return a copy as in FEAT-093. The conversion goes letter by letter and never makes the text grow, so it returns no error and needs no trap: a letter whose other case takes more bytes in UTF-8 stays as it is (2 letters in lower, U+023A and U+023E, and 18 phonetic letters in upper, counted in Unicode 15.1), and so does a letter that would become several, such as the sharp s, as in the simple mapping of Unicode. The list of those letters goes into an appendix of the book. The table enters only the programs that call one of these five functions. To decide in the book: the rule of eq_nocase for the letters left as they are. Also, asked by the owner on 2026-12-22 so that nothing Rust converts is left out: lower_full and upper_full on Text, with the full mapping of Unicode, where a letter may become several and the text may grow; they return an error when the result does not fit a Text<N>, and grow a Text with an allocator. The final sigma of Greek keeps its size and may enter lower itself. Names decided with the owner on 2026-12-22: lower_full, upper_full, to_lower_full and to_upper_full for the full mapping; the four may return an error. In the book: Chapter 16, and a new appendix with the letters that lower and upper leave as they are.
 
-### FEAT-102: The path of the running program, process.executable()
-- **Priority**: medium
-- **Epic**: EPIC-007
-- **Status**: open
-- **Found**: 2026-12-23, owner's question
-- **Plan**: -
-- **Description**: Decided with the owner on 2026-12-23: a function of std.process that asks the operating system for the path of the running program, instead of argv[0], which whoever started the program chooses. Rust (env::current_exe) and Go (os.Executable) leave to the system whether a symbolic link is followed; Rust may return a path ending in ' (deleted)' on Linux. The form is str!process.Error executable(): the path is always absolute and with links resolved, an error when the file is gone or the path is not UTF-8, and no allocator. The path is for finding files next to the program, not for a security decision, since the file can be replaced after the call. Only on targets with an operating system. In the book: Chapter 26, with std.process. Depends on BUG-040.
-
 ### FEAT-103: Settings file read into a struct: std.config
 - **Priority**: medium
 - **Epic**: EPIC-009
@@ -347,13 +339,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
 - **Plan**: -
 - **Description**: Owner's request: the settings file has one standard shape, so the command writes it and the developer does not start it by hand. An option of grizzly new adds to the new package the settings file from the standard template, the struct that mirrors it and the lines of main that load it. How a package that already exists gets the same files is decided in the plan. Depends on std.config (FEAT-103). In the book first: Chapter 34, with the options of grizzly new.
-
-### FEAT-105: grizzly.toml names the version of Grizzly the project needs
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
-- **Plan**: -
-- **Description**: A field of the project file, as grizzly = "0.7", read with the rule of a dependency's version (ADR-0031). A command run by a version that does not meet it stops with one error that names the version asked, the version running and how to get the right one, instead of the errors another version of the language would give. The first of two deliveries; the second (FEAT-106) keeps several versions side by side and downloads the one the project asks. In the book first: Chapter 34, the project file.
 
 ### FEAT-106: Several versions of Grizzly side by side, the project's one downloaded on first use
 - **Priority**: medium
@@ -687,20 +672,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
 - **Plan**: -
 - **Description**: The owner asked whether grizzly should be a shell over separate programs (the compiler, fmt, the language server) with separate versions. Decided: one version for the user, because they are the same code (the language server is the compiler, ADR-0034, and fmt uses its parser) and separate releases make a table of which works with which; the launcher of the side-by-side versions (FEAT-106) is the only shell. For those who contribute, when the compiler is translated to Grizzly (FEAT-061) it is organized as packages (reading, checks, emission, fmt, language server, command), each with its own grizzly.toml and version, built and released together under one version of Grizzly. Until then IMP-055 splits the large files by phase.
-
-### IMP-080: With no C compiler, grizzly says where it looked and offers to download its Clang
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
-- **Plan**: -
-- **Description**: The Clang task of setup.exe can be unchecked and its download can fail, and the first build then stops with one line that sends the person back to the installer. Grizzly does not need Clang on the PATH: the driver finds the toolchain of its own installation, so the task that adds Clang to the PATH stays unchecked (ADR-0009). When there is no C compiler, the command says where it looked and offers to download the pinned Clang into the installation, with the system's curl and refused unless its SHA-256 matches, the same files and checks as the installers (ADR-0021); without a terminal it prints the command that does it. The same download serves the versions side by side (FEAT-106) and FEAT-075.
-
-### IMP-081: gcc and cc on the PATH as the last C compilers tried, without support
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
-- **Plan**: -
-- **Description**: The driver tries CC, the Clang of the installation and clang on the PATH, and stops when none exists; ADR-0021 took gcc and cc out of that search. They come back as the last ones tried, with the warning CC already gives (only the C compiler of the installation is supported) naming the one used, and grizzly --version says it is not supported. CI already runs the whole suite with GCC on Linux (job test-gcc). --fuzz stays with Clang. On Windows it helps little: the runtime uses forms MSVC does not have. Amends ADR-0021; IMP-026 stays the way GCC becomes a supported compiler. In the book first: Chapters 2 and 34, where CC is explained.
 
 ### IMP-082: The search for a short text and the walk of words cost text_parts its target
 - **Priority**: medium
@@ -2558,6 +2529,46 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Closed**: 2026-12-27, ADR-0059: the runtime keeps up to 1 MiB of the heap; the smaller table and the zeroing go on in IMP-093
 - **Description**: Measured on 2026-12-27 on map_lookup (Linux x86_64, 1000 rounds, the best of 25 runs), in smaller programs and with stopwatches in the generated C. The whole program takes 115 ms and 35 ms with reserve(5000) before the puts; the puts alone take 82 ms growing and 14 ms with the room reserved, so growing costs 68 ms. Of those, 30 ms go away when the C library is told not to give memory back to the system (MALLOC_TRIM_THRESHOLD_): the last two blocks of a map of 5000 pairs add up to 130 KB, just over the 128 KB at which glibc returns the top of the heap, so every map of every round asks the system for its pages again (2 brk calls a round). Of the rest, the stopwatches give, for each 1000 rounds: 30 million cycles to zero 126 MB of tables, 30 million to place the pairs in the new tables (3.7 cycles a pair), 26 million in the blocks renewed, and the puts between growths cost 20 cycles each against 8 with the room reserved, because they write memory not yet in the cache. A first proposal, to keep the hash of each pair and build the table from it, was written as a prototype and measured: it is slower (the puts 107 ms against 81 ms, the whole program with the room reserved 60 ms against 42 ms), because hashing and comparing were never the cost and the hashes are 8 bytes more for each pair; it is dropped. On a hosted runner, the program in parts, Grizzly against Blood 0.0.23: the puts growing 0.104 s against 0.025 s, the puts with the room reserved 0.015 s against 0.020 s. Proposal: measure (a) a table with fewer bytes for each pair (IMP-093), which also takes this program under the 128 KB, (b) the runtime keeping the memory of mem.heap from being returned at each release, with its cost in memory held, and (c) a growth that does not zero twice; keep what measures better.
 
+### FEAT-102: The path of the running program, process.executable()
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-23, owner's question
+- **Plan**: grizzly_the_command
+- **Closed**: 2026-12-28, specs/034-the-command
+- **Description**: Decided with the owner on 2026-12-23: a function of std.process that asks the operating system for the path of the running program, instead of argv[0], which whoever started the program chooses. Rust (env::current_exe) and Go (os.Executable) leave to the system whether a symbolic link is followed; Rust may return a path ending in ' (deleted)' on Linux. The form is str!process.Error executable(): the path is always absolute and with links resolved, an error when the file is gone or the path is not UTF-8, and no allocator. The path is for finding files next to the program, not for a security decision, since the file can be replaced after the call. Only on targets with an operating system. In the book: Chapter 26, with std.process. Depends on BUG-040.
+
+### FEAT-105: grizzly.toml names the version of Grizzly the project needs
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
+- **Plan**: grizzly_the_command
+- **Closed**: 2026-12-28, specs/034-the-command
+- **Description**: A field of the project file, as grizzly = "0.7", read with the rule of a dependency's version (ADR-0031). A command run by a version that does not meet it stops with one error that names the version asked, the version running and how to get the right one, instead of the errors another version of the language would give. The first of two deliveries; the second (FEAT-106) keeps several versions side by side and downloads the one the project asks. In the book first: Chapter 34, the project file.
+
+### IMP-080: With no C compiler, grizzly says where it looked and offers to download its Clang
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
+- **Plan**: grizzly_the_command
+- **Closed**: 2026-12-28, specs/034-the-command
+- **Description**: The Clang task of setup.exe can be unchecked and its download can fail, and the first build then stops with one line that sends the person back to the installer. Grizzly does not need Clang on the PATH: the driver finds the toolchain of its own installation, so the task that adds Clang to the PATH stays unchecked (ADR-0009). When there is no C compiler, the command says where it looked and offers to download the pinned Clang into the installation, with the system's curl and refused unless its SHA-256 matches, the same files and checks as the installers (ADR-0021); without a terminal it prints the command that does it. The same download serves the versions side by side (FEAT-106) and FEAT-075.
+
+### IMP-081: gcc and cc on the PATH as the last C compilers tried, without support
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
+- **Plan**: grizzly_the_command
+- **Closed**: 2026-12-28, specs/034-the-command
+- **Description**: The driver tries CC, the Clang of the installation and clang on the PATH, and stops when none exists; ADR-0021 took gcc and cc out of that search. They come back as the last ones tried, with the warning CC already gives (only the C compiler of the installation is supported) naming the one used, and grizzly --version says it is not supported. CI already runs the whole suite with GCC on Linux (job test-gcc). --fuzz stays with Clang. On Windows it helps little: the runtime uses forms MSVC does not have. Amends ADR-0021; IMP-026 stays the way GCC becomes a supported compiler. In the book first: Chapters 2 and 34, where CC is explained.
+
+### BUG-069: The silent setup.exe downloads the Clang that /MERGETASKS=!clang refused
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-28, plan grizzly_the_command, installer workflow
+- **Plan**: -
+- **Closed**: 2026-12-28, specs/034-the-command
+- **Description**: With no C compiler on the machine, the box of the finish page, checked by default, downloads and installs the Clang even in silent mode, where nobody sees it. The box is only for the wizard. Found by the test of grizzly toolchain in installer/test/setup-exe.ps1, which now holds it.
 ### FEAT-039: Supervised groups and --schedules
 - **Priority**: medium
 - **Epic**: EPIC-007

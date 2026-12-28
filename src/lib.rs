@@ -51,6 +51,7 @@ pub mod stacks;
 pub mod tast;
 pub mod temps;
 pub mod toml;
+pub mod toolchain;
 pub mod traps;
 pub mod types;
 pub mod uses;

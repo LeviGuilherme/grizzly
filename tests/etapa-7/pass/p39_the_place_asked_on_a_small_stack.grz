@@ -1,0 +1,31 @@
+// The system is asked outside the stack of a task with a calculated size
+// (Chapter 26).
+//
+// expect-stdout:
+// true
+import std.io;
+import std.mem;
+import std.process;
+import std.sync: Atomic;
+import std.task;
+
+Atomic<u32> found = {};
+
+struct Look : task.Job {
+    u32 n;
+
+    void run(Self look) {
+        switch (process.executable()) {
+            case ok path: found.set(look.n + u32.sat(path.len()));
+            case err _: found.set(0);
+        }
+    }
+}
+
+void main() {
+    task.Group workers = task.group_in(mem.heap);
+    Look look = { .n = 1 };
+    workers.start(look);
+    workers.join();
+    io.println("{}", found.get() > 1);
+}

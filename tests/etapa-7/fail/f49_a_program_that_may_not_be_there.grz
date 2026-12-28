@@ -1,0 +1,10 @@
+// The path may not be there, and who asks says what to do then (Chapter 26).
+//
+// expect-error: E0604 @ 8
+import std.io;
+import std.process;
+
+void main() {
+    str path = process.executable();
+    io.println("{path}");
+}
