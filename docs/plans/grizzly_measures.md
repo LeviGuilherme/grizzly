@@ -7,7 +7,7 @@ version: v0.7.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-28T00:29:53'
-updated_at: '2026-12-28T01:10:30'
+updated_at: '2026-12-28T01:51:13'
 session_id: null
 tags: []
 supersedes: null
@@ -18,6 +18,8 @@ backlog_items:
 - IMP-067
 - IMP-088
 - IMP-097
+- IMP-098
+- BUG-068
 spec_dir: specs/035-measures
 milestones:
 - name: The lock
@@ -29,7 +31,9 @@ milestones:
   done_at: '2026-12-28'
   by: LeviGuilherme
 - name: The programs of tasks
-  done: false
+  done: true
+  done_at: '2026-12-28'
+  by: LeviGuilherme
 - name: The generator
   done: false
 - name: Docs and close
@@ -49,6 +53,9 @@ status_log:
 - at: '2026-12-28T01:10:30'
   by: LeviGuilherme
   note: 'Milestone ''Printing'' completed: From 2.7 to 1.7 times a program without tasks; the lock of the C library is most of what is left'
+- at: '2026-12-28T01:51:13'
+  by: LeviGuilherme
+  note: 'Milestone ''The programs of tasks'' completed: Six programs in Grizzly and in Go, with a table of their own; the sensor pipeline goes from 9.6 s to 1.3 s and the counter server from 1.15 s to 0.27 s'
 ---
 
 The complete detail lives in `specs/035-measures/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.

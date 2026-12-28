@@ -16,6 +16,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import drops  # noqa: E402
+import owners  # noqa: E402
 import fuzz  # noqa: E402
 
 # A compiler that reads what to do from the program: `check` and `build`,
@@ -181,6 +182,56 @@ class Drops(unittest.TestCase):
     @unittest.skipUnless(os.path.exists(fuzz.grizzly_path()) and os.name != "nt", "needs cargo build and the sanitizers")
     def test_each_value_ends_once_at_its_place(self):
         self.assertEqual(drops.main(["--programs", "400"]), 0)
+
+
+class Owners(unittest.TestCase):
+    """The programs that mix owners and references."""
+
+    def setUp(self):
+        self.work = tempfile.mkdtemp(prefix="grizzly-owners-test-")
+        self.addCleanup(shutil.rmtree, self.work, ignore_errors=True)
+        self.src = os.path.join(self.work, "p.grz")
+
+    @staticmethod
+    def function(*body):
+        return [owners.Block("void p0() {", list(body)), owners.main_of(1)]
+
+    def test_a_seed_makes_the_same_program(self):
+        text = [owners.written(owners.program(seed))[0] for seed in (3, 3, 4)]
+        self.assertEqual(text[0], text[1])
+        self.assertNotEqual(text[0], text[2])
+
+    def test_each_line_knows_its_statement(self):
+        inner = owners.Block("if (true) {", ["u32 a = 1;", "u32 b = 2;\nu32 c = 3;"])
+        text, owner = owners.written(self.function(inner))
+        lines = text.split("\n")
+        self.assertEqual(len(lines), len(owner))
+        self.assertIs(owner[lines.index("        u32 c = 3;")][1], inner.body[1])
+        self.assertIs(owner[lines.index("    }", lines.index("        u32 c = 3;"))][1], inner)
+
+    @unittest.skipUnless(os.path.exists(fuzz.grizzly_path()), "needs cargo build")
+    def test_what_the_compiler_refuses_is_taken_out(self):
+        made = self.function("List<u32> a = numbers(2);", "_ = end(a);", "io.println(\"{}\", a.len());", "u32 b = 1;")
+        refused = []
+        text, found = owners.accepted(made, fuzz.grizzly_path(), self.src, refused)
+        self.assertIsNone(found)
+        self.assertEqual([why for why, _, _ in refused], ["E0503"])
+        self.assertIn("u32 b = 1;", text)
+        self.assertNotIn(", a.len());", text)
+
+    @unittest.skipUnless(os.path.exists(fuzz.grizzly_path()) and os.name != "nt", "needs cargo build and the sanitizers")
+    def test_a_line_out_of_order_is_found_and_reduced(self):
+        made = self.function("u32 a = 1;", owners.Block("if (a == 1) {", ["u32 b = 2;", "same(1, 2);"]), "a = 3;")
+        found = owners.judge(owners.written(made)[0], fuzz.grizzly_path(), self.work, [0])
+        self.assertEqual(found[0], "order")
+        small = owners.shrink(made, found, fuzz.grizzly_path(), self.work, deadline=1e12)
+        self.assertIn("void p0() {\n    same(1, 2);\n}", small)
+
+    @unittest.skipUnless(os.path.exists(fuzz.grizzly_path()) and os.name != "nt", "needs cargo build and the sanitizers")
+    def test_the_compiler_holds_what_it_accepts(self):
+        result = owners.fuzz(10, 1, reduce_seconds=0)
+        self.assertGreater(result["lines"], 100)
+        self.assertEqual(result["findings"], [])
 
 
 if __name__ == "__main__":

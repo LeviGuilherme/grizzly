@@ -4,6 +4,7 @@ import importlib.util
 import os
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("round_", os.path.join(HERE, "round.py"))
@@ -83,16 +84,25 @@ class Report(unittest.TestCase):
             "findings": [{"oracle": "c", "origin": "generated", "seed": 77, "program": "void main() {}", "detail": "x.c: error: [-Werror,-Wself-assign]"}],
         }
         fake.kind_of = lambda oracle, detail: "[-Werror,-Wself-assign]"
-        sys.modules["fuzz"] = fake
+        mixed = types.ModuleType("owners")
+        mixed.fuzz = lambda seconds, seed, grizzly: {
+            "seconds": seconds, "elapsed": seconds, "seed": seed, "programs": 3, "lines": 400,
+            "findings": [{"oracle": "order", "kind": "order", "seed": "5-1", "program": "void main() {}", "detail": "ORDER 1 2"}],
+        }
+        sys.modules.update(fuzz=fake, owners=mixed)
         try:
-            rows = round_.front_fuzzing(30, seed=5)
+            with mock.patch.object(round_, "DROPS", 50):
+                rows = round_.front_fuzzing(30, seed=5)
         finally:
-            del sys.modules["fuzz"]
+            del sys.modules["fuzz"], sys.modules["owners"]
         self.assertEqual(rows[0]["result"], "fail")
         self.assertIn("budget 30 s, seed 5", rows[0]["evidence"])
         self.assertEqual(rows[1]["result"], "fail")
         self.assertIn("seed 77", rows[1]["evidence"])
         self.assertIn("-Wself-assign", rows[1]["check"])
+        self.assertIn("3 programs, 400 lines", rows[2]["evidence"])
+        self.assertIn("`order` oracle", rows[3]["check"])
+        self.assertIn("seed 5-1", rows[3]["evidence"])
 
 
 if __name__ == "__main__":

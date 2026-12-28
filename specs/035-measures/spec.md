@@ -63,8 +63,8 @@ Not in this plan: a network server under load (IMP-023, stage 9), a target again
 
 ### The fuzzer
 
-11. A generator writes programs that mix lists, texts, slices, closures, iterators, pools and values with no name. It drops the lines that the compiler refuses, and runs what is left in the development build with the sanitizers and in the release build: both have to print the same.
-12. A program comes from its seed alone, and a finding is reduced and reported with it, as the fuzzer does today.
+11. A generator writes programs that mix lists, texts, slices, closures, iterators, pools and values with no name. It drops the lines that the compiler refuses, and runs what is left in the development build with the sanitizers and in the release build without them: both have to print the same. A line whose parts change what the next ones read has to give what its parts give one by one.
+12. A program comes from its seed, and from what the compiler refuses of it, and a finding is reduced and reported with it, as the fuzzer does today.
 13. It finds the defects of BUG-050 to BUG-055 again when their fixes are taken out.
 14. The integration round runs it. What it finds is a bug in the backlog, with a case in the suite, fixed before the release.
 

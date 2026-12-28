@@ -2363,10 +2363,60 @@ impl Checker<'_> {
     ) -> Vec<Held> {
         let first = self.pending.len();
         for v in values {
-            let held = self.eval(v, st, moved);
+            let mut held = self.eval(v, st, moved);
+            if moved.is_none() {
+                held.extend(self.seen(v, st));
+            }
             self.pending.push(held);
         }
         self.pending.split_off(first)
+    }
+
+    /// What a value written or compared in its place depends on, when it is
+    /// a resource: only the value itself is copied, and the block it points
+    /// to is read after the next ones are made (`"{} {}", t, grow(&t)`).
+    fn seen(&self, v: &TExpr, st: &State) -> Held {
+        // The type writes itself: its `show` runs with the others, and reads
+        // what the value refers to.
+        let shown = match &v.kind {
+            TExprKind::Call(_, args) if v.ty == Ty::Void => args.first(),
+            TExprKind::DynCall(_, _, value, _) if v.ty == Ty::Void => Some(&**value),
+            _ => None,
+        };
+        if let Some(TExprKind::Borrow(value)) = shown.map(|a| &a.kind) {
+            let mut held = self.seen(value, st);
+            held.extend(
+                place_of(value)
+                    .map(|p| self.held_at(st, &p))
+                    .unwrap_or_default(),
+            );
+            return held;
+        }
+        if let Some(value) = shown {
+            return place_of(value)
+                .map(|p| self.held_at(st, &p))
+                .unwrap_or_default();
+        }
+        if !self.sigs.is_resource(&v.ty) {
+            return Held::new();
+        }
+        if let Some(place) = place_of(v) {
+            let loan = Loan {
+                place,
+                write: false,
+                external: false,
+                since: (v.span.lo, v.span.hi),
+            };
+            return Held::from([(Vec::new(), loan)]);
+        }
+        let mut at = v;
+        loop {
+            at = match &at.kind {
+                TExprKind::Field(b, _) => b,
+                TExprKind::Index { base, .. } => return self.memory_of(base, st),
+                _ => return Held::new(),
+            };
+        }
     }
 
     /// `E0504`: an item that lives inside its iterator is still used after

@@ -25,3 +25,20 @@ The third line is the choice: half of Go's time with the same longest wait. The 
 **R6. The suite.** `bench/run.py` asks for a version in C of each program and gives ratios to it. C has no tasks, and a version with threads would compare something else, so a program of tasks names Go as its reference.
 
 **R7. The generator.** The one of 2026-12-24 found BUG-050 to BUG-055 in minutes, by writing at random and dropping what the compiler refuses. `tests/fuzz/drops.py` writes programs from a model of when values end, which covers one part. The sanitizers and the two builds are the oracle here, and no model is needed.
+
+**R8. What the generator found.** Each fix of BUG-050 to BUG-055, taken out, is found in less than 30 s with 4 jobs (seed 1), and reduced to between two and six lines. Two changes made it so: the release build runs without the sanitizers, whose memory hides BUG-055, and a line whose parts change what the next ones read is compared with its parts computed one by one, which is the only way to see BUG-053. In its first minute over the compiler of this plan it found BUG-068: `io.println("{} {}", t, grow(&t))` read freed memory, and v0.6.0 accepts it too.
+
+**R9. The programs of tasks, before and after.** Median of the time in seconds, against Go:
+
+| Program | Before | Now | Go |
+| --- | --- | --- | --- |
+| `sensor_pipeline` | 9.6 | 1.3 | 0.75 |
+| `counter_server` | 1.15 | 0.27 | 0.29 |
+| `task_ping` | - | 0.34 | 0.40 |
+| `task_start` | - | 0.35 | 0.48 |
+| `task_workers` | - | 0.47 to 0.53 | 0.43 |
+| `task_idle` | - | 0.96 | 0.55 |
+
+Four causes. A `select` with a limit of time called a thread each time it waited. `read_line` wrote out what was pending, and lent its thread, for a line that was already in the buffer: a program without tasks that answers a million commands from a file goes from 0.81 s to 0.08 s. A task that waited at a channel was called to try again, and often found the channel full or empty once more: now who calls it does the exchange. The only task in the queue of a thread was taken by an idle thread, and two tasks that talk went to different processors: it now stays for 15 microseconds.
+
+**R10. What stays behind Go.** In `sensor_pipeline` two tasks send to a channel of 4 places from different threads and meet at its lock: with one or two processors the times are the same as Go's (IMP-099). `task_idle` starts 20,000 tasks, each with a stack that the system has to map (IMP-100).

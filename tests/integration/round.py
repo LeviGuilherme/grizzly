@@ -33,7 +33,9 @@ The fronts:
                 and mutated from the book's, held to the oracles of
                 tests/fuzz/fuzz.py for the budget of --fuzz-seconds, which
                 the report writes with the seed, and the programs of
-                tests/fuzz/drops.py against the model of when values end;
+                tests/fuzz/drops.py against the model of when values end,
+                and the ones of tests/fuzz/owners.py, which mix owners and
+                references, for the same budget;
 and the fronts a later stage brings, listed as not covered yet.
 """
 
@@ -574,7 +576,23 @@ def front_fuzzing(seconds, seed=None):
         evidence = f"seed {f['seed']} ({f['origin']})\n{f['program']}\n--- what went wrong\n{f['detail']}"
         rows.append(row("fuzzing", f"finding of the `{f['oracle']}` oracle: {fuzz.kind_of(f['oracle'], f['detail'])}", False, evidence))
     code, out = sh([sys.executable, os.path.join(ROOT, "tests", "fuzz", "drops.py"), "--programs", str(DROPS), "--seed", str(seed)], cwd=ROOT)
+    rows += front_owners(seconds, seed)
     rows.append(row("fuzzing", f"{DROPS} programs of moves, `take` and early exits end each value once, in the order of the model", code == 0, out))
+    return rows
+
+
+def front_owners(seconds, seed):
+    """The programs that mix owners and references (rule 14 of
+    specs/035-measures)."""
+    import owners
+
+    result = owners.fuzz(seconds, seed, grizzly())
+    summary = f"{result['programs']} programs, {result['lines']} lines, in {result['elapsed']} s (budget {seconds} s, seed {seed})"
+    what = "no crash, no C warning, no sanitizer report, the same output in both builds and in the order written"
+    rows = [row("fuzzing", f"programs that mix owners and references for {seconds} s: {what}", not result["findings"], summary)]
+    for f in result["findings"]:
+        evidence = f"seed {f['seed']} (tests/fuzz/owners.py)\n{f['program']}\n--- what went wrong\n{f['detail']}"
+        rows.append(row("fuzzing", f"finding of the `{f['oracle']}` oracle: {f['kind']}", False, evidence))
     return rows
 
 
