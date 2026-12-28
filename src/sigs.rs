@@ -334,6 +334,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                         owner: None,
                         contract: f.contract.iter().map(|c| c.span).collect(),
                         test: None,
+                        inline: in_caller(&f.attrs, &prog.modules[mi].key),
                         inst: None,
                         iface: None,
                         unmet: None,
@@ -370,6 +371,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                             owner: Some(Ty::Struct(sid)),
                             contract: f.contract.iter().map(|c| c.span).collect(),
                             test: None,
+                            inline: in_caller(&f.attrs, &prog.modules[mi].key),
                             inst: None,
                             iface: None,
                             unmet: None,
@@ -443,6 +445,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                             owner: Some(Ty::Enum(eid)),
                             contract: f.contract.iter().map(|c| c.span).collect(),
                             test: None,
+                            inline: in_caller(&f.attrs, &prog.modules[mi].key),
                             inst: None,
                             iface: None,
                             unmet: None,
@@ -713,6 +716,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
         let ifaces = decl_ifaces(&sigs, info.module, &env, sd, d);
         sigs.structs[sid.0].ifaces = ifaces;
     }
+    only_the_library_marks(prog, diags);
     // Then the types of fields, parameters, results and constants.
     for (mi, m) in prog.modules.iter().enumerate() {
         for item in &m.ast.items {
@@ -725,7 +729,8 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                         continue;
                     }
                     let (params, ret) = fn_signature(&sigs, mi, None, &Env::default(), f, diags);
-                    sigs.fns[id].test = test_info(f, &params, &ret, diags);
+                    let std = crate::modules::is_std(&m.key);
+                    sigs.fns[id].test = test_info(f, &params, &ret, std, diags);
                     sigs.fns[id].params = params;
                     sigs.fns[id].from_decl = f.from.clone();
                     sigs.fns[id].ret = ret;

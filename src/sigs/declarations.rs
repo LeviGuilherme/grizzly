@@ -2,6 +2,32 @@
 
 use super::*;
 
+/// `@inline` is the library's: on a method of a program it is not an
+/// attribute, as on a function (`E0217`).
+pub(super) fn only_the_library_marks(prog: &Program, diags: &mut Diags) {
+    for m in &prog.modules {
+        if crate::modules::is_std(&m.key) {
+            continue;
+        }
+        for item in &m.ast.items {
+            let fns = match item {
+                ast::Item::Struct(s) => &s.fns,
+                ast::Item::Extend(e) => &e.fns,
+                _ => continue,
+            };
+            for a in fns.iter().flat_map(|f| &f.attrs) {
+                if a.name == "inline" {
+                    diags.push(
+                        Diagnostic::new("E0217", a.span, "`@inline` is not an attribute")
+                            .label("unknown attribute")
+                            .help("the attributes are listed in Appendix D"),
+                    );
+                }
+            }
+        }
+    }
+}
+
 /// The attributes of a function (Chapter 20, Appendix D): `@test`, with no
 /// parameters and `void` or `void!E`, and `@trap(kind)` with it. Every other
 /// attribute, and every misuse, is E0217.
@@ -9,12 +35,15 @@ pub(super) fn test_info(
     f: &ast::FnDecl,
     params: &[ParamInfo],
     ret: &Ty,
+    std: bool,
     diags: &mut Diags,
 ) -> Option<TestInfo> {
     let mut test = None;
     let mut trap: Option<&ast::Attr> = None;
     for a in &f.attrs {
         match a.name.as_str() {
+            // The mark of the library for a function placed in its caller.
+            "inline" if std && !a.has_args => {}
             "test" if a.has_args => {
                 diags.push(
                     Diagnostic::new("E0217", a.span, "`@test` takes no arguments")

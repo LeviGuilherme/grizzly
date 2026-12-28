@@ -682,7 +682,21 @@ pub(super) fn prototype(sigs: &Sigs, f: &crate::sigs::FnInfo) -> String {
             .collect::<Vec<_>>()
             .join(", ")
     };
-    format!("GRZ_FN {} {}({params})", c_type(sigs, &f.ret), f.c_name)
+    format!(
+        "{}GRZ_FN {} {}({params})",
+        in_caller(f),
+        c_type(sigs, &f.ret),
+        f.c_name
+    )
+}
+
+/// What a function the library marked `@inline` has before its C type.
+fn in_caller(f: &crate::sigs::FnInfo) -> &'static str {
+    if f.inline {
+        "GRZ_INLINE "
+    } else {
+        ""
+    }
 }
 
 /// The form of a function of the library that takes the line of the program
@@ -694,7 +708,8 @@ pub(super) fn placed_prototype(sigs: &Sigs, f: &crate::sigs::FnInfo) -> String {
         .map(|p| format!(", {}", param_c(sigs, p, &c_ident(&p.name))))
         .collect();
     format!(
-        "GRZ_FN {} {}_at(grz_site_t grz_here{params})",
+        "{}GRZ_FN {} {}_at(grz_site_t grz_here{params})",
+        in_caller(f),
         c_type(sigs, &f.ret),
         f.c_name
     )
