@@ -1,5 +1,5 @@
 """The safety set: each program of bench/safety holds one classic defect, in
-Grizzly, C, C++, Rust and Go, and this script builds and runs every version to
+Grizzly, C, C++, Rust, Go and Blood, and this script builds and runs every version to
 see what each language does with it.
 
     python3 bench/safety.py [--only NAME] [--grizzly PATH]

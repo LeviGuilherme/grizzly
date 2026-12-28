@@ -4,10 +4,10 @@ project: grizzly
 title: Library functions in the caller
 kind: feature
 version: v0.7.0
-status: planned
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-27T18:40:38'
-updated_at: '2026-12-27T19:14:24'
+updated_at: '2026-12-28T19:26:33'
 session_id: null
 tags: []
 supersedes: null
@@ -37,6 +37,10 @@ status_log:
 - at: '2026-12-27T19:14:24'
   by: LeviGuilherme
   note: Milestone 'Text appends' completed
+- at: '2026-12-28T19:26:33'
+  by: LeviGuilherme
+  status: completed
+  note: Both milestones merged into dev
 ---
 
 # Plan: small library functions are placed in their caller

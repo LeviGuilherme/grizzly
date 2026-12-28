@@ -1,0 +1,18 @@
+// Defect: two tasks change the same number, and nothing puts them in order.
+import std.io;
+import std.task;
+
+void main() {
+    u32 times = io.ask_u32("");
+    u64 total = 0;
+    task.Group group = task.group();
+    for (_ in 0..2) {
+        group.spawn(() => {
+            for (_ in 0..times) {
+                total += 1; // defect
+            }
+        });
+    }
+    group.join();
+    io.println("{total}");
+}

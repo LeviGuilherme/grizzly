@@ -421,13 +421,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: A public challenge with no end date: bring a program the compiler accepts, with no unsafe and no C, that reads or writes memory it should not, races on data or behaves in a way the book does not define. A page of the site says what counts (FEAT-116), how to report it, as an issue with the program, which is what CONTRIBUTING.md takes from outside in its first phase (ADR-0055), and the time within which a report gets its first answer. A report that holds becomes a bug with a failing case in the acceptance suite, is fixed, and is listed on the page with the name of who found it. It opens with the closed beta (ADJ-029).
 
-### FEAT-119: Integers count their bits: trailing_zeros, leading_zeros and count_ones
-- **Priority**: medium
-- **Status**: planned
-- **Found**: 2026-12-27
-- **Plan**: grizzly_counting_bits
-- **Description**: Chapter 4: x.trailing_zeros(), x.leading_zeros() and x.count_ones() on every integer type. They never fail, give a u32, and of zero the first two give the width of the type. The generated C uses the builtins of Clang and GCC, which become one instruction of the processor. Asked for by the map with control bytes (IMP-093), whose search spent 17 of its 66 instructions finding which byte of a group agreed.
-
 ## Improvements
 
 ### IMP-001: Code-sign the Windows setup.exe
@@ -690,13 +683,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Before the launch the language is present in the places a developer tries one without installing it or installs it the usual way. Compiler Explorer lists Grizzly with the C it emits; this needs a pull request in that project's repository, which only the owner opens or authorizes (AGENTS.md, section 3). The VS Code extension is published on the Marketplace and on Open VSX at every release; publishing is manual today (editors/vscode/PUBLISHING.md), so confirm it is published and make the release workflow do it. A package in the AUR, next to Homebrew, winget and .deb (FEAT-052). Each place links to grizzly-lang.org (FEAT-115).
 
-### IMP-093: The map with an allocator uses a smaller table and starts with room for 16 pairs
-- **Priority**: medium
-- **Status**: planned
-- **Found**: 2026-12-27
-- **Plan**: grizzly_library_functions_in_the_caller
-- **Description**: Measured on 2026-12-27 with IMP-092 on map_lookup: the table has 2 to 4 slots of 4 bytes for each pair (66 KB for 5000 pairs) and is zeroed at every growth, and a map starts at 4 pairs, so 5000 pairs cost 12 growths. Blood uses one control byte for each slot, groups of 16 slots compared at once and 75% of occupation, and starts with a group of 16. Rust's map (hashbrown) and Go's are tables of the same kind, with one control byte for each slot, groups of 16 and of 8 slots and 7/8 of occupation, and all three place a pair in a table built again without comparing keys (`prepare_insert_index` in hashbrown, `uncheckedPutSlot` in Go); Rust and Go hash the key again, Blood does not. Proposal: measure a table at 75% of occupation with one byte of the hash for each slot beside the index, and start at 16 pairs; keep what measures better on map_lookup and on a program with the room reserved, with no loss on the form with a capacity in the type. On a hosted runner, with the room reserved, the 6000 lookups and the 10 removes of each round take Grizzly 0.032 s and Blood 0.011 s (0.047 s against 0.031 s for the whole program, less the puts): get is a call that takes the key through a reference and reads the table and then the pair, with four bounds checks for each probe; the item also measures get placed in the caller. Measured again on 2026-12-27 with `trailing_zeros` (FEAT-119) and one walk for each put (branch feat/032-map-control-bytes-v2), locally, 1000 rounds, the heap kept: the map with control bytes takes 79 ms against 96 ms for the whole program growing, but 55 ms against 36 ms with the room reserved and 23 ms against 15 ms in the puts alone, because it reads memory three times for each search (control bytes, table, pairs) where today's map reads twice. It is not at or under today's map in every part and stops; pairs kept inside the table, as Blood and Rust do, would change the order a map is walked in (ADR-0044) and stays an idea. What the owner chose instead on 2026-12-27: the lookups placed in the caller (ADR-0061, specs/033-library-functions-in-the-caller), which take the program with the room reserved from 36 ms to 26 ms. The start with room for 16 pairs is still to measure.
-
 ### IMP-095: format can append to a text with an allocator, with no text in between
 - **Priority**: medium
 - **Status**: open
@@ -725,7 +711,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-28, plan grizzly_measures, task_idle
 - **Plan**: -
-- **Description**: Starting 20,000 tasks that sleep takes 0.96 s against 0.55 s in Go, though less memory: each stack is mapped by the system one at a time. To map several at once, or to keep the ones that ended for the next tasks, is what to measure first.
+- **Description**: Starting 20,000 tasks that sleep takes 0.66 to 0.96 s against 0.54 s in Go, and 92 MB against 57 MB: each stack is mapped by the system one at a time, and a task holds at least one page of its stack and one of what the system keeps for the mapping. To map several at once, or to keep the ones that ended for the next tasks, is what to measure first.
 
 ## Adjustments
 
@@ -2583,6 +2569,22 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-28, this pull request
 - **Description**: Found by the owner on 2026-12-27: in VS Code, the variants of an enum, On and Level(u8 percent), had the color of a type where they are declared and that of an enum member where they are used. The TextMate grammar tried the rule of type names first, so a method with a capital also had the color of a type, and a function with generic parameters had the color of a variable. Decided with the owner: every variant, with or without data, has the color of an enum member in both places, and the color of a function is only for functions. The type of a module (gauge.Level), which had the color of an enum member, has the color of a type. The book's highlighter follows.
+
+### FEAT-119: Integers count their bits: trailing_zeros, leading_zeros and count_ones
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-27
+- **Plan**: grizzly_counting_bits
+- **Closed**: 2026-12-27, ADR-0060, specs/032-counting-bits
+- **Description**: Chapter 4: x.trailing_zeros(), x.leading_zeros() and x.count_ones() on every integer type. They never fail, give a u32, and of zero the first two give the width of the type. The generated C uses the builtins of Clang and GCC, which become one instruction of the processor. Asked for by the map with control bytes (IMP-093), whose search spent 17 of its 66 instructions finding which byte of a group agreed.
+
+### IMP-093: The map with an allocator uses a smaller table and starts with room for 16 pairs
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-27
+- **Plan**: grizzly_library_functions_in_the_caller
+- **Closed**: 2026-12-28, plan grizzly_library_functions_in_the_caller
+- **Description**: Measured on 2026-12-27 with IMP-092 on map_lookup: the table has 2 to 4 slots of 4 bytes for each pair (66 KB for 5000 pairs) and is zeroed at every growth, and a map starts at 4 pairs, so 5000 pairs cost 12 growths. Blood uses one control byte for each slot, groups of 16 slots compared at once and 75% of occupation, and starts with a group of 16. Rust's map (hashbrown) and Go's are tables of the same kind, with one control byte for each slot, groups of 16 and of 8 slots and 7/8 of occupation, and all three place a pair in a table built again without comparing keys (`prepare_insert_index` in hashbrown, `uncheckedPutSlot` in Go); Rust and Go hash the key again, Blood does not. Proposal: measure a table at 75% of occupation with one byte of the hash for each slot beside the index, and start at 16 pairs; keep what measures better on map_lookup and on a program with the room reserved, with no loss on the form with a capacity in the type. On a hosted runner, with the room reserved, the 6000 lookups and the 10 removes of each round take Grizzly 0.032 s and Blood 0.011 s (0.047 s against 0.031 s for the whole program, less the puts): get is a call that takes the key through a reference and reads the table and then the pair, with four bounds checks for each probe; the item also measures get placed in the caller. Measured again on 2026-12-27 with `trailing_zeros` (FEAT-119) and one walk for each put (branch feat/032-map-control-bytes-v2), locally, 1000 rounds, the heap kept: the map with control bytes takes 79 ms against 96 ms for the whole program growing, but 55 ms against 36 ms with the room reserved and 23 ms against 15 ms in the puts alone, because it reads memory three times for each search (control bytes, table, pairs) where today's map reads twice. It is not at or under today's map in every part and stops; pairs kept inside the table, as Blood and Rust do, would change the order a map is walked in (ADR-0044) and stays an idea. What the owner chose instead on 2026-12-27: the lookups placed in the caller (ADR-0061, specs/033-library-functions-in-the-caller), which take the program with the room reserved from 36 ms to 26 ms. The start with room for 16 pairs, measured on 2026-12-28, changes nothing (0.099 s against 0.097 s, the best of 25). The time of this program also moves by a quarter with the registers the C compiler chooses for the rest of `main`: from pull request 176 to 178 the loop of the map is the same C and the same number of instructions, and goes from 0.075 to 0.089 s.
 
 ### IMP-102: format writes its pieces to the sink of its statement, not through the pointer all printing shares
 - **Priority**: medium

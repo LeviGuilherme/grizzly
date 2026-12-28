@@ -1,0 +1,23 @@
+// Defect: two tasks change the same number, and nothing puts them in order.
+namespace data_race
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        let text = std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
+        let times = std.num.parse_u32(text.trim())?
+        let total: u64 = 0
+        scope {
+            let jobs: Vec<std.tasks.Task<(), std.tasks.NoError>> = Vec.with_capacity(2)
+            for _ in 0..2 {
+                let job: std.tasks.Task<(), std.tasks.NoError> = fork { // defect
+                    for _ in 0..times {
+                        total += 1 // defect
+                    }
+                }
+                jobs.push_linear(move job)
+            }
+            for job in move jobs { job.join_ok() }
+        }
+        std.sys.Stdio.write_out("${total}\n")?
+    }
+}

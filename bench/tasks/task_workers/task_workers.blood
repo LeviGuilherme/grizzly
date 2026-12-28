@@ -1,0 +1,45 @@
+// The Blood version of task_workers.grz: one producer and four workers over a
+// channel of 64 values.
+namespace task_workers
+
+fn produce(times: u32, output: std.sync.Channel<u32>) {
+    for i in 0..times { let _ = output.send(i) }
+    output.close()
+}
+
+fn work(input: std.sync.Channel<u32>) -> u32 {
+    let found: u32 = 0
+    loop {
+        let v = input.recv() ?? break
+        let x = v | 1
+        for _ in 0..256 {
+            x = x ^ (x << 13)
+            x = x ^ (x >> 17)
+            x = x ^ (x << 5)
+        }
+        if x % 3 == 0 { found += 1 }
+    }
+    found
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        let text = std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
+        let times = std.num.parse_u32(text.trim())?
+        let values = std.sync.Channel.new<u32>(64)
+        let sum = scope {
+            let producer: std.tasks.Task<(), std.tasks.NoError> = fork { produce(times, values) }
+            let workers: Vec<std.tasks.Task<u32, std.tasks.NoError>> = Vec.with_capacity(4)
+            for _ in 0..4 {
+                let worker: std.tasks.Task<u32, std.tasks.NoError> = fork { work(values) }
+                workers.push_linear(move worker)
+            }
+            producer.join_ok()
+            let total: u32 = 0
+            for worker in move workers { total += worker.join_ok() }
+            total
+        }
+        values.release()
+        std.sys.Stdio.write_out("${sum}\n")?
+    }
+}

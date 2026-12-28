@@ -1,5 +1,5 @@
 """The performance suite: each program of bench/programs in Grizzly, C, C++,
-Rust and Go, built and timed the same way.
+Rust, Go and Blood, built and timed the same way.
 
     python3 bench/run.py [--runs N] [--quick] [--only NAME] [--grizzly PATH]
                          [--compare FILE] [--save VERSION]
@@ -19,8 +19,8 @@ into the Go one; Rust finds its modules from `<name>.rs`; Grizzly builds the
 folder from `main.grz` when there is one.
 
 The programs of bench/tasks start tasks, which C does not have: each is
-written in Grizzly and in Go, and Go takes the place of C in what is said here.
-They have a table of their own.
+written in Grizzly, Go and Blood, and Go takes the place of C in what is said
+here. They have a table of their own.
 
 Besides time, each version reports its peak resident memory (the median over
 its runs, left out on Windows), the size of its executable as built, the median
@@ -151,7 +151,8 @@ def programs_in(folder: Path, only: str | None) -> list[Path]:
 def versions_for(tools: dict[str, list[str]], reference: str = "c") -> list[Version]:
     """The versions of a program, its reference first."""
     if reference == "go":
-        return [Version("go", "go"), Version("grizzly", "grz")]
+        found = [Version("go", "go"), Version("grizzly", "grz")]
+        return found + [Version("blood", "blood")] if "blood" in tools else found
     found = [Version("c", "c"), Version("grizzly", "grz")]
     if "cxx" in tools:
         found.append(Version("cpp", "cpp"))
@@ -461,7 +462,7 @@ def suite(tools: dict[str, list[str]], programs: list[Path], runs: int, quick: b
 
 
 def tasks(tools: dict[str, list[str]], only: str | None, runs: int, quick: bool) -> list[dict]:
-    """The programs of tasks beside Go's; none when Go is not installed."""
+    """The programs of tasks beside Go's, and Blood's when it is installed; none without Go."""
     programs = programs_in(TASKS, only)
     if "go" not in tools:
         if programs:
