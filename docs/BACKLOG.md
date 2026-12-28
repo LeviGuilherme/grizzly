@@ -501,9 +501,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-022: Task programs against Go in the performance suite
 - **Priority**: medium
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-14, performance path decision
-- **Plan**: -
+- **Plan**: grizzly_measures
 - **Description**: Start and join many tasks, two tasks exchanging through a channel, one producer with many workers, and many idle tasks (memory), written in Grizzly and Go, with sensor-pipeline and counter-server. specs/performance-path.md, A1; ADR-0017. Its numbers for the memory of an idle task decide whether compiling a task as a state machine, as an optional attribute, is ever reopened (dropped in ADR-0017).
 
 ### IMP-023: A network server under load, with latency and memory in the runner
@@ -684,9 +684,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-067: The compiler fuzzer writes programs that mix owners and references
 - **Priority**: medium
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-24
-- **Plan**: -
+- **Plan**: grizzly_measures
 - **Description**: The fuzzer of the integration round changes programs that exist, and never found the defects of BUG-050 to BUG-055. A generator that writes lists, texts, slices, closures, iterators and values with no name, drops the lines the compiler refuses and runs what is left with the sanitizers found them in minutes. Bring it to tests/fuzz.
 
 ### IMP-078: ring_buffer behind Rust on AMD and arm64, and hailstone on some machines
@@ -759,9 +759,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### IMP-088: A lock that many tasks want, near the speed of Go's
 - **Priority**: medium
 - **Epic**: EPIC-007
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-27, plan grizzly_shared_data, owner's request
-- **Plan**: -
+- **Plan**: grizzly_measures
 - **Description**: With four tasks at one lock, Grizzly takes 118.6 ns and Go 86.8 ns, because the lock always goes to who has waited longest. Try in the plan of the measures what Go does: a task that runs takes a lock that is free, and the queue is the rule only when someone has waited for more than 1 ms. Nobody waits for ever, but the rule of Chapter 26 (who waits longest is next) and ADR-0057 change, so the numbers go to the owner before the change is made.
 
 ### IMP-093: The map with an allocator uses a smaller table and starts with room for 16 pairs
@@ -791,6 +791,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-27
 - **Plan**: -
 - **Description**: Radar of the owner's goal of 2026-12-27, to be ahead of Rust and Blood in every program of the suite. On a hosted runner loop_runtime runs at 1.05 times C in Grizzly and at 0.99 in Blood 0.0.23, and at 1.35 in Rust: the cause in Grizzly is the bounds check that C does not make, and how Blood's check costs nothing is not known yet; read the code both compilers generate for the loop. text_build is 3% behind Rust (0.177 s against 0.172 s), to be measured again after IMP-094. Every other program is level with or ahead of Rust, and ahead of or level with Blood except map_lookup (IMP-092, IMP-093) and text_build (IMP-094, IMP-095).
+
+### IMP-097: A program with tasks prints at the speed of one without
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: planned
+- **Found**: 2026-12-28, plan grizzly_the_command, measures of the stage
+- **Plan**: grizzly_measures
+- **Description**: Five million lines take 0.22 s in a program that uses std.task and 0.08 s in one that does not, because each call joins its text in a buffer of the task before it is written.
 
 ## Adjustments
 
@@ -2557,6 +2565,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-27, this pull request
 - **Description**: Found on 2026-12-27 while looking for the cause of text_build's time against Blood: the Blood version wrote each number straight into the line, and every other version writes it into a small text first and appends that. The program now does the same steps; measured on a hosted runner, Blood goes from 0.065 s to 0.105 s, against 0.193 s for Grizzly.
+
 ### IMP-083: Blood in the performance suite and the safety set
 - **Priority**: medium
 - **Status**: done

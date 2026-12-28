@@ -1,0 +1,53 @@
+---
+plan_id: grizzly_measures
+project: grizzly
+title: The measures
+kind: feature
+version: v0.7.0
+status: draft
+author: LeviGuilherme
+created_at: '2026-12-28T00:29:53'
+updated_at: '2026-12-28T00:29:53'
+session_id: null
+tags: []
+supersedes: null
+superseded_by: null
+parent_plan_id: null
+backlog_items:
+- IMP-022
+- IMP-067
+- IMP-088
+- IMP-097
+spec_dir: specs/035-measures
+milestones:
+- name: The lock
+  done: false
+- name: Printing
+  done: false
+- name: The programs of tasks
+  done: false
+- name: The generator
+  done: false
+- name: Docs and close
+  done: false
+status_log:
+- at: '2026-12-28T00:29:53'
+  by: LeviGuilherme
+  status: draft
+  note: Plan created
+---
+
+The complete detail lives in `specs/035-measures/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
+
+## Goal and decisions
+
+The last of the six plans of stage 7 (v0.7.0): what the tasks cost is measured beside Go, the two places where it was high are fixed, and the fuzzer writes programs that mix owners and references.
+
+- A task that runs may take a lock that is free; one that has waited for more than 1 ms receives it first, as in Go. The prototype takes 31 ns, today 131 ns, Go 62 ns.
+- What one call prints is still never mixed with another task's text, and costs less.
+- Six programs of tasks in the performance suite, in Grizzly and in Go, with Go as the reference.
+- A generator of programs with lists, texts, slices, closures, iterators and pools, checked by the sanitizers and by the two builds.
+
+## Detail
+
+Five milestones: the lock, printing, the programs of tasks, the generator, and the documents.
