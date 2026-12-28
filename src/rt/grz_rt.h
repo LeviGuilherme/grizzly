@@ -1163,6 +1163,18 @@ static __attribute__((unused)) void grz_own_end(void) {
 }
 #endif
 #endif
+/* `n` bytes into the sink `k`; a write that does not fit marks it full and
+ * every byte asked is counted. */
+static inline void grz_into(grz_sink_t *k, const void *p, size_t n) {
+    k->need = n > SIZE_MAX - k->need ? SIZE_MAX : k->need + n;
+    if (k->full || n > k->cap - k->len) {
+        k->full = true;
+        return;
+    }
+    /* Nothing is added to a sink with no block yet, whose pointer is null. */
+    if (n > 0) grz_move(k->data + k->len, (const uint8_t *)p, n);
+    k->len += n;
+}
 static inline void grz_out(const void *p, size_t n) {
 #if defined(GRZ_TASKS)
     /* Asked for once: each time is a call. */
@@ -1172,14 +1184,7 @@ static inline void grz_out(const void *p, size_t n) {
     grz_sink_t *sink = grz_sink;
 #endif
     if (sink) {
-        sink->need = n > SIZE_MAX - sink->need ? SIZE_MAX : sink->need + n;
-        if (sink->full || n > sink->cap - sink->len) {
-            sink->full = true;
-            return;
-        }
-        /* A sink with no room yet has no address to add to. */
-        if (n > 0) grz_move(sink->data + sink->len, (const uint8_t *)p, n);
-        sink->len += n;
+        grz_into(sink, p, n);
         return;
     }
 #if defined(GRZ_TASKS)
@@ -1260,6 +1265,41 @@ static inline void grz_print_f(double v) {
 static inline void grz_print_text(const char *s, size_t n) { grz_out(s, n); }
 static inline void grz_print_nl(void) { grz_out("\n", 1); }
 static inline void grz_print_str(grz_sl_u8 s) { grz_out(s.ptr, s.len); }
+/* The same writers for the sink of one `format`, which they receive: the
+ * sink all printing shares is a pointer any write might change, for all the
+ * C compiler knows, and this one stays in registers (IMP-102). */
+static inline void grz_into_u(grz_sink_t *k, uint64_t v) {
+    char b[20];
+    size_t at = grz_digits(b, v);
+    grz_into(k, b + at, 20 - at);
+}
+static inline void grz_into_s(grz_sink_t *k, int64_t v) {
+    char b[21];
+    size_t at = 1 + grz_digits(b + 1, v < 0 ? 0 - (uint64_t)v : (uint64_t)v);
+    if (v < 0) b[--at] = '-';
+    grz_into(k, b + at, 21 - at);
+}
+static inline void grz_into_bool(grz_sink_t *k, bool v) {
+    if (v) grz_into(k, "true", 4); else grz_into(k, "false", 5);
+}
+static inline void grz_into_rune(grz_sink_t *k, grz_rune r) {
+    uint8_t b[4];
+    grz_put_rune(b, r);
+    grz_into(k, b, grz_rune_len(r));
+}
+static inline void grz_into_x(grz_sink_t *k, uint64_t v, size_t n) {
+    uint8_t b[64];
+    size_t at = grz_hex(b, v, n);
+    grz_into(k, b + at, 64 - at);
+}
+static inline void grz_into_c(grz_sink_t *k, uint8_t c) { grz_into_rune(k, c < 0x80 ? c : 0xFFFD); }
+static inline void grz_into_f(grz_sink_t *k, double v) {
+    char b[64];
+    int n = snprintf(b, sizeof b, "%g", v);
+    grz_into(k, b, (size_t)n);
+}
+static inline void grz_into_text(grz_sink_t *k, const char *s, size_t n) { grz_into(k, s, n); }
+static inline void grz_into_str(grz_sink_t *k, grz_sl_u8 s) { grz_into(k, s.ptr, s.len); }
 /* The same writers for standard error, used when `main` returns an error. */
 static inline void grz_eprint_u(uint64_t v) {
     char b[20];
