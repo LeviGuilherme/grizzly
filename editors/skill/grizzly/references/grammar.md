@@ -2,6 +2,8 @@
 
 This appendix is for anyone who is going to write a tool that reads Grizzly, or wants to answer a question about what is accepted. It describes the form of the code, not its meaning: a program can follow the grammar and be rejected by a rule of types or references.
 
+The rules of the meaning are being written one by one in the [specification of the language](https://leviguilherme.github.io/grizzly/spec/index.html), each with the chapter it comes from and the tests that prove it. Where it and this book disagree, the book is right.
+
 ## Six reading rules
 
 The grammar of Grizzly can be read without knowing which names are types. In C this is not possible: `a * b;` is a multiplication or the declaration of a pointer, depending on what `a` is. Six rules guarantee that each passage has a single reading.

@@ -49,12 +49,12 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 ## v0.7.0: Tasks
 - **Status**: planned
 - **Goal**: Split work into tasks and channels with data races and lock-order errors refused; sensor-pipeline and counter-server run.
-- **Items**: FEAT-035, FEAT-036, FEAT-037, FEAT-038, FEAT-039, ADJ-003, IMP-007, IMP-022, FEAT-092, FEAT-102, FEAT-105, IMP-080, IMP-081, IMP-055, IMP-067, FEAT-107, FEAT-108, ADJ-017, IMP-083, FEAT-109, ADJ-021, IMP-088, ADJ-032, ADJ-022, BUG-066, FEAT-119, IMP-093, BUG-067, IMP-101, IMP-098, BUG-068, BUG-070, BUG-071, BUG-072, BUG-069, IMP-094, IMP-102, BUG-073, IMP-082
+- **Items**: FEAT-035, FEAT-036, FEAT-037, FEAT-038, FEAT-039, ADJ-003, IMP-007, IMP-022, FEAT-092, FEAT-102, FEAT-105, IMP-080, IMP-081, IMP-055, IMP-067, FEAT-107, ADJ-017, IMP-083, FEAT-109, ADJ-021, IMP-088, ADJ-032, ADJ-022, BUG-066, FEAT-119, IMP-093, BUG-067, IMP-101, IMP-098, BUG-068, BUG-070, BUG-071, BUG-072, BUG-069, IMP-094, IMP-102, BUG-073, IMP-082
 
 ## v0.8.0: Hardware and C
 - **Status**: planned
 - **Goal**: Program the ESP32-S3 and the Arduino Uno and mix Grizzly with C; uart-driver and heartbeat run.
-- **Items**: FEAT-040, FEAT-041, FEAT-042, FEAT-043, FEAT-044, FEAT-054, IMP-008, FEAT-060, IMP-045, FEAT-085, FEAT-086, IMP-049, IMP-051, FEAT-090, ADJ-015, ADJ-020, FEAT-111, FEAT-113, FEAT-115, ADJ-028
+- **Items**: FEAT-040, FEAT-041, FEAT-042, FEAT-043, FEAT-044, FEAT-054, IMP-008, FEAT-060, IMP-045, FEAT-085, FEAT-086, IMP-049, IMP-051, FEAT-090, ADJ-015, ADJ-020, FEAT-111, FEAT-113, FEAT-115, ADJ-028, FEAT-108
 
 ## v0.9.0: Library and publishing
 - **Status**: planned

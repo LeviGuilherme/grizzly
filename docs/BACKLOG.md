@@ -347,13 +347,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Each project uses the version its grizzly.toml names (FEAT-105) with nothing installed or removed by hand, as Go does with its toolchain line. grizzly becomes a small and stable launcher that reads the project's version and runs the grizzly of that version; the versions stay side by side under the installation (as versions/<version>), and the exact version used is recorded in grizzly.lock. A version that is missing is downloaded by the system's curl, as dependencies are fetched by the installed git (ADR-0031), because ADR-0002 leaves the compiler without an HTTP client, and it is refused unless its SHA-256 matches; a setting turns the download off. The Clang is shared by the versions that pin the same LLVM, since each copy takes 100 to 720 MB. Both installers install the launcher and one version. Needs a decision record that amends ADR-0008, ADR-0009 and ADR-0021. Planned with grizzly publish (FEAT-045).
 
-### FEAT-107: The language specification as a second book, with numbered paragraphs
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-26, 2026-12-26, owner's discussion of a formal specification of the language
-- **Plan**: -
-- **Description**: Languages such as C, C++, C# and ECMAScript have a formal specification; Grizzly has the book, which teaches. A specification of the language is written as the definitions arrive, so that when the book is complete the whole language is specified. It is a second mdBook in docs/spec, in English only, published beside the book on the same site, ordered by subject (lexical structure, types, expressions, single owner, modules, generics, concurrency) and not by the order of teaching. Each rule is a paragraph with a stable identifier, in normative wording, that names the chapter of the book and the acceptance cases that prove it; a preprocessor of the project turns the mark of a rule into a paragraph with an anchor and a permanent link. It lists every trap, since no behaviour is undefined. CI checks that identifiers are unique and that every error code and every rule of the grammar of Appendix E appears in it. The specification is under the book: where they differ the book wins (ADR-0004, unchanged). From this item on, a stage closes only with the paragraphs of its own rules written. Needs a decision record for the document, its format and its place under the book. This item delivers the book, the format, the tools, the publication and the rule of the stages; the paragraphs of stages 1 to 6 are a separate item.
-
 ### FEAT-108: The specification paragraphs of stages 1 to 6
 - **Priority**: medium
 - **Status**: open
@@ -2682,6 +2675,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-28, this pull request
 - **Description**: Found by the owner on 2026-12-27: grizzly check --traps on a folder whose main.grz does not import another file says 0 places can trap, which reads as if the whole folder were safe. It warns of the .grz files of the folder that the program does not import, as text and as a message in JSON. A folder with no main.grz gives an error that says so and names the program of one file in it, for every command, instead of cannot read main.grz.
+
+### FEAT-107: The language specification as a second book, with numbered paragraphs
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-26, 2026-12-26, owner's discussion of a formal specification of the language
+- **Plan**: grizzly_language_specification
+- **Closed**: 2026-12-28, plan grizzly_language_specification
+- **Description**: Languages such as C, C++, C# and ECMAScript have a formal specification; Grizzly has the book, which teaches. A specification of the language is written as the definitions arrive, so that when the book is complete the whole language is specified. It is a second mdBook in docs/spec, in English only, published beside the book on the same site, ordered by subject (lexical structure, types, expressions, single owner, modules, generics, concurrency) and not by the order of teaching. Each rule is a paragraph with a stable identifier, in normative wording, that names the chapter of the book and the acceptance cases that prove it; a preprocessor of the project turns the mark of a rule into a paragraph with an anchor and a permanent link. It lists every trap, since no behaviour is undefined. CI checks that identifiers are unique and that every error code and every rule of the grammar of Appendix E appears in it. The specification is under the book: where they differ the book wins (ADR-0004, unchanged). From this item on, a stage closes only with the paragraphs of its own rules written. Needs a decision record for the document, its format and its place under the book. This item delivers the book, the format, the tools, the publication and the rule of the stages; the paragraphs of stages 1 to 6 are a separate item.
 
 ### BUG-073: The editor's server stops when a name is bound inside an argument that is only tried
 - **Severity**: medium
