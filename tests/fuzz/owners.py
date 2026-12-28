@@ -52,9 +52,13 @@ struct Bag {
     Text name;
 }
 
-struct View {
+struct View : Show {
     const u32[] xs;
     u32 n;
+
+    void show(const ref Self view, ref io.Writer out) {
+        out.print("[{view.n} {}]", sum(view.xs, 0));
+    }
 }
 
 struct Both {
@@ -164,6 +168,18 @@ u32 bytes(str s, u32 n) {
         all = wrap(all * 3 + u32(b));
     }
     return all;
+}
+
+u32 lent(const ref List<u32> xs, u32 n) {
+    return sum(xs, n);
+}
+
+u32 lent_text(const ref Text t, u32 n) {
+    return bytes(t, n);
+}
+
+u32 lent_bag(const ref Bag b, u32 n) {
+    return sum(b.xs, bytes(b.name, n));
 }
 
 str? head(str s) {
@@ -313,6 +329,11 @@ class Maker:
                 self.element, self.walk]
         if self.has("number"):
             ways += [lambda: r.choice(self.has("number"))] * 2
+        for call, at in (("lent", self.list_place()), ("lent_text", self.text_place())):
+            if at:
+                ways.append(lambda call=call, at=at: f"{call}({at}, {self.more(deep)})")
+        if self.has("bag"):
+            ways.append(lambda: f"lent_bag({r.choice(self.has('bag'))}, {self.more(deep)})")
         if self.has("words"):
             ways += [lambda: f"{r.choice(self.has('words'))}({self.seed()})"] * 2
             ways.append(lambda: f"twice({r.choice(self.has('words'))}, {self.more(deep)})")
@@ -418,7 +439,8 @@ class Maker:
 
     def shown(self):
         r = self.r
-        return [r.choice([self.string, self.string, self.number])() for _ in range(r.randint(1, 4))]
+        look = [lambda: r.choice(self.has("look"))] if self.has("look") else []
+        return [r.choice([self.string, self.string, self.number] + look)() for _ in range(r.randint(1, 4))]
 
     def show(self):
         values = self.shown()
