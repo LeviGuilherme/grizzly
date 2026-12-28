@@ -1,0 +1,31 @@
+E0310: A package that asks for another version of Grizzly
+
+The Grizzly Language, Chapters 14 and 34, and Appendix C.
+
+An example of the error:
+
+  app/grizzly.toml:
+
+    [package]
+    name = "probe"
+    version = "0.1.0"
+    grizzly = "0.9"
+
+  app/src/main.grz:
+
+    void main() {
+    }
+
+The same program, fixed:
+
+  app/grizzly.toml:
+
+    [package]
+    name = "probe"
+    version = "0.1.0"
+    grizzly = "0.7"
+
+  app/src/main.grz:
+
+    void main() {
+    }

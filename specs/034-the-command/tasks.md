@@ -14,14 +14,14 @@
 - [x] T005 `src/project.rs`, `src/deps.rs` and `src/manage.rs`: the field and `E0310` (R3)
 
 ## Phase 4: The C compiler (M4)
-- [ ] T006 Cases of rules 12 to 18, seen failing, with a local server and a false toolchain
-- [ ] T007 `src/toolchain.rs`: the search, `gcc` and `cc`, the places it looked in
-- [ ] T008 `grizzly toolchain` and the question in the terminal (R4, R5)
-- [ ] T009 The workflow of the installers on the three systems, and the suite with the `gcc` it finds
+- [x] T006 Cases of rules 12 to 18, seen failing, with a local server and a false toolchain
+- [x] T007 `src/toolchain.rs`: the search, `gcc` and `cc`, the places it looked in
+- [x] T008 `grizzly toolchain` and the question in the terminal (R4, R5)
+- [x] T009 The workflow of the installers on the three systems, and the suite with the `gcc` it finds
 
 ## Phase 5: Docs and close (M5)
-- [ ] T010 The editor, `grizzly help`, the three translations
-- [ ] T011 The ADR, `docs/architecture/`, the manual tests, the checks of the protocol, the pull request
+- [x] T010 The editor, `grizzly help`, the three translations
+- [x] T011 The ADR, `docs/architecture/`, the manual tests, the checks of the protocol, the pull request
 
 ## Order
 

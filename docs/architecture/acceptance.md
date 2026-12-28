@@ -49,6 +49,7 @@ Runs the [compiler](compiler.md) binary and the executables it produces. Its cas
 - [ADR-0004](../adr/0004-the-book-defines-the-language-and-is-the-acceptance-test.md): the book defines the language and is the acceptance test.
 - [ADR-0007](../adr/0007-clang-as-the-reference-c-compiler-gcc-still-supported.md): the suite runs with Clang on every system.
 - [ADR-0021](../adr/0021-the-clang-of-the-installation-is-the-only-supported-c-compil.md): the Clang of the installation is the only supported C compiler; the GCC run is gone.
+- [ADR-0063](../adr/0063-the-command-finds-or-downloads-its-c-compiler-and-a-package.md): CI runs the suite with the GCC that Grizzly finds when there is no Clang.
 - [ADR-0023](../adr/0023-tests-run-one-per-process-and-fmt-keeps-the-author-s-lines.md): the `test/` cases and the style of every case.
 - [ADR-0030](../adr/0030-the-session-runs-every-acceptance-test-and-every-stage-ends.md): the session runs every test of a release candidate, and every stage ends with a cumulative integration round.
 - [ADR-0036](../adr/0036-integration-tests-are-dependents-of-the-package-and-the-fuzz.md): the round's fuzzing of the compiler and of the programs it makes.

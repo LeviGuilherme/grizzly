@@ -4,10 +4,10 @@ project: grizzly
 title: The command
 kind: feature
 version: v0.7.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-27T20:25:45'
-updated_at: '2026-12-28T00:05:46'
+updated_at: '2026-12-28T00:19:51'
 session_id: null
 tags: []
 supersedes: null
@@ -33,9 +33,13 @@ milestones:
   done_at: '2026-12-28'
   by: LeviGuilherme
 - name: The C compiler
-  done: false
+  done: true
+  done_at: '2026-12-28'
+  by: LeviGuilherme
 - name: Docs and close
-  done: false
+  done: true
+  done_at: '2026-12-28'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-27T20:25:45'
   by: LeviGuilherme
@@ -54,6 +58,20 @@ status_log:
 - at: '2026-12-28T00:05:46'
   by: LeviGuilherme
   note: 'Milestone ''The version of the project'' completed: E0310, before any other error of the file'
+- at: '2026-12-28T00:13:08'
+  by: LeviGuilherme
+  note: 'Milestone ''The C compiler'' completed: gcc and cc last, grizzly toolchain and the question in the terminal; suite on a machine with only GCC'
+- at: '2026-12-28T00:19:51'
+  by: LeviGuilherme
+  note: 'Milestone ''Docs and close'' completed: Translations, ADR-0063, architecture, CI and the installers'' workflow'
+- at: '2026-12-28T00:19:51'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
+- at: '2026-12-28T00:19:51'
+  by: LeviGuilherme
+  status: completed
+  note: Status completed -> completed
 ---
 
 The complete detail lives in `specs/034-the-command/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.

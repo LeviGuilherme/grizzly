@@ -56,6 +56,7 @@ Each error message has a code. The first two digits tell the family. `grizzly he
 | `E0307` | A dependency that cannot be used: its folder does not exist, it is not a library, it has another name, the packages depend on each other, or there is no way to download it | 14 |
 | `E0308` | Version requests that no tag meets | 14 |
 | `E0309` | Files of a dependency that do not match `grizzly.lock` | 14 |
+| `E0310` | A package that asks for another version of Grizzly | 14 and 34 |
 
 ### E04: known positions in the compilation
 

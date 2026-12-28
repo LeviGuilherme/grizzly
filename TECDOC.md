@@ -37,6 +37,7 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0063](docs/adr/0063-the-command-finds-or-downloads-its-c-compiler-and-a-package.md) | The command finds or downloads its C compiler, and a package names the Grizzly it needs | accepted | v0.7.0 | 2026-12-28 |
 | [ADR-0060](docs/adr/0060-an-integer-counts-its-bits-with-three-methods-that-never-fail.md) | An integer counts its bits with three methods that never fail | accepted | v0.7.0 | 2026-12-27 |
 | [ADR-0059](docs/adr/0059-the-heap-keeps-up-to-1-mib-of-free-memory-between-a-release.md) | The heap keeps up to 1 MiB of free memory between a release and the next request | accepted | v0.7.0 | 2026-12-27 |
 | [ADR-0058](docs/adr/0058-the-stack-of-a-task-is-added-up-from-the-c-and-only-a-group.md) | The stack of a task is added up from the C, and only a group with an allocator uses the exact size | accepted | v0.7.0 | 2026-12-27 |
