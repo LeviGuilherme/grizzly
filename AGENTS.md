@@ -18,6 +18,7 @@ Map:
 | `tests/` | The acceptance suite (`suite.rs`, one folder per stage, `book*/` generated from the book), the debugger test, the integration program and round (`integration/`), the compiler fuzzer of the round (`fuzz/`), the checks of the Candidate workflow (`candidate/`) and `MANUAL_TESTS.md`; rules in `tests/README.md` |
 | `docs/src/` | The book, written in Portuguese |
 | `docs/po/`, `docs/pages.toml` | The book's translations (English, French, Spanish) and published page names |
+| `docs/spec/` | The specification: the rules of the language one by one, in English, each with its chapter and its cases (`docs/architecture/book.md`) |
 | `docs/grammar/`, `docs/tools/`, `docs/theme/` | The grammar of Appendix E, the book's tools (build, translations, case extraction, grammar and highlighting checks) and its theme |
 | `docs/adr/` | Decision records (ADR format) |
 | `docs/architecture/` | One page per subsystem (compiler, runtime, acceptance, book, editors, distribution) |
@@ -64,6 +65,7 @@ The owner's gates are plan approval, release candidate acceptance and the releas
 Rules of the language and the compiler that every change keeps:
 
 - The book defines the language (ADR-0004). A change to the language starts in the book, in `docs/src/`; the compiler and the acceptance suite follow it.
+- The specification (`docs/spec/`) follows the book (ADR-0065). A stage closes only with the paragraphs of its own rules written, and a new error code, trap, grammar rule or case of a written stage gets its line there: `python3 docs/tools/spec.py check` says what is missing.
 - The compiler stays a single crate in stable Rust with no `unsafe` and no third-party dependencies (ADR-0002).
 - Tests check the code and line of an error, never the text of the message. An existing test is not changed to make it pass. Every new rule of the language comes with a case in `pass/` and one in `fail/` (`tests/README.md`).
 - `tests/book*/` is generated from the book; never edit it by hand.
@@ -117,5 +119,6 @@ Record every update to project knowledge only in the repository's agent files (A
 | Test a candidate | `gh api -X POST repos/LeviGuilherme/grizzly/actions/workflows/candidate.yml/dispatches -f ref=<branch> [-f 'inputs[tag]=<tag>']` |
 | Book cases | `python docs/tools/extract_cases.py` regenerates `tests/book/`; `--check` is what CI runs |
 | Book | `python docs/tools/book.py sync`, `build`, `all` or `cases`; `python docs/tools/check_grammar.py` parses every code block of the book |
+| Specification | `python docs/tools/spec.py ids` writes new identifiers, `check` is what CI runs, `build` writes `docs/site/spec/`; its tests: `python -m unittest docs/tools/test_spec.py` |
 | Editors | `python docs/tools/check_highlighting.py`; in `editors/vscode`, `npm ci && npm test` |
 | Installers | `shellcheck install.sh installer/test/*.sh`; the install tests run in the `installer` workflow |

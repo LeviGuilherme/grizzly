@@ -1,0 +1,38 @@
+// Chapter 26: before the first end of the other side is made, who receives
+// waits, and who sends puts its values where there is room.
+//
+// expect-stdout:
+// true true full
+// 9
+// over
+import std.io;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+import std.time;
+
+void main() {
+    Channel<u32, 2> unread = {};
+    Sender<u32> early = unread.sender();
+    bool first = early.send(1);
+    bool second = early.send(2);
+    if (early.try_send(3) is some 3) {
+        io.println("{first} {second} full");
+    }
+
+    Channel<u32, 2> silent = {};
+    Receiver<u32> input = silent.receiver();
+    task.Group workers = task.group();
+    workers.spawn(() => {
+        u32 got = input.receive() else 0;
+        io.println("{got}");
+    });
+    task.sleep(time.ms(20));
+    {
+        Sender<u32> late = silent.sender();
+        assert(late.send(9));
+    }
+    workers.join();
+    if (input.receive() is none) {
+        io.println("over");
+    }
+}

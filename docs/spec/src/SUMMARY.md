@@ -1,0 +1,21 @@
+# Summary
+
+[How to read this specification](reading.md)
+
+# Concurrency
+
+- [Tasks and groups](tasks.md)
+- [What tasks may use](sharing.md)
+- [Channels](channels.md)
+- [`select`](select.md)
+- [Stacks](stacks.md)
+- [Atomics and locks](locks.md)
+- [Global variables](globals.md)
+- [What is known of a function](effects.md)
+- [Supervised groups](supervised.md)
+
+# Lists
+
+- [What is not specified](unspecified.md)
+- [Every rule](rules.md)
+- [Not written yet](missing.md)

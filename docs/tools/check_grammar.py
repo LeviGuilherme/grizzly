@@ -1,4 +1,5 @@
-"""Parses every Grizzly code block of the book with docs/grammar/grizzly.lark.
+"""Parses every Grizzly code block of the book and of the specification
+with docs/grammar/grizzly.lark.
 
 Usage: python docs/tools/check_grammar.py [-v]
 Needs the `lark` package. Reports blocks that do not parse and blocks that
@@ -16,8 +17,9 @@ GRAMMAR = (ROOT / "grammar" / "grizzly.lark").read_text(encoding="utf-8")
 
 
 def blocks():
-    """Yields (page, line, code, may_fail) for each Grizzly block of the book."""
-    for page in sorted((ROOT / "src").glob("*.md")):
+    """Yields (page, line, code, may_fail) for each Grizzly block of the book
+    and of the specification."""
+    for page in sorted((ROOT / "src").glob("*.md")) + sorted((ROOT / "spec" / "src").glob("*.md")):
         text = page.read_text(encoding="utf-8")
         for match in re.finditer(r"```c,grizzly\n(.*?)```", text, re.S):
             code = match.group(1)
