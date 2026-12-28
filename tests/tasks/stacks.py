@@ -121,7 +121,10 @@ def measure(args, program, release, folder):
     s = once(s, "static void grz_sched_free(grz_sched_t *t) {",
              "static void grz_see(const grz_sched_t *t, size_t used);\nstatic void grz_sched_free(grz_sched_t *t) {")
     (c / "grz_sched.c").write_text(s, encoding="utf-8", newline="\n")
-    units = ["grz_unit.c", "grz_sched.c", "grz_stacks.c"] if release else [p.name for p in c.glob("*.c")]
+    units = [p.name for p in c.glob("*.c")]
+    if release:
+        # One unit holds every module of the program.
+        units = [u for u in units if u in ("grz_unit.c", "grz_sched.c", "grz_stacks.c", "grz_exe.c")]
     flags = ["-std=c11", "-w", "-I."] + (["-O2"] if release else ["-g", "-O0", "-DGRZ_ERROR_PATH", "-DGRZ_DEBUG"])
     if sys.platform.startswith("linux"):
         flags += ["-pthread", "-fstack-clash-protection", "-Wl,-z,now"]
