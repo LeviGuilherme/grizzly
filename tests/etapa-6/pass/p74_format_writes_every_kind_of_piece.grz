@@ -1,0 +1,82 @@
+// expect-stdout:
+// -1234567 6b k true ã urso|26
+// -1234567 6b k true ã urso|
+// Error.Full -1234567 6b k true ã urso
+// 18446744073709551615 -9223372036854775808 2.5 0|47
+// ursoursoursoursoursoursoursoursoursoursoursoursoursoursoursoursoursoffffffffffffffff|84
+// Error.Full 84
+// 3:urso 18446744073709551615 true e3;|36
+// 3:urso 18446744073709551615 true e3;-1234567|44
+// Level.High -1234567
+// 44
+
+import std.io;
+import std.mem;
+import std.text: Text;
+
+enum Level {
+    Low,
+    High,
+}
+
+void!text.Error short_one(ref Text<26> t, i64 n, u8 b, bool yes, rune r, str word) {
+    try t.format("{n} {b:02x} {b:c} {yes} {r} {word}");
+}
+
+void main() {
+    // Every piece the runtime writes, into a short text, and the same
+    // values printed.
+    Text<26> small = {};
+    i64 n = -1234567;
+    u8 b = 'k';
+    bool yes = true;
+    rune r = 'ã';
+    str word = "urso";
+    if (short_one(&small, n, b, yes, r, word) is ok _) {
+        io.println("{small}|{}", small.len());
+    }
+    io.println("{n} {b:02x} {b:c} {yes} {r} {word}|");
+
+    // One byte more than fits: the text keeps what it had.
+    if (short_one(&small, n * 10, b, yes, r, word) is err e) {
+        io.println("{e} {small}");
+    }
+
+    // Numbers of every size, and a number with a fraction.
+    Text<64> wide = {};
+    u64 big = u64.max;
+    i64 low = i64.min;
+    f64 half = 2.5;
+    if (wide.format("{big} {low} {half} {}", u8(0)) is ok _) {
+        io.println("{wide}|{}", wide.len());
+    }
+
+    // A text longer than 64 bytes.
+    Text<100> long = {};
+    if (long.format("{word}{word}{word}{word}{word}{word}{word}{word}{word}{word}{word}{word}{word}{word}{word}{word}{word}{big:x}") is ok _) {
+        io.println("{long}|{}", long.len());
+    }
+    if (long.format("{long}{long}") is err e) {
+        io.println("{e} {}", long.len());
+    }
+
+    // A text with an allocator, which grows to what was asked.
+    Text grown = text.new(mem.heap);
+    for (i in 0..u32(4)) {
+        if (grown.format("{i}:{word} {big} {yes} {r:x};") is err _) {
+            return;
+        }
+    }
+    io.println("{grown}|{}", grown.len());
+    if (grown.format("{grown}{n}") is err _) {
+        return;
+    }
+    io.println("{grown}|{}", grown.len());
+
+    // A piece that a function of the program writes goes the other way.
+    Level level = Level.High;
+    if (small.format("{level} {n}") is ok _) {
+        io.println("{small}");
+    }
+    io.println("{}", grown.len());
+}
