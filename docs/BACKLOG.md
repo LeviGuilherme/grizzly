@@ -645,13 +645,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The owner asked whether grizzly should be a shell over separate programs (the compiler, fmt, the language server) with separate versions. Decided: one version for the user, because they are the same code (the language server is the compiler, ADR-0034, and fmt uses its parser) and separate releases make a table of which works with which; the launcher of the side-by-side versions (FEAT-106) is the only shell. For those who contribute, when the compiler is translated to Grizzly (FEAT-061) it is organized as packages (reading, checks, emission, fmt, language server, command), each with its own grizzly.toml and version, built and released together under one version of Grizzly. Until then IMP-055 splits the large files by phase.
 
-### IMP-082: The search for a short text and the walk of words cost text_parts its target
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-25, v0.6.0-evaluation
-- **Plan**: -
-- **Description**: Weak point of the v0.6.0 evaluation (over the target): text_parts runs at 1.58 times C, over its target of 1.5, and at 0.88 of Rust. Measured with callgrind: 1.9 times the instructions of C; 25% are in grz_find, the search for a text of a few bytes in a short line, and about 40% in finding words and trimming, where the C version knows only the spaces of its input. Proposal: a search of its own for short texts, which goes to the first byte with memchr while it is rare, and a path for ASCII spaces before the other spaces of Unicode. No check is dropped.
-
 ### IMP-084: Limits a test sets and the runner enforces
 - **Priority**: medium
 - **Status**: open
@@ -2502,6 +2495,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_building_a_text_costs_less
 - **Closed**: 2026-12-28, short copies in place (grz_move), a short formatted text written whole and Text.append placed in its caller (ADR-0061); List.push was not measured and stays as it is
 - **Description**: Measured on 2026-12-27 on text_build with callgrind: 248 instructions for each item, 82 of them in two calls of Text.append and 61 in calls of the C library's memcpy for 5 or 6 bytes. Blood marks the fast path of its appends to be placed in the caller and keeps the growth in a separate cold function. Proposal: mem.copy copies a short length in place instead of calling the library, and Text.append and List.push are generated so that the caller keeps the test of the room and the copy, with the growth in a function of its own.
+
+### IMP-082: The search for a short text and the walk of words cost text_parts its target
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-25, v0.6.0-evaluation
+- **Plan**: -
+- **Closed**: 2026-12-28, the spaces of ASCII first in trim and words, tests/etapa-6/pass/p75
+- **Description**: Weak point of the v0.6.0 evaluation (over the target): text_parts runs at 1.58 times C, over its target of 1.5, and at 0.88 of Rust. Measured with callgrind: 1.9 times the instructions of C; 25% are in grz_find, the search for a text of a few bytes in a short line, and about 40% in finding words and trimming, where the C version knows only the spaces of its input. Proposal: a search of its own for short texts, which goes to the first byte with memchr while it is rare, and a path for ASCII spaces before the other spaces of Unicode. No check is dropped. Done on 2026-12-28, measured on Linux x86_64, the best of 25 runs: a space of ASCII is answered before the others in trim and words, and trim_start sees in its caller that a text starts with no space; text_parts goes from 0.352 to 0.300 s against 0.208 s for C, 1.69 to 1.44 times. For the search, memchr on the first byte was slower (0.363 s, since a word that begins with a space finds it everywhere) and blocks of 16 positions for the short texts changed nothing, so it stays as it is.
 
 ### FEAT-102: The path of the running program, process.executable()
 - **Priority**: medium

@@ -484,10 +484,24 @@ str trim(str s) {
     return trim_end(trim_start(s));
 }
 
+// Most texts do not start with a space, and the caller sees it.
+@inline
 str trim_start(str s) {
+    if (s.len() > 0 && s[0] > ' ' && s[0] < 0xc2) {
+        return s;
+    }
+    return skip_spaces(s);
+}
+
+str skip_spaces(str s) {
     usize at = 0;
-    // Most letters are seen here not to be a space.
-    while (at < s.len() && (s[at] <= ' ' || s[at] >= 0x80)) {
+    // Most letters are seen here not to be a space, and most spaces to be one
+    // of ASCII.
+    while (at < s.len() && (s[at] <= ' ' || s[at] >= 0xc2)) {
+        if (s[at] == ' ') {
+            at += 1;
+            continue;
+        }
         usize size = space_at(s, at);
         if (size == 0) {
             break;
@@ -500,6 +514,10 @@ str trim_start(str s) {
 str trim_end(str s) {
     usize end = s.len();
     while (end > 0 && (s[end - 1] <= ' ' || s[end - 1] >= 0x80)) {
+        if (s[end - 1] == ' ') {
+            end -= 1;
+            continue;
+        }
         usize size = space_before(s, end);
         if (size == 0) {
             break;
