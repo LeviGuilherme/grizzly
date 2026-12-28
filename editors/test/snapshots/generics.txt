@@ -67,7 +67,8 @@ const	storage.modifier.grizzly
 ref	storage.modifier.grizzly
 Self	storage.type.self.grizzly
 value	variable.other.readwrite.grizzly
-) {	-
+)	-
+{	-
 return	keyword.control.grizzly
 "	string.quoted.double.grizzly punctuation.definition.string.begin.grizzly
 constant	string.quoted.double.grizzly
@@ -80,7 +81,8 @@ read	entity.name.function.grizzly
 ref	storage.modifier.grizzly
 Self	storage.type.self.grizzly
 value	variable.other.readwrite.grizzly
-) {	-
+)	-
+{	-
 return	keyword.control.grizzly
 i32	storage.type.built-in.primitive.grizzly
 (	-
@@ -115,7 +117,7 @@ void	storage.type.built-in.primitive.grizzly
 !	keyword.operator.logical.grizzly
 mem	variable.other.readwrite.grizzly
 .	punctuation.separator.dot-access.grizzly
-Error	variable.other.enummember.grizzly
+Error	entity.name.type.grizzly
 keep	entity.name.function.grizzly
 (	-
 ref	storage.modifier.grizzly
