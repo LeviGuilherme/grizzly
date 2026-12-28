@@ -577,7 +577,7 @@ mod tests {
     /// The versions and the hash are written in the installers too.
     #[test]
     fn the_same_clang_as_the_installers() {
-        let env = include_str!("../installer/toolchain/llvm.env");
+        let env = include_str!("../installer/toolchain/llvm.env").replace('\r', "");
         assert!(env.contains(&format!("\nLLVM_VERSION={LLVM_VERSION}\n")));
         let iss = include_str!("../installer/windows/grizzly.iss").replace('\r', "");
         assert!(iss.contains(&format!("#define ClangTag \"{MINGW_TAG}\"\n")));

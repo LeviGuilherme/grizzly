@@ -456,7 +456,8 @@ begin
       Text := Text + #13#10#13#10 + CustomMessage('NoCCompilerBox');
     WizardForm.FinishedLabel.Caption := Text;
     WizardForm.FinishedLabel.AdjustHeight;
-    if not CCompilerFound then
+    { In silent mode there is nobody to clear the box. }
+    if not CCompilerFound and not WizardSilent then
     begin
       ClangFinishBox.Left := WizardForm.FinishedLabel.Left;
       ClangFinishBox.Width := WizardForm.FinishedLabel.Width;
