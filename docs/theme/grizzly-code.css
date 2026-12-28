@@ -7,6 +7,7 @@ code.grizzly .hljs-literal { color: #0000ff; }
 code.grizzly .hljs-control { color: #af00db; }
 code.grizzly .hljs-variable,
 code.grizzly .hljs-subst { color: #001080; }
+code.grizzly .hljs-variant { color: #0070c1; }
 code.grizzly .hljs-title,
 code.grizzly .hljs-built_in { color: #795e26; }
 code.grizzly .hljs-typename,
@@ -35,6 +36,9 @@ code.grizzly .hljs-comment { color: #008000; font-style: normal; }
 .coal code.grizzly .hljs-subst,
 .navy code.grizzly .hljs-subst,
 .ayu code.grizzly .hljs-subst { color: #9cdcfe; }
+.coal code.grizzly .hljs-variant,
+.navy code.grizzly .hljs-variant,
+.ayu code.grizzly .hljs-variant { color: #4fc1ff; }
 .coal code.grizzly .hljs-title,
 .navy code.grizzly .hljs-title,
 .ayu code.grizzly .hljs-title,

@@ -23,9 +23,7 @@ i32 len(const ref Queue q) {
 enum Command {
     On,
 //  ^ constant
-    Off = 2,
-//  ^ constant
     Level(u8 percent),
-//  ^ function
+//  ^ constant
 //        ^ type.builtin
 }

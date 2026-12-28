@@ -3,19 +3,19 @@ Command	entity.name.type.grizzly
 :	punctuation.separator.grizzly
 u8	storage.type.built-in.primitive.grizzly
 {	-
-On	entity.name.type.grizzly
+On	variable.other.enummember.grizzly
 ,	punctuation.separator.grizzly
-Off	entity.name.type.grizzly
+Off	variable.other.enummember.grizzly
 =	keyword.operator.assignment.grizzly
 2	constant.numeric.decimal.grizzly
 ,	punctuation.separator.grizzly
-Level	entity.name.function.grizzly
+Level	variable.other.enummember.grizzly
 (	-
 u8	storage.type.built-in.primitive.grizzly
 percent	variable.other.readwrite.grizzly
 )	-
 ,	punctuation.separator.grizzly
-Pair	entity.name.function.grizzly
+Pair	variable.other.enummember.grizzly
 (	-
 List	entity.name.type.grizzly
 <	keyword.operator.comparison.grizzly
@@ -31,19 +31,61 @@ u32	storage.type.built-in.primitive.grizzly
 change	variable.other.readwrite.grizzly
 )	-
 ,	punctuation.separator.grizzly
-LIMIT	entity.name.function.grizzly
+LIMIT	variable.other.enummember.grizzly
 (	-
 u8	storage.type.built-in.primitive.grizzly
 value	variable.other.readwrite.grizzly
 )	-
 ,	punctuation.separator.grizzly
-Last	entity.name.type.grizzly
+//	comment.line.double-slash.grizzly punctuation.definition.comment.grizzly
+a comment	comment.line.double-slash.grizzly
+level	variable.other.enummember.grizzly
+(	-
+u8	storage.type.built-in.primitive.grizzly
+percent	variable.other.readwrite.grizzly
+)	-
+,	punctuation.separator.grizzly
+Three	variable.other.enummember.grizzly
+(	-
+u8	storage.type.built-in.primitive.grizzly
+,	punctuation.separator.grizzly
+Percent	entity.name.type.grizzly
+,	punctuation.separator.grizzly
+bool	storage.type.built-in.primitive.grizzly
+)	-
+,	punctuation.separator.grizzly
+Last	variable.other.enummember.grizzly
 =	keyword.operator.assignment.grizzly
 Percent	entity.name.type.grizzly
 (	-
 5	constant.numeric.decimal.grizzly
 )	-
 ,	punctuation.separator.grizzly
+Triple	entity.name.type.grizzly
+<	keyword.operator.comparison.grizzly
+u8	storage.type.built-in.primitive.grizzly
+,	punctuation.separator.grizzly
+Percent	entity.name.type.grizzly
+,	punctuation.separator.grizzly
+bool	storage.type.built-in.primitive.grizzly
+>	keyword.operator.comparison.grizzly
+Make	entity.name.function.grizzly
+<	keyword.operator.comparison.grizzly
+K	entity.name.type.grizzly
+>	keyword.operator.comparison.grizzly
+(	-
+u8	storage.type.built-in.primitive.grizzly
+a	variable.other.readwrite.grizzly
+,	punctuation.separator.grizzly
+Percent	entity.name.type.grizzly
+b	variable.other.readwrite.grizzly
+)	-
+{	-
+return	keyword.control.grizzly
+{	-
+}	-
+;	punctuation.terminator.statement.grizzly
+}	-
 //	comment.line.double-slash.grizzly punctuation.definition.comment.grizzly
 A method after the variants, with a type converted in its body.	comment.line.double-slash.grizzly
 pub	storage.modifier.grizzly
@@ -61,7 +103,7 @@ other	variable.other.readwrite.grizzly
 =	keyword.operator.assignment.grizzly
 Command	entity.name.type.grizzly
 .	punctuation.separator.dot-access.grizzly
-Level	entity.name.function.member.grizzly
+Level	variable.other.enummember.grizzly
 (	-
 50	constant.numeric.decimal.grizzly
 )	-
@@ -82,7 +124,7 @@ self	variable.other.readwrite.grizzly
 case	keyword.control.grizzly
 Command	entity.name.type.grizzly
 .	punctuation.separator.dot-access.grizzly
-Level	entity.name.function.member.grizzly
+Level	variable.other.enummember.grizzly
 (	-
 n	variable.other.readwrite.grizzly
 )	-
@@ -291,6 +333,79 @@ after	variable.other.readwrite.grizzly
 Percent	entity.name.type.grizzly
 (	-
 1	constant.numeric.decimal.grizzly
+)	-
+;	punctuation.terminator.statement.grizzly
+gauge	variable.other.readwrite.grizzly
+.	punctuation.separator.dot-access.grizzly
+Level	entity.name.type.grizzly
+level	variable.other.readwrite.grizzly
+=	keyword.operator.assignment.grizzly
+gauge	variable.other.readwrite.grizzly
+.	punctuation.separator.dot-access.grizzly
+Level	entity.name.type.grizzly
+(	-
+20	constant.numeric.decimal.grizzly
+)	-
+;	punctuation.terminator.statement.grizzly
+gauge	variable.other.readwrite.grizzly
+.	punctuation.separator.dot-access.grizzly
+Command	entity.name.type.grizzly
+next	variable.other.readwrite.grizzly
+=	keyword.operator.assignment.grizzly
+gauge	variable.other.readwrite.grizzly
+.	punctuation.separator.dot-access.grizzly
+Command	entity.name.type.grizzly
+.	punctuation.separator.dot-access.grizzly
+Level	variable.other.enummember.grizzly
+(	-
+20	constant.numeric.decimal.grizzly
+)	-
+;	punctuation.terminator.statement.grizzly
+Option	entity.name.type.grizzly
+<	keyword.operator.comparison.grizzly
+u8	storage.type.built-in.primitive.grizzly
+>	keyword.operator.comparison.grizzly
+some_value	variable.other.readwrite.grizzly
+=	keyword.operator.assignment.grizzly
+Option	entity.name.type.grizzly
+<	keyword.operator.comparison.grizzly
+u8	storage.type.built-in.primitive.grizzly
+>	keyword.operator.comparison.grizzly
+.	punctuation.separator.dot-access.grizzly
+Some	variable.other.enummember.grizzly
+(	-
+1	constant.numeric.decimal.grizzly
+)	-
+;	punctuation.terminator.statement.grizzly
+Command	entity.name.type.grizzly
+last	variable.other.readwrite.grizzly
+=	keyword.operator.assignment.grizzly
+Self	storage.type.self.grizzly
+.	punctuation.separator.dot-access.grizzly
+Level	variable.other.enummember.grizzly
+(	-
+LIMIT	variable.other.readwrite.grizzly
+)	-
+;	punctuation.terminator.statement.grizzly
+io	variable.other.readwrite.grizzly
+.	punctuation.separator.dot-access.grizzly
+println	entity.name.function.member.grizzly
+(	-
+"	string.quoted.double.grizzly punctuation.definition.string.begin.grizzly
+{	string.quoted.double.grizzly meta.interpolation.grizzly punctuation.definition.interpolation.begin.grizzly
+Command	string.quoted.double.grizzly meta.interpolation.grizzly meta.embedded.grizzly entity.name.type.grizzly
+.	string.quoted.double.grizzly meta.interpolation.grizzly meta.embedded.grizzly punctuation.separator.dot-access.grizzly
+Level	string.quoted.double.grizzly meta.interpolation.grizzly meta.embedded.grizzly variable.other.enummember.grizzly
+(	string.quoted.double.grizzly meta.interpolation.grizzly meta.embedded.grizzly
+5	string.quoted.double.grizzly meta.interpolation.grizzly meta.embedded.grizzly constant.numeric.decimal.grizzly
+)	string.quoted.double.grizzly meta.interpolation.grizzly meta.embedded.grizzly
+}	string.quoted.double.grizzly meta.interpolation.grizzly punctuation.definition.interpolation.end.grizzly
+{	string.quoted.double.grizzly meta.interpolation.grizzly punctuation.definition.interpolation.begin.grizzly
+gauge	string.quoted.double.grizzly meta.interpolation.grizzly meta.embedded.grizzly variable.other.readwrite.grizzly
+.	string.quoted.double.grizzly meta.interpolation.grizzly meta.embedded.grizzly punctuation.separator.dot-access.grizzly
+LIMIT	string.quoted.double.grizzly meta.interpolation.grizzly meta.embedded.grizzly variable.other.enummember.grizzly
+}	string.quoted.double.grizzly meta.interpolation.grizzly punctuation.definition.interpolation.end.grizzly
+"	string.quoted.double.grizzly punctuation.definition.string.end.grizzly
 )	-
 ;	punctuation.terminator.statement.grizzly
 }	-

@@ -245,6 +245,73 @@
           "match": "\\.\\."
         },
         {
+          "comment": "A variant, with or without data: `Command.On`, `Command.Level(50)`.",
+          "match": "\\b(?!Self\\b)([A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*|[A-Z])\\s*(\\.)\\s*([A-Z][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": {
+              "name": "entity.name.type.grizzly"
+            },
+            "2": {
+              "name": "punctuation.separator.dot-access.grizzly"
+            },
+            "3": {
+              "name": "variable.other.enummember.grizzly"
+            }
+          }
+        },
+        {
+          "match": "(?:(?<=\\bSelf)|(?<=>))\\s*(\\.)\\s*([A-Z][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": {
+              "name": "punctuation.separator.dot-access.grizzly"
+            },
+            "2": {
+              "name": "variable.other.enummember.grizzly"
+            }
+          }
+        },
+        {
+          "match": "(?<=\\bself)\\s*(\\.)\\s*([A-Z][A-Za-z0-9_]*)\\s*(?=\\()",
+          "captures": {
+            "1": {
+              "name": "punctuation.separator.dot-access.grizzly"
+            },
+            "2": {
+              "name": "entity.name.function.member.grizzly"
+            }
+          }
+        },
+        {
+          "comment": "A variant of a type of a module: `gauge.Command.On`.",
+          "match": "(\\.)\\s*([A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*|[A-Z])\\s*(\\.)\\s*([A-Z][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": {
+              "name": "punctuation.separator.dot-access.grizzly"
+            },
+            "2": {
+              "name": "entity.name.type.grizzly"
+            },
+            "3": {
+              "name": "punctuation.separator.dot-access.grizzly"
+            },
+            "4": {
+              "name": "variable.other.enummember.grizzly"
+            }
+          }
+        },
+        {
+          "comment": "A type of a module: `gauge.Level`.",
+          "match": "(\\.)\\s*([A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*|[A-Z])\\b",
+          "captures": {
+            "1": {
+              "name": "punctuation.separator.dot-access.grizzly"
+            },
+            "2": {
+              "name": "entity.name.type.grizzly"
+            }
+          }
+        },
+        {
           "match": "(\\.)\\s*([A-Z][A-Za-z0-9_]*)\\b(?!\\s*\\()",
           "captures": {
             "1": {
@@ -282,8 +349,32 @@
     "type-declarations": {
       "patterns": [
         {
-          "comment": "A struct, enum, interface or extend: in its body, any name before `(` is a function, a variant with data included.",
-          "begin": "\\b(?:struct|enum|interface|extend)\\b",
+          "comment": "An enum: in its body, a name at the start of a line, or after `{` or `,`, is a variant.",
+          "begin": "\\benum\\b",
+          "end": "(?<=\\})|(?=;)",
+          "beginCaptures": {
+            "0": {
+              "name": "storage.type.grizzly"
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\{",
+              "end": "\\}",
+              "patterns": [
+                {
+                  "include": "#enum-body"
+                }
+              ]
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "comment": "A struct, interface or extend: in its body, any name before `(` is a method.",
+          "begin": "\\b(?:struct|interface|extend)\\b",
           "end": "(?<=\\})|(?=;)",
           "beginCaptures": {
             "0": {
@@ -304,6 +395,83 @@
               "include": "#expression"
             }
           ]
+        }
+      ]
+    },
+    "enum-body": {
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "match": "(?:^|(?<=[{,]))\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*(?=[(,=}]|$|/[/*])",
+          "captures": {
+            "1": {
+              "name": "variable.other.enummember.grizzly"
+            }
+          }
+        },
+        {
+          "comment": "The data of a variant or the parameters of a method.",
+          "begin": "\\(",
+          "end": "\\)",
+          "patterns": [
+            {
+              "include": "#groups"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "comment": "The arguments of a generic type.",
+          "begin": "<",
+          "end": ">",
+          "beginCaptures": {
+            "0": {
+              "name": "keyword.operator.comparison.grizzly"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "keyword.operator.comparison.grizzly"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#type-arguments"
+            }
+          ]
+        },
+        {
+          "include": "#type-body"
+        }
+      ]
+    },
+    "type-arguments": {
+      "patterns": [
+        {
+          "begin": "<",
+          "end": ">",
+          "beginCaptures": {
+            "0": {
+              "name": "keyword.operator.comparison.grizzly"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "keyword.operator.comparison.grizzly"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#type-arguments"
+            }
+          ]
+        },
+        {
+          "include": "#expression"
         }
       ]
     },

@@ -117,7 +117,7 @@ void	storage.type.built-in.primitive.grizzly
 !	keyword.operator.logical.grizzly
 mem	variable.other.readwrite.grizzly
 .	punctuation.separator.dot-access.grizzly
-Error	variable.other.enummember.grizzly
+Error	entity.name.type.grizzly
 keep	entity.name.function.grizzly
 (	-
 ref	storage.modifier.grizzly
