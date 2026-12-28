@@ -2644,3 +2644,19 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-28, plan grizzly_measures
 - **Description**: With ref Text r = &t, r.append(t.trim()) was accepted, and append read the block it had just freed. The same for a closure that changes a list, called in the position of that list, or in a line that shows a part of what it changes. The checker looked at the references used on later lines, and at a change made by name in the same one, never at a change made through a reference. Every version up to v0.6.0 has it. The line is E0501 now.
+
+### BUG-071: A closure or a value that reaches a place in two ways, one of them for writing, is accepted
+- **Severity**: critical
+- **Status**: done
+- **Found**: 2026-12-28, v0.6.0
+- **Plan**: -
+- **Closed**: 2026-12-28, plan grizzly_measures
+- **Description**: `x => x + sum(l[0..1], grow(&r))`, with `r = &l`, and a struct of a closure that changes `l` beside a slice of `l`: the parts are used in turns later, so a safe program reads a freed block. Found by the generator of programs after 49 minutes.
+
+### BUG-072: A reference changes what a name of the same condition refers to
+- **Severity**: critical
+- **Status**: done
+- **Found**: 2026-12-28, v0.6.0
+- **Plan**: -
+- **Closed**: 2026-12-28, plan grizzly_measures
+- **Description**: `if (head(l) is some s && grow(&r) == 7) { ... s[0] ... }`, with `r = &l`, or with a closure that changes `l`: `s` is read after its block was freed. The change with `&l` itself was refused. Found while BUG-071 was corrected.

@@ -2316,10 +2316,27 @@ impl Checker<'_> {
     /// and nothing taken before it in the same expression may refer to that
     /// (BUG-070). What is taken after the reference was made and is used on
     /// a later line is told by `access`.
-    fn change_through(&mut self, held: &Held, span: Span) {
+    ///
+    /// A name that a pattern of the same condition gave a value to is taken
+    /// before it too, and is used from there on (`head(t) is some s &&
+    /// grow(&r)`, BUG-072). `end` is where the call ends.
+    fn change_through(&mut self, st: &State, held: &Held, span: Span, end: u32) {
         if !self.report {
             return;
         }
+        let used = |id: &LocalId| {
+            self.live_out[self.step].contains_key(id)
+                || self
+                    .step_reads
+                    .iter()
+                    .any(|(x, at, last)| x == id && (*last || at.lo >= end))
+        };
+        let named: Vec<(LocalId, &Loan)> = self.binds[self.step]
+            .iter()
+            .filter(|id| used(id))
+            .filter_map(|id| Some((*id, st.loans.get(id)?)))
+            .flat_map(|(id, h)| h.iter().map(move |(_, l)| (id, l)))
+            .collect();
         let mut found = Vec::new();
         for (_, l) in held.iter().filter(|(_, l)| l.write && !l.external) {
             // The reference itself, taken twice, is no other one.
@@ -2328,13 +2345,28 @@ impl Checker<'_> {
                     && x.place.overlaps(&l.place)
                     && !held.contains(&(path.clone(), x.clone()))
             });
-            if taken {
-                found.push(l.place.clone());
+            let name = named
+                .iter()
+                .find(|(_, x)| {
+                    !x.external
+                        && x.place.overlaps(&l.place)
+                        && !held.iter().any(|(_, own)| own == *x)
+                })
+                .map(|(id, _)| *id);
+            if taken || name.is_some() {
+                found.push((l.place.clone(), name));
             }
         }
-        for place in found {
+        for (place, name) in found {
             let d = self.changed(&place, span, false);
-            self.push(d.note("the reference was taken before it, in the same expression"));
+            self.push(match name {
+                Some(id) => d.note(format!(
+                    "`{}`, a reference to `{}`, is used after it",
+                    self.name(id),
+                    self.name(place.root)
+                )),
+                None => d.note("the reference was taken before it, in the same expression"),
+            });
         }
     }
 
@@ -2391,12 +2423,47 @@ impl Checker<'_> {
         let first = self.pending.len();
         for v in values {
             let mut held = self.eval(v, st, moved);
+            if moved.is_some() {
+                self.kept_together(&held, first, v.span);
+            }
             if moved.is_none() {
                 held.extend(self.seen(v, st));
             }
             self.pending.push(held);
         }
         self.pending.split_off(first)
+    }
+
+    /// The parts of one value, or what a closure captures, are used in turns
+    /// from now on: one of them may not change what another refers to
+    /// (BUG-071). `first` is where the parts before this one begin.
+    fn kept_together(&mut self, held: &Held, first: usize, span: Span) {
+        if !self.report {
+            return;
+        }
+        let before: Vec<Loan> = self.pending[first..]
+            .iter()
+            .flatten()
+            .map(|(_, l)| l.clone())
+            .collect();
+        let clash = held.iter().map(|(_, l)| l).find_map(|l| {
+            let other = before.iter().find(|x| {
+                !x.external && !l.external && (x.write || l.write) && x.place.overlaps(&l.place)
+            })?;
+            Some(if l.write { l } else { other }.place.clone())
+        });
+        if let Some(place) = clash {
+            let pn = self.place_name(&place);
+            self.push(
+                Diagnostic::new(
+                    "E0501",
+                    span,
+                    format!("this value reaches `{pn}` in two ways, and one of them changes it"),
+                )
+                .label(format!("the second way to reach `{pn}`"))
+                .help("reach it by one name only"),
+            );
+        }
     }
 
     /// What a value written or compared in its place depends on, when it is
@@ -2831,7 +2898,7 @@ impl Checker<'_> {
                 self.does = self.of_call(e);
                 let given = self.call(&fname, Some(Callee::Value), &modes, args, &sig.ret, st);
                 let own = self.pending.pop().unwrap_or_default();
-                self.change_through(&own, f.span);
+                self.change_through(st, &own, f.span, e.span.hi);
                 self.pending.push(own);
                 if moved.is_none() {
                     self.ends(st, &e.ty, e.span);
@@ -3295,7 +3362,7 @@ impl Checker<'_> {
             self.change_within(st, &a.place, a.span, end, false);
         }
         for (held, span) in &through {
-            self.change_through(held, *span);
+            self.change_through(st, held, *span, end);
         }
         for (p, write) in self.pool_places(&set) {
             self.calling = Some((fname.to_string(), unseen));

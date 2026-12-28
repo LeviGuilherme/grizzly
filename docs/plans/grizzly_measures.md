@@ -21,6 +21,8 @@ backlog_items:
 - IMP-098
 - BUG-068
 - BUG-070
+- BUG-071
+- BUG-072
 spec_dir: specs/035-measures
 milestones:
 - name: The lock
