@@ -8,7 +8,7 @@ subsystems: [book, acceptance]
 supersedes: []
 superseded_by: []
 amends: []
-amended_by: []
+amended_by: [65]
 ---
 
 # ADR-0004: The book defines the language and is the acceptance test
