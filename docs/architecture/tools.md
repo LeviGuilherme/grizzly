@@ -22,7 +22,7 @@ Turning what the compiler knows into tools for the person writing the program, w
 | `library` | driver | The text of the standard library for the editor: the modules `std` has in Grizzly, and `src/std/decl/`, the documented declarations of what the compiler gives itself (`std.io`, `std.fs`, the functions and members of the language) |
 | `docs` | reading | The documentation comments (`//!`, `///`) of a module, read from its text, and the examples in them turned into tests |
 | `explain` | driver | `grizzly help <code>`: the explanations in `src/explain/<code>.txt`, written by `docs/tools/explain.py` from Appendix C, the English catalog and `tests/explain/<code>/` |
-| `traps` | driver | `check --traps`: the checks `bounds` left in the program, by file, line and kind, and the count of the proven ones |
+| `traps` | driver | `check --traps`: the checks `bounds` left in the program, by file, line and kind, and the count of the proven ones; given a folder, the driver warns (a `message` in JSON) of the `.grz` files the program does not import, leaving out folders that are other programs |
 | `fix` | driver | `grizzly fix`: applies the edits of the diagnostics |
 | `watch` | driver | `--watch`: waits for a change of the files of the package |
 | `markdown`, `doc` | driver | `grizzly doc`: the pages of the documentation, and `check --docs` (`W0001`) |

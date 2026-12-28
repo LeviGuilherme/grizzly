@@ -35,7 +35,7 @@ The last of the six plans of stage 7. A lock that many tasks want goes from twic
 
 ## Dev Cycle Protocol
 
-- **Backlog items and release**: IMP-022, IMP-067, IMP-088 and IMP-097, v0.7.0.
+- **Backlog items and release**: IMP-022, IMP-067, IMP-088 and IMP-101, v0.7.0.
 - **Tests**: the lock under the thread sanitizer and in chosen orders; each defect of SC-005 put back. **Manual tests**: none.
 - **Documentation**: the ADR, the runtime, benchmarks and acceptance pages, `bench/README.md`, `specs/performance-path.md`, the book and its translations.
 - **CI and release**: the programs of tasks build and agree in the quick run of the suite; the generator joins the integration round. Version impact: minor, inside v0.7.0.

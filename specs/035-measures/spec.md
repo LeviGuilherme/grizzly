@@ -11,7 +11,7 @@
 - **IMP-022**: programs of tasks against Go in the performance suite.
 - **IMP-088**: a lock that many tasks want, near the speed of Go's.
 - **IMP-067**: the compiler fuzzer writes programs that mix owners and references.
-- **IMP-097**: a program with tasks prints at the speed of one without.
+- **IMP-101**: a program with tasks prints at the speed of one without.
 
 The book in `docs/src/` stays the source of truth (ADR-0004) and changes first: one sentence of Chapter 26, about who gets a lock next.
 
