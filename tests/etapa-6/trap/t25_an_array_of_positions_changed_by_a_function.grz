@@ -1,0 +1,22 @@
+// An array lent to a function that writes it has no range, and the read
+// traps (IMP-103).
+// stdin:
+// 0
+// expect-trap: bounds @ 17
+import std.io;
+
+void set(ref usize[4] order, usize at) {
+    order[0] = at;
+}
+
+u32 pick(usize at) {
+    u32[4] values = { 1, 2, 3, 4 };
+    usize[4] order = {};
+    order[1] = 3;
+    set(&order, at);
+    return values[order[0]];
+}
+
+void main() {
+    io.println("{}", pick(usize(io.ask_u32("")) + 4));
+}
