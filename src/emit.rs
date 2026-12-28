@@ -843,6 +843,9 @@ struct FnEmitter<'a> {
     /// For the text being written into: the C variable that says whether a
     /// value is a part of it, and its block.
     sink_own: Option<(String, String)>,
+    /// The sink of the `format` being written, when every piece of it is
+    /// the runtime's and goes to that sink by name.
+    sink_direct: Option<String>,
 }
 
 /// Where a choice without a jump puts its value.
@@ -914,6 +917,7 @@ impl<'a> FnEmitter<'a> {
             shared: HashMap::new(),
             sink_on: None,
             sink_own: None,
+            sink_direct: None,
             here: false,
         }
     }

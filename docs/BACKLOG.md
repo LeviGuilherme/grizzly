@@ -2577,6 +2577,30 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Closed**: 2026-12-28, this pull request
 - **Description**: Found by the owner on 2026-12-27: in VS Code, the variants of an enum, On and Level(u8 percent), had the color of a type where they are declared and that of an enum member where they are used. The TextMate grammar tried the rule of type names first, so a method with a capital also had the color of a type, and a function with generic parameters had the color of a variable. Decided with the owner: every variant, with or without data, has the color of an enum member in both places, and the color of a function is only for functions. The type of a module (gauge.Level), which had the color of an enum member, has the color of a type. The book's highlighter follows.
 
+### FEAT-119: Integers count their bits: trailing_zeros, leading_zeros and count_ones
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-27
+- **Plan**: grizzly_counting_bits
+- **Closed**: 2026-12-27, ADR-0060, specs/032-counting-bits
+- **Description**: Chapter 4: x.trailing_zeros(), x.leading_zeros() and x.count_ones() on every integer type. They never fail, give a u32, and of zero the first two give the width of the type. The generated C uses the builtins of Clang and GCC, which become one instruction of the processor. Asked for by the map with control bytes (IMP-093), whose search spent 17 of its 66 instructions finding which byte of a group agreed.
+
+### IMP-093: The map with an allocator uses a smaller table and starts with room for 16 pairs
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-27
+- **Plan**: grizzly_library_functions_in_the_caller
+- **Closed**: 2026-12-28, plan grizzly_library_functions_in_the_caller
+- **Description**: Measured on 2026-12-27 with IMP-092 on map_lookup: the table has 2 to 4 slots of 4 bytes for each pair (66 KB for 5000 pairs) and is zeroed at every growth, and a map starts at 4 pairs, so 5000 pairs cost 12 growths. Blood uses one control byte for each slot, groups of 16 slots compared at once and 75% of occupation, and starts with a group of 16. Rust's map (hashbrown) and Go's are tables of the same kind, with one control byte for each slot, groups of 16 and of 8 slots and 7/8 of occupation, and all three place a pair in a table built again without comparing keys (`prepare_insert_index` in hashbrown, `uncheckedPutSlot` in Go); Rust and Go hash the key again, Blood does not. Proposal: measure a table at 75% of occupation with one byte of the hash for each slot beside the index, and start at 16 pairs; keep what measures better on map_lookup and on a program with the room reserved, with no loss on the form with a capacity in the type. On a hosted runner, with the room reserved, the 6000 lookups and the 10 removes of each round take Grizzly 0.032 s and Blood 0.011 s (0.047 s against 0.031 s for the whole program, less the puts): get is a call that takes the key through a reference and reads the table and then the pair, with four bounds checks for each probe; the item also measures get placed in the caller. Measured again on 2026-12-27 with `trailing_zeros` (FEAT-119) and one walk for each put (branch feat/032-map-control-bytes-v2), locally, 1000 rounds, the heap kept: the map with control bytes takes 79 ms against 96 ms for the whole program growing, but 55 ms against 36 ms with the room reserved and 23 ms against 15 ms in the puts alone, because it reads memory three times for each search (control bytes, table, pairs) where today's map reads twice. It is not at or under today's map in every part and stops; pairs kept inside the table, as Blood and Rust do, would change the order a map is walked in (ADR-0044) and stays an idea. What the owner chose instead on 2026-12-27: the lookups placed in the caller (ADR-0061, specs/033-library-functions-in-the-caller), which take the program with the room reserved from 36 ms to 26 ms. The start with room for 16 pairs, measured on 2026-12-28, changes nothing (0.099 s against 0.097 s, the best of 25). The time of this program also moves by a quarter with the registers the C compiler chooses for the rest of `main`: from pull request 176 to 178 the loop of the map is the same C and the same number of instructions, and goes from 0.075 to 0.089 s.
+
+### IMP-102: format writes its pieces to the sink of its statement, not through the pointer all printing shares
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-28
+- **Plan**: grizzly_format_writes_through_its_own_sink
+- **Closed**: 2026-12-28, the grz_into_ writers and the emitter of format; text_build 152 to 101 instructions for each item
+- **Description**: Measured on 2026-12-28 on text_build after IMP-094 with callgrind: 152 instructions for each item, 64 of them writing the number and the comma into the small text. Every write of format went through grz_sink, a pointer the whole program shares, so the C compiler kept the sink's length, room and count in memory and tested the pointer again at each piece. With writers that receive the sink of the statement the item costs 101 instructions and text_build goes from 0.132 s to 0.117 s locally. A piece that a function of the program writes (an enum, a show) keeps the shared pointer. What is left against Blood 0.0.23 is spread over the checked sums and slices of the two appends and the digits (IMP-095).
+
 ### BUG-068: A text shown and changed in the same line reads memory that was released
 - **Severity**: critical
 - **Status**: done
@@ -2660,18 +2684,10 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Closed**: 2026-12-28, this pull request
 - **Description**: Found by the owner on 2026-12-27: grizzly check --traps on a folder whose main.grz does not import another file says 0 places can trap, which reads as if the whole folder were safe. It warns of the .grz files of the folder that the program does not import, as text and as a message in JSON. A folder with no main.grz gives an error that says so and names the program of one file in it, for every command, instead of cannot read main.grz.
 
-### FEAT-119: Integers count their bits: trailing_zeros, leading_zeros and count_ones
-- **Priority**: medium
+### BUG-073: The editor's server stops when a name is bound inside an argument that is only tried
+- **Severity**: medium
 - **Status**: done
-- **Found**: 2026-12-27
-- **Plan**: grizzly_counting_bits
-- **Closed**: 2026-12-27, ADR-0060, specs/032-counting-bits
-- **Description**: Chapter 4: x.trailing_zeros(), x.leading_zeros() and x.count_ones() on every integer type. They never fail, give a u32, and of zero the first two give the width of the type. The generated C uses the builtins of Clang and GCC, which become one instruction of the processor. Asked for by the map with control bytes (IMP-093), whose search spent 17 of its 66 instructions finding which byte of a group agreed.
-
-### IMP-093: The map with an allocator uses a smaller table and starts with room for 16 pairs
-- **Priority**: medium
-- **Status**: done
-- **Found**: 2026-12-27
-- **Plan**: grizzly_library_functions_in_the_caller
-- **Closed**: 2026-12-28, plan grizzly_library_functions_in_the_caller
-- **Description**: Measured on 2026-12-27 with IMP-092 on map_lookup: the table has 2 to 4 slots of 4 bytes for each pair (66 KB for 5000 pairs) and is zeroed at every growth, and a map starts at 4 pairs, so 5000 pairs cost 12 growths. Blood uses one control byte for each slot, groups of 16 slots compared at once and 75% of occupation, and starts with a group of 16. Rust's map (hashbrown) and Go's are tables of the same kind, with one control byte for each slot, groups of 16 and of 8 slots and 7/8 of occupation, and all three place a pair in a table built again without comparing keys (`prepare_insert_index` in hashbrown, `uncheckedPutSlot` in Go); Rust and Go hash the key again, Blood does not. Proposal: measure a table at 75% of occupation with one byte of the hash for each slot beside the index, and start at 16 pairs; keep what measures better on map_lookup and on a program with the room reserved, with no loss on the form with a capacity in the type. On a hosted runner, with the room reserved, the 6000 lookups and the 10 removes of each round take Grizzly 0.032 s and Blood 0.011 s (0.047 s against 0.031 s for the whole program, less the puts): get is a call that takes the key through a reference and reads the table and then the pair, with four bounds checks for each probe; the item also measures get placed in the caller. Measured again on 2026-12-27 with `trailing_zeros` (FEAT-119) and one walk for each put (branch feat/032-map-control-bytes-v2), locally, 1000 rounds, the heap kept: the map with control bytes takes 79 ms against 96 ms for the whole program growing, but 55 ms against 36 ms with the room reserved and 23 ms against 15 ms in the puts alone, because it reads memory three times for each search (control bytes, table, pairs) where today's map reads twice. It is not at or under today's map in every part and stops; pairs kept inside the table, as Blood and Rust do, would change the order a map is walked in (ADR-0044) and stays an idea. What the owner chose instead on 2026-12-27: the lookups placed in the caller (ADR-0061, specs/033-library-functions-in-the-caller), which take the program with the room reserved from 36 ms to 26 ms. The start with room for 16 pairs, measured on 2026-12-28, changes nothing (0.099 s against 0.097 s, the best of 25). The time of this program also moves by a quarter with the registers the C compiler chooses for the rest of `main`: from pull request 176 to 178 the loop of the map is the same C and the same number of instructions, and goes from 0.075 to 0.089 s.
+- **Found**: 2026-12-28
+- **Plan**: -
+- **Closed**: 2026-12-28, forget_locals takes the names out of the scopes; tests/editor.rs a_name_bound_in_a_tried_argument_is_forgotten
+- **Description**: Found on 2026-12-28 by the editor's test a_broken_program_is_answered on tests/etapa-7/trap/t20_a_stuck_supervised_group.grz, with the text between the call's parenthesis and the next statement removed: workers.start(hile (workers.failed() is some info) {. To find the types of a generic call the checker tries each argument and then forgets the locals the try made, but the name that 'is some info' bound stayed in the scopes, pointing past the end of the locals; the completion that lists the visible names then stopped the compiler (index out of bounds in Checker::visible). The places the test asks come from the length of the text and the position of the file in the list, so a new acceptance case moved them and showed the defect. Fix: forget_locals also takes those names out of the scopes; tests/editor.rs has the case.
