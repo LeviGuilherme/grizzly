@@ -45,7 +45,7 @@ The language is being built stage by stage, following the book; today the compil
 
 ## How Grizzly compares
 
-Grizzly aims to be as fast and light as C and as safe and robust as Rust, and it is measured in public. At the end of every stage the same programs and the same classic defects are written in Grizzly, C, C++, Rust and Go, built and run the same way, and the report is committed as it is. These are the tables of the latest one, [v0.6.0](bench/results/v0.6.0-evaluation.md), on Linux; <!-- readme-ok --> the report also has memory, executable size, start-up, build time and the list of weak points with their causes.
+Grizzly aims to be as fast and light as C and as safe and robust as Rust, and it is measured in public. At the end of every stage the same programs and the same classic defects are written in Grizzly, C, C++, Rust, Go and Blood, built and run the same way, and the report is committed as it is. These are the tables of the latest one, [v0.6.0](bench/results/v0.6.0-evaluation.md), on Linux; <!-- readme-ok --> the report also has memory, executable size, start-up, build time and the list of weak points with their causes.
 
 Time of each program as a ratio to C (lower is faster; every check of Grizzly is on):
 
@@ -244,7 +244,7 @@ What keeps the result honest is in this repository, for anyone to check:
 
 - The book defines the language, and every example in it is a case of the acceptance suite (`tests/`), which also runs with the C compiler's sanitizers.
 - Each feature has its specification (`specs/`), its plan (`docs/plans/`) and its decisions with the alternatives refused (`docs/adr/`); what is still to do is in `docs/BACKLOG.md` and `docs/ROADMAP.md`.
-- Every stage ends with an integration round that runs everything delivered so far and fuzzes the compiler, and with an evaluation against C, C++, Rust and Go committed as it is, including the programs where Grizzly is behind (`bench/results/`).
+- Every stage ends with an integration round that runs everything delivered so far and fuzzes the compiler, and with an evaluation against C, C++, Rust, Go and Blood committed as it is, including the programs where Grizzly is behind (`bench/results/`).
 - The owner uses the language as each stage lands, following the book, and part of the backlog comes from that use.
 
 Commits and pull requests carry no tool attribution: a change is signed by the person who answers for it, whether it was written by hand or with an agent (see [CONTRIBUTING.md](CONTRIBUTING.md)).

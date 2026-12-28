@@ -27,7 +27,7 @@ flowchart LR
 | [Compiler](docs/architecture/compiler.md) | Translates Grizzly source into C11 in four phases and calls the C compiler. |
 | [Distribution](docs/architecture/distribution.md) | How a release is packaged and installed: the release archives, install.sh on Linux and macOS and the setup.exe on Windows. |
 | [Editor Support](docs/architecture/editors.md) | The TextMate and Tree-sitter grammars, the VS Code extension with its language client, the book's highlighter and the skill for writing Grizzly. |
-| [Performance Suite and Stage Evaluation](docs/architecture/benchmarks.md) | The programs that measure Grizzly against C, C++, Rust and Go, the safety set, and the runners that build, check, time and classify them. |
+| [Performance Suite and Stage Evaluation](docs/architecture/benchmarks.md) | The programs that measure Grizzly against C, C++, Rust, Go and Blood, the safety set, and the runners that build, check, time and classify them. |
 | [The Book](docs/architecture/book.md) | The mdBook that defines the language, its translations, the specification and the grammar check. |
 | [Tools](docs/architecture/tools.md) | The commands around the compiler that read its diagnostics, its names and its documentation comments - JSON, help, fix, watch, doc and the language server - and the fuzzing search of grizzly test. |
 <!-- architecture-docs:subsystems:end -->

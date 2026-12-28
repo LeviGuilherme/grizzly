@@ -1,0 +1,49 @@
+// Of all the letters of Unicode, the 25 of White_Space and no other are taken
+// from the ends of a text and part its words, alone and beside spaces of
+// ASCII (rules 9 and 10 of specs/025-text-functions, IMP-082).
+// expect-exit: 0
+// expect-stdout:
+// 9 10 11 12 13 32 133 160 5760 8192 8193 8194 8195 8196 8197 8198 8199 8200 8201 8202 8232 8233 8239 8287 12288
+// 25 spaces, 0 wrong
+
+import std.io;
+import std.text: Text;
+
+void main() {
+    u32 spaces = 0;
+    u32 wrong = 0;
+    for (n in 0..u32(0x110000)) {
+        rune letter = rune.from(n) else {
+            continue;
+        }
+        Text<8> alone = {};
+        Text<32> around = {};
+        try alone.format("{letter}") else {
+            return;
+        }
+        try around.format(" {letter} a{letter}b {letter} ") else {
+            return;
+        }
+        // What is taken from each end of the text below, and its words.
+        usize taken = 1;
+        usize words = 3;
+        if (alone.trim().len() == 0) {
+            if (spaces > 0) {
+                io.print(" ");
+            }
+            io.print("{n}");
+            spaces += 1;
+            taken = 2 + letter.len();
+            words = 2;
+        }
+        usize all = around.len();
+        if (around.words().count() != words
+            || around.trim_start().len() != all - taken
+            || around.trim_end().len() != all - taken
+            || around.trim().len() != all - 2 * taken) {
+            wrong += 1;
+        }
+    }
+    io.println("");
+    io.println("{spaces} spaces, {wrong} wrong");
+}

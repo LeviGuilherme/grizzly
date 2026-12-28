@@ -15,6 +15,9 @@ pub enum Command {
     Cheap(u32 cents),
     Rename(Text<16> name, Text<16> new_name),
     Find(Text<64> words),
+    Audit,
+    Forecast(u32 most),
+    Raise(u32 percent),
 }
 
 pub enum Error {
@@ -127,6 +130,18 @@ pub Command!Error parse(str line) {
             try expect_words(words, 3);
             return Command.Rename(try name_of(words.parts[1]), try name_of(words.parts[2]));
         }
+        case "audit" {
+            try expect_words(words, 1);
+            return Command.Audit;
+        }
+        case "forecast" {
+            try expect_words(words, 2);
+            return Command.Forecast(try cents_of(words.parts[1]));
+        }
+        case "raise" {
+            try expect_words(words, 2);
+            return Command.Raise(try cents_of(words.parts[1]));
+        }
         default: return Error.UnknownVerb;
     }
 }
@@ -143,6 +158,9 @@ void parses_every_verb() {
     assert(parse("cheap 30") is ok _);
     assert(parse("rename bolt screw") is ok _);
     assert(parse(" find olt crew ") is ok Command.Find(_));
+    assert(parse("audit") is ok Command.Audit);
+    assert(parse("forecast 60") is ok _);
+    assert(parse("raise 10") is ok _);
 }
 
 @test

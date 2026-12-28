@@ -4,10 +4,10 @@ project: grizzly
 title: Counting bits and the map with control bytes
 kind: feature
 version: v0.7.0
-status: planned
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-27T14:54:26'
-updated_at: '2026-12-27T18:57:02'
+updated_at: '2026-12-28T19:26:32'
 session_id: null
 tags: []
 supersedes: null
@@ -37,6 +37,10 @@ status_log:
 - at: '2026-12-27T18:57:02'
   by: LeviGuilherme
   note: Milestone 'Map with control bytes' completed
+- at: '2026-12-28T19:26:32'
+  by: LeviGuilherme
+  status: completed
+  note: Both milestones merged into dev
 ---
 
 # Plan: counting bits, and the map with control bytes after it

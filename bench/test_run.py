@@ -65,6 +65,10 @@ class Tasks(unittest.TestCase):
     def test_go_comes_first(self):
         self.assertEqual([v.lang for v in run.versions_for({"cxx": ["c++"], "go": ["go"]}, "go")], ["go", "grizzly"])
 
+    def test_blood_comes_after_when_installed(self):
+        tools = {"go": ["go"], "blood": ["blood"]}
+        self.assertEqual([v.lang for v in run.versions_for(tools, "go")], ["go", "grizzly", "blood"])
+
     def test_the_ratio_is_to_go(self):
         text = run.table(self.rows(2.5), {"tasks": self.rows(2.0)}, "go")
         self.assertIn("/ Go before", text)
@@ -73,10 +77,12 @@ class Tasks(unittest.TestCase):
     def test_nothing_without_go(self):
         self.assertEqual(run.tasks({"cc": ["cc"]}, None, 1, True), [])
 
-    def test_each_program_is_in_both_languages(self):
+    def test_each_program_is_in_every_language(self):
         for program in run.programs_in(run.TASKS, None):
             self.assertTrue((program / "input.py").exists(), program.name)
-            for v in run.versions_for({}, "go"):
+            with contextlib.redirect_stdout(io.StringIO()):
+                versions = run.written(program, run.versions_for({"blood": ["blood"]}, "go"))
+            for v in versions:
                 for source in run.sources(program, v):
                     self.assertTrue(source.exists(), source)
 
