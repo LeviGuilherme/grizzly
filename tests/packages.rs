@@ -239,7 +239,7 @@ fn add_and_remove_edit_the_project_file_and_the_lock() {
         "[package]\nname = \"probe\" # the instrument\nversion = \"0.1.0\"\n",
     )
     .unwrap();
-    ok(&probe, &["add", "crc", "--path", "../crc"]);
+    ok(&probe, &["add", "ansi", "--path", "../ansi"]);
     assert_eq!(
         read(&probe.join("grizzly.toml")),
         "[package]\nname = \"probe\" # the instrument\nversion = \"0.1.0\"\n\n[dependencies]\nansi = { path = \"../ansi\" }\n"
