@@ -2570,6 +2570,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-28, specs/034-the-command
 - **Description**: With no C compiler on the machine, the box of the finish page, checked by default, downloads and installs the Clang even in silent mode, where nobody sees it. The box is only for the wizard. Found by the test of grizzly toolchain in installer/test/setup-exe.ps1, which now holds it.
+
 ### FEAT-039: Supervised groups and --schedules
 - **Priority**: medium
 - **Epic**: EPIC-007
@@ -2595,3 +2596,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-28, this pull request
 - **Description**: Found by the owner on 2026-12-27: in VS Code, the variants of an enum, On and Level(u8 percent), had the color of a type where they are declared and that of an enum member where they are used. The TextMate grammar tried the rule of type names first, so a method with a capital also had the color of a type, and a function with generic parameters had the color of a variable. Decided with the owner: every variant, with or without data, has the color of an enum member in both places, and the color of a function is only for functions. The type of a module (gauge.Level), which had the color of an enum member, has the color of a type. The book's highlighter follows.
+
+### IMP-097: check --traps on a folder says which files it left out
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-28, review of Chapter 12 by the owner
+- **Plan**: -
+- **Closed**: 2026-12-28, this pull request
+- **Description**: Found by the owner on 2026-12-27: grizzly check --traps on a folder whose main.grz does not import another file says 0 places can trap, which reads as if the whole folder were safe. It warns of the .grz files of the folder that the program does not import, as text and as a message in JSON. A folder with no main.grz gives an error that says so and names the program of one file in it, for every command, instead of cannot read main.grz.

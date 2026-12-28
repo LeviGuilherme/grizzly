@@ -14777,8 +14777,8 @@ msgid "`--traps`"
 msgstr "`--traps`"
 
 #: src/ch34-comando.md
-msgid "Lista os lugares em que o programa ainda pode parar com um trap"
-msgstr "Lists places where the program can still stop with a trap"
+msgid "Lista os lugares em que o programa ainda pode parar com um trap; numa pasta, avisa dos arquivos que o programa não importa e que por isso ficaram de fora"
+msgstr "Lists places where the program can still stop with a trap; in a folder, warns about the files the program does not import, which were left out"
 
 #: src/ch34-comando.md
 msgid "`--fuzz nome`"
