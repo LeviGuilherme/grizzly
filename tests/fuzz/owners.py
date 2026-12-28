@@ -716,9 +716,10 @@ def attack(grizzly, seed, reduce_seconds=30):
         shutil.rmtree(work, ignore_errors=True)
 
 
-def fuzz(seconds, seed, grizzly=None, jobs=None, reduce_seconds=30, first=False):
+def fuzz(seconds, seed, grizzly=None, jobs=None, reduce_seconds=30, first=False, told=lambda found: None):
     """Programs of seeds that follow `seed`, until the time ends or, with
-    `first`, until one is a finding. One finding of each kind is kept."""
+    `first`, until one is a finding. One finding of each kind is kept, and
+    `told` hears of it at once."""
     grizzly = os.path.abspath(grizzly or grizzly_path())
     jobs = jobs or os.cpu_count() or 1
     start, count, lines, findings = time.time(), 0, 0, {}
@@ -734,8 +735,9 @@ def fuzz(seconds, seed, grizzly=None, jobs=None, reduce_seconds=30, first=False)
             for d in done:
                 found, size = d.result()
                 lines += size
-                if found:
-                    findings.setdefault((found["oracle"], found["kind"]), found)
+                if found and (found["oracle"], found["kind"]) not in findings:
+                    findings[found["oracle"], found["kind"]] = found
+                    told(found)
     return {"seconds": seconds, "elapsed": round(time.time() - start), "seed": seed, "programs": count, "lines": lines,
             "findings": list(findings.values())}
 
@@ -750,13 +752,15 @@ def main(argv=None):
     p.add_argument("--save-findings", metavar="DIR")
     args = p.parse_args(argv)
     seed = args.seed if args.seed is not None else random.randrange(1 << 32)
-    result = fuzz(args.seconds, seed, args.grizzly, args.jobs, first=args.first)
-    for f in result["findings"]:
-        print(f"--- {f['oracle']}: {f['kind']} (seed {f['seed']})\n{f['program']}\n{f['detail']}\n")
+
+    def told(f):
+        print(f"--- {f['oracle']}: {f['kind']} (seed {f['seed']})\n{f['program']}\n{f['detail']}\n", flush=True)
         if args.save_findings:
             os.makedirs(args.save_findings, exist_ok=True)
             with open(os.path.join(args.save_findings, f"{f['oracle']}-{f['seed']}.grz"), "w", encoding="utf-8") as out:
                 out.write(f["program"])
+
+    result = fuzz(args.seconds, seed, args.grizzly, args.jobs, first=args.first, told=told)
     print(f"{result['programs']} programs, {result['lines']} lines, in {result['elapsed']} s, seed {seed}: "
           f"{len(result['findings'])} findings")
     return 1 if result["findings"] else 0

@@ -2636,3 +2636,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_measures
 - **Closed**: 2026-12-28, plan grizzly_measures
 - **Description**: Found by the programs of IMP-022. A select with a limit of time called a thread each time it waited; each line read wrote out what was pending and lent the thread, though the line was already in the buffer; a task that waited at a channel was called to try again, not with its value; and the only task of a thread was taken by another. The counter server went from 1.15 s to 0.27 s (Go 0.29) and the sensor pipeline from 9.6 s to 1.3 s (Go 0.75). A program without tasks that answers a file of commands is ten times faster too.
+
+### BUG-070: A change through a reference, or by a closure, is not seen by the rest of the same line
+- **Severity**: critical
+- **Status**: done
+- **Found**: 2026-12-28, an hour of tests/fuzz/owners.py, plan grizzly_measures
+- **Plan**: -
+- **Closed**: 2026-12-28, plan grizzly_measures
+- **Description**: With ref Text r = &t, r.append(t.trim()) was accepted, and append read the block it had just freed. The same for a closure that changes a list, called in the position of that list, or in a line that shows a part of what it changes. The checker looked at the references used on later lines, and at a change made by name in the same one, never at a change made through a reference. Every version up to v0.6.0 has it. The line is E0501 now.

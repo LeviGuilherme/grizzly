@@ -2311,6 +2311,31 @@ impl Checker<'_> {
         self.push(self.changed(p, span, moved).note(note));
     }
 
+    /// A change made through a reference by a call that receives it, or by a
+    /// closure that is called: what the reference points into changes too,
+    /// and nothing taken before it in the same expression may refer to that
+    /// (BUG-070). What is taken after the reference was made and is used on
+    /// a later line is told by `access`.
+    fn change_through(&mut self, held: &Held, span: Span) {
+        if !self.report {
+            return;
+        }
+        let mut found = Vec::new();
+        for (_, l) in held.iter().filter(|(_, l)| l.write && !l.external) {
+            // The reference itself, taken twice, is no other one.
+            let taken = self.pending.iter().flatten().any(|(path, x)| {
+                !x.external && x.place.overlaps(&l.place) && !held.contains(&(path.clone(), x.clone()))
+            });
+            if taken {
+                found.push(l.place.clone());
+            }
+        }
+        for place in found {
+            let d = self.changed(&place, span, false);
+            self.push(d.note("the reference was taken before it, in the same expression"));
+        }
+    }
+
     /// The first lines of the `E0501` of a place that changes.
     fn changed(&self, p: &Place, span: Span, moved: bool) -> Diagnostic {
         let what = if moved { "moved" } else { "changed" };
@@ -2803,6 +2828,9 @@ impl Checker<'_> {
                 self.pending.push(held);
                 self.does = self.of_call(e);
                 let given = self.call(&fname, Some(Callee::Value), &modes, args, &sig.ret, st);
+                let own = self.pending.pop().unwrap_or_default();
+                self.change_through(&own, f.span);
+                self.pending.push(own);
                 if moved.is_none() {
                     self.ends(st, &e.ty, e.span);
                 }
@@ -3094,6 +3122,8 @@ impl Checker<'_> {
         // For each argument, the place it lends itself.
         let mut whole: Vec<Option<Place>> = Vec::new();
         let mut written: Vec<(usize, LocalId, Span)> = Vec::new();
+        // The references that the call may change something through.
+        let mut through: Vec<(Held, Span)> = Vec::new();
         let waiting = self.pending.len();
         // A function whose body `borrow` checks says with `from` what its
         // result refers to and what it stores (Chapter 18, R16). A template's
@@ -3135,6 +3165,19 @@ impl Checker<'_> {
                                 held: false,
                             });
                             let mut h = self.held_at(st, &p);
+                            // What two tasks do to one place is for `crossing`.
+                            if write && !self.sigs.holds_group(&inner.ty) {
+                                for (_, l) in h.iter().filter(|(_, l)| l.write && !l.external) {
+                                    accesses.push(Access {
+                                        place: l.place.clone(),
+                                        write,
+                                        span: a.span,
+                                        shown: format!("&{}", self.place_name(&p)),
+                                        held: true,
+                                    });
+                                }
+                                through.push((h.clone(), a.span));
+                            }
                             // The words a `ref str` gives are of the text, and
                             // not of the variable that refers to it.
                             let narrowed = declared.is_none() || inner.ty.is_slice();
@@ -3211,6 +3254,9 @@ impl Checker<'_> {
                             });
                         }
                     }
+                    if held.iter().any(|(_, l)| l.write) {
+                        through.push((held.clone(), a.span));
+                    }
                     held
                 }
             };
@@ -3245,6 +3291,9 @@ impl Checker<'_> {
         let end = args.iter().map(|a| a.span.hi).max().unwrap_or(0);
         for a in accesses.iter().filter(|a| a.write && !a.held) {
             self.change_within(st, &a.place, a.span, end, false);
+        }
+        for (held, span) in &through {
+            self.change_through(held, *span);
         }
         for (p, write) in self.pool_places(&set) {
             self.calling = Some((fname.to_string(), unseen));
