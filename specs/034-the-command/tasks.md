@@ -3,11 +3,11 @@
 **Input**: `spec.md`, `plan.md` and `research.md`
 
 ## Phase 1: The book (M1)
-- [ ] T001 `docs/src/`: Chapters 2, 14, 26 and 34 and Appendix C, rules 1 to 18
+- [x] T001 `docs/src/`: Chapters 2, 14, 26 and 34 and Appendix C, rules 1 to 18
 
 ## Phase 2: The path of the program (M2)
-- [ ] T002 Cases of rules 1 to 5, seen failing, with a link, spaces, accents, a long path and a deleted file
-- [ ] T003 `src/std/decl/process.grz`, `src/rt/grz_rt.h` and the emission (R1, R2)
+- [x] T002 Cases of rules 1 to 5, seen failing, with a link, spaces, accents, a long path and a deleted file
+- [x] T003 `src/std/decl/process.grz`, `src/rt/grz_rt.h` and the emission (R1, R2)
 
 ## Phase 3: The version of the project (M3)
 - [ ] T004 Cases of rules 6 to 11 in `tests/packages.rs`, seen failing

@@ -1730,7 +1730,7 @@ fn build_with(made: &Emitted, out: &Path, release: bool, extra: &[&str]) -> Resu
             cache::write(&p, &unit.text)?;
             sources.retain(|p| {
                 p.file_name()
-                    .is_some_and(|n| n == TASK_RUNTIME || n == SIZES)
+                    .is_some_and(|n| n == SIZES || n.to_str().is_some_and(emit::of_the_runtime))
             });
             sources.push(p);
         }
@@ -1752,7 +1752,7 @@ fn build_with(made: &Emitted, out: &Path, release: bool, extra: &[&str]) -> Resu
 fn single_unit(files: &[CFile]) -> CFile {
     let mut text = String::from("#define GRZ_SINGLE_UNIT 1\n");
     let modules = files.iter().filter(|f| f.name.ends_with(".c"));
-    for f in modules.filter(|f| f.name != TASK_RUNTIME) {
+    for f in modules.filter(|f| !emit::of_the_runtime(&f.name)) {
         text += &format!("#include \"{}\"\n", f.name);
     }
     CFile {
@@ -2114,7 +2114,8 @@ fn objects(cc: &CCompiler, files: &[CFile], release: bool, dir: &Path) -> Result
             object: obj_dir.join("grz_unit.o"),
             key: crate::sha256::hex(format!("{base}\0{all}").as_bytes()),
         }];
-        units.extend(files.iter().filter(|f| f.name == TASK_RUNTIME).map(unit_of));
+        let own = files.iter().filter(|f| emit::of_the_runtime(&f.name));
+        units.extend(own.map(unit_of));
         units
     } else {
         files

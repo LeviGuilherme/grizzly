@@ -25,6 +25,7 @@ pub(super) fn is_mem_builtin(name: &str) -> bool {
             | "find_last"
             | "system_grow"
             | "system_free"
+            | "program_file"
     ) || TaskFn::from_name(name).is_some()
 }
 
@@ -74,6 +75,7 @@ pub(super) fn builtin_name(b: Builtin) -> &'static str {
         Builtin::SysAlloc => "mem.system_alloc",
         Builtin::SysGrow => "mem.system_grow",
         Builtin::SysFree => "mem.system_free",
+        Builtin::ProgramFile => "mem.program_file",
         Builtin::Task(_) => "mem.task",
     }
 }
@@ -728,6 +730,14 @@ impl Checker<'_> {
                 Builtin::SysFree,
                 vec![param("block", u8s(), ParamMode::Value)],
                 Ty::Void,
+            ),
+            "program_file" => (
+                Builtin::ProgramFile,
+                Vec::new(),
+                Ty::Res(
+                    Box::new(Ty::str()),
+                    Box::new(Ty::Enum(crate::sigs::FS_ERROR)),
+                ),
             ),
             "drop_each" | "clear_each" | "slide_down" | "slide_up" => {
                 let b = match args {

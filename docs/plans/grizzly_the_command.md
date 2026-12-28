@@ -7,7 +7,7 @@ version: v0.7.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-27T20:25:45'
-updated_at: '2026-12-28T00:00:39'
+updated_at: '2026-12-28T00:03:59'
 session_id: null
 tags: []
 supersedes: null
@@ -21,9 +21,13 @@ backlog_items:
 spec_dir: specs/034-the-command
 milestones:
 - name: Book
-  done: false
+  done: true
+  done_at: '2026-12-28'
+  by: LeviGuilherme
 - name: The path of the program
-  done: false
+  done: true
+  done_at: '2026-12-28'
+  by: LeviGuilherme
 - name: The version of the project
   done: false
 - name: The C compiler
@@ -39,6 +43,12 @@ status_log:
   by: LeviGuilherme
   status: in_progress
   note: Approved by the owner on 2026-12-28
+- at: '2026-12-28T00:03:58'
+  by: LeviGuilherme
+  note: 'Milestone ''Book'' completed: Rules 1 to 18 in Chapters 2, 14, 26 and 34 and Appendix C'
+- at: '2026-12-28T00:03:59'
+  by: LeviGuilherme
+  note: 'Milestone ''The path of the program'' completed: std.process, asked outside a stack that does not grow; tests/place.rs'
 ---
 
 The complete detail lives in `specs/034-the-command/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.

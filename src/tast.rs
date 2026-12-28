@@ -348,6 +348,9 @@ pub enum Builtin {
     SysAlloc,
     SysGrow,
     SysFree,
+    /// `mem.program_file()`: the path of the file of the program, as a
+    /// `str!fs.Error` (`src/rt/grz_exe.c`).
+    ProgramFile,
     /// A function of the runtime of tasks, for the library alone.
     Task(TaskFn),
 }
