@@ -2571,6 +2571,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Priority**: medium
 - **Status**: done
 - **Found**: 2026-12-27
-- **Plan**: grizzly_library_functions_in_the_caller
+- **Plan**: grizzly_building_a_text_costs_less
 - **Closed**: 2026-12-28, short copies in place (grz_move), a short formatted text written whole and Text.append placed in its caller (ADR-0061); List.push was not measured and stays as it is
 - **Description**: Measured on 2026-12-27 on text_build with callgrind: 248 instructions for each item, 82 of them in two calls of Text.append and 61 in calls of the C library's memcpy for 5 or 6 bytes. Blood marks the fast path of its appends to be placed in the caller and keeps the growth in a separate cold function. Proposal: mem.copy copies a short length in place instead of calling the library, and Text.append and List.push are generated so that the caller keeps the test of the room and the copy, with the growth in a function of its own.
+
+### BUG-067: The editor gives a variant two colors and a capitalized method the color of a type
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-28
+- **Plan**: -
+- **Closed**: 2026-12-28, this pull request
+- **Description**: Found by the owner on 2026-12-27: in VS Code, the variants of an enum, On and Level(u8 percent), had the color of a type where they are declared and that of an enum member where they are used. The TextMate grammar tried the rule of type names first, so a method with a capital also had the color of a type, and a function with generic parameters had the color of a variable. Decided with the owner: every variant, with or without data, has the color of an enum member in both places, and the color of a function is only for functions. The type of a module (gauge.Level), which had the color of an enum member, has the color of a type. The book's highlighter follows.
