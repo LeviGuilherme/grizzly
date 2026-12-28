@@ -1,0 +1,95 @@
+// Texts of every length from 0 to 40 bytes are appended, set and formatted
+// (IMP-094): what is read back is what was written, around every length at
+// which the copy changes its way (3, 4, 7, 8, 15, 16, 17).
+// expect-exit: 0
+// expect-stdout:
+// 41 lengths appended, 820 bytes, all equal
+// 41 lengths set, all equal
+// formatted: 7, 1234567, 123456789012345, 1234567890123456789 and 20 bytes
+// a long one: 80 bytes
+import std.io;
+import std.mem;
+import std.text: Text;
+
+void main() {
+    str source = "abcdefghijklmnopqrstuvwxyz0123456789ABCD";
+
+    // Appended one after the other to a text that grows.
+    Text line = text.new(mem.heap);
+    usize equal = 0;
+    for (n in 0..usize(41)) {
+        usize before = line.len();
+        try line.append(source[0..n]) else {
+            return;
+        }
+        str written = line;
+        if (written[before..written.len()] == source[0..n]) {
+            equal += 1;
+        }
+    }
+    if (equal == 41) {
+        io.println("41 lengths appended, {} bytes, all equal", line.len());
+    }
+
+    // Set in a text with a capacity, a longer one before each.
+    Text<40> small = {};
+    equal = 0;
+    for (n in 0..usize(41)) {
+        try small.set(source) else {
+            return;
+        }
+        try small.set(source[0..n]) else {
+            return;
+        }
+        str written = small;
+        if (written == source[0..n] && small.len() == n) {
+            equal += 1;
+        }
+    }
+    if (equal == 41) {
+        io.println("41 lengths set, all equal");
+    }
+
+    // Formatted into short texts, which are written whole, and a long one.
+    u64 big = 1234567890123456789;
+    u64 middle = 123456789012345;
+    u64 half = 1234567890;
+    Text<20> number = {};
+    try number.format("{big}") else {
+        return;
+    }
+    str longest = number;
+    Text<20> full = {};
+    try full.format("{half}{half}") else {
+        return;
+    }
+    Text<16> a = {};
+    Text<16> b = {};
+    Text<16> c = {};
+    try a.format("{}", 7) else {
+        return;
+    }
+    try b.format("{}", 1234567) else {
+        return;
+    }
+    try c.format("{middle}") else {
+        return;
+    }
+    io.println("formatted: {a}, {b}, {c}, {longest} and {} bytes", full.len());
+    // A shorter text formatted over a longer one leaves nothing of it.
+    try number.format("{}", 5) else {
+        return;
+    }
+    try number.append("!") else {
+        return;
+    }
+    str short = number;
+    if (short != "5!") {
+        io.println("left over: {short}");
+    }
+    Text<100> wide = {};
+    try wide.format("{source}{source}") else {
+        return;
+    }
+    io.println("a long one: {} bytes", wide.len());
+}
