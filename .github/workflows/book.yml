@@ -51,6 +51,11 @@ jobs:
       - name: Check the code blocks against the grammar
         run: python docs/tools/check_grammar.py
 
+      - name: Check the specification
+        run: |
+          python -m unittest docs/tools/test_spec.py
+          python docs/tools/spec.py check
+
       - name: Cache mdbook tools
         id: tools
         uses: actions/cache@v4

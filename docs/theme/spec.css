@@ -1,0 +1,30 @@
+/* The rules of the specification: the identifier above its paragraph, as a
+   permanent link, and the proof under it. */
+.rule {
+    margin-top: 1.8em;
+    line-height: 1.2;
+}
+
+.rule-id {
+    font-family: var(--mono-font);
+    font-size: 0.8em;
+    color: var(--links);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    scroll-margin-top: 5em;
+}
+
+.rule-id:hover { text-decoration: underline; }
+
+.rule:has(:target) {
+    border-left: 3px solid var(--links);
+    padding-left: 0.6em;
+}
+
+.rule + p { margin-top: 0.3em; }
+
+.rule-proof {
+    margin-top: -0.6em;
+    font-size: 0.75em;
+    opacity: 0.8;
+}

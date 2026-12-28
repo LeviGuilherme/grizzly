@@ -9,7 +9,8 @@ changed are translated, so a translation corrected by hand is never overwritten.
 Commands:
     python docs/tools/book.py sync      extract the text, update the catalogs,
                                         translate what is missing
-    python docs/tools/book.py build     build every language into docs/site/
+    python docs/tools/book.py build     build every language into docs/site/,
+                                        and the specification beside them
     python docs/tools/book.py all       sync, then build
     python docs/tools/book.py cases     write the book's programs of every
                                         language into tests/book-<lang>/
@@ -546,6 +547,8 @@ def build() -> int:
         encoding="utf-8",
     )
     (OUT_DIR / ".nojekyll").write_text("", encoding="utf-8")
+    print("building spec")
+    subprocess.run([sys.executable, str(DOCS / "tools" / "spec.py"), "build"], check=True)
     print(f"book written to {OUT_DIR}")
     return 0
 
