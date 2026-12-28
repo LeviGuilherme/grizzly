@@ -167,6 +167,7 @@ pub ref struct Map<K, V> where K: Eq + Hash {
     }
 
     // The position of the pair of `key`, if there is one.
+    @inline
     usize? position(const ref Self map, const ref K key) {
         if (map.count == 0) {
             return none;
@@ -206,6 +207,7 @@ pub ref struct Map<K, V> where K: Eq + Hash {
         map.table[at] = u32(map.count);
     }
 
+    @inline
     pub V? get(const ref Self map, const ref K key) where V: Copy {
         if (map.position(key) is some i) {
             return map.entries[i].value;
@@ -214,6 +216,7 @@ pub ref struct Map<K, V> where K: Eq + Hash {
     }
 
     // The value of `key`, read where it is (Chapter 16).
+    @inline
     pub const ref? V find(const ref Self map, const ref K key) from(map) {
         if (map.position(key) is some i) {
             return map.entries[i].value;
@@ -222,6 +225,7 @@ pub ref struct Map<K, V> where K: Eq + Hash {
     }
 
     // The value of `key`, changed where it is.
+    @inline
     pub ref? V edit(ref Self map, const ref K key) from(map) {
         if (map.position(key) is some i) {
             return &map.entries[i].value;
@@ -229,6 +233,7 @@ pub ref struct Map<K, V> where K: Eq + Hash {
         return none;
     }
 
+    @inline
     pub bool has(const ref Self map, const ref K key) {
         return map.position(key) != none;
     }

@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 020674efa24217bdcc7aa949f1ac8f20e4b386ded6320b961420272e3f806284
-content-sha256: 6dd4fd2c62ecc358b308d94fff62f6c7e7a885d819243a5d6265c9bfec72dc5f
+sources-sha256: 65fb6212cfd318ebd03bd9f06f9fbbe33c022d1c23ea16eb11e4550d8a715cde
+content-sha256: 6ab67394be21a5ae6e7e8365520b07f1919822daf95ab77610e0a1182bef99b0
 -->
 # grizzly Constitution
 
@@ -230,6 +230,7 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0058: The stack of a task is added up from the C, and only a group with an allocator uses the exact size (`docs/adr/0058-the-stack-of-a-task-is-added-up-from-the-c-and-only-a-group.md`)
 - ADR-0059: The heap keeps up to 1 MiB of free memory between a release and the next request (`docs/adr/0059-the-heap-keeps-up-to-1-mib-of-free-memory-between-a-release.md`)
 - ADR-0060: An integer counts its bits with three methods that never fail (`docs/adr/0060-an-integer-counts-its-bits-with-three-methods-that-never-fail.md`)
+- ADR-0061: The library marks the functions the C compiler places in the caller (`docs/adr/0061-the-library-marks-the-functions-the-c-compiler-places-in-the.md`)
 - ADR-0062: A trap may end one task, a stuck group is found while others run, and a test chooses the order of its tasks (`docs/adr/0062-a-trap-may-end-one-task-and-a-stuck-group-is-found-while-oth.md`)
 - ADR-0063: The command finds or downloads its C compiler, and a package names the Grizzly it needs (`docs/adr/0063-the-command-finds-or-downloads-its-c-compiler-and-a-package.md`)
 
@@ -239,4 +240,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.36.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-28
+**Version**: 1.37.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-28
