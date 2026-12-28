@@ -2591,6 +2591,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Closed**: 2026-12-28, this pull request
 - **Description**: Found by the owner on 2026-12-27: in VS Code, the variants of an enum, On and Level(u8 percent), had the color of a type where they are declared and that of an enum member where they are used. The TextMate grammar tried the rule of type names first, so a method with a capital also had the color of a type, and a function with generic parameters had the color of a variable. Decided with the owner: every variant, with or without data, has the color of an enum member in both places, and the color of a function is only for functions. The type of a module (gauge.Level), which had the color of an enum member, has the color of a type. The book's highlighter follows.
 
+### IMP-102: format writes its pieces to the sink of its statement, not through the pointer all printing shares
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-28
+- **Plan**: grizzly_format_writes_through_its_own_sink
+- **Closed**: 2026-12-28, the grz_into_ writers and the emitter of format; text_build 152 to 101 instructions for each item
+- **Description**: Measured on 2026-12-28 on text_build after IMP-094 with callgrind: 152 instructions for each item, 64 of them writing the number and the comma into the small text. Every write of format went through grz_sink, a pointer the whole program shares, so the C compiler kept the sink's length, room and count in memory and tested the pointer again at each piece. With writers that receive the sink of the statement the item costs 101 instructions and text_build goes from 0.132 s to 0.117 s locally. A piece that a function of the program writes (an enum, a show) keeps the shared pointer. What is left against Blood 0.0.23 is spread over the checked sums and slices of the two appends and the digits (IMP-095).
+
 ### BUG-068: A text shown and changed in the same line reads memory that was released
 - **Severity**: critical
 - **Status**: done
@@ -2673,3 +2681,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-28, this pull request
 - **Description**: Found by the owner on 2026-12-27: grizzly check --traps on a folder whose main.grz does not import another file says 0 places can trap, which reads as if the whole folder were safe. It warns of the .grz files of the folder that the program does not import, as text and as a message in JSON. A folder with no main.grz gives an error that says so and names the program of one file in it, for every command, instead of cannot read main.grz.
+
+### BUG-073: The editor's server stops when a name is bound inside an argument that is only tried
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-28
+- **Plan**: -
+- **Closed**: 2026-12-28, forget_locals takes the names out of the scopes; tests/editor.rs a_name_bound_in_a_tried_argument_is_forgotten
+- **Description**: Found on 2026-12-28 by the editor's test a_broken_program_is_answered on tests/etapa-7/trap/t20_a_stuck_supervised_group.grz, with the text between the call's parenthesis and the next statement removed: workers.start(hile (workers.failed() is some info) {. To find the types of a generic call the checker tries each argument and then forgets the locals the try made, but the name that 'is some info' bound stayed in the scopes, pointing past the end of the locals; the completion that lists the visible names then stopped the compiler (index out of bounds in Checker::visible). The places the test asks come from the length of the text and the position of the file in the list, so a new acceptance case moved them and showed the defect. Fix: forget_locals also takes those names out of the scopes; tests/editor.rs has the case.
