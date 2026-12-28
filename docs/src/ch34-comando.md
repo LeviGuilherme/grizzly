@@ -68,7 +68,7 @@ Confere o programa e para. É o comando mais rápido, porque não chama o compil
 | --- | --- |
 | `--all-targets` | Confere uma vez para cada alvo do arquivo de projeto |
 | `--all-options` | Confere cada opção booleana ligada e desligada |
-| `--traps` | Lista os lugares em que o programa ainda pode parar com um trap |
+| `--traps` | Lista os lugares em que o programa ainda pode parar com um trap; numa pasta, avisa dos arquivos que o programa não importa e que por isso ficaram de fora |
 | `--unsafe` | Lista cada `unsafe` do programa e das dependências, e cada linha dos arquivos `.bind.toml` |
 | `--docs` | Aponta os itens públicos sem documentação |
 | `--deny-warnings` | Termina com erro se houver algum aviso, como os de `--docs` |

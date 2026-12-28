@@ -1235,7 +1235,7 @@ static inline void grz_print_nl(void) { grz_out("\n", 1); }
 static inline void grz_print_str(grz_sl_u8 s) { grz_out(s.ptr, s.len); }
 /* The same writers for the sink of one `format`, which they receive: the
  * sink all printing shares is a pointer any write might change, for all the
- * C compiler knows, and this one stays in registers (IMP-097). */
+ * C compiler knows, and this one stays in registers (IMP-102). */
 static inline void grz_into_u(grz_sink_t *k, uint64_t v) {
     char b[20];
     size_t at = grz_digits(b, v);

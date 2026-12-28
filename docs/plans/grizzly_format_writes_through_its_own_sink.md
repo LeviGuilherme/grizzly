@@ -14,7 +14,7 @@ supersedes: null
 superseded_by: null
 parent_plan_id: null
 backlog_items:
-- IMP-097
+- IMP-102
 milestones:
 - name: The sink of the statement
   done: true
@@ -32,7 +32,7 @@ status_log:
 
 # Plan: format writes through its own sink
 
-Stage 7 (v0.7.0). No change to the language or the book. Follows IMP-094; approved by the owner on 2026-12-28. Backlog: IMP-097.
+Stage 7 (v0.7.0). No change to the language or the book. Follows IMP-094; approved by the owner on 2026-12-28. Backlog: IMP-102.
 
 ## What was measured
 

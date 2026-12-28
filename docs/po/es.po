@@ -14509,10 +14509,6 @@ msgid "Onde um programa ainda pode parar"
 msgstr "Dónde un programa aún puede detenerse"
 
 #: src/ch12-erros.md
-msgid "O compilador prova que muitas conferências nunca vão falhar, e as tira do programa. As que sobram são os lugares em que um trap ainda é possível. Você pode pedir a lista:"
-msgstr "El compilador demuestra que muchas conferencias nunca fallarán y las elimina del programa. Los que quedan son los lugares donde todavía es posible un trap. Puedes pedir la lista:"
-
-#: src/ch12-erros.md
 msgid "Cada linha é uma pergunta: este caso pode acontecer? Se pode, ele merece um erro, ou um teste. Se não pode, o compilador só precisa de ajuda para enxergar, com uma faixa mais precisa ou com um dos contratos do fim deste capítulo. Num programa que não pode parar, o objetivo é uma lista vazia."
 msgstr "Cada línea es una pregunta: ¿puede suceder este caso? Si puede, merece un error o una prueba. Si no puede, el compilador sólo necesita ayuda para verlo, con una pista más precisa o con uno de los contratos al final de este capítulo. En un programa que no puede parar, el objetivo es una lista vacía."
 
@@ -14781,8 +14777,8 @@ msgid "`--traps`"
 msgstr "`--traps`"
 
 #: src/ch34-comando.md
-msgid "Lista os lugares em que o programa ainda pode parar com um trap"
-msgstr "Enumera los lugares donde el programa aún puede detenerse con un trap"
+msgid "Lista os lugares em que o programa ainda pode parar com um trap; numa pasta, avisa dos arquivos que o programa não importa e que por isso ficaram de fora"
+msgstr "Enumera los lugares donde el programa aún puede detenerse con un trap; en una carpeta, avisa de los archivos que el programa no importa y que por eso quedaron fuera"
 
 #: src/ch34-comando.md
 msgid "`--fuzz nome`"
@@ -22827,3 +22823,11 @@ msgstr "`E0513`"
 #: src/ap-c-erros.md
 msgid "Um `spawn` num grupo supervisionado"
 msgstr "Un `spawn` en un grupo supervisado"
+
+#: src/ch12-erros.md
+msgid "O compilador prova que muitas conferências nunca vão falhar, e as tira do programa. As que sobram são os lugares em que um trap ainda é possível. Você pode pedir a lista com `grizzly check --traps`."
+msgstr "El compilador demuestra que muchas comprobaciones nunca fallarán y las elimina del programa. Las que quedan son los lugares donde todavía es posible un trap. Puedes pedir la lista con `grizzly check --traps`."
+
+#: src/ch12-erros.md
+msgid "O comando recebe um arquivo ou uma pasta. O programa do Capítulo 11 é um arquivo só, e para ele o comando é `grizzly check --traps config-reader.grz`. Uma pasta precisa ter um `main.grz`: o compilador começa por ele e confere também os módulos que o programa importa. Um arquivo da pasta que nenhum módulo do programa importa não faz parte dele, e fica fora da lista. De dentro da pasta, um ponto basta: `grizzly check --traps .`. No exemplo, `config-reader` é uma pasta, com o mesmo leitor dividido em mais de um arquivo, como o Capítulo 13 vai ensinar:"
+msgstr "El comando recibe un archivo o una carpeta. El programa del Capítulo 11 es un solo archivo, y para él el comando es `grizzly check --traps config-reader.grz`. Una carpeta debe tener un `main.grz`: el compilador empieza por él y comprueba también los módulos que el programa importa. Un archivo de la carpeta que ningún módulo del programa importa no forma parte de él, y queda fuera de la lista. Desde dentro de la carpeta, basta un punto: `grizzly check --traps .`. En el ejemplo, `config-reader` es una carpeta, con el mismo lector dividido en más de un archivo, como enseñará el Capítulo 13:"
