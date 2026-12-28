@@ -1,0 +1,122 @@
+// The Blood version of counter_server.grz: one task reads and understands the
+// commands, and `main` has the values and answers. Blood has no select: each
+// receive waits at most until the next tick of the second.
+namespace counter_server
+
+const ROOM: u64 = 64
+const SECOND: u64 = 1_000_000_000
+
+enum Command {
+    Set { name: str, value: i32 },
+    Add { name: str, amount: i32 },
+    Get { name: str },
+    Del { name: str },
+    Quit,
+}
+
+enum Refused { Empty, Unknown, BadName, BadNumber }
+
+@derive(Copy)
+struct Cut { start: u64, end: u64 }
+
+// Where the next word of `text` starts and ends, from `at`.
+fn next_word(text: str, at: u64) -> Cut {
+    let start = at
+    while start < text.len() && text[start..start + 1] == " " { start += 1 }
+    Cut { start, end: text.find_from(" ", start) ?? text.len() }
+}
+
+fn to_name(move word: str) -> str fails { Refused } {
+    if word.is_empty() || word.len() > 16 { fail Refused.BadName }
+    word
+}
+
+fn to_number(word: str) -> i32 fails { Refused } {
+    std.num.parse_i32(word) ?? fail Refused.BadNumber
+}
+
+fn parse(line: str) -> Command fails { Refused } {
+    let first = next_word(line, 0)
+    let verb = line[first.start..first.end]
+    if verb.is_empty() { fail Refused.Empty }
+    if verb == "quit" { return .Quit }
+    let second = next_word(line, first.end)
+    let name = line[second.start..second.end]
+    if verb == "get" { return .Get { name: to_name(name.clone())? } }
+    if verb == "del" { return .Del { name: to_name(name.clone())? } }
+    let third = next_word(line, second.end)
+    let number = line[third.start..third.end]
+    if verb == "set" { return .Set { name: to_name(name.clone())?, value: to_number(number)? } }
+    if verb == "add" { return .Add { name: to_name(name.clone())?, amount: to_number(number)? } }
+    fail Refused.Unknown
+}
+
+fn put(mut values: Map<str, i32>, name: str, value: i32) -> str {
+    if !values.contains_str(name) && values.len() == ROOM { return "no room for more names" }
+    values.insert_str_view(name, value)
+    "ok"
+}
+
+fn apply(mut values: Map<str, i32>, cmd: Command) -> str {
+    match cmd {
+        .Set { name, value } => put(mut values, name, value)
+        .Add { name, amount } => {
+            let sum = std.i32.checked_add(values.lookup_str(name) ?? 0, amount) ?? return "the number does not fit"
+            put(mut values, name, sum)
+        }
+        .Get { name } => {
+            let value = values.lookup_str(name) ?? return "not there"
+            "$value"
+        }
+        .Del { name } => if values.remove(name) is .Some(_) { "ok" } else { "not there" }
+        .Quit => "ok"
+    }
+}
+
+fn read(output: std.sync.Channel<Command>) needs { std.sys.Stdio } {
+    let input = std.io.StdinLineReader.new(std.io.Options {})
+    loop {
+        let line = (input.next_line() ?? break) ?? break
+        let cmd = try { parse(line)? } catch {
+            Refused.Empty => break
+            Refused.Unknown => { std.sys.Stdio.write_out("unknown command\n") ?? break; continue }
+            Refused.BadName => { std.sys.Stdio.write_out("no name, or one too long\n") ?? break; continue }
+            Refused.BadNumber => { std.sys.Stdio.write_out("not a number\n") ?? break; continue }
+        }
+        if cmd is .Quit { break }
+        let _ = output.send(move cmd)
+    }
+    output.close()
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        let commands = std.sync.Channel.new<Command>(8)
+        let values: Map<str, i32> = Map.new()
+        let out = std.io.StdoutWriter.new()
+        scope {
+            let reader: std.tasks.Task<(), std.tasks.NoError> = fork { read(commands) }
+            let tick = std.sys.Clock.now() + SECOND
+            loop {
+                let now = std.sys.Clock.now()
+                if now >= tick {
+                    let _ = apply(mut values, .Add { name: "uptime", amount: 1 })
+                    tick += SECOND
+                    continue
+                }
+                match commands.recv_timeout(tick - now) {
+                    .Ok(cmd) => {
+                        out.write_str(apply(mut values, cmd)) ?? break
+                        out.write_byte(10) ?? break
+                    }
+                    .Err(.Timeout) => continue
+                    .Err(.Closed) => break
+                }
+            }
+            reader.join_ok()
+        }
+        commands.release()
+        out.write_str("bye\n")?
+        out.finish()?
+    }
+}

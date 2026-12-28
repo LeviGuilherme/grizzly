@@ -1,5 +1,5 @@
 # Performance suite (bench/README.md): times the programs of bench/programs in
-# Grizzly, C, C++, Rust and Go and keeps the report as an artifact. Run by hand,
+# Grizzly, C, C++, Rust, Go and Blood and keeps the report as an artifact. Run by hand,
 # and called by release.yml for every release. With `evaluate`, it runs the
 # whole evaluation of a stage instead (bench/evaluate.py, ADR-0022); with
 # `flags`, it compares flags of the C compiler (bench/flags.py); with `places`,
@@ -52,6 +52,11 @@ on:
         type: string
       evaluate:
         description: Run the evaluation of a stage instead of the suite alone
+        required: false
+        type: boolean
+        default: false
+      blood:
+        description: Install Blood at the version the suite pins and measure its row too
         required: false
         type: boolean
         default: false
@@ -148,9 +153,9 @@ jobs:
           echo "CC=$RUNNER_TEMP/toolchain/bin/clang" >> "$GITHUB_ENV"
       # Blood comes from its public releases with its own installer, which
       # checks the archive against the release's SHA-256 list, at the version
-      # bench/run.py pins (docs/adr/0051).
+      # bench/run.py pins (docs/adr/0051). The evaluation of a stage always has it.
       - name: Blood
-        if: ${{ inputs.blood }}
+        if: ${{ inputs.blood || inputs.evaluate }}
         run: |
           version="$(sed -n 's/^BLOOD_VERSION = "\(.*\)"$/\1/p' bench/run.py)"
           curl -fsSL -o "$RUNNER_TEMP/blood-install.sh" \

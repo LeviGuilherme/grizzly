@@ -138,28 +138,34 @@ class Report(unittest.TestCase):
         positions = [text.index(f"## {s}\n") for s in sections]
         self.assertEqual(positions, sorted(positions))
         self.assertIn("| p | 1.00 | 1.5 | within | 2 |", text)
-        self.assertIn("stage 7", text)
+        self.assertIn(evaluate.NOT_MEASURED[0][0], text)
         self.assertIn("None found.", text)
         self.assertNotIn("Building `modules` again", text)
         report["incremental"] = {"c": 0.05, "grizzly": 0.1}
         self.assertIn("| modules | 0.05 | 0.10 |", evaluate.report_text(report))
 
 
-class BehindGo(unittest.TestCase):
+class BehindInTasks(unittest.TestCase):
     def results(self, time, peak):
         go = {"lang": "go", "median_s": 1.0, "iqr_s": 0.0, "ratio_go": 1.0, "peak_kb": 1000}
         return [{"name": "p", "rows": [go, {**go, "lang": "grizzly", "median_s": time, "ratio_go": time,
                                             "peak_kb": peak}]}]
 
     def test_time_and_memory(self):
-        found = evaluate.behind_go(self.results(1.2, 2000))
+        found = evaluate.behind_in_tasks(self.results(1.2, 2000))
         self.assertEqual([(w["measure"], w["against"]) for w in found], [("time", "go"), ("peak memory", "go")])
 
     def test_level_or_ahead(self):
-        self.assertEqual(evaluate.behind_go(self.results(1.04, 900)), [])
+        self.assertEqual(evaluate.behind_in_tasks(self.results(1.04, 900)), [])
+
+    def test_the_best_of_the_others(self):
+        results = self.results(1.0, 1000)
+        results[0]["rows"].append({**results[0]["rows"][0], "lang": "blood", "median_s": 0.5})
+        found = evaluate.behind_in_tasks(results)
+        self.assertEqual([(w["measure"], w["against"]) for w in found], [("time", "blood")])
 
     def test_without_a_peak(self):
-        self.assertEqual(evaluate.behind_go(self.results(1.0, None)), [])
+        self.assertEqual(evaluate.behind_in_tasks(self.results(1.0, None)), [])
 
 
 if __name__ == "__main__":

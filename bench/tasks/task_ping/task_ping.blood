@@ -1,0 +1,33 @@
+// The Blood version of task_ping.grz: a value that goes and comes between two
+// tasks, over two channels.
+namespace task_ping
+
+// Answers each value with the next one.
+fn echo(input: std.sync.Channel<u32>, output: std.sync.Channel<u32>) {
+    loop {
+        let v = input.recv() ?? break
+        let _ = output.send(v + 1)
+    }
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        let text = std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
+        let times = std.num.parse_u32(text.trim())?
+        let there = std.sync.Channel.new<u32>(1)
+        let back = std.sync.Channel.new<u32>(1)
+        let sum: u64 = 0
+        scope {
+            let echoes: std.tasks.Task<(), std.tasks.NoError> = fork { echo(there, back) }
+            for i in 0..times {
+                let _ = there.send(i)
+                sum += (back.recv() ?? 0).to_u64()
+            }
+            there.close()
+            echoes.join_ok()
+        }
+        there.release()
+        back.release()
+        std.sys.Stdio.write_out("${sum}\n")?
+    }
+}

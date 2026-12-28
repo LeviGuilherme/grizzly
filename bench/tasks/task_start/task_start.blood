@@ -1,0 +1,25 @@
+// The Blood version of task_start.grz: tasks that do almost nothing, forked
+// and joined a thousand at a time in a scope.
+namespace task_start
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        let text = std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
+        let times = std.num.parse_u64(text.trim())?
+        let sum = std.sync.Atomic.new<u32>(0)
+        let left = times
+        while left > 0 {
+            let now = if left < 1000 { left } else { 1000 }
+            scope {
+                let jobs: Vec<std.tasks.Task<(), std.tasks.NoError>> = Vec.with_capacity(now)
+                for _ in 0..now {
+                    let job: std.tasks.Task<(), std.tasks.NoError> = fork { let _ = sum.fetch_add(1, .Relaxed) }
+                    jobs.push_linear(move job)
+                }
+                for job in move jobs { job.join_ok() }
+            }
+            left -= now
+        }
+        std.sys.Stdio.write_out("${sum.load(.Relaxed)}\n")?
+    }
+}
