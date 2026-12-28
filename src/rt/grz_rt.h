@@ -34,6 +34,17 @@
 #define GRZ_FN
 #endif
 
+/* A function the standard library marked `@inline` is placed in every caller
+ * (ADR-0061): a lookup in a map is a few instructions, and the call around it
+ * cost as much. Only in the build of a release, where the functions are
+ * internal; the development build keeps every function whole for the
+ * debugger. */
+#if defined(GRZ_SINGLE_UNIT) && !defined(GRZ_DEBUG) && (defined(__GNUC__) || defined(__clang__))
+#define GRZ_INLINE __attribute__((always_inline)) inline
+#else
+#define GRZ_INLINE
+#endif
+
 /* A fact the compiler proved, given to the C compiler: a field inside its
  * proven range, or a position inside its array. It never has a side effect,
  * and a compiler with no such builtin ignores it (R5 of

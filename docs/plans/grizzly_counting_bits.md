@@ -7,7 +7,7 @@ version: v0.7.0
 status: planned
 author: LeviGuilherme
 created_at: '2026-12-27T14:54:26'
-updated_at: '2026-12-27T14:54:30'
+updated_at: '2026-12-27T18:57:02'
 session_id: null
 tags: []
 supersedes: null
@@ -23,7 +23,9 @@ milestones:
   done_at: '2026-12-27'
   by: LeviGuilherme
 - name: Map with control bytes
-  done: false
+  done: true
+  done_at: '2026-12-27'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-27T14:54:26'
   by: LeviGuilherme
@@ -32,6 +34,9 @@ status_log:
 - at: '2026-12-27T14:54:30'
   by: LeviGuilherme
   note: Milestone 'Counting bits' completed
+- at: '2026-12-27T18:57:02'
+  by: LeviGuilherme
+  note: Milestone 'Map with control bytes' completed
 ---
 
 # Plan: counting bits, and the map with control bytes after it
