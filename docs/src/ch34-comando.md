@@ -35,6 +35,7 @@ Quase todo subcomando aceita um alvo de trabalho, que pode ter três formas:
 | `publish` | Publica uma versão de uma biblioteca | 33 |
 | `emit-c` | Mostra o C gerado | 1 |
 | `clean` | Apaga o que a compilação gerou | |
+| `toolchain` | Baixa o compilador C do Grizzly, se ele não estiver instalado | 2 |
 | `lsp` | Serve ao editor: erros ao digitar, completar, ir à definição | 2 |
 | `help` | Explica um subcomando ou um código de erro | |
 
@@ -81,7 +82,7 @@ Compila o pacote. O resultado vai para a pasta `build`, na raiz do pacote, que o
 | `--stacks` | Mostra a pilha calculada para cada tarefa e para a `main` |
 | `--lib` | Gera uma biblioteca e um cabeçalho C com as funções marcadas com `@export` |
 
-O compilador C vem junto com o comando, e é ele que permite compilar para qualquer alvo sem instalar mais nada. A variável de ambiente `CC` escolhe outro.
+O compilador C vem junto com o comando, e é ele que permite compilar para qualquer alvo sem instalar mais nada. A variável de ambiente `CC` escolhe outro. A seção `grizzly toolchain` diz o que acontece quando ele falta.
 
 A compilação de desenvolvimento não otimiza o C, e por isso é rápida. Com `--release`, o C é otimizado, e a compilação demora mais. As conferências são as mesmas nas duas.
 
@@ -194,6 +195,29 @@ Roda todas as conferências, compara a interface pública com a da versão anter
 
 Mostra o C que o compilador gera. O C é legível de propósito: as funções saem como `modulo_funcao`, e as variáveis mantêm o nome.
 
+### `grizzly toolchain`
+
+```console
+$ grizzly toolchain
+```
+
+Baixa o Clang desta versão do Grizzly para a pasta `toolchain` da instalação. O arquivo é conferido por um hash antes de ser aberto, e o Clang novo só toma o lugar do antigo depois de rodar. Se algo falha no caminho, a instalação fica como estava. Se o Clang certo já está lá, o comando diz isso e termina. O download usa o `curl` ou o `wget` do sistema.
+
+O comando procura um compilador C nesta ordem:
+
+| Ordem | Onde | Suportado |
+| --- | --- | --- |
+| 1 | A variável de ambiente `CC` | Não |
+| 2 | O Clang da instalação | Sim |
+| 3 | `clang` no `PATH` | Só para quem compilou o Grizzly do código-fonte |
+| 4 | `gcc` e depois `cc` no `PATH` | Não |
+
+Com um compilador que não é suportado, cada compilação avisa qual está em uso. O `--fuzz` de `grizzly test` só funciona com o Clang. Se `CC` indica um programa que não roda, isso é um erro, e nenhum outro é tentado no lugar.
+
+Sem nenhum compilador, `build`, `run` e `test` mostram os lugares em que procuraram. Num terminal, eles dizem o tamanho do download e perguntam se podem fazê-lo, e depois seguem com a compilação. Fora de um terminal, como na integração contínua, nada é perguntado, e o erro termina com o comando a rodar.
+
+A pasta `toolchain` só é baixada para um Grizzly instalado, nos sistemas em que ele traz o próprio Clang: Linux e Windows em x86_64, e macOS em arm64. Nos outros casos, a mensagem diz qual compilador instalar.
+
 ### `grizzly help`
 
 ```console
@@ -205,7 +229,7 @@ Com o nome de um subcomando, mostra as opções dele. Com um código de erro, mo
 
 ## O arquivo de projeto
 
-O `grizzly.toml` fica na raiz do pacote. Um nome de campo que o comando não conhece é um erro, e não é ignorado. Os erros do arquivo de projeto e do `grizzly.lock` têm o código `E0306` e apontam a linha em que estão.
+O `grizzly.toml` fica na raiz do pacote. Um nome de campo que o comando não conhece é um erro, e não é ignorado. Os erros do arquivo de projeto e do `grizzly.lock` têm o código `E0306` e apontam a linha em que estão. Quando o campo `grizzly` pede outra versão, só esse erro aparece, porque os outros campos podem ser dela.
 
 ### `[package]`
 
@@ -213,6 +237,7 @@ O `grizzly.toml` fica na raiz do pacote. Um nome de campo que o comando não con
 | --- | --- | --- |
 | `name` | O nome do pacote, pelo qual ele é importado | Sim |
 | `version` | A versão, com três partes | Sim |
+| `grizzly` | A versão do Grizzly de que o pacote precisa, em dois ou três números. `"0.7"` aceita qualquer `0.7.x`. Outra versão é o erro `E0310`. Sem o campo, qualquer versão serve | Não |
 | `description` | Uma linha sobre o que o pacote é | Para publicar |
 | `license` | A licença | Para publicar |
 | `repository` | O endereço do repositório | Para publicar |

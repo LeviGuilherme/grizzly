@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft
+**Status**: Approved
 
 **Input**: The fifth of the six plans of stage 7 (`specs/028-tasks-and-channels/spec.md`), release v0.7.0:
 
@@ -34,7 +34,7 @@ Not in this plan: several versions of Grizzly side by side, and the download of 
 - The field is `grizzly = "0.7"`, read with the rule of a dependency's version of ADR-0031 (owner, 2026-12-25).
 - `gcc` and `cc` come last, with the warning `CC` gives today. `--fuzz` stays with Clang (owner, 2026-12-25).
 
-### Proposed, for the owner to confirm with the approval
+### Session 2026-12-28 (confirmed by the owner with the approval of the plan)
 
 - Q: Which command downloads the Clang? → A: a new one, `grizzly toolchain`. A build that finds no C compiler offers to run it, and it can be run at any time.
 - Q: Does `grizzly new` write the field? → A: yes, with the version that creates the package, so a project always says what it was written for.
