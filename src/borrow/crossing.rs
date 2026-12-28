@@ -5,6 +5,8 @@
 //!   pools they use, which no argument names.
 //! - Who may ask an arena for memory writes in it, also through a list that
 //!   grows there, so two tasks never reach one (`E0501`).
+//! - A group made with an allocator asks it for memory at each new task, so
+//!   nobody else reaches it until `join`.
 //! - A channel, and each of its ends, keeps what the values sent refer to. A
 //!   function that has only the end cannot send a reference to a variable of
 //!   its own (`E0504`).
@@ -254,6 +256,16 @@ impl Checker<'_> {
                 break;
             }
         }
+    }
+
+    /// A group made with an allocator asks it at each task: what the group
+    /// refers to is lent to change.
+    pub(super) fn made_group(&self, held: Held) -> Held {
+        let ask = |(p, mut l): (Vec<usize>, Loan)| {
+            l.write |= self.lends_memory(&l, Asks::Memory);
+            (p, l)
+        };
+        held.into_iter().map(ask).collect()
     }
 
     fn give_group(&mut self, r: Received<'_>, select: bool, st: &mut State) {

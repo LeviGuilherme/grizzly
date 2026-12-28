@@ -638,3 +638,40 @@ fn the_pools_a_function_changes_are_in_the_interface() {
     assert!(again.contains(&"main.o".to_string()), "{again:?}");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// The stacks of the tasks (`specs/030-calculated-stacks`): `--stacks` lists
+/// them, also when nothing is built again, and a size that is not enough is
+/// refused each time, with a program of before in the folder.
+#[test]
+fn a_build_lists_the_stacks_and_refuses_a_small_one_every_time() {
+    let dir = scratch("stacks");
+    ok(&dir, &["new", "ranger"]);
+    let pkg = dir.join("ranger");
+    let program = |size: &str| {
+        let text = format!(
+            "import std.io;\nimport std.task;\n\nvoid main() {{\n    \
+             task.Group workers = task.group();\n    \
+             workers.spawn_sized({size}, () => io.println(\"a\"));\n    \
+             workers.join();\n}}\n"
+        );
+        std::fs::write(pkg.join("src/main.grz"), text).unwrap();
+    };
+    program("100_000");
+    let first = ok(&pkg, &["build", "--stacks"]);
+    let rows: Vec<&str> = first.lines().collect();
+    assert_eq!(rows.len(), 3, "{first}");
+    assert!(rows[0].starts_with("task ") && rows[0].ends_with(" stack"));
+    assert!(rows[1].contains("main.grz:6 ") && rows[1].ends_with(" bytes"));
+    assert!(rows[2].starts_with("main ") && rows[2].ends_with(" bytes"));
+    assert_eq!(ok(&pkg, &["build", "--stacks"]), first);
+    assert_eq!(ok(&pkg, &["run"]), "a\n");
+    program("16");
+    for _ in 0..2 {
+        assert!(says(&grizzly(&pkg, &["run"]), "E0512"));
+    }
+    program("100_000");
+    assert_eq!(ok(&pkg, &["run"]), "a\n");
+    let out = grizzly(&pkg, &["check", "--stacks"]);
+    assert_eq!(out.status.code(), Some(2));
+    let _ = std::fs::remove_dir_all(&dir);
+}

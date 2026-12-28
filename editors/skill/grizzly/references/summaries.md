@@ -159,7 +159,7 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 - `std.process` runs other programs. The command is a list of arguments, the wait has a limit, and a forgotten process is terminated by `Drop`. `process.start_in` starts a process with only the permissions granted, and refuses when the system cannot fulfill them.
 - `std.serial` opens a serial port on the computer. Reading has a limit, and the port is released by `Drop`.
 - A channel has a fixed capacity and closes itself. `select` waits for several, and requires both results of each.
-- The stack of a task is calculated by the compiler. When it doesn't, it grows on demand or has a declared size, and the overflow is a trap.
+- The stack of a task is calculated by the compiler. With `task.group_in`, each one takes only that size. When it cannot be calculated, it grows on demand or has a declared size, and an overflow is a trap.
 - `Atomic<T>` is good for a number, and `Mutex<T>` for any value, reached only within `lock`.
 - Locks taken in opposite orders do not compile.
 - A long loop does not stop other tasks from running, and one task can take priority.

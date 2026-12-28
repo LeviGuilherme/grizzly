@@ -61,6 +61,7 @@ pub fn check_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Diags {
     let locks = Locks::find(sigs, fns);
     let mut diags = crate::changes::broken(sigs, fns, &given.changes, &locks);
     diags.extend(locks.wrong(sigs, fns, sources));
+    diags.extend(crate::depth::wrong(sigs, fns, sources));
     for f in fns {
         let again = given.fns.contains_key(&f.id);
         if sigs.concrete_inst(f.id) && !again {
@@ -3025,7 +3026,7 @@ impl Checker<'_> {
         if let [TExpr {
             kind: TExprKind::Borrow(g),
             ..
-        }, work, ..] = args
+        }, .., work] = args
         {
             if self.sigs.is_task_group(&g.ty) {
                 at = work.span;
@@ -3376,13 +3377,17 @@ impl Checker<'_> {
                 }
             }
         }
-        result
+        let result: Held = result
             .into_iter()
             .map(|(_, mut l)| {
                 l.write = l.write && write;
                 (Vec::new(), l)
             })
-            .collect()
+            .collect();
+        match self.sigs.is_task_group(ret) {
+            true => self.made_group(result),
+            false => result,
+        }
     }
 
     /// `E0504` for a function of the library whose result would refer to the

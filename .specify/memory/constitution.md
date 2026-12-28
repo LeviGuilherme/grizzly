@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 0f08bf61cc7b9fc9926a5f541e99103053f2791a634ea623e3066b6db8b00ee0
-content-sha256: d248a2695e6aca79f2a0d1de0613880f0043a0a0f6d201220fd1c814e47278c8
+sources-sha256: 8b0d02f3bde054f14a20e35c1ad8f915b06784ae1032b8acfffb4a376efa8eed
+content-sha256: f404d5f40579f6fa18a0c28518f95c4cd10a2fc721760030031bc0d995a5c400
 -->
 # grizzly Constitution
 
@@ -227,6 +227,7 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0055: Contributions open in phases, and the owner keeps the principles (`docs/adr/0055-contributions-open-in-phases-and-the-owner-keeps-the-princip.md`)
 - ADR-0056: Grizzly is source-available and does not call itself open source (`docs/adr/0056-grizzly-is-source-available-and-does-not-call-itself-open-so.md`)
 - ADR-0057: A lock keeps its value, and the compiler finds the order of the locks of the whole program (`docs/adr/0057-a-lock-keeps-its-value-and-the-compiler-finds-the-order-of-t.md`)
+- ADR-0058: The stack of a task is added up from the C, and only a group with an allocator uses the exact size (`docs/adr/0058-the-stack-of-a-task-is-added-up-from-the-c-and-only-a-group.md`)
 - ADR-0059: The heap keeps up to 1 MiB of free memory between a release and the next request (`docs/adr/0059-the-heap-keeps-up-to-1-mib-of-free-memory-between-a-release.md`)
 - ADR-0060: An integer counts its bits with three methods that never fail (`docs/adr/0060-an-integer-counts-its-bits-with-three-methods-that-never-fail.md`)
 - ADR-0061: The library marks the functions the C compiler places in the caller (`docs/adr/0061-the-library-marks-the-functions-the-c-compiler-places-in-the.md`)
@@ -237,4 +238,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.34.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-27
+**Version**: 1.35.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-28

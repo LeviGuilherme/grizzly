@@ -48,6 +48,14 @@ impl Checker<'_> {
                 (vec![state("a"), state("b")], Ty::Void)
             }
             TaskFn::Group => (vec![], Ty::Int(IntTy::Usize)),
+            TaskFn::GroupIn => {
+                let alloc = match self.mem_module().map(|m| self.sigs.lookup(m, "Allocator")) {
+                    Some(Some(ItemRef::Iface(i))) => Ty::Dyn(i, false),
+                    _ => unreachable!("std.mem declares `Allocator`"),
+                };
+                let alloc = param("alloc", alloc, ParamMode::Value);
+                (vec![alloc], Ty::Int(IntTy::Usize))
+            }
             TaskFn::Stop | TaskFn::Join => (vec![group()], Ty::Void),
             TaskFn::Stopping => (vec![], Ty::Bool),
             TaskFn::Yield => (vec![], Ty::Void),
@@ -100,8 +108,10 @@ impl Checker<'_> {
     /// `mem.task_start(group, work, priority)`: `work` is a closure with no
     /// parameters, or a value of a type with `Job`, and the task owns it.
     fn task_start(&mut self, args: &[Expr], span: Span) -> TExpr {
-        let [group, work, priority] = args else {
-            unreachable!("only the library calls `mem.task_start`")
+        let (group, work, priority, size) = match args {
+            [group, work, priority] => (group, work, priority, None),
+            [group, work, priority, size] => (group, work, priority, Some(size)),
+            _ => unreachable!("only the library calls `mem.task_start`"),
         };
         let group = self.expr(group, Some(&Ty::Int(IntTy::Usize)));
         let work = self.expr(work, None);
@@ -113,7 +123,8 @@ impl Checker<'_> {
         if !self.fn_uses.contains(&work.ty) {
             self.fn_uses.push(work.ty.clone());
         }
-        let all = vec![group, work, priority];
+        let size = size.map(|s| self.expr(s, Some(&Ty::Int(IntTy::Usize))));
+        let all = [group, work, priority].into_iter().chain(size).collect();
         texpr(
             TExprKind::Builtin(Builtin::Task(TaskFn::Start), all),
             Ty::Void,

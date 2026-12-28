@@ -20,16 +20,16 @@ const PHASES: &[(&str, &[&str])] = &[
     (
         "bodies",
         &[
-            "tast", "chain", "check", "patterns", "temps", "changes", "locks", "borrow", "fields",
-            "bounds",
+            "tast", "chain", "check", "patterns", "temps", "changes", "locks", "depth", "borrow",
+            "fields", "bounds",
         ],
     ),
     ("emission", &["emit"]),
     (
         "driver",
         &[
-            "driver", "manage", "cache", "explain", "traps", "fix", "watch", "doc", "markdown",
-            "lsp", "complete", "library", "fuzz", "lib", "main", "bin/grz",
+            "driver", "stacks", "manage", "cache", "explain", "traps", "fix", "watch", "doc",
+            "markdown", "lsp", "complete", "library", "fuzz", "lib", "main", "bin/grz",
         ],
     ),
 ];

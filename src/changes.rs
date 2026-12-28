@@ -80,7 +80,7 @@ impl Changes {
             for pools in &found.promised {
                 join(&mut found.set, &out.promised(pools));
             }
-            for g in found.calls {
+            for g in found.calls.into_iter().chain(found.started) {
                 callers.entry(g).or_default().push(f.id);
             }
             out.fns.insert(f.id, found.set);
@@ -243,9 +243,11 @@ pub struct Found {
     pub calls: HashSet<usize>,
     unknown: bool,
     promised: Vec<Vec<StructId>>,
+    /// The functions that a task made here runs, on a stack of its own.
+    pub started: HashSet<usize>,
     /// The `drop` functions among `calls` that run where a value ends.
     ended: HashSet<usize>,
-    end_unknown: bool,
+    pub end_unknown: bool,
 }
 
 impl Found {
@@ -263,7 +265,7 @@ impl Found {
     }
 
     /// The end of a value: the `drop` of each part of it.
-    fn ends(&mut self, sigs: &Sigs, ty: &Ty) {
+    pub fn ends(&mut self, sigs: &Sigs, ty: &Ty) {
         for part in sigs.owned_parts(ty) {
             match &part {
                 Ty::Struct(s) if sigs.structs[s.0].drops => {
@@ -409,7 +411,7 @@ impl Found {
         // The task runs beside who made it, which answers for what it does.
         if let TExprKind::Builtin(Builtin::Task(TaskFn::Start), args) = &e.kind {
             match crate::check::work_of(sigs, &args[1].ty) {
-                Some(g) => self.calls.extend([g]),
+                Some(g) => self.started.extend([g]),
                 None => self.unknown = true,
             }
         }

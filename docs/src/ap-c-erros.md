@@ -79,7 +79,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0509` | Um campo que aponta para outro campo da mesma struct | 8 |
 | `E0510` | Um valor de um tipo `Linear` que não foi consumido | 24 |
 | `E0511` | Travas pegas em ordens opostas, ou a mesma trava pega duas vezes | 26 |
-| `E0512` | Uma pilha que não pode ser calculada nem crescer | 26 |
+| `E0512` | Uma pilha que não pode ser calculada nem crescer, ou que passa do tamanho declarado | 26 |
 
 ### E06: enums, opcionais e erros
 
@@ -144,7 +144,7 @@ Um trap interrompe o programa no ponto em que um defeito foi detectado. Num comp
 | `shift` | Um deslocamento de bits maior ou igual ao tamanho do tipo | 4 |
 | `handle` | O handle de um valor que já saiu do pool | 24 |
 | `empty` | Um lugar de onde o valor foi retirado | 24 |
-| `stack` | Uma tarefa que precisou de mais pilha do que tem, ou para a qual não havia memória | 26 |
+| `stack` | Uma tarefa que passou do limite da pilha dela, ou para a qual não havia memória | 26 |
 | `deadlock` | Tarefas que esperam umas pelas outras | 26 |
 | `poisoned` | Uma trava marcada pela falha de outra tarefa | 26 |
 | `contract` | Uma chamada que não cumpre o contrato da função | 12 |

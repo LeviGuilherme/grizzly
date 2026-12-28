@@ -78,7 +78,7 @@ Compila o pacote. O resultado vai para a pasta `build`, na raiz do pacote, que o
 
 | Opção | O que faz |
 | --- | --- |
-| `--stacks` | Mostra a pilha calculada para cada tarefa |
+| `--stacks` | Mostra a pilha calculada para cada tarefa e para a `main` |
 | `--lib` | Gera uma biblioteca e um cabeçalho C com as funções marcadas com `@export` |
 
 O compilador C vem junto com o comando, e é ele que permite compilar para qualquer alvo sem instalar mais nada. A variável de ambiente `CC` escolhe outro.

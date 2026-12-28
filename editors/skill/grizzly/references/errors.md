@@ -79,7 +79,7 @@ Each error message has a code. The first two digits tell the family. `grizzly he
 | `E0509` | A field that points to another field in the same struct | 8 |
 | `E0510` | A value of a `Linear` type that was not consumed | 24 |
 | `E0511` | Locks taken in opposite orders, or the same lock taken twice | 26 |
-| `E0512` | A stack that can neither be calculated nor grow | 26 |
+| `E0512` | A stack that can neither be calculated nor grow, or that passes the declared size | 26 |
 
 ### E06: enums, optionals and errors
 
@@ -144,7 +144,7 @@ A trap stops the program at the point where a defect was detected. On a computer
 | `shift` | A bit offset greater than or equal to the size of the type | 4 |
 | `handle` | The handle of a value that has already left the pool | 24 |
 | `empty` | A place from which value was taken | 24 |
-| `stack` | A task that required more battery than it has, or for which there was no memory | 26 |
+| `stack` | A task that went past the limit of its stack, or for which there was no memory | 26 |
 | `deadlock` | Tasks waiting for each other | 26 |
 | `poisoned` | A crash marked by the failure of another task | 26 |
 | `contract` | A call that does not fulfill the role contract | 12 |

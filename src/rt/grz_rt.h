@@ -77,6 +77,10 @@ typedef int8_t grz_i8;
 #if defined(GRZ_TASKS)
 #include "grz_sched.h"
 #endif
+/* And one with tasks whose stack has the calculated size. */
+#if defined(GRZ_PACKED)
+#include "grz_out.h"
+#endif
 
 /* The hash of `Hash` (Chapter 18). Two secret numbers, drawn from the system
  * when the program starts, enter every hash: whoever chooses the keys that a
@@ -542,18 +546,21 @@ static inline grz_sl_u8 grz_test_input(int argc, char **argv) {
 
 /* The memory of `mem.heap` (Chapter 16), from `malloc`, `realloc` and
  * `free`. A failure gives back the empty slice, never a trap: the library
- * turns it into `mem.Error.OutOfMemory`. No type of the language asks for an
- * alignment above that of `max_align_t`, which `malloc` already gives. */
+ * turns it into `mem.Error.OutOfMemory`. On every system Grizzly runs on,
+ * `malloc` aligns to two words, which is what a stack asks for and more than any
+ * type of the language does. `max_align_t` says less than that on macOS and on
+ * Windows. */
+#define GRZ_MALLOC_ALIGN (2 * sizeof(void *))
 static inline grz_sl_u8 grz_sys_alloc(size_t size, size_t align) {
     grz_sl_u8 r = {NULL, 0};
-    if (align > _Alignof(max_align_t)) return r;
+    if (align > GRZ_MALLOC_ALIGN) return r;
     r.ptr = (uint8_t *)malloc(size > 0 ? size : 1);
     if (r.ptr) r.len = size;
     return r;
 }
 static inline grz_sl_u8 grz_sys_grow(grz_sl_u8 block, size_t size, size_t align) {
     grz_sl_u8 r = {NULL, 0};
-    if (align > _Alignof(max_align_t)) return r;
+    if (align > GRZ_MALLOC_ALIGN) return r;
     r.ptr = (uint8_t *)realloc(block.ptr, size > 0 ? size : 1);
     if (r.ptr) r.len = size;
     return r;
@@ -1010,7 +1017,8 @@ typedef struct grz_own {
     grz_site_t site;
     grz_sink_t *sink;
 #ifdef GRZ_ERROR_PATH
-    grz_err_place err_ring[GRZ_ERR_RING];
+    /* Only of `main`, the one whose error is told at the end. */
+    grz_err_place *err_ring;
     unsigned err_count;
 #endif
     unsigned printing;
@@ -1173,6 +1181,9 @@ static inline void grz_eprint_str(grz_sl_u8 s) {
 
 #ifdef GRZ_ERROR_PATH
 static inline void grz_err_step(const char *file, int line, const char *fn) {
+#if defined(GRZ_TASKS)
+    if (!grz_err_ring) return;
+#endif
     grz_err_place p = {file, line, fn};
     grz_err_ring[grz_err_count % GRZ_ERR_RING] = p;
     grz_err_count++;
