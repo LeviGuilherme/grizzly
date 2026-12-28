@@ -1,6 +1,6 @@
 //! The command line. Runs the phases in order and calls the C compiler.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -498,6 +498,11 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     } else {
         (input.clone(), false)
     };
+    if input.is_dir() && !entry.is_file() {
+        let command = if traps { "check --traps" } else { &command };
+        error_line(&no_entry(&input, &graph, command));
+        return 1;
+    }
     if library && command == "run" {
         errln!(
             "error: `{}` is a library: it has no `main` to run",
@@ -521,7 +526,11 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     modules::DOC_TESTS.store(command == "test", Ordering::Relaxed);
     modules::INTEGRATION_TESTS.store(command == "test", Ordering::Relaxed);
     if traps {
-        return list_traps(&entry, &graph, &mut sources, for_tests);
+        let code = list_traps(&entry, &graph, &mut sources, for_tests);
+        if code == 0 && input.is_dir() {
+            warn_left_out(&graph, &sources);
+        }
+        return code;
     }
     if command == "fix" {
         return fix_command(&entry, &graph, for_tests, dry_run);
@@ -889,6 +898,98 @@ fn open_page(page: &Path) -> i32 {
         _ => {
             errln!("error: cannot open `{}`", page.display());
             1
+        }
+    }
+}
+
+/// The error of a folder without the file a program starts from. It points
+/// to a program of one file when the folder holds one.
+fn no_entry(input: &Path, graph: &Graph, command: &str) -> String {
+    let root = graph.root();
+    let folder = input.display();
+    if root.project.is_some() {
+        return format!(
+            "the package in `{folder}` has no `src/main.grz`, where a program starts, and no `src/lib.grz`, where a library starts"
+        );
+    }
+    let mut files = Vec::new();
+    program_files(&root.src, &mut files);
+    let other = files
+        .iter()
+        .find(|f| f.parent() == Some(deps::normalize(&root.src).as_path()))
+        .map(|f| {
+            format!(
+                "; for a program of one file, name the file: `grizzly {command} {}`",
+                f.display()
+            )
+        })
+        .unwrap_or_default();
+    format!("the folder `{folder}` has no `main.grz`, where a program starts{other}")
+}
+
+/// Warns of the files of the folder that `check --traps` did not look at,
+/// because no module of the program imports them: without it, a count of
+/// zero reads as if the whole folder could not trap.
+fn warn_left_out(graph: &Graph, sources: &SourceMap) {
+    const SHOWN: usize = 5;
+    let read: HashSet<PathBuf> = (0..sources.len())
+        .map(|i| {
+            let file = sources.file(crate::span::FileId(i as u32));
+            deps::normalize(Path::new(&file.display))
+        })
+        .collect();
+    let mut files = Vec::new();
+    program_files(&graph.root().src, &mut files);
+    let out: Vec<String> = files
+        .iter()
+        .filter(|f| !read.contains(*f))
+        .map(|f| format!("`{}`", f.display()))
+        .collect();
+    if out.is_empty() {
+        return;
+    }
+    let more = match out.len().saturating_sub(SHOWN) {
+        0 => String::new(),
+        n => format!(" and {n} more"),
+    };
+    let (files, them) = if out.len() == 1 {
+        ("1 file of the folder was".to_string(), "it")
+    } else {
+        (format!("{} files of the folder were", out.len()), "them")
+    };
+    warning_line(&format!(
+        "{files} not checked, because the program does not import {them}: {}{more}",
+        out[..out.len().min(SHOWN)].join(", ")
+    ));
+}
+
+/// The `.grz` files of the program of a folder, in name order. A folder
+/// inside it with its own `main.grz` or project file is another program,
+/// and `build` and the folders whose name starts with a dot hold none.
+fn program_files(dir: &Path, out: &mut Vec<PathBuf>) {
+    // The current folder is an empty path in the graph of the packages.
+    let here = if dir.as_os_str().is_empty() {
+        Path::new(".")
+    } else {
+        dir
+    };
+    let Ok(entries) = std::fs::read_dir(here) else {
+        return;
+    };
+    let mut paths: Vec<PathBuf> = entries
+        .flatten()
+        .map(|e| deps::normalize(&e.path()))
+        .collect();
+    paths.sort();
+    for p in paths {
+        let name = p.file_name().and_then(|n| n.to_str()).unwrap_or("");
+        if p.is_dir() {
+            let other = p.join("main.grz").is_file() || p.join(project::PROJECT_FILE).is_file();
+            if !other && name != "build" && !name.starts_with('.') {
+                program_files(&p, out);
+            }
+        } else if p.extension().is_some_and(|x| x == "grz") {
+            out.push(p);
         }
     }
 }

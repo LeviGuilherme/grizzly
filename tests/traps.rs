@@ -174,3 +174,85 @@ fn each_place_has_its_kind_and_line_and_a_proven_program_has_none() {
     assert!(!text.contains(", 0 were proven"), "{text}");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// Runs `check --traps` in `dir`: the exit code, standard output and
+/// standard error.
+fn traps_in(dir: &Path, args: &[&str]) -> (Option<i32>, String, String) {
+    let out = Command::new(bin())
+        .current_dir(dir)
+        .args(["check", "--traps"])
+        .args(args)
+        .output()
+        .unwrap();
+    (
+        out.status.code(),
+        String::from_utf8_lossy(&out.stdout).to_string(),
+        String::from_utf8_lossy(&out.stderr).to_string(),
+    )
+}
+
+const READER: &str = "pub u32 grow(u32 a) {\n    return a * 10;\n}\n\n\
+     void main() {\n    _ = grow(3);\n}\n";
+
+#[test]
+fn a_file_the_program_does_not_import_is_named() {
+    let dir = std::env::temp_dir().join(format!("grizzly-left-out-{}", std::process::id()));
+    write(&dir, "config-reader.grz", READER);
+    write(&dir, "main.grz", "void main() {\n}\n");
+    // Other programs, and what a build leaves, are not files of this one.
+    for other in ["other", "build", ".cache"] {
+        std::fs::create_dir_all(dir.join(other)).unwrap();
+    }
+    write(&dir.join("other"), "main.grz", "void main() {\n}\n");
+    write(&dir.join("other"), "part.grz", READER);
+    write(&dir.join("build"), "made.grz", READER);
+    write(&dir.join(".cache"), "kept.grz", READER);
+
+    for args in [&["."][..], &[]] {
+        let (code, list, warning) = traps_in(&dir, args);
+        assert_eq!(code, Some(0));
+        assert!(list.starts_with("0 places can trap, "), "{list}");
+        assert!(warning.contains("`config-reader.grz`"), "{warning}");
+        for name in ["main.grz", "part.grz", "made.grz", "kept.grz"] {
+            assert!(!warning.contains(name), "{warning}");
+        }
+    }
+
+    // The JSON form has it as a message, and the lines stay JSON.
+    let (_, _, json) = traps_in(&dir, &[".", "--format", "json"]);
+    let named = json.lines().map(|l| Json::parse(l).unwrap()).any(|j| {
+        j.get("severity").and_then(Json::as_str) == Some("warning")
+            && j.get("message")
+                .and_then(Json::as_str)
+                .is_some_and(|m| m.contains("config-reader.grz"))
+    });
+    assert!(named, "{json}");
+
+    // One file was asked for, so nothing was left out.
+    let (_, list, warning) = traps_in(&dir, &["config-reader.grz"]);
+    assert!(list.contains("1 place can trap"), "{list}");
+    assert_eq!(warning, "");
+
+    // Imported, its places are in the list.
+    write(
+        &dir,
+        "main.grz",
+        "import config_reader;\n\nvoid main() {\n    _ = config_reader.grow(3);\n}\n",
+    );
+    let (_, list, warning) = traps_in(&dir, &["."]);
+    assert!(list.contains("1 place can trap"), "{list}");
+    assert_eq!(warning, "");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_folder_without_a_main_points_to_its_file() {
+    let dir = std::env::temp_dir().join(format!("grizzly-no-main-{}", std::process::id()));
+    write(&dir, "config-reader.grz", READER);
+    let (code, list, error) = traps_in(&dir, &["."]);
+    assert_eq!(code, Some(1));
+    assert_eq!(list, "");
+    assert!(error.contains("`main.grz`"), "{error}");
+    assert!(error.contains("config-reader.grz`"), "{error}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
