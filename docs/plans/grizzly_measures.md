@@ -4,10 +4,10 @@ project: grizzly
 title: The measures
 kind: feature
 version: v0.7.0
-status: draft
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-28T00:29:53'
-updated_at: '2026-12-28T00:29:53'
+updated_at: '2026-12-28T00:50:30'
 session_id: null
 tags: []
 supersedes: null
@@ -35,6 +35,10 @@ status_log:
   by: LeviGuilherme
   status: draft
   note: Plan created
+- at: '2026-12-28T00:50:30'
+  by: LeviGuilherme
+  status: in_progress
+  note: Approved by the owner on 2026-12-28
 ---
 
 The complete detail lives in `specs/035-measures/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.

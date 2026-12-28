@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-28
 
-**Status**: Draft
+**Status**: Approved
 
 **Input**: The last of the six plans of stage 7 (`specs/028-tasks-and-channels/spec.md`), release v0.7.0:
 
@@ -36,9 +36,9 @@ Not in this plan: a network server under load (IMP-023, stage 9), a target again
 - The threads of Grizzly are compared with the goroutines of Go, with no target yet (`specs/performance-path.md`).
 - The numbers of the lock go to the owner before the change is made (IMP-088, owner, 2026-12-27).
 
-### To confirm with the approval of the plan
+### Session 2026-12-28 (confirmed by the owner with the approval of the plan)
 
-- Q: Who gets a lock when it becomes free? → Recommended: as in Go, a task that is running may take it, and one that has waited for more than 1 ms receives it before anyone else. Today it always goes to who has waited longest.
+- Q: Who gets a lock when it becomes free? → A: as in Go, a task that is running may take it, and one that has waited for more than 1 ms receives it before anyone else. Today it always goes to who has waited longest.
 
 ## The rules
 

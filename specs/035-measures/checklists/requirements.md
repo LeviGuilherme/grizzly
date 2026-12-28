@@ -7,4 +7,4 @@
 - [x] Edge cases and what is out of the plan are listed
 - [x] Success criteria can be measured
 - [x] Dependencies and assumptions are written
-- [ ] The question about the lock is answered by the owner
+- [x] The question about the lock is answered by the owner

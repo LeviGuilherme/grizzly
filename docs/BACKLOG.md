@@ -501,7 +501,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-022: Task programs against Go in the performance suite
 - **Priority**: medium
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-14, performance path decision
 - **Plan**: grizzly_measures
 - **Description**: Start and join many tasks, two tasks exchanging through a channel, one producer with many workers, and many idle tasks (memory), written in Grizzly and Go, with sensor-pipeline and counter-server. specs/performance-path.md, A1; ADR-0017. Its numbers for the memory of an idle task decide whether compiling a task as a state machine, as an optional attribute, is ever reopened (dropped in ADR-0017).
@@ -684,7 +684,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-067: The compiler fuzzer writes programs that mix owners and references
 - **Priority**: medium
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-24
 - **Plan**: grizzly_measures
 - **Description**: The fuzzer of the integration round changes programs that exist, and never found the defects of BUG-050 to BUG-055. A generator that writes lists, texts, slices, closures, iterators and values with no name, drops the lines the compiler refuses and runs what is left with the sanitizers found them in minutes. Bring it to tests/fuzz.
@@ -759,7 +759,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### IMP-088: A lock that many tasks want, near the speed of Go's
 - **Priority**: medium
 - **Epic**: EPIC-007
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-27, plan grizzly_shared_data, owner's request
 - **Plan**: grizzly_measures
 - **Description**: With four tasks at one lock, Grizzly takes 118.6 ns and Go 86.8 ns, because the lock always goes to who has waited longest. Try in the plan of the measures what Go does: a task that runs takes a lock that is free, and the queue is the rule only when someone has waited for more than 1 ms. Nobody waits for ever, but the rule of Chapter 26 (who waits longest is next) and ADR-0057 change, so the numbers go to the owner before the change is made.
@@ -795,7 +795,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### IMP-097: A program with tasks prints at the speed of one without
 - **Priority**: medium
 - **Epic**: EPIC-007
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-28, plan grizzly_the_command, measures of the stage
 - **Plan**: grizzly_measures
 - **Description**: Five million lines take 0.22 s in a program that uses std.task and 0.08 s in one that does not, because each call joins its text in a buffer of the task before it is written.
