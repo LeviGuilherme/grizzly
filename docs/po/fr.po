@@ -14509,10 +14509,6 @@ msgid "Onde um programa ainda pode parar"
 msgstr "Où un programme peut encore s'arrêter"
 
 #: src/ch12-erros.md
-msgid "O compilador prova que muitas conferências nunca vão falhar, e as tira do programa. As que sobram são os lugares em que um trap ainda é possível. Você pode pedir a lista:"
-msgstr "Le compilateur prouve que de nombreuses conférences n'échoueront jamais et les supprime du programme. Ceux qui restent sont les endroits où un trap est encore possible. Vous pouvez demander la liste :"
-
-#: src/ch12-erros.md
 msgid "Cada linha é uma pergunta: este caso pode acontecer? Se pode, ele merece um erro, ou um teste. Se não pode, o compilador só precisa de ajuda para enxergar, com uma faixa mais precisa ou com um dos contratos do fim deste capítulo. Num programa que não pode parar, o objetivo é uma lista vazia."
 msgstr "Chaque ligne est une question : ce cas peut-il se produire ? S’il le peut, il mérite une erreur ou un test. Si ce n'est pas le cas, le compilateur a juste besoin d'aide pour le voir, avec une piste plus précise ou avec l'un des contrats à la fin de ce chapitre. Dans un programme qui ne peut pas s'arrêter, le but est une liste vide."
 
@@ -22827,3 +22823,11 @@ msgstr "`E0513`"
 #: src/ap-c-erros.md
 msgid "Um `spawn` num grupo supervisionado"
 msgstr "Un `spawn` dans un groupe supervisé"
+
+#: src/ch12-erros.md
+msgid "O compilador prova que muitas conferências nunca vão falhar, e as tira do programa. As que sobram são os lugares em que um trap ainda é possível. Você pode pedir a lista com `grizzly check --traps`."
+msgstr "Le compilateur prouve que de nombreuses vérifications n'échoueront jamais et les supprime du programme. Celles qui restent sont les endroits où un trap est encore possible. Vous pouvez demander la liste avec `grizzly check --traps`."
+
+#: src/ch12-erros.md
+msgid "O comando recebe um arquivo ou uma pasta. O programa do Capítulo 11 é um arquivo só, e para ele o comando é `grizzly check --traps config-reader.grz`. Uma pasta precisa ter um `main.grz`: o compilador começa por ele e confere também os módulos que o programa importa. Um arquivo da pasta que nenhum módulo do programa importa não faz parte dele, e fica fora da lista. De dentro da pasta, um ponto basta: `grizzly check --traps .`. No exemplo, `config-reader` é uma pasta, com o mesmo leitor dividido em mais de um arquivo, como o Capítulo 13 vai ensinar:"
+msgstr "La commande reçoit un fichier ou un dossier. Le programme du chapitre 11 est un seul fichier, et pour lui la commande est `grizzly check --traps config-reader.grz`. Un dossier doit contenir un `main.grz` : le compilateur commence par lui et vérifie aussi les modules que le programme importe. Un fichier du dossier qu'aucun module du programme n'importe n'en fait pas partie, et reste hors de la liste. Depuis l'intérieur du dossier, un point suffit : `grizzly check --traps .`. Dans l'exemple, `config-reader` est un dossier, avec le même lecteur divisé en plusieurs fichiers, comme le chapitre 13 l'enseignera :"
