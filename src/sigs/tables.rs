@@ -390,6 +390,13 @@ impl FnInfo {
     }
 }
 
+/// Whether a function of the standard library asks for its caller with
+/// `@inline`. The attribute means nothing outside the library, where it is
+/// refused (`E0217`).
+pub fn in_caller(attrs: &[ast::Attr], module: &str) -> bool {
+    crate::modules::is_std(module) && attrs.iter().any(|a| a.name == "inline" && !a.has_args)
+}
+
 #[derive(Debug, Clone)]
 pub struct FnInfo {
     pub module: usize,
@@ -398,6 +405,9 @@ pub struct FnInfo {
     pub span: Span,
     /// Where the declaration starts, where `pub` goes (the fix of `E0302`).
     pub decl: Span,
+    /// The library marked it `@inline`: the C compiler places it in every
+    /// caller (ADR-0061).
+    pub inline: bool,
     pub params: Vec<ParamInfo>,
     pub ret: Ty,
     pub c_name: String,

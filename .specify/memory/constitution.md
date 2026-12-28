@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: d1fbf86e75d3ea5d22a8abe6f873e9fa6760259641b5886725aaa24569810299
-content-sha256: 1005e6b1924b7f25f5360a5c2aee5834013258bc8e1333e53f6514490c42b51d
+sources-sha256: e3959204b0969b28972016236e99b4b95896d1eb7be939627acccd8795ea7048
+content-sha256: 86b508bd534988cdcca815e161a10ab22ca4fe70516e501ffb1b11156ad64d52
 -->
 # grizzly Constitution
 
@@ -230,6 +230,7 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0058: The stack of a task is added up from the C, and only a group with an allocator uses the exact size (`docs/adr/0058-the-stack-of-a-task-is-added-up-from-the-c-and-only-a-group.md`)
 - ADR-0059: The heap keeps up to 1 MiB of free memory between a release and the next request (`docs/adr/0059-the-heap-keeps-up-to-1-mib-of-free-memory-between-a-release.md`)
 - ADR-0060: An integer counts its bits with three methods that never fail (`docs/adr/0060-an-integer-counts-its-bits-with-three-methods-that-never-fail.md`)
+- ADR-0061: The library marks the functions the C compiler places in the caller (`docs/adr/0061-the-library-marks-the-functions-the-c-compiler-places-in-the.md`)
 - ADR-0062: A trap may end one task, a stuck group is found while others run, and a test chooses the order of its tasks (`docs/adr/0062-a-trap-may-end-one-task-and-a-stuck-group-is-found-while-oth.md`)
 
 ## Governance
@@ -238,4 +239,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.35.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-27
+**Version**: 1.36.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-28

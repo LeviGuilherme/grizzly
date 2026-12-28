@@ -327,6 +327,7 @@ impl Checker<'_> {
             owner: self.owner.clone(),
             contract: Vec::new(),
             test: None,
+            inline: false,
             inst: around.and_then(|f| f.inst),
             iface: None,
             unmet: None,

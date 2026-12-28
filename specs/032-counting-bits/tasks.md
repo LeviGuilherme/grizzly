@@ -12,9 +12,9 @@
 - [X] T007 ADR-0060, the runtime page, the README, the protocol's checks, the pull request
 
 ## Phase 2: Map with control bytes (M2)
-- [ ] T008 `src/std/map.grz`: the search finds the byte with `trailing_zeros`, generated in the caller
-- [ ] T009 The parts of map_lookup on a hosted runner, beside today's map, Blood and Rust (FR-006, SC-003)
-- [ ] T010 The owner's decision on `p32_a_map_with_no_memory_to_grow`, then the pull request, or the record of why it stops
+- [X] T008 `src/std/map.grz`: the search finds the byte with `trailing_zeros`, and a put is one walk (prototype, branch `feat/032-map-control-bytes-v2`)
+- [X] T009 The parts of map_lookup beside today's map, measured locally: 79 ms against 96 ms growing, 55 ms against 36 ms with the room reserved; not at or under today's map in every part (FR-006), so it was not taken to a hosted runner
+- [X] T010 It stops: the record is in IMP-093, and the owner chose the lookups placed in the caller instead (specs/033-library-functions-in-the-caller)
 
 ## Order
 
