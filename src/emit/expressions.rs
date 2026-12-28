@@ -458,7 +458,15 @@ impl FnEmitter<'_> {
                 let buf = self.fresh("grz_fb");
                 let sink = self.fresh("grz_fs");
                 let prev = self.fresh("grz_fp");
-                self.line(&format!("uint8_t {buf}[{}];", n.max(1)));
+                // A short text is written whole: its buffer starts as zeros and
+                // one copy of a size the C compiler knows takes the place of
+                // a `memset` and a `memcpy` of a size only the run knows.
+                let whole = n <= 64;
+                if whole {
+                    self.line(&format!("uint8_t {buf}[{}] = {{0}};", n.max(1)));
+                } else {
+                    self.line(&format!("uint8_t {buf}[{}];", n.max(1)));
+                }
                 self.line(&format!(
                     "grz_sink_t {sink} = {{ {buf}, {n}, 0, false, 0 }};"
                 ));
@@ -474,10 +482,16 @@ impl FnEmitter<'_> {
                 self.indent -= 1;
                 self.line("} else {");
                 self.indent += 1;
-                self.line(&format!("memset({p}.{dn}.data, 0, sizeof {p}.{dn}.data);"));
-                self.line(&format!(
-                    "if ({sink}.len > 0) memcpy({p}.{dn}.data, {buf}, {sink}.len);"
-                ));
+                if whole {
+                    self.line(&format!(
+                        "memcpy({p}.{dn}.data, {buf}, sizeof {p}.{dn}.data);"
+                    ));
+                } else {
+                    self.line(&format!("memset({p}.{dn}.data, 0, sizeof {p}.{dn}.data);"));
+                    self.line(&format!(
+                        "if ({sink}.len > 0) memcpy({p}.{dn}.data, {buf}, {sink}.len);"
+                    ));
+                }
                 self.line(&format!("{p}.{cn} = {sink}.len;"));
                 self.indent -= 1;
                 self.line("}");

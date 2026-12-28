@@ -598,11 +598,38 @@ static inline void grz_slice_check(uint64_t lo, uint64_t hi, uint64_t n, const c
     if (lo > hi || hi > n) grz_trap("bounds", f, l);
 }
 
+/* `n` bytes from `from` to `to`, which may share bytes. Most copies of a
+ * text are short, and up to 16 bytes two reads and two writes, which may
+ * share bytes, cost less than the call (IMP-094); every read is made before
+ * the first write. */
+static inline void grz_move(uint8_t *to, const uint8_t *from, size_t n) {
+    if (n > 16) {
+        memmove(to, from, n);
+    } else if (n >= 8) {
+        uint64_t a, b;
+        memcpy(&a, from, 8);
+        memcpy(&b, from + n - 8, 8);
+        memcpy(to, &a, 8);
+        memcpy(to + n - 8, &b, 8);
+    } else if (n >= 4) {
+        uint32_t a, b;
+        memcpy(&a, from, 4);
+        memcpy(&b, from + n - 4, 4);
+        memcpy(to, &a, 4);
+        memcpy(to + n - 4, &b, 4);
+    } else if (n > 0) {
+        uint8_t a = from[0], b = from[n / 2], c = from[n - 1];
+        to[0] = a;
+        to[n / 2] = b;
+        to[n - 1] = c;
+    }
+}
+
 /* The bytes of `from` over the beginning of `to` (trap `bounds` when they do
  * not fit). */
 static inline void grz_copy(grz_sl_u8 to, grz_sl_u8 from, const char *f, int l) {
     if (from.len > to.len) grz_trap("bounds", f, l);
-    if (from.len > 0) memmove(to.ptr, from.ptr, from.len);
+    grz_move(to.ptr, from.ptr, from.len);
 }
 
 /* Whether `n` bytes are the same. Most texts that are compared are short, and
@@ -1071,7 +1098,7 @@ static inline void grz_out(const void *p, size_t n) {
             grz_sink->full = true;
             return;
         }
-        if (n > 0) memcpy(grz_sink->data + grz_sink->len, p, n);
+        grz_move(grz_sink->data + grz_sink->len, (const uint8_t *)p, n);
         grz_sink->len += n;
         return;
     }

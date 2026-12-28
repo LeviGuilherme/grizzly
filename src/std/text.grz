@@ -156,6 +156,7 @@ pub ref struct Text : Show {
         text.count = s.len();
     }
 
+    @inline
     pub void!mem.Error append(ref Self text, str s) {
         if (s.len() > text.bytes.len() - text.count) {
             try text.grow(text.count + s.len());
