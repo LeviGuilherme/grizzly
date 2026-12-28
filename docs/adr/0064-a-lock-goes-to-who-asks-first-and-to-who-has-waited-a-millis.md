@@ -23,7 +23,7 @@ ADR-0057 gives a lock that is freed to who has waited longest, always. That task
 - **A channel gives the value to the task that waits**, and does not call it to try again. The only task in the queue of a thread stays there for 15 microseconds before another thread takes it, so two tasks that talk to each other are not sent apart.
 - **A line is read without writing out what is pending when it is already in the buffer.** What the program printed appears before it waits for input, which is when a person sees it.
 - **A program of tasks has Go as its reference** in `bench/tasks/`, with a table and a result of its own, and is left out when Go is not installed. Being behind Go is a weak point of the evaluation, with no target until stage 14.
-- **A line lends what it shows until the whole line is computed**: a text shown by a part of it and changed by a later one is `E0501` (BUG-068).
+- **A line lends what it shows until the whole line is computed**: a text shown by a part of it and changed by a later one is `E0501` (BUG-068), also when the change is made through a reference or by a closure (BUG-070).
 - **`tests/fuzz/owners.py` writes programs that mix owners and references at random** and takes out what the compiler refuses. What is left has to pass the sanitizers, print the same in the release build, which has none, and give what its parts give when computed one by one. The integration round runs it.
 
 ## Alternatives Considered
