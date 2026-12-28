@@ -2324,7 +2324,9 @@ impl Checker<'_> {
         for (_, l) in held.iter().filter(|(_, l)| l.write && !l.external) {
             // The reference itself, taken twice, is no other one.
             let taken = self.pending.iter().flatten().any(|(path, x)| {
-                !x.external && x.place.overlaps(&l.place) && !held.contains(&(path.clone(), x.clone()))
+                !x.external
+                    && x.place.overlaps(&l.place)
+                    && !held.contains(&(path.clone(), x.clone()))
             });
             if taken {
                 found.push(l.place.clone());
