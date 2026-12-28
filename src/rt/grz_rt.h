@@ -1148,7 +1148,8 @@ static inline void grz_into(grz_sink_t *k, const void *p, size_t n) {
         k->full = true;
         return;
     }
-    grz_move(k->data + k->len, (const uint8_t *)p, n);
+    /* Nothing is added to a sink with no block yet, whose pointer is null. */
+    if (n > 0) grz_move(k->data + k->len, (const uint8_t *)p, n);
     k->len += n;
 }
 static inline void grz_out(const void *p, size_t n) {
