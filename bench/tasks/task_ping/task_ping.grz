@@ -1,0 +1,43 @@
+// A value that goes and comes between two tasks.
+import std.io;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+
+/// Answers each value with the next one.
+struct Echo : task.Job {
+    Receiver<u32> input;
+    Sender<u32> output;
+
+    void run(Self echo) {
+        while (echo.input.receive() is some v) {
+            if (!echo.output.send(v + 1)) {
+                return;
+            }
+        }
+    }
+}
+
+void main() {
+    u32 times = io.ask_u32("");
+    Channel<u32, 1> there = {};
+    Channel<u32, 1> back = {};
+    task.Group group = task.group();
+    Echo echo = { .input = there.receiver(), .output = back.sender() };
+    group.start(echo);
+    Receiver<u32> answer = back.receiver();
+    u64 sum = 0;
+    {
+        Sender<u32> ask = there.sender();
+        for (i in 0..times) {
+            if (!ask.send(i)) {
+                break;
+            }
+            u32 got = answer.receive() else {
+                break;
+            }
+            sum += u64(got);
+        }
+    }
+    group.join();
+    io.println("{sum}");
+}

@@ -49,7 +49,7 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 ## v0.7.0: Tasks
 - **Status**: planned
 - **Goal**: Split work into tasks and channels with data races and lock-order errors refused; sensor-pipeline and counter-server run.
-- **Items**: FEAT-035, FEAT-036, FEAT-037, FEAT-038, FEAT-039, ADJ-003, IMP-007, IMP-022, FEAT-092, FEAT-102, FEAT-105, IMP-080, IMP-081, IMP-055, IMP-067, FEAT-107, FEAT-108, ADJ-017, IMP-083, FEAT-109, ADJ-021, IMP-088, ADJ-032, ADJ-022, BUG-066, FEAT-119, IMP-093, BUG-069, BUG-067, IMP-094, IMP-102
+- **Items**: FEAT-035, FEAT-036, FEAT-037, FEAT-038, FEAT-039, ADJ-003, IMP-007, IMP-022, FEAT-092, FEAT-102, FEAT-105, IMP-080, IMP-081, IMP-055, IMP-067, FEAT-107, FEAT-108, ADJ-017, IMP-083, FEAT-109, ADJ-021, IMP-088, ADJ-032, ADJ-022, BUG-066, FEAT-119, IMP-093, BUG-067, IMP-101, IMP-098, BUG-068, BUG-070, BUG-071, BUG-072, BUG-069, IMP-094, IMP-102
 
 ## v0.8.0: Hardware and C
 - **Status**: planned
@@ -89,4 +89,4 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 ## v1.5.0: Task runtime performance
 - **Status**: planned
 - **Goal**: Tasks reach Go's throughput, 99th percentile of latency and memory per idle task.
-- **Items**: FEAT-077, FEAT-078
+- **Items**: FEAT-077, FEAT-078, IMP-099, IMP-100

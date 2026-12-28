@@ -1,0 +1,73 @@
+// A change made through a reference, or by a closure, while the same line still
+// uses what was taken from the variable before it (BUG-070).
+// expect-error: E0501 @ 37
+// expect-error: E0501 @ 42
+// expect-error: E0501 @ 47
+// expect-error: E0501 @ 52
+// expect-error: E0501 @ 57
+// expect-error: E0501 @ 65
+// expect-error: E0501 @ 70
+import std.io;
+import std.list: List;
+import std.mem;
+import std.text: Text;
+
+struct Later {
+    u32 fn(u32) f;
+    str part;
+}
+
+u32 grow(ref Text t) {
+    for (_ in 0..30) {
+        try t.append("long") else { return 0; }
+    }
+    return 1;
+}
+
+void join(ref Text to, str part) {
+    try to.append(part) else {}
+}
+
+u32 twice(u32 fn(u32) f) {
+    return f(1) + f(2);
+}
+
+void an_argument(ref Text t) {
+    ref Text r = &t;
+    join(&r, t);
+}
+
+void a_method(ref Text t) {
+    ref Text r = &t;
+    try r.append(t.trim()) else {}
+}
+
+void a_print(ref Text t) {
+    ref Text r = &t;
+    io.println("{} {}", t[0..1], grow(&r));
+}
+
+void a_closure(ref Text t) {
+    u32 fn(u32) f = x => x + grow(&t);
+    io.println("{} {}", t, f(1));
+}
+
+void a_closure_given(ref Text t) {
+    u32 fn(u32) f = x => x + grow(&t);
+    io.println("{} {}", t.trim(), twice(f));
+}
+
+void a_position(ref List<u32> l) {
+    usize fn() f = () => {
+        l.clear();
+        return 0;
+    };
+    io.println("{}", l[f()]);
+}
+
+void a_field(ref Text t) {
+    Later later = { .f = x => x + grow(&t), .part = t[0..1] };
+    io.println("{} {}", later.part, later.f(2));
+}
+
+void main() {}

@@ -2311,6 +2311,65 @@ impl Checker<'_> {
         self.push(self.changed(p, span, moved).note(note));
     }
 
+    /// A change made through a reference by a call that receives it, or by a
+    /// closure that is called: what the reference points into changes too,
+    /// and nothing taken before it in the same expression may refer to that
+    /// (BUG-070). What is taken after the reference was made and is used on
+    /// a later line is told by `access`.
+    ///
+    /// A name that a pattern of the same condition gave a value to is taken
+    /// before it too, and is used from there on (`head(t) is some s &&
+    /// grow(&r)`, BUG-072). `end` is where the call ends.
+    fn change_through(&mut self, st: &State, held: &Held, span: Span, end: u32) {
+        if !self.report {
+            return;
+        }
+        let used = |id: &LocalId| {
+            self.live_out[self.step].contains_key(id)
+                || self
+                    .step_reads
+                    .iter()
+                    .any(|(x, at, last)| x == id && (*last || at.lo >= end))
+        };
+        let named: Vec<(LocalId, &Loan)> = self.binds[self.step]
+            .iter()
+            .filter(|id| used(id))
+            .filter_map(|id| Some((*id, st.loans.get(id)?)))
+            .flat_map(|(id, h)| h.iter().map(move |(_, l)| (id, l)))
+            .collect();
+        let mut found = Vec::new();
+        for (_, l) in held.iter().filter(|(_, l)| l.write && !l.external) {
+            // The reference itself, taken twice, is no other one.
+            let taken = self.pending.iter().flatten().any(|(path, x)| {
+                !x.external
+                    && x.place.overlaps(&l.place)
+                    && !held.contains(&(path.clone(), x.clone()))
+            });
+            let name = named
+                .iter()
+                .find(|(_, x)| {
+                    !x.external
+                        && x.place.overlaps(&l.place)
+                        && !held.iter().any(|(_, own)| own == *x)
+                })
+                .map(|(id, _)| *id);
+            if taken || name.is_some() {
+                found.push((l.place.clone(), name));
+            }
+        }
+        for (place, name) in found {
+            let d = self.changed(&place, span, false);
+            self.push(match name {
+                Some(id) => d.note(format!(
+                    "`{}`, a reference to `{}`, is used after it",
+                    self.name(id),
+                    self.name(place.root)
+                )),
+                None => d.note("the reference was taken before it, in the same expression"),
+            });
+        }
+    }
+
     /// The first lines of the `E0501` of a place that changes.
     fn changed(&self, p: &Place, span: Span, moved: bool) -> Diagnostic {
         let what = if moved { "moved" } else { "changed" };
@@ -2363,10 +2422,95 @@ impl Checker<'_> {
     ) -> Vec<Held> {
         let first = self.pending.len();
         for v in values {
-            let held = self.eval(v, st, moved);
+            let mut held = self.eval(v, st, moved);
+            if moved.is_some() {
+                self.kept_together(&held, first, v.span);
+            }
+            if moved.is_none() {
+                held.extend(self.seen(v, st));
+            }
             self.pending.push(held);
         }
         self.pending.split_off(first)
+    }
+
+    /// The parts of one value, or what a closure captures, are used in turns
+    /// from now on: one of them may not change what another refers to
+    /// (BUG-071). `first` is where the parts before this one begin.
+    fn kept_together(&mut self, held: &Held, first: usize, span: Span) {
+        if !self.report {
+            return;
+        }
+        let before: Vec<Loan> = self.pending[first..]
+            .iter()
+            .flatten()
+            .map(|(_, l)| l.clone())
+            .collect();
+        let clash = held.iter().map(|(_, l)| l).find_map(|l| {
+            let other = before.iter().find(|x| {
+                !x.external && !l.external && (x.write || l.write) && x.place.overlaps(&l.place)
+            })?;
+            Some(if l.write { l } else { other }.place.clone())
+        });
+        if let Some(place) = clash {
+            let pn = self.place_name(&place);
+            self.push(
+                Diagnostic::new(
+                    "E0501",
+                    span,
+                    format!("this value reaches `{pn}` in two ways, and one of them changes it"),
+                )
+                .label(format!("the second way to reach `{pn}`"))
+                .help("reach it by one name only"),
+            );
+        }
+    }
+
+    /// What a value written or compared in its place depends on, when it is
+    /// a resource: only the value itself is copied, and the block it points
+    /// to is read after the next ones are made (`"{} {}", t, grow(&t)`).
+    fn seen(&self, v: &TExpr, st: &State) -> Held {
+        // The type writes itself: its `show` runs with the others, and reads
+        // what the value refers to.
+        let shown = match &v.kind {
+            TExprKind::Call(_, args) if v.ty == Ty::Void => args.first(),
+            TExprKind::DynCall(_, _, value, _) if v.ty == Ty::Void => Some(&**value),
+            _ => None,
+        };
+        if let Some(TExprKind::Borrow(value)) = shown.map(|a| &a.kind) {
+            let mut held = self.seen(value, st);
+            held.extend(
+                place_of(value)
+                    .map(|p| self.held_at(st, &p))
+                    .unwrap_or_default(),
+            );
+            return held;
+        }
+        if let Some(value) = shown {
+            return place_of(value)
+                .map(|p| self.held_at(st, &p))
+                .unwrap_or_default();
+        }
+        if !self.sigs.is_resource(&v.ty) {
+            return Held::new();
+        }
+        if let Some(place) = place_of(v) {
+            let loan = Loan {
+                place,
+                write: false,
+                external: false,
+                since: (v.span.lo, v.span.hi),
+            };
+            return Held::from([(Vec::new(), loan)]);
+        }
+        let mut at = v;
+        loop {
+            at = match &at.kind {
+                TExprKind::Field(b, _) => b,
+                TExprKind::Index { base, .. } => return self.memory_of(base, st),
+                _ => return Held::new(),
+            };
+        }
     }
 
     /// `E0504`: an item that lives inside its iterator is still used after
@@ -2753,6 +2897,9 @@ impl Checker<'_> {
                 self.pending.push(held);
                 self.does = self.of_call(e);
                 let given = self.call(&fname, Some(Callee::Value), &modes, args, &sig.ret, st);
+                let own = self.pending.pop().unwrap_or_default();
+                self.change_through(st, &own, f.span, e.span.hi);
+                self.pending.push(own);
                 if moved.is_none() {
                     self.ends(st, &e.ty, e.span);
                 }
@@ -3044,6 +3191,8 @@ impl Checker<'_> {
         // For each argument, the place it lends itself.
         let mut whole: Vec<Option<Place>> = Vec::new();
         let mut written: Vec<(usize, LocalId, Span)> = Vec::new();
+        // The references that the call may change something through.
+        let mut through: Vec<(Held, Span)> = Vec::new();
         let waiting = self.pending.len();
         // A function whose body `borrow` checks says with `from` what its
         // result refers to and what it stores (Chapter 18, R16). A template's
@@ -3085,6 +3234,19 @@ impl Checker<'_> {
                                 held: false,
                             });
                             let mut h = self.held_at(st, &p);
+                            // What two tasks do to one place is for `crossing`.
+                            if write && !self.sigs.holds_group(&inner.ty) {
+                                for (_, l) in h.iter().filter(|(_, l)| l.write && !l.external) {
+                                    accesses.push(Access {
+                                        place: l.place.clone(),
+                                        write,
+                                        span: a.span,
+                                        shown: format!("&{}", self.place_name(&p)),
+                                        held: true,
+                                    });
+                                }
+                                through.push((h.clone(), a.span));
+                            }
                             // The words a `ref str` gives are of the text, and
                             // not of the variable that refers to it.
                             let narrowed = declared.is_none() || inner.ty.is_slice();
@@ -3161,6 +3323,9 @@ impl Checker<'_> {
                             });
                         }
                     }
+                    if held.iter().any(|(_, l)| l.write) {
+                        through.push((held.clone(), a.span));
+                    }
                     held
                 }
             };
@@ -3195,6 +3360,9 @@ impl Checker<'_> {
         let end = args.iter().map(|a| a.span.hi).max().unwrap_or(0);
         for a in accesses.iter().filter(|a| a.write && !a.held) {
             self.change_within(st, &a.place, a.span, end, false);
+        }
+        for (held, span) in &through {
+            self.change_through(st, held, *span, end);
         }
         for (p, write) in self.pool_places(&set) {
             self.calling = Some((fname.to_string(), unseen));

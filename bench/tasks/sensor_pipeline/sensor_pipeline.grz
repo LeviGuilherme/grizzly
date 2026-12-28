@@ -1,0 +1,74 @@
+// The program of Chapter 25 without its waits: two sensors, a channel and a
+// limit of time that never comes.
+import std.io;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+import std.time;
+
+const i32[4] INDOOR = { 21, 22, 22, 23 };
+const i32[4] OUTDOOR = { 9, 8, 35, 8 };
+
+struct Reading {
+    str place;
+    i32 value;
+}
+
+struct Sensor : task.Job {
+    str place;
+    const i32[] samples;
+    u32 times;
+    Sender<Reading> output;
+
+    void run(Self sensor) {
+        for (i in 0..usize(sensor.times)) {
+            i32 value = sensor.samples[i % sensor.samples.len()];
+            Reading reading = { .place = sensor.place, .value = value };
+            if (!sensor.output.send(reading)) {
+                return;
+            }
+        }
+    }
+}
+
+void main() {
+    u32 times = io.ask_u32("");
+    Channel<Reading, 4> readings = {};
+    Sensor indoor = {
+        .place = "indoor", .samples = INDOOR, .times = times,
+        .output = readings.sender(),
+    };
+    Sensor outdoor = {
+        .place = "outdoor", .samples = OUTDOOR, .times = times,
+        .output = readings.sender(),
+    };
+    task.Group workers = task.group();
+    workers.start(indoor);
+    workers.start(outdoor);
+
+    Receiver<Reading> input = readings.receiver();
+    time.Timer limit = time.timer(time.min(60));
+    u32 seen = 0;
+    u32 high = 0;
+    u32 inside = 0;
+    while (true) {
+        select {
+            case input.receive() is some reading {
+                seen += 1;
+                if (reading.value > 30) {
+                    high += 1;
+                }
+                if (reading.place == "indoor") {
+                    inside += 1;
+                }
+            } else {
+                break;
+            }
+            case limit.done() {
+                break;
+            }
+        }
+    }
+    workers.stop();
+    workers.join();
+    io.println("{seen} readings, {inside} indoor, {high} above 30");
+}

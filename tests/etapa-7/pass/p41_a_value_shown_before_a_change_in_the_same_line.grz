@@ -1,0 +1,44 @@
+// A value with no resource is copied when its turn comes, as every part of a
+// line: a later part changes the variable, and not what is shown (BUG-068).
+// expect-exit: 0
+// expect-stdout:
+// <1> 2 <2>
+// <2> 3
+// one and then
+// 5 5 abc
+
+import std.io;
+import std.mem;
+import std.text: Text;
+
+struct Mark : Show {
+    u32 n;
+
+    void show(const ref Self mark, ref io.Writer out) {
+        out.print("<{mark.n}>");
+    }
+}
+
+u32 next(ref Mark mark) {
+    mark.n += 1;
+    return mark.n;
+}
+
+usize size(const ref Text t) {
+    return t.len();
+}
+
+void main() {
+    Mark mark = { .n = 1 };
+    io.println("{} {} {}", mark, next(&mark), mark);
+    Text<16> line = "";
+    try line.format("{} {}", mark, next(&mark)) else { return; }
+    io.println("{line}");
+    // What only reads may come after it.
+    Text t = text.new(mem.heap);
+    try t.append("one") else { return; }
+    try t.append(" and") else { return; }
+    io.println("{t} then");
+    try t.set("abc..") else { return; }
+    io.println("{} {} {}", size(t), t.len(), t[0..3]);
+}
