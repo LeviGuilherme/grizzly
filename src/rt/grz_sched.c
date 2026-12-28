@@ -402,6 +402,8 @@ static grz_lock_t grz_times_lock;
 static grz_case_t **grz_times;
 static size_t grz_times_len, grz_times_cap;
 static atomic_llong grz_next_time = INT64_MAX;
+/* Until when the keeper sleeps, or `INT64_MAX` with none. */
+static atomic_llong grz_kept_time = INT64_MAX;
 
 static grz_sched_t grz_main;
 static size_t grz_own_size;
@@ -991,6 +993,7 @@ static void grz_time_remove(grz_case_t *c) {
     atomic_store(&grz_next_time, grz_times_len ? grz_times[0]->when : INT64_MAX);
 }
 static void grz_time_add(grz_case_t *c, const char *file, int line) {
+    int64_t when = c->when;
     grz_lock(&grz_times_lock);
     if (grz_times_len == grz_times_cap) {
         size_t cap = grz_times_cap ? 2 * grz_times_cap : 64;
@@ -1005,7 +1008,9 @@ static void grz_time_add(grz_case_t *c, const char *file, int line) {
     bool first = c->at == 0;
     atomic_store(&grz_next_time, grz_times[0]->when);
     grz_unlock(&grz_times_lock);
-    if (first) {
+    /* A keeper that wakes before this time looks again by itself. A `select`
+     * with a limit comes here each time it waits, mostly with the same one. */
+    if (first && atomic_load(&grz_kept_time) > when) {
         grz_mutex_lock(&grz_rest);
         if (grz_keeper) grz_cond_signal(&grz_keeper->called);
         else if (grz_resting) grz_cond_signal(&grz_resting->called);
@@ -1356,7 +1361,9 @@ static grz_sched_t *grz_wait_for_work(grz_worker_t *w, bool surplus) {
             int64_t left = next - grz_now();
             if (left > 0) {
                 grz_keeper = w;
+                atomic_store(&grz_kept_time, next);
                 grz_cond_wait(&w->called, &grz_rest, left);
+                atomic_store(&grz_kept_time, INT64_MAX);
                 grz_keeper = NULL;
             } else {
                 grz_unpark(w);
