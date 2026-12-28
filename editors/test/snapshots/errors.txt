@@ -5,11 +5,11 @@ Error	entity.name.type.grizzly
 :	punctuation.separator.grizzly
 u8	storage.type.built-in.primitive.grizzly
 {	-
-NotFound	entity.name.type.grizzly
+NotFound	variable.other.enummember.grizzly
 =	keyword.operator.assignment.grizzly
 1	constant.numeric.decimal.grizzly
 ,	punctuation.separator.grizzly
-Denied	entity.name.type.grizzly
+Denied	variable.other.enummember.grizzly
 ,	punctuation.separator.grizzly
 }	-
 type	storage.type.grizzly

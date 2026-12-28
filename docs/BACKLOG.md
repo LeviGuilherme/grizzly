@@ -2586,3 +2586,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_failures_and_orders
 - **Closed**: 2026-12-27, plan grizzly_failures_and_orders
 - **Description**: A test of tasks runs with a clock that the test moves and a schedule chosen by a seed, so a wait of seconds takes no time and a failure is replayed with the same seed. Next to --schedules (FEAT-039), in the stage of tasks.
+
+### BUG-067: The editor gives a variant two colors and a capitalized method the color of a type
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-28
+- **Plan**: -
+- **Closed**: 2026-12-28, this pull request
+- **Description**: Found by the owner on 2026-12-27: in VS Code, the variants of an enum, On and Level(u8 percent), had the color of a type where they are declared and that of an enum member where they are used. The TextMate grammar tried the rule of type names first, so a method with a capital also had the color of a type, and a function with generic parameters had the color of a variable. Decided with the owner: every variant, with or without data, has the color of an enum member in both places, and the color of a function is only for functions. The type of a module (gauge.Level), which had the color of an enum member, has the color of a type. The book's highlighter follows.

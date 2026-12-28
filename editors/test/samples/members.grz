@@ -1,0 +1,50 @@
+enum Command: u8 {
+    On,
+    Off = 2,
+    Level(u8 percent),
+    Pair(List<Percent> items, u32 fn(u32) change),
+    LIMIT(u8 value), // a comment
+    level(u8 percent),
+    Three(u8, Percent, bool),
+    Last = Percent(5),
+
+    Triple<u8, Percent, bool> Make<K>(u8 a, Percent b) { return {}; }
+
+    // A method after the variants, with a type converted in its body.
+    pub bool Is_level(const ref Self self) {
+        Command other = Command.Level(50);
+        Percent p = Percent(5);
+        switch (self) {
+            case Command.Level(n): { return check(Percent(n)); }
+            default: { return self.last == Command.On; }
+        }
+    }
+}
+
+struct Panel<T> where T: Eq {
+    @bits(0, 4) u8 mode;
+    Percent level = Percent(max(1, 2));
+    Speed speed = Speed(3);
+
+    void Reset(ref Self self) { self.level = Percent(0); }
+    Map<str, List<T>> collect<K, V: Eq>(const ref Self self) { return {}; }
+    T Pick<K>(const ref Self self) { return self.Read(); }
+}
+
+interface Sensor {
+    i32 Read(ref Self self);
+}
+
+extend Panel: Sensor {
+    i32 Read(ref Self self) { return 0; }
+}
+
+void drive<M: Model, L: Link<u8>>(ref M model) {
+    bool inside = a < b && c > (d);
+    Percent after = Percent(1);
+    gauge.Level level = gauge.Level(20);
+    gauge.Command next = gauge.Command.Level(20);
+    Option<u8> some_value = Option<u8>.Some(1);
+    Command last = Self.Level(LIMIT);
+    io.println("{Command.Level(5)} {gauge.LIMIT}");
+}
