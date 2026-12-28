@@ -21,8 +21,12 @@ pub ref struct Words : Copy, Iterator<str> {
         usize size = 0;
         while (end < rest.len()) {
             // Most letters are seen here not to be a space.
-            if (rest[end] <= ' ' || rest[end] >= 0xc2) {
-                size = text.space_at(rest, end);
+            u8 c = rest[end];
+            if (c <= ' ' || c >= 0xc2) {
+                size = 1;
+                if (c != ' ') {
+                    size = text.space_at(rest, end);
+                }
                 if (size > 0) {
                     break;
                 }
