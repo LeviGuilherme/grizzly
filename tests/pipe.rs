@@ -55,11 +55,11 @@ fn unread(dir: &Path, args: &[&str]) -> (Option<i32>, String) {
         .stdout(writer)
         .output()
         .unwrap();
-    // The warning about `CC`, which the run with GCC sets, is not about the
-    // pipe.
+    // The warning about a C compiler without support, in the run with GCC, is
+    // not about the pipe.
     let error = String::from_utf8_lossy(&out.stderr)
         .lines()
-        .filter(|l| !l.starts_with("warning: CC is set"))
+        .filter(|l| !l.starts_with("warning: CC is set") && !l.starts_with("warning: no Clang"))
         .collect::<Vec<_>>()
         .join("\n");
     (out.status.code(), error)

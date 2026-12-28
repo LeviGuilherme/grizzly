@@ -8,6 +8,7 @@ on:
     paths:
       - install.sh
       - installer/**
+      - src/toolchain.rs
       - .github/workflows/installer.yml
       - .github/workflows/release.yml
   push:
@@ -15,6 +16,7 @@ on:
     paths:
       - install.sh
       - installer/**
+      - src/toolchain.rs
       - .github/workflows/installer.yml
       - .github/workflows/release.yml
   workflow_dispatch:
@@ -147,6 +149,15 @@ jobs:
           test "$(grizzly run "$RUNNER_TEMP/hello.grz")" = ok
           (cd "$RUNNER_TEMP" && grizzly new pkg && cd pkg && test "$(grizzly run)" = "Hello from pkg!" && grizzly build && test -x build/pkg)
           echo "TOOLCHAIN_BIN=$HOME/.grizzly/toolchain/bin" >> "$GITHUB_ENV"
+      - name: grizzly toolchain, in an installation that lost its Clang
+        run: |
+          export HOME="$RUNNER_TEMP/home" GRIZZLY_DOWNLOAD_URL="$RUNNER_TEMP/releases"
+          . "$HOME/.grizzly/env"
+          rm -r "$HOME/.grizzly/toolchain"
+          grizzly toolchain
+          grizzly --version | grep -F "$HOME/.grizzly/toolchain/bin/clang"
+          test "$(grizzly run "$RUNNER_TEMP/hello.grz")" = ok
+          grizzly toolchain 2>&1 | grep -F 'already installed'
       - name: Acceptance suite with the installed toolchain
         if: matrix.target == 'x86_64-linux'
         run: PATH="$TOOLCHAIN_BIN:$PATH" cargo test --test suite

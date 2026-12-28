@@ -4,7 +4,7 @@ use super::*;
 
 /// The internal header: every struct and array type in dependency order, a
 /// zero value for each, and every function prototype.
-pub(super) fn header(sigs: &Sigs, fns: &[TFn], packed: bool) -> String {
+pub(super) fn header(sigs: &Sigs, fns: &[TFn], packed: bool, live: bool) -> String {
     let mut types: Vec<Ty> = Vec::new();
     // An instance that checks a template on its own, or that depends on the
     // parameters of another template, is never emitted.
@@ -51,7 +51,10 @@ pub(super) fn header(sigs: &Sigs, fns: &[TFn], packed: bool) -> String {
         types.push(c.ty.clone());
     }
     let mut done: HashSet<String> = HashSet::new();
-    let mut defs = Defs::default();
+    let mut defs = Defs {
+        live,
+        ..Defs::default()
+    };
     for t in &types {
         define(sigs, t, &mut done, &mut defs);
         while let Some(t) = defs.later.pop() {
@@ -66,7 +69,13 @@ pub(super) fn header(sigs: &Sigs, fns: &[TFn], packed: bool) -> String {
     if packed {
         out += PACKED;
     }
+    if live {
+        out += SUPERVISED;
+    }
     out += "#include \"grz_rt.h\"\n\n";
+    if uses_process(sigs) {
+        out += "#include \"grz_exe.h\"\n\n";
+    }
     for s in sigs.structs.iter().filter(|s| !abstract_struct(s)) {
         let _ = writeln!(out, "typedef struct {0} {0};", s.c_name);
     }
@@ -119,6 +128,9 @@ pub(super) struct Defs {
     functions: String,
     /// Types that have only their name so far.
     pub(super) later: Vec<Ty>,
+    /// Whether a trap may end one task (`alive`). The end of a value may
+    /// then stop half way, and what is left ends after it.
+    live: bool,
 }
 
 impl std::fmt::Write for Defs {
@@ -216,7 +228,8 @@ pub(super) fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut
             }
             // Whether a value is here: `take` and a move leave zero.
             if info.drops {
-                let _ = writeln!(out, "    bool grz_live;");
+                let live = if out.live { "uint8_t" } else { "bool" };
+                let _ = writeln!(out, "    {live} grz_live;");
             }
             let _ = writeln!(out, "}};");
             let mut fix = Vec::new();
@@ -273,14 +286,34 @@ pub(super) fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut
                 // `@release(f)` runs first, while the fields still hold.
                 if let Some(f) = info.release.as_ref().and_then(|n| info.fns.get(n)) {
                     out.prototype(&prototype(sigs, &sigs.fns[*f]));
-                    drops.insert(0, format!("{}(x);", sigs.fns[*f].c_name));
+                    let std = sigs.in_library(*f);
+                    let f = &sigs.fns[*f].c_name;
+                    match (out.live, std) {
+                        (false, _) => drops.insert(0, format!("{f}(x);")),
+                        // The end of an element may stop it half way, and it
+                        // goes on from there: what ended is zeros.
+                        (true, true) => {
+                            drops.insert(0, format!("{f}(x);"));
+                            drops.push("memset(x, 0, sizeof *x);".into());
+                        }
+                        // Once: what it releases is no longer there.
+                        (true, false) => drops.insert(
+                            0,
+                            format!("{name} v = *x; memset(x, 0, sizeof *x); x = &v; {f}(x);"),
+                        ),
+                    }
                 }
                 if let Some(f) = info.fns.get("drop").filter(|_| info.drops) {
                     out.prototype(&prototype(sigs, &sigs.fns[*f]));
-                    let own = format!(
-                        "if (x->grz_live) {{ {}(x); x->grz_live = false; }}",
-                        sigs.fns[*f].c_name
-                    );
+                    let std = sigs.in_library(*f);
+                    let f = &sigs.fns[*f].c_name;
+                    let own = match out.live && !std {
+                        // A trap inside it is not a reason to run it again.
+                        true => format!(
+                            "if (x->grz_live == 1) {{ x->grz_live = 2; {f}(x); }} x->grz_live = 0;"
+                        ),
+                        false => format!("if (x->grz_live) {{ {f}(x); x->grz_live = false; }}"),
+                    };
                     drops.insert(0, own);
                 }
                 // A type with `Linear` and nothing to release.
@@ -380,14 +413,18 @@ pub(super) fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut
                 return;
             }
             let e = c_type(sigs, err);
-            let members = if **ok == Ty::Void {
-                format!("{e} err;")
-            } else {
-                format!("{} ok; {e} err;", c_type(sigs, ok))
+            // With what is alive in memory (`alive`), the value and the error
+            // have a place each: over one another, the C compiler writes them
+            // byte by byte.
+            let kind = if out.live { "struct" } else { "union" };
+            let members = match **ok {
+                Ty::Void => format!("{e} err;"),
+                _ if out.live => format!("{e} err; {} ok;", c_type(sigs, ok)),
+                _ => format!("{} ok; {e} err;", c_type(sigs, ok)),
             };
             let _ = writeln!(
                 out,
-                "typedef struct {name} {{ bool is_err; union {{ {members} }} as; }} {name};"
+                "typedef struct {name} {{ bool is_err; {kind} {{ {members} }} as; }} {name};"
             );
             let _ = writeln!(
                 out,
@@ -450,8 +487,12 @@ pub(super) fn define_kept(
         out,
         "static inline {name} grz_zero_{name}(void) {{ {name} z; memset(&z, 0, sizeof z); return z; }}"
     );
+    let end = match out.live {
+        true => "{ x->drop(x->data); x->drop = NULL; }",
+        false => "x->drop(x->data);",
+    };
     out.function(format!(
-        "static inline void grz_drop_{name}({name} *x) {{ if (x->drop) x->drop(x->data); }}"
+        "static inline void grz_drop_{name}({name} *x) {{ if (x->drop) {end} }}"
     ));
 }
 

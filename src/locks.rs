@@ -552,7 +552,7 @@ fn ops(sigs: &Sigs, f: &TFn, locks: bool) -> (Vec<Op>, Behind) {
             }
             TExprKind::Builtin(Builtin::Task(t), args) => {
                 let waits = match t {
-                    TaskFn::Join | TaskFn::Sleep | TaskFn::Take => true,
+                    TaskFn::Join | TaskFn::Failed | TaskFn::Sleep | TaskFn::Take => true,
                     TaskFn::Send | TaskFn::Receive => {
                         !matches!(args[2].kind, TExprKind::Bool(false))
                     }

@@ -393,7 +393,7 @@ Como o `drop` pode ler tudo o que o valor alcança, uma referência guardada num
 
 Um valor sem nome, como o `make()` de `show(make())`, acaba com o bloco em que foi criado, depois das variáveis.
 
-Um trap não roda nenhum `drop`, como não roda nenhum `defer`. O programa para onde está.
+Um trap não roda nenhum `drop`, como não roda nenhum `defer`. O programa para onde está. A exceção são as tarefas dos grupos supervisionados, do Capítulo 26.
 
 ### `Drop` ou `defer`
 

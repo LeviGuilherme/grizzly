@@ -1,0 +1,35 @@
+// The group that keeps a trap is the one of the task. A task of a common
+// group changes what others use, so a trap in it stops the program, also when
+// who made the group is supervised (Chapter 26, rule 1).
+//
+// expect-trap: div @ 20
+import std.io;
+import std.task;
+
+struct Outer : task.Job {
+    i32 zero;
+
+    void run(Self outer) {
+        i32 zero = outer.zero;
+        i32 part = 0;
+        task.Group inner = task.group();
+        inner.spawn(() => {
+            part = 1;
+            // The other half does not come.
+
+            part += 1 / zero;
+        });
+        inner.join();
+        io.println("{part}");
+    }
+}
+
+void main() {
+    task.Supervised workers = task.supervised();
+    Outer outer = { .zero = 0 };
+    workers.start(outer);
+    while (workers.failed() is some info) {
+        io.println("{info.kind}");
+    }
+    workers.join();
+}

@@ -80,7 +80,7 @@ msgstr "2"
 msgid "`grizzly fmt`"
 msgstr "`grizzly fmt`"
 
-#: src/ch04-conceitos-comuns.md src/ch28-desenho.md src/ch33-biblioteca.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-f-vindo-do-c.md
+#: src/ch04-conceitos-comuns.md src/ch28-desenho.md src/ch33-biblioteca.md src/ch34-comando.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-f-vindo-do-c.md
 msgid "4"
 msgstr "4"
 
@@ -3993,10 +3993,6 @@ msgid "Para as outras providências existe `defer`. Ele agenda um comando para o
 msgstr "For other measures there is `defer`. It schedules a command for the end of the block, whatever the output:"
 
 #: src/ch12-erros.md
-msgid "Quando há mais de um `defer`, eles rodam na ordem inversa em que foram escritos, e o último agendado é o primeiro a rodar. Um trap não executa os `defer`: depois de um defeito, o programa para onde está."
-msgstr "When there is more than one `defer`, they run in the reverse order in which they were written, and the last one scheduled is the first to run. A trap does not execute the `defer`: after a defect, the program stops where it is."
-
-#: src/ch12-erros.md
 msgid "Opcional, erro ou trap?"
 msgstr "Optional, error or trap?"
 
@@ -4569,10 +4565,6 @@ msgstr "Everything is private unless marked with `pub`. What is public is a prom
 #: src/ch14-modulos.md
 msgid "Uma struct pública que guarda referências é declarada como `pub ref struct`."
 msgstr "A public struct that holds references is declared as `pub ref struct`."
-
-#: src/ch14-modulos.md
-msgid "As dependências ficam no `grizzly.toml`, e as versões usadas, no `grizzly.lock`."
-msgstr "The dependencies are in `grizzly.toml`, and the used versions are in `grizzly.lock`."
 
 #: src/ch14-modulos.md
 msgid "Módulos são compilados em paralelo, e uma mudança que não toca a interface recompila um módulo só."
@@ -8479,10 +8471,6 @@ msgid "Um valor que mudou de dono não acaba ali. Quem o recebeu é que passa a 
 msgstr "A value that has changed ownership does not end there. Whoever received it is responsible for it, and the `drop` runs only once, at the end of the last owner."
 
 #: src/ch24-pools.md
-msgid "Um trap não roda nenhum `drop`, como não roda nenhum `defer`. O programa para onde está."
-msgstr "A trap doesn't run any `drop`, just like it doesn't run any `defer`. The program stops where it is."
-
-#: src/ch24-pools.md
 msgid "`Drop` ou `defer`"
 msgstr "`Drop` or `defer`"
 
@@ -9281,10 +9269,6 @@ msgstr "The trap `deadlock`"
 #: src/ch26-concorrencia.md
 msgid "No Capítulo 25, um dos exercícios era apagar o `workers.stop()`. Os sensores enchem o canal e ficam esperando lugar. A `main` está no `join`, esperando os sensores. Ninguém vai receber:"
 msgstr "In Chapter 25, one of the exercises was to erase the `workers.stop()`. The sensors fill the channel and wait for space. `main` is at `join`, waiting for the sensors. No one will receive:"
-
-#: src/ch26-concorrencia.md
-msgid "A detecção é por grupo. Um grupo travado é encontrado mesmo que o resto do programa continue trabalhando."
-msgstr "Detection is by group. A stuck group is found even though the rest of the program continues to work."
 
 #: src/ch26-concorrencia.md
 msgid "Testes com ordens controladas"
@@ -11031,16 +11015,8 @@ msgid "Um servidor que atende mil clientes, ou um equipamento com várias funç�
 msgstr "A server that serves a thousand clients, or a piece of equipment with several independent functions, wants something else: for a defect in one part to bring down just that part. The idea has been used for decades in telephone exchanges, using the Erlang language: each task is isolated, and whoever created it is notified when it fails and decides what to do."
 
 #: src/ch26-concorrencia.md
-msgid "Um grupo criado com `task.supervised()` funciona assim:"
-msgstr "A group created with `task.supervised()` works like this:"
-
-#: src/ch26-concorrencia.md
 msgid "\"o sensor falhou: {info.kind}, reiniciando\""
 msgstr "\"the sensor failed: {info.kind}, restarting\""
-
-#: src/ch26-concorrencia.md
-msgid "Quando uma tarefa de um grupo supervisionado gera um trap, só ela termina. Tudo o que era dela é encerrado como se ela tivesse retornado: os `drop` rodam, as pontas de canal se fecham. `workers.failed()` entrega as informações do trap, as mesmas que o tratador do Capítulo 12 recebe, e o programa decide. Aqui ele cria um sensor novo."
-msgstr "When a task in a supervised group generates a trap, it only finishes. Everything that was hers is closed as if she had returned: the `drop` rotate, the ends of the canal close. `workers.failed()` delivers the information from trap, the same as the Chapter 12 handler receives, and the program decides. Here he creates a new sensor."
 
 #: src/ch26-concorrencia.md
 msgid "O isolamento só é seguro porque a tarefa não divide nada. Por isso um grupo supervisionado só aceita `start`, com valores que passam a ser da tarefa. `spawn`, que empresta variáveis de quem criou o grupo, não compila nele: uma tarefa que morreu no meio de uma alteração deixaria a variável pela metade."
@@ -11081,10 +11057,6 @@ msgstr "Close the thread"
 #: src/ch26-concorrencia.md
 msgid "Para o programa, ou só a tarefa, à sua escolha"
 msgstr "For the program, or just the task, of your choice"
-
-#: src/ch26-concorrencia.md
-msgid "Num grupo supervisionado, o trap de uma tarefa encerra só ela, e quem criou o grupo decide o que fazer."
-msgstr "In a supervised group, the trap of a task ends only with it, and whoever created the group decides what to do."
 
 #: src/ch29-uart-driver.md
 msgid "Ao assinar esta linha você garante duas coisas: que naquele endereço há uma porta serial com esse formato, e que nenhum outro trecho do programa vai pedir uma referência para o mesmo endereço. Na segunda o compilador ajuda: quando o endereço é uma constante, como aqui, dois pedidos pelo mesmo endereço no programa são um erro de compilação."
@@ -12591,10 +12563,6 @@ msgstr "Run each test with the tasks in `n` different orders"
 #: src/ch34-comando.md
 msgid "`--seed n`"
 msgstr "`--seed n`"
-
-#: src/ch34-comando.md
-msgid "Repete a ordem de tarefas que fez um teste falhar"
-msgstr "Repeat the order of tasks that caused a test to fail"
 
 #: src/ch34-comando.md
 msgid "`--checked`"
@@ -14280,7 +14248,7 @@ msgstr "A request from the program itself"
 msgid "Apêndice D: atributos"
 msgstr "Appendix D: attributes"
 
-#: src/ap-d-atributos.md
+#: src/ch34-comando.md src/ap-d-atributos.md
 msgid "Onde"
 msgstr "Where"
 
@@ -14368,7 +14336,7 @@ msgstr "Notify the user that the item will be shipped"
 msgid "A ordem das contas"
 msgstr "The order of accounts"
 
-#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md
+#: src/ch04-conceitos-comuns.md src/ch34-comando.md src/ap-b-operadores.md
 msgid "Ordem"
 msgstr "Order"
 
@@ -14380,7 +14348,7 @@ msgstr "`-x` `!x` `~x`"
 msgid "`*` `/` `%`"
 msgstr "`*` `/` `%`"
 
-#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md src/ap-f-vindo-do-c.md
+#: src/ch04-conceitos-comuns.md src/ch34-comando.md src/ap-b-operadores.md src/ap-f-vindo-do-c.md
 msgid "3"
 msgstr "3"
 
@@ -14815,10 +14783,6 @@ msgstr "`--traps`"
 #: src/ch34-comando.md
 msgid "Lista os lugares em que o programa ainda pode parar com um trap"
 msgstr "Lists places where the program can still stop with a trap"
-
-#: src/ch34-comando.md
-msgid "O compilador C vem junto com o comando, e é ele que permite compilar para qualquer alvo sem instalar mais nada. A variável de ambiente `CC` escolhe outro."
-msgstr "The C compiler comes with the command, and it is what allows you to compile for any target without installing anything else. The environment variable `CC` chooses another."
 
 #: src/ch34-comando.md
 msgid "`--fuzz nome`"
@@ -17543,10 +17507,6 @@ msgid "`std.process`"
 msgstr "`std.process`"
 
 #: src/ch26-concorrencia.md
-msgid "Outros programas: iniciar, conversar, encerrar"
-msgstr "Other programs: start, chat, end"
-
-#: src/ch26-concorrencia.md
 msgid "Um pedido HTTP, lido aos poucos"
 msgstr "An HTTP request, read piecemeal"
 
@@ -18305,26 +18265,6 @@ msgstr "Here there are five modules: `main`, `command`, `ring`, `wave` and `util
 #: src/ch14-modulos.md
 msgid "A pasta `probe` do Capítulo 13 já era um pacote. Enquanto um pacote não usa nada além da biblioteca padrão, a pasta e o `main.grz` bastam."
 msgstr "Chapter 13's `probe` folder was already a package. As long as a package doesn't use anything other than the standard library, the folder and `main.grz` will do."
-
-#: src/ch14-modulos.md
-msgid ""
-"```toml\n"
-"[package]\n"
-"name = \"probe\"\n"
-"version = \"0.1.0\"\n"
-"\n"
-"[dependencies]\n"
-"ansi = { path = \"../ansi\" }\n"
-"```"
-msgstr ""
-"```toml\n"
-"[package]\n"
-"name = \"probe\"\n"
-"version = \"0.1.0\"\n"
-"\n"
-"[dependencies]\n"
-"ansi = { path = \"../ansi\" }\n"
-"```"
 
 #: src/SUMMARY.md src/ch15-registry.md
 msgid "O registro de ferramentas"
@@ -19762,10 +19702,6 @@ msgstr "You saw in Chapter 1 that your program is translated into C, and that it
 msgid "O Clang usa algumas peças do próprio sistema. No Linux, são os arquivos de desenvolvimento da biblioteca C. No macOS, são as ferramentas de linha de comando da Apple. Se faltar alguma delas, o script de instalação pergunta se pode instalá-la. No Windows, o instalador traz tudo."
 msgstr "Clang relies on a few parts of the system itself. On Linux, they are the C library's development files. On macOS, they are Apple's command line tools. If one of them is missing, the installation script asks whether it may install it. On Windows, the installer brings everything."
 
-#: src/ch02-primeiros-passos.md
-msgid "Se você precisar usar outro compilador C, ponha o nome dele na variável de ambiente `CC`. O Grizzly vai usá-lo, mas avisa que ele não é suportado."
-msgstr "If you need to use another C compiler, put its name in the `CC` environment variable. Grizzly will use it, but warns that it is not supported."
-
 #: src/ch20-testes.md
 msgid "Um teste não recebe parâmetros, a não ser o slice de bytes dos testes de entradas desconhecidas, que você vai ver adiante, e devolve `void` ou `void!E`. Ele não é chamado pelo programa: quem o chama é o comando `grizzly test`. Um atributo fora do lugar, como `@test` num teste com outros parâmetros ou que devolve um valor, é o erro `E0217`."
 msgstr "A test takes no parameters, except the byte slice of the tests of unexpected inputs, which you will see later, and returns `void` or `void!E`. The program never calls it: the `grizzly test` command does. An attribute out of place, such as `@test` on a test with other parameters or one that returns a value, is error `E0217`."
@@ -19965,10 +19901,6 @@ msgstr "When a dependency enters the project, the `grizzly` command downloads it
 #: src/ch34-comando.md
 msgid "O pacote da pasta em que você está, ou da primeira pasta acima dela que tem um `grizzly.toml`"
 msgstr "The package of the folder you are in, or of the first folder above it that has a `grizzly.toml`"
-
-#: src/ch34-comando.md
-msgid "O `grizzly.toml` fica na raiz do pacote. Um nome de campo que o comando não conhece é um erro, e não é ignorado. Os erros do arquivo de projeto e do `grizzly.lock` têm o código `E0306` e apontam a linha em que estão."
-msgstr "The `grizzly.toml` is at the root of the package. A field name that the command does not know is an error, and is not ignored. The errors of the project file and of `grizzly.lock` have the code `E0306` and point at the line they are on."
 
 #: src/ap-c-erros.md
 msgid "`E0306`"
@@ -22657,3 +22589,241 @@ msgstr "A task that went past the limit of its stack, or for which there was no 
 #: src/ch26-concorrencia.md
 msgid "As cem tarefas esperam ao mesmo tempo, e as pilhas de todas cabem nos 256 KiB de `space`. Com `--release` caberiam umas duzentas."
 msgstr "The hundred tasks wait at the same time, and all their stacks fit in the 256 KiB of `space`. With `--release`, about two hundred would fit."
+
+#: src/ch02-primeiros-passos.md
+msgid "Se o Clang do Grizzly não estiver lá, porque o download falhou na instalação, por exemplo, a primeira compilação oferece baixá-lo. Você também pode pedir isso a qualquer momento:"
+msgstr "If Grizzly's Clang is not there, because the download failed during the installation, for example, the first build offers to download it. You can also ask for it at any time:"
+
+#: src/ch02-primeiros-passos.md
+msgid "Se você precisar usar outro compilador C, ponha o nome dele na variável de ambiente `CC`. O Grizzly vai usá-lo, mas avisa que ele não é suportado. Ele avisa o mesmo quando não encontra nenhum Clang e usa o `gcc` ou o `cc` do sistema."
+msgstr "If you need to use another C compiler, put its name in the environment variable `CC`. Grizzly will use it, but it warns that it is not supported. It warns the same way when it finds no Clang and uses the system's `gcc` or `cc`."
+
+#: src/ch14-modulos.md
+msgid ""
+"```toml\n"
+"[package]\n"
+"name = \"probe\"\n"
+"version = \"0.1.0\"\n"
+"grizzly = \"0.7\"\n"
+"\n"
+"[dependencies]\n"
+"ansi = { path = \"../ansi\" }\n"
+"```"
+msgstr ""
+"```toml\n"
+"[package]\n"
+"name = \"probe\"\n"
+"version = \"0.1.0\"\n"
+"grizzly = \"0.7\"\n"
+"\n"
+"[dependencies]\n"
+"ansi = { path = \"../ansi\" }\n"
+"```"
+
+#: src/ch14-modulos.md
+msgid "O campo `grizzly` diz para qual versão da linguagem o pacote foi escrito, e `grizzly new` o preenche com a versão que você está usando. A regra é a mesma das dependências, que a próxima seção explica: `\"0.7\"` aceita qualquer `0.7.x`. Uma versão que não serve para o projeto para antes de olhar o código, com um erro só:"
+msgstr "The `grizzly` field says which version of the language the package was written for, and `grizzly new` fills it in with the version you are using. The rule is the same as for dependencies, which the next section explains: `\"0.7\"` accepts any `0.7.x`. A version that does not suit the project stops before looking at the code, with a single error:"
+
+#: src/ch14-modulos.md
+msgid ""
+"```console\n"
+"error[E0310]: this package needs Grizzly 0.9, and this is Grizzly 0.7.0\n"
+" --> probe/grizzly.toml:4:11\n"
+"  |\n"
+"4 | grizzly = \"0.9\"\n"
+"  |           ^^^^^\n"
+"  help: get a version it accepts at https://github.com/LeviGuilherme/grizzly/releases\n"
+"```"
+msgstr ""
+"```console\n"
+"error[E0310]: this package needs Grizzly 0.9, and this is Grizzly 0.7.0\n"
+" --> probe/grizzly.toml:4:11\n"
+"  |\n"
+"4 | grizzly = \"0.9\"\n"
+"  |           ^^^^^\n"
+"  help: get a version it accepts at https://github.com/LeviGuilherme/grizzly/releases\n"
+"```"
+
+#: src/ch14-modulos.md
+msgid "Sem esse campo, uma mudança da linguagem apareceria como uma lista de erros no seu código, e nenhum deles diria o motivo. O campo de uma dependência também vale: se ela pede outra versão, o erro aponta o arquivo de projeto dela."
+msgstr "Without this field, a change in the language would show up as a list of errors in your code, and none of them would say why. The field of a dependency counts too: if it asks for another version, the error points to its project file."
+
+#: src/ch14-modulos.md
+msgid "As dependências ficam no `grizzly.toml`, e as versões usadas, no `grizzly.lock`. O campo `grizzly` diz a versão da linguagem que o pacote pede."
+msgstr "Dependencies go in `grizzly.toml`, and the versions used in `grizzly.lock`. The `grizzly` field says the version of the language that the package asks for."
+
+#: src/ch26-concorrencia.md
+msgid "Outros programas: iniciar, conversar, encerrar. E o caminho do próprio programa"
+msgstr "Other programs: start them, talk to them, end them. And the path of the program itself"
+
+#: src/ch26-concorrencia.md
+msgid "Onde está o próprio programa"
+msgstr "Where the program itself is"
+
+#: src/ch26-concorrencia.md
+msgid "Um programa às vezes precisa de um arquivo que fica ao lado dele, como uma configuração de fábrica ou uma imagem. A pasta atual não serve para achá-lo, porque é a de quem chamou. `process.executable()` devolve o caminho do próprio programa:"
+msgstr "A program sometimes needs a file that sits next to it, such as a factory configuration or an image. The current folder is no use for finding it, because it is the folder of whoever called. `process.executable()` returns the path of the program itself:"
+
+#: src/ch26-concorrencia.md
+msgid "\"{path}\""
+msgstr "\"{path}\""
+
+#: src/ch26-concorrencia.md
+msgid "O caminho é absoluto, com os links simbólicos resolvidos. Quem responde é o sistema operacional, e não o nome com que o programa foi chamado, que quem chama escolhe. O texto vive até o fim do programa, e por isso a função não pede um alocador. O sistema é consultado uma vez, na primeira chamada, e todas as tarefas recebem a mesma resposta."
+msgstr "The path is absolute, with symbolic links resolved. The answer comes from the operating system, and not from the name the program was called by, which the caller chooses. The text lives until the end of the program, so the function does not ask for an allocator. The system is asked once, on the first call, and every task gets the same answer."
+
+#: src/ch26-concorrencia.md
+msgid "O erro é `process.Error.NotFound` se o arquivo foi apagado ou trocado enquanto o programa rodava, `process.Error.NotText` se o caminho não é um texto UTF-8 válido, e `process.Error.Other` para o resto. Use o caminho para achar arquivos, e não para decidir se algo é de confiança: o arquivo pode ser trocado logo depois da resposta."
+msgstr "The error is `process.Error.NotFound` if the file was deleted or replaced while the program ran, `process.Error.NotText` if the path is not valid UTF-8 text, and `process.Error.Other` for the rest. Use the path to find files, and not to decide whether something can be trusted: the file may be replaced right after the answer."
+
+#: src/ch34-comando.md
+msgid "`toolchain`"
+msgstr "`toolchain`"
+
+#: src/ch34-comando.md
+msgid "Baixa o compilador C do Grizzly, se ele não estiver instalado"
+msgstr "Downloads Grizzly's C compiler, if it is not installed"
+
+#: src/ch34-comando.md
+msgid "O compilador C vem junto com o comando, e é ele que permite compilar para qualquer alvo sem instalar mais nada. A variável de ambiente `CC` escolhe outro. A seção `grizzly toolchain` diz o que acontece quando ele falta."
+msgstr "The C compiler comes with the command, and it is what makes it possible to compile for any target without installing anything else. The environment variable `CC` chooses another one. The section `grizzly toolchain` says what happens when it is missing."
+
+#: src/ch34-comando.md
+msgid "`grizzly toolchain`"
+msgstr "`grizzly toolchain`"
+
+#: src/ch34-comando.md
+msgid "Baixa o Clang desta versão do Grizzly para a pasta `toolchain` da instalação. O arquivo é conferido por um hash antes de ser aberto, e o Clang novo só toma o lugar do antigo depois de rodar. Se algo falha no caminho, a instalação fica como estava. Se o Clang certo já está lá, o comando diz isso e termina. O download usa o `curl` ou o `wget` do sistema."
+msgstr "Downloads the Clang of this version of Grizzly into the `toolchain` folder of the installation. The file is checked against a hash before it is opened, and the new Clang only takes the place of the old one after it runs. If something fails along the way, the installation stays as it was. If the right Clang is already there, the command says so and ends. The download uses the system's `curl` or `wget`."
+
+#: src/ch34-comando.md
+msgid "O comando procura um compilador C nesta ordem:"
+msgstr "The command looks for a C compiler in this order:"
+
+#: src/ch34-comando.md
+msgid "Suportado"
+msgstr "Supported"
+
+#: src/ch34-comando.md
+msgid "A variável de ambiente `CC`"
+msgstr "The environment variable `CC`"
+
+#: src/ch34-comando.md
+msgid "O Clang da instalação"
+msgstr "The Clang of the installation"
+
+#: src/ch34-comando.md
+msgid "`clang` no `PATH`"
+msgstr "`clang` on the `PATH`"
+
+#: src/ch34-comando.md
+msgid "Só para quem compilou o Grizzly do código-fonte"
+msgstr "Only for those who built Grizzly from source"
+
+#: src/ch34-comando.md
+msgid "`gcc` e depois `cc` no `PATH`"
+msgstr "`gcc` and then `cc` on the `PATH`"
+
+#: src/ch34-comando.md
+msgid "Com um compilador que não é suportado, cada compilação avisa qual está em uso. O `--fuzz` de `grizzly test` só funciona com o Clang. Se `CC` indica um programa que não roda, isso é um erro, e nenhum outro é tentado no lugar."
+msgstr "With a compiler that is not supported, each build warns which one is in use. The `--fuzz` option of `grizzly test` only works with Clang. If `CC` names a program that does not run, that is an error, and no other is tried in its place."
+
+#: src/ch34-comando.md
+msgid "Sem nenhum compilador, `build`, `run` e `test` mostram os lugares em que procuraram. Num terminal, eles dizem o tamanho do download e perguntam se podem fazê-lo, e depois seguem com a compilação. Fora de um terminal, como na integração contínua, nada é perguntado, e o erro termina com o comando a rodar."
+msgstr "With no compiler at all, `build`, `run` and `test` show the places where they looked. In a terminal, they tell the size of the download and ask whether they may do it, and then go on with the build. Outside a terminal, as in continuous integration, nothing is asked, and the error ends with the command to run."
+
+#: src/ch34-comando.md
+msgid "A pasta `toolchain` só é baixada para um Grizzly instalado, nos sistemas em que ele traz o próprio Clang: Linux e Windows em x86_64, e macOS em arm64. Nos outros casos, a mensagem diz qual compilador instalar."
+msgstr "The `toolchain` folder is only downloaded for an installed Grizzly, on the systems where it brings its own Clang: Linux and Windows on x86_64, and macOS on arm64. In the other cases, the message says which compiler to install."
+
+#: src/ch34-comando.md
+msgid "O `grizzly.toml` fica na raiz do pacote. Um nome de campo que o comando não conhece é um erro, e não é ignorado. Os erros do arquivo de projeto e do `grizzly.lock` têm o código `E0306` e apontam a linha em que estão. Quando o campo `grizzly` pede outra versão, só esse erro aparece, porque os outros campos podem ser dela."
+msgstr "The `grizzly.toml` file sits at the root of the package. A field name that the command does not know is an error, and is not ignored. Errors in the project file and in `grizzly.lock` have the code `E0306` and point to the line they are on. When the `grizzly` field asks for another version, only that error appears, because the other fields may belong to it."
+
+#: src/ch34-comando.md
+msgid "`grizzly`"
+msgstr "`grizzly`"
+
+#: src/ch34-comando.md
+msgid "A versão do Grizzly de que o pacote precisa, em dois ou três números. `\"0.7\"` aceita qualquer `0.7.x`. Outra versão é o erro `E0310`. Sem o campo, qualquer versão serve"
+msgstr "The version of Grizzly the package needs, in two or three numbers. `\"0.7\"` accepts any `0.7.x`. Another version is the error `E0310`. Without the field, any version will do"
+
+#: src/ap-c-erros.md
+msgid "`E0310`"
+msgstr "`E0310`"
+
+#: src/ap-c-erros.md
+msgid "Um pacote que pede outra versão do Grizzly"
+msgstr "A package that asks for another version of Grizzly"
+
+#: src/ch12-erros.md
+msgid "Quando há mais de um `defer`, eles rodam na ordem inversa em que foram escritos, e o último agendado é o primeiro a rodar. Um trap não executa os `defer`: depois de um defeito, o programa para onde está. A exceção são as tarefas dos grupos supervisionados, do Capítulo 26."
+msgstr "When there is more than one `defer`, they run in the reverse of the order they were written in, and the last one scheduled is the first to run. A trap does not run the `defer`s: after a defect, the program stops where it is. The exception is the tasks of supervised groups, in Chapter 26."
+
+#: src/ch24-pools.md
+msgid "Um trap não roda nenhum `drop`, como não roda nenhum `defer`. O programa para onde está. A exceção são as tarefas dos grupos supervisionados, do Capítulo 26."
+msgstr "A trap runs no `drop`, just as it runs no `defer`. The program stops where it is. The exception is the tasks of supervised groups, in Chapter 26."
+
+#: src/ch26-concorrencia.md
+msgid "Um grupo criado com `task.supervised()` tem um tipo próprio, `task.Supervised`, e funciona assim:"
+msgstr "A group made with `task.supervised()` has a type of its own, `task.Supervised`, and works like this:"
+
+#: src/ch26-concorrencia.md
+msgid "Quando uma tarefa de um grupo supervisionado gera um trap, só ela termina. A mensagem do trap é escrita como sempre, e o resto do programa continua. Tudo o que era dela é encerrado como se ela tivesse retornado: os `defer` e os `drop` rodam, do último para o primeiro, e as pontas de canal se fecham. Um grupo que ela tivesse criado para de rodar antes de ela terminar."
+msgstr "When a task of a supervised group traps, only that task ends. The message of the trap is written as always, and the rest of the program goes on. Everything the task owned ends as if it had returned: the `defer`s and the `drop`s run, from the last to the first, and its ends of channels close. A group it had made stops running before the task is over."
+
+#: src/ch26-concorrencia.md
+msgid "`workers.failed()` entrega um `task.Failure`, com o tipo do trap em `kind`, o arquivo em `file` e a linha em `line`, e o programa decide. Aqui ele cria um sensor novo. A ponta `spare`, que `main` não usa para enviar, mantém o canal aberto entre um sensor e outro: sem ela, o canal terminaria com o sensor que falhou, e o `select` poderia sair do laço antes de saber da falha. As falhas esperam em fila, na ordem em que aconteceram, e `join` não reclama das que ninguém pediu."
+msgstr "`workers.failed()` gives a `task.Failure`, with the kind of the trap in `kind`, the file in `file` and the line in `line`, and the program decides. Here it makes a new sensor. The end `spare`, which `main` does not use to send, keeps the channel open between one sensor and the next: without it, the channel would be over with the sensor that failed, and the `select` could leave the loop before knowing of the failure. The failures wait in a queue, in the order they happened, and `join` does not complain about the ones nobody asked for."
+
+#: src/ch26-concorrencia.md
+msgid "Fora de um `select`, `failed()` espera a próxima falha, e devolve `none` quando todas as tarefas do grupo terminaram. Um laço junta todas as falhas de um trabalho dividido:"
+msgstr "Outside a `select`, `failed()` waits for the next failure, and gives `none` when every task of the group is over. A loop gathers all the failures of a divided job:"
+
+#: src/ch26-concorrencia.md
+msgid "\"{info.kind} na linha {info.line}\""
+msgstr "\"{info.kind} at line {info.line}\""
+
+#: src/ch26-concorrencia.md
+msgid "\"{failures} de 4 falharam\""
+msgstr "\"{failures} of 4 failed\""
+
+#: src/ch26-concorrencia.md
+msgid "Dois traps param o programa mesmo num grupo supervisionado. Um é `stack`: uma pilha que acabou não tem lugar para rodar os `drop`. O outro é `deadlock`, que é um defeito do grupo, e não de uma tarefa. Um trap dentro de um `drop` ou de um `defer` que roda por causa de outro trap também para tudo."
+msgstr "Two traps stop the program even in a supervised group. One is `stack`: a stack that ended has no room to run the `drop`s. The other is `deadlock`, which is a defect of the group, and not of one task. A trap inside a `drop` or a `defer` that runs because of another trap also stops everything."
+
+#: src/ch26-concorrencia.md
+msgid "Saber o que cada tarefa possui tem um preço, pago só pelo programa que chama `task.supervised()`: cada valor com `Drop` entra numa lista enquanto existe. Na maior parte dos programas a diferença não aparece. Num laço que só enche listas ela pode chegar a um décimo do tempo."
+msgstr "Knowing what each task owns has a price, paid only by the program that calls `task.supervised()`: each value with `Drop` goes into a list while it exists. In most programs the difference does not show. In a loop that only fills lists it can reach a tenth of the time."
+
+#: src/ch26-concorrencia.md
+msgid "A detecção é por grupo. Um grupo travado é encontrado mesmo que o resto do programa continue trabalhando. Se quem criou o grupo não está no `join`, a linha do trap é a que criou o grupo."
+msgstr "The detection is by group. A stuck group is found even if the rest of the program keeps working. If whoever made the group is not in `join`, the line of the trap is the one that made the group."
+
+#: src/ch26-concorrencia.md
+msgid "O escalonador só acusa o que tem certeza de que não anda mais. Uma tarefa que ainda pode ser acordada por outra que roda, por um tempo ou por uma entrada não é um `deadlock`, e por isso alguns grupos travados só são encontrados quando o programa inteiro para. O caso mais comum é o de uma tarefa que espera uma trava."
+msgstr "The scheduler only accuses what it is certain will never move again. A task that can still be woken by another one that runs, by a time or by an input is not a `deadlock`, and so some stuck groups are found only when the whole program stops. The most common case is that of a task that waits for a lock."
+
+#: src/ch26-concorrencia.md
+msgid "Cada execução do comando começa por outra semente, e assim a integração contínua procura em ordens novas a cada vez. Um teste que não usa tarefas roda uma vez só. As ordens são sorteadas: mil delas sem falha são uma boa notícia, e não uma prova."
+msgstr "Each run of the command begins at another seed, so continuous integration looks at new orders every time. A test that uses no tasks runs only once. The orders are drawn at random: a thousand of them without a failure are good news, and not a proof."
+
+#: src/ch26-concorrencia.md
+msgid "Nesses testes as tarefas rodam uma de cada vez, e o relógio é de mentira. Quando todas esperam, ele salta para o próximo instante que alguém espera, e um teste com `task.sleep(time.s(30))` termina na hora. O que vem de fora do programa, como a leitura de um arquivo, continua no tempo real. Sem `--schedules` nem `--seed`, o relógio é o de verdade."
+msgstr "In these tests the tasks run one at a time, and the clock is not the real one. When all of them wait, it jumps to the next instant that somebody waits for, and a test with `task.sleep(time.s(30))` ends at once. What comes from outside the program, such as reading a file, still takes real time. Without `--schedules` or `--seed`, the clock is the real one."
+
+#: src/ch26-concorrencia.md
+msgid "Num grupo supervisionado, o trap de uma tarefa encerra só ela, com os seus `defer` e `drop`, e quem criou o grupo decide o que fazer."
+msgstr "In a supervised group, the trap of a task ends only that task, with its `defer`s and `drop`s, and whoever made the group decides what to do."
+
+#: src/ch34-comando.md
+msgid "Repete a ordem de tarefas que fez um teste falhar. Não se combina com `--schedules`, `--list` nem `--fuzz`"
+msgstr "Repeats the order of tasks that made a test fail. Cannot be combined with `--schedules`, `--list` or `--fuzz`"
+
+#: src/ap-c-erros.md
+msgid "`E0513`"
+msgstr "`E0513`"
+
+#: src/ap-c-erros.md
+msgid "Um `spawn` num grupo supervisionado"
+msgstr "A `spawn` in a supervised group"

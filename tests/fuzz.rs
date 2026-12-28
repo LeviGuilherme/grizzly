@@ -47,16 +47,13 @@ fn grizzly(dir: &Path, args: &[&str]) -> Output {
         .unwrap()
 }
 
-/// Whether the C compiler the tests use is Clang: `CC` when it is set, as
-/// in the GCC run of CI, where only the refusal is tested.
+/// Whether the C compiler that `grizzly` finds is Clang. In the GCC run of
+/// CI it is not, and only the refusal is tested.
 fn clang() -> bool {
-    match std::env::var("CC") {
-        Ok(cc) if !cc.is_empty() => Command::new(&cc)
-            .arg("--version")
-            .output()
-            .is_ok_and(|o| String::from_utf8_lossy(&o.stdout).contains("clang")),
-        _ => true,
-    }
+    Command::new(bin())
+        .arg("--version")
+        .output()
+        .is_ok_and(|o| String::from_utf8_lossy(&o.stdout).contains("clang"))
 }
 
 fn stdout(out: &Output) -> String {

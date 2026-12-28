@@ -8,7 +8,7 @@ subsystems: [runtime, compiler]
 supersedes: []
 superseded_by: []
 amends: []
-amended_by: [58]
+amended_by: [58, 62]
 ---
 
 # ADR-0052: A task has its own stack over a few threads, and only the programs that use tasks carry the scheduler

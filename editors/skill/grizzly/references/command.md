@@ -35,6 +35,7 @@ Almost every subcommand accepts a job target, which can take three forms:
 | `publish` | Publish a version of a library | 33 |
 | `emit-c` | Shows the generated C | 1 |
 | `clean` | Deletes what the compilation generated |  |
+| `toolchain` | Downloads Grizzly's C compiler, if it is not installed | 2 |
 | `lsp` | Serves the editor: errors when typing, completing, going to definition | 2 |
 | `help` | Explains a subcommand or error code |  |
 
@@ -81,7 +82,7 @@ Compiles the package. The result goes to the `build` folder, in the root of the 
 | `--stacks` | Shows the stack calculated for each task and for `main` |
 | `--lib` | Generates a library and a C header with functions marked with `@export` |
 
-The C compiler comes with the command, and it is what allows you to compile for any target without installing anything else. The environment variable `CC` chooses another.
+The C compiler comes with the command, and it is what makes it possible to compile for any target without installing anything else. The environment variable `CC` chooses another one. The section `grizzly toolchain` says what happens when it is missing.
 
 Development compilation does not optimize C, so it is fast. With `--release`, C is optimized, and compilation takes longer. The conferences are the same in both.
 
@@ -119,7 +120,7 @@ A text after the package chooses the tests whose name contains it.
 | --- | --- |
 | `--list` | Shows the names of the tests, without running |
 | `--schedules n` | Run each test with the tasks in `n` different orders |
-| `--seed n` | Repeat the order of tasks that caused a test to fail |
+| `--seed n` | Repeats the order of tasks that made a test fail. Cannot be combined with `--schedules`, `--list` or `--fuzz` |
 | `--fuzz nome` | Looks for inputs that crash a test that receives bytes |
 | `--seconds n` | Limits the time of `--fuzz` |
 | `--max-len n` | Limits the size of the inputs `--fuzz` generates, 4096 bytes if not given |
@@ -194,6 +195,29 @@ Run all conferences, compare the public interface with the previous version, and
 
 Shows the C that the compiler generates. C is readable on purpose: functions come out as `modulo_funcao`, and variables keep their name.
 
+### `grizzly toolchain`
+
+```console
+$ grizzly toolchain
+```
+
+Downloads the Clang of this version of Grizzly into the `toolchain` folder of the installation. The file is checked against a hash before it is opened, and the new Clang only takes the place of the old one after it runs. If something fails along the way, the installation stays as it was. If the right Clang is already there, the command says so and ends. The download uses the system's `curl` or `wget`.
+
+The command looks for a C compiler in this order:
+
+| Order | Where | Supported |
+| --- | --- | --- |
+| 1 | The environment variable `CC` | No |
+| 2 | The Clang of the installation | Yes |
+| 3 | `clang` on the `PATH` | Only for those who built Grizzly from source |
+| 4 | `gcc` and then `cc` on the `PATH` | No |
+
+With a compiler that is not supported, each build warns which one is in use. The `--fuzz` option of `grizzly test` only works with Clang. If `CC` names a program that does not run, that is an error, and no other is tried in its place.
+
+With no compiler at all, `build`, `run` and `test` show the places where they looked. In a terminal, they tell the size of the download and ask whether they may do it, and then go on with the build. Outside a terminal, as in continuous integration, nothing is asked, and the error ends with the command to run.
+
+The `toolchain` folder is only downloaded for an installed Grizzly, on the systems where it brings its own Clang: Linux and Windows on x86_64, and macOS on arm64. In the other cases, the message says which compiler to install.
+
 ### `grizzly help`
 
 ```console
@@ -205,7 +229,7 @@ With the name of a subcommand, shows its options. With an error code, it shows a
 
 ## The project file
 
-The `grizzly.toml` is at the root of the package. A field name that the command does not know is an error, and is not ignored. The errors of the project file and of `grizzly.lock` have the code `E0306` and point at the line they are on.
+The `grizzly.toml` file sits at the root of the package. A field name that the command does not know is an error, and is not ignored. Errors in the project file and in `grizzly.lock` have the code `E0306` and point to the line they are on. When the `grizzly` field asks for another version, only that error appears, because the other fields may belong to it.
 
 ### `[package]`
 
@@ -213,6 +237,7 @@ The `grizzly.toml` is at the root of the package. A field name that the command 
 | --- | --- | --- |
 | `name` | The name of the package, by which it is imported | Yes |
 | `version` | The version, with three parts | Yes |
+| `grizzly` | The version of Grizzly the package needs, in two or three numbers. `"0.7"` accepts any `0.7.x`. Another version is the error `E0310`. Without the field, any version will do | No |
 | `description` | A line about what the package is | To publish |
 | `license` | The license | To publish |
 | `repository` | The repository address | To publish |

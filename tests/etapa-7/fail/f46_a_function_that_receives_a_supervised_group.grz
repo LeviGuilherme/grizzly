@@ -1,0 +1,19 @@
+// The type says what the group takes, also where it was not made (Chapter 26,
+// rule 6).
+//
+// expect-error: E0513 @ 10
+// expect-errors: 1
+import std.task;
+
+void add(ref task.Supervised workers) {
+    i32 n = 1;
+    workers.spawn_sized(4096, () => {
+        n += 1;
+    });
+}
+
+void main() {
+    task.Supervised workers = task.supervised();
+    add(&workers);
+    workers.join();
+}

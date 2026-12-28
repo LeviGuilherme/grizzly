@@ -14,8 +14,9 @@ use crate::emit::{self, CFile, Stacks, SIZES, TASK_RUNTIME};
 use crate::span::SourceMap;
 use crate::{
     borrow, bounds, cache, check, doc, fields, fix, manage, modules, project, sigs, stacks, temps,
-    watch,
+    toolchain, watch,
 };
+use toolchain::{CCompiler, Origin};
 
 const USAGE: &str = "\
 usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
@@ -27,6 +28,7 @@ usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
        grizzly fix [file.grz | folder] [--dry-run]
        grizzly doc [folder] [--list] [--open]
        grizzly test [file.grz | folder] [text] [--list] [--release]
+       grizzly test [file.grz | folder] [text] --schedules <n> | --seed <n>
        grizzly test [file.grz | folder] --fuzz <test> [--seconds n] [--max-len n]
        grizzly fmt <file.grz | folder>... [--check]
        grizzly lsp
@@ -36,6 +38,7 @@ usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
        grizzly remove <name>
        grizzly update [name]...
        grizzly vendor
+       grizzly toolchain
        grizzly help [command | error code]
 
 Without a file or a folder, a command acts on the package of the current
@@ -62,7 +65,9 @@ commands:
   emit-c   write the generated C to standard output
   test     run the program's @test functions, each in its own process; with
            a text, only those whose full name contains it; --list shows the
-           names without running them
+           names without running them; --schedules runs each one that uses
+           tasks in n orders chosen at random, with a clock that does not
+           wait, and --seed repeats the order that a failure showed
   fmt      rewrite .grz files, or every .grz file in folders, in the one
            style of the language; --check changes nothing and exits with 1
            when a file is out of style
@@ -74,6 +79,9 @@ commands:
            Git dependency or for those named, and rewrite grizzly.lock
   vendor   copy the Git dependencies into the vendor folder; the build then
            needs neither the network nor git
+  toolchain
+           download the Clang of this version into the installation, when it
+           is not there
   help     explain a command, or an error code with an example of the error
            and of its fix
 
@@ -277,7 +285,15 @@ impl Args {
 }
 
 /// The options followed by a value.
-const VALUED: [&str; 5] = ["-o", "--format", "--fuzz", "--seconds", "--max-len"];
+const VALUED: [&str; 7] = [
+    "-o",
+    "--format",
+    "--fuzz",
+    "--seconds",
+    "--max-len",
+    "--schedules",
+    "--seed",
+];
 
 /// Runs one command and returns the process exit code.
 fn run(all: &Args) -> i32 {
@@ -332,6 +348,7 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
         Some(c @ ("new" | "add" | "remove" | "update" | "vendor")) => {
             return manage::run(c, &args[1..])
         }
+        Some("toolchain") => return toolchain::run(&args[1..]),
         _ => {}
     }
     let mut command = None;
@@ -349,6 +366,7 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     let mut fuzz: Option<String> = None;
     let mut seconds: Option<u64> = None;
     let mut max_len: Option<usize> = None;
+    let mut orders: Option<Orders> = None;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
@@ -370,6 +388,17 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
                 Some(n) => max_len = Some(n),
                 None => return usage_error("`--max-len` needs a number of bytes"),
             },
+            "--schedules" | "--seed" if orders.is_some() => {
+                return usage_error("`--schedules` and `--seed` are used one at a time")
+            }
+            "--schedules" => match it.next().and_then(|n| n.parse().ok()).filter(|n| *n > 0) {
+                Some(n) => orders = Some(Orders::Many(n)),
+                None => return usage_error("`--schedules` needs a number of orders"),
+            },
+            "--seed" => match it.next().and_then(|n| n.parse().ok()) {
+                Some(n) => orders = Some(Orders::One(n)),
+                None => return usage_error("`--seed` needs the number that a failure showed"),
+            },
             "--list" => list = true,
             "--traps" => traps = true,
             "--dry-run" => dry_run = true,
@@ -382,7 +411,7 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
             }
             "-V" | "--version" | "version" => {
                 outln!("grizzly {}", env!("CARGO_PKG_VERSION"));
-                outln!("{}", c_compiler_line());
+                outln!("{}", toolchain::version_line());
                 return 0;
             }
             o if o.starts_with('-') && o != "-" => {
@@ -409,6 +438,11 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     }
     if fuzz.is_some() && (command != "test" || list) {
         return usage_error("`--fuzz` goes with `test`, without `--list`");
+    }
+    if orders.is_some() && (command != "test" || list || fuzz.is_some()) {
+        return usage_error(
+            "`--schedules` and `--seed` go with `test`, without `--list` or `--fuzz`",
+        );
     }
     if (seconds.is_some() || max_len.is_some()) && fuzz.is_none() {
         return usage_error("`--seconds` and `--max-len` go with `--fuzz`");
@@ -554,7 +588,7 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
                     &told,
                 );
             }
-            run_tests(&made, &tests, release, &graph.root().root, &told)
+            run_tests(&made, &tests, release, &graph.root().root, orders, &told)
         }
         "emit-c" => {
             for f in &made.files {
@@ -1336,12 +1370,22 @@ fn run_tests(
     tests: &[TestCase],
     release: bool,
     root: &Path,
+    orders: Option<Orders>,
     told: &dyn Fn(Failure) -> i32,
 ) -> i32 {
     let dir = scratch_dir();
     let exe = dir.join(format!("tests{}", std::env::consts::EXE_SUFFIX));
-    let extra: &[&str] = if cfg!(windows) { &[] } else { &SANITIZERS };
-    if let Err(e) = build_with(made, &exe, release, extra) {
+    let mut extra: Vec<&str> = if cfg!(windows) {
+        vec![]
+    } else {
+        SANITIZERS.to_vec()
+    };
+    // A program without tasks has only one order.
+    let orders = orders.filter(|_| uses_tasks(&made.files));
+    if orders.is_some() {
+        extra.push("-DGRZ_CHOSEN");
+    }
+    if let Err(e) = build_with(made, &exe, release, &extra) {
         let _ = std::fs::remove_dir_all(&dir);
         return told(e);
     }
@@ -1349,21 +1393,21 @@ fn run_tests(
     outln!("running {n} test{}", if n == 1 { "" } else { "s" });
     let results: Vec<std::sync::Mutex<Option<Result<(), String>>>> =
         tests.iter().map(|_| std::sync::Mutex::new(None)).collect();
-    let next = std::sync::atomic::AtomicUsize::new(0);
-    let threads = std::thread::available_parallelism()
-        .map(|n| n.get())
-        .unwrap_or(1)
-        .min(n.max(1));
-    std::thread::scope(|scope| {
-        for _ in 0..threads {
-            scope.spawn(|| loop {
-                let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                let Some(t) = tests.get(i) else { break };
-                let r = run_one(&exe, t, root);
-                *results[i].lock().unwrap_or_else(|e| e.into_inner()) = Some(r);
-            });
+    let keep = |i: usize, end: Result<(), String>| {
+        *results[i].lock().unwrap_or_else(|e| e.into_inner()) = Some(end);
+    };
+    match orders {
+        None => each_at_once(n, |i| keep(i, run_one(&exe, &tests[i], root, &[]))),
+        // The orders of one test already take every processor.
+        Some(orders) => {
+            let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
+            let first = now.map_or(0, |d| d.as_micros() as u64 % 1_000_000);
+            let mark = dir.join("orders");
+            for (i, t) in tests.iter().enumerate() {
+                keep(i, run_orders(&exe, t, root, orders, first, &mark));
+            }
         }
-    });
+    }
     let _ = std::fs::remove_dir_all(&dir);
     let mut failed = 0;
     for (t, r) in tests.iter().zip(results) {
@@ -1422,7 +1466,7 @@ fn fuzz_command(
             ))
         }
     };
-    match c_compiler() {
+    match toolchain::for_a_build(!json_mode()) {
         Ok(cc) if is_clang(&cc) => {}
         Ok(_) => {
             return usage_error(
@@ -1488,26 +1532,111 @@ fn saved_inputs(root: &Path, name: &str) -> Vec<String> {
     files
 }
 
+/// The orders in which `grizzly test` runs the tasks of a test, instead of
+/// the one that happens (Chapter 26).
+#[derive(Clone, Copy)]
+enum Orders {
+    /// `--schedules n`.
+    Many(u64),
+    /// `--seed n`.
+    One(u64),
+}
+
+/// Calls `f` with each number below `n`, as many at a time as the machine has
+/// threads.
+fn each_at_once(n: usize, f: impl Fn(usize) + Sync) {
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let threads = std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(1)
+        .min(n.max(1));
+    std::thread::scope(|scope| {
+        for _ in 0..threads {
+            scope.spawn(|| loop {
+                let i = next.fetch_add(1, Ordering::Relaxed);
+                if i >= n {
+                    break;
+                }
+                f(i);
+            });
+        }
+    });
+}
+
+/// Runs one test in the orders asked for, and stops at the first that fails.
+/// The test itself says, with the file `mark`, that it has more than one: the
+/// others run once.
+fn run_orders(
+    exe: &Path,
+    t: &TestCase,
+    root: &Path,
+    orders: Orders,
+    first: u64,
+    mark: &Path,
+) -> Result<(), String> {
+    let seeded = |seed: u64| ("GRZ_SEED", seed.to_string());
+    let n = match orders {
+        Orders::One(seed) => {
+            return run_one(exe, t, root, &[seeded(seed)]).map_err(|e| format!("{e}\nseed {seed}"));
+        }
+        Orders::Many(n) => n,
+    };
+    let failed = |k: u64, e: String| format!("{e}\nschedule {} of {n}, seed {}", k + 1, first + k);
+    let _ = std::fs::remove_file(mark);
+    let marked = ("GRZ_ORDERS", mark.to_string_lossy().to_string());
+    let one = run_one(exe, t, root, &[seeded(first), marked]);
+    if !mark.exists() {
+        return one;
+    }
+    one.map_err(|e| failed(0, e))?;
+    // The one that fails with the lowest number is the one shown.
+    let worst: std::sync::Mutex<Option<(u64, String)>> = std::sync::Mutex::new(None);
+    each_at_once(usize::try_from(n - 1).unwrap_or(usize::MAX), |i| {
+        let k = i as u64 + 1;
+        let lowest = || worst.lock().unwrap_or_else(|e| e.into_inner());
+        if lowest().as_ref().is_some_and(|w| w.0 < k) {
+            return;
+        }
+        if let Err(e) = run_one(exe, t, root, &[seeded(first + k)]) {
+            let mut w = lowest();
+            if w.as_ref().is_none_or(|w| k < w.0) {
+                *w = Some((k, e));
+            }
+        }
+    });
+    match worst.into_inner().unwrap_or_else(|e| e.into_inner()) {
+        Some((k, e)) => Err(failed(k, e)),
+        None => Ok(()),
+    }
+}
+
 /// Runs one test and judges its end (research.md R2): `Err` carries what to
 /// show under the failed test. A test that receives bytes runs once with the
 /// empty input and once with each saved input, and stops at the first that
 /// fails.
-fn run_one(exe: &Path, t: &TestCase, root: &Path) -> Result<(), String> {
+fn run_one(exe: &Path, t: &TestCase, root: &Path, told: &[(&str, String)]) -> Result<(), String> {
     let Some(inputs) = &t.inputs else {
-        return run_input(exe, t, None);
+        return run_input(exe, t, None, told);
     };
-    run_input(exe, t, None).map_err(|e| format!("the empty input\n{e}"))?;
+    run_input(exe, t, None, told).map_err(|e| format!("the empty input\n{e}"))?;
     for input in inputs {
-        run_input(exe, t, Some(&root.join(input))).map_err(|e| format!("input {input}\n{e}"))?;
+        run_input(exe, t, Some(&root.join(input)), told)
+            .map_err(|e| format!("input {input}\n{e}"))?;
     }
     Ok(())
 }
 
 /// One run of a test, with the file of its input when it receives bytes.
 /// A test that receives bytes has a second for each input (Chapter 20).
-fn run_input(exe: &Path, t: &TestCase, input: Option<&Path>) -> Result<(), String> {
+fn run_input(
+    exe: &Path,
+    t: &TestCase,
+    input: Option<&Path>,
+    told: &[(&str, String)],
+) -> Result<(), String> {
     let mut cmd = Command::new(exe);
     cmd.arg(&t.name).args(input);
+    cmd.envs(told.iter().map(|(k, v)| (k, v)));
     let (code, stderr) = if t.inputs.is_some() {
         let end = crate::fuzz::run_limited(&mut cmd, crate::fuzz::RUN_LIMIT)
             .map_err(|e| format!("cannot run the test: {e}"))?;
@@ -1570,103 +1699,10 @@ fn scratch_dir() -> PathBuf {
     dir
 }
 
-/// Where the C compiler was found.
-#[derive(Debug, PartialEq)]
-enum Origin {
-    /// `CC`: any C compiler, without support.
-    Cc,
-    /// The Clang installed with Grizzly, the supported one (ADR-0021).
-    Toolchain,
-    /// `clang` on the `PATH`, for a Grizzly built from source.
-    Path,
-}
-
-/// The C compiler, as a command and its origin.
-#[derive(Debug, PartialEq)]
-struct CCompiler {
-    cmd: Vec<String>,
-    origin: Origin,
-}
-
-const NO_C_COMPILER: &str =
-    "no C compiler found: install Grizzly with install.sh or its setup.exe, which bring its Clang";
-
-/// The C compiler: `CC`, otherwise the Clang installed with Grizzly, otherwise
-/// `clang` on the `PATH` (ADR-0021).
-fn c_compiler() -> Result<CCompiler, String> {
-    let cc = std::env::var("CC").ok();
-    let exe = std::env::current_exe().ok();
-    let path = std::env::var_os("PATH").unwrap_or_default();
-    find_c_compiler(cc.as_deref(), exe.as_deref(), &path, &|p: &Path| {
-        p.is_file()
-    })
-    .ok_or_else(|| NO_C_COMPILER.to_string())
-}
-
-/// The second line of `grizzly --version`: the C compiler's path and the
-/// first line of its own `--version`.
-fn c_compiler_line() -> String {
-    let Ok(cc) = c_compiler() else {
-        return format!("C compiler: none ({NO_C_COMPILER})");
-    };
-    let mut cmd = Command::new(&cc.cmd[0]);
-    cmd.args(&cc.cmd[1..]).arg("--version");
-    let first = cmd
-        .output()
-        .ok()
-        .map(|o| String::from_utf8_lossy(&o.stdout).to_string())
-        .and_then(|s| s.lines().next().map(str::to_string))
-        .unwrap_or_else(|| "does not run".to_string());
-    let from = match cc.origin {
-        Origin::Cc => " (from CC, not supported)",
-        Origin::Toolchain | Origin::Path => "",
-    };
-    format!("C compiler: {}{from}: {first}", cc.cmd.join(" "))
-}
-
-/// The search of [`c_compiler`], with its inputs passed in so it can be tested.
-/// `exe` is the running `grizzly`; the installers put the toolchain in
-/// `<install folder>/toolchain`, next to `<install folder>/bin`. Neither `cc`
-/// nor `gcc` is looked for: only Clang is supported, and `CC` reaches any
-/// other compiler.
-fn find_c_compiler(
-    cc: Option<&str>,
-    exe: Option<&Path>,
-    path: &std::ffi::OsStr,
-    is_file: &dyn Fn(&Path) -> bool,
-) -> Option<CCompiler> {
-    if let Some(cc) = cc {
-        let parts: Vec<String> = cc.split_whitespace().map(String::from).collect();
-        if !parts.is_empty() {
-            return Some(CCompiler {
-                cmd: parts,
-                origin: Origin::Cc,
-            });
-        }
-    }
-    let clang = format!("clang{}", std::env::consts::EXE_SUFFIX);
-    if let Some(install) = exe.and_then(Path::parent).and_then(Path::parent) {
-        let bundled = install.join("toolchain").join("bin").join(&clang);
-        if is_file(&bundled) {
-            return Some(CCompiler {
-                cmd: vec![bundled.to_string_lossy().to_string()],
-                origin: Origin::Toolchain,
-            });
-        }
-    }
-    std::env::split_paths(path)
-        .map(|dir| dir.join(&clang))
-        .find(|candidate| is_file(candidate))
-        .map(|found| CCompiler {
-            cmd: vec![found.to_string_lossy().to_string()],
-            origin: Origin::Path,
-        })
-}
-
 /// The flags the C compiler needs from the system: on macOS, Apple's SDK for
 /// the Clang installed with Grizzly, which, unlike Apple's own, does not look
 /// for it.
-fn system_flags(origin: &Origin) -> Vec<String> {
+pub fn system_flags(origin: &Origin) -> Vec<String> {
     if !cfg!(target_os = "macos") || *origin != Origin::Toolchain {
         return Vec::new();
     }
@@ -1698,9 +1734,9 @@ fn build(made: &Emitted, out: &Path, release: bool, show: bool) -> Result<(), Fa
 
 /// [`build`], with flags for the C compiler before those of `GRIZZLY_CFLAGS`.
 fn build_with(made: &Emitted, out: &Path, release: bool, extra: &[&str]) -> Result<(), Failure> {
-    let cc = c_compiler().map_err(Failure::Io)?;
-    if cc.origin == Origin::Cc {
-        warning_line("CC is set; only the C compiler of the installation is supported");
+    let cc = toolchain::for_a_build(!json_mode()).map_err(Failure::Io)?;
+    if let Some(msg) = cc.warning() {
+        warning_line(&msg);
     }
     let dir = scratch_dir();
     // The flags change what a function uses, and the sizes are the ones of
@@ -1730,7 +1766,7 @@ fn build_with(made: &Emitted, out: &Path, release: bool, extra: &[&str]) -> Resu
             cache::write(&p, &unit.text)?;
             sources.retain(|p| {
                 p.file_name()
-                    .is_some_and(|n| n == TASK_RUNTIME || n == SIZES)
+                    .is_some_and(|n| n == SIZES || n.to_str().is_some_and(emit::of_the_runtime))
             });
             sources.push(p);
         }
@@ -1752,7 +1788,7 @@ fn build_with(made: &Emitted, out: &Path, release: bool, extra: &[&str]) -> Resu
 fn single_unit(files: &[CFile]) -> CFile {
     let mut text = String::from("#define GRZ_SINGLE_UNIT 1\n");
     let modules = files.iter().filter(|f| f.name.ends_with(".c"));
-    for f in modules.filter(|f| f.name != TASK_RUNTIME) {
+    for f in modules.filter(|f| !emit::of_the_runtime(&f.name)) {
         text += &format!("#include \"{}\"\n", f.name);
     }
     CFile {
@@ -1957,8 +1993,14 @@ fn c_flags(cc: &CCompiler, release: bool, tasks: bool, extra: &[&str]) -> Vec<St
 }
 
 fn c_result(cc: &CCompiler, result: std::io::Result<std::process::Output>) -> Result<(), String> {
-    let output =
-        result.map_err(|e| format!("could not run the C compiler `{}`: {e}", cc.cmd[0]))?;
+    let output = result.map_err(|e| {
+        let from = if cc.origin == Origin::Cc {
+            ", the one of `CC`"
+        } else {
+            ""
+        };
+        format!("could not run the C compiler `{}`{from}: {e}", cc.cmd[0])
+    })?;
     if !output.status.success() {
         return Err(format!(
             "the C compiler failed; this is a defect of the Grizzly compiler\n{}{}",
@@ -1987,10 +2029,11 @@ fn build_package(
         std::env::consts::EXE_SUFFIX
     ));
     let dir = cache::dir(graph, release);
+    // Another C compiler builds again.
+    let cc = toolchain::find().map_or(String::new(), |cc| cc.cmd.join(" "));
     let how = format!(
-        "release={release} cflags={} cc={}",
+        "release={release} cflags={} cc={cc}",
         std::env::var("GRIZZLY_CFLAGS").unwrap_or_default(),
-        std::env::var("CC").unwrap_or_default()
     );
     let print = cache::fingerprint(graph, &how);
     if show || !cache::up_to_date(&dir, &print, &out) {
@@ -2026,9 +2069,9 @@ fn build_cached(
     dir: &Path,
     show: bool,
 ) -> Result<(), Failure> {
-    let cc = c_compiler().map_err(Failure::Io)?;
-    if cc.origin == Origin::Cc {
-        warning_line("CC is set; only the C compiler of the installation is supported");
+    let cc = toolchain::for_a_build(!json_mode()).map_err(Failure::Io)?;
+    if let Some(msg) = cc.warning() {
+        warning_line(&msg);
     }
     let built = objects(&cc, &made.files, release, dir).map_err(Failure::Io)?;
     if !built.fresh {
@@ -2114,7 +2157,8 @@ fn objects(cc: &CCompiler, files: &[CFile], release: bool, dir: &Path) -> Result
             object: obj_dir.join("grz_unit.o"),
             key: crate::sha256::hex(format!("{base}\0{all}").as_bytes()),
         }];
-        units.extend(files.iter().filter(|f| f.name == TASK_RUNTIME).map(unit_of));
+        let own = files.iter().filter(|f| emit::of_the_runtime(&f.name));
+        units.extend(own.map(unit_of));
         units
     } else {
         files
@@ -2181,11 +2225,8 @@ fn keep_report(written: &Path, object: &Path) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{find_c_compiler, Args, CCompiler, Origin};
+    use super::Args;
     use std::ffi::OsString;
-    use std::path::{Path, PathBuf};
-
-    const EXE: &str = std::env::consts::EXE_SUFFIX;
 
     /// The arguments of the command and those of the program.
     fn split(line: &str) -> Result<(String, String), String> {
@@ -2213,102 +2254,6 @@ mod tests {
         }
         assert!(split("build p.grz -- a").is_err());
         assert!(split("--").is_err());
-    }
-
-    fn install() -> PathBuf {
-        std::env::temp_dir().join("grizzly-install")
-    }
-
-    fn grizzly() -> PathBuf {
-        install().join("bin").join(format!("grizzly{EXE}"))
-    }
-
-    fn toolchain_clang() -> PathBuf {
-        install()
-            .join("toolchain")
-            .join("bin")
-            .join(format!("clang{EXE}"))
-    }
-
-    fn path_dir() -> PathBuf {
-        std::env::temp_dir().join("grizzly-path")
-    }
-
-    fn path() -> OsString {
-        std::env::join_paths([path_dir()]).unwrap()
-    }
-
-    fn files(existing: Vec<PathBuf>) -> impl Fn(&Path) -> bool {
-        move |p: &Path| existing.iter().any(|e| e == p)
-    }
-
-    fn one(p: PathBuf, origin: Origin) -> Option<CCompiler> {
-        Some(CCompiler {
-            cmd: vec![p.to_string_lossy().to_string()],
-            origin,
-        })
-    }
-
-    #[test]
-    fn cc_comes_first() {
-        let exists = files(vec![
-            toolchain_clang(),
-            path_dir().join(format!("clang{EXE}")),
-        ]);
-        let found = find_c_compiler(Some("gcc -m64"), Some(&grizzly()), &path(), &exists);
-        assert_eq!(
-            found,
-            Some(CCompiler {
-                cmd: vec!["gcc".to_string(), "-m64".to_string()],
-                origin: Origin::Cc,
-            })
-        );
-    }
-
-    #[test]
-    fn empty_cc_is_ignored() {
-        let exists = files(vec![toolchain_clang()]);
-        let found = find_c_compiler(Some("  "), Some(&grizzly()), &path(), &exists);
-        assert_eq!(found, one(toolchain_clang(), Origin::Toolchain));
-    }
-
-    #[test]
-    fn installed_toolchain_before_path() {
-        let exists = files(vec![
-            toolchain_clang(),
-            path_dir().join(format!("clang{EXE}")),
-        ]);
-        let found = find_c_compiler(None, Some(&grizzly()), &path(), &exists);
-        assert_eq!(found, one(toolchain_clang(), Origin::Toolchain));
-    }
-
-    #[test]
-    fn path_when_no_toolchain() {
-        let exists = files(vec![
-            path_dir().join(format!("gcc{EXE}")),
-            path_dir().join(format!("clang{EXE}")),
-        ]);
-        let found = find_c_compiler(None, Some(&grizzly()), &path(), &exists);
-        assert_eq!(
-            found,
-            one(path_dir().join(format!("clang{EXE}")), Origin::Path)
-        );
-    }
-
-    #[test]
-    fn neither_cc_nor_gcc_on_the_path() {
-        let exists = files(vec![
-            path_dir().join(format!("gcc{EXE}")),
-            path_dir().join(format!("cc{EXE}")),
-        ]);
-        let found = find_c_compiler(None, Some(&grizzly()), &path(), &exists);
-        assert_eq!(found, None);
-    }
-
-    #[test]
-    fn nothing_found() {
-        let found = find_c_compiler(None, Some(&grizzly()), &path(), &files(vec![]));
-        assert_eq!(found, None);
     }
 
     /// The C of a program written to a temporary file.
