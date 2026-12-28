@@ -12,7 +12,7 @@ A second mdBook in `docs/spec/`, whose paragraphs have permanent identifiers and
 
 **Primary Dependencies**: none new
 
-**Testing**: `docs/tools/test_spec.py` for the tool; `spec.py --check` in the Book workflow; `check_grammar.py` over the new blocks
+**Testing**: `docs/tools/test_spec.py` for the tool; `spec.py check` in the Book workflow; `check_grammar.py` over the new blocks
 
 **Target Platform**: the site on GitHub Pages
 

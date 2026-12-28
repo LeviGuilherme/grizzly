@@ -73,6 +73,9 @@ class Book:
             target = m.group(2).split("#")[0]
             if target in self.pages:
                 return f"[{m.group(1)}]({self.pages[target]})"
+            if target.startswith("../spec/"):
+                # Beside the book on the site, and not in the skill.
+                return f"[{m.group(1)}](https://leviguilherme.github.io/grizzly/{target[3:]})"
             if target.endswith(".md") or target.startswith("images/"):
                 return m.group(1)
             return m.group(0)

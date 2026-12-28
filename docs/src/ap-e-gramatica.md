@@ -2,6 +2,8 @@
 
 Este apêndice é para quem vai escrever uma ferramenta que lê Grizzly, ou quer tirar uma dúvida sobre o que é aceito. Ele descreve a forma do código, e não o seu significado: um programa pode seguir a gramática e ser recusado por uma regra de tipos ou de referências.
 
+As regras do significado estão sendo escritas uma a uma na [especificação da linguagem](../spec/index.html), em inglês, cada uma com o capítulo de onde vem e os testes que a provam. Onde ela e este livro discordarem, vale o livro.
+
 ## Seis regras de leitura
 
 A gramática de Grizzly pode ser lida sem saber quais nomes são tipos. Em C isso não é possível: `a * b;` é uma multiplicação ou a declaração de um ponteiro, conforme o que `a` for. Seis regras garantem que cada trecho tem uma única leitura.

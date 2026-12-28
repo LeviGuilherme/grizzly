@@ -45,7 +45,7 @@ Not in this plan: the paragraphs of stages 1 to 6 (FEAT-108); translations of th
 
 ### The tool
 
-6. `docs/tools/spec.py` is the preprocessor that turns the mark of a rule into its paragraph, builds the site and, with `--check`, holds the document to these rules: identifiers are unique and not reused; the chapters and the cases it names exist; the error codes and traps it names exist.
+6. `docs/tools/spec.py` turns the mark of a rule into its paragraph, builds the site with mdBook and, with `check`, holds the document to these rules: identifiers are unique and not reused; the chapters and the cases it names exist; the error codes and traps it names exist.
 7. Every error code and trap of Appendix C and every rule of the grammar of Appendix E is in a paragraph or in the list of what is not written yet. An item in both fails, and so does an item in neither.
 8. A case of the stages whose paragraphs are written (today, stage 7) is named by some rule, or is in the list of cases that hold something else, such as a defect of the compiler.
 9. Each Grizzly block of the specification parses with the grammar, as the ones of the book do.
@@ -76,7 +76,7 @@ Not in this plan: the paragraphs of stages 1 to 6 (FEAT-108); translations of th
 
 ## Success Criteria
 
-- **SC-001**: `spec.py --check` passes, and fails for each of the defects of rules 6 to 9, each with a test.
+- **SC-001**: `spec.py check` passes, and fails for each of the defects of rules 6 to 9, each with a test.
 - **SC-002**: Every case of `tests/etapa-7/` is named by a rule or by the list of rule 8.
 - **SC-003**: Every error code that stage 7 brought (`E0511`, `E0512`, `E0513`, and the use of `E0501` between tasks) and the traps `stack`, `deadlock` and `poisoned` are in paragraphs.
 - **SC-004**: Building the book does not change, and the site has both, with every link working.

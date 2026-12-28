@@ -1,0 +1,11 @@
+[book]
+title = "The Grizzly Specification"
+description = "The rules of the Grizzly language, one by one, each with the cases that prove it."
+language = "en"
+src = "src"
+
+[output.html]
+default-theme = "light"
+preferred-dark-theme = "navy"
+additional-css = ["theme/grizzly-code.css", "theme/spec.css"]
+additional-js = ["theme/grizzly-highlight.js"]
