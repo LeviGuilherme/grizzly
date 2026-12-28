@@ -21,7 +21,7 @@
 
 ## Phase 5: Docs and close (M5)
 - [x] T010 ADR-0064, `docs/architecture/`, `bench/README.md`, `specs/performance-path.md`, the translations
-- [ ] T011 The checks of the protocol and the pull request
+- [x] T011 The checks of the protocol and the pull request
 
 ## Order
 

@@ -4,10 +4,10 @@ project: grizzly
 title: The measures
 kind: feature
 version: v0.7.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-28T00:29:53'
-updated_at: '2026-12-28T01:51:13'
+updated_at: '2026-12-28T05:32:41'
 session_id: null
 tags: []
 supersedes: null
@@ -38,9 +38,13 @@ milestones:
   done_at: '2026-12-28'
   by: LeviGuilherme
 - name: The generator
-  done: false
+  done: true
+  done_at: '2026-12-28'
+  by: LeviGuilherme
 - name: Docs and close
-  done: false
+  done: true
+  done_at: '2026-12-28'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-28T00:29:53'
   by: LeviGuilherme
@@ -59,6 +63,20 @@ status_log:
 - at: '2026-12-28T01:51:13'
   by: LeviGuilherme
   note: 'Milestone ''The programs of tasks'' completed: Six programs in Grizzly and in Go, with a table of their own; the sensor pipeline goes from 9.6 s to 1.3 s and the counter server from 1.15 s to 0.27 s'
+- at: '2026-12-28T05:32:40'
+  by: LeviGuilherme
+  note: 'Milestone ''The generator'' completed: Four defects found and corrected; the last hour (5,865 programs) found nothing'
+- at: '2026-12-28T05:32:41'
+  by: LeviGuilherme
+  note: 'Milestone ''Docs and close'' completed: Documents, backlog and constitution current; CI green on the three systems'
+- at: '2026-12-28T05:32:41'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
+- at: '2026-12-28T05:32:41'
+  by: LeviGuilherme
+  status: completed
+  note: Status completed -> completed
 ---
 
 The complete detail lives in `specs/035-measures/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
