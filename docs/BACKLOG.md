@@ -698,6 +698,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Two tasks that send to one channel of 4 take 1.7 times Go's time with four processors, and the same time with one or two: the tasks spread over the threads and meet at the lock of the channel. To look for work for 5 microseconds and not 20 gives 1.6 times and makes short tasks slower.
 
+### IMP-104: What is left of text_parts against its target on every machine
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-28, v0.7.0-evaluation
+- **Plan**: -
+- **Description**: Weak point of the v0.7.0 evaluation (over the target): after IMP-082, text_parts runs at 1.43 times C on one hosted runner and at 1.54 on another, over its target of 1.5, and ahead of Rust on both (1.66 and 1.95). Measured on 2026-12-28 with callgrind: 30% of the instructions are the search for a short text, 10% the checked sum of positions and 6% the check that a text is cut between letters. Tried and left out, for 1 to 3% each: blocks of 16 positions in the search, memchr on the first byte that is not a space, and trim_end placed in its caller. Proposal: prove the sums and the cuts inside the walks of words, parts and trim, where each position comes from the text itself, so that the checks leave the generated C without being dropped.
+
 ### IMP-100: Thousands of tasks asleep, as fast to start as Go's
 - **Priority**: medium
 - **Epic**: EPIC-007

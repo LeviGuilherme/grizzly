@@ -680,8 +680,6 @@ def run_round(version, skip=(), installation_run=None, fixed=(), fuzz_seconds=FU
     rows = []
     if "program" not in skip:
         rows += front_program()
-    if "installation" not in skip:
-        rows += front_installation(installation_run)
     if "tools" not in skip:
         rows += front_tools()
     if "packages" not in skip:
@@ -690,6 +688,9 @@ def run_round(version, skip=(), installation_run=None, fixed=(), fuzz_seconds=FU
         rows += front_fuzzing(fuzz_seconds, fuzz_seed)
     if "service" not in skip:
         rows += front_service(service_seconds, fuzz_seed)
+    # Last: a hosted machine can take long to come, and nothing here waits.
+    if "installation" not in skip:
+        rows += front_installation(installation_run)
     return {
         "version": version,
         "commit": git("rev-parse", "HEAD"),
