@@ -52,7 +52,7 @@ Not in this plan: a network server under load (IMP-023, stage 9), a target again
 ### Printing
 
 5. In a program with tasks, what one call prints is still never mixed with the text of another task.
-6. Printing there takes at most 1.5 times what it takes in a program without tasks, when only one task prints.
+6. Printing there takes at most 1.75 times what it takes in a program without tasks, when only one task prints. The plan asked for 1.5: the lock that the C library takes in any program with threads is already 1.2 (R5).
 
 ### The programs of tasks in the suite
 

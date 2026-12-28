@@ -987,11 +987,11 @@ impl FnEmitter<'_> {
                         }
                     }
                 }
-                if *newline {
-                    self.line("grz_print_nl();");
-                }
-                if whole {
-                    self.line("GRZ_LINE_END();");
+                match (*newline, whole) {
+                    (true, true) => self.line("grz_line_end_nl();"),
+                    (true, false) => self.line("grz_print_nl();"),
+                    (false, true) => self.line("GRZ_LINE_END();"),
+                    (false, false) => {}
                 }
                 String::new()
             }

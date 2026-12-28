@@ -7,7 +7,7 @@ version: v0.7.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-28T00:29:53'
-updated_at: '2026-12-28T00:50:30'
+updated_at: '2026-12-28T00:59:10'
 session_id: null
 tags: []
 supersedes: null
@@ -21,7 +21,9 @@ backlog_items:
 spec_dir: specs/035-measures
 milestones:
 - name: The lock
-  done: false
+  done: true
+  done_at: '2026-12-28'
+  by: LeviGuilherme
 - name: Printing
   done: false
 - name: The programs of tasks
@@ -39,6 +41,9 @@ status_log:
   by: LeviGuilherme
   status: in_progress
   note: Approved by the owner on 2026-12-28
+- at: '2026-12-28T00:59:10'
+  by: LeviGuilherme
+  note: 'Milestone ''The lock'' completed: 28 to 37 ns with four tasks, Go 62 ns; the longest wait is Go''s'
 ---
 
 The complete detail lives in `specs/035-measures/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.

@@ -1058,14 +1058,24 @@ typedef struct grz_own {
 #define grz_err_count (GRZ_OWN->err_count)
 #define GRZ_LINE_BEGIN() ((void)GRZ_OWN->printing++)
 #define GRZ_LINE_END() grz_line_end()
+static inline void grz_print_nl(void);
+/* The mark comes after the text, and who flushes takes it before: so no text
+ * is left without one. To write what the threads share costs more than to read
+ * it, and it is mostly there. */
+static void grz_out_write(const void *p, size_t n) {
+    fwrite(p, 1, n, stdout);
+    if (!atomic_load(&grz_out_pending)) atomic_store(&grz_out_pending, true);
+}
 static void grz_line_write(grz_own_t *own) {
-    if (own->line_len > 0) fwrite(own->more ? own->more : own->line, 1, own->line_len, stdout);
+    if (own->line_len == 0) return;
+    grz_out_write(own->more ? own->more : own->line, own->line_len);
     own->line_len = 0;
 }
 static void grz_line_end(void) {
     grz_own_t *own = GRZ_OWN;
     if (--own->printing > 0) return;
     grz_line_write(own);
+    if (!own->more) return;
     free(own->more);
     own->more = NULL;
     own->more_cap = 0;
@@ -1078,7 +1088,7 @@ static void grz_line_add(grz_own_t *own, const void *p, size_t n) {
         if (!more) {
             /* With no memory left, the line is written in parts. */
             grz_line_write(own);
-            fwrite(p, 1, n, stdout);
+            grz_out_write(p, n);
             return;
         }
         if (!own->more) memcpy(more, own->line, own->line_len);
@@ -1087,6 +1097,19 @@ static void grz_line_add(grz_own_t *own, const void *p, size_t n) {
     }
     memcpy((own->more ? own->more : own->line) + own->line_len, p, n);
     own->line_len += n;
+}
+/* The end of a `println`: most lines have room for one byte more. */
+static inline void grz_line_end_nl(void) {
+    grz_own_t *own = GRZ_OWN;
+    if (own->sink || own->printing != 1 || own->more || own->line_len == sizeof own->line) {
+        grz_print_nl();
+        grz_line_end();
+        return;
+    }
+    own->line[own->line_len] = '\n';
+    own->printing = 0;
+    grz_out_write(own->line, own->line_len + 1);
+    own->line_len = 0;
 }
 #if defined(GRZ_SUPERVISED)
 #define GRZ_LIVE(node, end, value)                 \
@@ -1114,24 +1137,33 @@ static __attribute__((unused)) void grz_own_end(void) {
 #endif
 #endif
 static inline void grz_out(const void *p, size_t n) {
-    if (grz_sink) {
-        grz_sink->need = n > SIZE_MAX - grz_sink->need ? SIZE_MAX : grz_sink->need + n;
-        if (grz_sink->full || n > grz_sink->cap - grz_sink->len) {
-            grz_sink->full = true;
+#if defined(GRZ_TASKS)
+    /* Asked for once: each time is a call. */
+    grz_own_t *own = GRZ_OWN;
+    grz_sink_t *sink = own->sink;
+#else
+    grz_sink_t *sink = grz_sink;
+#endif
+    if (sink) {
+        sink->need = n > SIZE_MAX - sink->need ? SIZE_MAX : sink->need + n;
+        if (sink->full || n > sink->cap - sink->len) {
+            sink->full = true;
             return;
         }
-        if (n > 0) memcpy(grz_sink->data + grz_sink->len, p, n);
-        grz_sink->len += n;
+        if (n > 0) memcpy(sink->data + sink->len, p, n);
+        sink->len += n;
         return;
     }
-    grz_out_pending = true;
 #if defined(GRZ_TASKS)
-    if (GRZ_OWN->printing > 0) {
-        if (n > 0) grz_line_add(GRZ_OWN, p, n);
+    if (own->printing > 0) {
+        if (n > 0) grz_line_add(own, p, n);
         return;
     }
-#endif
+    if (n > 0) grz_out_write(p, n);
+#else
+    grz_out_pending = true;
     if (n > 0) fwrite(p, 1, n, stdout);
+#endif
 }
 /* The decimal digits of a number, two at a time, at the end of `b`, and
  * where they start. */
@@ -1477,10 +1509,14 @@ static inline grz_sl_u8 *grz_args(int argc, char **argv, size_t *n) {
     return args;
 }
 static inline void grz_flush_pending(void) {
+#if defined(GRZ_TASKS)
+    if (atomic_load(&grz_out_pending) && atomic_exchange(&grz_out_pending, false)) fflush(stdout);
+#else
     if (grz_out_pending) {
         fflush(stdout);
         grz_out_pending = false;
     }
+#endif
 }
 
 /* One line of `in` into `buf`, without the line break. A line longer than the

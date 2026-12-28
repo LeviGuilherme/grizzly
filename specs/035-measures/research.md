@@ -20,7 +20,7 @@ The third line is the choice: half of Go's time with the same longest wait. The 
 
 **R4. The orders of a test.** With `--schedules` there is one thread, and the next task is drawn at each operation that others can see. Freeing a lock is one of them already, so a task that arrives first is one more order to try. The 1 ms is of the virtual clock.
 
-**R5. Printing.** With tasks, what one call prints is joined in a buffer of the task and written at once. For `io.println("{i}")`, 5 million times to a file that throws it away, that is 0.22 s against 0.08 s. The parts to look at: finding what belongs to the task at each piece, the copy, and the lock of the C library at each write.
+**R5. Printing.** With tasks, what one call prints is joined in a buffer of the task and written at once. For `io.println("{i}")`, 5 million times to a file that throws it away, that is 0.22 s against 0.08 s. Three parts made it slow: the place of what belongs to the task was asked for up to nine times a line, the mark that says there is text to flush was written each time by an operation of all the threads, and the end of the line was a piece of its own. Without them it is 0.145 s, 1.7 times. What is left is mostly the lock of the C library: the same loop in C takes 0.05 s, and 0.10 s once the program has had a second thread.
 
 **R6. The suite.** `bench/run.py` asks for a version in C of each program and gives ratios to it. C has no tasks, and a version with threads would compare something else, so a program of tasks names Go as its reference.
 
