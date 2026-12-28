@@ -1591,10 +1591,26 @@ static inline size_t grz_read_ahead(FILE *in, grz_sl_u8 buf, int *all) {
     return n;
 }
 #endif
+/* Before a line of the standard input, with the file locked. When the line is
+ * already in the buffer nobody waits for it, and what was written may stay
+ * where it is: a program that answers a file of commands would write each
+ * answer by itself. */
+static inline void grz_before_line(void) {
+#if !defined(GRZ_TASKS)
+    if (!grz_out_pending) return;
+#endif
+#if defined(GRZ_AHEAD)
+    size_t n = GRZ_AHEAD(stdin);
+    if (n > 0 && memchr(GRZ_AHEAD_AT(stdin), '\n', n)) return;
+#endif
+    grz_flush_pending();
+    GRZ_IN_SYSTEM();
+}
 static grz_sl_u8 grz_read_line_from(FILE *in, grz_sl_u8 buf, bool *over, bool *ascii) {
     size_t n = 0;
     int c, all = 0;
     GRZ_LOCK(in);
+    if (in == stdin) grz_before_line();
 #if defined(GRZ_AHEAD)
     n = grz_read_ahead(in, buf, &all);
 #endif
@@ -1610,9 +1626,7 @@ static grz_sl_u8 grz_read_line_from(FILE *in, grz_sl_u8 buf, bool *over, bool *a
     return r;
 }
 static grz_sl_u8 grz_read_line_sl(grz_sl_u8 buf) {
-    grz_flush_pending();
     bool over = false, ascii;
-    GRZ_IN_SYSTEM();
     grz_sl_u8 r = grz_read_line_from(stdin, buf, &over, &ascii);
     if (ascii) return r;
     size_t i = 0;
@@ -1716,7 +1730,11 @@ static inline void grz_drop_grz_file(grz_file *file) {
  * line is a decimal number within [min, max]. The end of the input is trap
  * `input`. */
 static int grz_read_line(char *buf, size_t size) {
-    GRZ_IN_SYSTEM();
+    {
+        GRZ_LOCK(stdin);
+        grz_before_line();
+        GRZ_UNLOCK(stdin);
+    }
 #if defined(GRZ_CONSOLE)
     /* A console is read through the same reader as `io.read_line`, so both
      * take their bytes from one place; a line longer than the buffer is read
@@ -1772,7 +1790,6 @@ static inline int64_t grz_ask_s(const char *q, size_t qn, int64_t min, int64_t m
     char buf[128];
     for (;;) {
         grz_print_text(q, qn);
-        grz_flush_pending();
         if (!grz_read_line(buf, sizeof buf)) grz_trap("input", f, l);
         int neg;
         uint64_t mag;
@@ -1791,7 +1808,6 @@ static inline uint64_t grz_ask_u(const char *q, size_t qn, uint64_t max, const c
     char buf[128];
     for (;;) {
         grz_print_text(q, qn);
-        grz_flush_pending();
         if (!grz_read_line(buf, sizeof buf)) grz_trap("input", f, l);
         int neg;
         uint64_t v;
