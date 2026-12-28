@@ -68,7 +68,7 @@ Check the program and stop. It's the fastest command, because it doesn't call th
 | --- | --- |
 | `--all-targets` | Check once for each target in the project file |
 | `--all-options` | Checks each Boolean option on and off |
-| `--traps` | Lists places where the program can still stop with a trap |
+| `--traps` | Lists places where the program can still stop with a trap; in a folder, warns about the files the program does not import, which were left out |
 | `--unsafe` | Lists each `unsafe` of the program and dependencies, and each line of the `.bind.toml` files |
 | `--docs` | Points out public items without documentation |
 | `--deny-warnings` | Ends with an error if there is any warning, such as those of `--docs` |
