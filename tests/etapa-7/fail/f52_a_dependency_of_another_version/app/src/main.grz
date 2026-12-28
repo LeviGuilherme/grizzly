@@ -1,0 +1,9 @@
+// The version a dependency asks for counts too, and the error is in its own
+// project file (Chapter 14).
+//
+// expect-error: E0310 @ ansi/grizzly.toml:4
+// expect-errors: 1
+import ansi;
+
+void main() {
+}

@@ -1,0 +1,8 @@
+[package]
+name = "probe"
+version = "0.1.0"
+color = "blue"
+grizzly = "99.1"
+
+[surprise]
+x = 1

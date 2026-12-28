@@ -7,7 +7,7 @@ version: v0.7.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-27T20:25:45'
-updated_at: '2026-12-28T00:03:59'
+updated_at: '2026-12-28T00:05:46'
 session_id: null
 tags: []
 supersedes: null
@@ -29,7 +29,9 @@ milestones:
   done_at: '2026-12-28'
   by: LeviGuilherme
 - name: The version of the project
-  done: false
+  done: true
+  done_at: '2026-12-28'
+  by: LeviGuilherme
 - name: The C compiler
   done: false
 - name: Docs and close
@@ -49,6 +51,9 @@ status_log:
 - at: '2026-12-28T00:03:59'
   by: LeviGuilherme
   note: 'Milestone ''The path of the program'' completed: std.process, asked outside a stack that does not grow; tests/place.rs'
+- at: '2026-12-28T00:05:46'
+  by: LeviGuilherme
+  note: 'Milestone ''The version of the project'' completed: E0310, before any other error of the file'
 ---
 
 The complete detail lives in `specs/034-the-command/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.

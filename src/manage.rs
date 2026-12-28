@@ -74,7 +74,10 @@ pub fn files(name: &str, lib: bool, container: bool) -> Vec<(String, String)> {
     let mut out = vec![
         (
             PROJECT_FILE.to_string(),
-            format!("[package]\nname = \"{name}\"\nversion = \"0.1.0\"\n"),
+            format!(
+                "[package]\nname = \"{name}\"\nversion = \"0.1.0\"\ngrizzly = \"{}\"\n",
+                project::this_grizzly()
+            ),
         ),
         (LOCK_FILE.to_string(), deps::lock_text(&Default::default())),
         (".gitignore".to_string(), "/build/\n".to_string()),

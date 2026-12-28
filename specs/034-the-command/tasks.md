@@ -10,8 +10,8 @@
 - [x] T003 `src/std/decl/process.grz`, `src/rt/grz_rt.h` and the emission (R1, R2)
 
 ## Phase 3: The version of the project (M3)
-- [ ] T004 Cases of rules 6 to 11 in `tests/packages.rs`, seen failing
-- [ ] T005 `src/project.rs`, `src/deps.rs` and `src/manage.rs`: the field and `E0310` (R3)
+- [x] T004 Cases of rules 6 to 11 in `tests/packages.rs`, seen failing
+- [x] T005 `src/project.rs`, `src/deps.rs` and `src/manage.rs`: the field and `E0310` (R3)
 
 ## Phase 4: The C compiler (M4)
 - [ ] T006 Cases of rules 12 to 18, seen failing, with a local server and a false toolchain
