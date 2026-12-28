@@ -755,6 +755,22 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_measures
 - **Description**: Five million lines take 0.22 s in a program that uses std.task and 0.08 s in one that does not, because each call joins its text in a buffer of the task before it is written.
 
+### IMP-098: The two programs of tasks of the book were four and eleven times behind Go
+- **Priority**: high
+- **Epic**: EPIC-007
+- **Status**: open
+- **Found**: 2026-12-28, plan grizzly_measures
+- **Plan**: -
+- **Description**: Found by the programs of IMP-022. A select with a limit of time called a thread each time it waited; each line read wrote out what was pending and lent the thread, though the line was already in the buffer; a task that waited at a channel was called to try again, not with its value; and the only task of a thread was taken by another. The counter server went from 1.15 s to 0.27 s (Go 0.29) and the sensor pipeline from 9.6 s to 1.3 s (Go 0.75). A program without tasks that answers a file of commands is ten times faster too.
+
+### IMP-099: Several tasks at one small channel, as fast as Go's
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: open
+- **Found**: 2026-12-28, plan grizzly_measures, sensor_pipeline
+- **Plan**: -
+- **Description**: Two tasks that send to one channel of 4 take 1.7 times Go's time with four processors, and the same time with one or two: the tasks spread over the threads and meet at the lock of the channel. To look for work for 5 microseconds and not 20 gives 1.6 times and makes short tasks slower.
+
 ## Adjustments
 
 ### ADJ-004: Remove the Rust compiler after the translation release

@@ -18,6 +18,10 @@ built into the C version, every `.cpp` file into the C++ one, every `.go` file
 into the Go one; Rust finds its modules from `<name>.rs`; Grizzly builds the
 folder from `main.grz` when there is one.
 
+The programs of bench/tasks start tasks, which C does not have: each is
+written in Grizzly and in Go, and Go takes the place of C in what is said here.
+They have a table of their own.
+
 Besides time, each version reports its peak resident memory (the median over
 its runs, left out on Windows), the size of its executable as built, the median
 time of three builds from a clean folder, the spread of its run times (the
@@ -53,6 +57,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 PROGRAMS = HERE / "programs"
+TASKS = HERE / "tasks"
+LABEL = {"c": "C", "go": "Go"}  # what a reference is called in a table
 RESULTS = HERE / "results"
 SLOWER_BY = 0.05  # a ratio that grows by more than this, and more than the noise, is marked
 SHORT_RUN = 0.1  # seconds; a median below this is too short to measure well
@@ -138,7 +144,14 @@ def blood_installed() -> bool:
     return True
 
 
-def versions_for(tools: dict[str, list[str]]) -> list[Version]:
+def programs_in(folder: Path, only: str | None) -> list[Path]:
+    return sorted(p for p in folder.iterdir() if p.is_dir() and (not only or only in p.name))
+
+
+def versions_for(tools: dict[str, list[str]], reference: str = "c") -> list[Version]:
+    """The versions of a program, its reference first."""
+    if reference == "go":
+        return [Version("go", "go"), Version("grizzly", "grz")]
     found = [Version("c", "c"), Version("grizzly", "grz")]
     if "cxx" in tools:
         found.append(Version("cpp", "cpp"))
@@ -386,9 +399,10 @@ def run_once(exe: Path, stdin: bytes) -> Run:
 def measure(program: Path, versions: list[Version], runs: int, quick: bool) -> None:
     stdin = make_input(program, quick)
     outputs = {v.lang: hashlib.sha256(run_once(v.exe, stdin).stdout).hexdigest() for v in versions}
-    differ = [lang for lang, h in outputs.items() if h != outputs["c"]]
+    reference = versions[0].lang
+    differ = [lang for lang, h in outputs.items() if h != outputs[reference]]
     if differ:
-        raise RuntimeError(f"{program.name}: the output of {', '.join(differ)} differs from C's")
+        raise RuntimeError(f"{program.name}: the output of {', '.join(differ)} differs from {LABEL[reference]}'s")
     if quick:
         return
     for _ in range(runs):
@@ -404,14 +418,14 @@ def seconds(x: float) -> str:
     return f"{x:.3f}" if x >= 0.01 or x == 0 else f"{x:.4f}"
 
 
-def row_for(program: Path, v: Version, c_median: float) -> dict:
+def row_for(program: Path, v: Version, reference: str, median: float) -> dict:
     """The measures of one version, as kept in the JSON report."""
     med, iqr = median_iqr(v.times)
     return {
         "lang": v.lang,
         "median_s": med,
         "iqr_s": iqr,
-        "ratio_c": med / c_median if c_median else 0.0,
+        f"ratio_{reference}": med / median if median else 0.0,
         "spread": max(v.times) / med if med else 0.0,
         "peak_kb": statistics.median(v.peaks_kb) if v.peaks_kb else None,
         "size_bytes": v.exe.stat().st_size if v.exe else None,
@@ -420,29 +434,40 @@ def row_for(program: Path, v: Version, c_median: float) -> dict:
     }
 
 
-def suite(tools: dict[str, list[str]], programs: list[Path], runs: int, quick: bool) -> list[dict]:
+def suite(tools: dict[str, list[str]], programs: list[Path], runs: int, quick: bool,
+          reference: str = "c") -> list[dict]:
     """Builds, checks and times every program; raises RuntimeError when a build
     fails or the outputs differ."""
     launcher(tools["cc"])
     results = []
     with tempfile.TemporaryDirectory() as tmp:
         for program in programs:
-            versions = written(program, versions_for(tools))
+            versions = written(program, versions_for(tools, reference))
             build_all(program, versions, tools, Path(tmp), 1 if quick else BUILDS)
             measure(program, versions, runs, quick)
             if quick:
                 print(f"ok    {program.name}: {len(versions)} versions agree")
                 continue
-            c_median = median_iqr(next(v for v in versions if v.lang == "c").times)[0]
+            median = median_iqr(versions[0].times)[0]
             rows = []
             for v in versions:
-                row = row_for(program, v, c_median)
+                row = row_for(program, v, reference, median)
                 if row["median_s"] < SHORT_RUN and program.name not in MEANT_SHORT:
                     print(f"warning: {program.name} ({v.lang}) runs for {row['median_s'] * 1000:.0f} ms, "
                           "too short to measure well")
                 rows.append(row)
             results.append({"name": program.name, "rows": rows})
     return results
+
+
+def tasks(tools: dict[str, list[str]], only: str | None, runs: int, quick: bool) -> list[dict]:
+    """The programs of tasks beside Go's; none when Go is not installed."""
+    programs = programs_in(TASKS, only)
+    if "go" not in tools:
+        if programs:
+            print(f"left out, they need Go: {', '.join(p.name for p in programs)}")
+        return []
+    return suite(tools, programs, runs, quick, "go")
 
 
 def tools_report(tools: dict[str, list[str]]) -> dict[str, str | None]:
@@ -460,31 +485,32 @@ def kb(x: float | None) -> str:
     return "-" if x is None else f"{x:.0f}"
 
 
-def table(results: list[dict], compare: dict | None) -> str:
-    old = {p["name"]: {r["lang"]: r for r in p["rows"]} for p in (compare or {}).get("programs", [])}
-    head = ("| Program | Version | Median (s) | IQR (s) | / C | Spread | Peak (KB) | Size (KB) "
+def table(results: list[dict], compare: dict | None, reference: str = "c") -> str:
+    kept, ratio, label = "programs" if reference == "c" else "tasks", f"ratio_{reference}", LABEL[reference]
+    old = {p["name"]: {r["lang"]: r for r in p["rows"]} for p in (compare or {}).get(kept, [])}
+    head = (f"| Program | Version | Median (s) | IQR (s) | / {label} | Spread | Peak (KB) | Size (KB) "
             "| Build (s) | Lines |")
     if compare:
-        head += " / C before | |"
+        head += f" / {label} before | |"
     lines = [head, "|" + " --- |" * (head.count("|") - 1)]
     for p in results:
         for r in p["rows"]:
             size = r.get("size_bytes")
             build_s = r.get("build_s")
             row = (f"| {p['name']} | {r['lang']} | {seconds(r['median_s'])} | {seconds(r['iqr_s'])} "
-                   f"| {r['ratio_c']:.2f} | {r.get('spread', 0):.2f} | {kb(r.get('peak_kb'))} "
+                   f"| {r[ratio]:.2f} | {r.get('spread', 0):.2f} | {kb(r.get('peak_kb'))} "
                    f"| {kb(size / 1024 if size is not None else None)} "
                    f"| {'-' if build_s is None else f'{build_s:.2f}'} | {r.get('lines', '-')} |")
             if compare:
                 was = old.get(p["name"], {}).get(r["lang"])
-                c_now = next(x for x in p["rows"] if x["lang"] == "c")
-                c_was = old.get(p["name"], {}).get("c")
+                now = next(x for x in p["rows"] if x["lang"] == reference)
+                before = old.get(p["name"], {}).get(reference)
                 mark = ""
-                if was and c_was and r["lang"] == "grizzly" and regressed(
-                        was["ratio_c"], was["iqr_s"] + c_was["iqr_s"], was["median_s"],
-                        r["ratio_c"], r["iqr_s"] + c_now["iqr_s"], r["median_s"]):
+                if was and before and r["lang"] == "grizzly" and regressed(
+                        was[ratio], was["iqr_s"] + before["iqr_s"], was["median_s"],
+                        r[ratio], r["iqr_s"] + now["iqr_s"], r["median_s"]):
                     mark = "slower"
-                row += f" {was['ratio_c']:.2f} | {mark} |" if was else " - | |"
+                row += f" {was[ratio]:.2f} | {mark} |" if was else " - | |"
             lines.append(row)
     return "\n".join(lines)
 
@@ -529,9 +555,9 @@ def main(argv: list[str]) -> int:
             print(f"error: {args.compare} was measured with another C compiler", file=sys.stderr)
             return 1
 
-    programs = sorted(p for p in PROGRAMS.iterdir() if p.is_dir() and (not args.only or args.only in p.name))
     try:
-        results = suite(tools, programs, args.runs, args.quick)
+        results = suite(tools, programs_in(PROGRAMS, args.only), args.runs, args.quick)
+        of_tasks = tasks(tools, args.only, args.runs, args.quick)
     except RuntimeError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
@@ -546,9 +572,12 @@ def main(argv: list[str]) -> int:
         "tools": tools_report(tools),
         "runs": args.runs,
         "programs": results,
+        "tasks": of_tasks,
     }
     print(f"machine: {report['machine']}")
     text = table(results, compare)
+    if of_tasks:
+        text += f"\n\nPrograms of tasks, beside Go's:\n\n{table(of_tasks, compare, 'go')}"
     print(text)
     if args.save:
         RESULTS.mkdir(exist_ok=True)

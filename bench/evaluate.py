@@ -229,6 +229,26 @@ def noise_of(row: dict) -> float:
     return row["iqr_s"] / row["median_s"] if row.get("median_s") else 0.0
 
 
+# What a program of tasks is held to beside Go: there is no target yet
+# (specs/performance-path.md), so being behind is a weak point and no more.
+TASK_MEASURES = [("median_s", "time", True), ("peak_kb", "peak memory", False)]
+
+
+def behind_go(of_tasks: list[dict]) -> list[dict]:
+    """The weak points of the programs of tasks."""
+    found = []
+    for p in of_tasks:
+        rows = {r["lang"]: r for r in p["rows"]}
+        g, go = rows["grizzly"], rows["go"]
+        for key, name, noisy in TASK_MEASURES:
+            if g.get(key) is None or go.get(key) is None:
+                continue
+            if worse(g[key], go[key], noise_of(g) + noise_of(go) if noisy else 0.0):
+                found.append({"kind": "measure", "measure": name, "program": p["name"], "against": "go",
+                              "grizzly": g[key], "other": go[key]})
+    return found
+
+
 def weak_points(results: list[dict], safety_result: dict, checks: dict, targets: tuple[float, float],
                 incremental_s: dict[str, float] | None = None) -> list[dict]:
     """The weak points by the rule of the evaluation: on each measure, Grizzly
@@ -362,6 +382,16 @@ def report_text(report: dict) -> str:
         "",
         grid(results, lambda r: f"{r['median_s'] * 1000:.2f} ms, {run.kb(r.get('peak_kb'))} KB", starts),
         "",
+        *([
+            "## Tasks",
+            "",
+            "Median time in seconds, the ratio to Go in parentheses and the peak memory in KB. Go has no target to "
+            "meet here.",
+            "",
+            grid(report["tasks"], lambda r: f"{run.seconds(r['median_s'])} ({r['ratio_go']:.2f}), "
+                                            f"{run.kb(r.get('peak_kb'))} KB"),
+            "",
+        ] if report.get("tasks") else []),
         "## Safety",
         "",
         "`compile`: refused by the compiler at the line of the defect (`compile, other line`: at another line); "
@@ -472,9 +502,10 @@ def main(argv: list[str]) -> int:
         print("error: no C compiler (set CC or install clang)", file=sys.stderr)
         return 1
     program_target, loop_target = read_targets(TECH_SPEC.read_text(encoding="utf-8"))
-    programs = sorted(p for p in run.PROGRAMS.iterdir() if p.is_dir() and (not args.only or args.only in p.name))
+    programs = run.programs_in(run.PROGRAMS, args.only)
     try:
         results = run.suite(tools, programs, args.runs, args.quick)
+        of_tasks = run.tasks(tools, args.only, args.runs, args.quick)
     except RuntimeError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
@@ -494,6 +525,7 @@ def main(argv: list[str]) -> int:
         "tools": run.tools_report(tools),
         "runs": args.runs,
         "programs": results,
+        "tasks": of_tasks,
         "safety": safety_result,
         "checks": checks,
         "targets": {"program": program_target, "proven_loop": loop_target},
@@ -508,7 +540,7 @@ def main(argv: list[str]) -> int:
     else:
         report["incremental"] = {}
     report["weak_points"] = weak_points(results, safety_result, checks, (program_target, loop_target),
-                                        report["incremental"])
+                                        report["incremental"]) + behind_go(of_tasks)
     text = report_text(report)
     print(text)
     if args.save:

@@ -145,5 +145,22 @@ class Report(unittest.TestCase):
         self.assertIn("| modules | 0.05 | 0.10 |", evaluate.report_text(report))
 
 
+class BehindGo(unittest.TestCase):
+    def results(self, time, peak):
+        go = {"lang": "go", "median_s": 1.0, "iqr_s": 0.0, "ratio_go": 1.0, "peak_kb": 1000}
+        return [{"name": "p", "rows": [go, {**go, "lang": "grizzly", "median_s": time, "ratio_go": time,
+                                            "peak_kb": peak}]}]
+
+    def test_time_and_memory(self):
+        found = evaluate.behind_go(self.results(1.2, 2000))
+        self.assertEqual([(w["measure"], w["against"]) for w in found], [("time", "go"), ("peak memory", "go")])
+
+    def test_level_or_ahead(self):
+        self.assertEqual(evaluate.behind_go(self.results(1.04, 900)), [])
+
+    def test_without_a_peak(self):
+        self.assertEqual(evaluate.behind_go(self.results(1.0, None)), [])
+
+
 if __name__ == "__main__":
     unittest.main()

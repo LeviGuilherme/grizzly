@@ -7,7 +7,7 @@ version: v0.7.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-28T00:29:53'
-updated_at: '2026-12-28T00:59:10'
+updated_at: '2026-12-28T01:10:30'
 session_id: null
 tags: []
 supersedes: null
@@ -25,7 +25,9 @@ milestones:
   done_at: '2026-12-28'
   by: LeviGuilherme
 - name: Printing
-  done: false
+  done: true
+  done_at: '2026-12-28'
+  by: LeviGuilherme
 - name: The programs of tasks
   done: false
 - name: The generator
@@ -44,6 +46,9 @@ status_log:
 - at: '2026-12-28T00:59:10'
   by: LeviGuilherme
   note: 'Milestone ''The lock'' completed: 28 to 37 ns with four tasks, Go 62 ns; the longest wait is Go''s'
+- at: '2026-12-28T01:10:30'
+  by: LeviGuilherme
+  note: 'Milestone ''Printing'' completed: From 2.7 to 1.7 times a program without tasks; the lock of the C library is most of what is left'
 ---
 
 The complete detail lives in `specs/035-measures/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.

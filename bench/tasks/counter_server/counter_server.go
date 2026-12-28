@@ -1,6 +1,7 @@
 // The counter server of Chapter 27 of the book: one goroutine reads and
 // understands the commands, and main has the values and answers. The input is
-// ready from the start, so it works as fast as it can.
+// ready from the start, so it works as fast as it can, and an empty line ends
+// it too.
 package main
 
 import (
@@ -122,7 +123,7 @@ func read(output chan<- command) {
 	for input.Scan() {
 		c, err := parse(input.Text())
 		if err == errEmpty {
-			continue
+			return
 		}
 		if err != nil {
 			os.Stdout.WriteString(err.Error() + "\n")
