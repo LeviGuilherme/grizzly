@@ -20,11 +20,12 @@
     };
 
     // A name that is not a word of the language: a function before `(`,
-    // otherwise a variable.
+    // with or without generic parameters between, otherwise a variable.
     var WORDS = [KEYWORDS.keyword, KEYWORDS.control, KEYWORDS.literal, KEYWORDS.type, KEYWORDS.built_in]
         .join(" ").split(" ");
     var NOT_A_WORD = "\\b(?!(?:" + WORDS.join("|") + ")\\b)";
-    var FUNCTION = new RegExp(NOT_A_WORD + "[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()");
+    var GENERICS = "<(?:[\\w\\s,:+.?*\\[\\]]|<[\\w\\s,:+.?*\\[\\]]*>)*>";
+    var FUNCTION = new RegExp(NOT_A_WORD + "[A-Za-z_][A-Za-z0-9_]*(?=\\s*(?:" + GENERICS + "\\s*)?\\()");
     var TYPE = new RegExp(NOT_A_WORD + "(?:[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*|[A-Z])\\b");
     var VARIABLE = new RegExp(NOT_A_WORD + "[A-Za-z_][A-Za-z0-9_]*\\b");
 

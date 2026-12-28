@@ -36,7 +36,10 @@
 (var_declaration name: (identifier) @variable)
 (field_init field: (identifier) @property)
 (postfix_expression member: (identifier) @property)
-(variant name: (identifier) @constant)
+; A variant with data is colored as a function, one without as a constant.
+(variant name: (identifier) @function . "(")
+(variant name: (identifier) @constant .)
+(variant name: (identifier) @constant . "=")
 
 [
   "import" "as" "struct" "enum" "type" "interface" "extend" "pool" "fn"

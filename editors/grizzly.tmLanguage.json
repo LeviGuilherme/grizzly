@@ -35,6 +35,9 @@
           "include": "#imports"
         },
         {
+          "include": "#type-declarations"
+        },
+        {
           "include": "#keywords"
         },
         {
@@ -242,7 +245,7 @@
           "match": "\\.\\."
         },
         {
-          "match": "(\\.)\\s*([A-Z][A-Za-z0-9_]*)\\b",
+          "match": "(\\.)\\s*([A-Z][A-Za-z0-9_]*)\\b(?!\\s*\\()",
           "captures": {
             "1": {
               "name": "punctuation.separator.dot-access.grizzly"
@@ -273,6 +276,107 @@
               "name": "variable.other.member.grizzly"
             }
           }
+        }
+      ]
+    },
+    "type-declarations": {
+      "patterns": [
+        {
+          "comment": "A struct, enum, interface or extend: in its body, any name before `(` is a function, a variant with data included.",
+          "begin": "\\b(?:struct|enum|interface|extend)\\b",
+          "end": "(?<=\\})|(?=;)",
+          "beginCaptures": {
+            "0": {
+              "name": "storage.type.grizzly"
+            }
+          },
+          "patterns": [
+            {
+              "begin": "\\{",
+              "end": "\\}",
+              "patterns": [
+                {
+                  "include": "#type-body"
+                }
+              ]
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        }
+      ]
+    },
+    "type-body": {
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "comment": "The body of a method.",
+          "begin": "\\{",
+          "end": "\\}",
+          "patterns": [
+            {
+              "include": "#groups"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "comment": "The value of a field or variant, where a type before `(` is a conversion.",
+          "begin": "=",
+          "end": "(?=[,;}])",
+          "beginCaptures": {
+            "0": {
+              "name": "keyword.operator.assignment.grizzly"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#groups"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "name": "entity.name.function.grizzly",
+          "match": "\\b[A-Z][A-Za-z0-9_]*(?=\\s*(?:<(?:[\\w\\s,:+.?*\\[\\]]|<[\\w\\s,:+.?*\\[\\]]*>)*>\\s*)?\\()"
+        },
+        {
+          "include": "#expression"
+        }
+      ]
+    },
+    "groups": {
+      "patterns": [
+        {
+          "begin": "\\{",
+          "end": "\\}",
+          "patterns": [
+            {
+              "include": "#groups"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "\\(",
+          "end": "\\)",
+          "patterns": [
+            {
+              "include": "#groups"
+            },
+            {
+              "include": "#expression"
+            }
+          ]
         }
       ]
     },
@@ -336,7 +440,7 @@
         },
         {
           "name": "entity.name.function.grizzly",
-          "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()"
+          "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*(?:<(?:[\\w\\s,:+.?*\\[\\]]|<[\\w\\s,:+.?*\\[\\]]*>)*>\\s*)?\\()"
         }
       ]
     },

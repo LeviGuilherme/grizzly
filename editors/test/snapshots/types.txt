@@ -31,13 +31,13 @@ pub	storage.modifier.grizzly
 enum	storage.type.grizzly
 Shape	entity.name.type.grizzly
 {	-
-Circle	entity.name.type.grizzly
+Circle	entity.name.function.grizzly
 (	-
 f32	storage.type.built-in.primitive.grizzly
 radius	variable.other.readwrite.grizzly
 )	-
 ,	punctuation.separator.grizzly
-Square	entity.name.type.grizzly
+Square	entity.name.function.grizzly
 (	-
 f32	storage.type.built-in.primitive.grizzly
 side	variable.other.readwrite.grizzly
@@ -76,7 +76,8 @@ read	entity.name.function.grizzly
 ref	storage.modifier.grizzly
 Self	storage.type.self.grizzly
 self	variable.other.readwrite.grizzly
-) {	-
+)	-
+{	-
 return	keyword.control.grizzly
 self	variable.other.readwrite.grizzly
 .	punctuation.separator.dot-access.grizzly
@@ -156,7 +157,7 @@ shape	variable.other.readwrite.grizzly
 case	keyword.control.grizzly
 Shape	entity.name.type.grizzly
 .	punctuation.separator.dot-access.grizzly
-Circle	variable.other.enummember.grizzly
+Circle	entity.name.function.member.grizzly
 (	-
 r	variable.other.readwrite.grizzly
 )	-
