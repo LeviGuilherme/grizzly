@@ -118,6 +118,11 @@ impl Checker<'_> {
     /// Forgets the locals from `count` on, of an expression only tried.
     pub(super) fn forget_locals(&mut self, count: usize) {
         self.locals.truncate(count);
+        // A name the tried expression bound (`x is some y`) leaves the
+        // scopes with its local.
+        for scope in &mut self.scopes {
+            scope.retain(|(_, id)| *id < count);
+        }
         self.pools.retain(|_, id| *id < count);
         self.globals.retain(|_, id| *id < count);
     }

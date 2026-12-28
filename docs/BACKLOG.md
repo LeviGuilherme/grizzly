@@ -2681,3 +2681,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-28, this pull request
 - **Description**: Found by the owner on 2026-12-27: grizzly check --traps on a folder whose main.grz does not import another file says 0 places can trap, which reads as if the whole folder were safe. It warns of the .grz files of the folder that the program does not import, as text and as a message in JSON. A folder with no main.grz gives an error that says so and names the program of one file in it, for every command, instead of cannot read main.grz.
+
+### BUG-073: The editor's server stops when a name is bound inside an argument that is only tried
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-28
+- **Plan**: -
+- **Closed**: 2026-12-28, forget_locals takes the names out of the scopes; tests/editor.rs a_name_bound_in_a_tried_argument_is_forgotten
+- **Description**: Found on 2026-12-28 by the editor's test a_broken_program_is_answered on tests/etapa-7/trap/t20_a_stuck_supervised_group.grz, with the text between the call's parenthesis and the next statement removed: workers.start(hile (workers.failed() is some info) {. To find the types of a generic call the checker tries each argument and then forgets the locals the try made, but the name that 'is some info' bound stayed in the scopes, pointing past the end of the locals; the completion that lists the visible names then stopped the compiler (index out of bounds in Checker::visible). The places the test asks come from the length of the text and the position of the file in the list, so a new acceptance case moved them and showed the defect. Fix: forget_locals also takes those names out of the scopes; tests/editor.rs has the case.
