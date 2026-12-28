@@ -779,12 +779,13 @@ Um trap é um defeito do programa, e a resposta padrão é parar tudo. Para muit
 
 Um servidor que atende mil clientes, ou um equipamento com várias funções independentes, quer outra coisa: que o defeito numa parte derrube só aquela parte. A ideia tem décadas de uso em centrais telefônicas, com a linguagem Erlang: cada tarefa é isolada, e quem a criou é avisado quando ela falha e decide o que fazer.
 
-Um grupo criado com `task.supervised()` funciona assim:
+Um grupo criado com `task.supervised()` tem um tipo próprio, `task.Supervised`, e funciona assim:
 
 ```c,grizzly
 void main() {
     Channel<Reading, 4> readings = {};
-    task.Group workers = task.supervised();
+    Sender<Reading> spare = readings.sender();
+    task.Supervised workers = task.supervised();
     workers.start(new_sensor(readings.sender()));
 
     Receiver<Reading> input = readings.receiver();
@@ -805,11 +806,78 @@ void main() {
 }
 ```
 
-Quando uma tarefa de um grupo supervisionado gera um trap, só ela termina. Tudo o que era dela é encerrado como se ela tivesse retornado: os `drop` rodam, as pontas de canal se fecham. `workers.failed()` entrega as informações do trap, as mesmas que o tratador do Capítulo 12 recebe, e o programa decide. Aqui ele cria um sensor novo.
+Quando uma tarefa de um grupo supervisionado gera um trap, só ela termina. A mensagem do trap é escrita como sempre, e o resto do programa continua. Tudo o que era dela é encerrado como se ela tivesse retornado: os `defer` e os `drop` rodam, do último para o primeiro, e as pontas de canal se fecham. Um grupo que ela tivesse criado para de rodar antes de ela terminar.
+
+`workers.failed()` entrega um `task.Failure`, com o tipo do trap em `kind`, o arquivo em `file` e a linha em `line`, e o programa decide. Aqui ele cria um sensor novo. A ponta `spare`, que `main` não usa para enviar, mantém o canal aberto entre um sensor e outro: sem ela, o canal terminaria com o sensor que falhou, e o `select` poderia sair do laço antes de saber da falha. As falhas esperam em fila, na ordem em que aconteceram, e `join` não reclama das que ninguém pediu.
+
+Fora de um `select`, `failed()` espera a próxima falha, e devolve `none` quando todas as tarefas do grupo terminaram. Um laço junta todas as falhas de um trabalho dividido:
+
+```c,grizzly
+import std.io;
+import std.task;
+
+void main() {
+    task.Supervised workers = task.supervised();
+    for (n in 0..4) {
+        Share share = { .among = n };
+        workers.start(share);
+    }
+
+    u32 failures = 0;
+    while (workers.failed() is some info) {
+        io.println("{info.kind} na linha {info.line}");
+        failures += 1;
+    }
+    workers.join();
+    io.println("{failures} de 4 falharam");
+}
+
+struct Share : task.Job {
+    i32 among;
+
+    void run(Self share) {
+        i32 part = 100 / share.among;
+        assert(part > 0);
+    }
+}
+```
+
+```console
+$ grizzly run shares.grz
+trap: div at shares.grz:24
+div na linha 24
+1 de 4 falharam
+```
+
+Dois traps param o programa mesmo num grupo supervisionado. Um é `stack`: uma pilha que acabou não tem lugar para rodar os `drop`. O outro é `deadlock`, que é um defeito do grupo, e não de uma tarefa. Um trap dentro de um `drop` ou de um `defer` que roda por causa de outro trap também para tudo.
 
 O isolamento só é seguro porque a tarefa não divide nada. Por isso um grupo supervisionado só aceita `start`, com valores que passam a ser da tarefa. `spawn`, que empresta variáveis de quem criou o grupo, não compila nele: uma tarefa que morreu no meio de uma alteração deixaria a variável pela metade.
 
+**Não compila**
+
+```c,grizzly
+void main() {
+    i32 total = 0;
+    task.Supervised workers = task.supervised();
+    workers.spawn(() => {
+        total += 1;
+    });
+    workers.join();
+}
+```
+
+```console
+error[E0513]: a supervised group does not lend variables to its tasks
+ --> exemplo.grz:4:13
+  |
+4 |     workers.spawn(() => {
+  |             ^^^^^ a task that fails could leave them half changed
+  help: give the task what it needs, with `start`
+```
+
 Resta um caminho para dados pela metade, que é um `Mutex` alcançado pela tarefa. Se ela falha dentro de um `lock`, a trava fica marcada, e o próximo `lock` nela é um trap `poisoned`. O defeito não se espalha em silêncio.
+
+Saber o que cada tarefa possui tem um preço, pago só pelo programa que chama `task.supervised()`: cada valor com `Drop` entra numa lista enquanto existe. Na maior parte dos programas a diferença não aparece. Num laço que só enche listas ela pode chegar a um décimo do tempo.
 
 Use a supervisão nas fronteiras naturais do programa: uma tarefa por cliente, por sensor, por função do equipamento. Dentro de cada uma, um trap continua sendo o que sempre foi, um defeito a corrigir.
 
@@ -844,7 +912,9 @@ trap: deadlock at sensor-pipeline.grz:71
 
 O escalonador percebe que todas as tarefas de um grupo, e quem espera por elas, estão paradas, e que nada de fora pode acordá-las: nenhum temporizador, nenhuma entrada. Em vez de um programa mudo, você recebe a linha em que a `main` espera e a lista de quem esperava o quê.
 
-A detecção é por grupo. Um grupo travado é encontrado mesmo que o resto do programa continue trabalhando.
+A detecção é por grupo. Um grupo travado é encontrado mesmo que o resto do programa continue trabalhando. Se quem criou o grupo não está no `join`, a linha do trap é a que criou o grupo.
+
+O escalonador só acusa o que tem certeza de que não anda mais. Uma tarefa que ainda pode ser acordada por outra que roda, por um tempo ou por uma entrada não é um `deadlock`, e por isso alguns grupos travados só são encontrados quando o programa inteiro para. O caso mais comum é o de uma tarefa que espera uma trava.
 
 ### Testes com ordens controladas
 
@@ -867,18 +937,19 @@ void counts_every_reading() {
 ```console
 $ grizzly test contador --schedules 1000
 running 1 test
-test contador.counts_every_reading ... FAILED
-
-failures:
-
-contador.counts_every_reading
-    assertion failed at contador.grz:8
+  contador.counts_every_reading ... FAILED
+    assert failed at contador.grz:8: total.get() == 2
     schedule 37 of 1000, seed 4821
+0 passed, 1 failed
 
 $ grizzly test contador --seed 4821
 ```
 
 Com `--schedules`, cada teste roda muitas vezes, e a cada vez as tarefas se alternam em pontos diferentes, escolhidos a partir de uma semente. Quando uma ordem faz o teste falhar, a semente é mostrada, e `--seed` repete exatamente aquela ordem, quantas vezes você precisar. Um defeito que aparecia por sorte passa a aparecer sempre.
+
+Cada execução do comando começa por outra semente, e assim a integração contínua procura em ordens novas a cada vez. Um teste que não usa tarefas roda uma vez só. As ordens são sorteadas: mil delas sem falha são uma boa notícia, e não uma prova.
+
+Nesses testes as tarefas rodam uma de cada vez, e o relógio é de mentira. Quando todas esperam, ele salta para o próximo instante que alguém espera, e um teste com `task.sleep(time.s(30))` termina na hora. O que vem de fora do programa, como a leitura de um arquivo, continua no tempo real. Sem `--schedules` nem `--seed`, o relógio é o de verdade.
 
 ## Comparando
 
@@ -908,6 +979,6 @@ A tabela tem um limite que precisa ser dito. Go tem um escalonador maduro, ajust
 - Travas pegas em ordens opostas não compilam.
 - Um laço longo não impede as outras tarefas de rodar, e uma tarefa pode ter prioridade.
 - O compilador anota o que cada função faz com pools, travas, esperas e pilha. Numa chamada por `fn` guardado ou por `dyn` ele supõe o pior, a não ser que o tipo prometa `@pure` ou `@changes`.
-- Num grupo supervisionado, o trap de uma tarefa encerra só ela, e quem criou o grupo decide o que fazer.
+- Num grupo supervisionado, o trap de uma tarefa encerra só ela, com os seus `defer` e `drop`, e quem criou o grupo decide o que fazer.
 - Uma global é `const`, um tipo de `std.sync` ou um pool.
 - Tarefas que se esperam para sempre são o trap `deadlock`. Erros de ordem são procurados com `grizzly test --schedules`.

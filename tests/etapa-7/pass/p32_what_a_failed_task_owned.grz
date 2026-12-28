@@ -1,0 +1,214 @@
+// What a task that failed owned ends as if it had returned: the last value
+// first, with each `defer` it reached (Chapter 26, rule 2).
+//
+// expect-stdout:
+// defer of low, 5
+// drop 3
+// drop 2
+// drop 1
+// defer of a_call, 7
+// drop 100
+// -- div 112
+// drop 12
+// drop 10
+// drop 11
+// drop 101
+// -- div 122
+// drop 21
+// drop 20
+// drop 102
+// -- div 68
+// drop 30
+// drop 31
+// drop 103
+// -- div 68
+// drop 41
+// drop 40
+// drop 104
+// -- div 68
+// drop 52
+// drop 51
+// drop 50
+// drop 105
+// -- div 158
+// drop of Bad
+// drop 61
+// drop 60
+// drop 106
+// -- div 175
+// drop 70
+// drop 71
+// drop 107
+// -- div 190
+// drop of Bad
+// drop 82
+// drop 80
+// drop 81
+// drop 108
+// -- div 175
+import std.io;
+import std.list: List;
+import std.mem;
+import std.task;
+
+struct Noisy : Drop {
+    i32 n;
+
+    void drop(ref Self x) {
+        io.println("drop {x.n}");
+    }
+}
+
+Noisy noisy(i32 n) {
+    return { .n = n };
+}
+
+// A trap at `n == 0`.
+Noisy after(i32 n, i32 zero) {
+    i32 part = 100 / zero;
+    return { .n = n + 0 * part };
+}
+
+struct Two {
+    Noisy a;
+    Noisy b;
+}
+
+struct Work : task.Job {
+    i32 which;
+    Noisy own;
+
+    void run(Self w) {
+        i32 zero = w.which - w.which;
+        switch (w.which) {
+            case 0: a_call(zero);
+            case 1: a_list(zero);
+            case 2: a_value_half_made(zero);
+            case 3: an_assignment(zero);
+            case 4: a_branch(zero);
+            case 5: arguments(zero);
+            case 6: a_drop_that_traps(zero);
+            case 7: what_moved(zero);
+            default: _ = a_return(zero);
+        }
+    }
+}
+
+// The `defer` sees what the variables have when it runs.
+void a_call(i32 zero) {
+    i32 count = 1;
+    defer io.println("defer of a_call, {count}");
+    Noisy one = noisy(1);
+    count += 5;
+    low(noisy(2), &count, zero);
+    _ = one;
+}
+
+void low(Noisy given, ref i32 count, i32 zero) {
+    Noisy mine = noisy(given.n + 1);
+    count += 1;
+    i32 seen = 5;
+    defer io.println("defer of low, {seen}");
+    assert(mine.n / zero == 1);
+}
+
+void a_list(i32 zero) {
+    List<Noisy> all = list.new(mem.heap);
+    for (n in 10..13) {
+        try all.push(noisy(n)) else panic("no memory");
+    }
+    Noisy? last = all.pop();
+    for (i in 0..all.len()) {
+        io.println("{}", all[i].n / zero);
+    }
+    _ = last;
+}
+
+// The part that was ready.
+void a_value_half_made(i32 zero) {
+    Noisy before = noisy(20);
+    Two two = { .a = noisy(21), .b = after(22, zero) };
+    _ = two;
+    _ = before;
+}
+
+// The one in the place ends before the trap of the next one.
+void an_assignment(i32 zero) {
+    Noisy place = noisy(30);
+    place = noisy(31);
+    place = after(32, zero);
+}
+
+void a_branch(i32 zero) {
+    Noisy? maybe = noisy(40);
+    switch (maybe) {
+        case some one: {
+            Noisy inside = noisy(one.n + 1);
+            for (_ in 0..3) {
+                Noisy turn = after(42, zero);
+                _ = turn;
+            }
+            _ = inside;
+        }
+        case none: {}
+    }
+}
+
+void arguments(i32 zero) {
+    all_of(noisy(50), noisy(51), noisy(52), 1 / zero);
+}
+
+void all_of(Noisy a, Noisy b, Noisy c, i32 n) {
+    _ = n;
+    _ = a;
+    _ = b;
+    _ = c;
+}
+
+struct Bad : Drop {
+    Noisy held;
+    i32 zero;
+
+    // What it holds ends, and it does not run twice.
+    void drop(ref Self x) {
+        io.println("drop of Bad");
+        i32 part = 1 / x.zero;
+        io.println("{part}");
+    }
+}
+
+void a_drop_that_traps(i32 zero) {
+    Noisy first = noisy(60);
+    Bad bad = { .held = noisy(61), .zero = zero };
+}
+
+// What left the function is of who has it.
+void what_moved(i32 zero) {
+    Noisy one = noisy(70);
+    Noisy two = noisy(71);
+    ends(one);
+    io.println("{}", 1 / zero);
+    _ = two;
+}
+
+void ends(Noisy one) {
+    _ = one;
+}
+
+Two a_return(i32 zero) {
+    Noisy a = noisy(80);
+    Bad bad = { .held = noisy(81), .zero = zero };
+    return { .a = a, .b = noisy(82) };
+}
+
+void main() {
+    task.Supervised workers = task.supervised();
+    for (n in 0..9) {
+        Work work = { .which = n, .own = noisy(100 + n) };
+        workers.start(work);
+        if (workers.failed() is some info) {
+            io.println("-- {info.kind} {info.line}");
+        }
+    }
+    workers.join();
+}

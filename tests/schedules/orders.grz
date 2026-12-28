@@ -1,0 +1,254 @@
+// The tests that `tests/schedules.rs` runs in many orders (rules 11 to 14 of
+// specs/031-failures-and-orders).
+import std.sync: Atomic, Channel, Mutex, Receiver, Sender, atomic, lock_both;
+import std.task;
+import std.text: Text;
+import std.time;
+
+// The defect of Chapter 26: a `get` followed by a `set`.
+@test
+void loses_a_reading() {
+    Atomic<u32> total = {};
+    task.Group workers = task.group();
+    workers.spawn(() => total.set(total.get() + 1));
+    workers.spawn(() => total.set(total.get() + 1));
+    workers.join();
+    assert(total.get() == 2);
+}
+
+@test
+void counts_every_reading() {
+    Atomic<u32> total = {};
+    task.Group workers = task.group();
+    workers.spawn(() => {
+        _ = total.add(1);
+    });
+    workers.spawn(() => {
+        _ = total.add(1);
+    });
+    workers.join();
+    assert(total.get() == 2);
+}
+
+// The value read under one lock is written under another.
+@test
+void forgets_what_changed_between_two_locks() {
+    Mutex<u32> total = {};
+    task.Group workers = task.group();
+    for (n in 0..2) {
+        workers.spawn(() => {
+            u32 seen = total.lock(t => t);
+            total.lock(t => {
+                t = seen + 1;
+            });
+        });
+    }
+    workers.join();
+    assert(total.lock(t => t) == 2);
+}
+
+// Each one receives before it sends when the other got the first value.
+@test
+void waits_for_itself_in_some_order() {
+    Channel<u32, 1> values = {};
+    Sender<u32> output = values.sender();
+    Receiver<u32> input = values.receiver();
+    task.Group workers = task.group();
+    workers.spawn(() => {
+        _ = output.send(1);
+        _ = output.send(2);
+    });
+    workers.spawn(() => {
+        if (input.try_receive() is some _) {
+            _ = input.receive();
+        }
+    });
+    workers.join();
+}
+
+// A minute of waits, and the first to end is the one that waits less.
+@test
+void half_a_minute_takes_no_time() {
+    Channel<u32, 2> ended = {};
+    Sender<u32> output = ended.sender();
+    Receiver<u32> input = ended.receiver();
+    task.Group workers = task.group();
+    workers.spawn(() => {
+        task.sleep(time.s(60));
+        _ = output.send(60);
+    });
+    workers.spawn(() => {
+        task.sleep(time.s(30));
+        _ = output.send(30);
+    });
+    workers.join();
+    u32 first = input.receive() else 0;
+    assert(first == 30);
+}
+
+// The time passes for who looks at it again and again, too.
+@test
+void a_limit_ends_a_loop() {
+    time.Timer limit = time.timer(time.ms(5));
+    u32 looks = 0;
+    while (true) {
+        select {
+            case limit.done() {
+                return;
+            }
+            default {
+                looks += 1;
+            }
+        }
+    }
+}
+
+void more_of_both(ref u32 x, ref u32 y) {
+    x += 1;
+    y += 1;
+}
+
+// What every part of the library does while it waits.
+@test
+void everything_that_waits_ends() {
+    Mutex<u32> a = {};
+    Mutex<u32> b = {};
+    Channel<u32, 1> values = {};
+    Channel<u32, 1> others = {};
+    Atomic<bool> ready = {};
+    u32 sum = 0;
+    {
+        Receiver<u32> input = values.receiver();
+        Receiver<u32> more = others.receiver();
+        Sender<u32> output = values.sender();
+        Sender<u32> back = others.sender();
+        task.Group workers = task.group();
+        workers.spawn(() => {
+            for (n in 0..3) {
+                assert(output.send(1));
+                lock_both(a, b, more_of_both);
+            }
+        });
+        workers.spawn(() => {
+            for (n in 0..3) {
+                assert(back.send(1));
+                lock_both(b, a, more_of_both);
+            }
+        });
+        workers.spawn(() => {
+            task.sleep(time.ms(1));
+            ready.set(true);
+        });
+        workers.spawn(() => {
+            while (!ready.get()) {
+                task.yield();
+            }
+        });
+        while (sum < 6) {
+            select {
+                case input.receive() is some n {
+                    sum += n;
+                } else {
+                    u32 n = more.receive() else 0;
+                    sum += n;
+                }
+                case more.receive() is some n {
+                    sum += n;
+                } else {
+                    u32 n = input.receive() else 0;
+                    sum += n;
+                }
+            }
+        }
+        workers.join();
+    }
+    assert(sum == 6);
+    assert(a.lock(x => x) == 6);
+}
+
+struct Falls : task.Job {
+    Atomic<u32> unused;
+
+    void run(Self f) {
+        task.yield();
+        panic("one client");
+    }
+}
+
+@test
+void a_failure_is_told_in_every_order() {
+    task.Supervised workers = task.supervised();
+    for (n in 0..3) {
+        Falls f = {};
+        workers.start(f);
+    }
+    u32 failures = 0;
+    while (workers.failed() is some _) {
+        failures += 1;
+    }
+    workers.join();
+    assert(failures == 3);
+}
+
+@trap(overflow)
+@test
+void a_trap_that_is_expected() {
+    task.Group workers = task.group();
+    Atomic<u8> small = atomic(254);
+    workers.spawn(() => {
+        _ = small.add(1);
+    });
+    workers.spawn(() => {
+        _ = small.add(1);
+    });
+    workers.join();
+}
+
+ref struct Alone : task.Job {
+    Receiver<u32> input;
+    Sender<u32> output;
+
+    void run(Self a) {
+        u32 v = a.input.receive() else 0;
+        _ = a.output.send(v);
+    }
+}
+
+// A group that is stuck while another task works: a `deadlock`.
+@test
+void a_part_that_is_stuck() {
+    Atomic<u32> beats = {};
+    Channel<u32, 1> values = {};
+    Alone alone = { .input = values.receiver(), .output = values.sender() };
+    task.Group busy = task.group();
+    busy.spawn(() => {
+        while (beats.get() == 0) {
+        }
+    });
+    task.Group workers = task.group();
+    workers.start(alone);
+    workers.join();
+    beats.set(1);
+    busy.join();
+}
+
+// Who runs, in the order of the seed. It always fails, to show it.
+@test
+void shows_the_order() {
+    Mutex<Text<64>> order = {};
+    task.Group workers = task.group();
+    workers.spawn(() => says(order, "a"));
+    workers.spawn(() => says(order, "b"));
+    workers.spawn(() => says(order, "c"));
+    workers.join();
+    order.lock(o => panic(o));
+}
+
+void says(const ref Mutex<Text<64>> order, str name) {
+    for (n in 0..4) {
+        order.lock(o => {
+            assert(o.append(name) is ok _);
+        });
+        task.yield();
+    }
+}

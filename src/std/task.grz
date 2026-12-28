@@ -82,6 +82,71 @@ pub Group group_in(const ref dyn mem.Allocator alloc) {
     return { .raw = mem.task_group_in(alloc) };
 }
 
+/// A task that a trap ended: what the trap was, and where it happened.
+pub ref struct Failure {
+    /// The name of the trap, as in its message: `bounds`, `panic`. For an
+    /// `assert` that is false it is `assert`.
+    pub str kind;
+    /// The file of the program.
+    pub str file;
+    /// The line in the file.
+    pub u32 line;
+}
+
+/// A group in which a trap ends only the task it happened in. It is made by
+/// `task.supervised()` and must reach `join`. Its tasks own what they use, so
+/// it has no `spawn`.
+pub ref struct Supervised : Linear {
+    usize raw;
+
+    /// Creates a task that owns `job` and calls `job.run()`.
+    pub void start<J: Job>(ref Self group, J job) {
+        mem.task_start(group.raw, job, 1);
+    }
+
+    /// Creates a task as `start` does. When a processor is free, a task of
+    /// higher priority runs first.
+    pub void start_at<J: Job>(ref Self group, Priority priority, J job) {
+        i32 rank = 1;
+        if (priority == Priority.Low) {
+            rank = 0;
+        } else if (priority == Priority.High) {
+            rank = 2;
+        }
+        mem.task_start(group.raw, job, rank);
+    }
+
+    /// Creates a task as `start` does, with the size of its stack in bytes.
+    pub void start_sized<J: Job>(ref Self group, usize bytes, J job) {
+        mem.task_start(group.raw, job, 1, bytes);
+    }
+
+    /// Waits for the next task that a trap ended: also a case of `select`.
+    /// Gives `none` when every task of the group is over.
+    pub Failure? failed(ref Self group) {
+        Failure? held = none;
+        mem.task_failed(group.raw, &held);
+        return held;
+    }
+
+    /// Asks the tasks of the group, and those of the groups they made, to
+    /// end, as `stop` of a `Group` does.
+    pub void stop(ref Self group) {
+        mem.task_stop(group.raw);
+    }
+
+    /// Waits for every task of the group, which ends here. The failures that
+    /// nobody asked for go with it.
+    pub void join(Self group) {
+        mem.task_join(group.raw);
+    }
+}
+
+/// A supervised group with no tasks yet.
+pub Supervised supervised() {
+    return { .raw = mem.task_supervised() };
+}
+
 /// Whether the group of this task was asked to stop. In `main` it is always
 /// `false`.
 pub bool stopping() {

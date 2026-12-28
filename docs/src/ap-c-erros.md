@@ -81,6 +81,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0510` | Um valor de um tipo `Linear` que não foi consumido | 24 |
 | `E0511` | Travas pegas em ordens opostas, ou a mesma trava pega duas vezes | 26 |
 | `E0512` | Uma pilha que não pode ser calculada nem crescer, ou que passa do tamanho declarado | 26 |
+| `E0513` | Um `spawn` num grupo supervisionado | 26 |
 
 ### E06: enums, opcionais e erros
 

@@ -1,0 +1,88 @@
+// The groups that a task made stop and are waited for before it is over: what
+// they use is of the task (Chapter 26, rule 4).
+//
+// expect-stdout:
+// the inner tasks ended
+// drop 1
+// div
+// joined in a defer
+// drop 2
+// bounds
+import std.io;
+import std.sync: Atomic;
+import std.task;
+import std.time;
+
+Atomic<u32> running = {};
+
+struct Noisy : Drop {
+    i32 n;
+
+    void drop(ref Self x) {
+        assert(running.get() == 0);
+        if (x.n == 1) {
+            io.println("the inner tasks ended");
+        }
+        io.println("drop {x.n}");
+    }
+}
+
+struct Outer : task.Job {
+    i32 zero;
+
+    void run(Self outer) {
+        Noisy used = { .n = 1 };
+        task.Group inner = task.group();
+        for (_ in 0..3) {
+            inner.spawn(() => {
+                _ = running.add(1);
+                while (!task.stopping()) {
+                    assert(used.n == 1);
+                    task.sleep(time.ms(1));
+                }
+                _ = running.sub(1);
+            });
+        }
+        while (running.get() < 3) {
+            task.yield();
+        }
+        io.println("{}", 1 / outer.zero);
+        inner.join();
+    }
+}
+
+struct Joins : task.Job {
+    i32[2] xs;
+
+    void run(Self outer) {
+        Noisy used = { .n = 2 };
+        task.Group inner = task.group();
+        defer io.println("joined in a defer");
+        defer inner.join();
+        inner.spawn(() => {
+            _ = running.add(1);
+            task.sleep(time.s(60));
+            assert(used.n == 2);
+            _ = running.sub(1);
+        });
+        while (running.get() < 1) {
+            task.yield();
+        }
+        io.println("{}", outer.xs[outer.xs.len() + usize(used.n)]);
+    }
+}
+
+void main() {
+    task.Supervised workers = task.supervised();
+    Outer outer = { .zero = 0 };
+    workers.start(outer);
+    if (workers.failed() is some info) {
+        io.println("{info.kind}");
+    }
+    Joins joins = { .xs = { 1, 2 } };
+    workers.start(joins);
+    if (workers.failed() is some info) {
+        io.println("{info.kind}");
+    }
+    workers.join();
+}

@@ -120,7 +120,7 @@ A text after the package chooses the tests whose name contains it.
 | --- | --- |
 | `--list` | Shows the names of the tests, without running |
 | `--schedules n` | Run each test with the tasks in `n` different orders |
-| `--seed n` | Repeat the order of tasks that caused a test to fail |
+| `--seed n` | Repeats the order of tasks that made a test fail. Cannot be combined with `--schedules`, `--list` or `--fuzz` |
 | `--fuzz nome` | Looks for inputs that crash a test that receives bytes |
 | `--seconds n` | Limits the time of `--fuzz` |
 | `--max-len n` | Limits the size of the inputs `--fuzz` generates, 4096 bytes if not given |

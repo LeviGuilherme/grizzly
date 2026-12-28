@@ -28,6 +28,7 @@ usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
        grizzly fix [file.grz | folder] [--dry-run]
        grizzly doc [folder] [--list] [--open]
        grizzly test [file.grz | folder] [text] [--list] [--release]
+       grizzly test [file.grz | folder] [text] --schedules <n> | --seed <n>
        grizzly test [file.grz | folder] --fuzz <test> [--seconds n] [--max-len n]
        grizzly fmt <file.grz | folder>... [--check]
        grizzly lsp
@@ -64,7 +65,9 @@ commands:
   emit-c   write the generated C to standard output
   test     run the program's @test functions, each in its own process; with
            a text, only those whose full name contains it; --list shows the
-           names without running them
+           names without running them; --schedules runs each one that uses
+           tasks in n orders chosen at random, with a clock that does not
+           wait, and --seed repeats the order that a failure showed
   fmt      rewrite .grz files, or every .grz file in folders, in the one
            style of the language; --check changes nothing and exits with 1
            when a file is out of style
@@ -282,7 +285,15 @@ impl Args {
 }
 
 /// The options followed by a value.
-const VALUED: [&str; 5] = ["-o", "--format", "--fuzz", "--seconds", "--max-len"];
+const VALUED: [&str; 7] = [
+    "-o",
+    "--format",
+    "--fuzz",
+    "--seconds",
+    "--max-len",
+    "--schedules",
+    "--seed",
+];
 
 /// Runs one command and returns the process exit code.
 fn run(all: &Args) -> i32 {
@@ -355,6 +366,7 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     let mut fuzz: Option<String> = None;
     let mut seconds: Option<u64> = None;
     let mut max_len: Option<usize> = None;
+    let mut orders: Option<Orders> = None;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
@@ -375,6 +387,17 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
             "--max-len" => match it.next().and_then(|n| n.parse().ok()).filter(|n| *n > 0) {
                 Some(n) => max_len = Some(n),
                 None => return usage_error("`--max-len` needs a number of bytes"),
+            },
+            "--schedules" | "--seed" if orders.is_some() => {
+                return usage_error("`--schedules` and `--seed` are used one at a time")
+            }
+            "--schedules" => match it.next().and_then(|n| n.parse().ok()).filter(|n| *n > 0) {
+                Some(n) => orders = Some(Orders::Many(n)),
+                None => return usage_error("`--schedules` needs a number of orders"),
+            },
+            "--seed" => match it.next().and_then(|n| n.parse().ok()) {
+                Some(n) => orders = Some(Orders::One(n)),
+                None => return usage_error("`--seed` needs the number that a failure showed"),
             },
             "--list" => list = true,
             "--traps" => traps = true,
@@ -415,6 +438,11 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     }
     if fuzz.is_some() && (command != "test" || list) {
         return usage_error("`--fuzz` goes with `test`, without `--list`");
+    }
+    if orders.is_some() && (command != "test" || list || fuzz.is_some()) {
+        return usage_error(
+            "`--schedules` and `--seed` go with `test`, without `--list` or `--fuzz`",
+        );
     }
     if (seconds.is_some() || max_len.is_some()) && fuzz.is_none() {
         return usage_error("`--seconds` and `--max-len` go with `--fuzz`");
@@ -560,7 +588,7 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
                     &told,
                 );
             }
-            run_tests(&made, &tests, release, &graph.root().root, &told)
+            run_tests(&made, &tests, release, &graph.root().root, orders, &told)
         }
         "emit-c" => {
             for f in &made.files {
@@ -1342,12 +1370,22 @@ fn run_tests(
     tests: &[TestCase],
     release: bool,
     root: &Path,
+    orders: Option<Orders>,
     told: &dyn Fn(Failure) -> i32,
 ) -> i32 {
     let dir = scratch_dir();
     let exe = dir.join(format!("tests{}", std::env::consts::EXE_SUFFIX));
-    let extra: &[&str] = if cfg!(windows) { &[] } else { &SANITIZERS };
-    if let Err(e) = build_with(made, &exe, release, extra) {
+    let mut extra: Vec<&str> = if cfg!(windows) {
+        vec![]
+    } else {
+        SANITIZERS.to_vec()
+    };
+    // A program without tasks has only one order.
+    let orders = orders.filter(|_| uses_tasks(&made.files));
+    if orders.is_some() {
+        extra.push("-DGRZ_CHOSEN");
+    }
+    if let Err(e) = build_with(made, &exe, release, &extra) {
         let _ = std::fs::remove_dir_all(&dir);
         return told(e);
     }
@@ -1355,21 +1393,21 @@ fn run_tests(
     outln!("running {n} test{}", if n == 1 { "" } else { "s" });
     let results: Vec<std::sync::Mutex<Option<Result<(), String>>>> =
         tests.iter().map(|_| std::sync::Mutex::new(None)).collect();
-    let next = std::sync::atomic::AtomicUsize::new(0);
-    let threads = std::thread::available_parallelism()
-        .map(|n| n.get())
-        .unwrap_or(1)
-        .min(n.max(1));
-    std::thread::scope(|scope| {
-        for _ in 0..threads {
-            scope.spawn(|| loop {
-                let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                let Some(t) = tests.get(i) else { break };
-                let r = run_one(&exe, t, root);
-                *results[i].lock().unwrap_or_else(|e| e.into_inner()) = Some(r);
-            });
+    let keep = |i: usize, end: Result<(), String>| {
+        *results[i].lock().unwrap_or_else(|e| e.into_inner()) = Some(end);
+    };
+    match orders {
+        None => each_at_once(n, |i| keep(i, run_one(&exe, &tests[i], root, &[]))),
+        // The orders of one test already take every processor.
+        Some(orders) => {
+            let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
+            let first = now.map_or(0, |d| d.as_micros() as u64 % 1_000_000);
+            let mark = dir.join("orders");
+            for (i, t) in tests.iter().enumerate() {
+                keep(i, run_orders(&exe, t, root, orders, first, &mark));
+            }
         }
-    });
+    }
     let _ = std::fs::remove_dir_all(&dir);
     let mut failed = 0;
     for (t, r) in tests.iter().zip(results) {
@@ -1494,26 +1532,111 @@ fn saved_inputs(root: &Path, name: &str) -> Vec<String> {
     files
 }
 
+/// The orders in which `grizzly test` runs the tasks of a test, instead of
+/// the one that happens (Chapter 26).
+#[derive(Clone, Copy)]
+enum Orders {
+    /// `--schedules n`.
+    Many(u64),
+    /// `--seed n`.
+    One(u64),
+}
+
+/// Calls `f` with each number below `n`, as many at a time as the machine has
+/// threads.
+fn each_at_once(n: usize, f: impl Fn(usize) + Sync) {
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let threads = std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(1)
+        .min(n.max(1));
+    std::thread::scope(|scope| {
+        for _ in 0..threads {
+            scope.spawn(|| loop {
+                let i = next.fetch_add(1, Ordering::Relaxed);
+                if i >= n {
+                    break;
+                }
+                f(i);
+            });
+        }
+    });
+}
+
+/// Runs one test in the orders asked for, and stops at the first that fails.
+/// The test itself says, with the file `mark`, that it has more than one: the
+/// others run once.
+fn run_orders(
+    exe: &Path,
+    t: &TestCase,
+    root: &Path,
+    orders: Orders,
+    first: u64,
+    mark: &Path,
+) -> Result<(), String> {
+    let seeded = |seed: u64| ("GRZ_SEED", seed.to_string());
+    let n = match orders {
+        Orders::One(seed) => {
+            return run_one(exe, t, root, &[seeded(seed)]).map_err(|e| format!("{e}\nseed {seed}"));
+        }
+        Orders::Many(n) => n,
+    };
+    let failed = |k: u64, e: String| format!("{e}\nschedule {} of {n}, seed {}", k + 1, first + k);
+    let _ = std::fs::remove_file(mark);
+    let marked = ("GRZ_ORDERS", mark.to_string_lossy().to_string());
+    let one = run_one(exe, t, root, &[seeded(first), marked]);
+    if !mark.exists() {
+        return one;
+    }
+    one.map_err(|e| failed(0, e))?;
+    // The one that fails with the lowest number is the one shown.
+    let worst: std::sync::Mutex<Option<(u64, String)>> = std::sync::Mutex::new(None);
+    each_at_once(usize::try_from(n - 1).unwrap_or(usize::MAX), |i| {
+        let k = i as u64 + 1;
+        let lowest = || worst.lock().unwrap_or_else(|e| e.into_inner());
+        if lowest().as_ref().is_some_and(|w| w.0 < k) {
+            return;
+        }
+        if let Err(e) = run_one(exe, t, root, &[seeded(first + k)]) {
+            let mut w = lowest();
+            if w.as_ref().is_none_or(|w| k < w.0) {
+                *w = Some((k, e));
+            }
+        }
+    });
+    match worst.into_inner().unwrap_or_else(|e| e.into_inner()) {
+        Some((k, e)) => Err(failed(k, e)),
+        None => Ok(()),
+    }
+}
+
 /// Runs one test and judges its end (research.md R2): `Err` carries what to
 /// show under the failed test. A test that receives bytes runs once with the
 /// empty input and once with each saved input, and stops at the first that
 /// fails.
-fn run_one(exe: &Path, t: &TestCase, root: &Path) -> Result<(), String> {
+fn run_one(exe: &Path, t: &TestCase, root: &Path, told: &[(&str, String)]) -> Result<(), String> {
     let Some(inputs) = &t.inputs else {
-        return run_input(exe, t, None);
+        return run_input(exe, t, None, told);
     };
-    run_input(exe, t, None).map_err(|e| format!("the empty input\n{e}"))?;
+    run_input(exe, t, None, told).map_err(|e| format!("the empty input\n{e}"))?;
     for input in inputs {
-        run_input(exe, t, Some(&root.join(input))).map_err(|e| format!("input {input}\n{e}"))?;
+        run_input(exe, t, Some(&root.join(input)), told)
+            .map_err(|e| format!("input {input}\n{e}"))?;
     }
     Ok(())
 }
 
 /// One run of a test, with the file of its input when it receives bytes.
 /// A test that receives bytes has a second for each input (Chapter 20).
-fn run_input(exe: &Path, t: &TestCase, input: Option<&Path>) -> Result<(), String> {
+fn run_input(
+    exe: &Path,
+    t: &TestCase,
+    input: Option<&Path>,
+    told: &[(&str, String)],
+) -> Result<(), String> {
     let mut cmd = Command::new(exe);
     cmd.arg(&t.name).args(input);
+    cmd.envs(told.iter().map(|(k, v)| (k, v)));
     let (code, stderr) = if t.inputs.is_some() {
         let end = crate::fuzz::run_limited(&mut cmd, crate::fuzz::RUN_LIMIT)
             .map_err(|e| format!("cannot run the test: {e}"))?;

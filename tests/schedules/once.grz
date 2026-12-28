@@ -1,0 +1,21 @@
+// A test that uses no task runs once, however many orders are asked for: the
+// second run would find the file of the first.
+import std.fs;
+import std.task;
+
+@test
+void!fs.Error runs_once() {
+    if (fs.open("ran.txt") is ok _) {
+        panic("it ran again");
+    }
+    fs.File file = try fs.create("ran.txt");
+    fs.write(&file, "once\n");
+}
+
+@test
+void uses_tasks() {
+    task.Group workers = task.group();
+    workers.spawn(() => task.yield());
+    workers.spawn(() => task.yield());
+    workers.join();
+}

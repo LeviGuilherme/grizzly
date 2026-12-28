@@ -8,14 +8,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Features
 
-### FEAT-039: Supervised groups and --schedules
-- **Priority**: medium
-- **Epic**: EPIC-007
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: Supervised groups and --schedules.
-
 ### FEAT-040: ESP32-S3 and Arduino Uno targets
 - **Priority**: medium
 - **Epic**: EPIC-008
@@ -368,14 +360,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-26, 2026-12-26, owner's discussion of a formal specification of the language
 - **Plan**: -
 - **Description**: The first batch of the language specification: the rules of the language already delivered in stages 1 to 6 (Chapters 1 to 24 of the book and Appendices A to E), written as numbered paragraphs in the format of the language specification, each naming its chapter and the acceptance cases that prove it. Where writing a paragraph shows that the book is silent or ambiguous, the book is fixed first, since the book wins (ADR-0004). The paragraphs of stage 7 onwards are written by each stage's own plan.
-
-### FEAT-109: Tests of tasks on a virtual clock with a repeatable schedule
-- **Priority**: medium
-- **Epic**: EPIC-007
-- **Status**: open
-- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
-- **Plan**: -
-- **Description**: A test of tasks runs with a clock that the test moves and a schedule chosen by a seed, so a wait of seconds takes no time and a failure is replayed with the same seed. Next to --schedules (FEAT-039), in the stage of tasks.
 
 ### FEAT-110: Study: services a function names and a test replaces
 - **Priority**: medium
@@ -2585,3 +2569,20 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-28, specs/034-the-command
 - **Description**: With no C compiler on the machine, the box of the finish page, checked by default, downloads and installs the Clang even in silent mode, where nobody sees it. The box is only for the wizard. Found by the test of grizzly toolchain in installer/test/setup-exe.ps1, which now holds it.
+### FEAT-039: Supervised groups and --schedules
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_failures_and_orders
+- **Closed**: 2026-12-27, plan grizzly_failures_and_orders
+- **Description**: Supervised groups and --schedules.
+
+### FEAT-109: Tests of tasks on a virtual clock with a repeatable schedule
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: grizzly_failures_and_orders
+- **Closed**: 2026-12-27, plan grizzly_failures_and_orders
+- **Description**: A test of tasks runs with a clock that the test moves and a schedule chosen by a seed, so a wait of seconds takes no time and a failure is replayed with the same seed. Next to --schedules (FEAT-039), in the stage of tasks.

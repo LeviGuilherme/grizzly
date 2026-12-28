@@ -1,0 +1,41 @@
+// Rules 3 and 9: a `deadlock` in a supervised group stops the program.
+//
+// expect-trap: deadlock @ 32
+// expect-stderr:
+// trap: deadlock at t20_a_stuck_supervised_group.grz:32
+//   main: waiting in `failed`
+//   Reader.run: waiting in `receive`, the channel is empty
+import std.io;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+import std.time;
+
+ref struct Reader : task.Job {
+    Receiver<u32> input;
+    Sender<u32> back;
+
+    void run(Self reader) {
+        u32 v = reader.input.receive() else 0;
+        _ = reader.back.send(v);
+    }
+}
+
+void main() {
+    task.Group clock = task.group();
+    clock.spawn(() => {
+        while (!task.stopping()) {
+            task.sleep(time.ms(1));
+        }
+    });
+    // The task waits for a value that only it can send.
+    Channel<u32, 1> values = {};
+    task.Supervised workers = task.supervised();
+    Reader reader = { .input = values.receiver(), .back = values.sender() };
+    workers.start(reader);
+    while (workers.failed() is some info) {
+        io.println("{info.kind}");
+    }
+    workers.join();
+    clock.stop();
+    clock.join();
+}

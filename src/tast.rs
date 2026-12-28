@@ -363,6 +363,11 @@ pub enum TaskFn {
     /// `mem.task_group_in(alloc)`: a group with its stacks in the memory of
     /// an allocator.
     GroupIn,
+    /// `mem.task_supervised()`: a group in which a trap ends only its task.
+    Supervised,
+    /// `mem.task_failed(group, &held)`: waits for the next task that a trap
+    /// ended, and leaves `none` when every task is over.
+    Failed,
     /// `mem.task_start(group, work, priority)`: a task that owns `work`. With
     /// a fourth argument, the size declared for its stack.
     Start,
@@ -387,7 +392,7 @@ pub enum TaskFn {
     Receive,
     /// A `select`: three values for each case, and whether there is a
     /// `default`. A case is `(state, &held, false)` of a `receive`, `(state,
-    /// &value, true)` of a `send`, `(from, ns, _)` of a time, or a `bool` for
+    /// &value, true)` of a `send`, `(from, ns, _)` of a time, `(group, &held, _)` of a `failed`, or a `bool` for
     /// `task.stopped()`. It gives `2 * k` when case `k` happened, one more
     /// when it is a `send` and the channel is over, and `2 * n` for the
     /// `default`.
@@ -424,6 +429,8 @@ impl TaskFn {
         Some(match name {
             "task_group" => TaskFn::Group,
             "task_group_in" => TaskFn::GroupIn,
+            "task_supervised" => TaskFn::Supervised,
+            "task_failed" => TaskFn::Failed,
             "task_start" => TaskFn::Start,
             "task_stop" => TaskFn::Stop,
             "task_join" => TaskFn::Join,

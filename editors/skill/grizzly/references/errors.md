@@ -81,6 +81,7 @@ Each error message has a code. The first two digits tell the family. `grizzly he
 | `E0510` | A value of a `Linear` type that was not consumed | 24 |
 | `E0511` | Locks taken in opposite orders, or the same lock taken twice | 26 |
 | `E0512` | A stack that can neither be calculated nor grow, or that passes the declared size | 26 |
+| `E0513` | A `spawn` in a supervised group | 26 |
 
 ### E06: enums, optionals and errors
 

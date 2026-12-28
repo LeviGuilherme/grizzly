@@ -17,7 +17,7 @@
         }                                                    \
     } while (0)
 #define START(g, f, arg, priority) \
-    grz_group_start(g, f, &(arg), sizeof(arg), _Alignof(int), priority, #f, AT)
+    grz_group_start(g, f, &(arg), sizeof(arg), _Alignof(int), priority, #f, AT, NULL, GRZ_LENT)
 
 #if defined(_MSC_VER) && !defined(__clang__)
 #define APART __declspec(noinline)
@@ -282,7 +282,7 @@ int main(int argc, char **argv) {
             if (k % 2) grz_sched_sleep((uint64_t)grz_now(), 200000, AT);
             grz_group_stop(g);
         } else if (IS("stack")) {
-            grz_group_start(g, overflow, NULL, 0, 1, 1, "overflow", "task.grz", 7);
+            grz_group_start(g, overflow, NULL, 0, 1, 1, "overflow", "task.grz", 7, NULL, 0);
         } else if (IS("main-stack")) {
             deep(0);
         } else if (IS("deadlock")) {
