@@ -2686,6 +2686,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Closed**: 2026-12-28, plan grizzly_language_specification
 - **Description**: Languages such as C, C++, C# and ECMAScript have a formal specification; Grizzly has the book, which teaches. A specification of the language is written as the definitions arrive, so that when the book is complete the whole language is specified. It is a second mdBook in docs/spec, in English only, published beside the book on the same site, ordered by subject (lexical structure, types, expressions, single owner, modules, generics, concurrency) and not by the order of teaching. Each rule is a paragraph with a stable identifier, in normative wording, that names the chapter of the book and the acceptance cases that prove it; a preprocessor of the project turns the mark of a rule into a paragraph with an anchor and a permanent link. It lists every trap, since no behaviour is undefined. CI checks that identifiers are unique and that every error code and every rule of the grammar of Appendix E appears in it. The specification is under the book: where they differ the book wins (ADR-0004, unchanged). From this item on, a stage closes only with the paragraphs of its own rules written. Needs a decision record for the document, its format and its place under the book. This item delivers the book, the format, the tools, the publication and the rule of the stages; the paragraphs of stages 1 to 6 are a separate item.
 
+### BUG-074: A text is moved by a value of the format that writes it through a reference
+- **Severity**: critical
+- **Status**: done
+- **Found**: 2026-12-28, integration round 1 of v0.7.0 (tests/fuzz/owners.py, seed 1798496437)
+- **Plan**: -
+- **Closed**: 2026-12-28, the place a reference leads to is kept while a format takes its values; tests/etapa-6 f223, p77
+- **Description**: With ref Text r = &t, r.format("{}", end(t)) was accepted: end takes and frees the text, and format then wrote through r into a value that was gone, a null allocator read (a segmentation fault). Every version up to v0.6.0 has it. t.format("{}", end(t)) was refused already, and so was every other method called through a reference: a format is checked apart, because its values are taken before the text changes, and only the memory that holds the text was kept while they are, not the place a reference leads to. The line is E0501 now, also for a value that changes the text by its name; the values may still read the text and change it through the same reference.
+
 ### BUG-073: The editor's server stops when a name is bound inside an argument that is only tried
 - **Severity**: medium
 - **Status**: done
