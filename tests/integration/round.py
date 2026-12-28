@@ -36,6 +36,12 @@ The fronts:
                 tests/fuzz/drops.py against the model of when values end,
                 and the ones of tests/fuzz/owners.py, which mix owners and
                 references, for the same budget;
+  service       a long-running service under load (tests/integration/
+                service, driven by tests/integration/load.py): tasks that
+                answer requests, some of which trap, for the budget of
+                --service-seconds, held to its answers, its memory, its
+                threads and its end, in the release build, the development
+                build and the ones with the sanitizers;
 and the fronts a later stage brings, listed as not covered yet.
 """
 
@@ -68,13 +74,13 @@ EVIDENCE_LINES = 40
 POLL_SECONDS = 60
 WAIT_MINUTES = 120
 
-FRONTS = ("program", "installation", "tools", "packages", "fuzzing")
+FRONTS = ("program", "installation", "tools", "packages", "fuzzing", "service")
 FUZZ_SECONDS = 600
+SERVICE_SECONDS = 300
 
 # The fronts of ADR-0030 that come with later stages, and the release that
 # brings each. A stage that brings one moves it into FRONTS.
 NOT_COVERED = [
-    ("A long-running service under load", "the stage of tasks, v0.7.0"),
     ("The boards in QEMU", "IMP-045, v0.8.0"),
     ("The book in its three translations", "v1.0.0"),
 ]
@@ -596,6 +602,19 @@ def front_owners(seconds, seed):
     return rows
 
 
+def front_service(seconds, seed=None):
+    sys.path.insert(0, HERE)
+    import load
+
+    seed = seed if seed is not None else int(time.time())
+    code, out = sh([grizzly(), "fmt", "--check", load.SERVICE])
+    rows = [row("service", "`grizzly fmt --check` leaves the service as it is", code == 0, out)]
+    for build, problems, summary in load.run(seconds, seed, grizzly()):
+        what = f"the {build} build under load: {summary}"
+        rows.append(row("service", what, not problems, "\n".join(problems[:EVIDENCE_LINES]) or summary))
+    return rows
+
+
 # ---------------------------------------------------------------- report
 
 
@@ -634,6 +653,7 @@ def markdown(result):
         "tools": "The tools end to end",
         "packages": "Packages, the language server, `doc` and `fix` end to end",
         "fuzzing": "Attack on the guarantees: fuzzing of the compiler and of the generated programs",
+        "service": "A long-running service under load",
     }
     for front in FRONTS:
         mine = [r for r in rows if r["front"] == front]
@@ -652,8 +672,8 @@ def markdown(result):
     return "\n".join(lines)
 
 
-def run_round(version, skip=(), installation_run=None, fixed=(), fuzz_seconds=FUZZ_SECONDS, fuzz_seed=None):
-    if any(f not in skip for f in ("program", "tools", "packages", "fuzzing")):
+def run_round(version, skip=(), installation_run=None, fixed=(), fuzz_seconds=FUZZ_SECONDS, fuzz_seed=None, service_seconds=SERVICE_SECONDS):
+    if any(f not in skip for f in FRONTS if f != "installation"):
         code, out = sh(["cargo", "build"])
         if code != 0:
             raise RuntimeError("cargo build failed:\n" + tail(out))
@@ -668,6 +688,8 @@ def run_round(version, skip=(), installation_run=None, fixed=(), fuzz_seconds=FU
         rows += front_packages()
     if "fuzzing" not in skip:
         rows += front_fuzzing(fuzz_seconds, fuzz_seed)
+    if "service" not in skip:
+        rows += front_service(service_seconds, fuzz_seed)
     return {
         "version": version,
         "commit": git("rev-parse", "HEAD"),
@@ -700,13 +722,14 @@ def main(argv=None):
     parser.add_argument("--installation-run", type=int, help="a Candidate run of this commit, instead of starting one")
     parser.add_argument("--fixed", default="", help="bugs fixed since the previous round, as BUG-001,BUG-002")
     parser.add_argument("--fuzz-seconds", type=int, default=FUZZ_SECONDS, help="the budget of the fuzzing front")
-    parser.add_argument("--fuzz-seed", type=int, help="the seed of the fuzzing front, to repeat a round")
+    parser.add_argument("--fuzz-seed", type=int, help="the seed of the fuzzing and service fronts, to repeat a round")
+    parser.add_argument("--service-seconds", type=int, default=SERVICE_SECONDS, help="the budget of the service under load")
     args = parser.parse_args(argv)
     if args.save and args.skip:
         parser.error("a saved round runs every front")
     version = args.save or args.version
     fixed = [b for b in args.fixed.split(",") if b]
-    result = run_round(version, set(args.skip), args.installation_run, fixed, args.fuzz_seconds, args.fuzz_seed)
+    result = run_round(version, set(args.skip), args.installation_run, fixed, args.fuzz_seconds, args.fuzz_seed, args.service_seconds)
     if args.save:
         base = save(result)
         print(markdown(result))
