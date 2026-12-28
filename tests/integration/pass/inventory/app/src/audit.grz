@@ -1,0 +1,180 @@
+// Checking the shelf with tasks: the items are read by several of them at the
+// same time, a value goes from one to another by a channel, and the check of
+// an item that fails ends alone.
+
+import std.io;
+import std.mem;
+import std.slice;
+import std.sync: Atomic, Channel, Mutex, Receiver, Sender;
+import std.task;
+import std.text: Text;
+import std.time;
+import stock: Item;
+
+/// How many items every audit of the program has checked.
+pub Atomic<u32> checked_items = {};
+
+/// The item worth the most, of the ones the tasks have seen.
+struct Best {
+    Text<16> name;
+    u64 value;
+}
+
+/// What the tasks of an audit found.
+pub struct Audit {
+    pub u64 total;
+    pub u32 items;
+    pub Text<16> best;
+    /// The positions with goods, one bit for each.
+    pub u32 filled;
+}
+
+/// Checks the items with two tasks, each with its own stack in the heap.
+pub Audit run(const Item[] items) {
+    Channel<u64, 2> values = {};
+    Mutex<Best> best = {};
+    Atomic<u32> filled = {};
+    Atomic<usize> next = {};
+    task.Group workers = task.group_in(mem.heap);
+    Sender<u64> output = values.sender();
+    for (_ in 0..2) {
+        workers.spawn(() => {
+            while (true) {
+                usize at = next.add(1);
+                if (at >= items.len()) {
+                    return;
+                }
+                u64 value = stock.worth(items[at..at + 1]);
+                see(at, items[at], value, best, filled);
+                _ = checked_items.add(1);
+                if (!output.send(value)) {
+                    return;
+                }
+            }
+        });
+    }
+
+    Receiver<u64> input = values.receiver();
+    time.Timer limit = time.timer(time.min(1));
+    Audit audit = {};
+    while (usize(audit.items) < items.len()) {
+        select {
+            case input.receive() is some value {
+                audit.total += value;
+                audit.items += 1;
+            } else {
+                break;
+            }
+            case limit.done() {
+                panic("the audit does not end");
+            }
+        }
+    }
+    workers.join();
+    audit.best = best.lock(b => b.name);
+    audit.filled = filled.get();
+    return audit;
+}
+
+void see(usize at, const ref Item item, u64 value, const ref Mutex<Best> best, const ref Atomic<u32> filled) {
+    if (item.count > 0) {
+        _ = filled.add(1 << u32(at));
+    }
+    best.lock(b => {
+        // Of two worth the same, the first in the order of the names.
+        if (value > b.value || (value == b.value && item.name < b.name)) {
+            b.name = item.name;
+            b.value = value;
+        }
+    });
+}
+
+/// How many weeks an item lasts, by what goes out in one: a division that
+/// traps when nothing does.
+struct Weeks : task.Job {
+    Item item;
+    u32 weekly;
+    Sender<u32> output;
+
+    void run(Self job) {
+        // Also when it fails: the count of the program says so.
+        defer count_one();
+        _ = job.output.send(u32(job.item.count) / job.weekly);
+    }
+}
+
+void count_one() {
+    _ = checked_items.add(1);
+}
+
+/// Writes how long each item lasts. The task of an item that never goes out
+/// fails, and the others are written the same.
+pub u32 forecast(const Item[] items, u32 most) {
+    Channel<u32, 1> answers = {};
+    Receiver<u32> input = answers.receiver();
+    task.Supervised workers = task.supervised();
+    u32 failures = 0;
+    for (item in items) {
+        // One at a time, so that the lines come in order.
+        Weeks job = { .item = item, .weekly = most / (item.cents + 1), .output = answers.sender() };
+        workers.start(job);
+        select {
+            case input.receive() is some weeks {
+                io.println("  {item.name}: {weeks} semanas");
+            } else {
+                failures += 1;
+            }
+        }
+    }
+    while (workers.failed() is some info) {
+        io.println("  sem previsão: {info.kind}");
+    }
+    workers.join();
+    return failures;
+}
+
+/// The cents of each item written by two tasks, each in its half.
+pub u32 raise(ref Item[] items, u32 percent) {
+    usize middle = items.len() / 2;
+    slice.split(&items, middle, (left, right) => {
+        task.Group workers = task.group();
+        workers.spawn(() => raise_part(&left, percent));
+        workers.spawn(() => raise_part(&right, percent));
+        workers.join();
+    });
+    return u32(items.len());
+}
+
+void raise_part(ref Item[] part, u32 percent) {
+    for (i in 0..part.len()) {
+        part[i].cents += part[i].cents * percent / 100;
+    }
+}
+
+@test
+void every_order_of_the_tasks_gives_the_same_audit() {
+    Item[3] items = {
+        { .name = "bolt", .count = 10, .cents = 2 },
+        { .name = "nut", .count = 0, .cents = 7 },
+        { .name = "gear", .count = 1, .cents = 20 },
+    };
+    Audit audit = run(items);
+    assert(audit.total == 40);
+    assert(audit.items == 3);
+    assert(audit.best == "bolt");
+    assert(audit.filled.count_ones() == 2);
+    assert(audit.filled.trailing_zeros() == 0);
+}
+
+@test
+void two_tasks_raise_the_two_halves() {
+    Item[3] items = { { .cents = 100 }, { .cents = 200 }, { .cents = 5 } };
+    assert(raise(&items, 10) == 3);
+    assert(items[0].cents == 110 && items[1].cents == 220 && items[2].cents == 5);
+}
+
+@test
+void an_item_that_never_goes_out_has_no_forecast() {
+    Item[2] items = { { .name = "bolt", .count = 9, .cents = 1 }, { .name = "gear", .count = 1, .cents = 90 } };
+    assert(forecast(items, 6) == 1);
+}

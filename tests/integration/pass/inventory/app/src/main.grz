@@ -29,6 +29,11 @@
 // rename porca porca-m6
 // find PAR ruela m6
 // list
+// audit
+// forecast 60
+// raise 10
+// list
+// audit
 // expect-stdout:
 // LOJA s.j.
 // parafuso x120 a 25
@@ -72,24 +77,41 @@
 //   arruela x50 a 5
 //   água x1 a 350
 // letras: p=2 a=1 á=1
-// 28 linhas
+// conferidos 4 de 4: 4 com estoque, o maior é parafuso
+// a conferência dá 63,00, 4 itens até aqui
+//   parafuso: 100 semanas
+//   porca-m6: 54 semanas
+//   arruela: 5 semanas
+//   sem previsão: div
+// 1 sem previsão
+// 4 preços, 10% a mais
+//   parafuso x100 a 33
+//   porca-m6 x270 a 11
+//   arruela x50 a 5
+//   água x1 a 385
+// letras: p=2 a=1 á=1
+// conferidos 4 de 4: 4 com estoque, o maior é parafuso
+// a conferência dá 69,05, 12 itens até aqui
+// 33 linhas
 // fim do pedido de 500 porca
 // fim do pedido de 50 arruela
 // fim do pedido de 1 prego
 
 // The integration program (ADR-0030): one program that uses what every stage
-// delivered, together, and grows with each stage. At v0.6.0, an inventory
-// read from standard input: this program package in four modules, and the
-// library package `stock` it depends on, with its documentation and the tests
-// of its tests folder. tests/integration/round.py runs it with its tests, the
+// delivered, together, and grows with each stage. At v0.7.0, an inventory
+// read from standard input: this program package in five modules, one of them
+// with tasks, and the library package `stock` it depends on, with its
+// documentation and the tests of its tests folder. tests/integration/round.py runs it with its tests, the
 // formatter, the scenario that traps and the tools of packages.
 
 import std.io;
+import std.process;
 import std.text: Text;
 import command: Command;
 import orders: Line;
 import stock: Count, Item, Shelf;
 import report;
+import audit;
 
 void main(const str[] args) {
     if (args.len() > 0) {
@@ -111,6 +133,8 @@ void main(const str[] args) {
             case err e: explain(lines, e);
         }
     }
+    str place = try process.executable() else "";
+    assert(place.len() > 0);
     io.println("{lines} linhas");
 }
 
@@ -189,6 +213,23 @@ void run(ref Shelf<Item, 8> shelf, ref Line waiting, Command c) {
             io.println("agora {}", shelf.items[at].name);
         }
         case Command.Find(words): report.find(shelf.items, words);
+        case Command.Audit {
+            audit.Audit found = audit.run(shelf.items);
+            u32 kinds = found.filled.count_ones();
+            io.println("conferidos {} de {}: {kinds} com estoque, o maior é {found.best}", found.items, shelf.len());
+            Text<24> text = try report.money(found.total) else {
+                return;
+            }
+            io.println("a conferência dá {text}, {} itens até aqui", audit.checked_items.get());
+        }
+        case Command.Forecast(most) {
+            u32 failures = audit.forecast(shelf.items, most);
+            io.println("{failures} sem previsão");
+        }
+        case Command.Raise(percent) {
+            u32 raised = audit.raise(&shelf.items, percent);
+            io.println("{raised} preços, {percent}% a mais");
+        }
     }
 }
 
