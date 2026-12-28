@@ -29,6 +29,14 @@
 //! fits loses its overflow check, and a position `check` built already checked
 //! (`list[i]`, checked against the count) stays so.
 //!
+//! An element of a local array of integers is inside the range of everything
+//! the function writes to it (IMP-103): when the array is only read and
+//! written by position there, never lent, passed or assigned whole, a first
+//! walk joins the value it starts with and what each `a[i] = v` may store,
+//! taking every element read as anything of its type, and a second walk
+//! gives that range to `a[i]`. A position read from such an array, as in
+//! `values[order[i]]`, then needs no check.
+//!
 //! A handle that came from `ids()` in this turn of the loop, or that `has`
 //! found good, is good while the variable and who is in the pool do not
 //! change (Chapter 24): `Tasks[id]` then compares nothing. What a call does
@@ -157,7 +165,8 @@ fn run(
                 known[id] = Some((cur.0.max(lo), cur.1.min(hi)));
             }
         }
-        let p = Prover {
+        let stores = RefCell::new(Stores::default());
+        let mut p = Prover {
             sigs,
             known,
             fields,
@@ -165,9 +174,160 @@ fn run(
             ended: pools.of_ends(f.id),
             of_pool: sigs.of_pool(f.id),
             audit,
+            elems: Default::default(),
+            stores: None,
         };
+        let arrays = local_arrays(sigs, pools, f);
+        if !arrays.is_empty() {
+            // The first walk: what each store may write, with nothing known
+            // of what the arrays hold.
+            p.stores = Some(&stores);
+            p.stmts(&mut f.body, &[]);
+            p.stores = None;
+            p.elems = element_ranges(&p, f, &arrays, &stores.borrow());
+        }
         p.stmts(&mut f.body, &[]);
     }
+}
+
+/// What the first walk saw written to the elements of local arrays.
+#[derive(Default)]
+struct Stores {
+    /// The statements that store into an element, by their address.
+    seen: std::collections::HashSet<usize>,
+    /// The join of what was stored into each array; `None` once a store may
+    /// write anything.
+    range: std::collections::HashMap<LocalId, Option<(i128, i128)>>,
+}
+
+/// The array a statement stores an element into: `a[i] = v` or `a[i] op= v`.
+fn stored_array(s: &TStmt) -> Option<LocalId> {
+    let TStmt::Assign(p, ..) = s else {
+        return None;
+    };
+    let TExprKind::Index { base, .. } = &strip(p).kind else {
+        return None;
+    };
+    // Whatever the base is written as, the variable it is in.
+    let mut found = None;
+    locals_in(base, &mut |a| found = found.or(Some(a)));
+    found
+}
+
+/// Every statement of a list, with those inside its statements; the blocks
+/// of its expressions are not entered.
+fn each_stmt(stmts: &[TStmt], out: &mut dyn FnMut(&TStmt)) {
+    for s in stmts {
+        out(s);
+        match s {
+            TStmt::If(_, t, e, _) => {
+                each_stmt(t, out);
+                each_stmt(e, out);
+            }
+            TStmt::While(_, b, _)
+            | TStmt::For { body: b, .. }
+            | TStmt::ForEach { body: b, .. }
+            | TStmt::Block(b, _) => each_stmt(b, out),
+            TStmt::Defer(d, _) => each_stmt(std::slice::from_ref(&**d), out),
+            TStmt::Switch { cases, .. } => cases.iter().for_each(|c| each_stmt(&c.body, out)),
+            _ => {}
+        }
+    }
+}
+
+/// The local arrays of integers the function only reads and writes by
+/// position: declared in it, never lent, taken, passed or assigned whole.
+fn local_arrays(sigs: &Sigs, pools: &Pools, f: &TFn) -> Vec<LocalId> {
+    let mut out = Vec::new();
+    for (id, l) in f.locals.iter().enumerate() {
+        let Ty::Array(t, _) = &l.ty else {
+            continue;
+        };
+        if !matches!(**t, Ty::Int(_)) || f.params.contains(&id) || l.by_ref {
+            continue;
+        }
+        out.push(id);
+    }
+    if out.is_empty() {
+        return out;
+    }
+    let changed = Changes::of(sigs, pools, &f.body);
+    // Its declaration is the one change an array may have: the walk that
+    // finds its range asks for exactly one.
+    out.retain(|a| {
+        changed.places.iter().filter(|p| p.root == *a).count() == 1 && !changed.passed.contains(a)
+    });
+    out
+}
+
+/// The range of the elements of each array of `arrays`, tighter than its
+/// type: the value it starts with joined with every store the first walk
+/// saw. An array with a store the walk did not see, or with no value of
+/// its own at its declaration, has none.
+fn element_ranges(
+    p: &Prover,
+    f: &TFn,
+    arrays: &[LocalId],
+    stores: &Stores,
+) -> std::collections::HashMap<LocalId, (i128, i128)> {
+    let mut start: std::collections::HashMap<LocalId, Option<(i128, i128)>> = Default::default();
+    let mut lets: std::collections::HashMap<LocalId, usize> = Default::default();
+    let mut unseen: Vec<LocalId> = Vec::new();
+    let mut visit = |s: &TStmt| {
+        if let Some(a) = stored_array(s) {
+            if !stores.seen.contains(&(s as *const TStmt as usize)) {
+                unseen.push(a);
+            }
+        }
+        let TStmt::Let(id, v, _) = s else {
+            return;
+        };
+        if !arrays.contains(id) {
+            return;
+        }
+        *lets.entry(*id).or_default() += 1;
+        let first = match &v.kind {
+            TExprKind::Zero => Some((0, 0)),
+            // Elements not listed are zero.
+            TExprKind::InitArray(items) => items.iter().try_fold((0, 0), |(lo, hi), x| {
+                let (l, h) = p.interval(x, &[])?;
+                Some((lo.min(l), hi.max(h)))
+            }),
+            _ => None,
+        };
+        start.insert(*id, first);
+    };
+    each_stmt(&f.body, &mut visit);
+    // The statements of the blocks of expressions (`else` of `try` and `or`).
+    each_expr(&f.body, &mut |e| {
+        if let TExprKind::OrElseBlock(_, b) | TExprKind::TryElseBlock(_, b) = &e.kind {
+            each_stmt(b, &mut visit);
+        }
+    });
+    let mut out = std::collections::HashMap::new();
+    for a in arrays {
+        if unseen.contains(a) || lets.get(a) != Some(&1) {
+            continue;
+        }
+        let Some(Some((mut lo, mut hi))) = start.get(a).copied() else {
+            continue;
+        };
+        match stores.range.get(a) {
+            Some(Some((l, h))) => {
+                lo = lo.min(*l);
+                hi = hi.max(*h);
+            }
+            Some(None) => continue,
+            None => {}
+        }
+        let Ty::Array(t, _) = &f.locals[*a].ty else {
+            continue;
+        };
+        if type_range(p.sigs, t).is_some_and(|(l, h)| lo > l || hi < h) {
+            out.insert(*a, (lo, hi));
+        }
+    }
+    out
 }
 
 /// The smallest and largest value of an integer type, or of a type with a
@@ -737,6 +897,10 @@ struct Prover<'a> {
     of_pool: bool,
     /// Set when the pass looks for candidates or checks the writes of fields.
     audit: Option<&'a RefCell<Audit>>,
+    /// The range of the elements of the local arrays that have one.
+    elems: std::collections::HashMap<LocalId, (i128, i128)>,
+    /// Set in the walk that finds what is stored into the local arrays.
+    stores: Option<&'a RefCell<Stores>>,
 }
 
 impl Prover<'_> {
@@ -896,12 +1060,23 @@ impl Prover<'_> {
     }
 
     fn stmt(&self, s: &mut TStmt, facts: &[Fact]) {
+        let (stored, at) = (stored_array(s), s as *const TStmt as usize);
         match s {
             TStmt::Let(_, e, _) | TStmt::Expr(e, _) | TStmt::Discard(e, _) => self.expr(e, facts),
             TStmt::Return(Some(e), _) => self.expr(e, facts),
             TStmt::Assign(p, op, v, _) => {
                 self.expr(p, facts);
                 self.expr(v, facts);
+                if let (Some(stores), Some(a)) = (self.stores, stored) {
+                    let new = self.assigned(p, *op, v, facts);
+                    let mut stores = stores.borrow_mut();
+                    stores.seen.insert(at);
+                    let cur = stores.range.entry(a).or_insert(new);
+                    *cur = match (*cur, new) {
+                        (Some((lo, hi)), Some((l, h))) => Some((lo.min(l), hi.max(h))),
+                        _ => None,
+                    };
+                }
                 if let Some(key) = self.field_key(p) {
                     // A candidate: the field compared with `n`, or given `e % n`.
                     let rem = match (&*op, &strip(v).kind) {
@@ -1396,6 +1571,11 @@ impl Prover<'_> {
                 let x = self.subject(e)?;
                 self.range_of(&x, e, facts)
             }
+            // An element of a local array is inside what was stored there.
+            TExprKind::Index { base, .. } => match base.kind {
+                TExprKind::Local(a) => self.elems.get(&a).copied(),
+                _ => None,
+            },
             // A checked result is in its type, or the program stopped.
             TExprKind::Binary(op @ (BinOp::Add | BinOp::Sub | BinOp::Mul), a, b, m)
                 if *m != ArithMode::Wrap || self.fits(e, facts) =>
@@ -1414,6 +1594,12 @@ impl Prover<'_> {
                 let lo = ends.iter().copied().min()?;
                 let hi = ends.iter().copied().max()?;
                 Some((lo, hi))
+            }
+            // `a & b` of two values that are not negative is no more than
+            // either.
+            TExprKind::Binary(BinOp::BitAnd, a, b, _) => {
+                let ((al, ah), (bl, bh)) = (self.interval(a, facts)?, self.interval(b, facts)?);
+                (al >= 0 && bl >= 0).then(|| (0, ah.min(bh)))
             }
             // A remainder of a value that is not negative by one that is
             // positive is below the divisor.
