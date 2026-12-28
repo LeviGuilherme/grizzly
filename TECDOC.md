@@ -28,7 +28,7 @@ flowchart LR
 | [Distribution](docs/architecture/distribution.md) | How a release is packaged and installed: the release archives, install.sh on Linux and macOS and the setup.exe on Windows. |
 | [Editor Support](docs/architecture/editors.md) | The TextMate and Tree-sitter grammars, the VS Code extension with its language client, the book's highlighter and the skill for writing Grizzly. |
 | [Performance Suite and Stage Evaluation](docs/architecture/benchmarks.md) | The programs that measure Grizzly against C, C++, Rust and Go, the safety set, and the runners that build, check, time and classify them. |
-| [The Book](docs/architecture/book.md) | The mdBook that defines the language, its translations and the grammar check. |
+| [The Book](docs/architecture/book.md) | The mdBook that defines the language, its translations, the specification and the grammar check. |
 | [Tools](docs/architecture/tools.md) | The commands around the compiler that read its diagnostics, its names and its documentation comments - JSON, help, fix, watch, doc and the language server - and the fuzzing search of grizzly test. |
 <!-- architecture-docs:subsystems:end -->
 
@@ -37,6 +37,7 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0065](docs/adr/0065-the-specification-says-each-rule-in-a-paragraph-with-its-cas.md) | The specification says each rule in a paragraph with its cases, and the book still wins | accepted | v0.7.0 | 2026-12-28 |
 | [ADR-0064](docs/adr/0064-a-lock-goes-to-who-asks-first-and-to-who-has-waited-a-millis.md) | A lock goes to who asks first, and to who has waited a millisecond | accepted | v0.7.0 | 2026-12-28 |
 | [ADR-0063](docs/adr/0063-the-command-finds-or-downloads-its-c-compiler-and-a-package.md) | The command finds or downloads its C compiler, and a package names the Grizzly it needs | accepted | v0.7.0 | 2026-12-28 |
 | [ADR-0062](docs/adr/0062-a-trap-may-end-one-task-and-a-stuck-group-is-found-while-oth.md) | A trap may end one task, a stuck group is found while others run, and a test chooses the order of its tasks | accepted | v0.7.0 | 2026-12-27 |

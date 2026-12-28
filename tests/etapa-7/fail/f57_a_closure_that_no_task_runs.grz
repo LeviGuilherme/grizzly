@@ -1,0 +1,14 @@
+// Chapter 26: the closure of a task receives nothing and gives nothing, since
+// nobody is there to give it a value or to take its result.
+//
+// expect-error: E0205 @ 11
+// expect-error: E0205 @ 12
+// expect-errors: 2
+import std.task;
+
+void main() {
+    task.Group workers = task.group();
+    workers.spawn(n => { _ = n; });
+    workers.spawn(() => 3);
+    workers.join();
+}

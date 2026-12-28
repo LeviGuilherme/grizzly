@@ -6,7 +6,7 @@ Grizzly is a C-like systems programming language, as fast and light as C and as 
 
 The compiler translates Grizzly to C11 and calls a C compiler, so a program runs wherever C runs. Every integer calculation, index and conversion is checked: a mistake stops the program with a message that names the Grizzly file and line, instead of silently producing a wrong result.
 
-**Documentation**: [*The Grizzly Language*](https://leviguilherme.github.io/grizzly/), the book that teaches and defines the language, in Portuguese, English, French and Spanish ([book being written](https://leviguilherme.github.io/grizzly/dev/)).
+**Documentation**: [*The Grizzly Language*](https://leviguilherme.github.io/grizzly/), the book that teaches and defines the language, in Portuguese, English, French and Spanish ([book being written](https://leviguilherme.github.io/grizzly/dev/)), and the [specification](https://leviguilherme.github.io/grizzly/dev/spec/), its rules one by one with the tests that prove them, written stage by stage.
 
 ## Features
 
@@ -225,6 +225,7 @@ pip install -r docs/tools/requirements.txt
 | `python docs/tools/book.py sync` | Translates the Portuguese text that is new or has changed |
 | `python docs/tools/book.py build` | Builds the four languages into `docs/site/` |
 | `python docs/tools/book.py all` | Does both |
+| `python docs/tools/spec.py check` | Holds the specification (`docs/spec/`) to its rules; `book.py build` builds it with the book |
 | `python docs/tools/check_grammar.py` | Parses every code block of the book with the grammar in `docs/grammar/grizzly.lark` |
 
 Edit only the Portuguese text. A translation can be corrected by hand in its `.po` file, and the correction is kept as long as the Portuguese sentence does not change. Terms listed in `docs/po/glossary.txt` are never translated.
