@@ -3,7 +3,7 @@ plan_id: grizzly_a_map_that_grows_rebuilds_its_table_half_as_often
 project: grizzly
 title: A map that grows rebuilds its table half as often
 kind: feature
-version: v0.8.0
+version: v0.7.0
 status: planned
 author: LeviGuilherme
 created_at: '2026-12-29T00:18:51'
@@ -32,7 +32,7 @@ status_log:
 
 # a map that grows rebuilds its table half as often
 
-Stage 8 (v0.8.0): the candidate of v0.7.0 was measured without it. Backlog: IMP-105; what was found on the way is IMP-106.
+Stage 7 (v0.7.0). Backlog: IMP-105; what was found on the way is IMP-106.
 
 ## What was found
 

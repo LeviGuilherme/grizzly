@@ -2,9 +2,12 @@
 // the way: its table is built again at some growths and kept at others
 // (std.map), and after each of them every pair is found, the ones that left
 // are not, and the walk gives the pairs in the order they came. A map with
-// room reserved, filled past that room, does the same.
+// room reserved, filled past that room and asked for more room on the way,
+// does the same.
 // expect-exit: 0
 // expect-stdout:
+// 2000 pairs, 2000 found, 1000 gone, in order
+// 2000 pairs, 2000 found, 1000 gone, in order
 // 2000 pairs, 2000 found, 1000 gone, in order
 // 2000 pairs, 2000 found, 1000 gone, in order
 import std.io;
@@ -16,6 +19,9 @@ void!mem.Error fill(usize room) {
     try map.reserve(room);
     for (i in 0..u32(3000)) {
         try map.put(wrap(i * 2654435761), i);
+        if (i % 500 == 250) {
+            try map.reserve(room / 2 + usize(i) / 10);
+        }
         // Every third pair leaves a hundred puts after it came.
         if (i >= 100 && (i - 100) % 3 == 0) {
             _ = map.remove(wrap((i - 100) * 2654435761));
@@ -60,7 +66,13 @@ void main() {
     try fill(0) else {
         return;
     }
+    try fill(300) else {
+        return;
+    }
     try fill(700) else {
+        return;
+    }
+    try fill(5000) else {
         return;
     }
 }
