@@ -1,0 +1,90 @@
+import std.text: Text;
+
+pub enum Command {
+    Set(Text<16> name, i32 value),
+    Add(Text<16> name, i32 amount),
+    Get(Text<16> name),
+    Del(Text<16> name),
+    Quit,
+}
+
+pub enum Error {
+    Empty,
+    Unknown,
+    BadName,
+    BadNumber,
+}
+
+str take_word(ref str rest) {
+    usize start = 0;
+    while (start < rest.len() && rest[start] == ' ') {
+        start += 1;
+    }
+    usize end = start;
+    while (end < rest.len() && rest[end] != ' ') {
+        end += 1;
+    }
+    str word = rest[start..end];
+    rest = rest[end..rest.len()];
+    return word;
+}
+
+Text<16>!Error to_name(str word) {
+    if (word.len() == 0) {
+        return Error.BadName;
+    }
+    Text<16> name = {};
+    try name.set(word) else {
+        return Error.BadName;
+    }
+    return name;
+}
+
+i32!Error to_number(str word) {
+    str digits = word;
+    bool negative = word.len() > 0 && word[0] == '-';
+    if (negative) {
+        digits = word[1..word.len()];
+    }
+    if (digits.len() == 0) {
+        return Error.BadNumber;
+    }
+    i32 value = 0;
+    for (ch in digits) {
+        if (ch < '0' || ch > '9') {
+            return Error.BadNumber;
+        }
+        value = checked(value * 10 - i32(ch - '0')) else {
+            return Error.BadNumber;
+        }
+    }
+    if (negative) {
+        return value;
+    }
+    i32 positive = checked(-value) else {
+        return Error.BadNumber;
+    }
+    return positive;
+}
+
+pub Command!Error parse(str line) {
+    str rest = line;
+    str verb = take_word(&rest);
+    switch (verb) {
+        case "": return Error.Empty;
+        case "quit": return Command.Quit;
+        case "get": return Command.Get(try to_name(take_word(&rest)));
+        case "del": return Command.Del(try to_name(take_word(&rest)));
+        case "set" {
+            Text<16> name = try to_name(take_word(&rest));
+            i32 value = try to_number(take_word(&rest));
+            return Command.Set(name, value);
+        }
+        case "add" {
+            Text<16> name = try to_name(take_word(&rest));
+            i32 amount = try to_number(take_word(&rest));
+            return Command.Add(name, amount);
+        }
+        default: return Error.Unknown;
+    }
+}

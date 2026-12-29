@@ -1,0 +1,28 @@
+// Rule 24: nobody is left to send, sleep or run, and the program says who
+// waits, for what and where.
+//
+// expect-trap: deadlock
+import std.io;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+
+void main() {
+    Channel<u32, 1> asks = {};
+    Channel<u32, 1> answers = {};
+    task.Group workers = task.group();
+    Sender<u32> ask = asks.sender();
+    Receiver<u32> asked = asks.receiver();
+    Sender<u32> answer = answers.sender();
+    Receiver<u32> answered = answers.receiver();
+    // Each one waits for the other to begin.
+    workers.spawn([ask, answered] () => {
+        u32 v = answered.receive() else 0;
+        assert(ask.send(v));
+    });
+    workers.spawn([answer, asked] () => {
+        u32 v = asked.receive() else 0;
+        assert(answer.send(v));
+    });
+    io.println("started");
+    workers.join();
+}

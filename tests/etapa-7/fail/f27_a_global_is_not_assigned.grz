@@ -1,0 +1,16 @@
+// Rule 16: a variable of a module changes only through its functions.
+//
+// expect-error: E0208 @ 14
+// expect-error: E0505 @ 15
+// expect-errors: 2
+import std.sync: Atomic;
+
+Atomic<u32> total = {};
+
+void reset(ref Atomic<u32> number) {
+}
+
+void main() {
+    total = {};
+    reset(&total);
+}

@@ -23,12 +23,12 @@ flowchart LR
 | Subsystem | Summary |
 |---|---|
 | [Acceptance Suite](docs/architecture/acceptance.md) | Cases per stage that the compiler must accept, refuse or stop with a trap, as the book says. |
-| [C Runtime](docs/architecture/runtime.md) | The C header embedded in every generated program: traps, checked operations and output. |
+| [C Runtime](docs/architecture/runtime.md) | The C header embedded in every generated program: traps, checked operations and output, and the scheduler of the programs that use tasks. |
 | [Compiler](docs/architecture/compiler.md) | Translates Grizzly source into C11 in four phases and calls the C compiler. |
 | [Distribution](docs/architecture/distribution.md) | How a release is packaged and installed: the release archives, install.sh on Linux and macOS and the setup.exe on Windows. |
 | [Editor Support](docs/architecture/editors.md) | The TextMate and Tree-sitter grammars, the VS Code extension with its language client, the book's highlighter and the skill for writing Grizzly. |
-| [Performance Suite and Stage Evaluation](docs/architecture/benchmarks.md) | The programs that measure Grizzly against C, C++, Rust and Go, the safety set, and the runners that build, check, time and classify them. |
-| [The Book](docs/architecture/book.md) | The mdBook that defines the language, its translations and the grammar check. |
+| [Performance Suite and Stage Evaluation](docs/architecture/benchmarks.md) | The programs that measure Grizzly against C, C++, Rust, Go and Blood, the safety set, and the runners that build, check, time and classify them. |
+| [The Book](docs/architecture/book.md) | The mdBook that defines the language, its translations, the specification and the grammar check. |
 | [Tools](docs/architecture/tools.md) | The commands around the compiler that read its diagnostics, its names and its documentation comments - JSON, help, fix, watch, doc and the language server - and the fuzzing search of grizzly test. |
 <!-- architecture-docs:subsystems:end -->
 
@@ -37,6 +37,23 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0065](docs/adr/0065-the-specification-says-each-rule-in-a-paragraph-with-its-cas.md) | The specification says each rule in a paragraph with its cases, and the book still wins | accepted | v0.7.0 | 2026-12-28 |
+| [ADR-0064](docs/adr/0064-a-lock-goes-to-who-asks-first-and-to-who-has-waited-a-millis.md) | A lock goes to who asks first, and to who has waited a millisecond | accepted | v0.7.0 | 2026-12-28 |
+| [ADR-0063](docs/adr/0063-the-command-finds-or-downloads-its-c-compiler-and-a-package.md) | The command finds or downloads its C compiler, and a package names the Grizzly it needs | accepted | v0.7.0 | 2026-12-28 |
+| [ADR-0062](docs/adr/0062-a-trap-may-end-one-task-and-a-stuck-group-is-found-while-oth.md) | A trap may end one task, a stuck group is found while others run, and a test chooses the order of its tasks | accepted | v0.7.0 | 2026-12-27 |
+| [ADR-0061](docs/adr/0061-the-library-marks-the-functions-the-c-compiler-places-in-the.md) | The library marks the functions the C compiler places in the caller | accepted | v0.7.0 | 2026-12-27 |
+| [ADR-0060](docs/adr/0060-an-integer-counts-its-bits-with-three-methods-that-never-fail.md) | An integer counts its bits with three methods that never fail | accepted | v0.7.0 | 2026-12-27 |
+| [ADR-0059](docs/adr/0059-the-heap-keeps-up-to-1-mib-of-free-memory-between-a-release.md) | The heap keeps up to 1 MiB of free memory between a release and the next request | accepted | v0.7.0 | 2026-12-27 |
+| [ADR-0058](docs/adr/0058-the-stack-of-a-task-is-added-up-from-the-c-and-only-a-group.md) | The stack of a task is added up from the C, and only a group with an allocator uses the exact size | accepted | v0.7.0 | 2026-12-27 |
+| [ADR-0057](docs/adr/0057-a-lock-keeps-its-value-and-the-compiler-finds-the-order-of-t.md) | A lock keeps its value, and the compiler finds the order of the locks of the whole program | accepted | v0.7.0 | 2026-12-27 |
+| [ADR-0056](docs/adr/0056-grizzly-is-source-available-and-does-not-call-itself-open-so.md) | Grizzly is source-available and does not call itself open source | accepted | v0.7.0 | 2026-12-27 |
+| [ADR-0055](docs/adr/0055-contributions-open-in-phases-and-the-owner-keeps-the-princip.md) | Contributions open in phases, and the owner keeps the principles | accepted | v0.7.0 | 2026-12-27 |
+| [ADR-0054](docs/adr/0054-a-change-is-signed-by-the-person-who-answers-for-it-and-the.md) | A change is signed by the person who answers for it, and the project says how it is built | accepted | v0.7.0 | 2026-12-27 |
+| [ADR-0053](docs/adr/0053-a-channel-lives-where-it-was-made-and-what-crosses-to-a-task.md) | A channel lives where it was made, and what crosses to a task follows the rules of the references | accepted | v0.7.0 | 2026-12-27 |
+| [ADR-0052](docs/adr/0052-a-task-has-its-own-stack-over-a-few-threads-and-only-the-pro.md) | A task has its own stack over a few threads, and only the programs that use tasks carry the scheduler | accepted | v0.7.0 | 2026-12-27 |
+| [ADR-0051](docs/adr/0051-blood-joins-the-performance-suite-and-the-safety-set-at-a-pi.md) | Blood joins the performance suite and the safety set at a pinned version | accepted | v0.7.0 | 2026-12-26 |
+| [ADR-0050](docs/adr/0050-every-claim-of-the-message-has-a-public-number.md) | Every claim of the message has a public number | accepted | v0.7.0 | 2026-12-26 |
+| [ADR-0049](docs/adr/0049-grizzly-is-a-general-systems-language-and-competes-head-on.md) | Grizzly is a general systems language and competes head-on | accepted | v0.7.0 | 2026-12-26 |
 | [ADR-0048](docs/adr/0048-a-type-says-how-its-values-end-and-a-place-left-empty-says-s.md) | A type says how its values end and a place left empty says so | accepted | v0.6.0 | 2026-12-24 |
 | [ADR-0047](docs/adr/0047-a-pool-is-written-as-a-struct-of-the-library-and-the-compile.md) | A pool is written as a struct of the library and the compiler notes what each function changes | accepted | v0.6.0 | 2026-12-24 |
 | [ADR-0046](docs/adr/0046-what-a-letter-is-comes-from-tables-of-unicode-that-only-the.md) | What a letter is comes from tables of Unicode that only the programs that ask carry | accepted | v0.6.0 | 2026-12-24 |

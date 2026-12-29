@@ -20,17 +20,22 @@
     };
 
     // A name that is not a word of the language: a function before `(`,
-    // otherwise a variable.
+    // with or without generic parameters between, otherwise a variable.
     var WORDS = [KEYWORDS.keyword, KEYWORDS.control, KEYWORDS.literal, KEYWORDS.type, KEYWORDS.built_in]
         .join(" ").split(" ");
     var NOT_A_WORD = "\\b(?!(?:" + WORDS.join("|") + ")\\b)";
-    var FUNCTION = new RegExp(NOT_A_WORD + "[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()");
+    var GENERICS = "<(?:[\\w\\s,:+.?*\\[\\]]|<[\\w\\s,:+.?*\\[\\]]*>)*>";
+    var FUNCTION = new RegExp(NOT_A_WORD + "[A-Za-z_][A-Za-z0-9_]*(?=\\s*(?:" + GENERICS + "\\s*)?\\()");
     var TYPE = new RegExp(NOT_A_WORD + "(?:[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*|[A-Z])\\b");
     var VARIABLE = new RegExp(NOT_A_WORD + "[A-Za-z_][A-Za-z0-9_]*\\b");
 
     function grizzly(hljs) {
         var NAMES = [
             // A member is never a word of the language: `x.type`, `T.min`.
+            // After a type it is a variant, with or without data, and a type
+            // after anything else but `self`: `Command.On`, `gauge.Level`.
+            { className: "variant", begin: /(?<=(?:\b[A-Z][A-Za-z0-9_]*|>)\s*\.\s*)[A-Z][A-Za-z0-9_]*/, relevance: 0 },
+            { className: "typename", begin: /(?<=(?<!\bself\s*)\.\s*)(?:[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*|[A-Z])\b/, relevance: 0 },
             { className: "title", begin: /(?<=\.\s*)[A-Za-z_][A-Za-z0-9_]*(?=\s*\()/, relevance: 0 },
             { className: "variable", begin: /(?<=\.\s*)[A-Za-z_][A-Za-z0-9_]*/, relevance: 0 },
             { className: "title", begin: FUNCTION, relevance: 0 },
@@ -52,6 +57,50 @@
             keywords: KEYWORDS,
             contains: [{ className: "subst", begin: /:[^}"]*(?=\})/ }, NUMBER].concat(NAMES)
         };
+        var ATTRIBUTE = { className: "meta", begin: /@[a-z_][A-Za-z0-9_]*/ };
+        var STRING = {
+            className: "string",
+            begin: /"/,
+            end: /"/,
+            illegal: /\n/,
+            contains: [
+                { className: "escape", begin: /\\[ntr0\\'"]/ },
+                { className: "subst", begin: /\{(?::[^}"]*)?\}/ },
+                INTERPOLATION
+            ]
+        };
+        var CHARACTER = { className: "string", begin: /'(?:\\.|[^'\\])'/ };
+        var COMMENTS = [hljs.C_LINE_COMMENT_MODE, hljs.C_BLOCK_COMMENT_MODE];
+        // The body of an enum: a name at the start of a line, or after `{` or
+        // `,`, is a variant. What is inside parentheses, generic arguments and
+        // the body of a method is colored as anywhere else.
+        function group(begin, end) {
+            var mode = { begin: begin, end: end, keywords: KEYWORDS, relevance: 0 };
+            mode.contains = COMMENTS.concat([STRING, CHARACTER, ATTRIBUTE, NUMBER, "self"], NAMES);
+            return mode;
+        }
+        var ENUM = {
+            begin: /\benum\b(?=[^;{}]*\{)/,
+            end: /\{/,
+            returnBegin: true,
+            keywords: KEYWORDS,
+            relevance: 0,
+            contains: COMMENTS.concat(NAMES),
+            starts: {
+                end: /\}/,
+                keywords: KEYWORDS,
+                relevance: 0,
+                contains: COMMENTS.concat([
+                    {
+                        className: "variant",
+                        begin: /(?<=[{,]\s*|^[ \t]*)[A-Za-z_][A-Za-z0-9_]*(?=\s*(?:[(,=}]|$|\/[\/*]))/,
+                        relevance: 0
+                    },
+                    group(/\(/, /\)/), group(/\{/, /\}/), group(/</, />/),
+                    STRING, CHARACTER, ATTRIBUTE, NUMBER
+                ], NAMES)
+            }
+        };
         return {
             name: "Grizzly",
             aliases: ["grz"],
@@ -61,19 +110,7 @@
                 hljs.C_BLOCK_COMMENT_MODE,
                 // The module of an import is green, like a namespace.
                 { className: "namespace", begin: /(?<=\bimport\s+)[A-Za-z_][A-Za-z0-9_.]*/ },
-                { className: "meta", begin: /@[a-z_][A-Za-z0-9_]*/ },
-                {
-                    className: "string",
-                    begin: /"/,
-                    end: /"/,
-                    illegal: /\n/,
-                    contains: [
-                        { className: "escape", begin: /\\[ntr0\\'"]/ },
-                        { className: "subst", begin: /\{(?::[^}"]*)?\}/ },
-                        INTERPOLATION
-                    ]
-                },
-                { className: "string", begin: /'(?:\\.|[^'\\])'/ },
+                ENUM, ATTRIBUTE, STRING, CHARACTER,
                 NUMBER
             ].concat(NAMES)
         };

@@ -1,9 +1,12 @@
 """Unit tests of the runner's pure parts: python3 -m unittest bench/test_run.py"""
+import contextlib
+import io
 import os
 import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -50,6 +53,40 @@ class Table(unittest.TestCase):
         self.assertNotIn("slower", text)
 
 
+class Tasks(unittest.TestCase):
+    """The programs of tasks have Go in the place of C."""
+
+    def rows(self, ratio):
+        return [{"name": "p", "rows": [
+            {"lang": "go", "median_s": 1.0, "iqr_s": 0.0, "ratio_go": 1.0},
+            {"lang": "grizzly", "median_s": ratio, "iqr_s": 0.0, "ratio_go": ratio},
+        ]}]
+
+    def test_go_comes_first(self):
+        self.assertEqual([v.lang for v in run.versions_for({"cxx": ["c++"], "go": ["go"]}, "go")], ["go", "grizzly"])
+
+    def test_blood_comes_after_when_installed(self):
+        tools = {"go": ["go"], "blood": ["blood"]}
+        self.assertEqual([v.lang for v in run.versions_for(tools, "go")], ["go", "grizzly", "blood"])
+
+    def test_the_ratio_is_to_go(self):
+        text = run.table(self.rows(2.5), {"tasks": self.rows(2.0)}, "go")
+        self.assertIn("/ Go before", text)
+        self.assertIn("slower", text)
+
+    def test_nothing_without_go(self):
+        self.assertEqual(run.tasks({"cc": ["cc"]}, None, 1, True), [])
+
+    def test_each_program_is_in_every_language(self):
+        for program in run.programs_in(run.TASKS, None):
+            self.assertTrue((program / "input.py").exists(), program.name)
+            with contextlib.redirect_stdout(io.StringIO()):
+                versions = run.written(program, run.versions_for({"blood": ["blood"]}, "go"))
+            for v in versions:
+                for source in run.sources(program, v):
+                    self.assertTrue(source.exists(), source)
+
+
 def folder(test, *names):
     """A program folder `prog` with empty files, removed after the test."""
     tmp = tempfile.TemporaryDirectory()
@@ -91,6 +128,44 @@ class Versions(unittest.TestCase):
         self.assertIn("cpp", langs)
         langs = [v.lang for v in run.versions_for({"cc": ["clang"]})]
         self.assertNotIn("cpp", langs)
+
+
+class Blood(unittest.TestCase):
+    def test_blood_only_when_installed(self):
+        langs = [v.lang for v in run.versions_for({"cc": ["clang"], "blood": ["blood"]})]
+        self.assertEqual(langs[-1], "blood")
+        self.assertNotIn("blood", [v.lang for v in run.versions_for({"cc": ["clang"]})])
+
+    def test_another_version_of_blood_is_left_out(self):
+        out = io.StringIO()
+        with mock.patch.object(run.shutil, "which", return_value="/usr/bin/blood"), \
+                mock.patch.object(run, "tool_version", return_value="blood 0.0.99"), \
+                contextlib.redirect_stdout(out):
+            self.assertFalse(run.blood_installed())
+        if os.name != "nt":
+            self.assertIn(run.BLOOD_VERSION, out.getvalue())
+        with mock.patch.object(run.shutil, "which", return_value="/usr/bin/blood"), \
+                mock.patch.object(run, "tool_version", return_value=f"blood {run.BLOOD_VERSION}"):
+            self.assertEqual(run.blood_installed(), os.name != "nt")
+
+    def test_a_program_not_written_in_blood_says_why(self):
+        program = folder(self, "prog.c", "prog.grz", "blood.missing")
+        (program / "blood.missing").write_text("no fixed-capacity list\n", encoding="utf-8")
+        versions = [run.Version("c", "c"), run.Version("blood", "blood")]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            kept = run.written(program, versions)
+        self.assertEqual([v.lang for v in kept], ["c"])
+        self.assertIn("no fixed-capacity list", out.getvalue())
+
+    def test_a_program_with_no_blood_and_no_reason_is_an_error(self):
+        program = folder(self, "prog.c", "prog.grz")
+        with self.assertRaises(RuntimeError):
+            run.written(program, [run.Version("blood", "blood")])
+
+    def test_a_program_written_in_blood_is_kept(self):
+        program = folder(self, "prog.c", "prog.blood")
+        self.assertEqual(len(run.written(program, [run.Version("c", "c"), run.Version("blood", "blood")])), 2)
 
 
 class Seconds(unittest.TestCase):

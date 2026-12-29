@@ -128,14 +128,38 @@ pub struct Project {
     pub mirror: Option<String>,
 }
 
-/// Whether a name can be written after `import`: letters, digits and `_`,
-/// not starting with a digit.
+impl Project {
+    fn empty(root: &Path, file: FileId) -> Project {
+        Project {
+            root: root.to_path_buf(),
+            file,
+            name: String::new(),
+            version: Version {
+                major: 0,
+                minor: 0,
+                patch: 0,
+            },
+            deps: Vec::new(),
+            mirror: None,
+        }
+    }
+}
+
+/// Turns the name of a file or of a package into the one `import` uses:
+/// hyphens become underscores (FR-045).
+pub fn module_name(name: &str) -> String {
+    name.replace('-', "_")
+}
+
+/// Whether a package can have this name: letters, digits, `_` and hyphens
+/// between words, not starting with a digit. `import` writes it as the name
+/// of a file, with `_` in place of the hyphen (Chapter 14).
 pub fn valid_name(name: &str) -> bool {
-    let mut chars = name.chars();
-    chars
-        .next()
-        .is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
-        && chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
+    let word = |c: char| c.is_ascii_alphanumeric() || c == '_';
+    name.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
+        && name.ends_with(word)
+        && !name.contains("--")
+        && name.chars().all(|c| word(c) || c == '-')
 }
 
 /// Reads the project file of the folder `root`, when it has one. `display`
@@ -154,8 +178,53 @@ pub fn read(
     let text = std::fs::read_to_string(&path)
         .map_err(|e| format!("cannot read `{}`: {e}", path.display()))?;
     let file = sources.add(display, text.clone());
+    let before = diags.list.len();
     let doc = toml::parse(file, &text, diags);
+    if let Some(other) = another_grizzly(&doc) {
+        // Its other fields, and the way it is written, may be of that version.
+        diags.list.truncate(before);
+        diags.push(other);
+        return Ok(Some(Project::empty(root, file)));
+    }
     Ok(Some(check(root, file, &doc, diags)))
+}
+
+/// The version of this Grizzly.
+fn running() -> Version {
+    Version::parse(env!("CARGO_PKG_VERSION")).expect("three numbers")
+}
+
+/// What `grizzly new` writes in the field `grizzly`: the first two numbers.
+pub fn this_grizzly() -> String {
+    let v = running();
+    format!("{}.{}", v.major, v.minor)
+}
+
+/// The requirement of the field `grizzly`, of two or three numbers.
+fn grizzly_req(s: &str) -> Option<Req> {
+    Req::parse(s).filter(|_| s.contains('.'))
+}
+
+/// The error of a package that asks for another version of Grizzly. It is
+/// looked for before anything else in the file.
+fn another_grizzly(doc: &Doc) -> Option<Diagnostic> {
+    let package = doc.tables.iter().find(|t| t.name == ["package"])?;
+    let e = package.entries.iter().find(|e| e.key == "grizzly")?;
+    let Kind::Str(s) = &e.value.kind else {
+        return None;
+    };
+    let v = running();
+    if grizzly_req(s)?.accepts(v) {
+        return None;
+    }
+    Some(
+        Diagnostic::new(
+            "E0310",
+            e.value.span,
+            format!("this package needs Grizzly {s}, and this is Grizzly {v}"),
+        )
+        .help("get a version it accepts at https://github.com/LeviGuilherme/grizzly/releases"),
+    )
 }
 
 fn err(diags: &mut Diags, span: Span, msg: impl Into<String>) {
@@ -193,18 +262,7 @@ fn check(root: &Path, file: FileId, doc: &Doc, diags: &mut Diags) -> Project {
 
 fn check_tables(root: &Path, file: FileId, doc: &Doc, diags: &mut Diags) -> Project {
     let start = Span::new(file, 0, 1);
-    let mut p = Project {
-        root: root.to_path_buf(),
-        file,
-        name: String::new(),
-        version: Version {
-            major: 0,
-            minor: 0,
-            patch: 0,
-        },
-        deps: Vec::new(),
-        mirror: None,
-    };
+    let mut p = Project::empty(root, file);
     for e in &doc.root {
         err(
             diags,
@@ -274,6 +332,15 @@ fn check_tables(root: &Path, file: FileId, doc: &Doc, diags: &mut Diags) -> Proj
                             format!("`{s}` is not a version of three numbers, as `0.1.0`"),
                         ),
                     }
+                }
+            }
+            "grizzly" => {
+                if string(diags, e).is_some_and(|s| grizzly_req(s).is_none()) {
+                    err(
+                        diags,
+                        e.value.span,
+                        "the version of Grizzly is written `\"0.7\"`: two or three numbers and dots",
+                    );
                 }
             }
             "description" | "license" | "repository" => {
@@ -560,10 +627,14 @@ mod tests {
         assert_eq!(checked("[package]\nname = \"x\"\n").1, vec![1]);
         assert_eq!(checked("[package]\nversion = \"0.1.0\"\n").1, vec![1]);
         assert_eq!(checked("[dependencies]\n").1, vec![1]);
-        assert_eq!(
-            checked("[package]\nname = \"my-app\"\nversion = \"0.1.0\"\n").1,
-            vec![2]
-        );
+        let named =
+            |n: &str| checked(&format!("[package]\nname = \"{n}\"\nversion = \"0.1.0\"\n")).1;
+        for good in ["my-app", "my_app", "a-b-c", "x1"] {
+            assert!(named(good).is_empty(), "{good}");
+        }
+        for bad in ["-app", "app-", "my--app", "my app", "1app", "std", ""] {
+            assert_eq!(named(bad), vec![2], "{bad}");
+        }
     }
 
     #[test]

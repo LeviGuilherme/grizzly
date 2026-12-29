@@ -1,0 +1,38 @@
+// The path of the program is absolute, the same for every task, and lives as
+// long as the program (Chapter 26).
+//
+// expect-stdout:
+// true
+// true 8
+import std.io;
+import std.process;
+import std.sync: Atomic;
+import std.task;
+
+Atomic<u32> same = {};
+
+str where_it_is() {
+    switch (process.executable()) {
+        case ok path: return path;
+        case err _: return "";
+    }
+}
+
+bool is_absolute(str path) {
+    return path.starts_with("/") || (path.len() > 3 && path[1..3] == ":\\");
+}
+
+void main() {
+    task.Group workers = task.group();
+    for (_ in 0..8) {
+        workers.spawn(() => {
+            if (is_absolute(where_it_is())) {
+                _ = same.add(1);
+            }
+        });
+    }
+    workers.join();
+    str path = where_it_is();
+    io.println("{}", is_absolute(path));
+    io.println("{} {}", path == where_it_is(), same.get());
+}

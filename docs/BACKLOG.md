@@ -8,46 +8,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Features
 
-### FEAT-035: Task groups with spawn and start
-- **Priority**: medium
-- **Epic**: EPIC-007
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: Task groups with spawn and start.
-
-### FEAT-036: Channels and select
-- **Priority**: medium
-- **Epic**: EPIC-007
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: Channels and select.
-
-### FEAT-037: Atomic and Mutex with lock order
-- **Priority**: medium
-- **Epic**: EPIC-007
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: Atomic and Mutex with lock order.
-
-### FEAT-038: Stack analysis and the deadlock trap
-- **Priority**: medium
-- **Epic**: EPIC-007
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: Stack analysis and the deadlock trap. To design in Chapter 26: a ceiling a task declares for its stack, so the build fails when the computed stack passes it.
-
-### FEAT-039: Supervised groups and --schedules
-- **Priority**: medium
-- **Epic**: EPIC-007
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: Supervised groups and --schedules.
-
 ### FEAT-040: ESP32-S3 and Arduino Uno targets
 - **Priority**: medium
 - **Epic**: EPIC-008
@@ -357,27 +317,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The form for one function of forbid = [trap] of Chapter 30 (FEAT-044): a function marked @no_traps compiles only if no check is left in it after the proofs, so an edit that brings a check back into a hot loop is a compile error and not a silent cost. Starts in the book, Chapter 30 and Appendix D.
 
-### FEAT-092: Splitting a slice into two parts that two tasks change at once
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-20, review of an external analysis of v0.4.0
-- **Plan**: -
-- **Description**: Chapter 26 lets several tasks read a variable or one task change it, so two tasks cannot change the two halves of one array. A function of the standard library divides a slice for writing into two parts that do not overlap; the origin stays frozen until both end, and each part can be captured for writing by a different task of a group. Starts in the book, Chapter 26; the form of the result is part of the design.
-
 ### FEAT-094: Compare and change the case of text in any language
 - **Priority**: medium
 - **Status**: open
 - **Found**: 2026-12-22, owner's request
 - **Plan**: -
 - **Description**: The Unicode forms of FEAT-093, decided with the owner on 2026-12-22, after it and with the size of the table in a program measured first. On str and Text: a.eq_nocase(b). On Text only: lower and upper in place, and to_lower and to_upper, which return a copy as in FEAT-093. The conversion goes letter by letter and never makes the text grow, so it returns no error and needs no trap: a letter whose other case takes more bytes in UTF-8 stays as it is (2 letters in lower, U+023A and U+023E, and 18 phonetic letters in upper, counted in Unicode 15.1), and so does a letter that would become several, such as the sharp s, as in the simple mapping of Unicode. The list of those letters goes into an appendix of the book. The table enters only the programs that call one of these five functions. To decide in the book: the rule of eq_nocase for the letters left as they are. Also, asked by the owner on 2026-12-22 so that nothing Rust converts is left out: lower_full and upper_full on Text, with the full mapping of Unicode, where a letter may become several and the text may grow; they return an error when the result does not fit a Text<N>, and grow a Text with an allocator. The final sigma of Greek keeps its size and may enter lower itself. Names decided with the owner on 2026-12-22: lower_full, upper_full, to_lower_full and to_upper_full for the full mapping; the four may return an error. In the book: Chapter 16, and a new appendix with the letters that lower and upper leave as they are.
-
-### FEAT-102: The path of the running program, process.executable()
-- **Priority**: medium
-- **Epic**: EPIC-007
-- **Status**: open
-- **Found**: 2026-12-23, owner's question
-- **Plan**: -
-- **Description**: Decided with the owner on 2026-12-23: a function of std.process that asks the operating system for the path of the running program, instead of argv[0], which whoever started the program chooses. Rust (env::current_exe) and Go (os.Executable) leave to the system whether a symbolic link is followed; Rust may return a path ending in ' (deleted)' on Linux. The form is str!process.Error executable(): the path is always absolute and with links resolved, an error when the file is gone or the path is not UTF-8, and no allocator. The path is for finding files next to the program, not for a security decision, since the file can be replaced after the call. Only on targets with an operating system. In the book: Chapter 26, with std.process. Depends on BUG-040.
 
 ### FEAT-103: Settings file read into a struct: std.config
 - **Priority**: medium
@@ -395,19 +340,86 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Owner's request: the settings file has one standard shape, so the command writes it and the developer does not start it by hand. An option of grizzly new adds to the new package the settings file from the standard template, the struct that mirrors it and the lines of main that load it. How a package that already exists gets the same files is decided in the plan. Depends on std.config (FEAT-103). In the book first: Chapter 34, with the options of grizzly new.
 
-### FEAT-105: grizzly.toml names the version of Grizzly the project needs
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
-- **Plan**: -
-- **Description**: A field of the project file, as grizzly = "0.7", read with the rule of a dependency's version (ADR-0031). A command run by a version that does not meet it stops with one error that names the version asked, the version running and how to get the right one, instead of the errors another version of the language would give. The first of two deliveries; the second (FEAT-106) keeps several versions side by side and downloads the one the project asks. In the book first: Chapter 34, the project file.
-
 ### FEAT-106: Several versions of Grizzly side by side, the project's one downloaded on first use
 - **Priority**: medium
 - **Status**: open
 - **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
 - **Plan**: -
 - **Description**: Each project uses the version its grizzly.toml names (FEAT-105) with nothing installed or removed by hand, as Go does with its toolchain line. grizzly becomes a small and stable launcher that reads the project's version and runs the grizzly of that version; the versions stay side by side under the installation (as versions/<version>), and the exact version used is recorded in grizzly.lock. A version that is missing is downloaded by the system's curl, as dependencies are fetched by the installed git (ADR-0031), because ADR-0002 leaves the compiler without an HTTP client, and it is refused unless its SHA-256 matches; a setting turns the download off. The Clang is shared by the versions that pin the same LLVM, since each copy takes 100 to 720 MB. Both installers install the launcher and one version. Needs a decision record that amends ADR-0008, ADR-0009 and ADR-0021. Planned with grizzly publish (FEAT-045).
+
+### FEAT-108: The specification paragraphs of stages 1 to 6
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-26, 2026-12-26, owner's discussion of a formal specification of the language
+- **Plan**: -
+- **Description**: The first batch of the language specification: the rules of the language already delivered in stages 1 to 6 (Chapters 1 to 24 of the book and Appendices A to E), written as numbered paragraphs in the format of the language specification, each naming its chapter and the acceptance cases that prove it. Where writing a paragraph shows that the book is silent or ambiguous, the book is fixed first, since the book wins (ADR-0004). The paragraphs of stage 7 onwards are written by each stage's own plan.
+
+### FEAT-110: Study: services a function names and a test replaces
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: -
+- **Description**: A function names the services it uses (the file system, the clock, a hardware register) and a test gives it another one, resolved at compile time with no cost at run time, so board logic is tested on the computer. Blood does it with needs and provide. A change to the language: a study with a proposal for the book (ADR-0004) before any plan, weighed against passing the service as an argument, which Grizzly already allows.
+
+### FEAT-111: A guide in the book for people who come from C and the other C-like languages
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: -
+- **Description**: An appendix of the book, Grizzly for people who come from C, C++, C#, Java, Go and JavaScript: for each language, what is written the same, what is written differently and what does not exist, in tables with short examples, and the order of chapters each reader can skim. It is the proof of the short learning curve the message claims (ADR-0049). The book first, then its translations.
+
+### FEAT-112: Study: grizzly port, a first translation of a C file into Grizzly
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: -
+- **Description**: A command that reads a C file and writes the Grizzly module closest to it, with a mark at each place a person must decide (who owns a pointer, the length of an array received as a pointer), as a starting point for a migration. A study with a proposal before any plan: what part of C can be translated without guessing, and whether it belongs in the compiler or in a separate tool, given ADR-0002. Its public face is the playground (FEAT-114): the visitor pastes C and gets Grizzly beside it, deterministic, with the marks as part of the argument.
+
+### FEAT-113: A public page of the same code in other languages and in Grizzly, side by side
+- **Priority**: high
+- **Status**: open
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: -
+- **Description**: A page of the site with some dozens of short pieces of code in C first, then C++, Rust, Go and Blood, each with the Grizzly version beside it and the differences marked, and under each pair what happens when it is built and run: the defect C lets through in silence, and the refusal or the located trap of Grizzly. Every piece is extracted and built in CI as the book's cases are, with the outcome checked, so the page is never wrong. It proves in public that Grizzly reads like C and what it adds (ADR-0049, ADR-0050), and it is the first step of the page where a visitor pastes code (FEAT-114, FEAT-112). It comes out with the guide for people who come from C (FEAT-111).
+
+### FEAT-114: A playground: the compiler in the browser
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: -
+- **Description**: The compiler, a single Rust crate with no dependencies (ADR-0002), built for WebAssembly and run in a page of the site with no server: the visitor edits Grizzly and sees the errors, with code and line, and the C11 the compiler emits, as they type. It also proves the readable C the message claims. Running the program needs a C compiler in the browser or a server and is studied apart. The pairs of the side-by-side page (FEAT-113) open in it, and grizzly port (FEAT-112) later runs in it, so a visitor pastes C and gets Grizzly with a mark at each place C did not say who owns a pointer or how long an array is.
+
+### FEAT-115: The site of the language at grizzly-lang.org, with a home, the book and a blog
+- **Priority**: high
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: The language has its own domain, grizzly-lang.org (owner's decision; the name was checked and the domain registered on 2026-12-26, and the organization grizzly-lang exists on GitHub). The site has a home with the sentence of the message, the table of the latest stage evaluation as it is, the install line and a first program; the book in its four languages; and a blog with a feed, where the articles of the launch and of each release are published. The addresses the book has today redirect to it, the company's subdomain redirects to it, and the footer names the company as the home of the project. The pages of FEAT-113, FEAT-114, FEAT-116 and FEAT-117 live in it. It is built and published by CI, as the book is today. The domain is registered by the owner, who sets its DNS when the site exists, the only step a session cannot take.
+
+### FEAT-116: A page of what Grizzly guarantees and what it does not
+- **Priority**: medium
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: The message says as safe and robust as Rust (ADR-0049). One page of the site lists each guarantee of the language in a line, with the paragraph of the specification that states it (FEAT-107, FEAT-108) and the cases of the acceptance suite and of the safety set that hold the compiler to it, and says how a failed check ends: a refusal at compile time or a trap that names the file and line. It lists with the same care what is outside the guarantees, such as code inside unsafe (FEAT-041), C called through import c (FEAT-042) and errors of logic. Every line links to something a reader can run. It is the page the challenge to the guarantees points to (FEAT-118).
+
+### FEAT-117: A page of the hard questions, answered in writing
+- **Priority**: high
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: The questions a launch always brings, each with a short answer and a link to the record or the number behind it: the license, and why Grizzly is source-available and not open source (ADR-0056); how it is built, with coding agents under a written process in which the owner approves each plan and accepts each release (ADR-0054, the README); a single maintainer, and what the project does about it; who can contribute and from when (ADR-0055); whether it is ready for production; and why not C, C++, Rust, Zig, Go, Blood or Rattle, each with what that language does well and the numbers of the evaluation. Nobody answers live at the launch, so every answer given anywhere points to this page, and a question it did not foresee comes back into it (ADJ-031).
+
+### FEAT-118: Break Grizzly, a standing public challenge to the guarantees
+- **Priority**: medium
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: A public challenge with no end date: bring a program the compiler accepts, with no unsafe and no C, that reads or writes memory it should not, races on data or behaves in a way the book does not define. A page of the site says what counts (FEAT-116), how to report it, as an issue with the program, which is what CONTRIBUTING.md takes from outside in its first phase (ADR-0055), and the time within which a report gets its first answer. A report that holds becomes a bug with a failing case in the acceptance suite, is fixed, and is listed on the page with the name of who found it. It opens with the closed beta (ADJ-029).
 
 ## Improvements
 
@@ -426,14 +438,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: install.sh installs the Windows build in MSYS2, Git Bash and Cygwin, the same way as on Linux and macOS, and offers Clang through pacman in MSYS2 or winget elsewhere. Found in the v0.1.0-rc.2 manual run, where it stopped with 'no Grizzly build for MINGW64_NT'.
 
-### IMP-007: Frame sizes from the C compiler's -fstack-usage report
-- **Priority**: medium
-- **Epic**: EPIC-007
-- **Status**: open
-- **Found**: 2026-12-13, risk prototype report
-- **Plan**: -
-- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 8: the stack analysis (FEAT-038) reads frame sizes from -fstack-usage, which Clang and AVR GCC both produce, so it runs after C compilation.
-
 ### IMP-008: Index checks in the target's usize and the Uno size acceptance
 - **Priority**: medium
 - **Epic**: EPIC-008
@@ -449,13 +453,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-14, performance path decision
 - **Plan**: -
 - **Description**: Measure what profile-guided optimization gives on the performance suite through the LLVM path before promising it as one command. specs/performance-path.md, stage 13.
-
-### IMP-022: Task programs against Go in the performance suite
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-14, performance path decision
-- **Plan**: -
-- **Description**: Start and join many tasks, two tasks exchanging through a channel, one producer with many workers, and many idle tasks (memory), written in Grizzly and Go, with sensor-pipeline and counter-server. specs/performance-path.md, A1; ADR-0017. Its numbers for the memory of an idle task decide whether compiling a task as a state machine, as an optional attribute, is ever reopened (dropped in ADR-0017).
 
 ### IMP-023: A network server under load, with latency and memory in the runner
 - **Priority**: medium
@@ -574,7 +571,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-20, Rattle comparison
 - **Plan**: -
-- **Description**: The same set of tasks written by coding agents in Grizzly, C and Rust, measuring how many compile at the first try, how many runs it takes to pass the tests and how many memory defects reach run time; published next to bench/ with its method.
+- **Description**: The same set of tasks written by coding agents in Grizzly, C and Rust, measuring how many compile at the first try, how many runs it takes to pass the tests and how many memory defects reach run time; published next to bench/ with its method. The study also covers C++ and Blood, the other languages the message names (ADJ-017).
 
 ### IMP-049: import c checked against ggml and a GPU runtime, @export callable from Python
 - **Priority**: medium
@@ -596,13 +593,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-20, Rattle comparison
 - **Plan**: -
 - **Description**: A small neural network running on the ESP32-S3 using its vector instructions, with size and time against the same program in C.
-
-### IMP-055: Split check.rs, sigs.rs and emit.rs into folders before the translation
-- **Priority**: low
-- **Status**: open
-- **Found**: 2026-12-20, review of an external analysis of v0.4.0
-- **Plan**: -
-- **Description**: At v0.4.0 check.rs has 6,601 lines, sigs.rs 4,249 and emit.rs 3,892, and five more stages add to them. A mechanical split into one folder per phase with one file per concern (expressions, statements, calls, patterns), with tests/architecture.rs still holding the phases, before the translation of stage 10 (FEAT-061), which goes module by module. No behaviour changes.
 
 ### IMP-056: A struct with two reference fields keeps their origins apart
 - **Priority**: low
@@ -640,13 +630,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: module.Type.function(...) is E0201 and needs the type imported by name; Box<u32>.make(...) has no way to be written. Both are the natural form of a constructor.
 
-### IMP-067: The compiler fuzzer writes programs that mix owners and references
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-24
-- **Plan**: -
-- **Description**: The fuzzer of the integration round changes programs that exist, and never found the defects of BUG-050 to BUG-055. A generator that writes lists, texts, slices, closures, iterators and values with no name, drops the lines the compiler refuses and runs what is left with the sanitizers found them in minutes. Bring it to tests/fuzz.
-
 ### IMP-078: ring_buffer behind Rust on AMD and arm64, and hailstone on some machines
 - **Priority**: medium
 - **Status**: open
@@ -662,36 +645,82 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The owner asked whether grizzly should be a shell over separate programs (the compiler, fmt, the language server) with separate versions. Decided: one version for the user, because they are the same code (the language server is the compiler, ADR-0034, and fmt uses its parser) and separate releases make a table of which works with which; the launcher of the side-by-side versions (FEAT-106) is the only shell. For those who contribute, when the compiler is translated to Grizzly (FEAT-061) it is organized as packages (reading, checks, emission, fmt, language server, command), each with its own grizzly.toml and version, built and released together under one version of Grizzly. Until then IMP-055 splits the large files by phase.
 
-### IMP-080: With no C compiler, grizzly says where it looked and offers to download its Clang
+### IMP-084: Limits a test sets and the runner enforces
 - **Priority**: medium
 - **Status**: open
-- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
 - **Plan**: -
-- **Description**: The Clang task of setup.exe can be unchecked and its download can fail, and the first build then stops with one line that sends the person back to the installer. Grizzly does not need Clang on the PATH: the driver finds the toolchain of its own installation, so the task that adds Clang to the PATH stays unchecked (ADR-0009). When there is no C compiler, the command says where it looked and offers to download the pinned Clang into the installation, with the system's curl and refused unless its SHA-256 matches, the same files and checks as the installers (ADR-0021); without a terminal it prints the command that does it. The same download serves the versions side by side (FEAT-106) and FEAT-075.
+- **Description**: A test names a limit, such as no allocation on the heap or a number of steps, and grizzly test fails it with a located error when the limit is passed, so a program proves in its tests that a path does not allocate. Blood has it as a budget on a test.
 
-### IMP-081: gcc and cc on the PATH as the last C compilers tried, without support
+### IMP-085: A public migration of zlib, one module at a time, after a rehearsal with cJSON
+- **Priority**: medium
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: -
+- **Description**: The message says a project in C migrates easily (ADR-0049) and every claim has a public number (ADR-0050). A small, known, open C project is migrated to Grizzly one module at a time with import c and @export (FEAT-042), keeping its own tests passing after each module, and the result is published next to bench/ with its method: the lines changed per module, the time each took, the defects the compiler refused and the speed and size before and after. After stage 8. The owner chose the projects on 2026-12-26. zlib is the public migration: about 13,000 lines in 15 modules, its own tests (example, minigzip, infcover), a library almost every system carries and a public history of memory defects, each of which is tried against the Grizzly version and listed as refused at compile time or stopped by a located trap. cJSON comes first as a rehearsal that is not announced: about 4,700 lines in two files, with its tests and fuzzers, small enough to show what the language and import c still lack before the public migration starts.
+
+### IMP-086: The published times reproduced with one command, and a guide to bring a benchmark
+- **Priority**: high
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: The message says as fast and light as C, and every claim has a public number (ADR-0050). A number is believed when the reader gets it on their own machine. One command, shown at the top of bench/README.md and on the site, builds the suite in every language installed, runs it and prints the reader's table beside the published one. A guide says how to propose a program for the suite or a defect for the safety set, with the rules the suite already follows: the same work in every language, each written as an ordinary programmer of that language would. The challenge Bring your benchmark is that guide made public: a program where Grizzly loses enters the suite, and the report shows the loss. Programs for the suite are what CONTRIBUTING.md takes from outside in its first phase (ADR-0055).
+
+### IMP-087: Grizzly where developers already look: Compiler Explorer, the extension stores and the package managers
+- **Priority**: medium
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: Before the launch the language is present in the places a developer tries one without installing it or installs it the usual way. Compiler Explorer lists Grizzly with the C it emits; this needs a pull request in that project's repository, which only the owner opens or authorizes (AGENTS.md, section 3). The VS Code extension is published on the Marketplace and on Open VSX at every release; publishing is manual today (editors/vscode/PUBLISHING.md), so confirm it is published and make the release workflow do it. A package in the AUR, next to Homebrew, winget and .deb (FEAT-052). Each place links to grizzly-lang.org (FEAT-115).
+
+### IMP-095: format can append to a text with an allocator, with no text in between
 - **Priority**: medium
 - **Status**: open
-- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
+- **Found**: 2026-12-27
 - **Plan**: -
-- **Description**: The driver tries CC, the Clang of the installation and clang on the PATH, and stops when none exists; ADR-0021 took gcc and cc out of that search. They come back as the last ones tried, with the warning CC already gives (only the C compiler of the installation is supported) naming the one used, and grizzly --version says it is not supported. CI already runs the whole suite with GCC on Linux (job test-gcc). --fuzz stays with Clang. On Windows it helps little: the runtime uses forms MSVC does not have. Amends ADR-0021; IMP-026 stays the way GCC becomes a supported compiler. In the book first: Chapters 2 and 34, where CC is explained.
+- **Description**: Measured on 2026-12-27 on text_build: Grizzly takes 0.193 s against 0.105 s for Blood 0.0.23 on a hosted runner, both writing the number into a small text first. In Grizzly the digits are written three times: into the runtime's buffer, through the sink into the small text, and into the line; 91 of the 248 instructions of each item are in format and 13 zero the small text. Blood writes the digits straight into the spare end of its buffer when 20 bytes fit. Proposal: a way to append formatted values to a Text with an allocator, writing the digits where they will stay; it starts in the book (Chapter 16), and text_build keeps its present form beside a program that uses the new one.
 
-### IMP-082: The search for a short text and the walk of words cost text_parts its target
+### IMP-096: Find how Blood keeps loop_runtime level with C and what is left of text_build against Rust
 - **Priority**: medium
 - **Status**: open
-- **Found**: 2026-12-25, v0.6.0-evaluation
+- **Found**: 2026-12-27
 - **Plan**: -
-- **Description**: Weak point of the v0.6.0 evaluation (over the target): text_parts runs at 1.58 times C, over its target of 1.5, and at 0.88 of Rust. Measured with callgrind: 1.9 times the instructions of C; 25% are in grz_find, the search for a text of a few bytes in a short line, and about 40% in finding words and trimming, where the C version knows only the spaces of its input. Proposal: a search of its own for short texts, which goes to the first byte with memchr while it is rare, and a path for ASCII spaces before the other spaces of Unicode. No check is dropped.
+- **Description**: Radar of the owner's goal of 2026-12-27, to be ahead of Rust and Blood in every program of the suite. On a hosted runner loop_runtime runs at 1.05 times C in Grizzly and at 0.99 in Blood 0.0.23, and at 1.35 in Rust: the cause in Grizzly is the bounds check that C does not make, and how Blood's check costs nothing is not known yet; read the code both compilers generate for the loop. text_build is 3% behind Rust (0.177 s against 0.172 s), to be measured again after IMP-094. Every other program is level with or ahead of Rust, and ahead of or level with Blood except map_lookup (IMP-092, IMP-093) and text_build (IMP-094, IMP-095).
 
-## Adjustments
-
-### ADJ-003: Chapter 26: indirect calls, recursion through them and C callbacks in the stack rule
+### IMP-099: Several tasks at one small channel, as fast as Go's
 - **Priority**: medium
 - **Epic**: EPIC-007
 - **Status**: open
-- **Found**: 2026-12-13, risk prototype report
+- **Found**: 2026-12-28, plan grizzly_measures, sensor_pipeline
 - **Plan**: -
-- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 7: a call through a fn value or an interface counts the deepest function the program stores there; recursion through such a call is recursion; a fn type that receives functions from C makes the stack incalculable unless its size is declared.
+- **Description**: Two tasks that send to one channel of 4 take 1.7 times Go's time with four processors, and the same time with one or two: the tasks spread over the threads and meet at the lock of the channel. To look for work for 5 microseconds and not 20 gives 1.6 times and makes short tasks slower.
+
+### IMP-104: What is left of text_parts against its target on every machine
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-28, v0.7.0-evaluation
+- **Plan**: -
+- **Description**: Weak point of the v0.7.0 evaluation (over the target): after IMP-082, text_parts runs at 1.43 times C on one hosted runner and at 1.54 on another, over its target of 1.5, and ahead of Rust on both (1.66 and 1.95). Measured on 2026-12-28 with callgrind: 30% of the instructions are the search for a short text, 10% the checked sum of positions and 6% the check that a text is cut between letters. Tried and left out, for 1 to 3% each: blocks of 16 positions in the search, memchr on the first byte that is not a space, and trim_end placed in its caller. Proposal: prove the sums and the cuts inside the walks of words, parts and trim, where each position comes from the text itself, so that the checks leave the generated C without being dropped.
+
+### IMP-100: Thousands of tasks asleep, as fast to start as Go's
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: open
+- **Found**: 2026-12-28, plan grizzly_measures, task_idle
+- **Plan**: -
+- **Description**: Starting 20,000 tasks that sleep takes 0.66 to 0.96 s against 0.54 s in Go, and 92 MB against 57 MB: each stack is mapped by the system one at a time, and a task holds at least one page of its stack and one of what the system keeps for the mapping. To map several at once, or to keep the ones that ended for the next tasks, is what to measure first.
+
+### IMP-106: A block of 128 KiB or more goes back to the system at every use
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-29
+- **Plan**: -
+- **Description**: Found on 2026-12-28 while measuring map_lookup. grz_keep_heap sets glibc's M_TRIM_THRESHOLD to 1 MiB (ADR-0059), and setting it turns off the library's own rule that raises the size from which a block is mapped apart, so a block of 128 KiB or more is mapped and unmapped at every use, with its pages asked from the system again: a list of 40000 u64 built and dropped 1000 times takes 0.076 s (0.048 s of them in the system, 79000 page faults) and 0.021 s with MALLOC_MMAP_THRESHOLD_ at 32 MiB. No program of the performance suite is hit today. Proposal: set M_MMAP_THRESHOLD beside the other in the same call, choose both limits by measuring the memory a program keeps after it frees, and add a case as p72 for a block over the limit.
+
+## Adjustments
 
 ### ADJ-004: Remove the Rust compiler after the translation release
 - **Priority**: medium
@@ -729,6 +758,100 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
 - **Plan**: -
 - **Description**: The releases v1.1.0 to v1.5.0 change the compiler and nothing in the language, so from then on the version of the command no longer says which language a program is written in. From v1.0.0 the book, which defines the language (ADR-0004), carries the version of the language, apart from the version of the command, and grizzly --version shows both. Needs a decision record, which also decides whether grizzly.toml names the version of the language.
+
+### ADJ-018: Decide whether the speed step of v1.0.0 moves towards equality with C
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: -
+- **Description**: ADR-0017 sets every program at most 1.25 times C at v1.0.0 and equality only after the LLVM IR path. A message that says as fast as C is held to that number from the first day. Decide whether part of the range analysis of stage 12 comes before v1.0.0, or whether the checks that cost most today (hailstone, text_parts, modules in the v0.6.0 evaluation) are proven away one by one, and change ADR-0017 with the decision.
+
+### ADJ-019: Decide the order of the stage 9 library against what other languages already ship
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: -
+- **Description**: Blood ships HTTP, SQL, TLS, JSON, compression and a native interface library today; Rust and Go have them for years. Grizzly's std.net, std.tls, std.http, std.process, std.serial, std.crypto and std.json arrive in stage 9. Decide which pieces a service developer misses first, whether any comes before stage 9, and what stays outside the standard library as packages.
+
+### ADJ-020: The README claims the easy migration from C when stage 8 delivers it
+- **Priority**: medium
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: -
+- **Description**: The message says a project in C migrates easily, one module at a time (ADR-0049). The vision and the book say it; the README, which describes what is delivered, waits for import c and @export (FEAT-042). In the stage that delivers them, the README's opening and its section How Grizzly compares gain the claim, with a short example of a Grizzly module called from C, and the link to the public migration when it exists (IMP-085).
+
+### ADJ-023: The launch article, written by the owner
+- **Priority**: high
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: One article of 1,500 to 2,500 words, the link every channel of the launch points to: why another systems language, what Grizzly is in one program, the table of the evaluation with the programs where it is behind, the migration of zlib (IMP-085), how the language is built, what it does not do yet and how to try it in a minute. The owner writes it, since he signs it; a session brings the outline, the numbers and a review. Published on the blog (FEAT-115) in English first, then in the other three languages of the book.
+
+### ADJ-024: A short video of the language
+- **Priority**: medium
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: Two to three minutes for the home of the site, the README and the posts of the launch: a defect that C compiles and that corrupts memory in silence, the same code in Grizzly, the refusal or the trap with its file and line, and the same guarantee on a board (FEAT-040). Every program shown is a case of the book or of the side-by-side page (FEAT-113), so what the video shows is checked in CI.
+
+### ADJ-025: A press kit page
+- **Priority**: low
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: One page of the site (FEAT-115) for whoever writes about the language: the logo and the icon of docs/brand in the formats a publication needs, the sentence of the message, three numbers of the latest evaluation with their source, screenshots of the editor and of a trap, a paragraph about the project and its owner, the trademark policy (TRADEMARKS.md) and one address for contact.
+
+### ADJ-026: The community's home: GitHub Discussions, a code of conduct and labelled issues
+- **Priority**: high
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: Owner's decision: the only home of the community is GitHub Discussions, which is asynchronous. There is no chat server, and the owner answers nowhere live. Discussions is turned on with its categories (questions, ideas, what people built, the two challenges) and a pinned post that says the time within which a question gets an answer. The repository gains a code of conduct, which it does not have, issue forms for a defect and for a report of the challenge (FEAT-118), and labels for the issues a newcomer can take in the first phase of contributions (ADR-0055). Nothing is posted in the owner's name by anyone but him: an answer may be drafted for him, and he posts it.
+
+### ADJ-027: The README in the order a visitor reads, and the repository's description, topics and site
+- **Priority**: medium
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: The repository page is where most visitors of a launch land. The README opens with the sentence of the message, one program with its trap, the install line, the table of the evaluation and the links to the site, the playground and the book; the reference of the commands goes below them or to the book. The repository's description becomes the sentence of the message (today it says Programming Language), its topics are filled (today there are none), its site is grizzly-lang.org (FEAT-115) and its social preview image uses the logo.
+
+### ADJ-028: Decide when the repository moves to the grizzly-lang organization
+- **Priority**: high
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: The organization grizzly-lang exists on GitHub and is empty; the repository lives under the owner's account. Its address is written in install.sh, the installers, the README, the book, the workflows that publish the book and the releases, the VS Code extension and the agent instructions, whose section 3 names the only repository the project writes to. GitHub redirects a repository's old address after a transfer, but the address of the book published on GitHub Pages changes with the owner of the repository. Decide whether and when it moves, before the site (FEAT-115) and the closed beta (ADJ-029), so that no public link is born with an address that changes later, and list what changes with it. A decision record.
+
+### ADJ-029: A closed beta before the launch
+- **Priority**: high
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: After v1.0.0 is released and before anything is announced, 10 to 20 invited people who write C and firmware, Rust, C++ and Go use the language for two to three weeks. Each is asked to install it, follow the guide for people who come from C (FEAT-111), write a small program of their own, try to break a guarantee (FEAT-118) and read the launch article (ADJ-023). The launch waits for three things: every report closed or documented; from the install line to a first program running in under 10 minutes on Linux, macOS and Windows; and at least 5 programs written by people outside the project. The owner invites; the reports arrive as issues and in Discussions (ADJ-026).
+
+### ADJ-030: The launch week, with nobody live
+- **Priority**: medium
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: The order of the announcement, once the gate of the closed beta is passed (ADJ-029). Tuesday morning: the launch article (ADJ-023) on Hacker News as an ordinary link, not as Show HN, which expects the author in the conversation, and on r/ProgrammingLanguages with the semantics and the memory model. Wednesday: r/C_Programming and r/embedded with the migration (IMP-085) and the board, and r/programming with the article. Thursday: the communities in Portuguese, Spanish and French, each with the book in its language, and short threads on X and Bluesky. Friday: newsletters and people who make videos, with the numbers of the week. Each post is written before the week and posted by the owner. Nobody answers live: the questions are collected and answered in writing (ADJ-031). The Rust forums wait for a technical article that compares the two languages with respect.
+
+### ADJ-031: The article Answers to the launch questions
+- **Priority**: medium
+- **Epic**: EPIC-015
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Description**: At the end of the launch week (ADJ-030), one article gathers the best questions of every channel with their answers, is published on the blog (FEAT-115) and is linked where the questions were asked. It is the second news of the launch and the way the owner answers without being live. Each new answer also goes into the page of the hard questions (FEAT-117).
 
 ## Epics
 
@@ -815,6 +938,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-10
 - **Description**: After v1.0.0 the compiler is translated faithfully to Grizzly, as a stress test of pools and collections: the same C and diagnostics as the Rust compiler for every case, and a fixed point building itself. specs/performance-path.md, stage 10; ADR-0019.
+
+### EPIC-015: The public launch
+- **Priority**: high
+- **Status**: open
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Description**: The language is announced once, after v1.0.0 and a closed beta, and nobody answers live (owner's decisions of 2026-12-26). The launch is built to run alone: every claim of the message (ADR-0049) has a piece that proves it (ADR-0050), and every question has a written answer. This epic holds the pieces that belong to no stage. The others are already items: the specification (FEAT-107, FEAT-108), the guide for people who come from C (FEAT-111), the side-by-side page (FEAT-113), the playground (FEAT-114), grizzly port (FEAT-112), the migration of a C project (IMP-085), the study of agent-written programs (IMP-048), the agent tool server (IMP-050) and the v1.0.0 performance report (IMP-024).
 
 ## Closed
 
@@ -2246,3 +2375,359 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-25, bench/places.py --against
 - **Description**: MT-PERF-001 compares a candidate with a table saved on another day and asks two runs to agree within 5%. On v0.5.0-rc.4 it ended Blocked on that criterion alone: the C programs themselves varied by up to 18% between runs, and five Grizzly to C ratios moved by more than 5%. Timing the programs built by two compilers side by side is what settled BUG-029. Proposal: the performance test of a candidate builds each program with the new compiler and with the previous release's, runs them alternately on the same machine and judges the candidate by the ratio between the two, so the noise falls on both alike; MT-PERF-001 then follows it.
+
+### ADJ-021: The repository says how Grizzly is built, contributions open in phases and the project is called source-available
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Closed**: 2026-12-27, #162
+- **Description**: Owner's decisions of 2026-12-26. The rule of AGENTS.md on mentions of AI becomes a rule of authorship: a change is signed by the person who answers for it, whether written by hand or with a coding agent, so commits, pull requests and code name no tool as author, and the README says openly how Grizzly is built (ADR-0054). Contributions open in phases: until v1.2.0 the project takes reports of defects, acceptance cases and benchmark programs from outside and no change to the compiler or the language; from v1.2.0, code and proposals through the protocol; the principles stay with the owner (ADR-0055, amends ADR-0013). The license stays FSL-1.1-ALv2 and the project is called source-available, never open source (ADR-0056). Changes AGENTS.md, CONTRIBUTING.md, the README and the vision.
+
+### ADJ-017: Grizzly is presented as a general systems language that competes head-on
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: grizzly_competes_head_on
+- **Closed**: 2026-12-27, PR #160
+- **Description**: The opening sentence of the vision, the README, the book, the package description and the agent instructions becomes: Grizzly is a C-like systems programming language, as fast and light as C and as safe and robust as Rust. The vision names C++ and Blood next to C, Rust, Go and Rattle, each with what it does well and where Grizzly intends to be better, and puts systems and service developers beside embedded developers as primary users; firmware stays as one of the territories, not the reason to exist. Every claim of the message points to a public number: the README shows the table of the latest stage evaluation as it is, with the programs where Grizzly is behind. The message also says that a programmer of any C-like language learns Grizzly fast and that a project in C migrates easily, one module at a time (asked by the owner after the approval; proofs in FEAT-111 and IMP-085). Two decision records: Grizzly competes head-on; every claim has a public number.
+
+### FEAT-035: Task groups with spawn and start
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_tasks_and_channels
+- **Closed**: 2026-12-27, plan grizzly_tasks_and_channels
+- **Description**: Task groups with spawn and start.
+
+### FEAT-036: Channels and select
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_tasks_and_channels
+- **Closed**: 2026-12-27, plan grizzly_tasks_and_channels
+- **Description**: Channels and select.
+
+### IMP-055: Split check.rs, sigs.rs and emit.rs into folders before the translation
+- **Priority**: low
+- **Status**: done
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: grizzly_tasks_and_channels
+- **Closed**: 2026-12-27, plan grizzly_tasks_and_channels
+- **Description**: At v0.4.0 check.rs has 6,601 lines, sigs.rs 4,249 and emit.rs 3,892, and five more stages add to them. A mechanical split into one folder per phase with one file per concern (expressions, statements, calls, patterns), with tests/architecture.rs still holding the phases, before the translation of stage 10 (FEAT-061), which goes module by module. No behaviour changes.
+
+### FEAT-037: Atomic and Mutex with lock order
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_shared_data
+- **Closed**: 2026-12-27, plan grizzly_shared_data
+- **Description**: Atomic and Mutex with lock order.
+
+### FEAT-092: Splitting a slice into two parts that two tasks change at once
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-20, review of an external analysis of v0.4.0
+- **Plan**: grizzly_shared_data
+- **Closed**: 2026-12-27, plan grizzly_shared_data
+- **Description**: Chapter 26 lets several tasks read a variable or one task change it, so two tasks cannot change the two halves of one array. A function of the standard library divides a slice for writing into two parts that do not overlap; the origin stays frozen until both end, and each part can be captured for writing by a different task of a group. Starts in the book, Chapter 26; the form of the result is part of the design.
+
+### ADJ-032: The pieces of the public launch are items of the backlog and the roadmap
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Closed**: 2026-12-27, #163
+- **Description**: The plan of the public launch, decided with the owner on 2026-12-26, named pieces that no item covered. They become EPIC-015 with FEAT-115 to FEAT-118, IMP-086, IMP-087 and ADJ-023 to ADJ-031, placed in v0.8.0, v0.9.0 and v1.0.0; the closed beta, the launch week and the article of answers come after v1.0.0 is released and stay outside a release. IMP-085 records the choice of zlib for the public migration and of cJSON for the rehearsal.
+
+### ADJ-022: The book's introduction matches the license and the phases of contribution
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: -
+- **Closed**: 2026-12-27, #163
+- **Description**: The introduction of the book (docs/src/introducao.md) addresses open source developers and says that the compiler, the specification and the book are open and that contributions are welcome. With ADR-0055 and ADR-0056 the section says that the source is available to read, use, study and modify, what the project takes from outside today and the release that opens contributions of code. The owner decides the heading and the wording, since the book is his text; the three translations follow with book.py sync.
+
+### FEAT-038: Stack analysis and the deadlock trap
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_calculated_stacks
+- **Closed**: 2026-12-27, plan grizzly_calculated_stacks
+- **Description**: Stack analysis and the deadlock trap. To design in Chapter 26: a ceiling a task declares for its stack, so the build fails when the computed stack passes it.
+
+### IMP-007: Frame sizes from the C compiler's -fstack-usage report
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: grizzly_calculated_stacks
+- **Closed**: 2026-12-27, plan grizzly_calculated_stacks
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 8: the stack analysis (FEAT-038) reads frame sizes from -fstack-usage, which Clang and AVR GCC both produce, so it runs after C compilation.
+
+### ADJ-003: Chapter 26: indirect calls, recursion through them and C callbacks in the stack rule
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: grizzly_calculated_stacks
+- **Closed**: 2026-12-27, plan grizzly_calculated_stacks
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 7: a call through a fn value or an interface counts the deepest function the program stores there; recursion through such a call is recursion; a fn type that receives functions from C makes the stack incalculable unless its size is declared.
+
+### BUG-066: The Blood text_build skips the small buffer the other versions write the number into
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-27
+- **Plan**: -
+- **Closed**: 2026-12-27, this pull request
+- **Description**: Found on 2026-12-27 while looking for the cause of text_build's time against Blood: the Blood version wrote each number straight into the line, and every other version writes it into a small text first and appends that. The program now does the same steps; measured on a hosted runner, Blood goes from 0.065 s to 0.105 s, against 0.193 s for Grizzly.
+
+### IMP-083: Blood in the performance suite and the safety set
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: grizzly_competes_head_on
+- **Closed**: 2026-12-27, PR #166
+- **Description**: Blood, the systems language of Anomaly, checks ownership at compile time with no garbage collector and no lifetime parameters, the promise Grizzly makes. It joins bench/ as C++, Rust and Go did: a blood row in run.py, measured when Blood is installed at the version pinned in the suite (Blood is pre-alpha and breaks compatibility between versions), on Linux and macOS; each program and each defect of the safety set written as an ordinary Blood programmer would; a program Blood cannot express listed as not written with the reason; the column in the evaluation report and in the weak-point rule. A decision record amends ADR-0014 and ADR-0022. Rattle stays out until it can build the suite's programs: it needs a written proof per function and runs on one platform.
+
+### IMP-092: A map that grows pays less for its memory: no block given back and faulted again at every map, and less to zero
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-27
+- **Plan**: -
+- **Closed**: 2026-12-27, ADR-0059: the runtime keeps up to 1 MiB of the heap; the smaller table and the zeroing go on in IMP-093
+- **Description**: Measured on 2026-12-27 on map_lookup (Linux x86_64, 1000 rounds, the best of 25 runs), in smaller programs and with stopwatches in the generated C. The whole program takes 115 ms and 35 ms with reserve(5000) before the puts; the puts alone take 82 ms growing and 14 ms with the room reserved, so growing costs 68 ms. Of those, 30 ms go away when the C library is told not to give memory back to the system (MALLOC_TRIM_THRESHOLD_): the last two blocks of a map of 5000 pairs add up to 130 KB, just over the 128 KB at which glibc returns the top of the heap, so every map of every round asks the system for its pages again (2 brk calls a round). Of the rest, the stopwatches give, for each 1000 rounds: 30 million cycles to zero 126 MB of tables, 30 million to place the pairs in the new tables (3.7 cycles a pair), 26 million in the blocks renewed, and the puts between growths cost 20 cycles each against 8 with the room reserved, because they write memory not yet in the cache. A first proposal, to keep the hash of each pair and build the table from it, was written as a prototype and measured: it is slower (the puts 107 ms against 81 ms, the whole program with the room reserved 60 ms against 42 ms), because hashing and comparing were never the cost and the hashes are 8 bytes more for each pair; it is dropped. On a hosted runner, the program in parts, Grizzly against Blood 0.0.23: the puts growing 0.104 s against 0.025 s, the puts with the room reserved 0.015 s against 0.020 s. Proposal: measure (a) a table with fewer bytes for each pair (IMP-093), which also takes this program under the 128 KB, (b) the runtime keeping the memory of mem.heap from being returned at each release, with its cost in memory held, and (c) a growth that does not zero twice; keep what measures better.
+
+### IMP-094: Short copies are done in place and append takes its fast path without a call
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-27
+- **Plan**: grizzly_building_a_text_costs_less
+- **Closed**: 2026-12-28, short copies in place (grz_move), a short formatted text written whole and Text.append placed in its caller (ADR-0061); List.push was not measured and stays as it is
+- **Description**: Measured on 2026-12-27 on text_build with callgrind: 248 instructions for each item, 82 of them in two calls of Text.append and 61 in calls of the C library's memcpy for 5 or 6 bytes. Blood marks the fast path of its appends to be placed in the caller and keeps the growth in a separate cold function. Proposal: mem.copy copies a short length in place instead of calling the library, and Text.append and List.push are generated so that the caller keeps the test of the room and the copy, with the growth in a function of its own.
+
+### IMP-082: The search for a short text and the walk of words cost text_parts its target
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-25, v0.6.0-evaluation
+- **Plan**: -
+- **Closed**: 2026-12-28, the spaces of ASCII first in trim and words, tests/etapa-6/pass/p75
+- **Description**: Weak point of the v0.6.0 evaluation (over the target): text_parts runs at 1.58 times C, over its target of 1.5, and at 0.88 of Rust. Measured with callgrind: 1.9 times the instructions of C; 25% are in grz_find, the search for a text of a few bytes in a short line, and about 40% in finding words and trimming, where the C version knows only the spaces of its input. Proposal: a search of its own for short texts, which goes to the first byte with memchr while it is rare, and a path for ASCII spaces before the other spaces of Unicode. No check is dropped. Done on 2026-12-28, measured on Linux x86_64, the best of 25 runs: a space of ASCII is answered before the others in trim and words, and trim_start sees in its caller that a text starts with no space; text_parts goes from 0.352 to 0.300 s against 0.208 s for C, 1.69 to 1.44 times. For the search, memchr on the first byte was slower (0.363 s, since a word that begins with a space finds it everywhere) and blocks of 16 positions for the short texts changed nothing, so it stays as it is.
+
+### FEAT-102: The path of the running program, process.executable()
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-23, owner's question
+- **Plan**: grizzly_the_command
+- **Closed**: 2026-12-28, specs/034-the-command
+- **Description**: Decided with the owner on 2026-12-23: a function of std.process that asks the operating system for the path of the running program, instead of argv[0], which whoever started the program chooses. Rust (env::current_exe) and Go (os.Executable) leave to the system whether a symbolic link is followed; Rust may return a path ending in ' (deleted)' on Linux. The form is str!process.Error executable(): the path is always absolute and with links resolved, an error when the file is gone or the path is not UTF-8, and no allocator. The path is for finding files next to the program, not for a security decision, since the file can be replaced after the call. Only on targets with an operating system. In the book: Chapter 26, with std.process. Depends on BUG-040.
+
+### FEAT-105: grizzly.toml names the version of Grizzly the project needs
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
+- **Plan**: grizzly_the_command
+- **Closed**: 2026-12-28, specs/034-the-command
+- **Description**: A field of the project file, as grizzly = "0.7", read with the rule of a dependency's version (ADR-0031). A command run by a version that does not meet it stops with one error that names the version asked, the version running and how to get the right one, instead of the errors another version of the language would give. The first of two deliveries; the second (FEAT-106) keeps several versions side by side and downloads the one the project asks. In the book first: Chapter 34, the project file.
+
+### IMP-080: With no C compiler, grizzly says where it looked and offers to download its Clang
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
+- **Plan**: grizzly_the_command
+- **Closed**: 2026-12-28, specs/034-the-command
+- **Description**: The Clang task of setup.exe can be unchecked and its download can fail, and the first build then stops with one line that sends the person back to the installer. Grizzly does not need Clang on the PATH: the driver finds the toolchain of its own installation, so the task that adds Clang to the PATH stays unchecked (ADR-0009). When there is no C compiler, the command says where it looked and offers to download the pinned Clang into the installation, with the system's curl and refused unless its SHA-256 matches, the same files and checks as the installers (ADR-0021); without a terminal it prints the command that does it. The same download serves the versions side by side (FEAT-106) and FEAT-075.
+
+### IMP-081: gcc and cc on the PATH as the last C compilers tried, without support
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-25, owner's discussion of settings, versions, the command and the C compiler
+- **Plan**: grizzly_the_command
+- **Closed**: 2026-12-28, specs/034-the-command
+- **Description**: The driver tries CC, the Clang of the installation and clang on the PATH, and stops when none exists; ADR-0021 took gcc and cc out of that search. They come back as the last ones tried, with the warning CC already gives (only the C compiler of the installation is supported) naming the one used, and grizzly --version says it is not supported. CI already runs the whole suite with GCC on Linux (job test-gcc). --fuzz stays with Clang. On Windows it helps little: the runtime uses forms MSVC does not have. Amends ADR-0021; IMP-026 stays the way GCC becomes a supported compiler. In the book first: Chapters 2 and 34, where CC is explained.
+
+### BUG-069: The silent setup.exe downloads the Clang that /MERGETASKS=!clang refused
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-28, plan grizzly_the_command, installer workflow
+- **Plan**: -
+- **Closed**: 2026-12-28, specs/034-the-command
+- **Description**: With no C compiler on the machine, the box of the finish page, checked by default, downloads and installs the Clang even in silent mode, where nobody sees it. The box is only for the wizard. Found by the test of grizzly toolchain in installer/test/setup-exe.ps1, which now holds it.
+
+### FEAT-039: Supervised groups and --schedules
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_failures_and_orders
+- **Closed**: 2026-12-27, plan grizzly_failures_and_orders
+- **Description**: Supervised groups and --schedules.
+
+### FEAT-109: Tests of tasks on a virtual clock with a repeatable schedule
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: grizzly_failures_and_orders
+- **Closed**: 2026-12-27, plan grizzly_failures_and_orders
+- **Description**: A test of tasks runs with a clock that the test moves and a schedule chosen by a seed, so a wait of seconds takes no time and a failure is replayed with the same seed. Next to --schedules (FEAT-039), in the stage of tasks.
+
+### BUG-067: The editor gives a variant two colors and a capitalized method the color of a type
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-28
+- **Plan**: -
+- **Closed**: 2026-12-28, this pull request
+- **Description**: Found by the owner on 2026-12-27: in VS Code, the variants of an enum, On and Level(u8 percent), had the color of a type where they are declared and that of an enum member where they are used. The TextMate grammar tried the rule of type names first, so a method with a capital also had the color of a type, and a function with generic parameters had the color of a variable. Decided with the owner: every variant, with or without data, has the color of an enum member in both places, and the color of a function is only for functions. The type of a module (gauge.Level), which had the color of an enum member, has the color of a type. The book's highlighter follows.
+
+### FEAT-119: Integers count their bits: trailing_zeros, leading_zeros and count_ones
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-27
+- **Plan**: grizzly_counting_bits
+- **Closed**: 2026-12-27, ADR-0060, specs/032-counting-bits
+- **Description**: Chapter 4: x.trailing_zeros(), x.leading_zeros() and x.count_ones() on every integer type. They never fail, give a u32, and of zero the first two give the width of the type. The generated C uses the builtins of Clang and GCC, which become one instruction of the processor. Asked for by the map with control bytes (IMP-093), whose search spent 17 of its 66 instructions finding which byte of a group agreed.
+
+### IMP-093: The map with an allocator uses a smaller table and starts with room for 16 pairs
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-27
+- **Plan**: grizzly_library_functions_in_the_caller
+- **Closed**: 2026-12-28, plan grizzly_library_functions_in_the_caller
+- **Description**: Measured on 2026-12-27 with IMP-092 on map_lookup: the table has 2 to 4 slots of 4 bytes for each pair (66 KB for 5000 pairs) and is zeroed at every growth, and a map starts at 4 pairs, so 5000 pairs cost 12 growths. Blood uses one control byte for each slot, groups of 16 slots compared at once and 75% of occupation, and starts with a group of 16. Rust's map (hashbrown) and Go's are tables of the same kind, with one control byte for each slot, groups of 16 and of 8 slots and 7/8 of occupation, and all three place a pair in a table built again without comparing keys (`prepare_insert_index` in hashbrown, `uncheckedPutSlot` in Go); Rust and Go hash the key again, Blood does not. Proposal: measure a table at 75% of occupation with one byte of the hash for each slot beside the index, and start at 16 pairs; keep what measures better on map_lookup and on a program with the room reserved, with no loss on the form with a capacity in the type. On a hosted runner, with the room reserved, the 6000 lookups and the 10 removes of each round take Grizzly 0.032 s and Blood 0.011 s (0.047 s against 0.031 s for the whole program, less the puts): get is a call that takes the key through a reference and reads the table and then the pair, with four bounds checks for each probe; the item also measures get placed in the caller. Measured again on 2026-12-27 with `trailing_zeros` (FEAT-119) and one walk for each put (branch feat/032-map-control-bytes-v2), locally, 1000 rounds, the heap kept: the map with control bytes takes 79 ms against 96 ms for the whole program growing, but 55 ms against 36 ms with the room reserved and 23 ms against 15 ms in the puts alone, because it reads memory three times for each search (control bytes, table, pairs) where today's map reads twice. It is not at or under today's map in every part and stops; pairs kept inside the table, as Blood and Rust do, would change the order a map is walked in (ADR-0044) and stays an idea. What the owner chose instead on 2026-12-27: the lookups placed in the caller (ADR-0061, specs/033-library-functions-in-the-caller), which take the program with the room reserved from 36 ms to 26 ms. The start with room for 16 pairs, measured on 2026-12-28, changes nothing (0.099 s against 0.097 s, the best of 25). The time of this program also moves by a quarter with the registers the C compiler chooses for the rest of `main`: from pull request 176 to 178 the loop of the map is the same C and the same number of instructions, and goes from 0.075 to 0.089 s.
+
+### IMP-102: format writes its pieces to the sink of its statement, not through the pointer all printing shares
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-28
+- **Plan**: grizzly_format_writes_through_its_own_sink
+- **Closed**: 2026-12-28, the grz_into_ writers and the emitter of format; text_build 152 to 101 instructions for each item
+- **Description**: Measured on 2026-12-28 on text_build after IMP-094 with callgrind: 152 instructions for each item, 64 of them writing the number and the comma into the small text. Every write of format went through grz_sink, a pointer the whole program shares, so the C compiler kept the sink's length, room and count in memory and tested the pointer again at each piece. With writers that receive the sink of the statement the item costs 101 instructions and text_build goes from 0.132 s to 0.117 s locally. A piece that a function of the program writes (an enum, a show) keeps the shared pointer. What is left against Blood 0.0.23 is spread over the checked sums and slices of the two appends and the digits (IMP-095).
+
+### BUG-068: A text shown and changed in the same line reads memory that was released
+- **Severity**: critical
+- **Status**: done
+- **Found**: 2026-12-28, the programs of tests/fuzz/owners.py, plan grizzly_measures
+- **Plan**: -
+- **Closed**: 2026-12-28, plan grizzly_measures
+- **Description**: io.println("{} {}", t, grow(&t)) was accepted: only the text itself was copied when its turn came, and the block it points to was read after grow had freed it. The same for a text in an assert or a format, for an element or a field, and for a type whose show writes what it refers to. Every version up to v0.6.0 has it. The line is E0501 now.
+
+### IMP-098: The two programs of tasks of the book were four and eleven times behind Go
+- **Priority**: high
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-28, plan grizzly_measures
+- **Plan**: grizzly_measures
+- **Closed**: 2026-12-28, plan grizzly_measures
+- **Description**: Found by the programs of IMP-022. A select with a limit of time called a thread each time it waited; each line read wrote out what was pending and lent the thread, though the line was already in the buffer; a task that waited at a channel was called to try again, not with its value; and the only task of a thread was taken by another. The counter server went from 1.15 s to 0.27 s (Go 0.29) and the sensor pipeline from 9.6 s to 1.3 s (Go 0.75). A program without tasks that answers a file of commands is ten times faster too.
+
+### BUG-070: A change through a reference, or by a closure, is not seen by the rest of the same line
+- **Severity**: critical
+- **Status**: done
+- **Found**: 2026-12-28, an hour of tests/fuzz/owners.py, plan grizzly_measures
+- **Plan**: -
+- **Closed**: 2026-12-28, plan grizzly_measures
+- **Description**: With ref Text r = &t, r.append(t.trim()) was accepted, and append read the block it had just freed. The same for a closure that changes a list, called in the position of that list, or in a line that shows a part of what it changes. The checker looked at the references used on later lines, and at a change made by name in the same one, never at a change made through a reference. Every version up to v0.6.0 has it. The line is E0501 now.
+
+### BUG-071: A closure or a value that reaches a place in two ways, one of them for writing, is accepted
+- **Severity**: critical
+- **Status**: done
+- **Found**: 2026-12-28, v0.6.0
+- **Plan**: -
+- **Closed**: 2026-12-28, plan grizzly_measures
+- **Description**: `x => x + sum(l[0..1], grow(&r))`, with `r = &l`, and a struct of a closure that changes `l` beside a slice of `l`: the parts are used in turns later, so a safe program reads a freed block. Found by the generator of programs after 49 minutes.
+
+### BUG-072: A reference changes what a name of the same condition refers to
+- **Severity**: critical
+- **Status**: done
+- **Found**: 2026-12-28, v0.6.0
+- **Plan**: -
+- **Closed**: 2026-12-28, plan grizzly_measures
+- **Description**: `if (head(l) is some s && grow(&r) == 7) { ... s[0] ... }`, with `r = &l`, or with a closure that changes `l`: `s` is read after its block was freed. The change with `&l` itself was refused. Found while BUG-071 was corrected.
+
+### IMP-022: Task programs against Go in the performance suite
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-14, performance path decision
+- **Plan**: grizzly_measures
+- **Closed**: 2026-12-28, plan grizzly_measures
+- **Description**: Start and join many tasks, two tasks exchanging through a channel, one producer with many workers, and many idle tasks (memory), written in Grizzly and Go, with sensor-pipeline and counter-server. specs/performance-path.md, A1; ADR-0017. Its numbers for the memory of an idle task decide whether compiling a task as a state machine, as an optional attribute, is ever reopened (dropped in ADR-0017).
+
+### IMP-067: The compiler fuzzer writes programs that mix owners and references
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-24
+- **Plan**: grizzly_measures
+- **Closed**: 2026-12-28, plan grizzly_measures
+- **Description**: The fuzzer of the integration round changes programs that exist, and never found the defects of BUG-050 to BUG-055. A generator that writes lists, texts, slices, closures, iterators and values with no name, drops the lines the compiler refuses and runs what is left with the sanitizers found them in minutes. Bring it to tests/fuzz.
+
+### IMP-088: A lock that many tasks want, near the speed of Go's
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-27, plan grizzly_shared_data, owner's request
+- **Plan**: grizzly_measures
+- **Closed**: 2026-12-28, plan grizzly_measures
+- **Description**: With four tasks at one lock, Grizzly takes 118.6 ns and Go 86.8 ns, because the lock always goes to who has waited longest. Try in the plan of the measures what Go does: a task that runs takes a lock that is free, and the queue is the rule only when someone has waited for more than 1 ms. Nobody waits for ever, but the rule of Chapter 26 (who waits longest is next) and ADR-0057 change, so the numbers go to the owner before the change is made.
+
+### IMP-101: A program with tasks prints at the speed of one without
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-28, plan grizzly_the_command, measures of the stage
+- **Plan**: grizzly_measures
+- **Closed**: 2026-12-28, plan grizzly_measures
+- **Description**: Five million lines take 0.22 s in a program that uses std.task and 0.08 s in one that does not, because each call joins its text in a buffer of the task before it is written.
+
+### IMP-097: check --traps on a folder says which files it left out
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-28, review of Chapter 12 by the owner
+- **Plan**: -
+- **Closed**: 2026-12-28, this pull request
+- **Description**: Found by the owner on 2026-12-27: grizzly check --traps on a folder whose main.grz does not import another file says 0 places can trap, which reads as if the whole folder were safe. It warns of the .grz files of the folder that the program does not import, as text and as a message in JSON. A folder with no main.grz gives an error that says so and names the program of one file in it, for every command, instead of cannot read main.grz.
+
+### FEAT-107: The language specification as a second book, with numbered paragraphs
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-26, 2026-12-26, owner's discussion of a formal specification of the language
+- **Plan**: grizzly_language_specification
+- **Closed**: 2026-12-28, plan grizzly_language_specification
+- **Description**: Languages such as C, C++, C# and ECMAScript have a formal specification; Grizzly has the book, which teaches. A specification of the language is written as the definitions arrive, so that when the book is complete the whole language is specified. It is a second mdBook in docs/spec, in English only, published beside the book on the same site, ordered by subject (lexical structure, types, expressions, single owner, modules, generics, concurrency) and not by the order of teaching. Each rule is a paragraph with a stable identifier, in normative wording, that names the chapter of the book and the acceptance cases that prove it; a preprocessor of the project turns the mark of a rule into a paragraph with an anchor and a permanent link. It lists every trap, since no behaviour is undefined. CI checks that identifiers are unique and that every error code and every rule of the grammar of Appendix E appears in it. The specification is under the book: where they differ the book wins (ADR-0004, unchanged). From this item on, a stage closes only with the paragraphs of its own rules written. Needs a decision record for the document, its format and its place under the book. This item delivers the book, the format, the tools, the publication and the rule of the stages; the paragraphs of stages 1 to 6 are a separate item.
+
+### BUG-074: A text is moved by a value of the format that writes it through a reference
+- **Severity**: critical
+- **Status**: done
+- **Found**: 2026-12-28, integration round 1 of v0.7.0 (tests/fuzz/owners.py, seed 1798496437)
+- **Plan**: -
+- **Closed**: 2026-12-28, the place a reference leads to is kept while a format takes its values; tests/etapa-6 f223, p77
+- **Description**: With ref Text r = &t, r.format("{}", end(t)) was accepted: end takes and frees the text, and format then wrote through r into a value that was gone, a null allocator read (a segmentation fault). Every version up to v0.6.0 has it. t.format("{}", end(t)) was refused already, and so was every other method called through a reference: a format is checked apart, because its values are taken before the text changes, and only the memory that holds the text was kept while they are, not the place a reference leads to. The line is E0501 now, also for a value that changes the text by its name; the values may still read the text and change it through the same reference.
+
+### BUG-073: The editor's server stops when a name is bound inside an argument that is only tried
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-28
+- **Plan**: -
+- **Closed**: 2026-12-28, forget_locals takes the names out of the scopes; tests/editor.rs a_name_bound_in_a_tried_argument_is_forgotten
+- **Description**: Found on 2026-12-28 by the editor's test a_broken_program_is_answered on tests/etapa-7/trap/t20_a_stuck_supervised_group.grz, with the text between the call's parenthesis and the next statement removed: workers.start(hile (workers.failed() is some info) {. To find the types of a generic call the checker tries each argument and then forgets the locals the try made, but the name that 'is some info' bound stayed in the scopes, pointing past the end of the locals; the completion that lists the visible names then stopped the compiler (index out of bounds in Checker::visible). The places the test asks come from the length of the text and the position of the file in the list, so a new acceptance case moved them and showed the defect. Fix: forget_locals also takes those names out of the scopes; tests/editor.rs has the case.
+
+### IMP-103: The elements of a local array stay in the range of what the function writes to them
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-28
+- **Plan**: grizzly_elements_of_a_local_array
+- **Closed**: 2026-12-28, bounds: the range of the elements of a local array, and a mask bounds a value; tests/etapa-6 p76, t23, t24, t25
+- **Description**: From the study of IMP-096. loop_runtime sums values[order[i]]: the position comes from another array and kept its check, 19% over C on a hosted runner, where Blood 0.0.23 is level with C. Blood's prover (compiler/prove/domain/walk.blood, slot_elem_span) joins the range of every value stored into a local array that only the function writes and gives it to each element read. The bounds pass does the same: for a local array of integers that is only read and written by position (never lent, taken, passed or assigned whole) a first walk joins the value it is declared with and what each store may write, taking every element read as anything of its type, and a second walk gives that range to a[i]. A value masked by a constant is also bounded now (a & b of two values that are not negative). With the check proved the inner loop of loop_runtime is the same machine code as C's (0.382 s against 0.395 s for C and 0.447 s before, locally). Not covered: arrays inside structs, slices, lists and maps of positions, and an element copied from another element of the same array.
+
+### IMP-105: A map that grows rebuilds its table at every other growth
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-29
+- **Plan**: grizzly_a_map_that_grows_rebuilds_its_table_half_as_often
+- **Closed**: 2026-12-29, plan grizzly_a_map_that_grows_rebuilds_its_table_half_as_often: the table of a map that put grows gets four slots for a pair and is kept at the next growth; tests/etapa-6 p78
+- **Description**: Measured on 2026-12-28 on map_lookup (Intel Xeon, 1000 rounds, the best of 25) with stopwatches in the generated C: the program takes 0.076 s growing and 0.028 s with reserve(5000), which is Blood's time on a hosted Xeon (0.030 s against 0.077 s for Grizzly). Of 154 million cycles, 55 rebuild the table, 12 times for each map and 8188 pairs placed again, and 73 are the puts, against 27 with the room reserved: a put into a table from 25% to 50% full costs 15 cycles and not 6, because each collision is a turn of the search loop the processor does not predict. Bits of the hash kept in each slot beside the place made every search slower (0.105 s), and placing the pairs of a rebuilt table without comparing keys changed nothing. Change: a table that put must grow gets four slots for each pair of the new block and is kept when the block doubles again, so it is rebuilt at every other growth and half of the puts go into a table from 12% to 25% full; reserve keeps two slots for each pair. The table has from 2 to 8 slots for each pair where it had from 2 to 4, about a quarter more memory for a map of u32 to u32 on average. Not closed by this: the search without a jump for each slot (a group of slots compared at once, as Blood, Rust and Go do), which is what the rest of the distance to Blood on Intel asks for.

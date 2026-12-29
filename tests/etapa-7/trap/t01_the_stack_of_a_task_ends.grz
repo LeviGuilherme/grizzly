@@ -1,0 +1,20 @@
+// Rule 9: a recursion with no end in a task.
+//
+// expect-trap: stack
+import std.io;
+import std.task;
+
+u32 deep(u32 n) {
+    if (n == u32.max) {
+        return 0;
+    }
+    return deep((n + 1) % 1_000_000) + n % 7;
+}
+
+void main() {
+    u32 a = 0;
+    task.Group workers = task.group();
+    workers.spawn(() => { a = deep(0); });
+    workers.join();
+    io.println("{a}");
+}

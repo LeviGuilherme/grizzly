@@ -1,0 +1,71 @@
+// The counter server of Chapter 27: one task reads and understands the
+// commands, and `main` has the values and answers. The input is ready from the
+// start, so it works as fast as it can, and an empty line ends it too.
+import std.io;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+import std.text: Text;
+import std.time;
+import command: Command;
+import store: Reply, Store;
+
+void main() {
+    Channel<Command, 8> commands = {};
+    Reader reader = { .output = commands.sender() };
+    Store store = {};
+    Text<16> uptime = "uptime";
+
+    task.Group workers = task.group();
+    workers.start(reader);
+
+    Receiver<Command> input = commands.receiver();
+    time.Ticker second = time.ticker(time.s(1));
+    while (true) {
+        select {
+            case input.receive() is some cmd {
+                show(store.apply(cmd));
+            } else {
+                break;
+            }
+            case second.tick() {
+                _ = store.apply(Command.Add(uptime, 1));
+            }
+        }
+    }
+    workers.stop();
+    workers.join();
+    io.println("bye");
+}
+
+struct Reader : task.Job {
+    Sender<Command> output;
+
+    void run(Self reader) {
+        u8[128] buffer = {};
+        while (true) {
+            str line = io.read_line(&buffer);
+            switch (command.parse(line)) {
+                case ok Command.Quit: return;
+                case ok cmd {
+                    if (!reader.output.send(cmd)) {
+                        return;
+                    }
+                }
+                case err command.Error.Empty: return;
+                case err command.Error.Unknown: io.println("unknown command");
+                case err command.Error.BadName: io.println("no name, or one too long");
+                case err command.Error.BadNumber: io.println("not a number");
+            }
+        }
+    }
+}
+
+void show(Reply reply) {
+    switch (reply) {
+        case Reply.Done: io.println("ok");
+        case Reply.Value(value): io.println("{value}");
+        case Reply.Missing: io.println("not there");
+        case Reply.Full: io.println("no room for more names");
+        case Reply.Overflow: io.println("the number does not fit");
+    }
+}

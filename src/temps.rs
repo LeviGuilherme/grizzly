@@ -6,7 +6,7 @@
 
 use crate::ast::BinOp;
 use crate::sigs::Sigs;
-use crate::tast::{FmtPart, Local, LocalId, TExpr, TExprKind, TFn, TStmt};
+use crate::tast::{Builtin, FmtPart, Local, LocalId, TExpr, TExprKind, TFn, TStmt, TaskFn};
 use crate::types::Ty;
 use std::collections::HashMap;
 
@@ -151,6 +151,7 @@ impl Keeper<'_> {
             read_only: false,
             span: e.span,
             pool: false,
+            global: false,
         });
         self.held.push(id);
         let value = std::mem::replace(
@@ -272,6 +273,10 @@ impl Keeper<'_> {
                     self.read(a);
                     self.read(b);
                 }
+            }
+            // The task owns the value it is given.
+            TExprKind::Builtin(Builtin::Task(TaskFn::Start | TaskFn::Sent), args) => {
+                args.iter_mut().for_each(|a| self.expr(a));
             }
             TExprKind::Builtin(_, args) => {
                 for a in args {

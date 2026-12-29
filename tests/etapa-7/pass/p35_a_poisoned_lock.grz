@@ -1,0 +1,104 @@
+// A lock held by a task that failed is a trap `poisoned` for who asks for it,
+// which another supervised group may keep (Chapter 26, rule 7).
+//
+// expect-stdout:
+// overflow
+// poisoned
+// poisoned 42
+// both: poisoned
+// free: 6
+// a lock taken by a defer: 9
+import std.io;
+import std.sync: Atomic, Mutex;
+import std.task;
+import std.time;
+
+Mutex<i32> value = {};
+Mutex<i32> other = {};
+Mutex<i32> tidy = {};
+Atomic<u32> inside = {};
+
+struct Breaks : task.Job {
+    i32 n;
+
+    void run(Self b) {
+        value.lock(v => {
+            _ = inside.add(1);
+            // The others wait for the lock now.
+            task.sleep(time.ms(20));
+            v += b.n;
+            v += i32.max;
+        });
+    }
+}
+
+struct Waits : task.Job {
+    i32 n;
+
+    void run(Self w) {
+        while (inside.get() == 0) {
+            task.yield();
+        }
+        value.lock(v => {
+            v += w.n;
+        });
+    }
+}
+
+struct Both : task.Job {
+    i32 n;
+
+    void run(Self w) {
+        sync.lock_both(value, other, (a, b) => {
+            a += w.n;
+            b += w.n;
+        });
+    }
+}
+
+struct Tidies : task.Job {
+    i32 zero;
+
+    void run(Self w) {
+        defer tidy.lock(v => {
+            v += 9;
+        });
+        io.println("{}", 1 / w.zero);
+    }
+}
+
+void main() {
+    task.Supervised workers = task.supervised();
+    Breaks breaks = { .n = 1 };
+    workers.start(breaks);
+    Waits waits = { .n = 1 };
+    workers.start(waits);
+    if (workers.failed() is some info) {
+        io.println("{info.kind}");
+    }
+    if (workers.failed() is some info) {
+        io.println("{info.kind}");
+    }
+    Waits late = { .n = 1 };
+    workers.start(late);
+    if (workers.failed() is some info) {
+        io.println("{info.kind} {info.line}");
+    }
+    Both both = { .n = 1 };
+    workers.start(both);
+    if (workers.failed() is some info) {
+        io.println("both: {info.kind}");
+    }
+    // Of the two, only the one of the task that failed is marked.
+    i32 free = other.lock(v => {
+        v += 6;
+        return v;
+    });
+    io.println("free: {free}");
+    Tidies tidies = { .zero = 0 };
+    workers.start(tidies);
+    _ = workers.failed();
+    i32 tidied = tidy.lock(v => v);
+    io.println("a lock taken by a defer: {tidied}");
+    workers.join();
+}

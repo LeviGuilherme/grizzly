@@ -17,7 +17,7 @@
 
 ## Colors
 
-The grammar uses the scope names that make a theme color Grizzly like C# in VS Code: keywords and basic types blue (`storage.type`, `storage.modifier`), control flow and `import` pink (`keyword.control`), variables light blue (`variable.other.readwrite`), functions yellow, type names, modules and attributes green (`entity.name.type`, `entity.name.namespace`), numbers light green and strings orange. To see the scope of a token, run **Developer: Inspect Editor Tokens and Scopes** in VS Code. To change a color only on your machine, use `editor.tokenColorCustomizations` in your settings:
+The grammar uses the scope names that make a theme color Grizzly like C# in VS Code: keywords and basic types blue (`storage.type`, `storage.modifier`), control flow and `import` pink (`keyword.control`), variables light blue (`variable.other.readwrite`), functions yellow, the variants of an enum bright blue (`variable.other.enummember`), type names, modules and attributes green (`entity.name.type`, `entity.name.namespace`), numbers light green and strings orange. To see the scope of a token, run **Developer: Inspect Editor Tokens and Scopes** in VS Code. To change a color only on your machine, use `editor.tokenColorCustomizations` in your settings:
 
 ```json
 "editor.tokenColorCustomizations": {

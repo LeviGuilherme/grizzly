@@ -1,0 +1,32 @@
+// Rule 6 (specs/030-calculated-stacks): the function that does not fit in the
+// declared stack is the trap, and nothing is written outside it.
+//
+// expect-trap: stack @ 13
+import std.io;
+import std.mem;
+import std.task;
+
+struct Tree {
+    u32 depth;
+}
+
+u32 walk(Tree tree) {
+    if (tree.depth == 0) {
+        return 0;
+    }
+    Tree child = { .depth = tree.depth - 1 };
+    io.print("");
+    return walk(child) + 1;
+}
+
+void main() {
+    u8[65_536] space = {};
+    mem.Arena arena = mem.arena(&space);
+    task.Group workers = task.group_in(arena);
+    workers.spawn_sized(16 * 1024, () => {
+        Tree tree = { .depth = 1_000_000 };
+        u32 n = walk(tree);
+        io.println("{n}");
+    });
+    workers.join();
+}

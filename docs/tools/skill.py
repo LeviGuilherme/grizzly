@@ -73,6 +73,9 @@ class Book:
             target = m.group(2).split("#")[0]
             if target in self.pages:
                 return f"[{m.group(1)}]({self.pages[target]})"
+            if target.startswith("../spec/"):
+                # Beside the book on the site, and not in the skill.
+                return f"[{m.group(1)}](https://leviguilherme.github.io/grizzly/{target[3:]})"
             if target.endswith(".md") or target.startswith("images/"):
                 return m.group(1)
             return m.group(0)
@@ -168,7 +171,7 @@ def subcommands(book):
 
 SKILL = """---
 name: grizzly
-description: Write, check, fix and test programs in Grizzly, the systems language written like C and checked like Rust (.grz files, grizzly.toml packages, the grizzly command). Use when a task reads, writes or changes Grizzly code or runs the grizzly command.
+description: Write, check, fix and test programs in Grizzly, the C-like systems language as fast and light as C and as safe and robust as Rust (.grz files, grizzly.toml packages, the grizzly command). Use when a task reads, writes or changes Grizzly code or runs the grizzly command.
 ---
 
 # Grizzly

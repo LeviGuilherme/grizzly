@@ -1,6 +1,6 @@
 ---
 name: grizzly
-description: Write, check, fix and test programs in Grizzly, the systems language written like C and checked like Rust (.grz files, grizzly.toml packages, the grizzly command). Use when a task reads, writes or changes Grizzly code or runs the grizzly command.
+description: Write, check, fix and test programs in Grizzly, the C-like systems language as fast and light as C and as safe and robust as Rust (.grz files, grizzly.toml packages, the grizzly command). Use when a task reads, writes or changes Grizzly code or runs the grizzly command.
 ---
 
 # Grizzly
@@ -38,6 +38,7 @@ Grizzly looks like C: braces, semicolons, the type before the name, `if`, `while
 | `publish` | Publish a version of a library | 33 |
 | `emit-c` | Shows the generated C | 1 |
 | `clean` | Deletes what the compilation generated |  |
+| `toolchain` | Downloads Grizzly's C compiler, if it is not installed | 2 |
 | `lsp` | Serves the editor: errors when typing, completing, going to definition | 2 |
 | `help` | Explains a subcommand or error code |  |
 

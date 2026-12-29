@@ -141,6 +141,11 @@ pub struct Map<K, V, usize N> : Zero where N > 0, K: Eq + Hash {
 // map packs the pairs if at least half of the places are empty, and grows if
 // not, so `put` and `remove` take the same time in a map of any size
 // (specs/026-performance, R4).
+//
+// A table that `put` must grow gets four slots for each pair of the new block,
+// and is kept when the block doubles again, with two slots for each pair
+// still: the table is built again at every other growth of the pairs, and is
+// never more than half full. `reserve` asks for two slots for each pair.
 @walk(entries, count, table, homes)
 @release(release)
 pub ref struct Map<K, V> where K: Eq + Hash {
@@ -167,6 +172,7 @@ pub ref struct Map<K, V> where K: Eq + Hash {
     }
 
     // The position of the pair of `key`, if there is one.
+    @inline
     usize? position(const ref Self map, const ref K key) {
         if (map.count == 0) {
             return none;
@@ -197,7 +203,7 @@ pub ref struct Map<K, V> where K: Eq + Hash {
                 if (cap < 4) {
                     cap = 4;
                 }
-                try map.resize(cap);
+                try map.resize(cap, 4);
             }
             at = map.slot(key);
         }
@@ -206,6 +212,7 @@ pub ref struct Map<K, V> where K: Eq + Hash {
         map.table[at] = u32(map.count);
     }
 
+    @inline
     pub V? get(const ref Self map, const ref K key) where V: Copy {
         if (map.position(key) is some i) {
             return map.entries[i].value;
@@ -214,6 +221,7 @@ pub ref struct Map<K, V> where K: Eq + Hash {
     }
 
     // The value of `key`, read where it is (Chapter 16).
+    @inline
     pub const ref? V find(const ref Self map, const ref K key) from(map) {
         if (map.position(key) is some i) {
             return map.entries[i].value;
@@ -222,6 +230,7 @@ pub ref struct Map<K, V> where K: Eq + Hash {
     }
 
     // The value of `key`, changed where it is.
+    @inline
     pub ref? V edit(ref Self map, const ref K key) from(map) {
         if (map.position(key) is some i) {
             return &map.entries[i].value;
@@ -229,6 +238,7 @@ pub ref struct Map<K, V> where K: Eq + Hash {
         return none;
     }
 
+    @inline
     pub bool has(const ref Self map, const ref K key) {
         return map.position(key) != none;
     }
@@ -296,16 +306,25 @@ pub ref struct Map<K, V> where K: Eq + Hash {
             map.pack();
             return;
         }
-        try map.resize(map.len() + more);
+        try map.resize(map.len() + more, 2);
     }
 
-    // A block for `cap` pairs, and a table for them.
-    void!mem.Error resize(ref Self map, usize cap) {
+    // A block for `cap` pairs, and a table for them: the one the map has, when
+    // it has two slots and a bit for each of the `cap` pairs, or a new one
+    // with `each` slots for a pair.
+    void!mem.Error resize(ref Self map, usize cap, usize each) {
+        if (map.table.len() > 0 && (map.table.len() - map.homes) / 2 >= cap && map.homes * 32 >= cap) {
+            map.entries = try mem.renew(map.alloc, map.entries, cap);
+            if (map.empty > 0) {
+                map.pack();
+            }
+            return;
+        }
         usize slots = 8;
-        while (slots / 2 < cap) {
+        while (slots / each < cap) {
             slots *= 2;
         }
-        usize homes = (cap + 31) / 32;
+        usize homes = (slots / 2 + 31) / 32;
         // The table first: when there is no memory for the pairs, the map is
         // what it was.
         u32[] none_yet = {};

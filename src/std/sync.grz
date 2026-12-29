@@ -1,0 +1,159 @@
+//! What tasks share (`import std.sync;`, Chapter 26).
+//!
+//! A channel is a queue of a fixed size with ends that send and ends that
+//! receive. An end is a value like any other: it is moved to the task that
+//! uses it, and the channel is over when the last one of a side is gone.
+
+import std.mem;
+
+/// A queue of up to `N` values between tasks. It stays where it was made
+/// while an end of it exists.
+pub struct Channel<T, usize N> : Zero, Drop {
+    u64[12] state;
+    T[N] data;
+
+    /// An end that sends. There may be many.
+    pub Sender<T> sender(const ref Self channel) {
+        mem.chan_open(channel.state, channel.data, true);
+        return { .state = channel.state };
+    }
+
+    /// An end that receives. There may be many, and each value reaches one.
+    pub Receiver<T> receiver(const ref Self channel) {
+        mem.chan_open(channel.state, channel.data, false);
+        return { .state = channel.state };
+    }
+
+    // The values that nobody received end with the field. This only says
+    // that a channel is never copied.
+    void drop(ref Self channel) {
+    }
+}
+
+/// The end of a channel that sends.
+pub ref struct Sender<T> : Drop {
+    const u64[] state;
+
+    /// Puts a value in the channel, and waits for room. `false`, and the
+    /// value ends, when nobody will receive it.
+    pub bool send(const ref Self output, T value) {
+        T? held = value;
+        return mem.chan_send(output.state, &held, true);
+    }
+
+    /// Puts a value in the channel without waiting: `none` when it was sent,
+    /// and the value back when it was not.
+    pub T? try_send(const ref Self output, T value) {
+        T? held = value;
+        _ = mem.chan_send(output.state, &held, false);
+        return held;
+    }
+
+    void drop(ref Self output) {
+        mem.chan_leave(output.state, true);
+    }
+}
+
+/// The end of a channel that receives. A `for` goes through what arrives,
+/// until the channel is over.
+pub ref struct Receiver<T> : Iterator<T>, Drop {
+    const u64[] state;
+
+    /// Takes a value from the channel, and waits for one. `none` when nobody
+    /// will send another.
+    pub T? receive(const ref Self input) {
+        T? held = none;
+        _ = mem.chan_receive(input.state, &held, true);
+        return held;
+    }
+
+    /// Takes a value from the channel, if there is one.
+    pub T? try_receive(const ref Self input) {
+        T? held = none;
+        _ = mem.chan_receive(input.state, &held, false);
+        return held;
+    }
+
+    T? next(ref Self input) {
+        return input.receive();
+    }
+
+    void drop(ref Self input) {
+        mem.chan_leave(input.state, false);
+    }
+}
+
+/// One number, or one `bool`, that tasks share. Each operation happens at
+/// once, and every task sees all of them in the same order.
+pub struct Atomic<T> : Zero {
+    @cell
+    T value;
+
+    /// The value.
+    pub T get(const ref Self number) {
+        return mem.atomic_get(&number.value);
+    }
+
+    /// Changes the value.
+    pub void set(const ref Self number, T value) {
+        mem.atomic_set(&number.value, value);
+    }
+
+    /// Changes the value, and gives the one before.
+    pub T swap(const ref Self number, T value) {
+        return mem.atomic_swap(&number.value, value);
+    }
+
+    /// Changes the value only when it is `expected`. Whether it changed.
+    pub bool compare_set(const ref Self number, T expected, T value) {
+        return mem.atomic_compare(&number.value, expected, value);
+    }
+
+    /// Adds, and gives the value before. Trap `overflow` when the sum does
+    /// not fit.
+    pub T add(const ref Self number, T n) where T: Ord {
+        return mem.atomic_add(&number.value, n);
+    }
+
+    /// Takes, and gives the value before. Trap `overflow` when the rest does
+    /// not fit.
+    pub T sub(const ref Self number, T n) where T: Ord {
+        return mem.atomic_sub(&number.value, n);
+    }
+}
+
+/// An atomic that starts with a value.
+pub Atomic<T> atomic<T>(T value) {
+    return { .value = value };
+}
+
+/// A value of any type that one task at a time reaches, inside `lock`.
+pub struct Mutex<T> : Zero {
+    @cell
+    u64[3] state;
+    @cell
+    T value;
+
+    /// Waits until no other task has the value, runs the function with it,
+    /// and gives what the function gives.
+    pub R lock<R, F: R fn(ref T)>(const ref Self mutex, F work) {
+        mem.lock_take(mutex.state);
+        defer mem.lock_free(mutex.state);
+        return work(&mutex.value);
+    }
+}
+
+/// A lock with a value in it, which starts free.
+pub Mutex<T> mutex<T>(T value) {
+    return { .value = value };
+}
+
+/// Takes two locks of one type, in an order that is the same whichever comes
+/// first, and runs the function with the two values. The same lock twice is
+/// the trap `contract`.
+pub R lock_both<T, R, F: R fn(ref T, ref T)>(const ref Mutex<T> a, const ref Mutex<T> b, F work) {
+    mem.lock_both(a.state, b.state);
+    defer mem.lock_free(a.state);
+    defer mem.lock_free(b.state);
+    return work(&a.value, &b.value);
+}

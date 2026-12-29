@@ -1,0 +1,90 @@
+// A text is shown and compared where it is: a later part of the line may not
+// change it (BUG-068).
+// expect-error: E0501 @ 56
+// expect-error: E0501 @ 60
+// expect-error: E0501 @ 64
+// expect-error: E0501 @ 68
+// expect-error: E0501 @ 72
+// expect-error: E0501 @ 76
+// expect-error: E0501 @ 81
+// expect-error: E0501 @ 87
+
+import std.io;
+import std.list: List;
+import std.mem;
+import std.text: Text;
+
+struct Card {
+    Text name;
+}
+
+/// It refers to the text it shows.
+struct View : Show {
+    str s;
+
+    void show(const ref Self view, ref io.Writer out) {
+        out.print("[{view.s}]");
+    }
+}
+
+struct Any {
+    const ref dyn Show it;
+}
+
+u32 grow(ref Text t) {
+    for (_ in 0..30) {
+        try t.append("long") else { return 0; }
+    }
+    return 1;
+}
+
+str other(ref Text t) {
+    _ = grow(&t);
+    return "abc";
+}
+
+u32 more(ref List<Text> l) {
+    l.clear();
+    return 1;
+}
+
+u32 renamed(ref Card card) {
+    return grow(&card.name);
+}
+
+void shown(ref Text t) {
+    io.println("{} {}", t, grow(&t));
+}
+
+bool compared(ref Text t) {
+    return t == other(&t);
+}
+
+void asserted(ref Text t) {
+    assert(t.len() > 0, "{} {}", t, grow(&t));
+}
+
+void element(ref List<Text> l) {
+    io.println("{} {}", l[0], more(&l));
+}
+
+void written(ref Text to, ref Text t) {
+    try to.format("{} {}", t, grow(&t)) else {}
+}
+
+void part(ref Card card) {
+    io.println("{} {}", card.name, renamed(&card));
+}
+
+void viewed(ref Text t) {
+    View view = { .s = t[0..1] };
+    io.println("{} {}", view, grow(&t));
+}
+
+void by_any(ref Text t) {
+    View view = { .s = t[0..1] };
+    Any any = { .it = view };
+    io.println("{} {}", any.it, grow(&t));
+}
+
+void main() {}

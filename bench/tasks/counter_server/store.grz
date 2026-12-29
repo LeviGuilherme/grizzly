@@ -1,0 +1,49 @@
+import std.map: Map;
+import std.text: Text;
+import command: Command;
+
+pub enum Reply {
+    Done,
+    Value(i32 value),
+    Missing,
+    Full,
+    Overflow,
+}
+
+pub struct Store : Zero {
+    Map<Text<16>, i32, 64> values;
+
+    pub Reply apply(ref Self store, Command cmd) {
+        switch (cmd) {
+            case Command.Set(name, value) {
+                try store.values.put(name, value) else {
+                    return Reply.Full;
+                }
+                return Reply.Done;
+            }
+            case Command.Add(name, amount) {
+                i32 current = store.values.get(name) else 0;
+                i32 sum = checked(current + amount) else {
+                    return Reply.Overflow;
+                }
+                try store.values.put(name, sum) else {
+                    return Reply.Full;
+                }
+                return Reply.Done;
+            }
+            case Command.Get(name) {
+                i32 value = store.values.get(name) else {
+                    return Reply.Missing;
+                }
+                return Reply.Value(value);
+            }
+            case Command.Del(name) {
+                if (store.values.remove(name) is none) {
+                    return Reply.Missing;
+                }
+                return Reply.Done;
+            }
+            case Command.Quit: return Reply.Done;
+        }
+    }
+}

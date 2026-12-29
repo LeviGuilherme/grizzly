@@ -2,13 +2,19 @@
 
 # Introdução
 
-Boas-vindas a _A Linguagem Grizzly_, um livro introdutório sobre Grizzly. Grizzly é uma linguagem de sistemas e embarcados que se escreve como C e é verificada como Rust. Quem programa nesse nível costuma ter que escolher: ou fica com o controle total e a simplicidade do C e aceita os defeitos de memória que vêm junto, ou fica com as garantias do Rust e aceita uma linguagem maior e mais difícil de aprender. Grizzly recusa essa escolha. O código tem a aparência e o custo do C, e o compilador prova, antes de o programa rodar, que ele não acessa memória liberada, não sai dos limites de um array e não tem corrida de dados.
+Boas-vindas a _A Linguagem Grizzly_, um livro introdutório sobre Grizzly. Grizzly é uma linguagem de sistemas com a cara do C, tão rápida e leve quanto C e tão segura e robusta quanto Rust. Quem programa nesse nível costuma ter que escolher: ou fica com o controle total e a simplicidade do C e aceita os defeitos de memória que vêm junto, ou fica com as garantias do Rust e aceita uma linguagem maior e mais difícil de aprender. Grizzly recusa essa escolha. O código tem a aparência e o custo do C, e o compilador prova, antes de o programa rodar, que ele não acessa memória liberada, não sai dos limites de um array e não tem corrida de dados.
 
 O nome vem do urso-pardo das Montanhas Rochosas, que é o símbolo da linguagem.
 
 ## Para quem é o Grizzly
 
 Grizzly serve a muita gente, por motivos diferentes. Vamos ver os grupos mais importantes.
+
+### Quem vem do C e de linguagens parecidas
+
+Quem já escreve C, C++, C#, Java, Go ou JavaScript lê Grizzly no primeiro dia. Declarações, operadores, `if`, `while`, `for`, structs e funções se escrevem como em C, e não há macros nem headers para decorar. As regras novas são poucas e cabem em poucos capítulos: o dono único, as referências e os pools. O que muda de verdade é o que o compilador recusa, e cada recusa vem com o arquivo, a linha e a explicação.
+
+Quem tem um projeto em C não precisa reescrevê-lo de uma vez. Um módulo em Grizzly chama o código C que já existe e é chamado por ele, sem camada de adaptação e sem custo em execução, e o compilador gera C11 legível, compilado pelo mesmo compilador C do projeto. A migração é feita um módulo por vez, com o resto intacto, e cada módulo migrado já ganha as verificações.
 
 ### Equipes de desenvolvedores
 
@@ -31,9 +37,11 @@ Grizzly é para estudantes e para quem quer aprender como um computador funciona
 
 Grizzly foi feito para programas limitados por CPU e por memória: firmware, drivers, núcleos de sistema operacional, bancos de dados, núcleos numéricos e bibliotecas de baixo nível. O compilador gera C11, e isso tem duas consequências práticas para quem mantém um produto. A primeira é que Grizzly roda em qualquer lugar onde exista um compilador C, do menor microcontrolador ao servidor. A segunda é que a adoção pode ser gradual: um módulo em Grizzly chama e é chamado por código C já existente, sem camada de adaptação e sem custo em execução.
 
-### Desenvolvedores de código aberto
+### Quem quer ler o código e participar
 
-Grizzly é para quem quer construir a própria linguagem, suas ferramentas, suas bibliotecas e sua comunidade. O compilador, a especificação e este livro são abertos, e contribuições são bem-vindas.
+Grizzly é para quem quer ver por dentro a linguagem que usa. O código-fonte do compilador, das ferramentas e deste livro é público: você pode ler, usar, estudar e modificar tudo. A licença só não permite oferecer o Grizzly num produto ou serviço comercial que concorra com ele, e cada versão passa a valer sob a licença Apache 2.0 dois anos depois de publicada. Por isso dizemos que o Grizzly tem o código-fonte disponível, e não que é código aberto. Os programas que você compila com ele são seus, sem nenhuma obrigação com o projeto.
+
+A participação abre em duas fases. Enquanto a linguagem está sendo definida, até a versão 1.2.0, o que mais ajuda é evidência: o relato de um defeito, um programa que compila e quebra uma garantia, um caso para a suíte de testes ou um programa para a suíte de desempenho. A partir da versão 1.2.0, mudanças no compilador, nas ferramentas e na própria linguagem são bem-vindas, cada uma revisada antes de entrar. Nas duas fases, os princípios da linguagem ficam com o autor dela. O arquivo `CONTRIBUTING.md`, no repositório, diz como participar em cada fase.
 
 ### Pessoas que valorizam velocidade e estabilidade
 

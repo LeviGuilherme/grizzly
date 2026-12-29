@@ -1,0 +1,49 @@
+// The Blood version of sensor_pipeline.grz. Blood has no select: the limit of
+// time goes to each receive, as what is left of it.
+namespace sensor_pipeline
+
+struct Reading { place: str, value: i32 }
+
+// The last sensor to finish closes the channel.
+fn sensor(place: str, samples: [i32], times: u64, output: std.sync.Channel<Reading>, live: std.sync.Atomic<u32>) {
+    for i in 0..times {
+        let _ = output.send(Reading { place: place.clone(), value: samples[i % samples.len()] })
+    }
+    if live.fetch_sub(1, .AcqRel) == 1 { output.close() }
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        let text = std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
+        let times = std.num.parse_u64(text.trim())?
+        let readings = std.sync.Channel.new<Reading>(4)
+        let live = std.sync.Atomic.new<u32>(2)
+        let indoor: [i32; 4] = [21, 22, 22, 23]
+        let outdoor: [i32; 4] = [9, 8, 35, 8]
+        let seen: u32 = 0
+        let high: u32 = 0
+        let inside: u32 = 0
+        scope {
+            let first: std.tasks.Task<(), std.tasks.NoError> = fork { sensor("indoor", indoor, times, readings, live) }
+            let second: std.tasks.Task<(), std.tasks.NoError> = fork { sensor("outdoor", outdoor, times, readings, live) }
+            let limit = std.sys.Clock.now() + 3_600_000_000_000
+            loop {
+                let now = std.sys.Clock.now()
+                if now >= limit { break }
+                match readings.recv_timeout(limit - now) {
+                    .Ok(reading) => {
+                        seen += 1
+                        if reading.value > 30 { high += 1 }
+                        if reading.place == "indoor" { inside += 1 }
+                    }
+                    .Err(_) => break
+                }
+            }
+            readings.close()
+            first.join_ok()
+            second.join_ok()
+        }
+        readings.release()
+        std.sys.Stdio.write_out("${seen} readings, ${inside} indoor, ${high} above 30\n")?
+    }
+}

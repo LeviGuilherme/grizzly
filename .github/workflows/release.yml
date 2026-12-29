@@ -38,6 +38,7 @@ jobs:
       contents: read
     with:
       ref: ${{ inputs.tag || github.ref_name }}
+      blood: true
 
   publish:
     needs: package

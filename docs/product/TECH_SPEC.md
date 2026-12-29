@@ -6,7 +6,7 @@ Grizzly is a compiled language and its toolchain: a command-line compiler (`griz
 
 - **Compiler host**: Linux, macOS and Windows from `v0.1.0` ([ADR-0005](../adr/0005-linux-macos-and-windows-from-the-first-release.md)).
 - **Compiler language**: stable Rust, 2021 edition, a single crate, no `unsafe`, no third-party dependencies, hand-written lexer and parser ([ADR-0002](../adr/0002-compiler-written-in-rust-with-no-dependencies.md)). After v1.0.0 it is translated faithfully to Grizzly and the Rust compiler is removed one release later ([ADR-0019](../adr/0019-finish-in-rust-translate-faithfully-to-grizzly-then-build-th.md)); from then on the compiler is built from its own generated C.
-- **Output**: C11 ([ADR-0003](../adr/0003-emit-c11-and-rely-on-an-existing-c-compiler.md)), compiled by the Clang installed with Grizzly, one pinned LLVM version on every system and the only supported C compiler ([ADR-0021](../adr/0021-the-clang-of-the-installation-is-the-only-supported-c-compil.md), amending [ADR-0007](../adr/0007-clang-as-the-reference-c-compiler-gcc-still-supported.md)). `CC` reaches any other compiler without support; a Grizzly built from source uses `clang` from the `PATH`. The C output stays for good. From stage 13 a second output, LLVM IR as text, is compiled by one pinned version of Clang that the installers download into the Grizzly installation; it is not built yet ([ADR-0018](../adr/0018-two-code-generation-paths-c-stays-and-llvm-ir-as-text-is-add.md)).
+- **Output**: C11 ([ADR-0003](../adr/0003-emit-c11-and-rely-on-an-existing-c-compiler.md)), compiled by the Clang installed with Grizzly, one pinned LLVM version on every system and the only supported C compiler ([ADR-0021](../adr/0021-the-clang-of-the-installation-is-the-only-supported-c-compil.md), amending [ADR-0007](../adr/0007-clang-as-the-reference-c-compiler-gcc-still-supported.md)). `CC` reaches any other compiler without support; a Grizzly built from source uses `clang` from the `PATH`, and `gcc` or `cc` come last, also without support ([ADR-0063](../adr/0063-the-command-finds-or-downloads-its-c-compiler-and-a-package.md)). The C output stays for good. From stage 13 a second output, LLVM IR as text, is compiled by one pinned version of Clang that the installers download into the Grizzly installation; it is not built yet ([ADR-0018](../adr/0018-two-code-generation-paths-c-stays-and-llvm-ir-as-text-is-add.md)).
 - **Program targets**: the host systems from stage 1; ESP32-S3 and Arduino Uno from stage 8.
 - **The book**: mdBook with `mdbook-i18n-helpers`, Python tools for translation and the grammar check (Lark).
 
@@ -54,7 +54,7 @@ Compiler messages are in English. The book is written in Portuguese and publishe
 
 ## Integrations
 
-- **C compiler** (required): a child process called by the driver. If none is found, `build` and `run` fail with a clear message; `check` and `emit-c` still work.
+- **C compiler** (required): a child process called by the driver. If none is found, `build` and `run` list where they looked and offer `grizzly toolchain`, which downloads the Clang of the installation; `check` and `emit-c` still work.
 - **C code** (from stage 8): `import c` with a `.bind.toml` file, and `@export` for C callers.
 - **Debuggers**: `#line` directives let `gdb` and other debuggers stop on Grizzly lines.
 - **Package registry** (from stage 5, published in stage 9): not designed yet.

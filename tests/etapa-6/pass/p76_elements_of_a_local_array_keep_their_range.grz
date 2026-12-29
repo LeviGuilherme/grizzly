@@ -1,0 +1,137 @@
+// An element of a local array is inside the range of everything the function
+// writes to it, so a position read from one needs no check (IMP-103).
+// expect-no-check: bounds @ 37
+// expect-no-check: bounds @ 52
+// expect-no-check: bounds @ 62
+// expect-no-check: bounds @ 73
+// expect-check: bounds @ 81
+// expect-check: bounds @ 94
+// expect-check: bounds @ 103
+// expect-check: bounds @ 113
+// expect-check: bounds @ 123
+// stdin:
+// 0
+// expect-stdout:
+// 2016
+// 120
+// 14
+// 6
+// 6
+// 6
+// 3
+// 6
+// 6
+
+import std.io;
+
+// Filled by a remainder.
+u32 by_remainder() {
+    u32[64] values = {};
+    usize[64] order = {};
+    for (i in 0..values.len()) {
+        values[i] = u32.wrap(i);
+        order[i] = (i * 37) % values.len();
+    }
+    u32 sum = 0;
+    for (i in 0..order.len()) {
+        sum += values[order[i]];
+    }
+    return sum;
+}
+
+// Filled by a mask.
+u32 by_mask(u32 seed) {
+    u32[16] values = {};
+    u32[16] order = {};
+    for (i in 0..values.len()) {
+        values[i] = u32.wrap(i);
+        order[i] = (seed + u32.wrap(i)) & 15;
+    }
+    u32 sum = 0;
+    for (i in 0..order.len()) {
+        sum += values[order[i]];
+    }
+    return sum;
+}
+
+// The values listed, and one written after them.
+u32 listed() {
+    u32[4] values = { 5, 6, 7, 8 };
+    u8[3] order = { 3, 0, 2 };
+    order[1] = 1;
+    return values[order[0]] + values[order[1]];
+}
+
+// What is stored comes from other elements of the same array.
+u32 from_itself(u32 turns) {
+    u32[8] values = { 1, 2, 3, 4, 5, 6, 7, 8 };
+    u8[4] order = { 1, 2, 0, 0 };
+    for (_ in 0..turns) {
+        order[2] = (order[1] + order[3]) % 4;
+        order[3] = order[2] & 3;
+    }
+    return values[order[2]] + values[order[3]];
+}
+
+// A value that is not known is stored: the check stays.
+u32 unknown(usize at) {
+    u32[4] values = { 1, 2, 3, 4 };
+    usize[4] order = {};
+    order[0] = at;
+    return values[order[0]] + 5;
+}
+
+void set(ref usize[4] order) {
+    order[0] = 2;
+}
+
+// Lent to a function that may write it: the check stays.
+u32 lent() {
+    u32[4] values = { 1, 2, 3, 4 };
+    usize[4] order = {};
+    order[1] = 3;
+    set(&order);
+    return values[order[0]] + values[1] + 1;
+}
+
+// One element lent: the check stays.
+u32 one_lent() {
+    u32[4] values = { 1, 2, 3, 4 };
+    usize[4] order = {};
+    ref usize first = &order[0];
+    first = 2;
+    return values[order[0]];
+}
+
+// Assigned whole: the check stays.
+u32 whole(usize at) {
+    u32[4] values = { 1, 2, 3, 4 };
+    usize[4] order = {};
+    usize[4] other = {};
+    other[0] = at;
+    order = other;
+    return values[order[0]] + 5;
+}
+
+// A sum that may pass the end of the array: the check stays.
+u32 grows(u32 turns) {
+    u32[4] values = { 1, 2, 3, 4 };
+    u8[4] order = {};
+    for (_ in 0..turns) {
+        order[0] = order[0] + 1;
+    }
+    return values[order[0]] + 4;
+}
+
+void main() {
+    u32 zero = io.ask_u32("");
+    io.println("{}", by_remainder());
+    io.println("{}", by_mask(zero + 7));
+    io.println("{}", listed());
+    io.println("{}", from_itself(zero + 3));
+    io.println("{}", unknown(usize(zero)));
+    io.println("{}", lent());
+    io.println("{}", one_lent());
+    io.println("{}", whole(usize(zero)));
+    io.println("{}", grows(zero + 1));
+}

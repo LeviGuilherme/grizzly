@@ -13,7 +13,7 @@ use crate::ast::{
 use crate::lexer::{Tok, Token};
 use crate::modules::{is_std, Program, Target};
 use crate::names::{record, Def};
-use crate::sigs::{ItemRef, Sigs};
+use crate::sigs::{GenArg, ItemRef, Sigs};
 use crate::span::{SourceMap, Span};
 use crate::types::{EnumId, StructId, Ty};
 
@@ -647,9 +647,15 @@ impl Walker<'_> {
                 self.constant(x, ty);
             }
             ExprKind::Unary(_, x) => self.constant(x, ty),
-            ExprKind::Call(_, args) => {
+            ExprKind::Call(f, args) => {
+                self.constant(f, None);
+                // What `sync.mutex(...)` puts in a variable of the module.
+                let inner = match ty.and_then(|t| self.sigs.shared_type(t)) {
+                    Some((_, [GenArg::Ty(t), ..])) => Some(t.clone()),
+                    _ => None,
+                };
                 for a in args {
-                    self.constant(a, None);
+                    self.constant(a, inner.as_ref());
                 }
             }
             _ => {}
@@ -815,6 +821,14 @@ impl Walker<'_> {
                     self.block(&c.body);
                 }
             }
+            Stmt::Select { cases, default, .. } => {
+                for c in cases {
+                    self.expr(&c.cond);
+                    self.block(&c.body);
+                    c.els.iter().for_each(|b| self.block(b));
+                }
+                default.iter().for_each(|b| self.block(b));
+            }
             Stmt::Break(_) | Stmt::Continue(_) | Stmt::Return(None, _) => {}
         }
     }
@@ -864,6 +878,10 @@ impl Walker<'_> {
                 self.expr(x);
                 self.pattern(p);
             }
+            ExprKind::Closure(c) => match &c.body {
+                ast::ClosureBody::Expr(x) => self.expr(x),
+                ast::ClosureBody::Block(b) => self.block(b),
+            },
             _ => {}
         }
     }

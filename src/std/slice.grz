@@ -1,0 +1,10 @@
+//! What is done to a slice of any type (`import std.slice;`, Chapter 26).
+
+/// Gives the function the elements before `at` and the ones from it on, as
+/// two slices that share none: two tasks may each change one. Trap `bounds`
+/// when `at` is past the end.
+pub void split<T, F: void fn(ref T[], ref T[])>(ref T[] data, usize at, F work) {
+    T[] left = &data[0..at];
+    T[] right = &data[at..data.len()];
+    work(&left, &right);
+}

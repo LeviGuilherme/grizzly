@@ -23,6 +23,9 @@ pub struct Local {
     /// Stands for a pool of a module (Chapter 24): one variable of the
     /// program, which every function that uses it has under its name.
     pub pool: bool,
+    /// Stands for a variable of a module (Chapter 26), as one for a pool
+    /// does. `pool` is also `true`.
+    pub global: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -345,6 +348,113 @@ pub enum Builtin {
     SysAlloc,
     SysGrow,
     SysFree,
+    /// `mem.program_file()`: the path of the file of the program, as a
+    /// `str!fs.Error` (`src/rt/grz_exe.c`).
+    ProgramFile,
+    /// A function of the runtime of tasks, for the library alone.
+    Task(TaskFn),
+}
+
+/// What the library of tasks asks the runtime (Chapters 25 and 26).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TaskFn {
+    /// `mem.task_group()`: a new group.
+    Group,
+    /// `mem.task_group_in(alloc)`: a group with its stacks in the memory of
+    /// an allocator.
+    GroupIn,
+    /// `mem.task_supervised()`: a group in which a trap ends only its task.
+    Supervised,
+    /// `mem.task_failed(group, &held)`: waits for the next task that a trap
+    /// ended, and leaves `none` when every task is over.
+    Failed,
+    /// `mem.task_start(group, work, priority)`: a task that owns `work`. With
+    /// a fourth argument, the size declared for its stack.
+    Start,
+    Stop,
+    Join,
+    Stopping,
+    Yield,
+    /// `mem.task_sleep(from, ns)`: waits until `ns` after `from`.
+    Sleep,
+    Now,
+    /// `mem.task_tick(last, ns)`: the last tick that has passed.
+    Tick,
+    /// `mem.chan_open(state, data, sends)`: one more end of the channel.
+    Open,
+    /// `mem.chan_leave(state, sends)`: one end less.
+    Leave,
+    /// `mem.chan_send(state, &held, waits)`: moves the value of a `T?` to the
+    /// channel and leaves `none`. Whether it was sent.
+    Send,
+    /// `mem.chan_receive(state, &held, waits)`: moves a value from the
+    /// channel to a `T?` that is `none`.
+    Receive,
+    /// A `select`: three values for each case, and whether there is a
+    /// `default`. A case is `(state, &held, false)` of a `receive`, `(state,
+    /// &value, true)` of a `send`, `(from, ns, _)` of a time, `(group, &held, _)` of a `failed`, or a `bool` for
+    /// `task.stopped()`. It gives `2 * k` when case `k` happened, one more
+    /// when it is a `send` and the channel is over, and `2 * n` for the
+    /// `default`.
+    Select,
+    /// A value that a `select` sent: its place is left empty.
+    Sent,
+    /// `mem.lock_take(state)`: waits for a `Mutex`.
+    Take,
+    /// `mem.lock_both(state, state)`: waits for two, in the order they are in
+    /// memory; trap `contract` when they are one.
+    TakeBoth,
+    /// `mem.lock_free(state)`: gives it to who waits, if someone does.
+    Free,
+    /// `mem.atomic_get(value)` and the others: the first argument is the
+    /// place, by reference.
+    Atomic(AtomicOp),
+}
+
+/// One operation on the value of an `Atomic` (Chapter 26).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AtomicOp {
+    Get,
+    Set,
+    Swap,
+    /// Writes only over the value expected. Whether it wrote.
+    Compare,
+    /// Gives the value before; trap `overflow` when the new one does not fit.
+    Add,
+    Sub,
+}
+
+impl TaskFn {
+    pub fn from_name(name: &str) -> Option<TaskFn> {
+        Some(match name {
+            "task_group" => TaskFn::Group,
+            "task_group_in" => TaskFn::GroupIn,
+            "task_supervised" => TaskFn::Supervised,
+            "task_failed" => TaskFn::Failed,
+            "task_start" => TaskFn::Start,
+            "task_stop" => TaskFn::Stop,
+            "task_join" => TaskFn::Join,
+            "task_stopping" => TaskFn::Stopping,
+            "task_yield" => TaskFn::Yield,
+            "task_sleep" => TaskFn::Sleep,
+            "task_now" => TaskFn::Now,
+            "task_tick" => TaskFn::Tick,
+            "chan_open" => TaskFn::Open,
+            "chan_leave" => TaskFn::Leave,
+            "chan_send" => TaskFn::Send,
+            "chan_receive" => TaskFn::Receive,
+            "lock_take" => TaskFn::Take,
+            "lock_both" => TaskFn::TakeBoth,
+            "lock_free" => TaskFn::Free,
+            "atomic_get" => TaskFn::Atomic(AtomicOp::Get),
+            "atomic_set" => TaskFn::Atomic(AtomicOp::Set),
+            "atomic_swap" => TaskFn::Atomic(AtomicOp::Swap),
+            "atomic_compare" => TaskFn::Atomic(AtomicOp::Compare),
+            "atomic_add" => TaskFn::Atomic(AtomicOp::Add),
+            "atomic_sub" => TaskFn::Atomic(AtomicOp::Sub),
+            _ => return None,
+        })
+    }
 }
 
 /// The bit methods every integer type has (Chapter 4).
@@ -356,6 +466,9 @@ pub enum BitOp {
     WithField,
     Rotl,
     Rotr,
+    TrailingZeros,
+    LeadingZeros,
+    CountOnes,
 }
 
 impl BitOp {
@@ -367,6 +480,9 @@ impl BitOp {
             "with_field" => BitOp::WithField,
             "rotl" => BitOp::Rotl,
             "rotr" => BitOp::Rotr,
+            "trailing_zeros" => BitOp::TrailingZeros,
+            "leading_zeros" => BitOp::LeadingZeros,
+            "count_ones" => BitOp::CountOnes,
             _ => return None,
         })
     }
@@ -379,6 +495,9 @@ impl BitOp {
             BitOp::WithField => "with_field",
             BitOp::Rotl => "rotl",
             BitOp::Rotr => "rotr",
+            BitOp::TrailingZeros => "trailing_zeros",
+            BitOp::LeadingZeros => "leading_zeros",
+            BitOp::CountOnes => "count_ones",
         }
     }
 
@@ -390,6 +509,7 @@ impl BitOp {
             BitOp::Field => "(start, width)",
             BitOp::WithField => "(start, width, value)",
             BitOp::Rotl | BitOp::Rotr => "(count)",
+            BitOp::TrailingZeros | BitOp::LeadingZeros | BitOp::CountOnes => "()",
         }
     }
 
@@ -398,6 +518,7 @@ impl BitOp {
             BitOp::Bit | BitOp::Rotl | BitOp::Rotr => 1,
             BitOp::WithBit | BitOp::Field => 2,
             BitOp::WithField => 3,
+            BitOp::TrailingZeros | BitOp::LeadingZeros | BitOp::CountOnes => 0,
         }
     }
 }

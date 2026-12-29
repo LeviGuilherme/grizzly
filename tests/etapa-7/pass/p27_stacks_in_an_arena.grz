@@ -1,0 +1,153 @@
+// Rules 1 to 4 (specs/030-calculated-stacks): the stacks of `group_in` have
+// the calculated size, side by side in the memory of an allocator, and the one
+// of a task that ended serves the next.
+//
+// expect-stdout:
+// 10100
+// 499500
+// 45
+// 12
+import std.io;
+import std.mem;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+import std.time;
+
+void main() {
+    hundred_at_once();
+    a_thousand_in_turn();
+    a_group_inside();
+    through_an_address();
+}
+
+struct Double : task.Job {
+    i32 n;
+    Sender<i32> output;
+
+    void run(Self job) {
+        _ = job.output.send(job.n * 2);
+    }
+}
+
+i32 sum(Receiver<i32> input) {
+    i32 total = 0;
+    while (input.receive() is some value) {
+        total += value;
+    }
+    return total;
+}
+
+void hundred_at_once() {
+    u8[262_144] space = {};
+    mem.Arena arena = mem.arena(&space);
+    Channel<i32, 4> done = {};
+    task.Group workers = task.group_in(arena);
+    for (n in 1..101) {
+        Double job = { .n = n, .output = done.sender() };
+        workers.start(job);
+    }
+    i32 total = sum(done.receiver());
+    workers.join();
+    io.println("{total}");
+}
+
+struct Say : task.Job {
+    i32 n;
+    Sender<i32> output;
+
+    void run(Self job) {
+        _ = job.output.send(job.n);
+    }
+}
+
+// The arena has room for a few of them.
+void a_thousand_in_turn() {
+    u8[16_384] space = {};
+    mem.Arena arena = mem.arena(&space);
+    i32 total = 0;
+    task.Group workers = task.group_in(arena);
+    Channel<i32, 1> done = {};
+    Receiver<i32> input = done.receiver();
+    for (n in 0..1000) {
+        Say job = { .n = n, .output = done.sender() };
+        workers.start(job);
+        if (input.receive() is some value) {
+            total += value;
+        }
+        task.sleep(time.us(1));
+    }
+    workers.join();
+    io.println("{total}");
+}
+
+// A task with a small stack makes a group of its own.
+void a_group_inside() {
+    Channel<i32, 1> done = {};
+    Sender<i32> output = done.sender();
+    Receiver<i32> input = done.receiver();
+    task.Group workers = task.group_in(mem.heap);
+    workers.spawn([output] () => {
+        Channel<i32, 16> parts = {};
+        task.Group inner = task.group_in(mem.heap);
+        for (n in 0..10) {
+            Say job = { .n = n, .output = parts.sender() };
+            inner.start(job);
+        }
+        i32 total = sum(parts.receiver());
+        inner.join();
+        _ = output.send(total);
+    });
+    i32 total = input.receive() else 0;
+    workers.join();
+    io.println("{total}");
+}
+
+interface Shape {
+    i32 area(const ref Self shape);
+}
+
+struct Square : Shape {
+    i32 side;
+
+    i32 area(const ref Self shape) {
+        i32[64] rows = {};
+        for (i in 0..shape.side) {
+            rows[i] = shape.side;
+        }
+        i32 total = 0;
+        for (row in rows) {
+            total += row;
+        }
+        return total;
+    }
+}
+
+struct Rule {
+    i32 fn(i32) change;
+}
+
+i32 more(i32 n) {
+    i32[128] steps = {};
+    steps[n] = n + 3;
+    return steps[n];
+}
+
+i32 apply(Rule rule, const ref dyn Shape shape) {
+    return rule.change(shape.area());
+}
+
+// A call through a `fn` or a `dyn` counts what the program puts there.
+void through_an_address() {
+    Channel<i32, 1> done = {};
+    Sender<i32> output = done.sender();
+    Receiver<i32> input = done.receiver();
+    task.Group workers = task.group_in(mem.heap);
+    workers.spawn([output] () => {
+        Rule rule = { .change = more };
+        Square square = { .side = 3 };
+        _ = output.send(apply(rule, square));
+    });
+    i32 total = input.receive() else 0;
+    workers.join();
+    io.println("{total}");
+}

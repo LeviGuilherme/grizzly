@@ -1,0 +1,52 @@
+// A `ref str` parameter makes the variable of the caller refer to another
+// text, and what the function returns is of the text, not of the variable
+// (Chapter 27).
+//
+// expect-stdout:
+// um|dois| tres|
+// a c|b|
+// 0
+import std.io;
+
+str take_word(ref str rest) {
+    usize start = 0;
+    while (start < rest.len() && rest[start] == ' ') {
+        start += 1;
+    }
+    usize end = start;
+    while (end < rest.len() && rest[end] != ' ') {
+        end += 1;
+    }
+    str word = rest[start..end];
+    rest = rest[end..rest.len()];
+    return word;
+}
+
+// Through another function, and through a field and an element.
+ref struct Reader {
+    str text;
+
+    str next(ref Self reader) {
+        return take_word(&reader.text);
+    }
+}
+
+void clear(ref str text) {
+    text = "";
+}
+
+void main() {
+    str line = "um dois tres";
+    str one = take_word(&line);
+    str two = take_word(&line);
+    io.println("{one}|{two}|{line}|");
+
+    str[2] both = { "a b", "c" };
+    str a = take_word(&both[0]);
+    str c = take_word(&both[1]);
+    Reader reader = { .text = both[0] };
+    str b = reader.next();
+    io.println("{a} {c}|{b}|{}", reader.text);
+    clear(&line);
+    io.println("{}", line.len());
+}

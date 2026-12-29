@@ -17,14 +17,15 @@ Toda tarefa pertence a um **grupo**, e o grupo declara `Linear`: ele precisa che
 | Operação | O que faz |
 | --- | --- |
 | `task.group()` | Cria um grupo, com as pilhas fornecidas pelo sistema operacional |
-| `task.group_in(arena)` | Cria um grupo, com as pilhas tiradas de um alocador |
+| `task.group_in(allocator)` | Cria um grupo, com as pilhas tiradas de um alocador, no tamanho exato |
 | `task.supervised()` | Cria um grupo em que a falha de uma tarefa não para o programa |
 | `workers.spawn(closure)` | Cria uma tarefa que roda a closure, com variáveis emprestadas |
 | `workers.start(job)` | Cria uma tarefa que passa a ser dona de `job` e chama `job.run()` |
 | `workers.start_at(priority, job)` | O mesmo, com uma prioridade |
-| `workers.stop()` | Avisa as tarefas do grupo de que é hora de terminar |
+| `workers.spawn_sized(bytes, closure)`, `workers.start_sized(bytes, job)` | O mesmo, com o tamanho da pilha declarado |
+| `workers.stop()` | Avisa as tarefas do grupo, e as dos grupos que elas criaram, de que é hora de terminar |
 | `workers.join()` | Espera todas terminarem, e encerra o grupo |
-| `task.stopping()` | Dentro de uma tarefa, diz se o grupo dela pediu para parar |
+| `task.stopping()` | Dentro de uma tarefa, diz se o grupo dela pediu para parar. Na `main` é sempre `false` |
 | `task.sleep(duration)` | Põe a tarefa para dormir por um `time.Duration` |
 | `task.yield()` | Cede a vez às outras tarefas |
 
@@ -32,7 +33,11 @@ Num computador, as tarefas são distribuídas entre as threads do sistema operac
 
 ### Quem roda, e por quanto tempo
 
-Uma tarefa não precisa ceder a vez para que as outras andem. O escalonador troca as tarefas por tempo, em todo alvo: num computador, com a ajuda do sistema operacional, e num microcontrolador, com um temporizador do chip. Um laço longo numa tarefa atrasa as outras, e não as impede de rodar.
+Uma tarefa não precisa ceder a vez para que as outras andem. Um laço longo numa tarefa atrasa as outras, e não as impede de rodar, em todo alvo.
+
+Num microcontrolador, um temporizador do chip troca as tarefas por tempo. Num computador, quem divide o processador é o sistema operacional. O escalonador começa com uma thread por núcleo. Se uma tarefa ocupa a sua por mais de 10 milissegundos, e há outras prontas à espera, ele põe mais uma thread para atendê-las, e o sistema reparte o tempo entre todas. O mesmo acontece com uma tarefa que espera dentro do sistema, como a que lê uma linha do teclado. Nada disso custa ao seu laço: o compilador não põe nenhuma conferência dentro dele.
+
+O programa usa no máximo 512 threads. Só um programa com mais de 500 contas longas ao mesmo tempo chega a esse número, e nele uma tarefa pronta pode ter de esperar que uma das contas acabe.
 
 Por padrão, todas as tarefas têm a mesma prioridade. Num equipamento, algumas não podem esperar: a que controla um motor importa mais que a que atualiza a tela. `start_at` dá uma prioridade à tarefa, e uma tarefa pronta de prioridade maior sempre passa na frente:
 
@@ -41,13 +46,25 @@ Por padrão, todas as tarefas têm a mesma prioridade. Num equipamento, algumas 
     workers.start(display);
 ```
 
+São três: `task.Priority.Low`, `Normal` e `High`. Num computador a prioridade decide quem entra quando uma thread fica livre, e não tira do lugar quem já está rodando.
+
 As prioridades trazem um defeito clássico, a inversão: uma tarefa importante espera por uma trava que está com uma tarefa sem importância, que por sua vez não consegue rodar. O `Mutex` desta biblioteca empresta a prioridade de quem espera a quem segura a trava, e o defeito não acontece.
+
+### Parar é um pedido
+
+`stop` não interrompe ninguém. Depois dele, `task.stopping()` devolve `true` nas tarefas do grupo, e as esperas delas terminam: `task.sleep` retorna na hora, um `send` que esperaria devolve `false`, e um `receive` que esperaria devolve `none`.
+
+Só as esperas mudam. Se há um valor na fila, `receive` ainda o entrega, e se há lugar, `send` ainda envia. Uma tarefa que retira valores até receber `none` esvazia o canal antes de sair, e nada do que já foi enviado se perde.
+
+### O que duas tarefas escrevem na tela
+
+O que uma chamada de `io.print`, `io.println` ou `io.write` escreve sai inteiro. As linhas de duas tarefas podem se alternar em qualquer ordem, e uma nunca aparece no meio da outra. Duas chamadas seguidas são duas escritas, e outra tarefa pode escrever entre elas. Para que um texto de várias linhas saia junto, monte-o num `Text` e escreva-o de uma vez.
 
 ## O que atravessa de uma tarefa para outra
 
 Não há regra nova aqui. As duas regras das referências, do Capítulo 6, são suficientes.
 
-**Por empréstimo, com `spawn`.** A closure captura variáveis para leitura ou para escrita, e fica em uso até o `join`. Várias tarefas podem ler a mesma variável. Só uma pode alterá-la, e nesse caso nenhuma outra pode sequer lê-la. Foi o erro `E0501` do Capítulo 25.
+**Por empréstimo, com `spawn`.** A closure captura variáveis para leitura ou para escrita, e fica em uso até o `join`. Um nome entre colchetes, como em `[job] () => ...`, vai para dentro da tarefa em vez de ser emprestado. Várias tarefas podem ler a mesma variável. Só uma pode alterá-la, e nesse caso nenhuma outra pode sequer lê-la. Foi o erro `E0501` do Capítulo 25.
 
 **Por entrega, com `start` ou por um canal.** O valor muda de dono. Quem entregou não pode mais usá-lo, e portanto não sobra ninguém com quem disputar.
 
@@ -110,6 +127,8 @@ error[E0501]: `arena` is used for writing by two tasks at the same time
   help: give each task its own arena
 ```
 
+O mesmo vale para quem guarda a arena dentro de si. Uma `List` criada com `arena` pede memória a ela quando cresce, e por isso duas tarefas não podem usar duas listas da mesma arena, mesmo que cada uma tenha a sua. O `mem.heap` é a exceção: ele foi feito para ser pedido de várias tarefas ao mesmo tempo.
+
 ## Canais
 
 Um canal é uma fila de capacidade fixa, com pontas de envio e de recebimento.
@@ -120,11 +139,13 @@ Um canal é uma fila de capacidade fixa, com pontas de envio e de recebimento.
 | `ch.sender()` | Cria uma ponta de envio, um `Sender<T>`. Pode haver várias |
 | `ch.receiver()` | Cria uma ponta de recebimento, um `Receiver<T>`. Pode haver várias, e cada valor chega a uma só |
 | `tx.send(value)` | Põe um valor, esperando se estiver cheio. `false` se ninguém mais vai receber |
-| `tx.try_send(value)` | Põe um valor sem esperar. Devolve o valor de volta se não coube |
+| `tx.try_send(value)` | Põe um valor sem esperar. Devolve um `T?`: `none` se foi enviado, e o próprio valor se não foi |
 | `rx.receive()` | Retira um valor, esperando se estiver vazio. `none` se o canal se encerrou |
-| `rx.try_receive()` | Retira um valor sem esperar |
+| `rx.try_receive()` | Retira um valor sem esperar. Devolve um `T?` |
 
-Um canal não é fechado por ninguém. Ele se encerra quando a última ponta de envio deixa de existir e a fila esvazia, e as pontas deixam de existir pelo `Drop`. Os dois defeitos clássicos de Go com canais, fechar duas vezes e enviar para um canal fechado, não têm como ser escritos.
+Um canal não é fechado por ninguém. Ele se encerra quando a última ponta de envio deixa de existir e a fila esvazia, e as pontas deixam de existir pelo `Drop`. Os dois defeitos clássicos de Go com canais, fechar duas vezes e enviar para um canal fechado, não têm como ser escritos. Os valores que ainda estavam na fila quando o canal deixa de existir terminam com ele, com o `drop` de cada um.
+
+Um canal sem nenhuma ponta de envio pode ser um canal que acabou, ou um que ainda não começou. A diferença é se já houve uma: antes de a primeira ser criada, quem recebe espera. Com as pontas de recebimento é igual. Por isso, quem cria tarefas num laço guarda uma ponta de cada lado até a última começar: sem ela, as primeiras tarefas podem terminar, e encerrar o canal, antes de as outras receberem as suas.
 
 A capacidade fixa é uma escolha. Um canal sem limite esconde o problema de um produtor mais rápido que o consumidor até a memória acabar. Com limite, o produtor espera, e o programa encontra o seu ritmo.
 
@@ -143,6 +164,20 @@ O `select` espera por várias coisas e executa o caso da primeira que puder acon
 
 Uma espera num canal tem dois resultados, e o compilador exige o `else`. É a regra do `switch` sobre enums: nenhum resultado possível fica sem resposta.
 
+Um `case tx.send(value)` que não foi o escolhido não gasta o valor: ele continua na variável. O `break` e o `continue` dentro de um caso são do laço em volta do `select`, como os de dentro de um `switch`.
+
+### O tempo
+
+Os temporizadores vêm de `std.time`. Um tempo é um `time.Duration`, e nunca um número solto:
+
+| Operação | O que faz |
+| --- | --- |
+| `time.us(n)`, `time.ms(n)`, `time.s(n)` e `time.min(n)` | Criam um `time.Duration`. Dois deles se somam e se comparam |
+| `time.timer(duration)` | Cria um `time.Timer`, que vence uma vez. A espera é `timer.done()` |
+| `time.ticker(duration)` | Cria um `time.Ticker`, que vence repetidamente. A espera é `ticker.tick()` |
+
+Um `Ticker` não acumula. Se o programa demorou e três tiques passaram sem ninguém os esperar, o próximo `tick()` vale pelos três.
+
 ## Rede
 
 As tarefas foram desenhadas para programas que esperam por muitas coisas ao mesmo tempo, e o exemplo maior disso é um servidor. A biblioteca padrão traz a rede pronta, sobre o mesmo modelo:
@@ -152,7 +187,7 @@ As tarefas foram desenhadas para programas que esperam por muitas coisas ao mesm
 | `std.net` | Conexões TCP e pacotes UDP, endereços e nomes |
 | `std.tls` | Conexões cifradas |
 | `std.http` | Cliente e servidor HTTP |
-| `std.process` | Outros programas: iniciar, conversar, encerrar |
+| `std.process` | Outros programas: iniciar, conversar, encerrar. E o caminho do próprio programa |
 | `std.serial` | Portas seriais do computador, para falar com um equipamento |
 | `std.crypto` | Resumos, assinaturas e números aleatórios seguros |
 
@@ -332,6 +367,24 @@ Quem cumpre as permissões é o sistema operacional, e cada um tem os seus meios
 
 Vale saber o limite. Isto é a proteção que o sistema operacional oferece a um processo, e basta para conter um engano ou um comando malicioso comum. Para rodar código de quem pode atacar o próprio sistema, o passo seguinte é uma máquina virtual, e o processo iniciado por `start_in` pode ser o programa que a controla.
 
+### Onde está o próprio programa
+
+Um programa às vezes precisa de um arquivo que fica ao lado dele, como uma configuração de fábrica ou uma imagem. A pasta atual não serve para achá-lo, porque é a de quem chamou. `process.executable()` devolve o caminho do próprio programa:
+
+```c,grizzly
+import std.io;
+import std.process;
+
+void!process.Error main() {
+    str path = try process.executable();
+    io.println("{path}");
+}
+```
+
+O caminho é absoluto, com os links simbólicos resolvidos. Quem responde é o sistema operacional, e não o nome com que o programa foi chamado, que quem chama escolhe. O texto vive até o fim do programa, e por isso a função não pede um alocador. O sistema é consultado uma vez, na primeira chamada, e todas as tarefas recebem a mesma resposta.
+
+O erro é `process.Error.NotFound` se o arquivo foi apagado ou trocado enquanto o programa rodava, `process.Error.NotText` se o caminho não é um texto UTF-8 válido, e `process.Error.Other` para o resto. Use o caminho para achar arquivos, e não para decidir se algo é de confiança: o arquivo pode ser trocado logo depois da resposta.
+
 Como `std.io` e `std.fs`, o módulo só existe em alvos com sistema operacional.
 
 ### Uma porta serial
@@ -376,19 +429,72 @@ O módulo só existe em alvos com sistema operacional. Num microcontrolador, a p
 
 Cada tarefa tem a sua pilha, e a pergunta de sempre é de que tamanho. Pequena demais, ela estoura. Grande demais, mil tarefas não cabem na memória. Em C a resposta é um palpite, e o estouro corrompe a memória vizinha em silêncio.
 
-Em Grizzly o compilador conhece todas as funções do programa, e na maior parte dos casos consegue somar quanto de pilha uma tarefa pode chegar a usar. São três situações:
+Em Grizzly o compilador conhece todas as funções do programa, e na maior parte dos casos consegue somar quanto de pilha uma tarefa pode chegar a usar: o caminho mais fundo de chamadas a partir da função dela. Numa chamada por um valor `fn` ou por um `dyn`, ele conta a função mais funda que o programa guarda ali. O cálculo só não é possível quando uma função pode chegar a chamar a si mesma, porque aí a profundidade depende dos dados.
 
-| Situação | A pilha |
-| --- | --- |
-| O compilador calcula o tamanho | Tem o tamanho exato. Não pode estourar, e nada é conferido ao rodar |
-| Não calcula, e há sistema operacional | Cresce sob demanda até um limite. Passar dele é o trap `stack` |
-| Não calcula, e não há sistema operacional | Tem o tamanho que você declarar. Passar dele é o trap `stack` |
+De onde vem a pilha depende do grupo:
 
-O cálculo não é possível quando a profundidade das chamadas depende dos dados: uma função que chama a si mesma, uma chamada por um valor `fn`, ou uma função importada do C.
+| O grupo | O compilador calcula o tamanho | Não calcula |
+| --- | --- | --- |
+| `task.group()` | Cresce sob demanda até um limite. Passar dele é o trap `stack` | O mesmo |
+| `task.group_in(arena)` | Tem o tamanho exato. Não pode estourar, e nada é conferido ao rodar | Tem o tamanho que você declarar. Passar dele é o trap `stack` |
 
-No segundo caso, o sistema operacional reserva uma faixa de endereços para a pilha e só entrega memória de verdade para as partes que forem usadas. A pilha cresce sem mudar de lugar, e por isso as referências para variáveis locais continuam valendo.
+### A pilha que cresce
 
-No terceiro caso, o compilador pede o número:
+Em `task.group()`, o sistema operacional reserva uma faixa de endereços para a pilha e só entrega memória de verdade para as partes que forem usadas. A pilha cresce sem mudar de lugar, e por isso as referências para variáveis locais continuam valendo. O limite é de 1 MiB por tarefa, e a recursão sem fim da `main` termina no mesmo trap `stack`.
+
+Uma tarefa parada ocupa poucos kilobytes. O sistema também limita quantas pilhas um programa pode ter: no Linux, sem mudar a configuração, são cerca de 32 mil tarefas ao mesmo tempo. Quando não há lugar para mais uma, o trap é `stack`, na linha do `spawn` ou do `start`.
+
+### A pilha de tamanho exato
+
+Uma tarefa simples precisa de algumas centenas de bytes, e não de um mínimo fixo de alguns kilobytes. Em `task.group_in`, as pilhas saem de um alocador, uma ao lado da outra, cada uma com o tamanho calculado:
+
+```c,grizzly
+import std.io;
+import std.mem;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+
+void main() {
+    u8[262_144] space = {};
+    mem.Arena arena = mem.arena(&space);
+    Channel<i32, 4> done = {};
+
+    task.Group workers = task.group_in(arena);
+    for (n in 1..101) {
+        Sender<i32> output = done.sender();
+        Double job = { .n = n, .output = output };
+        workers.start(job);
+    }
+
+    Receiver<i32> input = done.receiver();
+    i32 total = 0;
+    while (input.receive() is some value) {
+        total += value;
+    }
+    workers.join();
+    io.println("{total}");
+}
+
+struct Double : task.Job {
+    i32 n;
+    Sender<i32> output;
+
+    void run(Self job) {
+        _ = job.output.send(job.n * 2);
+    }
+}
+```
+
+```console
+$ grizzly run hundred.grz
+10100
+```
+
+As cem tarefas esperam ao mesmo tempo, e as pilhas de todas cabem nos 256 KiB de `space`. Com `--release` caberiam umas duzentas.
+
+A pilha de uma tarefa que terminou serve à próxima do mesmo tipo. O alocador fica emprestado ao grupo até o `join`, que devolve tudo a ele. Quando ele não tem memória para mais uma tarefa, o trap é `stack`, na linha que a cria.
+
+Uma pilha assim não tem para onde crescer. Se o tamanho não pode ser calculado, o compilador pede o número:
 
 **Não compila**
 
@@ -407,7 +513,7 @@ void walk(Nodes.Id node) {
 ```
 
 ```console
-error[E0512]: the stack this task needs cannot be calculated, and this target has no way to grow it
+error[E0512]: the stack this task needs cannot be calculated, and in this group it cannot grow
  --> exemplo.grz:3:13
   |
 3 |     workers.spawn(() => walk(root));
@@ -415,16 +521,29 @@ error[E0512]: the stack this task needs cannot be calculated, and this target ha
   help: give the size, as in `workers.spawn_sized(4096, () => walk(root))`
 ```
 
+### O tamanho declarado
+
+`spawn_sized` e `start_sized` recebem o tamanho da pilha em bytes, uma constante, antes da closure ou do trabalho. Valem nos dois tipos de grupo, e o que o número quer dizer depende do cálculo:
+
+- quando o compilador não consegue calcular, o número é o tamanho da pilha. Passar dele é o trap `stack`, na função que não coube, e nada é escrito fora da pilha;
+- quando consegue, o número é um teto. Se a tarefa pode precisar de mais do que ele, o programa não compila, com o mesmo erro `E0512`, que mostra os dois números.
+
+O teto serve para um programa que tem um orçamento de memória: se uma mudança distante deixar a tarefa mais funda, você fica sabendo ao compilar.
+
+O tamanho de cada função é o que o compilador C usou, e por isso só é conhecido depois que ele roda. `grizzly build`, `grizzly run` e `grizzly test` conferem o teto, e `grizzly check`, que não chama o compilador C, não. Pela mesma razão, os números da compilação de desenvolvimento são maiores que os de `--release`.
+
 O comando `grizzly build --stacks` mostra o resultado para cada tarefa do programa:
 
 ```console
-$ grizzly build --stacks sensor-pipeline.grz
+$ grizzly build --release --stacks sensor-pipeline.grz
 task          stack
-Sensor.run    184 bytes
-main          312 bytes
+Sensor.run    864 bytes
+main          1024 bytes
 ```
 
-O tamanho exato tem um efeito prático. Uma tarefa simples ocupa algumas centenas de bytes, e não um mínimo fixo de alguns kilobytes. Com `task.group_in`, dez mil tarefas assim cabem numa arena de poucos megabytes, e num microcontrolador o uso de memória de todas as tarefas é conhecido antes de o programa rodar.
+Os números mudam com o sistema e com a versão do compilador C. Uma closure aparece pelo arquivo e pela linha onde a tarefa é criada. Quando não há número, a linha diz por quê, como em `walk calls itself`.
+
+O número conta todas as funções do programa e da biblioteca de Grizzly, e não as da biblioteca C, que nenhum compilador informa. Uma tarefa cuja pilha não cresce chama a biblioteca C na pilha da thread, e por isso o tamanho dela é exato. Quando ela cresce, essas chamadas usam a própria pilha da tarefa, que aumenta o que for preciso.
 
 ## Dados divididos
 
@@ -432,14 +551,16 @@ Canais resolvem a maior parte dos casos. Para o resto há dois tipos em `std.syn
 
 ### `Atomic<T>`
 
-Um atômico guarda um número ou um `bool`, e cada operação acontece de uma vez, sem meio do caminho.
+Um atômico guarda um número inteiro de até 64 bits ou um `bool`, e cada operação acontece de uma vez, sem meio do caminho. Ele começa em zero com `{}`, ou em outro valor com `sync.atomic(5)`.
 
 | Operação | O que faz |
 | --- | --- |
 | `get()` e `set(value)` | Lê, e grava |
 | `add(n)` e `sub(n)` | Soma e subtrai, devolvendo o valor anterior |
 | `swap(value)` | Grava, devolvendo o valor anterior |
-| `compare_set(expected, value)` | Grava só se o valor atual for o esperado |
+| `compare_set(expected, value)` | Grava só se o valor atual for o esperado, e diz se gravou |
+
+`add` e `sub` existem só para os números. Uma soma que não cabe no tipo é o trap `overflow`, como a do operador `+`. Todas as tarefas veem as operações na mesma ordem, de todos os atômicos do programa.
 
 Cada operação é indivisível. Uma sequência de duas não é:
 
@@ -471,9 +592,19 @@ void record(i32 value) {
 }
 ```
 
-`lock` espera a trava ficar livre, entrega à closure uma referência para o valor, e solta a trava quando a closure termina. Não existe `unlock` para esquecer. A referência `s` não pode ser guardada nem devolvida, pela regra que vale para toda referência, e portanto não há como mexer no valor fora da trava. As duas alterações acima acontecem juntas: nenhuma outra tarefa vê `count` atualizado e `highest` ainda antigo.
+`lock` espera a trava ficar livre, entrega à closure uma referência para o valor, e solta a trava quando a closure termina, também se for por um `return` ou um `try`. Não existe `unlock` para esquecer. A referência `s` não pode ser guardada nem devolvida, pela regra que vale para toda referência, e portanto não há como mexer no valor fora da trava. As duas alterações acima acontecem juntas: nenhuma outra tarefa vê `count` atualizado e `highest` ainda antigo.
 
 Em C, a trava e o dado são duas variáveis, e lembrar de pegar a primeira antes de mexer na segunda é uma convenção. Aqui o dado está dentro da trava.
+
+O que a closure devolve, `lock` devolve. É assim que se lê um valor protegido:
+
+```c,grizzly
+    u32 count = stats.lock(s => s.count);
+```
+
+Com `{}` o valor começa em zero. Para começar com outro, `sync.mutex(value)` move o valor para dentro da trava.
+
+Enquanto uma tarefa espera uma trava, a thread dela roda outras. Uma trava que fica livre é de quem a pedir primeiro, e uma tarefa que já está rodando pode passar na frente de quem espera, porque acordar a outra leva tempo. Isso tem um limite: quem espera há mais de 1 ms recebe a trava antes de todos, e assim ninguém espera para sempre. `workers.stop()` não interrompe essa espera, porque `lock` sempre roda a closure e não tem como dizer que desistiu. Isso não costuma importar: uma trava é segurada por pouco tempo. Esperar um canal ou dormir de dentro da closure é permitido, e faz todos os outros esperarem junto.
 
 ### A ordem das travas
 
@@ -519,7 +650,58 @@ error[E0511]: `savings` is locked while `checking` is held, and elsewhere the or
 
 Pegar de novo uma trava que a própria tarefa já segura, de dentro da closure do `lock`, é o mesmo erro: a tarefa esperaria por si mesma.
 
-O erro aparece mesmo que as duas funções nunca tenham rodado ao mesmo tempo num teste. Para travar dois valores do mesmo tipo, como duas contas quaisquer de uma lista, `sync.lock_both(&a, &b, (x, y) => ...)` pega as duas numa ordem fixa.
+O erro aparece mesmo que as duas funções nunca tenham rodado ao mesmo tempo num teste, e vale para uma volta de qualquer tamanho: a primeira antes da segunda, a segunda antes da terceira e a terceira antes da primeira.
+
+O compilador conhece uma trava pelo nome: a global, a variável da função, ou o campo do tipo em que ela está. As contas de uma lista têm todas a sua trava no mesmo campo, e por isso contam como uma só. Pegar duas delas, uma dentro da outra, é o erro acima. Para isso existe `sync.lock_both`, que pega duas travas do mesmo tipo numa ordem fixa, qualquer que seja a ordem dos argumentos:
+
+```c,grizzly
+struct Account {
+    Mutex<u32> balance;
+}
+
+void transfer(const ref Account source, const ref Account target, u32 amount) {
+    sync.lock_both(source.balance, target.balance, (a, b) => {
+        a -= amount;
+        b += amount;
+    });
+}
+```
+
+Entregar a mesma trava nos dois lugares é o trap `contract`.
+
+Uma referência a uma trava tem o nome da trava de onde ela saiu. Quando só a execução diz qual é, porque a referência veio de uma função, de um `switch` ou de um slice guardado num struct, a trava pode ser qualquer uma: sozinha ela pode ser pega, mas junto com outra é o `E0511`.
+
+Há um caso que só aparece ao rodar: criar um grupo de dentro da closure de um `lock`, e esperar por ele ali, com uma tarefa que precisa da mesma trava. O programa para com o trap `deadlock`.
+
+### Um array em duas partes
+
+Duas tarefas não podem alterar o mesmo array, nem quando cada uma só mexe na sua metade: o compilador não sabe quais índices cada uma vai usar. `slice.split` divide os elementos em duas partes que não se tocam, e entrega as duas a uma closure:
+
+```c,grizzly
+import std.slice;
+import std.task;
+
+void main() {
+    u32[8] squares = {};
+    slice.split(&squares, 4, (left, right) => {
+        task.Group workers = task.group();
+        workers.spawn(() => fill(&left, 0));
+        workers.spawn(() => fill(&right, 4));
+        workers.join();
+    });
+    assert(squares[7] == 49);
+}
+
+void fill(ref u32[] part, u32 first) {
+    u32 n = first;
+    for (i in 0..part.len()) {
+        part[i] = n * n;
+        n += 1;
+    }
+}
+```
+
+A primeira parte vai até o elemento 4, sem ele, e a segunda começa nele. Um ponto depois do fim é o trap `bounds`. Cada parte é um slice comum, e pode ser dividida de novo para mais tarefas. Enquanto a closure roda, `squares` está emprestado, e usá-lo ali dentro é o `E0501`.
 
 ## Variáveis globais
 
@@ -530,6 +712,16 @@ Uma variável declarada fora das funções é alcançada por todas as tarefas, e
 | `const` | Ninguém altera |
 | `Atomic<T>`, `Mutex<T>`, `Channel<T, N>` | Feitos para serem divididos |
 | `pool` | O compilador confere quais tarefas o alteram |
+
+```c,grizzly
+import std.sync: Atomic, Mutex;
+
+Atomic<u32> total = {};
+pub Atomic<bool> ready = sync.atomic(false);
+Mutex<Stats> stats = {};
+```
+
+Ela começa com `{}`, ou com `sync.atomic` ou `sync.mutex` de um valor constante, e existe até o fim do programa. O que ela guarda não termina ali, e um `drop` não roda, como num pool.
 
 Uma global comum, como um `u32 counter` solto no módulo, não compila. Em C ela é a origem da maior parte das corridas de dados.
 
@@ -577,6 +769,8 @@ error[E0501]: `rule.test` may change `Tasks` while a reference to it is still in
   help: declare the field as `@pure bool fn(Tasks.Id) test`
 ```
 
+Com uma trava segurada, a mesma chamada é o `E0511`, porque a função guardada pode pegar qualquer outra.
+
 O atributo `@pure` num tipo `fn`, ou numa função de uma interface, é uma promessa conferida: a função não altera pools, não pega travas e não espera. O compilador a exige de toda função guardada ali, e passa a confiar nela nas chamadas. A maior parte das funções pequenas, como testes e comparações, cumpre a promessa sem esforço. O `@changes` do Capítulo 24 promete menos: diz quais pools a função pode alterar, e nada sobre travas e esperas.
 
 ## Quando uma tarefa falha
@@ -585,12 +779,13 @@ Um trap é um defeito do programa, e a resposta padrão é parar tudo. Para muit
 
 Um servidor que atende mil clientes, ou um equipamento com várias funções independentes, quer outra coisa: que o defeito numa parte derrube só aquela parte. A ideia tem décadas de uso em centrais telefônicas, com a linguagem Erlang: cada tarefa é isolada, e quem a criou é avisado quando ela falha e decide o que fazer.
 
-Um grupo criado com `task.supervised()` funciona assim:
+Um grupo criado com `task.supervised()` tem um tipo próprio, `task.Supervised`, e funciona assim:
 
 ```c,grizzly
 void main() {
     Channel<Reading, 4> readings = {};
-    task.Group workers = task.supervised();
+    Sender<Reading> spare = readings.sender();
+    task.Supervised workers = task.supervised();
     workers.start(new_sensor(readings.sender()));
 
     Receiver<Reading> input = readings.receiver();
@@ -611,11 +806,78 @@ void main() {
 }
 ```
 
-Quando uma tarefa de um grupo supervisionado gera um trap, só ela termina. Tudo o que era dela é encerrado como se ela tivesse retornado: os `drop` rodam, as pontas de canal se fecham. `workers.failed()` entrega as informações do trap, as mesmas que o tratador do Capítulo 12 recebe, e o programa decide. Aqui ele cria um sensor novo.
+Quando uma tarefa de um grupo supervisionado gera um trap, só ela termina. A mensagem do trap é escrita como sempre, e o resto do programa continua. Tudo o que era dela é encerrado como se ela tivesse retornado: os `defer` e os `drop` rodam, do último para o primeiro, e as pontas de canal se fecham. Um grupo que ela tivesse criado para de rodar antes de ela terminar.
+
+`workers.failed()` entrega um `task.Failure`, com o tipo do trap em `kind`, o arquivo em `file` e a linha em `line`, e o programa decide. Aqui ele cria um sensor novo. A ponta `spare`, que `main` não usa para enviar, mantém o canal aberto entre um sensor e outro: sem ela, o canal terminaria com o sensor que falhou, e o `select` poderia sair do laço antes de saber da falha. As falhas esperam em fila, na ordem em que aconteceram, e `join` não reclama das que ninguém pediu.
+
+Fora de um `select`, `failed()` espera a próxima falha, e devolve `none` quando todas as tarefas do grupo terminaram. Um laço junta todas as falhas de um trabalho dividido:
+
+```c,grizzly
+import std.io;
+import std.task;
+
+void main() {
+    task.Supervised workers = task.supervised();
+    for (n in 0..4) {
+        Share share = { .among = n };
+        workers.start(share);
+    }
+
+    u32 failures = 0;
+    while (workers.failed() is some info) {
+        io.println("{info.kind} na linha {info.line}");
+        failures += 1;
+    }
+    workers.join();
+    io.println("{failures} de 4 falharam");
+}
+
+struct Share : task.Job {
+    i32 among;
+
+    void run(Self share) {
+        i32 part = 100 / share.among;
+        assert(part > 0);
+    }
+}
+```
+
+```console
+$ grizzly run shares.grz
+trap: div at shares.grz:24
+div na linha 24
+1 de 4 falharam
+```
+
+Dois traps param o programa mesmo num grupo supervisionado. Um é `stack`: uma pilha que acabou não tem lugar para rodar os `drop`. O outro é `deadlock`, que é um defeito do grupo, e não de uma tarefa. Um trap dentro de um `drop` ou de um `defer` que roda por causa de outro trap também para tudo.
 
 O isolamento só é seguro porque a tarefa não divide nada. Por isso um grupo supervisionado só aceita `start`, com valores que passam a ser da tarefa. `spawn`, que empresta variáveis de quem criou o grupo, não compila nele: uma tarefa que morreu no meio de uma alteração deixaria a variável pela metade.
 
+**Não compila**
+
+```c,grizzly
+void main() {
+    i32 total = 0;
+    task.Supervised workers = task.supervised();
+    workers.spawn(() => {
+        total += 1;
+    });
+    workers.join();
+}
+```
+
+```console
+error[E0513]: a supervised group does not lend variables to its tasks
+ --> exemplo.grz:4:13
+  |
+4 |     workers.spawn(() => {
+  |             ^^^^^ a task that fails could leave them half changed
+  help: give the task what it needs, with `start`
+```
+
 Resta um caminho para dados pela metade, que é um `Mutex` alcançado pela tarefa. Se ela falha dentro de um `lock`, a trava fica marcada, e o próximo `lock` nela é um trap `poisoned`. O defeito não se espalha em silêncio.
+
+Saber o que cada tarefa possui tem um preço, pago só pelo programa que chama `task.supervised()`: cada valor com `Drop` entra numa lista enquanto existe. Na maior parte dos programas a diferença não aparece. Num laço que só enche listas ela pode chegar a um décimo do tempo.
 
 Use a supervisão nas fronteiras naturais do programa: uma tarefa por cliente, por sensor, por função do equipamento. Dentro de cada uma, um trap continua sendo o que sempre foi, um defeito a corrigir.
 
@@ -648,9 +910,11 @@ trap: deadlock at sensor-pipeline.grz:71
   Sensor.run: waiting in `send`, the channel is full
 ```
 
-O escalonador percebe que todas as tarefas de um grupo, e quem espera por elas, estão paradas, e que nada de fora pode acordá-las: nenhum temporizador, nenhuma entrada. Em vez de um programa mudo, você recebe a linha e a lista de quem esperava o quê.
+O escalonador percebe que todas as tarefas de um grupo, e quem espera por elas, estão paradas, e que nada de fora pode acordá-las: nenhum temporizador, nenhuma entrada. Em vez de um programa mudo, você recebe a linha em que a `main` espera e a lista de quem esperava o quê.
 
-A detecção é por grupo. Um grupo travado é encontrado mesmo que o resto do programa continue trabalhando.
+A detecção é por grupo. Um grupo travado é encontrado mesmo que o resto do programa continue trabalhando. Se quem criou o grupo não está no `join`, a linha do trap é a que criou o grupo.
+
+O escalonador só acusa o que tem certeza de que não anda mais. Uma tarefa que ainda pode ser acordada por outra que roda, por um tempo ou por uma entrada não é um `deadlock`, e por isso alguns grupos travados só são encontrados quando o programa inteiro para. O caso mais comum é o de uma tarefa que espera uma trava.
 
 ### Testes com ordens controladas
 
@@ -673,18 +937,19 @@ void counts_every_reading() {
 ```console
 $ grizzly test contador --schedules 1000
 running 1 test
-test contador.counts_every_reading ... FAILED
-
-failures:
-
-contador.counts_every_reading
-    assertion failed at contador.grz:8
+  contador.counts_every_reading ... FAILED
+    assert failed at contador.grz:8: total.get() == 2
     schedule 37 of 1000, seed 4821
+0 passed, 1 failed
 
 $ grizzly test contador --seed 4821
 ```
 
 Com `--schedules`, cada teste roda muitas vezes, e a cada vez as tarefas se alternam em pontos diferentes, escolhidos a partir de uma semente. Quando uma ordem faz o teste falhar, a semente é mostrada, e `--seed` repete exatamente aquela ordem, quantas vezes você precisar. Um defeito que aparecia por sorte passa a aparecer sempre.
+
+Cada execução do comando começa por outra semente, e assim a integração contínua procura em ordens novas a cada vez. Um teste que não usa tarefas roda uma vez só. As ordens são sorteadas: mil delas sem falha são uma boa notícia, e não uma prova.
+
+Nesses testes as tarefas rodam uma de cada vez, e o relógio é de mentira. Quando todas esperam, ele salta para o próximo instante que alguém espera, e um teste com `task.sleep(time.s(30))` termina na hora. O que vem de fora do programa, como a leitura de um arquivo, continua no tempo real. Sem `--schedules` nem `--seed`, o relógio é o de verdade.
 
 ## Comparando
 
@@ -709,11 +974,11 @@ A tabela tem um limite que precisa ser dito. Go tem um escalonador maduro, ajust
 - `std.process` roda outros programas. O comando é uma lista de argumentos, a espera tem limite, e um processo esquecido é encerrado pelo `Drop`. `process.start_in` inicia um processo só com as permissões concedidas, e recusa quando o sistema não as pode cumprir.
 - `std.serial` abre uma porta serial do computador. A leitura tem limite, e a porta é liberada pelo `Drop`.
 - Um canal tem capacidade fixa e se encerra sozinho. O `select` espera por vários, e exige os dois resultados de cada um.
-- A pilha de uma tarefa é calculada pelo compilador. Quando não dá, ela cresce sob demanda ou tem tamanho declarado, e o estouro é um trap.
+- A pilha de uma tarefa é calculada pelo compilador. Com `task.group_in`, cada uma ocupa só esse tamanho. Quando não dá para calcular, ela cresce sob demanda ou tem tamanho declarado, e o estouro é um trap.
 - `Atomic<T>` serve para um número, e `Mutex<T>` para qualquer valor, alcançado só dentro de `lock`.
 - Travas pegas em ordens opostas não compilam.
-- O escalonador troca as tarefas por tempo, e uma tarefa pode ter prioridade.
+- Um laço longo não impede as outras tarefas de rodar, e uma tarefa pode ter prioridade.
 - O compilador anota o que cada função faz com pools, travas, esperas e pilha. Numa chamada por `fn` guardado ou por `dyn` ele supõe o pior, a não ser que o tipo prometa `@pure` ou `@changes`.
-- Num grupo supervisionado, o trap de uma tarefa encerra só ela, e quem criou o grupo decide o que fazer.
+- Num grupo supervisionado, o trap de uma tarefa encerra só ela, com os seus `defer` e `drop`, e quem criou o grupo decide o que fazer.
 - Uma global é `const`, um tipo de `std.sync` ou um pool.
 - Tarefas que se esperam para sempre são o trap `deadlock`. Erros de ordem são procurados com `grizzly test --schedules`.

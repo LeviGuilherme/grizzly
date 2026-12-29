@@ -1,0 +1,15 @@
+// Rule 19.
+//
+// expect-error: E0501 @ 13
+// expect-errors: 1
+import std.sync: Channel, Sender;
+
+void takes(Channel<u32, 2> ch) {
+}
+
+void main() {
+    Channel<u32, 2> ch = {};
+    Sender<u32> output = ch.sender();
+    takes(ch);
+    assert(!output.send(1));
+}

@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 82d04dcd72fba805f00abbf2790a816b4e0e2ca05ad19475e2c6ffafbbab28b1
-content-sha256: e5c1c962c1b34b2f1a2102f1d3a2a596c4c74699bdb33605bce28464d3d91c10
+sources-sha256: 26e6f41eaa7e9f97845934d035a03bbb19050c1c67f696d6aff54f58f252f8d9
+content-sha256: 5bb65f3c01e9834a94772eb27a4b57dc98d481454073e273886009db7314042c
 -->
 # grizzly Constitution
 
@@ -218,6 +218,23 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0046: What a letter is comes from tables of Unicode that only the programs that ask carry (`docs/adr/0046-what-a-letter-is-comes-from-tables-of-unicode-that-only-the.md`)
 - ADR-0047: A pool is written as a struct of the library and the compiler notes what each function changes (`docs/adr/0047-a-pool-is-written-as-a-struct-of-the-library-and-the-compile.md`)
 - ADR-0048: A type says how its values end and a place left empty says so (`docs/adr/0048-a-type-says-how-its-values-end-and-a-place-left-empty-says-s.md`)
+- ADR-0049: Grizzly is a general systems language and competes head-on (`docs/adr/0049-grizzly-is-a-general-systems-language-and-competes-head-on.md`)
+- ADR-0050: Every claim of the message has a public number (`docs/adr/0050-every-claim-of-the-message-has-a-public-number.md`)
+- ADR-0051: Blood joins the performance suite and the safety set at a pinned version (`docs/adr/0051-blood-joins-the-performance-suite-and-the-safety-set-at-a-pi.md`)
+- ADR-0052: A task has its own stack over a few threads, and only the programs that use tasks carry the scheduler (`docs/adr/0052-a-task-has-its-own-stack-over-a-few-threads-and-only-the-pro.md`)
+- ADR-0053: A channel lives where it was made, and what crosses to a task follows the rules of the references (`docs/adr/0053-a-channel-lives-where-it-was-made-and-what-crosses-to-a-task.md`)
+- ADR-0054: A change is signed by the person who answers for it, and the project says how it is built (`docs/adr/0054-a-change-is-signed-by-the-person-who-answers-for-it-and-the.md`)
+- ADR-0055: Contributions open in phases, and the owner keeps the principles (`docs/adr/0055-contributions-open-in-phases-and-the-owner-keeps-the-princip.md`)
+- ADR-0056: Grizzly is source-available and does not call itself open source (`docs/adr/0056-grizzly-is-source-available-and-does-not-call-itself-open-so.md`)
+- ADR-0057: A lock keeps its value, and the compiler finds the order of the locks of the whole program (`docs/adr/0057-a-lock-keeps-its-value-and-the-compiler-finds-the-order-of-t.md`)
+- ADR-0058: The stack of a task is added up from the C, and only a group with an allocator uses the exact size (`docs/adr/0058-the-stack-of-a-task-is-added-up-from-the-c-and-only-a-group.md`)
+- ADR-0059: The heap keeps up to 1 MiB of free memory between a release and the next request (`docs/adr/0059-the-heap-keeps-up-to-1-mib-of-free-memory-between-a-release.md`)
+- ADR-0060: An integer counts its bits with three methods that never fail (`docs/adr/0060-an-integer-counts-its-bits-with-three-methods-that-never-fail.md`)
+- ADR-0061: The library marks the functions the C compiler places in the caller (`docs/adr/0061-the-library-marks-the-functions-the-c-compiler-places-in-the.md`)
+- ADR-0062: A trap may end one task, a stuck group is found while others run, and a test chooses the order of its tasks (`docs/adr/0062-a-trap-may-end-one-task-and-a-stuck-group-is-found-while-oth.md`)
+- ADR-0063: The command finds or downloads its C compiler, and a package names the Grizzly it needs (`docs/adr/0063-the-command-finds-or-downloads-its-c-compiler-and-a-package.md`)
+- ADR-0064: A lock goes to who asks first, and to who has waited a millisecond (`docs/adr/0064-a-lock-goes-to-who-asks-first-and-to-who-has-waited-a-millis.md`)
+- ADR-0065: The specification says each rule in a paragraph with its cases, and the book still wins (`docs/adr/0065-the-specification-says-each-rule-in-a-paragraph-with-its-cas.md`)
 
 ## Governance
 
@@ -225,4 +242,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.26.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-24
+**Version**: 1.39.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-28

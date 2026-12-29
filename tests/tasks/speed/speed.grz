@@ -1,0 +1,196 @@
+// The same work as speed.go: `speed <what> <times>` (tests/tasks/speed.py).
+import std.list: List;
+import std.mem;
+import std.sync: Atomic, Channel, Mutex, Receiver, Sender;
+import std.task;
+import std.text;
+import std.time;
+
+/// Answers each value that arrives.
+struct Echo : task.Job {
+    Receiver<u32> input;
+    Sender<u32> output;
+
+    void run(Self echo) {
+        while (echo.input.receive() is some v) {
+            bool sent = echo.output.send(v);
+            assert(sent);
+        }
+    }
+}
+
+/// Reads until the channel closes.
+struct Reader : task.Job {
+    Receiver<u32> input;
+
+    void run(Self reader) {
+        while (reader.input.receive() is some v) {
+            assert(v < u32.max);
+        }
+    }
+}
+
+struct Nothing : task.Job {
+    void run(Self _) {
+    }
+}
+
+struct Sleeper : task.Job {
+    void run(Self _) {
+        task.sleep(time.ms(500));
+    }
+}
+
+/// A value that goes and comes between two tasks.
+void ping(u32 times) {
+    Channel<u32, 1> there = {};
+    Channel<u32, 1> back = {};
+    task.Group group = task.group();
+    Echo echo = { .input = there.receiver(), .output = back.sender() };
+    group.start(echo);
+    Receiver<u32> answer = back.receiver();
+    {
+        Sender<u32> ask = there.sender();
+        for (i in 0..times) {
+            bool sent = ask.send(i);
+            assert(sent);
+            assert(answer.receive() is some _);
+        }
+    }
+    group.join();
+}
+
+/// Tasks created and ended, ten thousand at a time.
+void start(u32 times) {
+    for (_ in 0..times / 10_000) {
+        task.Group group = task.group();
+        for (_ in 0..10_000) {
+            Nothing nothing = {};
+            group.start(nothing);
+        }
+        group.join();
+    }
+}
+
+/// Values through a channel with room for 64.
+void stream(u32 times) {
+    Channel<u32, 64> channel = {};
+    task.Group group = task.group();
+    Reader reader = { .input = channel.receiver() };
+    group.start(reader);
+    {
+        Sender<u32> output = channel.sender();
+        for (i in 0..times) {
+            bool sent = output.send(i);
+            assert(sent);
+        }
+    }
+    group.join();
+}
+
+/// A lock that nobody else wants.
+void lock(u32 times) {
+    Mutex<u32> count = {};
+    for (_ in 0..times) {
+        count.lock(n => {
+            n += 1;
+        });
+    }
+    assert(count.lock(n => n) == times);
+}
+
+/// A lock that four tasks want, `times` in all.
+void contend(u32 times) {
+    Mutex<u32> count = {};
+    task.Group group = task.group();
+    for (_ in 0..4) {
+        group.spawn(() => {
+            for (_ in 0..times / 4) {
+                count.lock(n => {
+                    n += 1;
+                });
+            }
+        });
+    }
+    group.join();
+    assert(count.lock(n => n) == times);
+}
+
+/// Sums to one atomic.
+void add(u32 times) {
+    Atomic<u32> count = {};
+    for (_ in 0..times) {
+        _ = count.add(1);
+    }
+    assert(count.get() == times);
+}
+
+/// Tasks that are all asleep at once.
+void asleep(u32 times) {
+    task.Group group = task.group();
+    for (_ in 0..times) {
+        Sleeper sleeper = {};
+        group.start(sleeper);
+    }
+    group.join();
+}
+
+/// The same as `start`, with stacks of the calculated size.
+void start_in(u32 times) {
+    for (_ in 0..times / 10_000) {
+        task.Group group = task.group_in(mem.heap);
+        for (_ in 0..10_000) {
+            Nothing nothing = {};
+            group.start(nothing);
+        }
+        group.join();
+    }
+}
+
+/// The same as `asleep`, with stacks of the calculated size.
+void asleep_in(u32 times) {
+    task.Group group = task.group_in(mem.heap);
+    for (_ in 0..times) {
+        Sleeper sleeper = {};
+        group.start(sleeper);
+    }
+    group.join();
+}
+
+/// Asks the C library for memory and gives it back.
+void ask(u32 times) {
+    for (n in 0..times) {
+        List<u32> one = list.new(mem.heap);
+        assert(one.push(n) is ok _);
+    }
+}
+
+void library(u32 times) {
+    task.Group group = task.group();
+    group.spawn(() => ask(times));
+    group.join();
+}
+
+void library_in(u32 times) {
+    task.Group group = task.group_in(mem.heap);
+    group.spawn(() => ask(times));
+    group.join();
+}
+
+void!text.ParseError main(const str[] args) {
+    u32 times = try u32.parse(args[1]);
+    switch (args[0]) {
+        case "ping": ping(times);
+        case "start": start(times);
+        case "start_in": start_in(times);
+        case "asleep_in": asleep_in(times);
+        case "library": library(times);
+        case "library_in": library_in(times);
+        case "stream": stream(times);
+        case "asleep": asleep(times);
+        case "lock": lock(times);
+        case "contend": contend(times);
+        case "add": add(times);
+        case _: panic("what is measured comes first");
+    }
+}

@@ -1,0 +1,6 @@
+// expect-error: E0202 @ 5
+
+void main() {
+    u64 mask = 40;
+    u8 n = mask.leading_zeros();
+}

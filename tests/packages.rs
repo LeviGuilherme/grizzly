@@ -68,7 +68,10 @@ fn new_makes_a_program_that_runs_tests_and_builds() {
     }
     assert_eq!(
         read(&pkg.join("grizzly.toml")),
-        "[package]\nname = \"ranger\"\nversion = \"0.1.0\"\n"
+        format!(
+            "[package]\nname = \"ranger\"\nversion = \"0.1.0\"\ngrizzly = \"{}\"\n",
+            running(2)
+        )
     );
     assert!(read(&pkg.join(".gitignore")).contains("/build/"));
     assert_eq!(ok(&pkg, &["run"]), "Hello from ranger!\n");
@@ -79,6 +82,72 @@ fn new_makes_a_program_that_runs_tests_and_builds() {
     // From a folder inside the package, and from outside with its name.
     assert_eq!(ok(&pkg.join("src"), &["run"]), "Hello from ranger!\n");
     assert_eq!(ok(&dir, &["run", "ranger"]), "Hello from ranger!\n");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The first numbers of the version of this Grizzly.
+fn running(numbers: usize) -> String {
+    let all: Vec<&str> = env!("CARGO_PKG_VERSION").split('.').collect();
+    all[..numbers].join(".")
+}
+
+/// Rules 6 to 11 of `specs/034-the-command`: which versions the field takes,
+/// and the commands that read it.
+#[test]
+fn a_package_asks_for_a_version_of_grizzly() {
+    let dir = scratch("version");
+    ok(&dir, &["new", "ranger"]);
+    let pkg = dir.join("ranger");
+    let asks = |v: &str| {
+        let text =
+            format!("[package]\nname = \"ranger\"\nversion = \"0.1.0\"\ngrizzly = \"{v}\"\n");
+        std::fs::write(pkg.join("grizzly.toml"), text).unwrap();
+    };
+    for v in [running(2), running(3)] {
+        asks(&v);
+        ok(&pkg, &["check"]);
+    }
+    let n: Vec<u64> = running(3).split('.').map(|n| n.parse().unwrap()).collect();
+    let mut others = vec![
+        format!("{}.{}.{}", n[0], n[1], n[2] + 1),
+        format!("{}.{}", n[0], n[1] + 1),
+        format!("{}.0", n[0] + 1),
+    ];
+    if n[0] == 0 && n[1] > 0 {
+        others.push(format!("0.{}", n[1] - 1));
+    }
+    for v in &others {
+        asks(v);
+        assert!(says(&grizzly(&pkg, &["check"]), "E0310"), "{v}");
+    }
+    for v in ["7", "0.7.x", "", "0.7.0.1", "0.07"] {
+        asks(v);
+        assert!(says(&grizzly(&pkg, &["check"]), "E0306"), "{v}");
+    }
+    let other = "[package]\nname = \"ranger\"\nversion = \"0.1.0\"\ngrizzly = \"99.1\"\n\n[dependencies]\nansi = { path = \"../ansi\" }\n";
+    std::fs::write(pkg.join("grizzly.toml"), other).unwrap();
+    // The files of the other version are not read either.
+    std::fs::write(pkg.join("grizzly.lock"), "version = 9\n").unwrap();
+    let lib = ["add", "crc", "--path", "../crc"];
+    for args in [
+        &["check"][..],
+        &["build"],
+        &["run"],
+        &["test"],
+        &["doc"],
+        &["update"],
+        &["vendor"],
+        &["remove", "ansi"],
+        &lib,
+    ] {
+        let out = grizzly(&pkg, args);
+        let err = String::from_utf8_lossy(&out.stderr).to_string();
+        assert!(!out.status.success(), "{args:?}");
+        assert!(!err.contains("E0306"), "{args:?}: {err}");
+        assert_eq!(err.matches("error[").count(), 1, "{args:?}: {err}");
+        assert!(says(&out, "E0310"), "{args:?}: {err}");
+    }
+    ok(&pkg, &["fmt", ".", "--check"]);
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -97,6 +166,34 @@ fn new_inside_a_repository_makes_no_other() {
     ok(&dir, &["new", "inner"]);
     assert!(dir.join("inner/grizzly.toml").is_file());
     assert!(!dir.join("inner/.git").exists());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_package_with_a_hyphen_is_imported_with_an_underscore() {
+    let dir = scratch("hyphen");
+    ok(&dir, &["new", "counter-server"]);
+    ok(&dir, &["new", "wire-format", "--lib"]);
+    let pkg = dir.join("counter-server");
+    ok(&pkg, &["add", "wire-format", "--path", "../wire-format"]);
+    assert!(read(&pkg.join("grizzly.toml")).contains("wire-format = { path"));
+    std::fs::write(
+        pkg.join("src/main.grz"),
+        "import std.io;\nimport wire_format;\n\nvoid main() {\n    io.println(\"{}\", wire_format.add(2, 3));\n}\n",
+    )
+    .unwrap();
+    assert_eq!(ok(&pkg, &["run"]), "5\n");
+    ok(&pkg, &["build"]);
+    let exe = format!("counter-server{}", std::env::consts::EXE_SUFFIX);
+    assert!(pkg.join("build").join(exe).is_file());
+    // A library is known by the same name in its own tests.
+    let lib = dir.join("wire-format");
+    std::fs::write(
+        lib.join("tests/adds.grz"),
+        "import wire_format;\n\n@test\nvoid adds() {\n    assert(wire_format.add(1, 1) == 2);\n}\n",
+    )
+    .unwrap();
+    ok(&lib, &["test"]);
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -126,8 +223,8 @@ fn new_refuses_a_folder_that_is_not_empty_and_a_name_import_cannot_write() {
     std::fs::write(dir.join("taken/notes.txt"), "mine").unwrap();
     assert_eq!(grizzly(&dir, &["new", "taken"]).status.code(), Some(1));
     assert_eq!(read(&dir.join("taken/notes.txt")), "mine");
-    assert_eq!(grizzly(&dir, &["new", "my-app"]).status.code(), Some(1));
-    assert!(!dir.join("my-app").exists());
+    assert_eq!(grizzly(&dir, &["new", "my app"]).status.code(), Some(1));
+    assert!(!dir.join("my app").exists());
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -608,5 +705,42 @@ fn the_pools_a_function_changes_are_in_the_interface() {
     assert_ne!(interface_of(&pkg, "sched"), interface);
     let again = changed(&first, &objects(&pkg));
     assert!(again.contains(&"main.o".to_string()), "{again:?}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The stacks of the tasks (`specs/030-calculated-stacks`): `--stacks` lists
+/// them, also when nothing is built again, and a size that is not enough is
+/// refused each time, with a program of before in the folder.
+#[test]
+fn a_build_lists_the_stacks_and_refuses_a_small_one_every_time() {
+    let dir = scratch("stacks");
+    ok(&dir, &["new", "ranger"]);
+    let pkg = dir.join("ranger");
+    let program = |size: &str| {
+        let text = format!(
+            "import std.io;\nimport std.task;\n\nvoid main() {{\n    \
+             task.Group workers = task.group();\n    \
+             workers.spawn_sized({size}, () => io.println(\"a\"));\n    \
+             workers.join();\n}}\n"
+        );
+        std::fs::write(pkg.join("src/main.grz"), text).unwrap();
+    };
+    program("100_000");
+    let first = ok(&pkg, &["build", "--stacks"]);
+    let rows: Vec<&str> = first.lines().collect();
+    assert_eq!(rows.len(), 3, "{first}");
+    assert!(rows[0].starts_with("task ") && rows[0].ends_with(" stack"));
+    assert!(rows[1].contains("main.grz:6 ") && rows[1].ends_with(" bytes"));
+    assert!(rows[2].starts_with("main ") && rows[2].ends_with(" bytes"));
+    assert_eq!(ok(&pkg, &["build", "--stacks"]), first);
+    assert_eq!(ok(&pkg, &["run"]), "a\n");
+    program("16");
+    for _ in 0..2 {
+        assert!(says(&grizzly(&pkg, &["run"]), "E0512"));
+    }
+    program("100_000");
+    assert_eq!(ok(&pkg, &["run"]), "a\n");
+    let out = grizzly(&pkg, &["check", "--stacks"]);
+    assert_eq!(out.status.code(), Some(2));
     let _ = std::fs::remove_dir_all(&dir);
 }

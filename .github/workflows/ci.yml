@@ -41,6 +41,8 @@ jobs:
         run: python docs/tools/explain.py --check
       - name: The skill for writing Grizzly is up to date
         run: python docs/tools/skill.py --check
+      - name: The specification names what exists, and nothing is left out in silence
+        run: python docs/tools/spec.py check
       - name: Performance suite and evaluation build, outputs agree, safety set classified
         run: |
           python -m unittest discover -s bench -p 'test_*.py'
@@ -167,16 +169,19 @@ jobs:
   test-gcc:
     # The package workflow builds and tests the release with GCC on Linux and
     # Windows, so the suite runs with it here too: a warning GCC reports and
-    # Clang does not would otherwise reach a release candidate first.
+    # Clang does not would otherwise reach a release candidate first. The
+    # machine has no Clang and `CC` is not set: Grizzly finds `gcc` by itself,
+    # the last of its search (SC-003 of specs/034-the-command).
     name: test (ubuntu-latest, gcc)
     runs-on: ubuntu-latest
-    env:
-      CC: gcc
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - name: C compiler
-        run: gcc --version
+        run: |
+          which -a clang | xargs -r sudo rm -f
+          ! command -v clang
+          gcc --version
       - name: Debugger
         run: command -v gdb || (sudo apt-get update && sudo apt-get install -y gdb)
       - name: Tests and acceptance suite

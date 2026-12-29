@@ -54,7 +54,7 @@ fn new(args: &[String]) -> i32 {
         .unwrap_or_default();
     if !project::valid_name(&name) || name == "std" {
         return fail(format!(
-            "`{name}` cannot be a package name: it is written after `import`, so it has letters, digits and `_`"
+            "`{name}` cannot be a package name: it has letters, digits and `_`, with hyphens between words, and does not start with a digit"
         ));
     }
     if std::fs::read_dir(&folder).is_ok_and(|mut d| d.next().is_some()) {
@@ -74,7 +74,10 @@ pub fn files(name: &str, lib: bool, container: bool) -> Vec<(String, String)> {
     let mut out = vec![
         (
             PROJECT_FILE.to_string(),
-            format!("[package]\nname = \"{name}\"\nversion = \"0.1.0\"\n"),
+            format!(
+                "[package]\nname = \"{name}\"\nversion = \"0.1.0\"\ngrizzly = \"{}\"\n",
+                project::this_grizzly()
+            ),
         ),
         (LOCK_FILE.to_string(), deps::lock_text(&Default::default())),
         (".gitignore".to_string(), "/build/\n".to_string()),

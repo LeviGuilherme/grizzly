@@ -15,8 +15,7 @@ use crate::toml::{self, Kind};
 /// One package of a build.
 #[derive(Debug)]
 pub struct Package {
-    /// The name `import` uses; for the root package, its own name, or empty
-    /// when it has no project file.
+    /// The name in its project file; empty for a root package that has none.
     pub name: String,
     /// The folder, as messages name it: the path the command was given,
     /// joined with the paths of the project files, without `.` and `..`.
@@ -32,6 +31,14 @@ pub struct Package {
     /// The first requirement that chose its version, for a later one that
     /// asks for another (`E0308`).
     pub chosen_by: Option<(Span, Req)>,
+}
+
+impl Package {
+    /// The name `import` uses: hyphens become underscores, as in the name of
+    /// a file.
+    pub fn module(&self) -> String {
+        project::module_name(&self.name)
+    }
 }
 
 /// The packages of a build; the first is the one being built.
@@ -143,7 +150,13 @@ pub fn resolve(
     let Some(project) = project::read(&root, display, sources, diags)? else {
         return Ok(Graph::plain(&root));
     };
-    let (lock, lock_spans) = read_lock(&root, sources, diags)?.unwrap_or_default();
+    // The lock of a package for another version of Grizzly may be another too.
+    let another = diags.list.iter().any(|d| d.code == "E0310");
+    let lock = match another {
+        true => None,
+        false => read_lock(&root, sources, diags)?,
+    };
+    let (lock, lock_spans) = lock.unwrap_or_default();
     if !diags.is_empty() {
         let mut g = Graph::default();
         g.packages.push(Package {
@@ -227,7 +240,8 @@ impl Resolver<'_> {
             .unwrap_or_default();
         for dep in deps {
             if let Some(found) = self.dependency(id, &dep)? {
-                self.graph.packages[id].deps.push((dep.name.clone(), found));
+                let name = project::module_name(&dep.name);
+                self.graph.packages[id].deps.push((name, found));
             }
         }
         Ok(())
@@ -369,10 +383,10 @@ impl Resolver<'_> {
             self.error(dep.span, format!("`{}` {what}", dep.name));
             return Ok(None);
         }
-        if let Some(other) = self.graph.packages.iter().find(|p| p.name == dep.name) {
+        let module = project::module_name(&dep.name);
+        if let Some(other) = self.graph.packages.iter().find(|p| p.module() == module) {
             let msg = format!(
-                "two packages are called `{}`: `{}` and `{}`; a build has one package of each name",
-                dep.name,
+                "two packages are called `{module}`: `{}` and `{}`; a build has one package of each name",
                 other.root.display(),
                 root.display()
             );

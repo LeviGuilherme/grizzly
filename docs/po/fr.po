@@ -80,7 +80,7 @@ msgstr "2"
 msgid "`grizzly fmt`"
 msgstr "`grizzly fmt`"
 
-#: src/ch04-conceitos-comuns.md src/ch28-desenho.md src/ch33-biblioteca.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-f-vindo-do-c.md
+#: src/ch04-conceitos-comuns.md src/ch28-desenho.md src/ch33-biblioteca.md src/ch34-comando.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-f-vindo-do-c.md
 msgid "4"
 msgstr "4"
 
@@ -92,7 +92,7 @@ msgstr "5"
 msgid "6"
 msgstr "6"
 
-#: src/ch12-erros.md src/ch16-colecoes.md src/ch18-generics.md src/ch24-pools.md src/ch26-concorrencia.md
+#: src/ch12-erros.md src/ch16-colecoes.md src/ch18-generics.md src/ch24-pools.md
 msgid "Situação"
 msgstr "Situation"
 
@@ -149,8 +149,8 @@ msgid "Erro de compilação"
 msgstr "Erreur de compilation"
 
 #: src/introducao.md
-msgid "Boas-vindas a _A Linguagem Grizzly_, um livro introdutório sobre Grizzly. Grizzly é uma linguagem de sistemas e embarcados que se escreve como C e é verificada como Rust. Quem programa nesse nível costuma ter que escolher: ou fica com o controle total e a simplicidade do C e aceita os defeitos de memória que vêm junto, ou fica com as garantias do Rust e aceita uma linguagem maior e mais difícil de aprender. Grizzly recusa essa escolha. O código tem a aparência e o custo do C, e o compilador prova, antes de o programa rodar, que ele não acessa memória liberada, não sai dos limites de um array e não tem corrida de dados."
-msgstr "Bienvenue dans _The Grizzly Language_, un livre d'introduction sur Grizzly. Grizzly est un langage de systèmes embarqués écrit comme C et vérifié comme Rust. Ceux qui programment à ce niveau doivent généralement choisir : soit ils ont le contrôle total et la simplicité du C et acceptent les défauts de mémoire qui l'accompagnent, soit ils ont les garanties de Rust et acceptent un langage plus vaste et plus difficile à apprendre. Grizzly refuse ce choix. Le code a l'apparence et le coût du C, et le compilateur prouve, avant l'exécution du programme, qu'il n'accède pas à la mémoire libérée, ne sort pas des limites d'un tableau et n'a pas de course aux données."
+msgid "Boas-vindas a _A Linguagem Grizzly_, um livro introdutório sobre Grizzly. Grizzly é uma linguagem de sistemas com a cara do C, tão rápida e leve quanto C e tão segura e robusta quanto Rust. Quem programa nesse nível costuma ter que escolher: ou fica com o controle total e a simplicidade do C e aceita os defeitos de memória que vêm junto, ou fica com as garantias do Rust e aceita uma linguagem maior e mais difícil de aprender. Grizzly recusa essa escolha. O código tem a aparência e o custo do C, e o compilador prova, antes de o programa rodar, que ele não acessa memória liberada, não sai dos limites de um array e não tem corrida de dados."
+msgstr "Bienvenue dans _The Grizzly Language_, un livre d'introduction sur Grizzly. Grizzly est un langage système à l'allure du C, aussi rapide et léger que le C et aussi sûr et robuste que Rust. Ceux qui programment à ce niveau doivent généralement choisir : soit ils ont le contrôle total et la simplicité du C et acceptent les défauts de mémoire qui l'accompagnent, soit ils ont les garanties de Rust et acceptent un langage plus vaste et plus difficile à apprendre. Grizzly refuse ce choix. Le code a l'apparence et le coût du C, et le compilateur prouve, avant l'exécution du programme, qu'il n'accède pas à la mémoire libérée, ne sort pas des limites d'un tableau et n'a pas de course aux données."
 
 #: src/introducao.md
 msgid "O nome vem do urso-pardo das Montanhas Rochosas, que é o símbolo da linguagem."
@@ -211,14 +211,6 @@ msgstr "Entreprises"
 #: src/introducao.md
 msgid "Grizzly foi feito para programas limitados por CPU e por memória: firmware, drivers, núcleos de sistema operacional, bancos de dados, núcleos numéricos e bibliotecas de baixo nível. O compilador gera C11, e isso tem duas consequências práticas para quem mantém um produto. A primeira é que Grizzly roda em qualquer lugar onde exista um compilador C, do menor microcontrolador ao servidor. A segunda é que a adoção pode ser gradual: um módulo em Grizzly chama e é chamado por código C já existente, sem camada de adaptação e sem custo em execução."
 msgstr "Grizzly a été conçu pour les programmes liés au processeur et à la mémoire : micrologiciels, pilotes, cœurs du système d'exploitation, bases de données, cœurs numériques et bibliothèques de bas niveau. Le compilateur génère C11, ce qui a deux conséquences pratiques pour toute personne gérant un produit. La première est que Grizzly s'exécute partout où il y a un compilateur C, du plus petit microcontrôleur au serveur. La seconde est que l'adoption peut être progressive : un module dans Grizzly appelle et est appelé par du code C déjà existant, sans couche d'adaptation et sans coût d'exécution."
-
-#: src/introducao.md
-msgid "Desenvolvedores de código aberto"
-msgstr "Développeurs open source"
-
-#: src/introducao.md
-msgid "Grizzly é para quem quer construir a própria linguagem, suas ferramentas, suas bibliotecas e sua comunidade. O compilador, a especificação e este livro são abertos, e contribuições são bem-vindas."
-msgstr "Grizzly s'adresse à ceux qui souhaitent construire leur propre langage, leurs outils, leurs bibliothèques et leur communauté. Le compilateur, la spécification et ce livre sont ouverts et les contributions sont les bienvenues."
 
 #: src/introducao.md
 msgid "Pessoas que valorizam velocidade e estabilidade"
@@ -4001,10 +3993,6 @@ msgid "Para as outras providências existe `defer`. Ele agenda um comando para o
 msgstr "Pour les autres mesures, il y a `defer`. Il planifie une commande pour la fin du bloc, quelle que soit la sortie :"
 
 #: src/ch12-erros.md
-msgid "Quando há mais de um `defer`, eles rodam na ordem inversa em que foram escritos, e o último agendado é o primeiro a rodar. Um trap não executa os `defer`: depois de um defeito, o programa para onde está."
-msgstr "Lorsqu'il y en a plusieurs `defer`, ils s'exécutent dans l'ordre inverse de celui dans lequel ils ont été écrits, et le dernier planifié est le premier à s'exécuter. Un trap n'exécute pas le `defer` : après un défaut, le programme s'arrête là où il est."
-
-#: src/ch12-erros.md
 msgid "Opcional, erro ou trap?"
 msgstr "Facultatif, erreur ou trap ?"
 
@@ -4577,10 +4565,6 @@ msgstr "Tout est privé sauf si marqué d'un `pub`. Ce qui est public est une pr
 #: src/ch14-modulos.md
 msgid "Uma struct pública que guarda referências é declarada como `pub ref struct`."
 msgstr "Une structure publique contenant des références est déclarée comme `pub ref struct`."
-
-#: src/ch14-modulos.md
-msgid "As dependências ficam no `grizzly.toml`, e as versões usadas, no `grizzly.lock`."
-msgstr "Les dépendances sont dans `grizzly.toml` et les versions utilisées sont dans `grizzly.lock`."
 
 #: src/ch14-modulos.md
 msgid "Módulos são compilados em paralelo, e uma mudança que não toca a interface recompila um módulo só."
@@ -8487,10 +8471,6 @@ msgid "Um valor que mudou de dono não acaba ali. Quem o recebeu é que passa a 
 msgstr "Une valeur qui a changé de propriétaire ne s’arrête pas là. Celui qui l'a reçu en est responsable, et le `drop` ne s'exécute qu'une seule fois, à la fin du dernier propriétaire."
 
 #: src/ch24-pools.md
-msgid "Um trap não roda nenhum `drop`, como não roda nenhum `defer`. O programa para onde está."
-msgstr "Un trap n'exécute aucun `drop`, tout comme il n'exécute aucun `defer`. Le programme là où il se trouve."
-
-#: src/ch24-pools.md
 msgid "`Drop` ou `defer`"
 msgstr "`Drop` ou `defer`"
 
@@ -8638,7 +8618,7 @@ msgstr "Le `join` ne peut pas être oublié"
 msgid "Apague a linha do `join` e rode:"
 msgstr "Supprimez la ligne `join` et exécutez :"
 
-#: src/ch25-sensor-pipeline.md
+#: src/ch25-sensor-pipeline.md src/ch26-concorrencia.md
 msgid "\"{total}\""
 msgstr "\"{total}\""
 
@@ -8919,10 +8899,6 @@ msgid "`task.group_in(arena)`"
 msgstr "`task.group_in(arena)`"
 
 #: src/ch26-concorrencia.md
-msgid "Cria um grupo, com as pilhas tiradas de um alocador"
-msgstr "Crée un groupe, avec des piles extraites d'un allocateur"
-
-#: src/ch26-concorrencia.md
 msgid "`workers.spawn(closure)`"
 msgstr "`workers.spawn(closure)`"
 
@@ -8943,10 +8919,6 @@ msgid "`workers.stop()`"
 msgstr "`workers.stop()`"
 
 #: src/ch26-concorrencia.md
-msgid "Avisa as tarefas do grupo de que é hora de terminar"
-msgstr "Avertit les tâches de groupe qu'il est temps de les terminer"
-
-#: src/ch26-concorrencia.md
 msgid "`workers.join()`"
 msgstr "`workers.join()`"
 
@@ -8957,10 +8929,6 @@ msgstr "Attendez que tout le monde ait fini et fermez le groupe"
 #: src/ch26-concorrencia.md
 msgid "`task.stopping()`"
 msgstr "`task.stopping()`"
-
-#: src/ch26-concorrencia.md
-msgid "Dentro de uma tarefa, diz se o grupo dela pediu para parar"
-msgstr "Dans une tâche, il est indiqué si son groupe a demandé d'arrêter"
 
 #: src/ch26-concorrencia.md
 msgid "`task.yield()`"
@@ -8981,10 +8949,6 @@ msgstr "Ce qui passe d'une tâche à une autre"
 #: src/ch26-concorrencia.md
 msgid "Não há regra nova aqui. As duas regras das referências, do Capítulo 6, são suficientes."
 msgstr "Il n’y a pas de nouvelle règle ici. Les deux règles de référence du chapitre 6 suffisent."
-
-#: src/ch26-concorrencia.md
-msgid "**Por empréstimo, com `spawn`.** A closure captura variáveis para leitura ou para escrita, e fica em uso até o `join`. Várias tarefas podem ler a mesma variável. Só uma pode alterá-la, e nesse caso nenhuma outra pode sequer lê-la. Foi o erro `E0501` do Capítulo 25."
-msgstr "**En prêt, avec `spawn`.** closure capture des variables pour la lecture ou l'écriture et reste utilisé jusqu'à `join`. Plusieurs tâches peuvent lire la même variable. Un seul peut le modifier, et dans ce cas, personne d’autre ne peut le lire. C'était l'erreur `E0501` du chapitre 25."
 
 #: src/ch26-concorrencia.md
 msgid "**Por entrega, com `start` ou por um canal.** O valor muda de dono. Quem entregou não pode mais usá-lo, e portanto não sobra ninguém com quem disputar."
@@ -9051,10 +9015,6 @@ msgid "`tx.try_send(value)`"
 msgstr "`tx.try_send(value)`"
 
 #: src/ch26-concorrencia.md
-msgid "Põe um valor sem esperar. Devolve o valor de volta se não coube"
-msgstr "Saisissez une valeur sans attendre. Renvoie la valeur si elle ne correspond pas"
-
-#: src/ch26-concorrencia.md
 msgid "`rx.receive()`"
 msgstr "`rx.receive()`"
 
@@ -9065,14 +9025,6 @@ msgstr "Supprime une valeur, attend si elle est vide. `none` si la chaîne est f
 #: src/ch26-concorrencia.md
 msgid "`rx.try_receive()`"
 msgstr "`rx.try_receive()`"
-
-#: src/ch26-concorrencia.md
-msgid "Retira um valor sem esperar"
-msgstr "Retirer un montant sans attendre"
-
-#: src/ch26-concorrencia.md
-msgid "Um canal não é fechado por ninguém. Ele se encerra quando a última ponta de envio deixa de existir e a fila esvazia, e as pontas deixam de existir pelo `Drop`. Os dois defeitos clássicos de Go com canais, fechar duas vezes e enviar para um canal fechado, não têm como ser escritos."
-msgstr "Une chaîne n’est fermée par personne. Il se termine lorsque la dernière extrémité émettrice cesse d'exister et que la file d'attente se vide, et les extrémités cessent d'exister à `Drop`. Les deux défauts classiques du Go avec canaux, la fermeture deux fois et l'envoi sur un canal fermé, ne s'écrivent pas."
 
 #: src/ch26-concorrencia.md
 msgid "A capacidade fixa é uma escolha. Um canal sem limite esconde o problema de um produtor mais rápido que o consumidor até a memória acabar. Com limite, o produtor espera, e o programa encontra o seu ritmo."
@@ -9123,14 +9075,6 @@ msgid "Cada tarefa tem a sua pilha, e a pergunta de sempre é de que tamanho. Pe
 msgstr "Chaque tâche a sa propre pile, et la question habituelle est de savoir quelle est sa taille. Trop petit, ça éclate. Trop gros, mille tâches ne tiennent pas en mémoire. En C, la réponse est une supposition, et le débordement corrompt silencieusement la mémoire voisine."
 
 #: src/ch26-concorrencia.md
-msgid "Em Grizzly o compilador conhece todas as funções do programa, e na maior parte dos casos consegue somar quanto de pilha uma tarefa pode chegar a usar. São três situações:"
-msgstr "Dans Grizzly, le compilateur connaît toutes les fonctions du programme et, dans la plupart des cas, il peut additionner la quantité de pile qu'une tâche peut utiliser. Il existe trois situations :"
-
-#: src/ch26-concorrencia.md
-msgid "A pilha"
-msgstr "La pile"
-
-#: src/ch26-concorrencia.md
 msgid "O compilador calcula o tamanho"
 msgstr "Le compilateur calcule la taille"
 
@@ -9139,40 +9083,16 @@ msgid "Tem o tamanho exato. Não pode estourar, e nada é conferido ao rodar"
 msgstr "C'est la taille exacte. Il ne peut pas éclater et rien n'est vérifié lors de l'exécution"
 
 #: src/ch26-concorrencia.md
-msgid "Não calcula, e há sistema operacional"
-msgstr "Ne calcule pas et il existe un système d'exploitation"
-
-#: src/ch26-concorrencia.md
 msgid "Cresce sob demanda até um limite. Passar dele é o trap `stack`"
 msgstr "Grandit à la demande jusqu'à une certaine limite. Le dépasser est le trap `stack`"
-
-#: src/ch26-concorrencia.md
-msgid "Não calcula, e não há sistema operacional"
-msgstr "Ne calcule pas et il n'y a pas de système d'exploitation"
 
 #: src/ch26-concorrencia.md
 msgid "Tem o tamanho que você declarar. Passar dele é o trap `stack`"
 msgstr "Il a la taille que vous déclarez. Le dépasser est le trap `stack`"
 
 #: src/ch26-concorrencia.md
-msgid "O cálculo não é possível quando a profundidade das chamadas depende dos dados: uma função que chama a si mesma, uma chamada por um valor `fn`, ou uma função importada do C."
-msgstr "Le calcul n'est pas possible lorsque la profondeur d'appel dépend de données : une fonction qui s'appelle elle-même, un appel par une valeur `fn`, ou une fonction importée de C."
-
-#: src/ch26-concorrencia.md
-msgid "No segundo caso, o sistema operacional reserva uma faixa de endereços para a pilha e só entrega memória de verdade para as partes que forem usadas. A pilha cresce sem mudar de lugar, e por isso as referências para variáveis locais continuam valendo."
-msgstr "Dans le second cas, le système d'exploitation réserve une plage d'adresses pour la pile et ne donne de la vraie mémoire qu'aux parties utilisées. La pile s'agrandit sans changer d'emplacement et les références aux variables locales restent donc valides."
-
-#: src/ch26-concorrencia.md
-msgid "No terceiro caso, o compilador pede o número:"
-msgstr "Dans le troisième cas, le compilateur demande le numéro :"
-
-#: src/ch26-concorrencia.md
 msgid "O comando `grizzly build --stacks` mostra o resultado para cada tarefa do programa:"
 msgstr "La commande `grizzly build --stacks` affiche le résultat pour chaque tâche du programme :"
-
-#: src/ch26-concorrencia.md
-msgid "O tamanho exato tem um efeito prático. Uma tarefa simples ocupa algumas centenas de bytes, e não um mínimo fixo de alguns kilobytes. Com `task.group_in`, dez mil tarefas assim cabem numa arena de poucos megabytes, e num microcontrolador o uso de memória de todas as tarefas é conhecido antes de o programa rodar."
-msgstr "La taille exacte a un effet pratique. Une tâche simple occupe quelques centaines d’octets, et non un minimum fixe de quelques kilo-octets. Avec `task.group_in`, dix mille tâches de ce type s'inscrivent dans une arène de quelques mégaoctets, et sur un microcontrôleur, l'utilisation de la mémoire de toutes les tâches est connue avant l'exécution du programme."
 
 #: src/ch26-concorrencia.md
 msgid "Dados divididos"
@@ -9185,10 +9105,6 @@ msgstr "Les canaux résolvent la plupart des cas. Pour le reste il y a deux type
 #: src/ch26-concorrencia.md src/ch28-desenho.md src/ch30-baixo-nivel.md
 msgid "`Atomic<T>`"
 msgstr "`Atomic<T>`"
-
-#: src/ch26-concorrencia.md
-msgid "Um atômico guarda um número ou um `bool`, e cada operação acontece de uma vez, sem meio do caminho."
-msgstr "Un atome contient un nombre ou un `bool`, et chaque opération se produit en même temps, sans chemin intermédiaire."
 
 #: src/ch26-concorrencia.md
 msgid "`get()` e `set(value)`"
@@ -9219,10 +9135,6 @@ msgid "`compare_set(expected, value)`"
 msgstr "`compare_set(expected, value)`"
 
 #: src/ch26-concorrencia.md
-msgid "Grava só se o valor atual for o esperado"
-msgstr "Écrit uniquement si la valeur actuelle est celle attendue"
-
-#: src/ch26-concorrencia.md
 msgid "Cada operação é indivisível. Uma sequência de duas não é:"
 msgstr "Chaque opération est indivisible. Une séquence de deux n'est pas :"
 
@@ -9239,12 +9151,8 @@ msgid "Uma **trava** protege um valor de qualquer tipo. O valor só é alcançad
 msgstr "Un **lock** protège une valeur de n'importe quel type. La valeur n'est atteinte qu'au sein de `lock`, qui reçoit un closure :"
 
 #: src/ch26-concorrencia.md
-msgid "`lock` espera a trava ficar livre, entrega à closure uma referência para o valor, e solta a trava quando a closure termina. Não existe `unlock` para esquecer. A referência `s` não pode ser guardada nem devolvida, pela regra que vale para toda referência, e portanto não há como mexer no valor fora da trava. As duas alterações acima acontecem juntas: nenhuma outra tarefa vê `count` atualizado e `highest` ainda antigo."
-msgstr "`lock` attend que le verrou se libère, donne à closure une référence à la valeur et libère le verrou lorsque closure a terminé. Il n’y a pas de `unlock` à oublier. La référence `s` ne peut pas être stockée ou renvoyée, selon la règle qui s'applique à toutes les références, et il n'y a donc aucun moyen de modifier la valeur en dehors du verrou. Les deux changements ci-dessus se produisent ensemble : aucune autre tâche ne voit `count` mis à jour et `highest` toujours ancien."
-
-#: src/ch26-concorrencia.md
 msgid "Em C, a trava e o dado são duas variáveis, e lembrar de pegar a primeira antes de mexer na segunda é uma convenção. Aqui o dado está dentro da trava."
-msgstr "En C, le verrou et les données sont deux variables, et se rappeler d'obtenir le premier avant de modifier le second est une convention. Ici, le dé est à l'intérieur de la serrure."
+msgstr "En C, le verrou et les données sont deux variables, et se rappeler d'obtenir le premier avant de modifier le second est une convention. Ici, la donnée est à l'intérieur du verrou."
 
 #: src/ch26-concorrencia.md
 msgid "A ordem das travas"
@@ -9257,10 +9165,6 @@ msgstr "Le défaut classique des verrous est le **blocage** : une tâche détie
 #: src/ch26-concorrencia.md
 msgid "O compilador registra quais travas cada função pega, e em que ordem, como faz com os pools. Duas ordens opostas no mesmo programa são um erro de compilação:"
 msgstr "Le compilateur enregistre les verrous pris par chaque fonction et dans quel ordre, comme il le fait avec pools. Deux ordres opposés dans le même programme sont une erreur de compilation :"
-
-#: src/ch26-concorrencia.md
-msgid "O erro aparece mesmo que as duas funções nunca tenham rodado ao mesmo tempo num teste. Para travar dois valores do mesmo tipo, como duas contas quaisquer de uma lista, `sync.lock_both(&a, &b, (x, y) => ...)` pega as duas numa ordem fixa."
-msgstr "L'erreur apparaît même si les deux fonctions n'ont jamais été exécutées en même temps lors d'un test. Pour verrouiller deux valeurs du même type, comme deux comptes d'une liste, `sync.lock_both(&a, &b, (x, y) => ...)` les prend tous les deux dans un ordre fixe."
 
 #: src/ch26-concorrencia.md
 msgid "Variáveis globais"
@@ -9367,14 +9271,6 @@ msgid "No Capítulo 25, um dos exercícios era apagar o `workers.stop()`. Os sen
 msgstr "Au chapitre 25, l'un des exercices consistait à effacer le `workers.stop()`. Les capteurs remplissent le canal et attendent de l'espace. `main` est à `join`, attendant les capteurs. Personne ne recevra :"
 
 #: src/ch26-concorrencia.md
-msgid "O escalonador percebe que todas as tarefas de um grupo, e quem espera por elas, estão paradas, e que nada de fora pode acordá-las: nenhum temporizador, nenhuma entrada. Em vez de um programa mudo, você recebe a linha e a lista de quem esperava o quê."
-msgstr "Le planificateur se rend compte que toutes les tâches d'un groupe, ainsi que ceux qui les attendent, sont arrêtées, et que rien de l'extérieur ne peut les réveiller : pas de timer, pas d'entrée. Au lieu d’un programme silencieux, vous obtenez la ligne et la liste de qui attendait quoi."
-
-#: src/ch26-concorrencia.md
-msgid "A detecção é por grupo. Um grupo travado é encontrado mesmo que o resto do programa continue trabalhando."
-msgstr "La détection se fait par groupe. Un groupe bloqué est détecté même si le reste du programme continue de fonctionner."
-
-#: src/ch26-concorrencia.md
 msgid "Testes com ordens controladas"
 msgstr "Tests avec commandes contrôlées"
 
@@ -9473,10 +9369,6 @@ msgstr "Une valeur atteint une autre tâche par prêt, avec `spawn`, ou par livr
 #: src/ch26-concorrencia.md
 msgid "Um canal tem capacidade fixa e se encerra sozinho. O `select` espera por vários, e exige os dois resultados de cada um."
 msgstr "Un canal a une capacité fixe et se ferme tout seul. `select` en attend plusieurs et nécessite les deux résultats de chacun."
-
-#: src/ch26-concorrencia.md
-msgid "A pilha de uma tarefa é calculada pelo compilador. Quando não dá, ela cresce sob demanda ou tem tamanho declarado, e o estouro é um trap."
-msgstr "La pile d'une tâche est calculée par le compilateur. Dans le cas contraire, il grandit à la demande ou a une taille déclarée, et le débordement est un trap."
 
 #: src/ch26-concorrencia.md
 msgid "`Atomic<T>` serve para um número, e `Mutex<T>` para qualquer valor, alcançado só dentro de `lock`."
@@ -11023,10 +10915,6 @@ msgid "Quem roda, e por quanto tempo"
 msgstr "Qui le gère et pendant combien de temps"
 
 #: src/ch26-concorrencia.md
-msgid "Uma tarefa não precisa ceder a vez para que as outras andem. O escalonador troca as tarefas por tempo, em todo alvo: num computador, com a ajuda do sistema operacional, e num microcontrolador, com um temporizador do chip. Um laço longo numa tarefa atrasa as outras, e não as impede de rodar."
-msgstr "Il n’est pas nécessaire qu’une tâche abandonne son tour pour que les autres avancent. Le planificateur échange les tâches dans le temps, sur chaque cible : sur un ordinateur, avec l'aide du système d'exploitation, et sur un microcontrôleur, avec une minuterie à puce. Une longue boucle dans une tâche retarde les autres et ne les empêche pas de s'exécuter."
-
-#: src/ch26-concorrencia.md
 msgid "Por padrão, todas as tarefas têm a mesma prioridade. Num equipamento, algumas não podem esperar: a que controla um motor importa mais que a que atualiza a tela. `start_at` dá uma prioridade à tarefa, e uma tarefa pronta de prioridade maior sempre passa na frente:"
 msgstr "Par défaut, toutes les tâches ont la même priorité. Dans un équipement, certains ne peuvent pas attendre : celui qui contrôle un moteur compte plus que celui qui met à jour l’écran. `start_at` donne une priorité à la tâche, et une tâche prête avec une priorité plus élevée continue toujours :"
 
@@ -11127,16 +11015,8 @@ msgid "Um servidor que atende mil clientes, ou um equipamento com várias funç�
 msgstr "Un serveur qui sert un millier de clients, ou un équipement doté de plusieurs fonctions indépendantes, veut autre chose : qu'un défaut dans une pièce fasse tomber juste cette pièce. L'idée est utilisée depuis des décennies dans les échanges téléphoniques, en utilisant le langage Erlang : chaque tâche est isolée, et celui qui l'a créée est averti en cas d'échec et décide quoi faire."
 
 #: src/ch26-concorrencia.md
-msgid "Um grupo criado com `task.supervised()` funciona assim:"
-msgstr "Un groupe créé avec `task.supervised()` fonctionne comme ceci :"
-
-#: src/ch26-concorrencia.md
 msgid "\"o sensor falhou: {info.kind}, reiniciando\""
 msgstr "\"le capteur a échoué : {info.kind}, redémarrage\""
-
-#: src/ch26-concorrencia.md
-msgid "Quando uma tarefa de um grupo supervisionado gera um trap, só ela termina. Tudo o que era dela é encerrado como se ela tivesse retornado: os `drop` rodam, as pontas de canal se fecham. `workers.failed()` entrega as informações do trap, as mesmas que o tratador do Capítulo 12 recebe, e o programa decide. Aqui ele cria um sensor novo."
-msgstr "Lorsqu'une tâche dans un groupe supervisé génère un trap, elle ne fait que se terminer. Tout ce qui était à elle se ferme comme si elle était revenue : les `drop` tournent, les extrémités du canal se ferment. `workers.failed()` fournit les informations de trap, les mêmes que celles reçues par le gestionnaire du chapitre 12, et le programme décide. Ici, il crée un nouveau capteur."
 
 #: src/ch26-concorrencia.md
 msgid "O isolamento só é seguro porque a tarefa não divide nada. Por isso um grupo supervisionado só aceita `start`, com valores que passam a ser da tarefa. `spawn`, que empresta variáveis de quem criou o grupo, não compila nele: uma tarefa que morreu no meio de uma alteração deixaria a variável pela metade."
@@ -11177,14 +11057,6 @@ msgstr "Fermer le fil"
 #: src/ch26-concorrencia.md
 msgid "Para o programa, ou só a tarefa, à sua escolha"
 msgstr "Pour le programme, ou simplement la tâche, de votre choix"
-
-#: src/ch26-concorrencia.md
-msgid "O escalonador troca as tarefas por tempo, e uma tarefa pode ter prioridade."
-msgstr "Le planificateur échange les tâches par heure et une tâche peut être prioritaire."
-
-#: src/ch26-concorrencia.md
-msgid "Num grupo supervisionado, o trap de uma tarefa encerra só ela, e quem criou o grupo decide o que fazer."
-msgstr "Dans un groupe supervisé, le trap d'une tâche se termine uniquement par elle, et celui qui a créé le groupe décide quoi faire."
 
 #: src/ch29-uart-driver.md
 msgid "Ao assinar esta linha você garante duas coisas: que naquele endereço há uma porta serial com esse formato, e que nenhum outro trecho do programa vai pedir uma referência para o mesmo endereço. Na segunda o compilador ajuda: quando o endereço é uma constante, como aqui, dois pedidos pelo mesmo endereço no programa são um erro de compilação."
@@ -12657,10 +12529,6 @@ msgid "`--stacks`"
 msgstr "`--stacks`"
 
 #: src/ch34-comando.md
-msgid "Mostra a pilha calculada para cada tarefa"
-msgstr "Affiche la pile calculée pour chaque tâche"
-
-#: src/ch34-comando.md
 msgid "Gera uma biblioteca e um cabeçalho C com as funções marcadas com `@export`"
 msgstr "Génère une bibliothèque et un en-tête C avec des fonctions marquées par `@export`"
 
@@ -12695,10 +12563,6 @@ msgstr "Exécutez chaque test avec les tâches dans `n` ordres différents"
 #: src/ch34-comando.md
 msgid "`--seed n`"
 msgstr "`--seed n`"
-
-#: src/ch34-comando.md
-msgid "Repete a ordem de tarefas que fez um teste falhar"
-msgstr "Répéter l'ordre des tâches qui ont provoqué l'échec d'un test"
 
 #: src/ch34-comando.md
 msgid "`--checked`"
@@ -14189,16 +14053,8 @@ msgid "`E0511`"
 msgstr "`E0511`"
 
 #: src/ap-c-erros.md
-msgid "Travas pegas em ordens opostas"
-msgstr "Serrures prises dans des ordres opposés"
-
-#: src/ap-c-erros.md
 msgid "`E0512`"
 msgstr "`E0512`"
-
-#: src/ap-c-erros.md
-msgid "Uma pilha que não pode ser calculada nem crescer"
-msgstr "Une pile qui ne peut ni être calculée ni croître"
 
 #: src/ap-c-erros.md
 msgid "E06: enums, opcionais e erros"
@@ -14377,10 +14233,6 @@ msgid "Um lugar de onde o valor foi retirado"
 msgstr "Un lieu d'où la valeur a été prise"
 
 #: src/ap-c-erros.md
-msgid "Uma tarefa que precisou de mais pilha do que tem"
-msgstr "Une tâche qui nécessitait plus de batterie qu’elle n’en a"
-
-#: src/ap-c-erros.md
 msgid "Tarefas que esperam umas pelas outras"
 msgstr "Des tâches qui s'attendent les unes les autres"
 
@@ -14396,7 +14248,7 @@ msgstr "Une demande du programme lui-même"
 msgid "Apêndice D: atributos"
 msgstr "Annexe D : attributs"
 
-#: src/ap-d-atributos.md
+#: src/ch34-comando.md src/ap-d-atributos.md
 msgid "Onde"
 msgstr "Où"
 
@@ -14484,7 +14336,7 @@ msgstr "Informer l'utilisateur que l'article sera expédié"
 msgid "A ordem das contas"
 msgstr "L'ordre des comptes"
 
-#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md
+#: src/ch04-conceitos-comuns.md src/ch34-comando.md src/ap-b-operadores.md
 msgid "Ordem"
 msgstr "Commande"
 
@@ -14496,7 +14348,7 @@ msgstr "`-x` `!x` `~x`"
 msgid "`*` `/` `%`"
 msgstr "`*` `/` `%`"
 
-#: src/ch04-conceitos-comuns.md src/ap-b-operadores.md src/ap-f-vindo-do-c.md
+#: src/ch04-conceitos-comuns.md src/ch34-comando.md src/ap-b-operadores.md src/ap-f-vindo-do-c.md
 msgid "3"
 msgstr "3"
 
@@ -14655,10 +14507,6 @@ msgstr "Un appel qui ne répond pas à ce que le rôle exige, comme vous le verr
 #: src/ch12-erros.md
 msgid "Onde um programa ainda pode parar"
 msgstr "Où un programme peut encore s'arrêter"
-
-#: src/ch12-erros.md
-msgid "O compilador prova que muitas conferências nunca vão falhar, e as tira do programa. As que sobram são os lugares em que um trap ainda é possível. Você pode pedir a lista:"
-msgstr "Le compilateur prouve que de nombreuses conférences n'échoueront jamais et les supprime du programme. Ceux qui restent sont les endroits où un trap est encore possible. Vous pouvez demander la liste :"
 
 #: src/ch12-erros.md
 msgid "Cada linha é uma pergunta: este caso pode acontecer? Se pode, ele merece um erro, ou um teste. Se não pode, o compilador só precisa de ajuda para enxergar, com uma faixa mais precisa ou com um dos contratos do fim deste capítulo. Num programa que não pode parar, o objetivo é uma lista vazia."
@@ -14929,12 +14777,8 @@ msgid "`--traps`"
 msgstr "`--traps`"
 
 #: src/ch34-comando.md
-msgid "Lista os lugares em que o programa ainda pode parar com um trap"
-msgstr "Répertorie les endroits où le programme peut encore s'arrêter avec un trap"
-
-#: src/ch34-comando.md
-msgid "O compilador C vem junto com o comando, e é ele que permite compilar para qualquer alvo sem instalar mais nada. A variável de ambiente `CC` escolhe outro."
-msgstr "Le compilateur C est fourni avec la commande, et c'est ce qui vous permet de compiler pour n'importe quelle cible sans rien installer d'autre. La variable d'environnement `CC` en choisit une autre."
+msgid "Lista os lugares em que o programa ainda pode parar com um trap; numa pasta, avisa dos arquivos que o programa não importa e que por isso ficaram de fora"
+msgstr "Répertorie les endroits où le programme peut encore s'arrêter avec un trap ; dans un dossier, signale les fichiers que le programme n'importe pas et qui ont donc été laissés de côté"
 
 #: src/ch34-comando.md
 msgid "`--fuzz nome`"
@@ -17582,7 +17426,7 @@ msgstr "\"argument : {key}\""
 msgid "Com o texto `{\"tool\": \"search\", \"args\": {\"query\": \"urso\", \"limit\": 5}}`, a função escreve:"
 msgstr "Avec le texte `{\"tool\": \"search\", \"args\": {\"query\": \"urso\", \"limit\": 5}}`, la fonction écrit :"
 
-#: src/ch06-dono-unico.md src/ch24-pools.md
+#: src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch24-pools.md
 msgid "O que devolve"
 msgstr "Ce qui redonne"
 
@@ -17657,10 +17501,6 @@ msgstr "Un pool déclaré dans une structure existe une fois par valeur. Le hand
 #: src/ch26-concorrencia.md
 msgid "`std.process`"
 msgstr "`std.process`"
-
-#: src/ch26-concorrencia.md
-msgid "Outros programas: iniciar, conversar, encerrar"
-msgstr "Autres programmes : démarrer, discuter, terminer"
 
 #: src/ch26-concorrencia.md
 msgid "Um pedido HTTP, lido aos poucos"
@@ -18421,26 +18261,6 @@ msgstr "Ici, il y a cinq modules : `main`, `command`, `ring`, `wave` et `util.t
 #: src/ch14-modulos.md
 msgid "A pasta `probe` do Capítulo 13 já era um pacote. Enquanto um pacote não usa nada além da biblioteca padrão, a pasta e o `main.grz` bastam."
 msgstr "Le dossier `probe` du chapitre 13 était déjà un package. Tant qu'un package n'utilise rien d'autre que la bibliothèque standard, le dossier et `main.grz` feront l'affaire."
-
-#: src/ch14-modulos.md
-msgid ""
-"```toml\n"
-"[package]\n"
-"name = \"probe\"\n"
-"version = \"0.1.0\"\n"
-"\n"
-"[dependencies]\n"
-"ansi = { path = \"../ansi\" }\n"
-"```"
-msgstr ""
-"```toml\n"
-"[package]\n"
-"name = \"probe\"\n"
-"version = \"0.1.0\"\n"
-"\n"
-"[dependencies]\n"
-"ansi = { path = \"../ansi\" }\n"
-"```"
 
 #: src/SUMMARY.md src/ch15-registry.md
 msgid "O registro de ferramentas"
@@ -19878,10 +19698,6 @@ msgstr "Vous avez vu au chapitre 1 que votre programme est traduit en C, et que 
 msgid "O Clang usa algumas peças do próprio sistema. No Linux, são os arquivos de desenvolvimento da biblioteca C. No macOS, são as ferramentas de linha de comando da Apple. Se faltar alguma delas, o script de instalação pergunta se pode instalá-la. No Windows, o instalador traz tudo."
 msgstr "Clang utilise certaines parties du système lui-même. Sous Linux, ce sont les fichiers de développement de la bibliothèque C. Sur macOS, il s'agit des outils de ligne de commande d'Apple. Si l'un d'entre eux manque, le script d'installation demande s'il peut être installé. Sous Windows, l'installateur apporte tout."
 
-#: src/ch02-primeiros-passos.md
-msgid "Se você precisar usar outro compilador C, ponha o nome dele na variável de ambiente `CC`. O Grizzly vai usá-lo, mas avisa que ele não é suportado."
-msgstr "Si vous devez utiliser un autre compilateur C, mettez son nom dans la variable d'environnement `CC`. Grizzly l'utilisera, mais prévient qu'il n'est pas pris en charge."
-
 #: src/ch20-testes.md
 msgid "Um teste não recebe parâmetros, a não ser o slice de bytes dos testes de entradas desconhecidas, que você vai ver adiante, e devolve `void` ou `void!E`. Ele não é chamado pelo programa: quem o chama é o comando `grizzly test`. Um atributo fora do lugar, como `@test` num teste com outros parâmetros ou que devolve um valor, é o erro `E0217`."
 msgstr "Un test ne reçoit aucun paramètre, autre que les slice octets des tests d'entrée inconnus, que vous verrez plus tard, et renvoie `void` ou `void!E`. Il n'est pas appelé par le programme : la commande `grizzly test` l'appelle. Un attribut déplacé, tel que `@test` dans un test avec d'autres paramètres ou qui renvoie une valeur, est l'erreur `E0217`."
@@ -20049,10 +19865,6 @@ msgstr ""
 "```"
 
 #: src/ch14-modulos.md
-msgid "Uma dependência é uma biblioteca: uma pasta com o seu próprio `grizzly.toml` e um `src/lib.grz`. O nome com que você a declara é o nome que ela dá a si mesma em `[package]`. `import ansi;` traz o `lib.grz` dela, e `import ansi.color;` traz o `src/color.grz`. Dentro da dependência, os caminhos de `import` são contados a partir do `src` dela, e não do seu: cada pacote só conhece os próprios módulos e as próprias dependências. As dependências de uma dependência entram no programa sem que você as declare, mas só ela as enxerga."
-msgstr "Une dépendance est une bibliothèque : un dossier avec son propre `grizzly.toml` et un `src/lib.grz`. Le nom avec lequel vous la déclarez est le nom qu'elle se donne dans `[package]`. `import ansi;` apporte son `lib.grz`, et `import ansi.color;` apporte son `src/color.grz`. À l'intérieur de la dépendance, les chemins d'`import` partent de son `src`, et non du vôtre : chaque package ne connaît que ses propres modules et ses propres dépendances. Les dépendances d'une dépendance entrent dans le programme sans que vous les déclariez, mais seule elle les voit."
-
-#: src/ch14-modulos.md
 msgid "Um programa tem um pacote de cada nome, e dois pacotes não podem depender um do outro, nem por um caminho mais longo. Esses erros, e uma dependência que não é uma biblioteca ou cuja pasta não existe, apontam a linha do arquivo de projeto que a declara:"
 msgstr "Un programme a un package de chaque nom, et deux packages ne peuvent pas dépendre l'un de l'autre, pas même par un chemin plus long. Ces erreurs, et une dépendance qui n'est pas une bibliothèque ou dont le dossier n'existe pas, indiquent la ligne du fichier de projet qui la déclare :"
 
@@ -20085,10 +19897,6 @@ msgstr "Lorsqu'une dépendance entre dans le projet, la commande `grizzly` la t�
 #: src/ch34-comando.md
 msgid "O pacote da pasta em que você está, ou da primeira pasta acima dela que tem um `grizzly.toml`"
 msgstr "Le package du dossier dans lequel vous vous trouvez, ou du premier dossier au-dessus qui a un `grizzly.toml`"
-
-#: src/ch34-comando.md
-msgid "O `grizzly.toml` fica na raiz do pacote. Um nome de campo que o comando não conhece é um erro, e não é ignorado. Os erros do arquivo de projeto e do `grizzly.lock` têm o código `E0306` e apontam a linha em que estão."
-msgstr "Le `grizzly.toml` est à la racine du package. Un nom de champ que la commande ne connaît pas est une erreur et n'est pas ignoré. Les erreurs du fichier de projet et de `grizzly.lock` ont le code `E0306` et indiquent la ligne où elles se trouvent."
 
 #: src/ap-c-erros.md
 msgid "`E0306`"
@@ -22118,6 +21926,122 @@ msgstr "`@changes(A, B)`"
 msgid "Promete que a função só altera os pools da lista"
 msgstr "Promet que la fonction ne modifie que les pools de la liste"
 
+#: src/ch26-concorrencia.md
+msgid "Avisa as tarefas do grupo, e as dos grupos que elas criaram, de que é hora de terminar"
+msgstr "Avertit les tâches du groupe et celles des groupes qu'ils ont créés qu'il est temps de les terminer"
+
+#: src/ch26-concorrencia.md
+msgid "Dentro de uma tarefa, diz se o grupo dela pediu para parar. Na `main` é sempre `false`"
+msgstr "Dans une tâche, il est indiqué si son groupe a demandé à s'arrêter. Dans `main`, c'est toujours `false`"
+
+#: src/ch26-concorrencia.md
+msgid "Uma tarefa não precisa ceder a vez para que as outras andem. Um laço longo numa tarefa atrasa as outras, e não as impede de rodar, em todo alvo."
+msgstr "Il n’est pas nécessaire qu’une tâche abandonne son tour pour que les autres avancent. Une longue boucle dans une tâche retarde les autres, et ne les empêche pas de s'exécuter, sur chaque cible."
+
+#: src/ch26-concorrencia.md
+msgid "Num microcontrolador, um temporizador do chip troca as tarefas por tempo. Num computador, quem divide o processador é o sistema operacional. O escalonador começa com uma thread por núcleo. Se uma tarefa ocupa a sua por mais de 10 milissegundos, e há outras prontas à espera, ele põe mais uma thread para atendê-las, e o sistema reparte o tempo entre todas. O mesmo acontece com uma tarefa que espera dentro do sistema, como a que lê uma linha do teclado. Nada disso custa ao seu laço: o compilador não põe nenhuma conferência dentro dele."
+msgstr "Dans un microcontrôleur, une minuterie sur la puce change les tâches en fonction du temps. Dans un ordinateur, le système d'exploitation partage le processeur. Le planificateur démarre avec un thread par cœur. Si une tâche occupe la vôtre pendant plus de 10 millisecondes et que d'autres sont prêtes à attendre, elle ajoute un autre thread pour les servir et le système divise le temps entre elles toutes. La même chose se produit avec une tâche en attente dans le système, comme la lecture d'une ligne sur le clavier. Rien de tout cela ne coûte votre boucle : le compilateur n’y met aucune conférence."
+
+#: src/ch26-concorrencia.md
+msgid "O programa usa no máximo 512 threads. Só um programa com mais de 500 contas longas ao mesmo tempo chega a esse número, e nele uma tarefa pronta pode ter de esperar que uma das contas acabe."
+msgstr "Le programme utilise un maximum de 512 threads. Seul un programme avec plus de 500 comptes longs en même temps atteint ce nombre, et une tâche prête peut devoir attendre la fin de l'un des comptes."
+
+#: src/ch26-concorrencia.md
+msgid "São três: `task.Priority.Low`, `Normal` e `High`. Num computador a prioridade decide quem entra quando uma thread fica livre, e não tira do lugar quem já está rodando."
+msgstr "Il y en a trois : `task.Priority.Low`, `Normal` et `High`. Sur un ordinateur, la priorité décide qui entre lorsqu'un fil de discussion devient libre et ne supprime pas ceux qui sont déjà en cours d'exécution."
+
+#: src/ch26-concorrencia.md
+msgid "Parar é um pedido"
+msgstr "S'arrêter est une demande"
+
+#: src/ch26-concorrencia.md
+msgid "`stop` não interrompe ninguém. Depois dele, `task.stopping()` devolve `true` nas tarefas do grupo, e as esperas delas terminam: `task.sleep` retorna na hora, um `send` que esperaria devolve `false`, e um `receive` que esperaria devolve `none`."
+msgstr "`stop` n'interrompt personne. Après lui, `task.stopping()` retourne `true` dans les tâches du groupe, et leurs attentes se terminent : `task.sleep` revient immédiatement, un `send` qui attendrait revient `false`, et un `receive` qui attendrait retourne `none`."
+
+#: src/ch26-concorrencia.md
+msgid "Só as esperas mudam. Se há um valor na fila, `receive` ainda o entrega, e se há lugar, `send` ainda envia. Uma tarefa que retira valores até receber `none` esvazia o canal antes de sair, e nada do que já foi enviado se perde."
+msgstr "Seules les attentes changent. S'il y a une valeur dans la file d'attente, `receive` la délivre toujours, et s'il y a de l'espace, `send` l'envoie toujours. Une tâche qui retire des valeurs jusqu'à ce qu'elle reçoive `none` vide le canal avant de partir, et rien de ce qui a déjà été envoyé n'est perdu."
+
+#: src/ch26-concorrencia.md
+msgid "O que duas tarefas escrevem na tela"
+msgstr "Quelles sont les deux tâches écrites à l'écran"
+
+#: src/ch26-concorrencia.md
+msgid "O que uma chamada de `io.print`, `io.println` ou `io.write` escreve sai inteiro. As linhas de duas tarefas podem se alternar em qualquer ordem, e uma nunca aparece no meio da outra. Duas chamadas seguidas são duas escritas, e outra tarefa pode escrever entre elas. Para que um texto de várias linhas saia junto, monte-o num `Text` e escreva-o de uma vez."
+msgstr "Ce qu'écrit un appel de `io.print`, `io.println` ou `io.write` sort en un seul morceau. Les lignes de deux tâches peuvent alterner dans n’importe quel ordre, et l’une n’apparaît jamais au milieu de l’autre. Deux appels consécutifs équivalent à deux écritures, et une autre tâche peut écrire entre les deux. Pour qu'un texte multiligne soit créé, assemblez-le en un `Text` et écrivez-le en une seule fois."
+
+#: src/ch26-concorrencia.md
+msgid "**Por empréstimo, com `spawn`.** A closure captura variáveis para leitura ou para escrita, e fica em uso até o `join`. Um nome entre colchetes, como em `[job] () => ...`, vai para dentro da tarefa em vez de ser emprestado. Várias tarefas podem ler a mesma variável. Só uma pode alterá-la, e nesse caso nenhuma outra pode sequer lê-la. Foi o erro `E0501` do Capítulo 25."
+msgstr "**En prêt, avec `spawn`.** closure capture des variables pour la lecture ou l'écriture et reste utilisé jusqu'à `join`. Un nom entre crochets, comme dans `[job] () => ...`, entre dans la tâche plutôt que d'être emprunté. Plusieurs tâches peuvent lire la même variable. Un seul peut le modifier, et dans ce cas, personne d’autre ne peut le lire. C'était l'erreur `E0501` du chapitre 25."
+
+#: src/ch26-concorrencia.md
+msgid "O mesmo vale para quem guarda a arena dentro de si. Uma `List` criada com `arena` pede memória a ela quando cresce, e por isso duas tarefas não podem usar duas listas da mesma arena, mesmo que cada uma tenha a sua. O `mem.heap` é a exceção: ele foi feito para ser pedido de várias tarefas ao mesmo tempo."
+msgstr "Il en va de même pour ceux qui gardent l’arène en eux. Un `List` créé avec `arena` demande de la mémoire lorsqu'il grandit, et c'est pourquoi deux tâches ne peuvent pas utiliser deux listes du même domaine, même si chacune a la sienne. `mem.heap` est l'exception : il a été conçu pour être demandé à plusieurs tâches en même temps."
+
+#: src/ch26-concorrencia.md
+msgid "Põe um valor sem esperar. Devolve um `T?`: `none` se foi enviado, e o próprio valor se não foi"
+msgstr "Saisissez une valeur sans attendre. Renvoie un `T?` : `none` s'il a été envoyé, et la valeur elle-même si elle ne l'a pas été"
+
+#: src/ch26-concorrencia.md
+msgid "Retira um valor sem esperar. Devolve um `T?`"
+msgstr "Retire une valeur sans attendre. Renvoie un `T?`"
+
+#: src/ch26-concorrencia.md
+msgid "Um canal não é fechado por ninguém. Ele se encerra quando a última ponta de envio deixa de existir e a fila esvazia, e as pontas deixam de existir pelo `Drop`. Os dois defeitos clássicos de Go com canais, fechar duas vezes e enviar para um canal fechado, não têm como ser escritos. Os valores que ainda estavam na fila quando o canal deixa de existir terminam com ele, com o `drop` de cada um."
+msgstr "Une chaîne n’est fermée par personne. Il se termine lorsque la dernière extrémité émettrice cesse d'exister et que la file d'attente se vide, et les extrémités cessent d'exister à `Drop`. Les deux défauts classiques du Go avec canaux, la fermeture deux fois et l'envoi sur un canal fermé, ne s'écrivent pas. Les valeurs qui étaient encore dans la file d'attente lorsque le canal cesse d'exister se terminent par celui-ci, par le `drop` de chacune."
+
+#: src/ch26-concorrencia.md
+msgid "Um `case tx.send(value)` que não foi o escolhido não gasta o valor: ele continua na variável. O `break` e o `continue` dentro de um caso são do laço em volta do `select`, como os de dentro de um `switch`."
+msgstr "Un `case tx.send(value)` qui n'a pas été choisi ne dépense pas la valeur : il reste dans la variable. Les `break` et `continue` à l'intérieur d'un boîtier proviennent de la boucle autour du `select`, comme ceux à l'intérieur d'un `switch`."
+
+#: src/ch26-concorrencia.md
+msgid "O tempo"
+msgstr "Le temps"
+
+#: src/ch26-concorrencia.md
+msgid "Os temporizadores vêm de `std.time`. Um tempo é um `time.Duration`, e nunca um número solto:"
+msgstr "Les minuteries proviennent de `std.time`. Une heure est un `time.Duration`, et jamais un nombre vague :"
+
+#: src/ch26-concorrencia.md
+msgid "`time.us(n)`, `time.ms(n)`, `time.s(n)` e `time.min(n)`"
+msgstr "`time.us(n)`, `time.ms(n)`, `time.s(n)` et `time.min(n)`"
+
+#: src/ch26-concorrencia.md
+msgid "Criam um `time.Duration`. Dois deles se somam e se comparam"
+msgstr "Créez un `time.Duration`. Deux d'entre eux s'additionnent et se comparent"
+
+#: src/ch26-concorrencia.md
+msgid "`time.timer(duration)`"
+msgstr "`time.timer(duration)`"
+
+#: src/ch26-concorrencia.md
+msgid "Cria um `time.Timer`, que vence uma vez. A espera é `timer.done()`"
+msgstr "Crée un `time.Timer`, qui gagne une fois. L'attente est `timer.done()`"
+
+#: src/ch26-concorrencia.md
+msgid "`time.ticker(duration)`"
+msgstr "`time.ticker(duration)`"
+
+#: src/ch26-concorrencia.md
+msgid "Cria um `time.Ticker`, que vence repetidamente. A espera é `ticker.tick()`"
+msgstr "Crée un `time.Ticker`, qui gagne à plusieurs reprises. L'attente est `ticker.tick()`"
+
+#: src/ch26-concorrencia.md
+msgid "Um `Ticker` não acumula. Se o programa demorou e três tiques passaram sem ninguém os esperar, o próximo `tick()` vale pelos três."
+msgstr "Un `Ticker` ne s'accumule pas. Si le programme a pris beaucoup de temps et que trois ticks ont été passés sans que personne ne s'y attende, le suivant `tick()` vaut les trois."
+
+#: src/ch26-concorrencia.md
+msgid "Uma tarefa parada ocupa poucos kilobytes. O sistema também limita quantas pilhas um programa pode ter: no Linux, sem mudar a configuração, são cerca de 32 mil tarefas ao mesmo tempo. Quando não há lugar para mais uma, o trap é `stack`, na linha do `spawn` ou do `start`."
+msgstr "Une tâche arrêtée prend quelques kilo-octets. Le système limite également le nombre de piles qu'un programme peut avoir : sous Linux, sans changer la configuration, il y a environ 32 000 tâches en même temps. Lorsqu'il n'y a pas de place pour un de plus, trap est `stack`, conformément à `spawn` ou `start`."
+
+#: src/ch26-concorrencia.md
+msgid "O escalonador percebe que todas as tarefas de um grupo, e quem espera por elas, estão paradas, e que nada de fora pode acordá-las: nenhum temporizador, nenhuma entrada. Em vez de um programa mudo, você recebe a linha em que a `main` espera e a lista de quem esperava o quê."
+msgstr "Le planificateur se rend compte que toutes les tâches d'un groupe, ainsi que ceux qui les attendent, sont arrêtées, et que rien de l'extérieur ne peut les réveiller : pas de timer, pas d'entrée. Au lieu d'un programme silencieux, vous obtenez la ligne où `main` attend et la liste de qui attend quoi."
+
+#: src/ch26-concorrencia.md
+msgid "Um laço longo não impede as outras tarefas de rodar, e uma tarefa pode ter prioridade."
+msgstr "Une longue boucle n’empêche pas l’exécution d’autres tâches et une tâche peut être prioritaire."
+
 #: src/ap-e-gramatica.md
 msgid ""
 "```text\n"
@@ -22192,7 +22116,7 @@ msgid ""
 "switch_stmt: \"switch\" \"(\" expr \")\" \"{\" switch_case* \"}\"\n"
 "switch_case: (\"case\" pattern (\",\" pattern)* | \"default\") (\":\" stmt | block)\n"
 "select_stmt: \"select\" \"{\" select_case* \"}\"\n"
-"select_case: \"case\" expr block (\"else\" block)?\n"
+"select_case: \"case\" expr block (\"else\" block)? | \"default\" block\n"
 "return_stmt: \"return\" value? \";\"\n"
 "break_stmt: \"break\" \";\"\n"
 "continue_stmt: \"continue\" \";\"\n"
@@ -22335,7 +22259,7 @@ msgstr ""
 "switch_stmt: \"switch\" \"(\" expr \")\" \"{\" switch_case* \"}\"\n"
 "switch_case: (\"case\" pattern (\",\" pattern)* | \"default\") (\":\" stmt | block)\n"
 "select_stmt: \"select\" \"{\" select_case* \"}\"\n"
-"select_case: \"case\" expr block (\"else\" block)?\n"
+"select_case: \"case\" expr block (\"else\" block)? | \"default\" block\n"
 "return_stmt: \"return\" value? \";\"\n"
 "break_stmt: \"break\" \";\"\n"
 "continue_stmt: \"continue\" \";\"\n"
@@ -22405,3 +22329,509 @@ msgstr ""
 "%ignore WS\n"
 "%ignore COMMENT\n"
 "```"
+
+#: src/ch14-modulos.md
+msgid "Uma dependência é uma biblioteca: uma pasta com o seu próprio `grizzly.toml` e um `src/lib.grz`. O nome com que você a declara é o nome que ela dá a si mesma em `[package]`. Quando ele tem mais de uma palavra, elas são separadas por hífen, e o `import` usa sublinhado, como no nome de um arquivo: o pacote `wire-format` é importado com `import wire_format;`. `import ansi;` traz o `lib.grz` dela, e `import ansi.color;` traz o `src/color.grz`. Dentro da dependência, os caminhos de `import` são contados a partir do `src` dela, e não do seu: cada pacote só conhece os próprios módulos e as próprias dependências. As dependências de uma dependência entram no programa sem que você as declare, mas só ela as enxerga."
+msgstr "Une dépendance est une bibliothèque : un dossier avec son propre `grizzly.toml` et un `src/lib.grz`. Le nom avec lequel vous la déclarez est le nom qu'elle se donne dans `[package]`. Lorsqu'il comporte plusieurs mots, ils sont séparés par un trait d'union, et `import` utilise un trait de soulignement, comme dans le nom d'un fichier : le package `wire-format` est importé avec `import wire_format;`. `import ansi;` lui amène `lib.grz`, et `import ansi.color;` lui amène `src/color.grz`. Au sein de la dépendance, les chemins de `import` sont comptés à partir de son `src`, pas à partir du vôtre : chaque package ne connaît que ses propres modules et ses propres dépendances. Les dépendances d'une dépendance entrent dans le programme sans que vous les déclariez, mais seul le programme les voit."
+
+#: src/ch26-concorrencia.md
+msgid "Um canal sem nenhuma ponta de envio pode ser um canal que acabou, ou um que ainda não começou. A diferença é se já houve uma: antes de a primeira ser criada, quem recebe espera. Com as pontas de recebimento é igual. Por isso, quem cria tarefas num laço guarda uma ponta de cada lado até a última começar: sem ela, as primeiras tarefas podem terminar, e encerrar o canal, antes de as outras receberem as suas."
+msgstr "Un canal sans aucune extrémité d'envoi peut être un canal terminé, ou un canal qui n'a pas encore commencé. La différence est de savoir s'il y en a déjà eu une : avant que la première ne soit créée, celui qui reçoit attend. Il en va de même pour les extrémités de réception. Ainsi, celui qui crée des tâches dans une boucle garde une extrémité de chaque côté jusqu'à ce que la dernière démarre : sans elle, les premières tâches peuvent finir, et fermer le canal, avant que les autres ne reçoivent les leurs."
+
+#: src/introducao.md
+msgid "Quem vem do C e de linguagens parecidas"
+msgstr "Qui vient du C et des langages similaires"
+
+#: src/introducao.md
+msgid "Quem já escreve C, C++, C#, Java, Go ou JavaScript lê Grizzly no primeiro dia. Declarações, operadores, `if`, `while`, `for`, structs e funções se escrevem como em C, e não há macros nem headers para decorar. As regras novas são poucas e cabem em poucos capítulos: o dono único, as referências e os pools. O que muda de verdade é o que o compilador recusa, e cada recusa vem com o arquivo, a linha e a explicação."
+msgstr "Quiconque écrit déjà du C, C++, C#, Java, Go ou JavaScript lit Grizzly dès le premier jour. Les déclarations, opérateurs, `if`, `while`, `for`, les structures et les fonctions sont écrits comme en C, et il n'y a pas de macros ou d'en-têtes à décorer. Les nouvelles règles sont peu nombreuses et s'inscrivent dans quelques chapitres seulement : le propriétaire unique, les références et pools. Ce qui change vraiment, c'est ce que le compilateur rejette, et chaque refus est accompagné du fichier, de la ligne et de l'explication."
+
+#: src/introducao.md
+msgid "Quem tem um projeto em C não precisa reescrevê-lo de uma vez. Um módulo em Grizzly chama o código C que já existe e é chamado por ele, sem camada de adaptação e sem custo em execução, e o compilador gera C11 legível, compilado pelo mesmo compilador C do projeto. A migração é feita um módulo por vez, com o resto intacto, e cada módulo migrado já ganha as verificações."
+msgstr "Quiconque a un projet en C n’a pas besoin de le réécrire d’un seul coup. Un module dans Grizzly appelle du code C qui existe déjà et est appelé par celui-ci, sans couche d'adaptation et sans coût d'exécution, et le compilateur génère un C11 lisible, compilé par le même compilateur C que le projet. La migration s'effectue module par module, le reste étant intact, et chaque module migré est déjà soumis à une vérification."
+
+#: src/ch26-concorrencia.md
+msgid "Um atômico guarda um número inteiro de até 64 bits ou um `bool`, e cada operação acontece de uma vez, sem meio do caminho. Ele começa em zero com `{}`, ou em outro valor com `sync.atomic(5)`."
+msgstr "Un atomique contient un entier d'au plus 64 bits ou un `bool`, et chaque opération se fait d'un seul coup, jamais à moitié. Il commence à zéro avec `{}`, ou à une autre valeur avec `sync.atomic(5)`."
+
+#: src/ch26-concorrencia.md
+msgid "Grava só se o valor atual for o esperado, e diz se gravou"
+msgstr "N'écrit que si la valeur actuelle est celle attendue, et dit si elle a été écrite"
+
+#: src/ch26-concorrencia.md
+msgid "`add` e `sub` existem só para os números. Uma soma que não cabe no tipo é o trap `overflow`, como a do operador `+`. Todas as tarefas veem as operações na mesma ordem, de todos os atômicos do programa."
+msgstr "`add` et `sub` n'existent que pour les nombres. Une somme qui ne tient pas dans le type est le trap `overflow`, comme celle de l'opérateur `+`. Toutes les tâches voient les opérations dans le même ordre, pour tous les atomiques du programme."
+
+#: src/ch26-concorrencia.md
+msgid "`lock` espera a trava ficar livre, entrega à closure uma referência para o valor, e solta a trava quando a closure termina, também se for por um `return` ou um `try`. Não existe `unlock` para esquecer. A referência `s` não pode ser guardada nem devolvida, pela regra que vale para toda referência, e portanto não há como mexer no valor fora da trava. As duas alterações acima acontecem juntas: nenhuma outra tarefa vê `count` atualizado e `highest` ainda antigo."
+msgstr "`lock` attend que le verrou soit libre, donne au closure une référence vers la valeur, et libère le verrou quand le closure se termine, même par un `return` ou un `try`. Il n'y a pas de `unlock` à oublier. La référence `s` ne peut être ni gardée ni renvoyée, par la règle qui vaut pour toute référence, et il n'y a donc aucun moyen de toucher à la valeur hors du verrou. Les deux changements ci-dessus se font ensemble : aucune autre tâche ne voit `count` à jour et `highest` encore ancien."
+
+#: src/ch26-concorrencia.md
+msgid "O que a closure devolve, `lock` devolve. É assim que se lê um valor protegido:"
+msgstr "Ce que le closure renvoie, `lock` le renvoie. C'est ainsi qu'on lit une valeur protégée :"
+
+#: src/ch26-concorrencia.md
+msgid "Com `{}` o valor começa em zero. Para começar com outro, `sync.mutex(value)` move o valor para dentro da trava."
+msgstr "Avec `{}`, la valeur commence à zéro. Pour commencer avec une autre, `sync.mutex(value)` déplace la valeur dans le verrou."
+
+#: src/ch26-concorrencia.md
+msgid "O erro aparece mesmo que as duas funções nunca tenham rodado ao mesmo tempo num teste, e vale para uma volta de qualquer tamanho: a primeira antes da segunda, a segunda antes da terceira e a terceira antes da primeira."
+msgstr "L'erreur apparaît même si les deux fonctions n'ont jamais tourné en même temps dans un test, et elle vaut pour un cycle de toute taille : le premier avant le deuxième, le deuxième avant le troisième et le troisième avant le premier."
+
+#: src/ch26-concorrencia.md
+msgid "O compilador conhece uma trava pelo nome: a global, a variável da função, ou o campo do tipo em que ela está. As contas de uma lista têm todas a sua trava no mesmo campo, e por isso contam como uma só. Pegar duas delas, uma dentro da outra, é o erro acima. Para isso existe `sync.lock_both`, que pega duas travas do mesmo tipo numa ordem fixa, qualquer que seja a ordem dos argumentos:"
+msgstr "Le compilateur connaît un verrou par son nom : la globale, la variable de la fonction, ou le champ du type où il se trouve. Les comptes d'une liste ont tous leur verrou dans le même champ, et comptent donc pour un seul. En prendre deux, l'un dans l'autre, est l'erreur ci-dessus. Pour cela il y a `sync.lock_both`, qui prend deux verrous du même type dans un ordre fixe, quel que soit l'ordre des arguments :"
+
+#: src/ch26-concorrencia.md
+msgid "Entregar a mesma trava nos dois lugares é o trap `contract`."
+msgstr "Donner le même verrou aux deux endroits est le trap `contract`."
+
+#: src/ch26-concorrencia.md
+msgid "Há um caso que só aparece ao rodar: criar um grupo de dentro da closure de um `lock`, e esperar por ele ali, com uma tarefa que precisa da mesma trava. O programa para com o trap `deadlock`."
+msgstr "Il y a un cas qui n'apparaît qu'à l'exécution : créer un groupe à l'intérieur du closure d'un `lock`, et l'attendre là, avec une tâche qui a besoin du même verrou. Le programme s'arrête avec le trap `deadlock`."
+
+#: src/ch26-concorrencia.md
+msgid "Um array em duas partes"
+msgstr "Un tableau en deux parties"
+
+#: src/ch26-concorrencia.md
+msgid "Duas tarefas não podem alterar o mesmo array, nem quando cada uma só mexe na sua metade: o compilador não sabe quais índices cada uma vai usar. `slice.split` divide os elementos em duas partes que não se tocam, e entrega as duas a uma closure:"
+msgstr "Deux tâches ne peuvent pas modifier le même tableau, même quand chacune ne touche qu'à sa moitié : le compilateur ne sait pas quels indices chacune utilisera. `slice.split` divise les éléments en deux parties qui ne se chevauchent pas, et donne les deux à un closure :"
+
+#: src/ch26-concorrencia.md
+msgid "A primeira parte vai até o elemento 4, sem ele, e a segunda começa nele. Um ponto depois do fim é o trap `bounds`. Cada parte é um slice comum, e pode ser dividida de novo para mais tarefas. Enquanto a closure roda, `squares` está emprestado, e usá-lo ali dentro é o `E0501`."
+msgstr "La première partie va jusqu'à l'élément 4, sans lui, et la seconde commence à lui. Un point au-delà de la fin est le trap `bounds`. Chaque partie est un slice ordinaire, et peut être divisé à nouveau pour plus de tâches. Pendant que le closure s'exécute, `squares` est emprunté, et l'utiliser à l'intérieur est l'erreur `E0501`."
+
+#: src/ch26-concorrencia.md
+msgid "Ela começa com `{}`, ou com `sync.atomic` ou `sync.mutex` de um valor constante, e existe até o fim do programa. O que ela guarda não termina ali, e um `drop` não roda, como num pool."
+msgstr "Elle commence par `{}`, ou par `sync.atomic` ou `sync.mutex` d'une valeur constante, et existe jusqu'à la fin du programme. Ce qu'elle garde ne se termine pas là, et un `drop` ne s'exécute pas, comme dans un pool."
+
+#: src/ch26-concorrencia.md
+msgid "Com uma trava segurada, a mesma chamada é o `E0511`, porque a função guardada pode pegar qualquer outra."
+msgstr "Quand un verrou est tenu, le même appel est l'erreur `E0511`, car la fonction gardée peut en prendre n'importe quel autre."
+
+#: src/ap-c-erros.md
+msgid "Travas pegas em ordens opostas, ou a mesma trava pega duas vezes"
+msgstr "Des verrous pris dans des ordres opposés, ou le même verrou pris deux fois"
+
+#: src/ch26-concorrencia.md
+msgid "Uma referência a uma trava tem o nome da trava de onde ela saiu. Quando só a execução diz qual é, porque a referência veio de uma função, de um `switch` ou de um slice guardado num struct, a trava pode ser qualquer uma: sozinha ela pode ser pega, mas junto com outra é o `E0511`."
+msgstr "Une référence à un verrou a le nom du verrou d'où elle vient. Quand seule l'exécution dit lequel c'est, parce que la référence vient d'une fonction, d'un `switch` ou d'un slice gardé dans un struct, il peut s'agir de n'importe quel verrou : seul, il peut être pris, mais avec un autre c'est l'erreur `E0511`."
+
+#: src/introducao.md
+msgid "Quem quer ler o código e participar"
+msgstr "Ceux qui veulent lire le code et participer"
+
+#: src/introducao.md
+msgid "Grizzly é para quem quer ver por dentro a linguagem que usa. O código-fonte do compilador, das ferramentas e deste livro é público: você pode ler, usar, estudar e modificar tudo. A licença só não permite oferecer o Grizzly num produto ou serviço comercial que concorra com ele, e cada versão passa a valer sob a licença Apache 2.0 dois anos depois de publicada. Por isso dizemos que o Grizzly tem o código-fonte disponível, e não que é código aberto. Os programas que você compila com ele são seus, sem nenhuma obrigação com o projeto."
+msgstr "Grizzly s'adresse à ceux qui veulent voir de l'intérieur le langage qu'ils utilisent. Le code source du compilateur, des outils et de ce livre est public : vous pouvez tout lire, utiliser, étudier et modifier. La licence n'interdit qu'une chose, proposer Grizzly dans un produit ou un service commercial qui lui fait concurrence, et chaque version passe sous la licence Apache 2.0 deux ans après sa publication. C'est pourquoi nous disons que le code source de Grizzly est disponible, et non que Grizzly est open source. Les programmes que vous compilez avec lui sont à vous, sans aucune obligation envers le projet."
+
+#: src/introducao.md
+msgid "A participação abre em duas fases. Enquanto a linguagem está sendo definida, até a versão 1.2.0, o que mais ajuda é evidência: o relato de um defeito, um programa que compila e quebra uma garantia, um caso para a suíte de testes ou um programa para a suíte de desempenho. A partir da versão 1.2.0, mudanças no compilador, nas ferramentas e na própria linguagem são bem-vindas, cada uma revisada antes de entrar. Nas duas fases, os princípios da linguagem ficam com o autor dela. O arquivo `CONTRIBUTING.md`, no repositório, diz como participar em cada fase."
+msgstr "La participation s'ouvre en deux phases. Tant que le langage est en cours de définition, jusqu'à la version 1.2.0, ce qui aide le plus, ce sont des preuves : le signalement d'un défaut, un programme qui compile et qui rompt une garantie, un cas pour la suite de tests ou un programme pour la suite de performances. À partir de la version 1.2.0, les modifications du compilateur, des outils et du langage lui-même sont les bienvenues, chacune étant relue avant d'être intégrée. Dans les deux phases, les principes du langage restent entre les mains de son auteur. Le fichier `CONTRIBUTING.md`, dans le dépôt, explique comment participer à chaque phase."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Outros três métodos contam bits, e também existem em todo tipo inteiro:"
+msgstr "Trois autres méthodes comptent des bits, et tout type entier les possède aussi :"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`x.trailing_zeros()`"
+msgstr "`x.trailing_zeros()`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Quantos bits desligados existem abaixo do primeiro bit ligado"
+msgstr "Combien de bits éteints se trouvent sous le premier bit allumé"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`x.leading_zeros()`"
+msgstr "`x.leading_zeros()`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Quantos bits desligados existem acima do último bit ligado"
+msgstr "Combien de bits éteints se trouvent au-dessus du dernier bit allumé"
+
+#: src/ch04-conceitos-comuns.md
+msgid "`x.count_ones()`"
+msgstr "`x.count_ones()`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Quantos bits estão ligados"
+msgstr "Combien de bits sont allumés"
+
+#: src/ch04-conceitos-comuns.md
+msgid "// 3: o primeiro bit ligado é o bit 3\n"
+msgstr "// 3 : le premier bit allumé est le bit 3\n"
+
+#: src/ch04-conceitos-comuns.md
+msgid "// 2\n"
+msgstr "// 2\n"
+
+#: src/ch04-conceitos-comuns.md
+msgid "O resultado é sempre um `u32`, e os três nunca falham. Quando o número é zero não há bit ligado para encontrar, e `trailing_zeros` e `leading_zeros` devolvem a largura do tipo, 8 num `u8` e 64 num `u64`. Num tipo com sinal, o que se conta são os bits como estão guardados: `i8 n = -1;` tem os oito bits ligados. Achar o primeiro bit ligado é o que um programa de sistemas faz o tempo todo, para saber qual interrupção chegou, qual bloco de um mapa de bits está livre ou quantos bits um número ocupa, e o processador tem uma instrução para cada uma dessas perguntas. É essa instrução que o programa usa."
+msgstr "Le résultat est toujours un `u32`, et les trois n'échouent jamais. Quand le nombre vaut zéro, il n'y a aucun bit allumé à trouver, et `trailing_zeros` et `leading_zeros` renvoient la largeur du type, 8 pour un `u8` et 64 pour un `u64`. Dans un type signé, ce qui est compté, ce sont les bits tels qu'ils sont stockés : `i8 n = -1;` a ses huit bits allumés. Trouver le premier bit allumé est ce qu'un programme système fait sans cesse, pour savoir quelle interruption est arrivée, quel bloc d'une table de bits est libre ou combien de bits un nombre occupe, et le processeur a une instruction pour chacune de ces questions. C'est cette instruction que le programme utilise."
+
+#: src/ch26-concorrencia.md
+msgid "`task.group_in(allocator)`"
+msgstr "`task.group_in(allocator)`"
+
+#: src/ch26-concorrencia.md
+msgid "Cria um grupo, com as pilhas tiradas de um alocador, no tamanho exato"
+msgstr "Crée un groupe, avec les piles prises à un allocateur, à leur taille exacte"
+
+#: src/ch26-concorrencia.md
+msgid "`workers.spawn_sized(bytes, closure)`, `workers.start_sized(bytes, job)`"
+msgstr "`workers.spawn_sized(bytes, closure)`, `workers.start_sized(bytes, job)`"
+
+#: src/ch26-concorrencia.md
+msgid "O mesmo, com o tamanho da pilha declarado"
+msgstr "La même chose, avec la taille de la pile déclarée"
+
+#: src/ch26-concorrencia.md
+msgid "Em Grizzly o compilador conhece todas as funções do programa, e na maior parte dos casos consegue somar quanto de pilha uma tarefa pode chegar a usar: o caminho mais fundo de chamadas a partir da função dela. Numa chamada por um valor `fn` ou por um `dyn`, ele conta a função mais funda que o programa guarda ali. O cálculo só não é possível quando uma função pode chegar a chamar a si mesma, porque aí a profundidade depende dos dados."
+msgstr "En Grizzly, le compilateur connaît toutes les fonctions du programme et, dans la plupart des cas, il peut additionner la pile qu'une tâche peut arriver à utiliser : le chemin d'appels le plus profond à partir de sa fonction. Dans un appel par une valeur `fn` ou par un `dyn`, il compte la fonction la plus profonde que le programme y range. Le calcul n'est impossible que lorsqu'une fonction peut finir par s'appeler elle-même, car la profondeur dépend alors des données."
+
+#: src/ch26-concorrencia.md
+msgid "De onde vem a pilha depende do grupo:"
+msgstr "L'origine de la pile dépend du groupe :"
+
+#: src/ch26-concorrencia.md
+msgid "O grupo"
+msgstr "Le groupe"
+
+#: src/ch26-concorrencia.md
+msgid "Não calcula"
+msgstr "Il ne le peut pas"
+
+#: src/ch26-concorrencia.md
+msgid "O mesmo"
+msgstr "La même chose"
+
+#: src/ch26-concorrencia.md
+msgid "A pilha que cresce"
+msgstr "La pile qui grandit"
+
+#: src/ch26-concorrencia.md
+msgid "Em `task.group()`, o sistema operacional reserva uma faixa de endereços para a pilha e só entrega memória de verdade para as partes que forem usadas. A pilha cresce sem mudar de lugar, e por isso as referências para variáveis locais continuam valendo. O limite é de 1 MiB por tarefa, e a recursão sem fim da `main` termina no mesmo trap `stack`."
+msgstr "Dans `task.group()`, le système d'exploitation réserve une plage d'adresses pour la pile et ne fournit de la vraie mémoire que pour les parties utilisées. La pile grandit sans changer de place, et les références vers les variables locales restent donc valables. La limite est de 1 Mio par tâche, et la récursion sans fin de `main` se termine par le même trap `stack`."
+
+#: src/ch26-concorrencia.md
+msgid "A pilha de tamanho exato"
+msgstr "La pile de taille exacte"
+
+#: src/ch26-concorrencia.md
+msgid "Uma tarefa simples precisa de algumas centenas de bytes, e não de um mínimo fixo de alguns kilobytes. Em `task.group_in`, as pilhas saem de um alocador, uma ao lado da outra, cada uma com o tamanho calculado:"
+msgstr "Une tâche simple a besoin de quelques centaines d'octets, et non d'un minimum fixe de quelques kilooctets. Dans `task.group_in`, les piles viennent d'un allocateur, l'une à côté de l'autre, chacune avec la taille calculée :"
+
+#: src/ch26-concorrencia.md
+msgid "A pilha de uma tarefa que terminou serve à próxima do mesmo tipo. O alocador fica emprestado ao grupo até o `join`, que devolve tudo a ele. Quando ele não tem memória para mais uma tarefa, o trap é `stack`, na linha que a cria."
+msgstr "La pile d'une tâche terminée sert à la suivante du même type. L'allocateur est prêté au groupe jusqu'au `join`, qui lui rend tout. Quand il n'a plus de mémoire pour une tâche de plus, le trap est `stack`, à la ligne qui la crée."
+
+#: src/ch26-concorrencia.md
+msgid "Uma pilha assim não tem para onde crescer. Se o tamanho não pode ser calculado, o compilador pede o número:"
+msgstr "Une telle pile n'a nulle part où grandir. Si la taille ne peut pas être calculée, le compilateur demande le nombre :"
+
+#: src/ch26-concorrencia.md
+msgid "O tamanho declarado"
+msgstr "La taille déclarée"
+
+#: src/ch26-concorrencia.md
+msgid "`spawn_sized` e `start_sized` recebem o tamanho da pilha em bytes, uma constante, antes da closure ou do trabalho. Valem nos dois tipos de grupo, e o que o número quer dizer depende do cálculo:"
+msgstr "`spawn_sized` et `start_sized` reçoivent la taille de la pile en octets, une constante, avant le closure ou le travail. Elles valent dans les deux types de groupe, et le sens du nombre dépend du calcul :"
+
+#: src/ch26-concorrencia.md
+msgid "quando o compilador não consegue calcular, o número é o tamanho da pilha. Passar dele é o trap `stack`, na função que não coube, e nada é escrito fora da pilha;"
+msgstr "quand le compilateur ne peut pas calculer, le nombre est la taille de la pile. Le dépasser est le trap `stack`, dans la fonction qui n'a pas tenu, et rien n'est écrit hors de la pile ;"
+
+#: src/ch26-concorrencia.md
+msgid "quando consegue, o número é um teto. Se a tarefa pode precisar de mais do que ele, o programa não compila, com o mesmo erro `E0512`, que mostra os dois números."
+msgstr "quand il le peut, le nombre est un plafond. Si la tâche peut avoir besoin de plus, le programme ne compile pas, avec la même erreur `E0512`, qui montre les deux nombres."
+
+#: src/ch26-concorrencia.md
+msgid "O teto serve para um programa que tem um orçamento de memória: se uma mudança distante deixar a tarefa mais funda, você fica sabendo ao compilar."
+msgstr "Le plafond sert à un programme qui a un budget de mémoire : si un changement lointain rend la tâche plus profonde, vous l'apprenez à la compilation."
+
+#: src/ch26-concorrencia.md
+msgid "O tamanho de cada função é o que o compilador C usou, e por isso só é conhecido depois que ele roda. `grizzly build`, `grizzly run` e `grizzly test` conferem o teto, e `grizzly check`, que não chama o compilador C, não. Pela mesma razão, os números da compilação de desenvolvimento são maiores que os de `--release`."
+msgstr "La taille de chaque fonction est celle que le compilateur C a utilisée, et elle n'est donc connue qu'après son passage. `grizzly build`, `grizzly run` et `grizzly test` vérifient le plafond ; `grizzly check`, qui n'appelle pas le compilateur C, ne le fait pas. Pour la même raison, les nombres de la compilation de développement sont plus grands que ceux de `--release`."
+
+#: src/ch26-concorrencia.md
+msgid "Os números mudam com o sistema e com a versão do compilador C. Uma closure aparece pelo arquivo e pela linha onde a tarefa é criada. Quando não há número, a linha diz por quê, como em `walk calls itself`."
+msgstr "Les nombres changent avec le système et avec la version du compilateur C. Un closure apparaît par le fichier et la ligne où la tâche est créée. Quand il n'y a pas de nombre, la ligne dit pourquoi, comme dans `walk calls itself`."
+
+#: src/ch26-concorrencia.md
+msgid "O número conta todas as funções do programa e da biblioteca de Grizzly, e não as da biblioteca C, que nenhum compilador informa. Uma tarefa cuja pilha não cresce chama a biblioteca C na pilha da thread, e por isso o tamanho dela é exato. Quando ela cresce, essas chamadas usam a própria pilha da tarefa, que aumenta o que for preciso."
+msgstr "Le nombre compte toutes les fonctions du programme et de la bibliothèque de Grizzly, mais pas celles de la bibliothèque C, qu'aucun compilateur n'indique. Une tâche dont la pile ne grandit pas appelle la bibliothèque C sur la pile du thread, et c'est pourquoi sa taille est exacte. Quand la pile grandit, ces appels utilisent la pile de la tâche elle-même, qui augmente autant que nécessaire."
+
+#: src/ch26-concorrencia.md
+msgid "A pilha de uma tarefa é calculada pelo compilador. Com `task.group_in`, cada uma ocupa só esse tamanho. Quando não dá para calcular, ela cresce sob demanda ou tem tamanho declarado, e o estouro é um trap."
+msgstr "La pile d'une tâche est calculée par le compilateur. Avec `task.group_in`, chacune n'occupe que cette taille. Quand le calcul est impossible, elle grandit à la demande ou a une taille déclarée, et le débordement est un trap."
+
+#: src/ch34-comando.md
+msgid "Mostra a pilha calculada para cada tarefa e para a `main`"
+msgstr "Affiche la pile calculée pour chaque tâche et pour `main`"
+
+#: src/ap-c-erros.md
+msgid "Uma pilha que não pode ser calculada nem crescer, ou que passa do tamanho declarado"
+msgstr "Une pile qui ne peut être ni calculée ni agrandie, ou qui dépasse la taille déclarée"
+
+#: src/ap-c-erros.md
+msgid "Uma tarefa que passou do limite da pilha dela, ou para a qual não havia memória"
+msgstr "Une tâche qui a dépassé la limite de sa pile, ou pour laquelle il n'y avait pas de mémoire"
+
+#: src/ch26-concorrencia.md
+msgid "As cem tarefas esperam ao mesmo tempo, e as pilhas de todas cabem nos 256 KiB de `space`. Com `--release` caberiam umas duzentas."
+msgstr "Les cent tâches attendent en même temps, et toutes leurs piles tiennent dans les 256 Kio de `space`. Avec `--release`, il en tiendrait environ deux cents."
+
+#: src/ch02-primeiros-passos.md
+msgid "Se o Clang do Grizzly não estiver lá, porque o download falhou na instalação, por exemplo, a primeira compilação oferece baixá-lo. Você também pode pedir isso a qualquer momento:"
+msgstr "Si le Clang de Grizzly n'est pas là, parce que le téléchargement a échoué pendant l'installation, par exemple, la première compilation propose de le télécharger. Vous pouvez aussi le demander à tout moment :"
+
+#: src/ch02-primeiros-passos.md
+msgid "Se você precisar usar outro compilador C, ponha o nome dele na variável de ambiente `CC`. O Grizzly vai usá-lo, mas avisa que ele não é suportado. Ele avisa o mesmo quando não encontra nenhum Clang e usa o `gcc` ou o `cc` do sistema."
+msgstr "Si vous devez utiliser un autre compilateur C, mettez son nom dans la variable d'environnement `CC`. Grizzly l'utilisera, mais il avertit qu'il n'est pas pris en charge. Il avertit de la même façon quand il ne trouve aucun Clang et utilise le `gcc` ou le `cc` du système."
+
+#: src/ch14-modulos.md
+msgid ""
+"```toml\n"
+"[package]\n"
+"name = \"probe\"\n"
+"version = \"0.1.0\"\n"
+"grizzly = \"0.7\"\n"
+"\n"
+"[dependencies]\n"
+"ansi = { path = \"../ansi\" }\n"
+"```"
+msgstr ""
+"```toml\n"
+"[package]\n"
+"name = \"probe\"\n"
+"version = \"0.1.0\"\n"
+"grizzly = \"0.7\"\n"
+"\n"
+"[dependencies]\n"
+"ansi = { path = \"../ansi\" }\n"
+"```"
+
+#: src/ch14-modulos.md
+msgid "O campo `grizzly` diz para qual versão da linguagem o pacote foi escrito, e `grizzly new` o preenche com a versão que você está usando. A regra é a mesma das dependências, que a próxima seção explica: `\"0.7\"` aceita qualquer `0.7.x`. Uma versão que não serve para o projeto para antes de olhar o código, com um erro só:"
+msgstr "Le champ `grizzly` dit pour quelle version du langage le paquet a été écrit, et `grizzly new` le remplit avec la version que vous utilisez. La règle est la même que pour les dépendances, que la section suivante explique : `\"0.7\"` accepte n'importe quelle `0.7.x`. Une version qui ne convient pas au projet s'arrête avant de regarder le code, avec une seule erreur :"
+
+#: src/ch14-modulos.md
+msgid ""
+"```console\n"
+"error[E0310]: this package needs Grizzly 0.9, and this is Grizzly 0.7.0\n"
+" --> probe/grizzly.toml:4:11\n"
+"  |\n"
+"4 | grizzly = \"0.9\"\n"
+"  |           ^^^^^\n"
+"  help: get a version it accepts at https://github.com/LeviGuilherme/grizzly/releases\n"
+"```"
+msgstr ""
+"```console\n"
+"error[E0310]: this package needs Grizzly 0.9, and this is Grizzly 0.7.0\n"
+" --> probe/grizzly.toml:4:11\n"
+"  |\n"
+"4 | grizzly = \"0.9\"\n"
+"  |           ^^^^^\n"
+"  help: get a version it accepts at https://github.com/LeviGuilherme/grizzly/releases\n"
+"```"
+
+#: src/ch14-modulos.md
+msgid "Sem esse campo, uma mudança da linguagem apareceria como uma lista de erros no seu código, e nenhum deles diria o motivo. O campo de uma dependência também vale: se ela pede outra versão, o erro aponta o arquivo de projeto dela."
+msgstr "Sans ce champ, un changement du langage apparaîtrait comme une liste d'erreurs dans votre code, et aucune n'en dirait la raison. Le champ d'une dépendance compte aussi : si elle demande une autre version, l'erreur montre son fichier de projet."
+
+#: src/ch14-modulos.md
+msgid "As dependências ficam no `grizzly.toml`, e as versões usadas, no `grizzly.lock`. O campo `grizzly` diz a versão da linguagem que o pacote pede."
+msgstr "Les dépendances sont dans `grizzly.toml`, et les versions utilisées, dans `grizzly.lock`. Le champ `grizzly` dit la version du langage que le paquet demande."
+
+#: src/ch26-concorrencia.md
+msgid "Outros programas: iniciar, conversar, encerrar. E o caminho do próprio programa"
+msgstr "D'autres programmes : les démarrer, leur parler, les arrêter. Et le chemin du programme lui-même"
+
+#: src/ch26-concorrencia.md
+msgid "Onde está o próprio programa"
+msgstr "Où se trouve le programme lui-même"
+
+#: src/ch26-concorrencia.md
+msgid "Um programa às vezes precisa de um arquivo que fica ao lado dele, como uma configuração de fábrica ou uma imagem. A pasta atual não serve para achá-lo, porque é a de quem chamou. `process.executable()` devolve o caminho do próprio programa:"
+msgstr "Un programme a parfois besoin d'un fichier placé à côté de lui, comme une configuration d'usine ou une image. Le dossier courant ne sert pas à le trouver, car c'est celui de l'appelant. `process.executable()` renvoie le chemin du programme lui-même :"
+
+#: src/ch26-concorrencia.md
+msgid "\"{path}\""
+msgstr "\"{path}\""
+
+#: src/ch26-concorrencia.md
+msgid "O caminho é absoluto, com os links simbólicos resolvidos. Quem responde é o sistema operacional, e não o nome com que o programa foi chamado, que quem chama escolhe. O texto vive até o fim do programa, e por isso a função não pede um alocador. O sistema é consultado uma vez, na primeira chamada, e todas as tarefas recebem a mesma resposta."
+msgstr "Le chemin est absolu, avec les liens symboliques résolus. C'est le système d'exploitation qui répond, et non le nom par lequel le programme a été appelé, que l'appelant choisit. Le texte vit jusqu'à la fin du programme, et la fonction ne demande donc pas d'allocateur. Le système est interrogé une fois, au premier appel, et toutes les tâches reçoivent la même réponse."
+
+#: src/ch26-concorrencia.md
+msgid "O erro é `process.Error.NotFound` se o arquivo foi apagado ou trocado enquanto o programa rodava, `process.Error.NotText` se o caminho não é um texto UTF-8 válido, e `process.Error.Other` para o resto. Use o caminho para achar arquivos, e não para decidir se algo é de confiança: o arquivo pode ser trocado logo depois da resposta."
+msgstr "L'erreur est `process.Error.NotFound` si le fichier a été supprimé ou remplacé pendant que le programme tournait, `process.Error.NotText` si le chemin n'est pas un texte UTF-8 valide, et `process.Error.Other` pour le reste. Utilisez le chemin pour trouver des fichiers, et non pour décider si quelque chose est digne de confiance : le fichier peut être remplacé juste après la réponse."
+
+#: src/ch34-comando.md
+msgid "`toolchain`"
+msgstr "`toolchain`"
+
+#: src/ch34-comando.md
+msgid "Baixa o compilador C do Grizzly, se ele não estiver instalado"
+msgstr "Télécharge le compilateur C de Grizzly, s'il n'est pas installé"
+
+#: src/ch34-comando.md
+msgid "O compilador C vem junto com o comando, e é ele que permite compilar para qualquer alvo sem instalar mais nada. A variável de ambiente `CC` escolhe outro. A seção `grizzly toolchain` diz o que acontece quando ele falta."
+msgstr "Le compilateur C est fourni avec la commande, et c'est lui qui permet de compiler pour n'importe quelle cible sans rien installer d'autre. La variable d'environnement `CC` en choisit un autre. La section `grizzly toolchain` dit ce qui se passe quand il manque."
+
+#: src/ch34-comando.md
+msgid "`grizzly toolchain`"
+msgstr "`grizzly toolchain`"
+
+#: src/ch34-comando.md
+msgid "Baixa o Clang desta versão do Grizzly para a pasta `toolchain` da instalação. O arquivo é conferido por um hash antes de ser aberto, e o Clang novo só toma o lugar do antigo depois de rodar. Se algo falha no caminho, a instalação fica como estava. Se o Clang certo já está lá, o comando diz isso e termina. O download usa o `curl` ou o `wget` do sistema."
+msgstr "Télécharge le Clang de cette version de Grizzly dans le dossier `toolchain` de l'installation. Le fichier est vérifié par un hachage avant d'être ouvert, et le nouveau Clang ne prend la place de l'ancien qu'après avoir tourné. Si quelque chose échoue en chemin, l'installation reste comme elle était. Si le bon Clang est déjà là, la commande le dit et se termine. Le téléchargement utilise le `curl` ou le `wget` du système."
+
+#: src/ch34-comando.md
+msgid "O comando procura um compilador C nesta ordem:"
+msgstr "La commande cherche un compilateur C dans cet ordre :"
+
+#: src/ch34-comando.md
+msgid "Suportado"
+msgstr "Pris en charge"
+
+#: src/ch34-comando.md
+msgid "A variável de ambiente `CC`"
+msgstr "La variable d'environnement `CC`"
+
+#: src/ch34-comando.md
+msgid "O Clang da instalação"
+msgstr "Le Clang de l'installation"
+
+#: src/ch34-comando.md
+msgid "`clang` no `PATH`"
+msgstr "`clang` dans le `PATH`"
+
+#: src/ch34-comando.md
+msgid "Só para quem compilou o Grizzly do código-fonte"
+msgstr "Seulement pour qui a compilé Grizzly depuis les sources"
+
+#: src/ch34-comando.md
+msgid "`gcc` e depois `cc` no `PATH`"
+msgstr "`gcc` puis `cc` dans le `PATH`"
+
+#: src/ch34-comando.md
+msgid "Com um compilador que não é suportado, cada compilação avisa qual está em uso. O `--fuzz` de `grizzly test` só funciona com o Clang. Se `CC` indica um programa que não roda, isso é um erro, e nenhum outro é tentado no lugar."
+msgstr "Avec un compilateur qui n'est pas pris en charge, chaque compilation avertit lequel est utilisé. L'option `--fuzz` de `grizzly test` ne fonctionne qu'avec Clang. Si `CC` désigne un programme qui ne tourne pas, c'est une erreur, et aucun autre n'est essayé à sa place."
+
+#: src/ch34-comando.md
+msgid "Sem nenhum compilador, `build`, `run` e `test` mostram os lugares em que procuraram. Num terminal, eles dizem o tamanho do download e perguntam se podem fazê-lo, e depois seguem com a compilação. Fora de um terminal, como na integração contínua, nada é perguntado, e o erro termina com o comando a rodar."
+msgstr "Sans aucun compilateur, `build`, `run` et `test` montrent les endroits où ils ont cherché. Dans un terminal, ils disent la taille du téléchargement et demandent s'ils peuvent le faire, puis poursuivent la compilation. Hors d'un terminal, comme en intégration continue, rien n'est demandé, et l'erreur se termine par la commande à lancer."
+
+#: src/ch34-comando.md
+msgid "A pasta `toolchain` só é baixada para um Grizzly instalado, nos sistemas em que ele traz o próprio Clang: Linux e Windows em x86_64, e macOS em arm64. Nos outros casos, a mensagem diz qual compilador instalar."
+msgstr "Le dossier `toolchain` n'est téléchargé que pour un Grizzly installé, sur les systèmes où il apporte son propre Clang : Linux et Windows en x86_64, et macOS en arm64. Dans les autres cas, le message dit quel compilateur installer."
+
+#: src/ch34-comando.md
+msgid "O `grizzly.toml` fica na raiz do pacote. Um nome de campo que o comando não conhece é um erro, e não é ignorado. Os erros do arquivo de projeto e do `grizzly.lock` têm o código `E0306` e apontam a linha em que estão. Quando o campo `grizzly` pede outra versão, só esse erro aparece, porque os outros campos podem ser dela."
+msgstr "Le fichier `grizzly.toml` se trouve à la racine du paquet. Un nom de champ que la commande ne connaît pas est une erreur, et n'est pas ignoré. Les erreurs du fichier de projet et de `grizzly.lock` ont le code `E0306` et montrent la ligne où elles se trouvent. Quand le champ `grizzly` demande une autre version, seule cette erreur apparaît, car les autres champs peuvent venir d'elle."
+
+#: src/ch34-comando.md
+msgid "`grizzly`"
+msgstr "`grizzly`"
+
+#: src/ch34-comando.md
+msgid "A versão do Grizzly de que o pacote precisa, em dois ou três números. `\"0.7\"` aceita qualquer `0.7.x`. Outra versão é o erro `E0310`. Sem o campo, qualquer versão serve"
+msgstr "La version de Grizzly dont le paquet a besoin, en deux ou trois nombres. `\"0.7\"` accepte n'importe quelle `0.7.x`. Une autre version est l'erreur `E0310`. Sans le champ, toute version convient"
+
+#: src/ap-c-erros.md
+msgid "`E0310`"
+msgstr "`E0310`"
+
+#: src/ap-c-erros.md
+msgid "Um pacote que pede outra versão do Grizzly"
+msgstr "Un paquet qui demande une autre version de Grizzly"
+
+#: src/ch12-erros.md
+msgid "Quando há mais de um `defer`, eles rodam na ordem inversa em que foram escritos, e o último agendado é o primeiro a rodar. Um trap não executa os `defer`: depois de um defeito, o programa para onde está. A exceção são as tarefas dos grupos supervisionados, do Capítulo 26."
+msgstr "Quand il y a plusieurs `defer`, ils s'exécutent dans l'ordre inverse de celui où ils ont été écrits, et le dernier programmé est le premier à s'exécuter. Un trap n'exécute pas les `defer` : après un défaut, le programme s'arrête là où il est. L'exception est celle des tâches des groupes supervisés, au Chapitre 26."
+
+#: src/ch24-pools.md
+msgid "Um trap não roda nenhum `drop`, como não roda nenhum `defer`. O programa para onde está. A exceção são as tarefas dos grupos supervisionados, do Capítulo 26."
+msgstr "Un trap n'exécute aucun `drop`, comme il n'exécute aucun `defer`. Le programme s'arrête là où il est. L'exception est celle des tâches des groupes supervisés, au Chapitre 26."
+
+#: src/ch26-concorrencia.md
+msgid "Um grupo criado com `task.supervised()` tem um tipo próprio, `task.Supervised`, e funciona assim:"
+msgstr "Un groupe créé avec `task.supervised()` a son propre type, `task.Supervised`, et fonctionne ainsi :"
+
+#: src/ch26-concorrencia.md
+msgid "Quando uma tarefa de um grupo supervisionado gera um trap, só ela termina. A mensagem do trap é escrita como sempre, e o resto do programa continua. Tudo o que era dela é encerrado como se ela tivesse retornado: os `defer` e os `drop` rodam, do último para o primeiro, e as pontas de canal se fecham. Um grupo que ela tivesse criado para de rodar antes de ela terminar."
+msgstr "Quand une tâche d'un groupe supervisé provoque un trap, elle seule se termine. Le message du trap est écrit comme toujours, et le reste du programme continue. Tout ce qui était à elle se termine comme si elle avait retourné : les `defer` et les `drop` s'exécutent, du dernier au premier, et ses extrémités de canal se ferment. Un groupe qu'elle aurait créé cesse de s'exécuter avant qu'elle ne se termine."
+
+#: src/ch26-concorrencia.md
+msgid "`workers.failed()` entrega um `task.Failure`, com o tipo do trap em `kind`, o arquivo em `file` e a linha em `line`, e o programa decide. Aqui ele cria um sensor novo. A ponta `spare`, que `main` não usa para enviar, mantém o canal aberto entre um sensor e outro: sem ela, o canal terminaria com o sensor que falhou, e o `select` poderia sair do laço antes de saber da falha. As falhas esperam em fila, na ordem em que aconteceram, e `join` não reclama das que ninguém pediu."
+msgstr "`workers.failed()` donne un `task.Failure`, avec le type du trap dans `kind`, le fichier dans `file` et la ligne dans `line`, et le programme décide. Ici, il crée un nouveau capteur. L'extrémité `spare`, que `main` n'utilise pas pour envoyer, garde le canal ouvert entre un capteur et le suivant : sans elle, le canal se terminerait avec le capteur qui a échoué, et le `select` pourrait sortir de la boucle avant de connaître l'échec. Les échecs attendent dans une file, dans l'ordre où ils se sont produits, et `join` ne se plaint pas de ceux que personne n'a demandés."
+
+#: src/ch26-concorrencia.md
+msgid "Fora de um `select`, `failed()` espera a próxima falha, e devolve `none` quando todas as tarefas do grupo terminaram. Um laço junta todas as falhas de um trabalho dividido:"
+msgstr "En dehors d'un `select`, `failed()` attend l'échec suivant, et donne `none` quand toutes les tâches du groupe sont terminées. Une boucle rassemble tous les échecs d'un travail divisé :"
+
+#: src/ch26-concorrencia.md
+msgid "\"{info.kind} na linha {info.line}\""
+msgstr "\"{info.kind} à la ligne {info.line}\""
+
+#: src/ch26-concorrencia.md
+msgid "\"{failures} de 4 falharam\""
+msgstr "\"{failures} sur 4 ont échoué\""
+
+#: src/ch26-concorrencia.md
+msgid "Dois traps param o programa mesmo num grupo supervisionado. Um é `stack`: uma pilha que acabou não tem lugar para rodar os `drop`. O outro é `deadlock`, que é um defeito do grupo, e não de uma tarefa. Um trap dentro de um `drop` ou de um `defer` que roda por causa de outro trap também para tudo."
+msgstr "Deux traps arrêtent le programme même dans un groupe supervisé. L'un est `stack` : une pile épuisée n'a pas la place d'exécuter les `drop`. L'autre est `deadlock`, qui est un défaut du groupe, et non d'une tâche. Un trap dans un `drop` ou dans un `defer` qui s'exécute à cause d'un autre trap arrête aussi tout."
+
+#: src/ch26-concorrencia.md
+msgid "Saber o que cada tarefa possui tem um preço, pago só pelo programa que chama `task.supervised()`: cada valor com `Drop` entra numa lista enquanto existe. Na maior parte dos programas a diferença não aparece. Num laço que só enche listas ela pode chegar a um décimo do tempo."
+msgstr "Savoir ce que possède chaque tâche a un prix, payé seulement par le programme qui appelle `task.supervised()` : chaque valeur avec `Drop` entre dans une liste tant qu'elle existe. Dans la plupart des programmes, la différence ne se voit pas. Dans une boucle qui ne fait que remplir des listes, elle peut atteindre un dixième du temps."
+
+#: src/ch26-concorrencia.md
+msgid "A detecção é por grupo. Um grupo travado é encontrado mesmo que o resto do programa continue trabalhando. Se quem criou o grupo não está no `join`, a linha do trap é a que criou o grupo."
+msgstr "La détection se fait par groupe. Un groupe bloqué est trouvé même si le reste du programme continue de travailler. Si celui qui a créé le groupe n'est pas dans le `join`, la ligne du trap est celle qui a créé le groupe."
+
+#: src/ch26-concorrencia.md
+msgid "O escalonador só acusa o que tem certeza de que não anda mais. Uma tarefa que ainda pode ser acordada por outra que roda, por um tempo ou por uma entrada não é um `deadlock`, e por isso alguns grupos travados só são encontrados quando o programa inteiro para. O caso mais comum é o de uma tarefa que espera uma trava."
+msgstr "L'ordonnanceur n'accuse que ce dont il est certain qu'il n'avancera plus. Une tâche qui peut encore être réveillée par une autre qui s'exécute, par un délai ou par une entrée n'est pas un `deadlock`, et c'est pourquoi certains groupes bloqués ne sont trouvés que lorsque le programme entier s'arrête. Le cas le plus courant est celui d'une tâche qui attend un verrou."
+
+#: src/ch26-concorrencia.md
+msgid "Cada execução do comando começa por outra semente, e assim a integração contínua procura em ordens novas a cada vez. Um teste que não usa tarefas roda uma vez só. As ordens são sorteadas: mil delas sem falha são uma boa notícia, e não uma prova."
+msgstr "Chaque exécution de la commande commence par une autre graine, et ainsi l'intégration continue cherche à chaque fois dans de nouveaux ordres. Un test qui n'utilise pas de tâches s'exécute une seule fois. Les ordres sont tirés au hasard : mille d'entre eux sans échec sont une bonne nouvelle, et non une preuve."
+
+#: src/ch26-concorrencia.md
+msgid "Nesses testes as tarefas rodam uma de cada vez, e o relógio é de mentira. Quando todas esperam, ele salta para o próximo instante que alguém espera, e um teste com `task.sleep(time.s(30))` termina na hora. O que vem de fora do programa, como a leitura de um arquivo, continua no tempo real. Sem `--schedules` nem `--seed`, o relógio é o de verdade."
+msgstr "Dans ces tests, les tâches s'exécutent une à la fois, et l'horloge est fictive. Quand toutes attendent, elle saute au prochain instant que quelqu'un attend, et un test avec `task.sleep(time.s(30))` se termine aussitôt. Ce qui vient de l'extérieur du programme, comme la lecture d'un fichier, reste en temps réel. Sans `--schedules` ni `--seed`, l'horloge est la vraie."
+
+#: src/ch26-concorrencia.md
+msgid "Num grupo supervisionado, o trap de uma tarefa encerra só ela, com os seus `defer` e `drop`, e quem criou o grupo decide o que fazer."
+msgstr "Dans un groupe supervisé, le trap d'une tâche ne termine qu'elle, avec ses `defer` et ses `drop`, et celui qui a créé le groupe décide quoi faire."
+
+#: src/ch34-comando.md
+msgid "Repete a ordem de tarefas que fez um teste falhar. Não se combina com `--schedules`, `--list` nem `--fuzz`"
+msgstr "Répète l'ordre des tâches qui a fait échouer un test. Ne se combine pas avec `--schedules`, `--list` ni `--fuzz`"
+
+#: src/ap-c-erros.md
+msgid "`E0513`"
+msgstr "`E0513`"
+
+#: src/ap-c-erros.md
+msgid "Um `spawn` num grupo supervisionado"
+msgstr "Un `spawn` dans un groupe supervisé"
+
+#: src/ch26-concorrencia.md
+msgid "Enquanto uma tarefa espera uma trava, a thread dela roda outras. Uma trava que fica livre é de quem a pedir primeiro, e uma tarefa que já está rodando pode passar na frente de quem espera, porque acordar a outra leva tempo. Isso tem um limite: quem espera há mais de 1 ms recebe a trava antes de todos, e assim ninguém espera para sempre. `workers.stop()` não interrompe essa espera, porque `lock` sempre roda a closure e não tem como dizer que desistiu. Isso não costuma importar: uma trava é segurada por pouco tempo. Esperar um canal ou dormir de dentro da closure é permitido, e faz todos os outros esperarem junto."
+msgstr "Pendant qu'une tâche attend un verrou, son thread en exécute d'autres. Un verrou qui se libère est à qui le demande le premier, et une tâche déjà en cours d'exécution peut passer devant celle qui attend, car réveiller l'autre prend du temps. Il y a une limite : celle qui attend depuis plus de 1 ms reçoit le verrou avant toutes les autres, et ainsi personne n'attend indéfiniment. `workers.stop()` n'interrompt pas cette attente, car `lock` exécute toujours le closure et n'a aucun moyen de dire qu'il a abandonné. Cela importe rarement : un verrou est tenu peu de temps. Attendre un canal ou dormir à l'intérieur du closure est permis, et fait attendre toutes les autres."
+
+#: src/ch12-erros.md
+msgid "O compilador prova que muitas conferências nunca vão falhar, e as tira do programa. As que sobram são os lugares em que um trap ainda é possível. Você pode pedir a lista com `grizzly check --traps`."
+msgstr "Le compilateur prouve que de nombreuses vérifications n'échoueront jamais et les supprime du programme. Celles qui restent sont les endroits où un trap est encore possible. Vous pouvez demander la liste avec `grizzly check --traps`."
+
+#: src/ch12-erros.md
+msgid "O comando recebe um arquivo ou uma pasta. O programa do Capítulo 11 é um arquivo só, e para ele o comando é `grizzly check --traps config-reader.grz`. Uma pasta precisa ter um `main.grz`: o compilador começa por ele e confere também os módulos que o programa importa. Um arquivo da pasta que nenhum módulo do programa importa não faz parte dele, e fica fora da lista. De dentro da pasta, um ponto basta: `grizzly check --traps .`. No exemplo, `config-reader` é uma pasta, com o mesmo leitor dividido em mais de um arquivo, como o Capítulo 13 vai ensinar:"
+msgstr "La commande reçoit un fichier ou un dossier. Le programme du chapitre 11 est un seul fichier, et pour lui la commande est `grizzly check --traps config-reader.grz`. Un dossier doit contenir un `main.grz` : le compilateur commence par lui et vérifie aussi les modules que le programme importe. Un fichier du dossier qu'aucun module du programme n'importe n'en fait pas partie, et reste hors de la liste. Depuis l'intérieur du dossier, un point suffit : `grizzly check --traps .`. Dans l'exemple, `config-reader` est un dossier, avec le même lecteur divisé en plusieurs fichiers, comme le chapitre 13 l'enseignera :"
+
+#: src/ap-e-gramatica.md
+msgid "As regras do significado estão sendo escritas uma a uma na [especificação da linguagem](../spec/index.html), em inglês, cada uma com o capítulo de onde vem e os testes que a provam. Onde ela e este livro discordarem, vale o livro."
+msgstr "Les règles du sens s'écrivent une à une dans la [spécification du langage](../spec/index.html), en anglais, chacune avec le chapitre dont elle vient et les tests qui la prouvent. Là où elle et ce livre ne sont pas d'accord, c'est le livre qui a raison."

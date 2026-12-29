@@ -1,0 +1,19 @@
+// Rule 23: a wait in a channel has two results.
+//
+// expect-error: E0213 @ 14
+// expect-error: E0213 @ 17
+// expect-errors: 2
+import std.sync: Channel, Receiver, Sender;
+
+void main() {
+    Channel<u32, 1> ch = {};
+    Sender<u32> output = ch.sender();
+    Receiver<u32> input = ch.receiver();
+    select {
+        // Nobody may receive any more.
+        case output.send(1) {}
+    }
+    select {
+        case input.receive() is some v { assert(v == 1); }
+    }
+}

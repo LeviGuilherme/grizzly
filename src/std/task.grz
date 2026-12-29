@@ -1,0 +1,172 @@
+//! Tasks (`import std.task;`, Chapters 25 and 26).
+//!
+//! A task is a function that runs at the same time as the others, with a
+//! stack of its own. Each one belongs to a group, and the group must reach
+//! `join`, which waits for all of them.
+
+import std.mem;
+import std.time;
+
+/// Which task runs first when a processor is free (Chapter 26).
+pub enum Priority {
+    Low,
+    Normal,
+    High,
+}
+
+/// What `start` runs: the task owns the value, and calls `run`.
+pub interface Job {
+    /// The work of the task. The value ends when `run` returns.
+    void run(Self job);
+}
+
+/// A set of tasks. It is made by `task.group()` or `task.group_in(alloc)` and must reach `join`.
+pub ref struct Group : Linear {
+    usize raw;
+
+    /// Creates a task that runs `work`. The variables the closure uses are
+    /// lent until `join`; a name in brackets goes with the task.
+    pub void spawn<F: void fn()>(ref Self group, F work) {
+        mem.task_start(group.raw, work, 1);
+    }
+
+    /// Creates a task that owns `job` and calls `job.run()`.
+    pub void start<J: Job>(ref Self group, J job) {
+        mem.task_start(group.raw, job, 1);
+    }
+
+    /// Creates a task as `start` does. When a processor is free, a task of
+    /// higher priority runs first.
+    pub void start_at<J: Job>(ref Self group, Priority priority, J job) {
+        i32 rank = 1;
+        if (priority == Priority.Low) {
+            rank = 0;
+        } else if (priority == Priority.High) {
+            rank = 2;
+        }
+        mem.task_start(group.raw, job, rank);
+    }
+
+    /// Creates a task as `spawn` does, with the size of its stack in bytes,
+    /// a constant (Chapter 26). When the compiler can calculate the stack and
+    /// it needs more, the program does not build.
+    pub void spawn_sized<F: void fn()>(ref Self group, usize bytes, F work) {
+        mem.task_start(group.raw, work, 1, bytes);
+    }
+
+    /// Creates a task as `start` does, with the size of its stack.
+    pub void start_sized<J: Job>(ref Self group, usize bytes, J job) {
+        mem.task_start(group.raw, job, 1, bytes);
+    }
+
+    /// Asks the tasks of the group, and those of the groups they made, to
+    /// end: `task.stopping()` is `true` for them, and they no longer wait.
+    pub void stop(ref Self group) {
+        mem.task_stop(group.raw);
+    }
+
+    /// Waits for every task of the group, which ends here.
+    pub void join(Self group) {
+        mem.task_join(group.raw);
+    }
+}
+
+/// A group with no tasks yet.
+pub Group group() {
+    return { .raw = mem.task_group() };
+}
+
+/// A group with no tasks yet. Each stack has the size its task needs, in the
+/// memory of `alloc`, which is lent until `join`.
+pub Group group_in(const ref dyn mem.Allocator alloc) {
+    return { .raw = mem.task_group_in(alloc) };
+}
+
+/// A task that a trap ended: what the trap was, and where it happened.
+pub ref struct Failure {
+    /// The name of the trap, as in its message: `bounds`, `panic`. For an
+    /// `assert` that is false it is `assert`.
+    pub str kind;
+    /// The file of the program.
+    pub str file;
+    /// The line in the file.
+    pub u32 line;
+}
+
+/// A group in which a trap ends only the task it happened in. It is made by
+/// `task.supervised()` and must reach `join`. Its tasks own what they use, so
+/// it has no `spawn`.
+pub ref struct Supervised : Linear {
+    usize raw;
+
+    /// Creates a task that owns `job` and calls `job.run()`.
+    pub void start<J: Job>(ref Self group, J job) {
+        mem.task_start(group.raw, job, 1);
+    }
+
+    /// Creates a task as `start` does. When a processor is free, a task of
+    /// higher priority runs first.
+    pub void start_at<J: Job>(ref Self group, Priority priority, J job) {
+        i32 rank = 1;
+        if (priority == Priority.Low) {
+            rank = 0;
+        } else if (priority == Priority.High) {
+            rank = 2;
+        }
+        mem.task_start(group.raw, job, rank);
+    }
+
+    /// Creates a task as `start` does, with the size of its stack in bytes.
+    pub void start_sized<J: Job>(ref Self group, usize bytes, J job) {
+        mem.task_start(group.raw, job, 1, bytes);
+    }
+
+    /// Waits for the next task that a trap ended: also a case of `select`.
+    /// Gives `none` when every task of the group is over.
+    pub Failure? failed(ref Self group) {
+        Failure? held = none;
+        mem.task_failed(group.raw, &held);
+        return held;
+    }
+
+    /// Asks the tasks of the group, and those of the groups they made, to
+    /// end, as `stop` of a `Group` does.
+    pub void stop(ref Self group) {
+        mem.task_stop(group.raw);
+    }
+
+    /// Waits for every task of the group, which ends here. The failures that
+    /// nobody asked for go with it.
+    pub void join(Self group) {
+        mem.task_join(group.raw);
+    }
+}
+
+/// A supervised group with no tasks yet.
+pub Supervised supervised() {
+    return { .raw = mem.task_supervised() };
+}
+
+/// Whether the group of this task was asked to stop. In `main` it is always
+/// `false`.
+pub bool stopping() {
+    return mem.task_stopping();
+}
+
+/// Waits until the group of this task is asked to stop: a case of `select`.
+pub void stopped() {
+    while (!stopping()) {
+        mem.task_sleep(0, u64.max);
+    }
+}
+
+/// The task does nothing for this long. Others run in its place.
+pub void sleep(time.Duration duration) {
+    time.Timer timer = time.timer(duration);
+    timer.done();
+}
+
+/// Lets the other tasks run before this one goes on.
+pub void yield() {
+    mem.task_yield();
+}

@@ -329,7 +329,7 @@ fn every_rename_keeps_the_program_right() {
     #[rustfmt::skip]
     const FIXED: &[&str] = &[
         "main", "eq", "less", "hash", "show", "add", "sub", "mul", "allocate", "grow",
-        "release", "free", "next", "drop",
+        "release", "free", "next", "drop", "run",
     ];
     each(&programs(RIGHT, true), |file, path| {
         let mut p = Program::open(path);
@@ -533,6 +533,28 @@ fn a_broken_program_is_answered() {
         p.client.stop();
         out
     });
+}
+
+/// A name bound inside an argument that is only tried, to find the types of
+/// a generic call, is forgotten with its local (BUG-073).
+#[test]
+fn a_name_bound_in_a_tried_argument_is_forgotten() {
+    let path = root().join("tests/etapa-7/trap/t20_a_stuck_supervised_group.grz");
+    let mut p = Program::open(&path);
+    let text = p.text.clone();
+    let a = text
+        .find("reader);\n    while (workers.failed() is some info)")
+        .unwrap();
+    let b = a + "reader);\n    w".len();
+    let edited = format!("{}{}", &text[..a], &text[b..]);
+    p.client.change(&p.uri.clone(), &edited);
+    let got = p.ask("completion", &edited, a, None);
+    p.client.stop();
+    assert!(
+        got.get("error").is_none(),
+        "{:?}",
+        got.get("error").map(|e| str_of(e, "message"))
+    );
 }
 
 /// The editor shows the errors `grizzly check` gives.

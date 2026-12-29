@@ -1,0 +1,190 @@
+// The service of the round (ADR-0030): it reads requests until the input ends,
+// shares them among tasks that may fail, and goes on. tests/integration/load.py
+// keeps it busy for minutes and holds it to its answers, its memory and its
+// threads.
+//
+//     sum <n>      the sum of the numbers from 1 to n, kept in a map and a list
+//     words <text> how many words the text has, and the longest one
+//     fail <n>     a trap in the task that takes it: 1 / 0
+//     bad          a line the service does not know
+//
+// Each line gets one answer, `<line number> <answer>`, in any order. The task
+// that traps leaves `failed <kind>`, and another one takes its place.
+
+import std.io;
+import std.list: List;
+import std.map: Map;
+import std.mem;
+import std.sync: Atomic, Channel, Mutex, Receiver, Sender;
+import std.task;
+import std.text: Text;
+import std.time;
+
+const usize WORKERS = 4;
+
+/// The requests that were answered, by any task.
+Atomic<u64> answered = {};
+Mutex<Text<32>> longest = {};
+
+enum Reply {
+    Answer(u64 line, Text answer),
+    End(u64 lines),
+}
+
+struct Request {
+    u64 line;
+    Text words;
+}
+
+struct Reader : task.Job {
+    Sender<Request> requests;
+    Sender<Reply> replies;
+
+    void run(Self reader) {
+        u8[256] buffer = {};
+        u64 lines = 0;
+        while (true) {
+            str line = io.read_line(&buffer);
+            if (line.len() == 0) {
+                break;
+            }
+            lines += 1;
+            Text words = text.new(mem.heap);
+            try words.append(line) else {
+                panic("no memory");
+            }
+            Request request = { .line = lines, .words = words };
+            if (!reader.requests.send(request)) {
+                return;
+            }
+        }
+        _ = reader.replies.send(Reply.End(lines));
+    }
+}
+
+struct Worker : task.Job {
+    Receiver<Request> requests;
+    Sender<Reply> replies;
+
+    void run(Self worker) {
+        while (true) {
+            Request request = worker.requests.receive() else {
+                return;
+            }
+            Text out = text.new(mem.heap);
+            try answer(request.words, &out) else {
+                panic("no memory");
+            }
+            _ = answered.add(1);
+            if (!worker.replies.send(Reply.Answer(request.line, out))) {
+                return;
+            }
+        }
+    }
+}
+
+void!mem.Error answer(str line, ref Text out) {
+    if (line.strip_prefix("sum ") is some n) {
+        try out.format("{}", try sum(number(n)));
+    } else if (line.strip_prefix("words ") is some words) {
+        try count(words, &out);
+    } else if (line.strip_prefix("fail ") is some n) {
+        // What this task made goes with it.
+        List<u64> lost = list.new(mem.heap);
+        try lost.push(1);
+        try out.format("{}", 1 / number(n));
+    } else {
+        try out.append("unknown");
+    }
+}
+
+u32 number(str text) {
+    u32 n = try u32.parse(text) else 0;
+    return n;
+}
+
+/// The long way, so that the heap has work: the numbers in a list, and the ones
+/// of each remainder in a map.
+u64!mem.Error sum(u32 n) {
+    List<u32> numbers = list.new(mem.heap);
+    Map<u32, u64> parts = map.new(mem.heap);
+    for (i in 1..n + 1) {
+        try numbers.push(i);
+    }
+    for (i in numbers) {
+        u64 before = parts.get(i % 7) else 0;
+        try parts.put(i % 7, before + i);
+    }
+    u64 total = 0;
+    for (part in parts) {
+        total += part.value;
+    }
+    return total;
+}
+
+void!mem.Error count(str words, ref Text out) {
+    usize many = 0;
+    for (word in words.words()) {
+        many += 1;
+        longest.lock(l => {
+            if (word.len() > l.len()) {
+                l.clear();
+                try l.append(word) else {}
+            }
+        });
+    }
+    try out.format("{many}");
+}
+
+void main() {
+    Channel<Request, 16> requests = {};
+    Channel<Reply, 16> replies = {};
+    // Ends of its own: the channels go on between a task and the next.
+    Receiver<Request> left = requests.receiver();
+    Sender<Reply> spare = replies.sender();
+    Receiver<Reply> input = replies.receiver();
+
+    task.Supervised workers = task.supervised();
+    Reader reader = { .requests = requests.sender(), .replies = replies.sender() };
+    workers.start(reader);
+    for (_ in 0..WORKERS) {
+        Worker worker = { .requests = requests.receiver(), .replies = replies.sender() };
+        workers.start(worker);
+    }
+
+    u64 done = 0;
+    u64 failures = 0;
+    // How many lines came, known when the input ends.
+    u64 lines = u64.max;
+    time.Ticker second = time.ticker(time.s(1));
+    u64 seconds = 0;
+    while (done < lines) {
+        select {
+            case input.receive() is some reply {
+                switch (reply) {
+                    case Reply.Answer(line, answer) {
+                        io.println("{line} {answer}");
+                        done += 1;
+                    }
+                    case Reply.End(all): lines = all;
+                }
+            } else {
+                break;
+            }
+            case workers.failed() is some info {
+                io.println("failed {info.kind}");
+                done += 1;
+                failures += 1;
+                Worker worker = { .requests = requests.receiver(), .replies = replies.sender() };
+                workers.start(worker);
+            }
+            case second.tick() {
+                seconds += 1;
+            }
+        }
+    }
+    workers.stop();
+    workers.join();
+    Text<32> word = longest.lock(l => l);
+    io.println("end: {done} lines, {} answers, {failures} failures, {seconds} s, {word}", answered.get());
+}

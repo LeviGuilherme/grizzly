@@ -1,0 +1,15 @@
+// Rules 1 and 16: an atomic is never copied, and a global never moves.
+//
+// expect-error: E0503 @ 14
+// expect-errors: 1
+import std.sync: Atomic;
+
+Atomic<u32> total = {};
+
+void main() {
+    Atomic<u32> a = {};
+    a.set(3);
+    Atomic<u32> b = a;
+    assert(b.get() == 3);
+    Atomic<u32> c = total;
+}

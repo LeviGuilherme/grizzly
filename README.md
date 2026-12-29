@@ -2,17 +2,18 @@
 
 # Grizzly
 
-Grizzly is a systems programming language written like C and checked like Rust, for people who want C's control without its undefined behaviour.
+Grizzly is a C-like systems programming language, as fast and light as C and as safe and robust as Rust, for people who want C's control without its undefined behaviour. If you write C, C++, C#, Java, Go or JavaScript, you already read Grizzly: declarations, operators, control flow, structs and functions are written as in C, with no macros and no headers, and the new rules are few.
 
 The compiler translates Grizzly to C11 and calls a C compiler, so a program runs wherever C runs. Every integer calculation, index and conversion is checked: a mistake stops the program with a message that names the Grizzly file and line, instead of silently producing a wrong result.
 
-**Documentation**: [*The Grizzly Language*](https://leviguilherme.github.io/grizzly/), the book that teaches and defines the language, in Portuguese, English, French and Spanish ([book being written](https://leviguilherme.github.io/grizzly/dev/)).
+**Documentation**: [*The Grizzly Language*](https://leviguilherme.github.io/grizzly/), the book that teaches and defines the language, in Portuguese, English, French and Spanish ([book being written](https://leviguilherme.github.io/grizzly/dev/)), and the [specification](https://leviguilherme.github.io/grizzly/dev/spec/), its rules one by one with the tests that prove them, written stage by stage.
 
 ## Features
 
 - Fixed-width integers (`i8` to `i64`, `u8` to `u64`, `usize`), `f32`, `f64` and `bool`, with no implicit narrowing.
 - Overflow, division by zero, out-of-range indexes and conversions stop the program with a trap; `wrap(...)` and `sat(...)` choose wrapping or saturating arithmetic where it is wanted.
 - Bits read and changed by name, with checked positions: `x.bit(3)`, `x.with_bit(3, true)`, `x.field(4, 3)`, `x.with_field(4, 3, 5)`.
+- Bits counted by one instruction of the processor, with an answer for every value: `x.trailing_zeros()`, `x.leading_zeros()`, `x.count_ones()`.
 - Functions, `if`, `while`, `for` over ranges and over the elements of arrays, arrays and structs.
 - Slices and text (`u8[]`, `str`, `a[i..j]`), with checked positions; checks proven unnecessary are left out. A `str` is always valid UTF-8: a cut in the middle of a letter stops the program, or does not compile when the text is constant, and `str.from_utf8`, `str.utf8_prefix` and `s.fit(n)` make one from bytes or from a size.
 - `ref` and `const ref` parameters, marked with `&` at the call when the function changes the argument, and references to one value as results and locals (`ref Sensor top = busiest(&sensors);`, `ref? V` when it may be missing).
@@ -40,7 +41,60 @@ The compiler translates Grizzly to C11 and calls a C compiler, so a program runs
 - `grizzly fmt`, the one style of the language, which keeps comments and the author's line breaks.
 - Tools that read the compiler: diagnostics and traps as JSON Lines with the edits that fix them (`--format json`), `grizzly help <code>` for every error code, `grizzly fix`, `--watch`, `check --traps` (the checks the compiler could not prove), `grizzly doc` with examples that run as tests, and `grizzly lsp`, the language server.
 
-The language is being built stage by stage, following the book; today the compiler covers Chapters 1 to 18 and 21 to 24, the packages of Chapter 14, the tests of Chapter 20 that a single program can use, `grizzly fmt` and the tools of Chapter 34. See `docs/ROADMAP.md`.
+The language is being built stage by stage, following the book; today the compiler covers Chapters 1 to 18 and 21 to 27, the packages of Chapter 14, the tests of Chapter 20 that a single program can use, `grizzly fmt` and the tools of Chapter 34. See `docs/ROADMAP.md`.
+
+## How Grizzly compares
+
+Grizzly aims to be as fast and light as C and as safe and robust as Rust, and it is measured in public. At the end of every stage the same programs and the same classic defects are written in Grizzly, C, C++, Rust, Go and Blood, built and run the same way, and the report is committed as it is. These are the tables of the latest one, [v0.7.0](bench/results/v0.7.0-evaluation.md), on Linux; <!-- readme-ok --> the report also has memory, executable size, start-up, build time and the list of weak points with their causes.
+
+Time of each program as a ratio to C (lower is faster; every check of Grizzly is on):
+
+| Program | C | Grizzly | C++ | Rust | Rust, overflow checked | Go | Blood |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `generic_queue` | 1.00 | 0.96 | 0.97 | 1.03 | 0.96 | 3.07 | 1.38 |
+| `graph` | 1.00 | 0.95 | 1.35 | 1.07 | 1.08 | 1.12 | 0.96 |
+| `hailstone` | 1.00 | 1.00 | 1.01 | 1.00 | 1.62 | 1.42 | 1.57 |
+| `iter_chain` | 1.00 | 0.27 | 0.53 | 0.61 | 0.70 | 1.06 | 1.00 |
+| `letters` | 1.00 | 1.00 | 1.28 | 0.85 | 1.08 | 1.72 | 2.88 |
+| `list_ops` | 1.00 | 1.42 | 1.51 | 1.42 | 1.71 | 1.75 | 7.26 |
+| `loop_proven` | 1.00 | 1.00 | 1.00 | 1.07 | 1.07 | 6.42 | 0.97 |
+| `loop_runtime` | 1.00 | 1.00 | 1.00 | 1.29 | 1.30 | 2.62 | 0.98 |
+| `map_lookup` | 1.00 | 0.15 | 0.83 | 0.77 | 0.76 | 1.30 | 0.18 |
+| `modules` | 1.00 | 0.61 | 1.20 | 0.61 | 0.95 | 0.85 | 0.96 |
+| `print_heavy` | 1.00 | 0.86 | 1.02 | 0.88 | 1.25 | 1.43 | 1.13 |
+| `probe` | 1.00 | 0.68 | 1.32 | 0.71 | 0.77 | 0.74 | 0.74 |
+| `registry` | 1.00 | 0.64 | 1.40 | 0.96 | 0.98 | 1.08 | 1.00 |
+| `ring_buffer` | 1.00 | 0.93 | 1.00 | 0.82 | 0.98 | 2.68 | 0.97 |
+| `text_build` | 1.00 | 0.45 | 0.77 | 0.61 | 0.61 | 0.50 | 0.34 |
+| `text_parts` | 1.00 | 1.43 | 1.18 | 1.65 | 1.70 | 1.80 | 3.27 |
+
+Grizzly is at C's time or under it in 14 of the 16 programs and behind in `text_parts` and `list_ops`. Its executables are 1 to 10 KB larger than C's. The goal is equality with C and Rust on every program.
+
+Time of the programs with tasks as a ratio to Go; a program that Blood cannot express has no number:
+
+| Program | Go | Grizzly | Blood |
+| --- | --- | --- | --- |
+| `counter_server` | 1.00 | 0.76 | 0.65 |
+| `sensor_pipeline` | 1.00 | 0.86 | 1.33 |
+| `task_idle` | 1.00 | 1.37 | - |
+| `task_ping` | 1.00 | 0.70 | 1.29 |
+| `task_start` | 1.00 | 0.67 | 1.26 |
+| `task_workers` | 1.00 | 0.72 | 1.16 |
+
+What happens to a program with a classic defect (`compile`: refused by the compiler; `run, line`: stopped at run time, naming the line; `run`: stopped without naming it; `silent`: the program went on):
+
+| Defect | C | Grizzly | C++ | Rust | Rust, overflow checked | Go | Blood |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| data_race | silent | compile | silent | compile | compile | silent | compile |
+| div_zero | run | run, line | run | run, line | run, line | run, line | run, line |
+| index | silent | run, line | silent | run, line | run, line | run, line | run, line |
+| narrowing | silent | compile | silent | compile | compile | compile | compile |
+| null | silent | compile | silent | run, line | run, line | run, line | compile |
+| overflow | silent | run, line | silent | silent | run, line | silent | run, line |
+| uninitialized | silent | compile | silent | compile | compile | silent | compile, other line |
+| use_after_free | silent | compile | run | compile | compile | silent | compile |
+
+To run it again: `python3 bench/evaluate.py` ([bench/README.md](bench/README.md)).
 
 ## Requirements
 
@@ -151,13 +205,13 @@ Every release attaches `grizzly-<version>.vsix`, which colors Grizzly code in VS
 
 | Variable | Default | Effect |
 | --- | --- | --- |
-| `CC` | Grizzly's Clang (`~/.grizzly/toolchain`), else `clang` on the `PATH` | Another C compiler to call, without support; Grizzly warns when it is set |
+| `CC` | Grizzly's Clang (`~/.grizzly/toolchain`), else `clang`, `gcc` or `cc` on the `PATH` | Another C compiler to call, without support; Grizzly warns when it is set |
 | `GRIZZLY_HOME` | `~/.grizzly` (`%LOCALAPPDATA%\grizzly` on Windows) | Where the cache of Git dependencies is kept, in `cache/` |
 | `GRIZZLY_CFLAGS` | empty | Extra flags for the C compiler, added after `-std=c11 -g -O0` (or `-std=c11 -O2` with `--release`) |
 
 ## Troubleshooting
 
-- **`no C compiler found`**: install Grizzly with `install.sh` or the `setup.exe`, which bring its Clang; `grizzly --version` shows the C compiler it uses.
+- **`no C compiler found`**: run `grizzly toolchain`, which downloads the Clang of your version of Grizzly into the installation (Linux x86_64, macOS arm64 and Windows x86_64); `grizzly --version` shows the C compiler it uses.
 - **`grizzly` is not found after installing**: open a new terminal, so it reads the new `PATH`. On Linux and macOS you can also run `. ~/.grizzly/env` in the current one.
 - **`install.sh` says there is no build for your system**: build from source with `cargo install --path .`.
 - **`E0307` because `git` is not found**: Git dependencies are fetched with the `git` on the `PATH`; install it, or build from a `vendor/` folder made with `grizzly vendor`.
@@ -183,6 +237,7 @@ pip install -r docs/tools/requirements.txt
 | `python docs/tools/book.py sync` | Translates the Portuguese text that is new or has changed |
 | `python docs/tools/book.py build` | Builds the four languages into `docs/site/` |
 | `python docs/tools/book.py all` | Does both |
+| `python docs/tools/spec.py check` | Holds the specification (`docs/spec/`) to its rules; `book.py build` builds it with the book |
 | `python docs/tools/check_grammar.py` | Parses every code block of the book with the grammar in `docs/grammar/grizzly.lark` |
 
 Edit only the Portuguese text. A translation can be corrected by hand in its `.po` file, and the correction is kept as long as the Portuguese sentence does not change. Terms listed in `docs/po/glossary.txt` are never translated.
@@ -193,9 +248,22 @@ Edit only the Portuguese text. A translation can be corrected by hand in its `.p
 - `docs/product/`: vision and technical specification.
 - `tests/README.md`: the acceptance suite.
 
+## How Grizzly is built
+
+Grizzly is built with coding agents, and not by vibe coding. Every feature follows the same path, the [Dev Cycle Protocol](https://github.com/Levix-Digital/dev-cycle-protocol) with [Spec Kit](https://github.com/github/spec-kit): a written specification, a plan the owner approves, the implementation, the tests the book defines and a release candidate the owner accepts or refuses. A small fix or a correction to the documentation takes a shorter path, named in its pull request. Nothing is merged without the owner.
+
+What keeps the result honest is in this repository, for anyone to check:
+
+- The book defines the language, and every example in it is a case of the acceptance suite (`tests/`), which also runs with the C compiler's sanitizers.
+- Each feature has its specification (`specs/`), its plan (`docs/plans/`) and its decisions with the alternatives refused (`docs/adr/`); what is still to do is in `docs/BACKLOG.md` and `docs/ROADMAP.md`.
+- Every stage ends with an integration round that runs everything delivered so far and fuzzes the compiler, and with an evaluation against C, C++, Rust, Go and Blood committed as it is, including the programs where Grizzly is behind (`bench/results/`).
+- The owner uses the language as each stage lands, following the book, and part of the backlog comes from that use.
+
+Commits and pull requests carry no tool attribution: a change is signed by the person who answers for it, whether it was written by hand or with an agent (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+
 ## Contributing
 
-Contributions are welcome; read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+Until v1.2.0 is released, when the compiler is written in Grizzly, the project takes from outside reports of defects, failing cases for the acceptance suite and programs for the performance suite and the safety set, and no change to the compiler or the language; after it, code and proposals for the language are welcome too. <!-- readme-ok --> Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 | Command | What it does |
 | --- | --- |
@@ -207,7 +275,7 @@ Contributions are welcome; read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
 ## License
 
-Grizzly is source-available. You can read, use, study and modify it, and contributions are welcome.
+Grizzly is source-available, not open source. You can read, use, study and modify it.
 
 - **Compiler, tools, documentation and tests:** [Functional Source License 1.1, ALv2 Future License](LICENSE) (FSL-1.1-ALv2). Any use is allowed except offering it in a commercial product or service that competes with Grizzly. Each version becomes Apache-2.0 two years after its release.
 - **Runtime (`src/rt/`):** [MIT No Attribution](LICENSE-RUNTIME) (MIT-0).

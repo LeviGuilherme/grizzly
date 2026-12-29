@@ -1,0 +1,21 @@
+// A store that may put a position past the end leaves the array with no
+// range, and the read traps at its line (IMP-103).
+// stdin:
+// 0
+// expect-trap: bounds @ 16
+// expect-stdout:
+// 3
+import std.io;
+
+u32 pick(usize at) {
+    u32[4] values = { 1, 2, 3, 4 };
+    usize[4] order = {};
+    order[0] = 2;
+    io.println("{}", values[order[0]]);
+    order[1] = at;
+    return values[order[1]];
+}
+
+void main() {
+    io.println("{}", pick(usize(io.ask_u32("")) + 4));
+}

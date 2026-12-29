@@ -1,0 +1,32 @@
+// Rule 4 (specs/030-calculated-stacks): the allocator of a group is lent until
+// `join`, to nobody else.
+//
+// expect-error: E0501 @ 21
+// expect-error: E0501 @ 22
+// expect-error: E0501 @ 23
+// expect-errors: 3
+import std.list: List;
+import std.mem;
+import std.task;
+
+void nothing() {
+}
+
+void main() {
+    u8[65_536] space = {};
+    mem.Arena arena = mem.arena(&space);
+    List<u32> before = list.new(arena);
+    task.Group workers = task.group_in(arena);
+    workers.spawn(() => nothing());
+    workers.spawn(() => fill(arena));
+    assert(before.push(1) is ok _);
+    arena.reset();
+    workers.join();
+    List<u32> after = list.new(arena);
+    assert(after.push(1) is ok _);
+}
+
+void fill(const ref mem.Arena arena) {
+    List<u32> own = list.new(arena);
+    assert(own.push(1) is ok _);
+}

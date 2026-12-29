@@ -34,6 +34,17 @@
 #define GRZ_FN
 #endif
 
+/* A function the standard library marked `@inline` is placed in every caller
+ * (ADR-0061): a lookup in a map is a few instructions, and the call around it
+ * cost as much. Only in the build of a release, where the functions are
+ * internal; the development build keeps every function whole for the
+ * debugger. */
+#if defined(GRZ_SINGLE_UNIT) && !defined(GRZ_DEBUG) && (defined(__GNUC__) || defined(__clang__))
+#define GRZ_INLINE __attribute__((always_inline)) inline
+#else
+#define GRZ_INLINE
+#endif
+
 /* A fact the compiler proved, given to the C compiler: a field inside its
  * proven range, or a position inside its array. It never has a side effect,
  * and a compiler with no such builtin ignores it (R5 of
@@ -62,6 +73,20 @@ typedef int8_t grz_i8;
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+/* A program that uses `std.task`, `std.sync` or `std.time`. */
+#if defined(GRZ_TASKS)
+#include "grz_sched.h"
+#endif
+/* And one with tasks whose stack has the calculated size. */
+#if defined(GRZ_PACKED)
+#include "grz_out.h"
+#endif
+/* A `ref` is the only way to its value while a function runs, and the C
+ * compiler is told so. A trap that ends one task is an exception: what ends
+ * the values reaches them on its own, before that function returns. */
+#if defined(GRZ_SUPERVISED)
+#define restrict
+#endif
 
 /* The hash of `Hash` (Chapter 18). Two secret numbers, drawn from the system
  * when the program starts, enter every hash: whoever chooses the keys that a
@@ -136,11 +161,31 @@ static uint64_t grz_hash_bytes(const void *p, size_t n) {
 #endif
 
 static _Noreturn GRZ_COLD void grz_trap(const char *kind, const char *file, int line) {
+#if defined(GRZ_TASKS)
+    grz_sched_trap(kind, file, line);
+#else
     fflush(stdout);
     fprintf(stderr, "trap: %s at %s:%d\n", kind, file, line);
     fflush(stderr);
     exit(101);
+#endif
 }
+/* Before a trap writes what it has to say, and after it. */
+#if defined(GRZ_TASKS)
+#define GRZ_TRAP_BEGIN() grz_sched_last_words()
+#define GRZ_TRAP_END() grz_sched_told()
+#define GRZ_IN_SYSTEM() grz_sched_enter_system()
+#else
+#define GRZ_TRAP_BEGIN() fflush(stdout)
+#define GRZ_TRAP_END() (fflush(stderr), exit(101))
+#define GRZ_IN_SYSTEM() ((void)0)
+#endif
+/* Which trap it is, for the group that keeps it. */
+#if defined(GRZ_SUPERVISED)
+#define GRZ_TRAP_IS(kind, file, line) grz_sched_telling(kind, file, line)
+#else
+#define GRZ_TRAP_IS(kind, file, line) ((void)0)
+#endif
 
 /* On arm64 an unsigned sum is checked by comparing it with a part of it: the C
  * compiler uses the carry of the sum itself, and the builtin leaves a second sum
@@ -391,6 +436,19 @@ static _Noreturn GRZ_COLD void grz_trap(const char *kind, const char *file, int 
         c %= (uint64_t)(WIDTH);                                                        \
         if (c == 0) return x;                                                          \
         return (T)(U)(((U)x >> c) | ((U)x << ((WIDTH) - c)));                          \
+    }                                                                                  \
+    /* Counting bits never traps: zero has the width of the type in zeros. */          \
+    static inline uint32_t grz_trailing_zeros_##N(T x) {                               \
+        U u = (U)x;                                                                    \
+        return u == 0 ? (uint32_t)(WIDTH) : (uint32_t)__builtin_ctzll(u);              \
+    }                                                                                  \
+    static inline uint32_t grz_leading_zeros_##N(T x) {                                \
+        U u = (U)x;                                                                    \
+        if (u == 0) return (uint32_t)(WIDTH);                                          \
+        return (uint32_t)__builtin_clzll(u) - (uint32_t)(64 - (WIDTH));                \
+    }                                                                                  \
+    static inline uint32_t grz_count_ones_##N(T x) {                                   \
+        return (uint32_t)__builtin_popcountll((U)x);                                   \
     }
 
 GRZ_INT_OPS(i8, int8_t, uint8_t, INT8_MIN, INT8_MAX, 1, 8)
@@ -447,8 +505,13 @@ static inline size_t grz_pool_place_of(const uint64_t *uses, uint64_t pool, uint
 
 /* The number of a pool of a struct, never the same twice in a program. */
 static inline uint64_t grz_pool_number(void) {
+#if defined(GRZ_TASKS)
+    static atomic_ullong last;
+    return atomic_fetch_add(&last, 1) + 1;
+#else
     static uint64_t last;
     return ++last;
+#endif
 }
 
 /* A slice: a pointer to the first element and the number of elements. `str`
@@ -495,18 +558,21 @@ static inline grz_sl_u8 grz_test_input(int argc, char **argv) {
 
 /* The memory of `mem.heap` (Chapter 16), from `malloc`, `realloc` and
  * `free`. A failure gives back the empty slice, never a trap: the library
- * turns it into `mem.Error.OutOfMemory`. No type of the language asks for an
- * alignment above that of `max_align_t`, which `malloc` already gives. */
+ * turns it into `mem.Error.OutOfMemory`. On every system Grizzly runs on,
+ * `malloc` aligns to two words, which is what a stack asks for and more than any
+ * type of the language does. `max_align_t` says less than that on macOS and on
+ * Windows. */
+#define GRZ_MALLOC_ALIGN (2 * sizeof(void *))
 static inline grz_sl_u8 grz_sys_alloc(size_t size, size_t align) {
     grz_sl_u8 r = {NULL, 0};
-    if (align > _Alignof(max_align_t)) return r;
+    if (align > GRZ_MALLOC_ALIGN) return r;
     r.ptr = (uint8_t *)malloc(size > 0 ? size : 1);
     if (r.ptr) r.len = size;
     return r;
 }
 static inline grz_sl_u8 grz_sys_grow(grz_sl_u8 block, size_t size, size_t align) {
     grz_sl_u8 r = {NULL, 0};
-    if (align > _Alignof(max_align_t)) return r;
+    if (align > GRZ_MALLOC_ALIGN) return r;
     r.ptr = (uint8_t *)realloc(block.ptr, size > 0 ? size : 1);
     if (r.ptr) r.len = size;
     return r;
@@ -522,23 +588,23 @@ static inline size_t grz_pad(grz_sl_u8 s, size_t align) {
 
 /* `panic(text)`: trap `panic`, with the program's own message (Chapter 12). */
 static _Noreturn GRZ_COLD void grz_panic(grz_sl_u8 text, const char *file, int line) {
-    fflush(stdout);
+    GRZ_TRAP_BEGIN();
+    GRZ_TRAP_IS("panic", file, line);
     fprintf(stderr, "trap: panic at %s:%d: ", file, line);
     if (text.len > 0) fwrite(text.ptr, 1, text.len, stderr);
     fputc('\n', stderr);
-    fflush(stderr);
-    exit(101);
+    GRZ_TRAP_END();
 }
 
 /* A false `assert`: the condition as written, then the program's message,
  * if any, on the next line, and the same exit as every trap. */
 static GRZ_COLD void grz_assert_begin(const char *cond, const char *file, int line) {
-    fflush(stdout);
+    GRZ_TRAP_BEGIN();
+    GRZ_TRAP_IS("assert", file, line);
     fprintf(stderr, "assert failed at %s:%d: %s\n", file, line, cond);
 }
 static _Noreturn GRZ_COLD void grz_assert_end(void) {
-    fflush(stderr);
-    exit(101);
+    GRZ_TRAP_END();
 }
 
 /* A range `lo..hi` of something with `n` elements (trap `bounds`). */
@@ -546,11 +612,38 @@ static inline void grz_slice_check(uint64_t lo, uint64_t hi, uint64_t n, const c
     if (lo > hi || hi > n) grz_trap("bounds", f, l);
 }
 
+/* `n` bytes from `from` to `to`, which may share bytes. Most copies of a
+ * text are short, and up to 16 bytes two reads and two writes, which may
+ * share bytes, cost less than the call (IMP-094); every read is made before
+ * the first write. */
+static inline void grz_move(uint8_t *to, const uint8_t *from, size_t n) {
+    if (n > 16) {
+        memmove(to, from, n);
+    } else if (n >= 8) {
+        uint64_t a, b;
+        memcpy(&a, from, 8);
+        memcpy(&b, from + n - 8, 8);
+        memcpy(to, &a, 8);
+        memcpy(to + n - 8, &b, 8);
+    } else if (n >= 4) {
+        uint32_t a, b;
+        memcpy(&a, from, 4);
+        memcpy(&b, from + n - 4, 4);
+        memcpy(to, &a, 4);
+        memcpy(to + n - 4, &b, 4);
+    } else if (n > 0) {
+        uint8_t a = from[0], b = from[n / 2], c = from[n - 1];
+        to[0] = a;
+        to[n / 2] = b;
+        to[n - 1] = c;
+    }
+}
+
 /* The bytes of `from` over the beginning of `to` (trap `bounds` when they do
  * not fit). */
 static inline void grz_copy(grz_sl_u8 to, grz_sl_u8 from, const char *f, int l) {
     if (from.len > to.len) grz_trap("bounds", f, l);
-    if (from.len > 0) memmove(to.ptr, from.ptr, from.len);
+    grz_move(to.ptr, from.ptr, from.len);
 }
 
 /* Whether `n` bytes are the same. Most texts that are compared are short, and
@@ -836,7 +929,11 @@ static inline void grz_cut_check(const uint8_t *p, uint64_t at, uint64_t n, cons
  * `grz_out_pending` says something was written since the last flush, so
  * reading a line flushes only when there is a question or an answer to show
  * first (IMP-011). It is defined once, next to the C `main`. */
+#if defined(GRZ_TASKS)
+extern atomic_bool grz_out_pending;
+#else
 extern bool grz_out_pending;
+#endif
 /* Where the writers write: standard output, or the bytes of a `Text` while
  * its `format` runs (Chapter 16). A text that would overflow is marked
  * `full` and keeps what it had. */
@@ -849,7 +946,9 @@ typedef struct grz_sink {
      * a text with an allocator grows to. */
     size_t need;
 } grz_sink_t;
+#if !defined(GRZ_TASKS)
 extern grz_sink_t *grz_sink;
+#endif
 /* The value of a decimal number that `std.text` has already checked
  * (Chapter 16), for `strtod` and `strtof`, which need the text to end with a
  * zero. The text is written again into a buffer on the stack as
@@ -930,20 +1029,174 @@ typedef struct grz_site {
     const char *file;
     int line;
 } grz_site_t;
+/* The path of an error (research.md R10): the place where it was created,
+ * then every `try` that passed it on, in a fixed ring of the last 32 places.
+ * Kept only when GRZ_ERROR_PATH is set, which the development build does;
+ * the ring is defined once, next to the C `main`. */
+#ifdef GRZ_ERROR_PATH
+typedef struct grz_err_place {
+    const char *file;
+    int line;
+    const char *fn;
+} grz_err_place;
+#define GRZ_ERR_RING 32
+#if !defined(GRZ_TASKS)
+extern grz_err_place grz_err_ring[GRZ_ERR_RING];
+extern unsigned grz_err_count;
+#endif
+#endif
+#if !defined(GRZ_TASKS)
 extern grz_site_t grz_site;
-static inline void grz_out(const void *p, size_t n) {
-    if (grz_sink) {
-        grz_sink->need = n > SIZE_MAX - grz_sink->need ? SIZE_MAX : grz_sink->need + n;
-        if (grz_sink->full || n > grz_sink->cap - grz_sink->len) {
-            grz_sink->full = true;
+/* What one `print` writes, between the two. */
+#define GRZ_LINE_BEGIN() ((void)0)
+#define GRZ_LINE_END() ((void)0)
+#else
+/* With tasks, each of these is of the task that runs, which may go on in
+ * another thread after it waits. What one call prints is joined first, and
+ * written at once, so the text of another task never enters it. */
+#if defined(GRZ_SUPERVISED)
+/* What the task owns, the last one first: what ends when it fails. */
+typedef struct grz_live {
+    struct grz_live *next;
+    void (*end)(void *);
+    void *value;
+} grz_live_t;
+#endif
+typedef struct grz_own {
+#if defined(GRZ_SUPERVISED)
+    grz_live_t *live;
+#endif
+    grz_site_t site;
+    grz_sink_t *sink;
+#ifdef GRZ_ERROR_PATH
+    /* Only of `main`, the one whose error is told at the end. */
+    grz_err_place *err_ring;
+    unsigned err_count;
+#endif
+    unsigned printing;
+    size_t line_len, more_cap;
+    uint8_t *more;
+    uint8_t line[256];
+} grz_own_t;
+#define GRZ_OWN ((grz_own_t *)grz_sched_own())
+#define grz_site (GRZ_OWN->site)
+#define grz_sink (GRZ_OWN->sink)
+#define grz_err_ring (GRZ_OWN->err_ring)
+#define grz_err_count (GRZ_OWN->err_count)
+#define GRZ_LINE_BEGIN() ((void)GRZ_OWN->printing++)
+#define GRZ_LINE_END() grz_line_end()
+static inline void grz_print_nl(void);
+/* The mark comes after the text, and who flushes takes it before: so no text
+ * is left without one. To write what the threads share costs more than to read
+ * it, and it is mostly there. */
+static void grz_out_write(const void *p, size_t n) {
+    fwrite(p, 1, n, stdout);
+    if (!atomic_load(&grz_out_pending)) atomic_store(&grz_out_pending, true);
+}
+static void grz_line_write(grz_own_t *own) {
+    if (own->line_len == 0) return;
+    grz_out_write(own->more ? own->more : own->line, own->line_len);
+    own->line_len = 0;
+}
+static void grz_line_end(void) {
+    grz_own_t *own = GRZ_OWN;
+    if (--own->printing > 0) return;
+    grz_line_write(own);
+    if (!own->more) return;
+    free(own->more);
+    own->more = NULL;
+    own->more_cap = 0;
+}
+static void grz_line_add(grz_own_t *own, const void *p, size_t n) {
+    size_t cap = own->more ? own->more_cap : sizeof own->line;
+    if (n > cap - own->line_len) {
+        size_t want = own->line_len + n > 2 * cap ? own->line_len + n : 2 * cap;
+        uint8_t *more = realloc(own->more, want);
+        if (!more) {
+            /* With no memory left, the line is written in parts. */
+            grz_line_write(own);
+            grz_out_write(p, n);
             return;
         }
-        if (n > 0) memcpy(grz_sink->data + grz_sink->len, p, n);
-        grz_sink->len += n;
+        if (!own->more) memcpy(more, own->line, own->line_len);
+        own->more = more;
+        own->more_cap = want;
+    }
+    memcpy((own->more ? own->more : own->line) + own->line_len, p, n);
+    own->line_len += n;
+}
+/* The end of a `println`: most lines have room for one byte more. */
+static inline void grz_line_end_nl(void) {
+    grz_own_t *own = GRZ_OWN;
+    if (own->sink || own->printing != 1 || own->more || own->line_len == sizeof own->line) {
+        grz_print_nl();
+        grz_line_end();
         return;
     }
+    own->line[own->line_len] = '\n';
+    own->printing = 0;
+    grz_out_write(own->line, own->line_len + 1);
+    own->line_len = 0;
+}
+#if defined(GRZ_SUPERVISED)
+#define GRZ_LIVE(node, end, value)                 \
+    grz_live_t node = {GRZ_OWN->live, end, value}; \
+    GRZ_OWN->live = &node
+#define GRZ_GONE(node) (GRZ_OWN->live = node.next)
+/* In the place of a `defer` that already runs. */
+static inline void grz_end_nothing(void *x) { (void)x; }
+/* The end of what a task that failed owned. Each value leaves the list before
+ * it ends. A line that was being joined is lost, as when the program stops. */
+static __attribute__((unused)) void grz_own_end(void) {
+    grz_own_t *own = GRZ_OWN;
+    own->sink = NULL;
+    own->printing = 0;
+    own->line_len = 0;
+    free(own->more);
+    own->more = NULL;
+    own->more_cap = 0;
+    while (own->live) {
+        grz_live_t *last = own->live;
+        own->live = last->next;
+        last->end(last->value);
+    }
+}
+#endif
+#endif
+/* `n` bytes into the sink `k`; a write that does not fit marks it full and
+ * every byte asked is counted. */
+static inline void grz_into(grz_sink_t *k, const void *p, size_t n) {
+    k->need = n > SIZE_MAX - k->need ? SIZE_MAX : k->need + n;
+    if (k->full || n > k->cap - k->len) {
+        k->full = true;
+        return;
+    }
+    /* Nothing is added to a sink with no block yet, whose pointer is null. */
+    if (n > 0) grz_move(k->data + k->len, (const uint8_t *)p, n);
+    k->len += n;
+}
+static inline void grz_out(const void *p, size_t n) {
+#if defined(GRZ_TASKS)
+    /* Asked for once: each time is a call. */
+    grz_own_t *own = GRZ_OWN;
+    grz_sink_t *sink = own->sink;
+#else
+    grz_sink_t *sink = grz_sink;
+#endif
+    if (sink) {
+        grz_into(sink, p, n);
+        return;
+    }
+#if defined(GRZ_TASKS)
+    if (own->printing > 0) {
+        if (n > 0) grz_line_add(own, p, n);
+        return;
+    }
+    if (n > 0) grz_out_write(p, n);
+#else
     grz_out_pending = true;
     if (n > 0) fwrite(p, 1, n, stdout);
+#endif
 }
 /* The decimal digits of a number, two at a time, at the end of `b`, and
  * where they start. */
@@ -1012,6 +1265,41 @@ static inline void grz_print_f(double v) {
 static inline void grz_print_text(const char *s, size_t n) { grz_out(s, n); }
 static inline void grz_print_nl(void) { grz_out("\n", 1); }
 static inline void grz_print_str(grz_sl_u8 s) { grz_out(s.ptr, s.len); }
+/* The same writers for the sink of one `format`, which they receive: the
+ * sink all printing shares is a pointer any write might change, for all the
+ * C compiler knows, and this one stays in registers (IMP-102). */
+static inline void grz_into_u(grz_sink_t *k, uint64_t v) {
+    char b[20];
+    size_t at = grz_digits(b, v);
+    grz_into(k, b + at, 20 - at);
+}
+static inline void grz_into_s(grz_sink_t *k, int64_t v) {
+    char b[21];
+    size_t at = 1 + grz_digits(b + 1, v < 0 ? 0 - (uint64_t)v : (uint64_t)v);
+    if (v < 0) b[--at] = '-';
+    grz_into(k, b + at, 21 - at);
+}
+static inline void grz_into_bool(grz_sink_t *k, bool v) {
+    if (v) grz_into(k, "true", 4); else grz_into(k, "false", 5);
+}
+static inline void grz_into_rune(grz_sink_t *k, grz_rune r) {
+    uint8_t b[4];
+    grz_put_rune(b, r);
+    grz_into(k, b, grz_rune_len(r));
+}
+static inline void grz_into_x(grz_sink_t *k, uint64_t v, size_t n) {
+    uint8_t b[64];
+    size_t at = grz_hex(b, v, n);
+    grz_into(k, b + at, 64 - at);
+}
+static inline void grz_into_c(grz_sink_t *k, uint8_t c) { grz_into_rune(k, c < 0x80 ? c : 0xFFFD); }
+static inline void grz_into_f(grz_sink_t *k, double v) {
+    char b[64];
+    int n = snprintf(b, sizeof b, "%g", v);
+    grz_into(k, b, (size_t)n);
+}
+static inline void grz_into_text(grz_sink_t *k, const char *s, size_t n) { grz_into(k, s, n); }
+static inline void grz_into_str(grz_sink_t *k, grz_sl_u8 s) { grz_into(k, s.ptr, s.len); }
 /* The same writers for standard error, used when `main` returns an error. */
 static inline void grz_eprint_u(uint64_t v) {
     char b[20];
@@ -1040,20 +1328,11 @@ static inline void grz_eprint_str(grz_sl_u8 s) {
     if (s.len > 0) fwrite(s.ptr, 1, s.len, stderr);
 }
 
-/* The path of an error (research.md R10): the place where it was created,
- * then every `try` that passed it on, in a fixed ring of the last 32 places.
- * Kept only when GRZ_ERROR_PATH is set, which the development build does;
- * the ring is defined once, next to the C `main`. */
 #ifdef GRZ_ERROR_PATH
-typedef struct grz_err_place {
-    const char *file;
-    int line;
-    const char *fn;
-} grz_err_place;
-#define GRZ_ERR_RING 32
-extern grz_err_place grz_err_ring[GRZ_ERR_RING];
-extern unsigned grz_err_count;
 static inline void grz_err_step(const char *file, int line, const char *fn) {
+#if defined(GRZ_TASKS)
+    if (!grz_err_ring) return;
+#endif
     grz_err_place p = {file, line, fn};
     grz_err_ring[grz_err_count % GRZ_ERR_RING] = p;
     grz_err_count++;
@@ -1207,7 +1486,7 @@ static bool grz_random(void *p, size_t n) { return getentropy(p, n) == 0; }
 static bool grz_random(void *p, size_t n) { return (void)p, (void)n, false; }
 #endif
 static void grz_draw_key(void) {
-#if !defined(GRZ_FUZZ)
+#if !defined(GRZ_FUZZ) && !defined(GRZ_CHOSEN)
     uint64_t key[2];
     if (!grz_random(key, sizeof key)) return;
     grz_key[0] = key[0];
@@ -1216,12 +1495,27 @@ static void grz_draw_key(void) {
 #endif
 }
 
+/* The memory of `mem.heap` stays with the program between a release and the
+ * next request, up to 1 MiB (ADR-0059): glibc gives the top of the heap back
+ * to the system when 128 KiB of it are free, so a program that fills and
+ * empties a list or a map of that size again and again asks the system for
+ * the same pages each time. A block of 128 KiB or more is still mapped apart
+ * and returned when released. Other C libraries keep their own rule. */
+#if defined(__GLIBC__)
+#include <malloc.h>
+static inline void grz_keep_heap(void) {
+    mallopt(M_TRIM_THRESHOLD, 1 << 20);
+}
+#else
+static inline void grz_keep_heap(void) {}
+#endif
 /* Called first by the C `main`. Standard input gets a 64 KiB buffer instead
  * of the C library's few KiB, so a program that reads a lot makes few read
  * calls; a read from a terminal or a pipe still returns what is there, so an
  * interactive program does not wait for the buffer to fill (IMP-017). */
 static void grz_start(void) {
     grz_draw_key();
+    grz_keep_heap();
     static char in[1 << 16];
     setvbuf(stdin, in, _IOFBF, sizeof in);
 #if defined(GRZ_CONSOLE)
@@ -1283,10 +1577,14 @@ static inline grz_sl_u8 *grz_args(int argc, char **argv, size_t *n) {
     return args;
 }
 static inline void grz_flush_pending(void) {
+#if defined(GRZ_TASKS)
+    if (atomic_load(&grz_out_pending) && atomic_exchange(&grz_out_pending, false)) fflush(stdout);
+#else
     if (grz_out_pending) {
         fflush(stdout);
         grz_out_pending = false;
     }
+#endif
 }
 
 /* One line of `in` into `buf`, without the line break. A line longer than the
@@ -1361,10 +1659,26 @@ static inline size_t grz_read_ahead(FILE *in, grz_sl_u8 buf, int *all) {
     return n;
 }
 #endif
+/* Before a line of the standard input, with the file locked. When the line is
+ * already in the buffer nobody waits for it, and what was written may stay
+ * where it is: a program that answers a file of commands would write each
+ * answer by itself. */
+static inline void grz_before_line(void) {
+#if !defined(GRZ_TASKS)
+    if (!grz_out_pending) return;
+#endif
+#if defined(GRZ_AHEAD)
+    size_t n = GRZ_AHEAD(stdin);
+    if (n > 0 && memchr(GRZ_AHEAD_AT(stdin), '\n', n)) return;
+#endif
+    grz_flush_pending();
+    GRZ_IN_SYSTEM();
+}
 static grz_sl_u8 grz_read_line_from(FILE *in, grz_sl_u8 buf, bool *over, bool *ascii) {
     size_t n = 0;
     int c, all = 0;
     GRZ_LOCK(in);
+    if (in == stdin) grz_before_line();
 #if defined(GRZ_AHEAD)
     n = grz_read_ahead(in, buf, &all);
 #endif
@@ -1380,7 +1694,6 @@ static grz_sl_u8 grz_read_line_from(FILE *in, grz_sl_u8 buf, bool *over, bool *a
     return r;
 }
 static grz_sl_u8 grz_read_line_sl(grz_sl_u8 buf) {
-    grz_flush_pending();
     bool over = false, ascii;
     grz_sl_u8 r = grz_read_line_from(stdin, buf, &over, &ascii);
     if (ascii) return r;
@@ -1485,6 +1798,11 @@ static inline void grz_drop_grz_file(grz_file *file) {
  * line is a decimal number within [min, max]. The end of the input is trap
  * `input`. */
 static int grz_read_line(char *buf, size_t size) {
+    {
+        GRZ_LOCK(stdin);
+        grz_before_line();
+        GRZ_UNLOCK(stdin);
+    }
 #if defined(GRZ_CONSOLE)
     /* A console is read through the same reader as `io.read_line`, so both
      * take their bytes from one place; a line longer than the buffer is read
@@ -1540,7 +1858,6 @@ static inline int64_t grz_ask_s(const char *q, size_t qn, int64_t min, int64_t m
     char buf[128];
     for (;;) {
         grz_print_text(q, qn);
-        grz_flush_pending();
         if (!grz_read_line(buf, sizeof buf)) grz_trap("input", f, l);
         int neg;
         uint64_t mag;
@@ -1559,7 +1876,6 @@ static inline uint64_t grz_ask_u(const char *q, size_t qn, uint64_t max, const c
     char buf[128];
     for (;;) {
         grz_print_text(q, qn);
-        grz_flush_pending();
         if (!grz_read_line(buf, sizeof buf)) grz_trap("input", f, l);
         int neg;
         uint64_t v;

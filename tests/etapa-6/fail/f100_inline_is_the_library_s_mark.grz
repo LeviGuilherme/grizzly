@@ -1,0 +1,21 @@
+// expect-error: E0217 @ 7
+// expect-error: E0217 @ 13
+
+struct Counter {
+    u32 n;
+
+    @inline
+    u32 value(const ref Counter c) {
+        return c.n;
+    }
+}
+
+@inline
+u32 twice(u32 x) {
+    return x * 2;
+}
+
+void main() {
+    Counter c = { .n = 2 };
+    _ = twice(c.value());
+}

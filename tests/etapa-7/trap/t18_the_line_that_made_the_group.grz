@@ -1,0 +1,48 @@
+// Rule 9: who made the group waits for a value and not in `join`, so the
+// line is the one that made the group.
+//
+// expect-trap: deadlock @ 40
+// expect-stderr:
+// trap: deadlock at t18_the_line_that_made_the_group.grz:40
+//   main: waiting in `receive`, the channel is empty
+//   Sum.run: waiting in `receive`, the channel is empty
+import std.io;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+import std.time;
+
+ref struct Sum : task.Job {
+    Receiver<u32> input;
+    Sender<u32> output;
+
+    void run(Self sum) {
+        u32 all = 0;
+        while (sum.input.receive() is some v) {
+            all += v;
+        }
+        _ = sum.output.send(all);
+    }
+}
+
+void main() {
+    task.Group clock = task.group();
+    clock.spawn(() => {
+        while (!task.stopping()) {
+            task.sleep(time.ms(1));
+        }
+    });
+    Channel<u32, 4> values = {};
+    Channel<u32, 1> result = {};
+    Sender<u32> output = values.sender();
+    Receiver<u32> total = result.receiver();
+    Sum sum = { .input = values.receiver(), .output = result.sender() };
+    // `output` is still here, so the channel is never over.
+    task.Group workers = task.group();
+    workers.start(sum);
+    _ = output.send(1);
+    u32 all = total.receive() else 0;
+    io.println("{all}");
+    workers.join();
+    clock.stop();
+    clock.join();
+}

@@ -49,7 +49,7 @@ fn item(label: impl Into<String>, kind: u32, detail: impl Into<String>) -> Item 
 const KEYWORDS: &[&str] = &[
     "auto", "break", "by", "case", "const", "continue", "default", "defer", "dyn", "else", "enum", "fn",
     "extend", "false", "for", "if", "import", "in", "interface", "is", "none", "pub", "ref",
-    "return", "rev", "struct", "switch", "true", "try", "type", "void", "where", "while",
+    "return", "rev", "select", "struct", "switch", "true", "try", "type", "void", "where", "while",
 ];
 
 /// The functions of the language that need no import.
@@ -485,13 +485,27 @@ pub fn of_value(sigs: &Sigs, module: usize, ty: &Ty, env: &Env) -> Vec<Item> {
 /// The bit methods of an integer (Chapter 4).
 fn bit_methods(it: IntTy) -> impl Iterator<Item = Item> {
     use BitOp::*;
-    [Bit, WithBit, Field, WithField, Rotl, Rotr]
-        .into_iter()
-        .map(move |op| {
-            let ret = if op == Bit { "bool" } else { it.name() };
-            let sig = format!("{ret} {}{}", op.name(), op.params());
-            item(op.name(), kind::METHOD, sig)
-        })
+    [
+        Bit,
+        WithBit,
+        Field,
+        WithField,
+        Rotl,
+        Rotr,
+        TrailingZeros,
+        LeadingZeros,
+        CountOnes,
+    ]
+    .into_iter()
+    .map(move |op| {
+        let ret = match op {
+            Bit => "bool",
+            TrailingZeros | LeadingZeros | CountOnes => "u32",
+            _ => it.name(),
+        };
+        let sig = format!("{ret} {}{}", op.name(), op.params());
+        item(op.name(), kind::METHOD, sig)
+    })
 }
 
 /// What goes after the `.` of the name of a type.
@@ -658,7 +672,10 @@ fn of_item(sigs: &Sigs, name: &str, i: ItemRef) -> Item {
         ItemRef::Enum(_) => (kind::ENUM, format!("enum {name}")),
         ItemRef::Const(c) => {
             let ty = sigs.type_name(&sigs.consts[c].ty);
-            (kind::CONSTANT, format!("const {ty} {name}"))
+            match sigs.consts[c].global {
+                true => (kind::VARIABLE, format!("{ty} {name}")),
+                false => (kind::CONSTANT, format!("const {ty} {name}")),
+            }
         }
         ItemRef::Range(_) => (kind::STRUCT, format!("type {name}")),
         ItemRef::Template(t) => {
@@ -870,7 +887,7 @@ pub fn of_import(path: &[String], graph: &crate::deps::Graph, in_tests: bool) ->
     let Some(first) = path.first() else {
         let mut list = vec![item("std", kind::MODULE, "the standard library")];
         if in_tests {
-            list.push(item(root.name.clone(), kind::MODULE, ""));
+            list.push(item(root.module(), kind::MODULE, ""));
         } else {
             list.extend(modules(&root.src));
         }
@@ -896,7 +913,7 @@ pub fn of_import(path: &[String], graph: &crate::deps::Graph, in_tests: bool) ->
     let dep = root.deps.iter().find(|(n, _)| n == first);
     let (mut dir, rest) = match dep {
         Some((_, d)) => (graph.packages[*d].src.clone(), &path[1..]),
-        None if in_tests && *first == root.name => (root.src.clone(), &path[1..]),
+        None if in_tests && *first == root.module() => (root.src.clone(), &path[1..]),
         None => (root.src.clone(), path),
     };
     dir.extend(rest);

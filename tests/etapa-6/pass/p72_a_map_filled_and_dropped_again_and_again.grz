@@ -1,0 +1,31 @@
+// A map on the heap that is filled and dropped again and again, larger than
+// the 128 KiB at which a C library gives memory back to the system (ADR-0059):
+// every round finds what it put, and the memory of one round serves the next.
+// expect-exit: 0
+// expect-stdout:
+// 400 rounds, 2000000 found, 5398000000 summed
+import std.io;
+import std.mem;
+import std.map: Map;
+
+void main() {
+    u64 found = 0;
+    u64 sum = 0;
+    u32 rounds = 0;
+    for (round in 0..u32(400)) {
+        Map<u32, u32> map = map.new(mem.heap);
+        for (i in 0..u32(5000)) {
+            try map.put(wrap(i * 2654435761), i + round) else {
+                return;
+            }
+        }
+        for (i in 0..u32(5000)) {
+            if (map.get(wrap(i * 2654435761)) is some v) {
+                found += 1;
+                sum += v;
+            }
+        }
+        rounds += 1;
+    }
+    io.println("{rounds} rounds, {found} found, {sum} summed");
+}

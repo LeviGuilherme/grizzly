@@ -1,0 +1,43 @@
+E0512: A stack that can neither be calculated nor grow, or that passes the declared size
+
+The Grizzly Language, Chapter 26, and Appendix C.
+
+An example of the error:
+
+    import std.mem;
+    import std.task;
+
+    u32 sum_to(u32 n) {
+        if (n == 0) {
+            return 0;
+        }
+        return n + sum_to(n - 1);
+    }
+
+    void main() {
+        task.Group workers = task.group_in(mem.heap);
+        workers.spawn(() => {
+            _ = sum_to(10);
+        });
+        workers.join();
+    }
+
+The same program, fixed:
+
+    import std.mem;
+    import std.task;
+
+    u32 sum_to(u32 n) {
+        if (n == 0) {
+            return 0;
+        }
+        return n + sum_to(n - 1);
+    }
+
+    void main() {
+        task.Group workers = task.group_in(mem.heap);
+        workers.spawn_sized(16_384, () => {
+            _ = sum_to(10);
+        });
+        workers.join();
+    }

@@ -1,4 +1,4 @@
-"""The evaluation of a stage: Grizzly against C, Rust, C++ and Go on every
+"""The evaluation of a stage: Grizzly against C, Rust, C++, Go and Blood on every
 measure the stage can support, ending with the weak points it found.
 
     python3 bench/evaluate.py [--quick] [--only NAME] [--runs N] [--grizzly PATH]
@@ -55,8 +55,7 @@ STARTUP_MEASURES = {"time", "peak memory", "executable size", "build time"}
 
 # Measures that wait for a stage, with the stage that brings them.
 NOT_MEASURED = [
-    ("Data races in the safety set", "stage 7, with tasks"),
-    ("Tasks against Go (IMP-022)", "stage 7"),
+    ("The build after a one-module change in Blood, whose builds go through a store of its own", "not planned"),
     ("Checks proven and removed, from `grizzly check --traps`", "stage 8"),
     ("Latency percentiles and requests per second under load (IMP-023)", "stage 9, with the network server"),
 ]
@@ -123,6 +122,8 @@ def incremental(tools: dict[str, list[str]], versions: list[run.Version]) -> dic
     program = run.PROGRAMS / INCREMENTAL
     found: dict[str, float] = {}
     for v in versions:
+        if v.lang == "blood":
+            continue  # its builds go through a store of its own; see NOT_MEASURED
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
             env = dict(os.environ)
@@ -226,6 +227,31 @@ def noise_of(row: dict) -> float:
     return row["iqr_s"] / row["median_s"] if row.get("median_s") else 0.0
 
 
+# What a program of tasks is held to beside Go: there is no target yet
+# (specs/performance-path.md), so being behind is a weak point and no more.
+TASK_MEASURES = [("median_s", "time", True), ("peak_kb", "peak memory", False)]
+
+
+def behind_in_tasks(of_tasks: list[dict]) -> list[dict]:
+    """The weak points of the programs of tasks: worse than Go, their reference,
+    or than the best of the others."""
+    found = []
+    for p in of_tasks:
+        rows = {r["lang"]: r for r in p["rows"]}
+        g = rows["grizzly"]
+        for key, name, noisy in TASK_MEASURES:
+            others = {lang: r for lang, r in rows.items() if lang != "grizzly" and r.get(key) is not None}
+            if g.get(key) is None or not others:
+                continue
+            best_lang = min(others, key=lambda lang: others[lang][key])
+            for lang in dict.fromkeys(["go", best_lang]):
+                other = others[lang]
+                if worse(g[key], other[key], noise_of(g) + noise_of(other) if noisy else 0.0):
+                    found.append({"kind": "measure", "measure": name, "program": p["name"], "against": lang,
+                                  "grizzly": g[key], "other": other[key]})
+    return found
+
+
 def weak_points(results: list[dict], safety_result: dict, checks: dict, targets: tuple[float, float],
                 incremental_s: dict[str, float] | None = None) -> list[dict]:
     """The weak points by the rule of the evaluation: on each measure, Grizzly
@@ -311,7 +337,8 @@ def grid(results: list[dict], cell, programs: list[str] | None = None) -> str:
     """A table with a row per program and a column per language."""
     if not results:
         return "(nothing measured)"
-    langs = [r["lang"] for r in results[0]["rows"]]
+    # Blood may lack a program, the first one included.
+    langs = list(dict.fromkeys(r["lang"] for p in results for r in p["rows"]))
     lines = ["| Program | " + " | ".join(langs) + " |", "|" + " --- |" * (len(langs) + 1)]
     for p in results:
         if programs is not None and p["name"] not in programs:
@@ -359,6 +386,16 @@ def report_text(report: dict) -> str:
         "",
         grid(results, lambda r: f"{r['median_s'] * 1000:.2f} ms, {run.kb(r.get('peak_kb'))} KB", starts),
         "",
+        *([
+            "## Tasks",
+            "",
+            "Median time in seconds, the ratio to Go in parentheses and the peak memory in KB. There is no target "
+            "yet; an empty cell is a program Blood cannot express.",
+            "",
+            grid(report["tasks"], lambda r: f"{run.seconds(r['median_s'])} ({r['ratio_go']:.2f}), "
+                                            f"{run.kb(r.get('peak_kb'))} KB"),
+            "",
+        ] if report.get("tasks") else []),
         "## Safety",
         "",
         "`compile`: refused by the compiler at the line of the defect (`compile, other line`: at another line); "
@@ -459,6 +496,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--only")
     ap.add_argument("--grizzly")
     ap.add_argument("--save")
+    ap.add_argument("--show", metavar="VERSION", help="print what this version printed for each defect")
     args = ap.parse_args(argv)
     if args.runs < 1:
         ap.error("--runs must be at least 1")
@@ -468,13 +506,14 @@ def main(argv: list[str]) -> int:
         print("error: no C compiler (set CC or install clang)", file=sys.stderr)
         return 1
     program_target, loop_target = read_targets(TECH_SPEC.read_text(encoding="utf-8"))
-    programs = sorted(p for p in run.PROGRAMS.iterdir() if p.is_dir() and (not args.only or args.only in p.name))
+    programs = run.programs_in(run.PROGRAMS, args.only)
     try:
         results = run.suite(tools, programs, args.runs, args.quick)
+        of_tasks = run.tasks(tools, args.only, args.runs, args.quick)
     except RuntimeError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
-    safety_result = safety.evaluate(tools)
+    safety_result = safety.evaluate(tools, shown=args.show)
     checks = checks_left(tools, programs)
     if args.quick:
         print(safety.table(safety_result))
@@ -490,6 +529,7 @@ def main(argv: list[str]) -> int:
         "tools": run.tools_report(tools),
         "runs": args.runs,
         "programs": results,
+        "tasks": of_tasks,
         "safety": safety_result,
         "checks": checks,
         "targets": {"program": program_target, "proven_loop": loop_target},
@@ -504,7 +544,7 @@ def main(argv: list[str]) -> int:
     else:
         report["incremental"] = {}
     report["weak_points"] = weak_points(results, safety_result, checks, (program_target, loop_target),
-                                        report["incremental"])
+                                        report["incremental"]) + behind_in_tasks(of_tasks)
     text = report_text(report)
     print(text)
     if args.save:

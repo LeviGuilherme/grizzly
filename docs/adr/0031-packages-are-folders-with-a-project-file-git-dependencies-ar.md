@@ -8,7 +8,7 @@ subsystems: [compiler, distribution]
 supersedes: []
 superseded_by: []
 amends: []
-amended_by: []
+amended_by: [63]
 ---
 
 # ADR-0031: Packages are folders with a project file, Git dependencies are fetched by the installed git and pinned by a lock with hashes

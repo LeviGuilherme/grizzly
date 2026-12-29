@@ -1,0 +1,34 @@
+// Rule 16: a global lasts as long as the program, and what is sent through
+// it does too.
+//
+// expect-error: E0504 @ 16
+// expect-error: E0504 @ 20
+// expect-error: E0504 @ 28
+// expect-error: E0504 @ 29
+// expect-errors: 4
+import std.sync: Channel, Sender;
+import std.text: Text;
+
+Channel<str, 4> lines = {};
+
+void log(str line) {
+    Sender<str> output = lines.sender();
+    assert(output.send(line));
+}
+
+void again(str line) {
+    assert(lines.sender().send(line));
+}
+
+void main() {
+    Text<8> own = "short";
+    log("a text of the program lasts");
+    Sender<str> output = lines.sender();
+    assert(output.send("this one too"));
+    assert(output.send(own));
+    assert(opened().send(own));
+}
+
+Sender<str> opened() {
+    return lines.sender();
+}

@@ -1,0 +1,6 @@
+// expect-error: E0205 @ 5
+
+void main() {
+    u8 flags = 0b0010_1000;
+    u32 n = flags.trailing_zeros(1);
+}

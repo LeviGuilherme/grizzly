@@ -5,7 +5,7 @@ import std.io;
 
 Closure<u32 fn(), 4> counter() {
     u32 n = 0;
-    return [n]() => {
+    return [n] () => {
         n += 1;
         return n;
     };

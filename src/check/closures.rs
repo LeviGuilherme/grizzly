@@ -327,6 +327,7 @@ impl Checker<'_> {
             owner: self.owner.clone(),
             contract: Vec::new(),
             test: None,
+            inline: false,
             inst: around.and_then(|f| f.inst),
             iface: None,
             unmet: None,
@@ -730,6 +731,7 @@ impl Checker<'_> {
                 read_only: false,
                 span,
                 pool: false,
+                global: false,
             });
             self.held.push(k);
             texpr(TExprKind::Stored(k, Box::new(t)), ty, span)

@@ -1,0 +1,39 @@
+// Rule 7: what is put behind a lock lasts as long as the lock.
+//
+// expect-error: E0508 @ 15
+// expect-error: E0508 @ 21
+// expect-error: E0508 @ 28
+// expect-error: E0508 @ 35
+// expect-errors: 4
+import std.sync: Mutex;
+import std.text: Text;
+
+Mutex<str> name = {};
+
+void rename(str text) {
+    name.lock(n => {
+        n = text;
+    });
+}
+
+void change(const ref Mutex<str> any, str text) {
+    any.lock(n => {
+        n = text;
+    });
+}
+
+void main() {
+    Text<8> own = "short";
+    name.lock(n => {
+        n = own;
+    });
+    change(name, own);
+    Mutex<str> outer = {};
+    {
+        Text<8> inner = "gone";
+        outer.lock(n => {
+            n = inner;
+        });
+    }
+    assert(outer.lock(n => n.len()) == 4);
+}
