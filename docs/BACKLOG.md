@@ -706,6 +706,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Starting 20,000 tasks that sleep takes 0.66 to 0.96 s against 0.54 s in Go, and 92 MB against 57 MB: each stack is mapped by the system one at a time, and a task holds at least one page of its stack and one of what the system keeps for the mapping. To map several at once, or to keep the ones that ended for the next tasks, is what to measure first.
 
+### IMP-106: A block of 128 KiB or more goes back to the system at every use
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-29
+- **Plan**: -
+- **Description**: Found on 2026-12-28 while measuring map_lookup. grz_keep_heap sets glibc's M_TRIM_THRESHOLD to 1 MiB (ADR-0059), and setting it turns off the library's own rule that raises the size from which a block is mapped apart, so a block of 128 KiB or more is mapped and unmapped at every use, with its pages asked from the system again: a list of 40000 u64 built and dropped 1000 times takes 0.076 s (0.048 s of them in the system, 79000 page faults) and 0.021 s with MALLOC_MMAP_THRESHOLD_ at 32 MiB. No program of the performance suite is hit today. Proposal: set M_MMAP_THRESHOLD beside the other in the same call, choose both limits by measuring the memory a program keeps after it frees, and add a case as p72 for a block over the limit.
+
 ## Adjustments
 
 ### ADJ-004: Remove the Rust compiler after the translation release
@@ -2701,3 +2708,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_elements_of_a_local_array
 - **Closed**: 2026-12-28, bounds: the range of the elements of a local array, and a mask bounds a value; tests/etapa-6 p76, t23, t24, t25
 - **Description**: From the study of IMP-096. loop_runtime sums values[order[i]]: the position comes from another array and kept its check, 19% over C on a hosted runner, where Blood 0.0.23 is level with C. Blood's prover (compiler/prove/domain/walk.blood, slot_elem_span) joins the range of every value stored into a local array that only the function writes and gives it to each element read. The bounds pass does the same: for a local array of integers that is only read and written by position (never lent, taken, passed or assigned whole) a first walk joins the value it is declared with and what each store may write, taking every element read as anything of its type, and a second walk gives that range to a[i]. A value masked by a constant is also bounded now (a & b of two values that are not negative). With the check proved the inner loop of loop_runtime is the same machine code as C's (0.382 s against 0.395 s for C and 0.447 s before, locally). Not covered: arrays inside structs, slices, lists and maps of positions, and an element copied from another element of the same array.
+
+### IMP-105: A map that grows rebuilds its table at every other growth
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-29
+- **Plan**: grizzly_a_map_that_grows_rebuilds_its_table_half_as_often
+- **Closed**: 2026-12-29, plan grizzly_a_map_that_grows_rebuilds_its_table_half_as_often: the table of a map that put grows gets four slots for a pair and is kept at the next growth; tests/etapa-6 p78
+- **Description**: Measured on 2026-12-28 on map_lookup (Intel Xeon, 1000 rounds, the best of 25) with stopwatches in the generated C: the program takes 0.076 s growing and 0.028 s with reserve(5000), which is Blood's time on a hosted Xeon (0.030 s against 0.077 s for Grizzly). Of 154 million cycles, 55 rebuild the table, 12 times for each map and 8188 pairs placed again, and 73 are the puts, against 27 with the room reserved: a put into a table from 25% to 50% full costs 15 cycles and not 6, because each collision is a turn of the search loop the processor does not predict. Bits of the hash kept in each slot beside the place made every search slower (0.105 s), and placing the pairs of a rebuilt table without comparing keys changed nothing. Change: a table that put must grow gets four slots for each pair of the new block and is kept when the block doubles again, so it is rebuilt at every other growth and half of the puts go into a table from 12% to 25% full; reserve keeps two slots for each pair. The table has from 2 to 8 slots for each pair where it had from 2 to 4, about a quarter more memory for a map of u32 to u32 on average. Not closed by this: the search without a jump for each slot (a group of slots compared at once, as Blood, Rust and Go do), which is what the rest of the distance to Blood on Intel asks for.
