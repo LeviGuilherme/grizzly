@@ -1,0 +1,41 @@
+// BUG-074: the values of a `format` through a reference may read and change
+// the text it writes; the text changes after all of them were taken. When
+// there is no room, the text may be moved.
+// expect-exit: 0
+// expect-stdout:
+// ab!
+// <4>
+// <4>-3
+// 1
+
+import std.io;
+import std.mem;
+import std.text: Text;
+
+u32 more(ref Text t) {
+    try t.append("+") else { return 0; }
+    return u32(t.len());
+}
+
+u32 end(Text t) {
+    return u32(t.len());
+}
+
+u32 last(Text t) {
+    ref Text r = &t;
+    try r.format("{}", 5) else { return end(t); }
+    return 1;
+}
+
+void main() {
+    Text t = text.new(mem.heap);
+    ref Text r = &t;
+    try r.append("ab") else { return; }
+    try r.format("{}!", r) else { return; }
+    io.println("{}", r);
+    try r.format("<{}>", more(&r)) else { return; }
+    io.println("{}", r);
+    try r.format("{}-{}", t, t.len()) else { return; }
+    io.println("{}", t);
+    io.println("{}", last(t));
+}
