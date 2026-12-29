@@ -51,35 +51,35 @@ Time of each program as a ratio to C (lower is faster; every check of Grizzly is
 
 | Program | C | Grizzly | C++ | Rust | Rust, overflow checked | Go | Blood |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `generic_queue` | 1.00 | 0.97 | 1.11 | 1.11 | 1.11 | 3.42 | 1.48 |
-| `graph` | 1.00 | 0.97 | 1.39 | 1.08 | 1.10 | 1.12 | 0.96 |
-| `hailstone` | 1.00 | 1.00 | 1.00 | 1.00 | 1.68 | 1.58 | 1.55 |
-| `iter_chain` | 1.00 | 0.23 | 0.47 | 0.51 | 0.60 | 1.02 | 0.82 |
-| `letters` | 1.00 | 0.99 | 1.24 | 0.91 | 1.25 | 1.76 | 3.17 |
-| `list_ops` | 1.00 | 1.20 | 1.49 | 1.42 | 1.68 | 3.04 | 7.26 |
-| `loop_proven` | 1.00 | 1.00 | 0.99 | 1.14 | 1.14 | 5.83 | 1.01 |
-| `loop_runtime` | 1.00 | 1.04 | 1.00 | 1.12 | 1.12 | 2.24 | 1.00 |
-| `map_lookup` | 1.00 | 0.23 | 0.70 | 0.62 | 0.62 | 1.23 | 0.18 |
-| `modules` | 1.00 | 0.61 | 1.20 | 0.62 | 1.03 | 0.97 | 0.96 |
-| `print_heavy` | 1.00 | 0.85 | 0.97 | 0.86 | 1.22 | 1.46 | 1.08 |
-| `probe` | 1.00 | 0.67 | 1.23 | 0.76 | 0.80 | 0.75 | 0.77 |
-| `registry` | 1.00 | 0.62 | 1.19 | 0.99 | 0.98 | 1.05 | 1.03 |
-| `ring_buffer` | 1.00 | 1.09 | 1.00 | 0.86 | 1.11 | 2.70 | 1.09 |
-| `text_build` | 1.00 | 0.38 | 0.73 | 0.58 | 0.60 | 0.49 | 0.35 |
-| `text_parts` | 1.00 | 1.54 | 1.21 | 1.93 | 2.04 | 1.94 | 3.45 |
+| `generic_queue` | 1.00 | 0.96 | 0.97 | 1.03 | 0.96 | 3.07 | 1.38 |
+| `graph` | 1.00 | 0.95 | 1.35 | 1.07 | 1.08 | 1.12 | 0.96 |
+| `hailstone` | 1.00 | 1.00 | 1.01 | 1.00 | 1.62 | 1.42 | 1.57 |
+| `iter_chain` | 1.00 | 0.27 | 0.53 | 0.61 | 0.70 | 1.06 | 1.00 |
+| `letters` | 1.00 | 1.00 | 1.28 | 0.85 | 1.08 | 1.72 | 2.88 |
+| `list_ops` | 1.00 | 1.42 | 1.51 | 1.42 | 1.71 | 1.75 | 7.26 |
+| `loop_proven` | 1.00 | 1.00 | 1.00 | 1.07 | 1.07 | 6.42 | 0.97 |
+| `loop_runtime` | 1.00 | 1.00 | 1.00 | 1.29 | 1.30 | 2.62 | 0.98 |
+| `map_lookup` | 1.00 | 0.15 | 0.83 | 0.77 | 0.76 | 1.30 | 0.18 |
+| `modules` | 1.00 | 0.61 | 1.20 | 0.61 | 0.95 | 0.85 | 0.96 |
+| `print_heavy` | 1.00 | 0.86 | 1.02 | 0.88 | 1.25 | 1.43 | 1.13 |
+| `probe` | 1.00 | 0.68 | 1.32 | 0.71 | 0.77 | 0.74 | 0.74 |
+| `registry` | 1.00 | 0.64 | 1.40 | 0.96 | 0.98 | 1.08 | 1.00 |
+| `ring_buffer` | 1.00 | 0.93 | 1.00 | 0.82 | 0.98 | 2.68 | 0.97 |
+| `text_build` | 1.00 | 0.45 | 0.77 | 0.61 | 0.61 | 0.50 | 0.34 |
+| `text_parts` | 1.00 | 1.43 | 1.18 | 1.65 | 1.70 | 1.80 | 3.27 |
 
-Grizzly is at or under C's time in 12 of the 16 programs and behind in `text_parts`, `list_ops`, `ring_buffer` and `loop_runtime`. Its executables are 1 to 10 KB larger than C's. The goal is equality with C and Rust on every program.
+Grizzly is at C's time or under it in 14 of the 16 programs and behind in `text_parts` and `list_ops`. Its executables are 1 to 10 KB larger than C's. The goal is equality with C and Rust on every program.
 
 Time of the programs with tasks as a ratio to Go; a program that Blood cannot express has no number:
 
 | Program | Go | Grizzly | Blood |
 | --- | --- | --- | --- |
-| `counter_server` | 1.00 | 0.68 | 0.84 |
-| `sensor_pipeline` | 1.00 | 0.89 | 0.98 |
-| `task_idle` | 1.00 | 1.58 | - |
-| `task_ping` | 1.00 | 0.59 | 0.73 |
-| `task_start` | 1.00 | 0.70 | 1.28 |
-| `task_workers` | 1.00 | 0.70 | 0.91 |
+| `counter_server` | 1.00 | 0.76 | 0.65 |
+| `sensor_pipeline` | 1.00 | 0.86 | 1.33 |
+| `task_idle` | 1.00 | 1.37 | - |
+| `task_ping` | 1.00 | 0.70 | 1.29 |
+| `task_start` | 1.00 | 0.67 | 1.26 |
+| `task_workers` | 1.00 | 0.72 | 1.16 |
 
 What happens to a program with a classic defect (`compile`: refused by the compiler; `run, line`: stopped at run time, naming the line; `run`: stopped without naming it; `silent`: the program went on):
 
@@ -92,7 +92,7 @@ What happens to a program with a classic defect (`compile`: refused by the compi
 | null | silent | compile | silent | run, line | run, line | run, line | compile |
 | overflow | silent | run, line | silent | silent | run, line | silent | run, line |
 | uninitialized | silent | compile | silent | compile | compile | silent | compile, other line |
-| use_after_free | run | compile | run | compile | compile | silent | compile |
+| use_after_free | silent | compile | run | compile | compile | silent | compile |
 
 To run it again: `python3 bench/evaluate.py` ([bench/README.md](bench/README.md)).
 
