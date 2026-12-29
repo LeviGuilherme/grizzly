@@ -1207,18 +1207,20 @@ static inline uint8_t *grz_digits_to(uint8_t *e, uint64_t v) {
         "4041424344454647484950515253545556575859"
         "6061626364656667686970717273747576777879"
         "8081828384858687888990919293949596979899";
+    size_t at = 0;
     while (v >= 100) {
-        e -= 2;
-        memcpy(e, two + v % 100 * 2, 2);
+        at += 2;
+        memcpy(e - at, two + v % 100 * 2, 2);
         v /= 100;
     }
     if (v >= 10) {
-        e -= 2;
-        memcpy(e, two + v * 2, 2);
+        at += 2;
+        memcpy(e - at, two + v * 2, 2);
     } else {
-        *--e = (uint8_t)('0' + v);
+        at += 1;
+        e[-(ptrdiff_t)at] = (uint8_t)('0' + v);
     }
-    return e;
+    return e - at;
 }
 /* The same at the end of `b`, and the position where they start. */
 static inline size_t grz_digits(char b[20], uint64_t v) {
