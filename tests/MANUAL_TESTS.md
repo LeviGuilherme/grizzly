@@ -45,8 +45,8 @@ The tests that once lived here and a program decides now run in the Candidate wo
 - **Expected**:
   - The index lists the module with its summary; the module's page shows each public item with its signature in code, its text in paragraphs and its examples as code blocks.
   - No text overflows the page at 390 pixels, and the pages need no script and no file outside `build/doc`.
-- **Result** (v0.6.0-rc.1): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: The published Linux archive wrote `wrote 2 pages in build/doc`. In Chromium at 1280 and 390 pixels, `index` and `wire` are as wide as the window, have no script and ask nothing outside `build/doc`; the signatures, the comments and the examples as code were looked at in the screenshots. The module of the sample has no `//!` comment, so its line of the index is only the name; with one added, the index shows its summary.
+- **Result** (v0.7.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 ### MT-EDIT-002: VS Code checks, completes and fixes while you type
 
@@ -62,37 +62,37 @@ The tests that once lived here and a program decides now run in the Candidate wo
   - The missing `;` is underlined with `E0002` within a second, without saving; completion after `io.` lists the functions of `std.io`, and after the `str`, `len`.
   - Hover shows the signature, definition jumps to the declaration (for `println`, in a read-only file of the standard library), rename changes every use, and the quick fix inserts the `;` and clears the error.
   - Saving formats the file with `grizzly fmt`: the indentation is back in the editor and on disk.
-- **Result** (v0.6.0-rc.1): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: code-server 4.151.0 (the VS Code editor in a browser) with the published `.vsix` and Linux archive, 12 steps of 12: a missing `;` underlined after 297 ms with E0002 at line 4, column 17, without saving; the quick fix that inserts it and clears the error; the lists after `io.` and after a `str` on the last line of a `for`, with `len`; the hover `u32 twice(u32 n)`; the definition at line 3 and `io.grz` of the standard library for `println`, a file with mode 444; the rename of `count` to `total` in its three places; the format on save, in the editor and on disk.
+- **Result** (v0.7.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
 
 ## Performance
 
-### MT-PERF-001: Measure a release candidate against C, Rust and Go
+### MT-PERF-001: Measure a release candidate against C, Rust, Go and Blood
 
 - **Covers**: `bench/`, `grizzly build --release`
-- **Prerequisites**: Linux with Clang, `rustc` and Go installed; a clone at the candidate's tag, built with `cargo build --release`; the `grizzly` of the previous release, from its archive or built at its tag; no other heavy work running on the machine
+- **Prerequisites**: Linux with Clang, `rustc`, Go and Blood installed (`bench/README.md`); a clone at the candidate's tag, built with `cargo build --release`; the `grizzly` of the previous release, from its archive or built at its tag; no other heavy work running on the machine
 - **Steps**:
   1. Run `python3 bench/run.py`.
   2. Run `python3 bench/places.py --against <the previous release's grizzly>`.
 - **Expected**:
-  - Every program prints a row for `c`, `grizzly`, `cpp`, `rust`, `rust-checked` and `go`, and no `error:` line appears.
+  - Every program prints a row for `c`, `grizzly`, `cpp`, `rust`, `rust-checked`, `go` and `blood`, every program of tasks one for `go`, `grizzly` and `blood` (unless it is named as not written in Blood), and no `error:` line appears.
   - The second command names only programs that use what the previous release does not have as not in it.
   - It marks no program `slower`, or each one marked is explained in the release notes.
-- **Result** (v0.6.0-rc.1): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: At the candidate's commit on Linux with Clang 18 (Intel Xeon at 2.30 GHz). `python3 bench/run.py` exited 0 in 16 minutes with a row for each of the six versions of the 17 programs and no `error:` line. `python3 bench/places.py --against <grizzly built at v0.5.1>` marked no program `slower`: the highest ratio is 1.03 (loop_runtime), text_build takes 0.41 of the time, map_lookup 0.38, list_ops 0.69, and the geometric mean of the 11 programs is 0.78. It names graph, iter_chain, letters, probe and text_parts as not in the previous release; all five use what v0.6.0 brings.
+- **Result** (v0.7.0-rc.1): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**: At the candidate's commit on Linux with Clang 18 (Intel Xeon at 2.10 GHz). `python3 bench/run.py` exited 0 in 33 minutes with a row for each of the seven versions of the 17 programs, and for the six programs of tasks (`task_idle` is named as not written in Blood), and no `error:` line. `python3 bench/places.py --against <grizzly built at v0.6.0>` marked no program `slower`: the highest ratio is 1.02 (print_heavy, probe), map_lookup takes 0.33 of the time, text_build 0.74, registry 0.89, text_parts 0.90, loop_runtime 0.94, and the geometric mean of the 16 programs is 0.90. On this machine sensor_pipeline takes 2.44 times Go and task_workers 1.36, where GitHub's runner gave 0.86 and 0.72 (IMP-099).
 
 ### MT-PERF-002: Evaluate a stage
 
 - **Covers**: `bench/evaluate.py`, `bench/safety.py`, `bench/run.py`
-- **Prerequisites**: Linux with Clang, a C++ compiler, `rustc` and Go installed; the stage's last milestone merged into `dev` and built with `cargo build --release`; no other heavy work running on the machine
+- **Prerequisites**: Linux with Clang, a C++ compiler, `rustc`, Go and Blood installed; the stage's last milestone merged into `dev` and built with `cargo build --release`; no other heavy work running on the machine
 - **Steps**:
   1. Run `python3 bench/evaluate.py --save <version>`.
   2. Open `bench/results/<version>-evaluation.md`.
   3. Run `python3 bench/safety.py` a second time.
 - **Expected**:
-  - The evaluation finishes in under 20 minutes with exit code 0 and writes the `.md` and the `.json`.
-  - The report has the sections Speed, Memory and size, Start-up, Safety, Diagnostics, Cost of the checks, Compile time, Predictability, Code size, Not measured yet and Weak points, with a column for `c`, `grizzly`, `cpp`, `rust`, `rust-checked` and `go`.
+  - The evaluation finishes in under 45 minutes with exit code 0 and writes the `.md` and the `.json`.
+  - The report has the sections Speed, Memory and size, Start-up, Tasks, Safety, Diagnostics, Cost of the checks, Compile time, Predictability, Code size, Not measured yet and Weak points, with a column for `c`, `grizzly`, `cpp`, `rust`, `rust-checked`, `go` and `blood`.
   - The `grizzly` column of the safety table has no `silent`.
   - The second safety run gives the same table as the report.
-- **Result** (v0.6.0-rc.1): [x] Pass [ ] Fail [ ] Blocked
-- **Notes**: `python3 bench/evaluate.py --save v0.6.0-rc.1` on Linux at the candidate's commit exited 0 in 16 min 38 s and wrote the `.md` and the `.json`, with every section listed above and a column for each language. The `grizzly` column of the safety table has no `silent`, and the second run of `python3 bench/safety.py` gave the same table. The stage's committed evaluation is `bench/results/v0.6.0-evaluation.md`.
+- **Result** (v0.7.0-rc.1): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**: `python3 bench/evaluate.py --save v0.7.0-rc.1` on Linux at the candidate's commit exited 0 in 34 min 38 s, with Blood and the programs of tasks that this stage added (the limit was 20 minutes without them), and wrote the `.md` and the `.json`, with every section listed above and a column for each language. The `grizzly` column of the safety table has no `silent`, and the second run of `python3 bench/safety.py` gave the same table. The stage's committed evaluation is `bench/results/v0.7.0-evaluation.md`.
