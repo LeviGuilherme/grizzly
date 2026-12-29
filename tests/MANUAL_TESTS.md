@@ -45,8 +45,8 @@ The tests that once lived here and a program decides now run in the Candidate wo
 - **Expected**:
   - The index lists the module with its summary; the module's page shows each public item with its signature in code, its text in paragraphs and its examples as code blocks.
   - No text overflows the page at 390 pixels, and the pages need no script and no file outside `build/doc`.
-- **Result** (v0.7.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
-- **Notes**:
+- **Result** (v0.7.0-rc.1): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**: The published Linux archive wrote `wrote 2 pages in build/doc`. In Chromium at 1280 and 390 pixels, `index` and `wire` are as wide as the window, have no script and ask nothing outside `build/doc`; the signatures are in code, the text in paragraphs and the two examples in code blocks. The module of this case has no summary, so the index shows only its name.
 
 ### MT-EDIT-002: VS Code checks, completes and fixes while you type
 
@@ -62,8 +62,8 @@ The tests that once lived here and a program decides now run in the Candidate wo
   - The missing `;` is underlined with `E0002` within a second, without saving; completion after `io.` lists the functions of `std.io`, and after the `str`, `len`.
   - Hover shows the signature, definition jumps to the declaration (for `println`, in a read-only file of the standard library), rename changes every use, and the quick fix inserts the `;` and clears the error.
   - Saving formats the file with `grizzly fmt`: the indentation is back in the editor and on disk.
-- **Result** (v0.7.0-rc.1): [ ] Pass [ ] Fail [ ] Blocked
-- **Notes**:
+- **Result** (v0.7.0-rc.1): [x] Pass [ ] Fail [ ] Blocked
+- **Notes**: code-server 4.151.0 (the VS Code editor in a browser), run by an ordinary user, with the published `.vsix` and Linux archive: a missing `;` underlined after 320 ms with E0002 at line 9, column 15, without saving; the quick fix that inserts it and clears the error; the lists after `io.` and after a `str` on the last line of a `for`, with `len`; the hover `u32 twice(u32 n)`; the definition at line 3 and `io.grz` of the standard library for `println`, a file with mode 444 that the editor refuses to save (`File is read-only`); the rename of `count` to `total` in its three places; the format on save, in the editor and on disk.
 
 ## Performance
 
