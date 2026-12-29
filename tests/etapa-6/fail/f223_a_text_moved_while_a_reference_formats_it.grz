@@ -1,0 +1,36 @@
+// BUG-074: `format` through a reference writes where the reference leads,
+// after its values were taken, so no value may move that text away.
+// expect-error: E0501 @ 17
+// expect-error: E0501 @ 22
+// expect-error: E0501 @ 28
+
+import std.io;
+import std.mem;
+import std.text: Text;
+
+u32 end(Text t) {
+    return u32(t.len());
+}
+
+void one(Text t) {
+    ref Text r = &t;
+    try r.format("{}", end(t)) else { return; }
+}
+
+void between(Text t) {
+    ref Text r = &t;
+    try r.format("{} {} {}", 1, 2 + end(t), 3) else { return; }
+}
+
+void of_a_reference(Text t) {
+    ref Text r = &t;
+    ref Text q = &r;
+    try q.format("{}", end(t)) else { return; }
+}
+
+void main() {
+    one(text.new(mem.heap));
+    between(text.new(mem.heap));
+    of_a_reference(text.new(mem.heap));
+    io.println("done");
+}

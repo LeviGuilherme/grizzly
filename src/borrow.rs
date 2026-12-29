@@ -2781,6 +2781,10 @@ impl Checker<'_> {
                         _ => break,
                     };
                 }
+                // Where a reference leads stays until the text changes.
+                if let Some(p) = place_of(at) {
+                    of.extend(self.held_at(st, &p));
+                }
                 self.pending.push(of);
                 self.eval(print, st, None);
                 self.pending.pop();
