@@ -1,6 +1,6 @@
 [package]
 name = "grizzly"
-version = "0.6.0"
+version = "0.7.0"
 edition = "2021"
 description = "The Grizzly compiler: a C-like systems language, as fast and light as C and as safe and robust as Rust, emitted as C11."
 license-file = "LICENSE"

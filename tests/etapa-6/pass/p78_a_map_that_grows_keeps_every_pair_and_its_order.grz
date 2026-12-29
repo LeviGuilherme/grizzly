@@ -1,0 +1,78 @@
+// A map that grows from empty to thousands of pairs, with pairs leaving on
+// the way: its table is built again at some growths and kept at others
+// (std.map), and after each of them every pair is found, the ones that left
+// are not, and the walk gives the pairs in the order they came. A map with
+// room reserved, filled past that room and asked for more room on the way,
+// does the same.
+// expect-exit: 0
+// expect-stdout:
+// 2000 pairs, 2000 found, 1000 gone, in order
+// 2000 pairs, 2000 found, 1000 gone, in order
+// 2000 pairs, 2000 found, 1000 gone, in order
+// 2000 pairs, 2000 found, 1000 gone, in order
+import std.io;
+import std.mem;
+import std.map: Map;
+
+void!mem.Error fill(usize room) {
+    Map<u32, u32> map = map.new(mem.heap);
+    try map.reserve(room);
+    for (i in 0..u32(3000)) {
+        try map.put(wrap(i * 2654435761), i);
+        if (i % 500 == 250) {
+            try map.reserve(room / 2 + usize(i) / 10);
+        }
+        // Every third pair leaves a hundred puts after it came.
+        if (i >= 100 && (i - 100) % 3 == 0) {
+            _ = map.remove(wrap((i - 100) * 2654435761));
+        }
+    }
+    for (i in u32(2900)..u32(3000)) {
+        if (i % 3 == 0) {
+            _ = map.remove(wrap(i * 2654435761));
+        }
+    }
+    u32 found = 0;
+    u32 gone = 0;
+    for (i in 0..u32(3000)) {
+        if (map.get(wrap(i * 2654435761)) is some v) {
+            if (v == i && i % 3 != 0) {
+                found += 1;
+            }
+        } else if (i % 3 == 0) {
+            gone += 1;
+        }
+    }
+    bool ordered = true;
+    u32 next = 1;
+    for (pair in map) {
+        if (pair.value != next || pair.key != wrap(next * 2654435761)) {
+            ordered = false;
+        }
+        next += 1;
+        if (next % 3 == 0) {
+            next += 1;
+        }
+    }
+    usize pairs = map.len();
+    if (ordered && next == 3001) {
+        io.println("{pairs} pairs, {found} found, {gone} gone, in order");
+    } else {
+        io.println("{pairs} pairs, {found} found, {gone} gone, out of order at {next}");
+    }
+}
+
+void main() {
+    try fill(0) else {
+        return;
+    }
+    try fill(300) else {
+        return;
+    }
+    try fill(700) else {
+        return;
+    }
+    try fill(5000) else {
+        return;
+    }
+}

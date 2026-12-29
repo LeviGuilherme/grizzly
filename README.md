@@ -41,46 +41,58 @@ The compiler translates Grizzly to C11 and calls a C compiler, so a program runs
 - `grizzly fmt`, the one style of the language, which keeps comments and the author's line breaks.
 - Tools that read the compiler: diagnostics and traps as JSON Lines with the edits that fix them (`--format json`), `grizzly help <code>` for every error code, `grizzly fix`, `--watch`, `check --traps` (the checks the compiler could not prove), `grizzly doc` with examples that run as tests, and `grizzly lsp`, the language server.
 
-The language is being built stage by stage, following the book; today the compiler covers Chapters 1 to 18 and 21 to 24, the packages of Chapter 14, the tests of Chapter 20 that a single program can use, `grizzly fmt` and the tools of Chapter 34. See `docs/ROADMAP.md`.
+The language is being built stage by stage, following the book; today the compiler covers Chapters 1 to 18 and 21 to 27, the packages of Chapter 14, the tests of Chapter 20 that a single program can use, `grizzly fmt` and the tools of Chapter 34. See `docs/ROADMAP.md`.
 
 ## How Grizzly compares
 
-Grizzly aims to be as fast and light as C and as safe and robust as Rust, and it is measured in public. At the end of every stage the same programs and the same classic defects are written in Grizzly, C, C++, Rust, Go and Blood, built and run the same way, and the report is committed as it is. These are the tables of the latest one, [v0.6.0](bench/results/v0.6.0-evaluation.md), on Linux; <!-- readme-ok --> the report also has memory, executable size, start-up, build time and the list of weak points with their causes.
+Grizzly aims to be as fast and light as C and as safe and robust as Rust, and it is measured in public. At the end of every stage the same programs and the same classic defects are written in Grizzly, C, C++, Rust, Go and Blood, built and run the same way, and the report is committed as it is. These are the tables of the latest one, [v0.7.0](bench/results/v0.7.0-evaluation.md), on Linux; <!-- readme-ok --> the report also has memory, executable size, start-up, build time and the list of weak points with their causes.
 
 Time of each program as a ratio to C (lower is faster; every check of Grizzly is on):
 
-| Program | C | Grizzly | C++ | Rust | Rust, overflow checked | Go |
-| --- | --- | --- | --- | --- | --- | --- |
-| `generic_queue` | 1.00 | 0.96 | 1.08 | 1.23 | 1.23 | 4.62 |
-| `graph` | 1.00 | 0.93 | 1.02 | 1.06 | 1.06 | 1.11 |
-| `hailstone` | 1.00 | 1.24 | 1.01 | 0.99 | 2.30 | 1.66 |
-| `iter_chain` | 1.00 | 0.34 | 0.62 | 0.66 | 0.92 | 0.86 |
-| `letters` | 1.00 | 0.94 | 1.20 | 0.86 | 1.23 | 1.78 |
-| `list_ops` | 1.00 | 1.05 | 1.47 | 1.22 | 1.47 | 2.08 |
-| `loop_proven` | 1.00 | 1.00 | 1.00 | 1.03 | 1.00 | 5.38 |
-| `loop_runtime` | 1.00 | 1.04 | 0.99 | 1.01 | 1.04 | 1.92 |
-| `map_lookup` | 1.00 | 0.56 | 0.84 | 0.74 | 0.76 | 1.40 |
-| `modules` | 1.00 | 1.15 | 1.06 | 0.89 | 1.67 | 1.48 |
-| `print_heavy` | 1.00 | 0.98 | 0.98 | 0.83 | 1.69 | 1.49 |
-| `probe` | 1.00 | 0.81 | 1.34 | 0.88 | 1.01 | 0.79 |
-| `registry` | 1.00 | 0.79 | 1.23 | 1.03 | 1.05 | 1.30 |
-| `ring_buffer` | 1.00 | 0.70 | 1.01 | 0.83 | 1.22 | 4.12 |
-| `text_build` | 1.00 | 0.48 | 0.39 | 0.52 | 0.51 | 0.41 |
-| `text_parts` | 1.00 | 1.58 | 1.20 | 1.80 | 1.78 | 1.97 |
+| Program | C | Grizzly | C++ | Rust | Rust, overflow checked | Go | Blood |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `generic_queue` | 1.00 | 0.96 | 0.97 | 1.03 | 0.96 | 3.07 | 1.38 |
+| `graph` | 1.00 | 0.95 | 1.35 | 1.07 | 1.08 | 1.12 | 0.96 |
+| `hailstone` | 1.00 | 1.00 | 1.01 | 1.00 | 1.62 | 1.42 | 1.57 |
+| `iter_chain` | 1.00 | 0.27 | 0.53 | 0.61 | 0.70 | 1.06 | 1.00 |
+| `letters` | 1.00 | 1.00 | 1.28 | 0.85 | 1.08 | 1.72 | 2.88 |
+| `list_ops` | 1.00 | 1.42 | 1.51 | 1.42 | 1.71 | 1.75 | 7.26 |
+| `loop_proven` | 1.00 | 1.00 | 1.00 | 1.07 | 1.07 | 6.42 | 0.97 |
+| `loop_runtime` | 1.00 | 1.00 | 1.00 | 1.29 | 1.30 | 2.62 | 0.98 |
+| `map_lookup` | 1.00 | 0.15 | 0.83 | 0.77 | 0.76 | 1.30 | 0.18 |
+| `modules` | 1.00 | 0.61 | 1.20 | 0.61 | 0.95 | 0.85 | 0.96 |
+| `print_heavy` | 1.00 | 0.86 | 1.02 | 0.88 | 1.25 | 1.43 | 1.13 |
+| `probe` | 1.00 | 0.68 | 1.32 | 0.71 | 0.77 | 0.74 | 0.74 |
+| `registry` | 1.00 | 0.64 | 1.40 | 0.96 | 0.98 | 1.08 | 1.00 |
+| `ring_buffer` | 1.00 | 0.93 | 1.00 | 0.82 | 0.98 | 2.68 | 0.97 |
+| `text_build` | 1.00 | 0.45 | 0.77 | 0.61 | 0.61 | 0.50 | 0.34 |
+| `text_parts` | 1.00 | 1.43 | 1.18 | 1.65 | 1.70 | 1.80 | 3.27 |
 
-Grizzly is at or under C's time in 11 of the 16 programs and behind in `text_parts`, `hailstone`, `modules`, `list_ops` and `loop_runtime`. Its executables are 1 to 10 KB larger than C's. The goal is equality with C and Rust on every program.
+Grizzly is at C's time or under it in 14 of the 16 programs and behind in `text_parts` and `list_ops`. Its executables are 1 to 10 KB larger than C's. The goal is equality with C and Rust on every program.
+
+Time of the programs with tasks as a ratio to Go; a program that Blood cannot express has no number:
+
+| Program | Go | Grizzly | Blood |
+| --- | --- | --- | --- |
+| `counter_server` | 1.00 | 0.76 | 0.65 |
+| `sensor_pipeline` | 1.00 | 0.86 | 1.33 |
+| `task_idle` | 1.00 | 1.37 | - |
+| `task_ping` | 1.00 | 0.70 | 1.29 |
+| `task_start` | 1.00 | 0.67 | 1.26 |
+| `task_workers` | 1.00 | 0.72 | 1.16 |
 
 What happens to a program with a classic defect (`compile`: refused by the compiler; `run, line`: stopped at run time, naming the line; `run`: stopped without naming it; `silent`: the program went on):
 
-| Defect | C | Grizzly | C++ | Rust | Rust, overflow checked | Go |
-| --- | --- | --- | --- | --- | --- | --- |
-| div_zero | run | run, line | run | run, line | run, line | run, line |
-| index | silent | run, line | silent | run, line | run, line | run, line |
-| narrowing | silent | compile | silent | compile | compile | compile |
-| null | silent | compile | silent | run, line | run, line | run, line |
-| overflow | silent | run, line | silent | silent | run, line | silent |
-| uninitialized | silent | compile | silent | compile | compile | silent |
-| use_after_free | silent | compile | run | compile | compile | silent |
+| Defect | C | Grizzly | C++ | Rust | Rust, overflow checked | Go | Blood |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| data_race | silent | compile | silent | compile | compile | silent | compile |
+| div_zero | run | run, line | run | run, line | run, line | run, line | run, line |
+| index | silent | run, line | silent | run, line | run, line | run, line | run, line |
+| narrowing | silent | compile | silent | compile | compile | compile | compile |
+| null | silent | compile | silent | run, line | run, line | run, line | compile |
+| overflow | silent | run, line | silent | silent | run, line | silent | run, line |
+| uninitialized | silent | compile | silent | compile | compile | silent | compile, other line |
+| use_after_free | silent | compile | run | compile | compile | silent | compile |
 
 To run it again: `python3 bench/evaluate.py` ([bench/README.md](bench/README.md)).
 
