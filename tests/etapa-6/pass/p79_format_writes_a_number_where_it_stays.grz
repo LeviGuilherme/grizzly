@@ -1,0 +1,181 @@
+// `format` into a text that holds the longest result of its pieces writes
+// straight into the text, and into one that may not hold it goes through a
+// buffer: both give the same text for the limits of every integer type, for
+// every length of a number, for booleans and for letters of 1 to 4 bytes. A
+// result that does not fit leaves the text as it was, a shorter result leaves
+// no byte of the longer one behind, and a piece that reads the text it
+// formats sees what the text had.
+// expect-exit: 0
+// expect-stdout:
+// -128 127 255 -32768 32767 65535
+// -2147483648 2147483647 4294967295
+// -9223372036854775808 9223372036854775807 18446744073709551615
+// 39 numbers agree, 1 did not fit the shorter text
+// [true] [false] [a] [ç] [€] [😀]
+// <-128|255|true|ç> 18
+// kept 127 after Full
+// 9 then 7 is [7]
+// 3 bytes before: [3:abc]
+// sensor 4294967295 of 65535
+
+import std.io;
+import std.text: Text;
+
+struct Reading {
+    Text<32> label;
+    u32 value;
+}
+
+bool same(str a, str b) {
+    return a == b;
+}
+
+void!text.Error numbers(i8 a, i8 b, u8 c, i16 d, i16 e, u16 f) {
+    Text<4> t1 = {};
+    Text<4> t2 = {};
+    Text<3> t3 = {};
+    Text<6> t4 = {};
+    Text<6> t5 = {};
+    Text<5> t6 = {};
+    try t1.format("{}", a);
+    try t2.format("{}", b);
+    try t3.format("{}", c);
+    try t4.format("{}", d);
+    try t5.format("{}", e);
+    try t6.format("{}", f);
+    io.println("{t1} {t2} {t3} {t4} {t5} {t6}");
+}
+
+void!text.Error wide(i32 a, i32 b, u32 c, i64 d, i64 e, u64 f) {
+    Text<11> t1 = {};
+    Text<11> t2 = {};
+    Text<10> t3 = {};
+    Text<20> t4 = {};
+    Text<20> t5 = {};
+    Text<20> t6 = {};
+    try t1.format("{}", a);
+    try t2.format("{}", b);
+    try t3.format("{}", c);
+    io.println("{t1} {t2} {t3}");
+    try t4.format("{}", d);
+    try t5.format("{}", e);
+    try t6.format("{}", f);
+    io.println("{t4} {t5} {t6}");
+}
+
+void main() {
+    try numbers(-128, 127, 255, -32768, 32767, 65535) else {
+        return;
+    }
+    try wide(-2147483648, 2147483647, 4294967295, -9223372036854775808, 9223372036854775807, 18446744073709551615) else {
+        return;
+    }
+
+    // Every length: in place in a text of 20 bytes, through the buffer in one
+    // of 19, which the number of 20 digits does not fit.
+    Text<20> whole = {};
+    Text<19> short = {};
+    u32 agree = 0;
+    u32 full = 0;
+    u64 power = 1;
+    for (i in 0..20) {
+        for (step in 0..u64(2)) {
+            u64 n = power - 1 + step;
+            try whole.format("{}", n) else {
+                return;
+            }
+            try short.format("{}", n) else {
+                full += 1;
+                continue;
+            }
+            if (same(whole, short)) {
+                agree += 1;
+            }
+        }
+        if (i < 19) {
+            power *= 10;
+        }
+    }
+    io.println("{agree} numbers agree, {full} did not fit the shorter text");
+
+    Text<5> yes = {};
+    Text<5> no = {};
+    Text<4> one = {};
+    Text<4> two = {};
+    Text<4> three = {};
+    Text<4> four = {};
+    bool on = agree > 0;
+    rune[4] letters = { 'a', 'ç', '€', '😀' };
+    try yes.format("{}", on) else {
+        return;
+    }
+    try no.format("{}", !on) else {
+        return;
+    }
+    try one.format("{}", letters[0]) else {
+        return;
+    }
+    try two.format("{}", letters[1]) else {
+        return;
+    }
+    try three.format("{}", letters[2]) else {
+        return;
+    }
+    try four.format("{}", letters[3]) else {
+        return;
+    }
+    io.println("[{yes}] [{no}] [{one}] [{two}] [{three}] [{four}]");
+
+    // Literal parts between the values; the longest result has 1 + 4 + 1 +
+    // 3 + 1 + 5 + 1 + 4 + 1 bytes.
+    i8 low = -128;
+    u8 high = 255;
+    Text<21> mixed = {};
+    try mixed.format("<{}|{}|{}|{}>", low, high, on, letters[1]) else {
+        return;
+    }
+    usize length = mixed.len();
+    io.println("{mixed} {length}");
+
+    // The longest result, 4 bytes, does not fit: the buffer, and the text as
+    // it was when the result does not fit.
+    Text<3> small = {};
+    i8 big = 127;
+    try small.format("{}", big) else {
+        return;
+    }
+    try small.format("{}", low) else {
+        io.println("kept {small} after Full");
+    }
+
+    // A shorter result after a longer one.
+    Text<20> again = {};
+    u64 nine = 123456789;
+    u64 seven = 7;
+    try again.format("{}", nine) else {
+        return;
+    }
+    usize before = again.len();
+    try again.format("{}", seven) else {
+        return;
+    }
+    Text<20> only = "7";
+    if (again == only) {
+        io.println("{before} then {seven} is [{again}]");
+    }
+
+    // A piece that reads the text it formats.
+    Text<32> own = "abc";
+    try own.format("[{}:{own}]", own.len()) else {
+        return;
+    }
+    io.println("3 bytes before: {own}");
+
+    // A text that is a field.
+    Reading reading = { .label = {}, .value = 4294967295 };
+    u16 of = 65535;
+    try reading.label.format("sensor {} of {}", reading.value, of) else {
+        return;
+    }
+    io.println("{reading.label}");
+}

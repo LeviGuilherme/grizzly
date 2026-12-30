@@ -455,8 +455,22 @@ impl FnEmitter<'_> {
                 };
                 let (dn, cn) = (self.field_name(&place.ty, d), self.field_name(&place.ty, c));
                 let p = self.lvalue(place);
-                let buf = self.fresh("grz_fb");
                 let sink = self.fresh("grz_fs");
+                // A text that no piece reads, and that holds the longest
+                // result, is written where it is: nothing can fail, and no
+                // buffer is copied whole into it, a copy that would read at
+                // once what the short writes of the pieces had just put there.
+                if fits_in_place(place, print, n) {
+                    self.line(&format!("memset({p}.{dn}.data, 0, sizeof {p}.{dn}.data);"));
+                    self.line(&format!(
+                        "grz_sink_t {sink} = {{ {p}.{dn}.data, {n}, 0, false, 0 }};"
+                    ));
+                    self.sink_direct = Some(sink.clone());
+                    self.expr(print);
+                    self.line(&format!("{p}.{cn} = {sink}.len;"));
+                    return self.temp(&e.ty, &format!("grz_zero_{}()", c_type(self.sigs, &e.ty)));
+                }
+                let buf = self.fresh("grz_fb");
                 let prev = self.fresh("grz_fp");
                 // A short text is written whole: its buffer starts as zeros and
                 // one copy of a size the C compiler knows takes the place of
@@ -1939,6 +1953,54 @@ impl FnEmitter<'_> {
             _ => format!("({av} {} {bv})", op.symbol()),
         }
     }
+}
+
+/// Whether a `format` into the text at `place`, of `n` bytes, can write
+/// straight into it: the text is a variable, or a field of one, that no piece
+/// names, and the longest result fits. Its pieces are literal text, integers,
+/// booleans and letters, whose longest form is known.
+fn fits_in_place(place: &TExpr, print: &TExpr, n: u64) -> bool {
+    let TExprKind::Print {
+        newline: false,
+        parts,
+    } = &print.kind
+    else {
+        return false;
+    };
+    let mut root = place;
+    while let TExprKind::Field(b, _) = &root.kind {
+        root = b;
+    }
+    let TExprKind::Local(target) = root.kind else {
+        return false;
+    };
+    let mut most: u64 = 0;
+    for part in parts {
+        most += match part {
+            FmtPart::Text(t) => t.len() as u64,
+            FmtPart::Value(v, form) => {
+                let mut named = false;
+                each_part(v, &mut |x| {
+                    named |= matches!(x.kind, TExprKind::Local(id) | TExprKind::Move(id) if id == target);
+                });
+                if named {
+                    return false;
+                }
+                match (form, &v.ty) {
+                    (Form::Plain, Ty::Int(it)) => {
+                        let digits = |x: i128| x.unsigned_abs().to_string().len() as u64;
+                        digits(it.max()).max(digits(it.min()) + u64::from(it.signed()))
+                    }
+                    (Form::Plain, Ty::Bool) => 5,
+                    (Form::Plain | Form::Letter, Ty::Rune) => 4,
+                    // A byte as a letter, or U+FFFD in its place.
+                    (Form::Letter, Ty::Int(_)) => 3,
+                    _ => return false,
+                }
+            }
+        };
+    }
+    most <= n
 }
 
 /// Whether every piece of a `format` is written by the runtime, and so can

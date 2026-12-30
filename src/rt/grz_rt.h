@@ -1198,28 +1198,49 @@ static inline void grz_out(const void *p, size_t n) {
     if (n > 0) fwrite(p, 1, n, stdout);
 #endif
 }
-/* The decimal digits of a number, two at a time, at the end of `b`, and
+/* The decimal digits of a number, two at a time, ending before `e`, and
  * where they start. */
-static inline size_t grz_digits(char b[20], uint64_t v) {
+static inline uint8_t *grz_digits_to(uint8_t *e, uint64_t v) {
     static const char two[201] =
         "0001020304050607080910111213141516171819"
         "2021222324252627282930313233343536373839"
         "4041424344454647484950515253545556575859"
         "6061626364656667686970717273747576777879"
         "8081828384858687888990919293949596979899";
-    size_t at = 20;
+    size_t at = 0;
     while (v >= 100) {
-        at -= 2;
-        memcpy(b + at, two + v % 100 * 2, 2);
+        at += 2;
+        memcpy(e - at, two + v % 100 * 2, 2);
         v /= 100;
     }
     if (v >= 10) {
-        at -= 2;
-        memcpy(b + at, two + v * 2, 2);
+        at += 2;
+        memcpy(e - at, two + v * 2, 2);
     } else {
-        b[--at] = (char)('0' + v);
+        at += 1;
+        e[-(ptrdiff_t)at] = (uint8_t)('0' + v);
     }
-    return at;
+    return e - at;
+}
+/* The same at the end of `b`, and the position where they start. */
+static inline size_t grz_digits(char b[20], uint64_t v) {
+    return (size_t)(grz_digits_to((uint8_t *)b + 20, v) - (uint8_t *)b);
+}
+/* How many decimal digits a number has, found two digits at a time as they
+ * are written. Counting the bits of the number would be shorter, but the
+ * instruction that counts them waits for the last value of the register it
+ * writes to on many processors, and that ties one number to the one before. */
+static inline size_t grz_digit_count(uint64_t v) {
+    size_t n = 1;
+    while (v >= 10000) {
+        v /= 10000;
+        n += 4;
+    }
+    if (v >= 100) {
+        v /= 100;
+        n += 2;
+    }
+    return n + (v >= 10);
 }
 static inline void grz_print_u(uint64_t v) {
     char b[20];
@@ -1268,16 +1289,33 @@ static inline void grz_print_str(grz_sl_u8 s) { grz_out(s.ptr, s.len); }
 /* The same writers for the sink of one `format`, which they receive: the
  * sink all printing shares is a pointer any write might change, for all the
  * C compiler knows, and this one stays in registers (IMP-102). */
+/* Room for `n` bytes more in the sink `k`, counted as written, or null when
+ * they do not fit. */
+static inline uint8_t *grz_into_room(grz_sink_t *k, size_t n) {
+    k->need = n > SIZE_MAX - k->need ? SIZE_MAX : k->need + n;
+    if (k->full || n > k->cap - k->len) {
+        k->full = true;
+        return NULL;
+    }
+    uint8_t *at = k->data + k->len;
+    k->len += n;
+    return at;
+}
+/* A number is written where it stays: its digits are counted first. Written
+ * to a buffer and copied from there, the copy would read at once what several
+ * short writes had just put there, and would wait for them to reach memory. */
 static inline void grz_into_u(grz_sink_t *k, uint64_t v) {
-    char b[20];
-    size_t at = grz_digits(b, v);
-    grz_into(k, b + at, 20 - at);
+    size_t n = grz_digit_count(v);
+    uint8_t *at = grz_into_room(k, n);
+    if (at) grz_digits_to(at + n, v);
 }
 static inline void grz_into_s(grz_sink_t *k, int64_t v) {
-    char b[21];
-    size_t at = 1 + grz_digits(b + 1, v < 0 ? 0 - (uint64_t)v : (uint64_t)v);
-    if (v < 0) b[--at] = '-';
-    grz_into(k, b + at, 21 - at);
+    uint64_t u = v < 0 ? 0 - (uint64_t)v : (uint64_t)v;
+    size_t n = grz_digit_count(u) + (v < 0);
+    uint8_t *at = grz_into_room(k, n);
+    if (!at) return;
+    if (v < 0) *at = '-';
+    grz_digits_to(at + n, u);
 }
 static inline void grz_into_bool(grz_sink_t *k, bool v) {
     if (v) grz_into(k, "true", 4); else grz_into(k, "false", 5);
