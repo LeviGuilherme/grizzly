@@ -44,7 +44,7 @@
 - [x] T027 `src/fmt.rs`, `src/complete.rs`, `src/lsp.rs`, `src/explain.rs`, `editors/`: what is new
 - [x] T028 The three translations and the paragraphs of `docs/spec/` (SC-007)
 - [x] T029 The two ADRs, `docs/architecture/`, README, the two backlog items
-- [ ] T030 The integration round with `heartbeat` on the boards (IMP-045), the checks of the protocol, the performance table against `dev`, the pull request
+- [X] T030 The integration round with `heartbeat` on the boards (IMP-045), the checks of the protocol, the performance table against `dev`, the pull request
 
 ## Order
 

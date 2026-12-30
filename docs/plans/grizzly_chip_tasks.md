@@ -3,10 +3,10 @@ plan_id: grizzly_chip_tasks
 project: grizzly
 title: Interrupts and tasks on the chip
 version: v0.8.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-30T19:16:15'
-updated_at: '2026-12-30T21:49:27'
+updated_at: '2026-12-30T23:56:31'
 session_id: null
 tags: []
 supersedes: null
@@ -47,7 +47,9 @@ milestones:
   done_at: '2026-12-30'
   by: LeviGuilherme
 - name: Docs and close
-  done: false
+  done: true
+  done_at: '2026-12-30'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-30T19:16:15'
   by: LeviGuilherme
@@ -75,6 +77,17 @@ status_log:
 - at: '2026-12-30T21:49:27'
   by: LeviGuilherme
   note: Milestone 'Traps' completed
+- at: '2026-12-30T23:55:43'
+  by: LeviGuilherme
+  note: Milestone 'Docs and close' completed
+- at: '2026-12-30T23:55:43'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
+- at: '2026-12-30T23:56:31'
+  by: LeviGuilherme
+  status: completed
+  note: All seven milestones done; the pull request goes to dev
 ---
 
 The complete detail lives in `specs/039-chip-tasks/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.

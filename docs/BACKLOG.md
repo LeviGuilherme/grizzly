@@ -6,38 +6,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-### BUG-079: i64(-9223372036854775808.0) ends in the trap convert
-- **Severity**: low
-- **Epic**: EPIC-008
-- **Status**: in_progress
-- **Found**: 2026-12-30, review of plan 038
-- **Plan**: grizzly_chip_tasks
-- **Description**: The number is the smallest an i64 holds, and it is exact in an f64, so the conversion should give it. The test in src/rt/grz_rt.h is v > MIN - 1.0, and for 64 bits MIN - 1.0 is MIN again. The same for isize, and for i32 from an f32 to check. src/evaluate/numbers.rs (from_float) follows the runtime and changes with it.
-
-### BUG-080: A method called on the reference that a function returns changes a copy
-- **Severity**: high
-- **Epic**: EPIC-008
-- **Status**: in_progress
-- **Found**: 2026-12-30, plan 039, the reference field of a handler
-- **Plan**: grizzly_chip_tasks
-- **Description**: With ref C same(ref C c), same(&c).add(3) leaves c as it was, with no error, since references as results exist (v0.5.0). The emitter did not take what a returned reference points to as a place, so it copied the value and changed the copy.
-
-### BUG-081: A buffer lent through a struct that a function returns can still be read
-- **Severity**: high
-- **Epic**: EPIC-008
-- **Status**: in_progress
-- **Found**: 2026-12-30, plan 039, the loan of a buffer to the hardware
-- **Plan**: grizzly_chip_tasks
-- **Description**: With Loan s = lend(&buffer), where Loan is a ref struct with a field u8[], reading buffer[0] while s is still used gives no error, against Chapter 6: the borrow checker took only a slice or a reference as a result that writes, and not a struct with one inside.
-
-### BUG-082: The elements of a slice parameter change while a reference to them is in use
-- **Severity**: high
-- **Epic**: EPIC-008
-- **Status**: in_progress
-- **Found**: 2026-12-30, plan 039, the loan of a buffer to the hardware
-- **Plan**: grizzly_chip_tasks
-- **Description**: Inside a function that receives ref u8[] xs, a view taken from xs did not stop xs[0] = 1, reading xs[0], or giving xs to another function, against Chapter 6; only a value that ends was checked. The same through an array was E0501. Two parts taken directly with &xs[a..b] from a local slice that is itself a view stay as they are.
-
 ### BUG-083: The elements of a local slice do not conflict with a live reference to one of them
 - **Severity**: medium
 - **Epic**: EPIC-008
@@ -55,14 +23,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Description**: Chapter 26 says that a recursion of main with no end stops at the trap stack. It does in a program that starts a task or opens a channel, whose scheduler handles the fault. In any other program the operating system stops it at the guard of the stack: the program ends by a signal with nothing written, and grizzly run gives 101 with no message. No memory is written out of the stack. Not of plan 039: `dev` before it does the same. The same for one function whose own values are too large for any stack, such as a list of gigabytes: the compiler says nothing and the program ends the same way.
 
 ## Features
-
-### FEAT-041: unsafe and std.hardware
-- **Priority**: medium
-- **Epic**: EPIC-008
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_chip_tasks
-- **Description**: unsafe and std.hardware.
 
 ### FEAT-042: import c, .bind.toml and @export
 - **Priority**: medium
@@ -133,13 +93,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-10
 - **Plan**: -
 - **Description**: The release has builds only for x86_64-linux (glibc), aarch64-macos and x86_64-windows; install.sh sends every other system to cargo install. Found with FEAT-051.
-
-### FEAT-060: Trap handler: on_trap and std.trap
-- **Priority**: medium
-- **Status**: in_progress
-- **Found**: 2026-12-14, Plan 2 of stage 3 (FR-023)
-- **Plan**: grizzly_chip_tasks
-- **Description**: A program installs a handler that runs before a trap ends it (on_trap, std.trap), and grizzly check --traps lists where a program can trap; Chapter 12 describes both and its examples are extracted from this release on The listing of check --traps is brought forward by FEAT-091 (v0.5.0).
 
 ### FEAT-061: Compiler modules translated to Grizzly in phase order
 - **Priority**: medium
@@ -574,13 +527,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-18, v0.4.0-evaluation
 - **Plan**: -
 - **Description**: Weak point of the v0.4.0 evaluation (peak memory): probe peaks at 1616 KB against 1488 KB for C, because grz_start gives standard input a 64 KiB buffer at start even in a program that reads little. Proposal: create the buffer on the first read, or a smaller one when the input is a terminal.
-
-### IMP-045: The ESP32-S3 and the Arduino Uno run in QEMU in the integration round
-- **Priority**: medium
-- **Status**: in_progress
-- **Found**: 2026-12-19, ADR-0030
-- **Plan**: grizzly_chip_tasks
-- **Description**: The programs of the hardware stage (uart-driver, heartbeat) run on simulated boards in a workflow, so the round needs no real board: QEMU's Arduino Uno machine and Espressif's QEMU for the ESP32-S3, after checking what each one simulates. A real board is used only when the owner offers it. ADR-0030.
 
 ### IMP-048: Public study of agent-written programs in Grizzly, C and Rust
 - **Priority**: medium
@@ -2928,3 +2874,64 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: IMP-121
 - **Closed**: 2026-12-30, plan grizzly_the_record_of_a_task_that_ended_serves_the_next_one
 - **Description**: task_start (a thousand tasks that do almost nothing, started and joined, a thousand times) has a peak of memory of 4256 to 4766 KiB on hosted runners where Blood has 2372 KiB, the one loss to Blood that repeats on every machine of the suite of 2026-12-30. The record of a task (536 bytes here) comes from calloc when the task starts and goes back with free when its group is joined, both done by the task that owns the group, on whichever thread runs it; the C library keeps a reserve of memory for each thread, so the reserve of every thread grows until a whole batch of records fits in it (six reserves of about 540 KiB in the running program, where one is in use). The stacks are not the cause: four to seven are mapped in all. Proposal: the records of the tasks of a group that was joined go to a pile of the program with a limit, and a task that starts takes one of its size from it; off under the detectors of memory. A scratch runtime with one size takes the peak to 2210 KiB on two AMD processors, below Blood, with 4 KiB more in the executable and the same time and memory in task_ping, task_workers and task_idle.
+
+### FEAT-041: unsafe and std.hardware
+- **Priority**: medium
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_chip_tasks
+- **Closed**: 2026-12-30, plan grizzly_chip_tasks
+- **Description**: unsafe and std.hardware.
+
+### FEAT-060: Trap handler: on_trap and std.trap
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-14, Plan 2 of stage 3 (FR-023)
+- **Plan**: grizzly_chip_tasks
+- **Closed**: 2026-12-30, plan grizzly_chip_tasks
+- **Description**: A program installs a handler that runs before a trap ends it (on_trap, std.trap), and grizzly check --traps lists where a program can trap; Chapter 12 describes both and its examples are extracted from this release on The listing of check --traps is brought forward by FEAT-091 (v0.5.0).
+
+### IMP-045: The ESP32-S3 and the Arduino Uno run in QEMU in the integration round
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-19, ADR-0030
+- **Plan**: grizzly_chip_tasks
+- **Closed**: 2026-12-30, plan grizzly_chip_tasks
+- **Description**: The programs of the hardware stage (uart-driver, heartbeat) run on simulated boards in a workflow, so the round needs no real board: QEMU's Arduino Uno machine and Espressif's QEMU for the ESP32-S3, after checking what each one simulates. A real board is used only when the owner offers it. ADR-0030.
+
+### BUG-079: i64(-9223372036854775808.0) ends in the trap convert
+- **Severity**: low
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-30, review of plan 038
+- **Plan**: grizzly_chip_tasks
+- **Closed**: 2026-12-30, plan grizzly_chip_tasks
+- **Description**: The number is the smallest an i64 holds, and it is exact in an f64, so the conversion should give it. The test in src/rt/grz_rt.h is v > MIN - 1.0, and for 64 bits MIN - 1.0 is MIN again. The same for isize, and for i32 from an f32 to check. src/evaluate/numbers.rs (from_float) follows the runtime and changes with it.
+
+### BUG-080: A method called on the reference that a function returns changes a copy
+- **Severity**: high
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-30, plan 039, the reference field of a handler
+- **Plan**: grizzly_chip_tasks
+- **Closed**: 2026-12-30, plan grizzly_chip_tasks
+- **Description**: With ref C same(ref C c), same(&c).add(3) leaves c as it was, with no error, since references as results exist (v0.5.0). The emitter did not take what a returned reference points to as a place, so it copied the value and changed the copy.
+
+### BUG-081: A buffer lent through a struct that a function returns can still be read
+- **Severity**: high
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-30, plan 039, the loan of a buffer to the hardware
+- **Plan**: grizzly_chip_tasks
+- **Closed**: 2026-12-30, plan grizzly_chip_tasks
+- **Description**: With Loan s = lend(&buffer), where Loan is a ref struct with a field u8[], reading buffer[0] while s is still used gives no error, against Chapter 6: the borrow checker took only a slice or a reference as a result that writes, and not a struct with one inside.
+
+### BUG-082: The elements of a slice parameter change while a reference to them is in use
+- **Severity**: high
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-30, plan 039, the loan of a buffer to the hardware
+- **Plan**: grizzly_chip_tasks
+- **Closed**: 2026-12-30, plan grizzly_chip_tasks
+- **Description**: Inside a function that receives ref u8[] xs, a view taken from xs did not stop xs[0] = 1, reading xs[0], or giving xs to another function, against Chapter 6; only a value that ends was checked. The same through an array was E0501. Two parts taken directly with &xs[a..b] from a local slice that is itself a view stay as they are.
