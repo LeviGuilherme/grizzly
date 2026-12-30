@@ -1,0 +1,124 @@
+// Rule 1 of Chapter 6: a field can be a reference to one value. It names
+// one place for its life, and writing to it changes that place.
+// expect-stdout:
+// 22 1
+// 16
+// 27 10
+// 4 1
+// 5
+// 2 3
+// 22 8
+import std.io;
+import std.list: List, new;
+import std.mem;
+
+struct Counter {
+    u32 count;
+    u32 last;
+
+    void add(ref Self counter, u32 n) {
+        counter.count += n;
+        counter.last = n;
+    }
+}
+
+struct Meter {
+    ref Counter counter;
+    const ref u32 step;
+    u8 id;
+
+    void beat(ref Self meter) {
+        meter.counter.add(meter.step);
+        meter.counter.count += 1;
+    }
+
+    u32 seen(const ref Self meter) {
+        return meter.counter.count;
+    }
+}
+
+struct Rack {
+    ref Meter meter;
+}
+
+ref struct Lent<T> {
+    ref T value;
+}
+
+struct Queue {
+    ref List<u32> list;
+}
+
+// What is given back is of the caller, as what the field refers to.
+ref Counter inside(Meter meter) {
+    return &meter.counter;
+}
+
+const u32 KNOWN = known();
+
+u32 known() {
+    Counter counter = {};
+    u32 step = 10;
+    {
+        Meter meter = { .counter = &counter, .step = step };
+        meter.beat();
+        Meter other = meter;
+        other.counter.count *= 2;
+    }
+    return counter.count;
+}
+
+void main() {
+    Counter counter = {};
+    u32 step = 10;
+    {
+        Meter one = { .counter = &counter, .step = step, .id = 1 };
+        one.beat();
+        one.beat();
+        io.println("{} {}", one.seen(), one.id);
+        one.counter = { .count = 5 };
+        Meter other = one;
+        other.beat();
+        io.println("{}", other.counter.count);
+        one.beat();
+    }
+    io.println("{} {}", counter.count, counter.last);
+    ref Counter back = &inside({ .counter = &counter, .step = step });
+    back.count = 4;
+    List<u32> list = new(mem.heap);
+    {
+        Queue queue = { .list = &list };
+        _ = queue.list.push(4);
+        for (x in queue.list) {
+            io.println("{} {}", x, queue.list.len());
+        }
+    }
+    u32 n = 1;
+    {
+        Lent<u32> lent = { .value = &n };
+        lent.value += 4;
+    }
+    io.println("{n}");
+    Counter far = {};
+    Meter near = { .counter = &far, .step = step };
+    {
+        Rack rack = { .meter = &near };
+        rack.meter.counter.count += 2;
+        rack.meter.id = 3;
+    }
+    io.println("{} {}", near.counter.count, near.id);
+    io.println("{} {}", KNOWN, on_a_result());
+}
+
+// A method called on the result of a function changes the value it refers
+// to, and not a copy (BUG-080).
+u32 on_a_result() {
+    Counter counter = {};
+    same(&counter).add(3);
+    same(&counter).add(5);
+    return counter.count;
+}
+
+ref Counter same(ref Counter counter) {
+    return &counter;
+}

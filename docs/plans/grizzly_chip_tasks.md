@@ -17,6 +17,7 @@ backlog_items:
 - FEAT-060
 - IMP-045
 - BUG-079
+- BUG-080
 spec_dir: specs/039-chip-tasks
 milestones:
 - name: Book

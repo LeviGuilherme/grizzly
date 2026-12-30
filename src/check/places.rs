@@ -109,8 +109,13 @@ impl Checker<'_> {
         if t.ty.is_error() {
             return t;
         }
-        // A call that returns a reference: its address, as it is.
-        if let TExprKind::Deref(r) = t.kind {
+        // A call that returns a reference: its address, as it is. What a
+        // field refers to is a place, lent as any other.
+        let field = |r: &TExpr| matches!(r.kind, TExprKind::Field(..));
+        if matches!(&t.kind, TExprKind::Deref(r) if !field(r)) {
+            let TExprKind::Deref(r) = t.kind else {
+                unreachable!("a reference");
+            };
             let r = *r;
             if write && matches!(r.ty, Ty::Ref(_, false)) {
                 self.diags.push(
@@ -334,7 +339,10 @@ impl Checker<'_> {
                         "cannot change a value through a `const ref`",
                     )
                     .label("it can only be read")
-                    .help("return a `ref` to change the value"),
+                    .help(match r.kind {
+                        TExprKind::Field(..) => "make the field a `ref` to change the value",
+                        _ => "return a `ref` to change the value",
+                    }),
                 );
                 false
             }

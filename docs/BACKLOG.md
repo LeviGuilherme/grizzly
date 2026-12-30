@@ -14,6 +14,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_chip_tasks
 - **Description**: The number is the smallest an i64 holds, and it is exact in an f64, so the conversion should give it. The test in src/rt/grz_rt.h is v > MIN - 1.0, and for 64 bits MIN - 1.0 is MIN again. The same for isize, and for i32 from an f32 to check. src/evaluate/numbers.rs (from_float) follows the runtime and changes with it.
 
+### BUG-080: A method called on the reference that a function returns changes a copy
+- **Severity**: high
+- **Epic**: EPIC-008
+- **Status**: in_progress
+- **Found**: 2026-12-30, plan 039, the reference field of a handler
+- **Plan**: grizzly_chip_tasks
+- **Description**: With ref C same(ref C c), same(&c).add(3) leaves c as it was, with no error, since references as results exist (v0.5.0). The emitter did not take what a returned reference points to as a place, so it copied the value and changed the copy.
+
 ## Features
 
 ### FEAT-041: unsafe and std.hardware

@@ -1,0 +1,81 @@
+// The rules of a local reference, for a field that is one (Chapter 6).
+// expect-error: E0501 @ 29
+// expect-error: E0501 @ 37
+// expect-error: E0504 @ 42
+// expect-error: E0504 @ 50
+// expect-error: E0501 @ 60
+// expect-error: E0501 @ 68
+// expect-error: E0501 @ 76
+// expect-errors: 7
+import std.list: List, new;
+import std.mem;
+import std.task;
+
+struct Lent {
+    ref u32 value;
+}
+
+struct Rack {
+    ref Lent lent;
+}
+
+struct Queue {
+    ref List<u32> list;
+}
+
+void the_place_is_taken() {
+    u32 n = 1;
+    Lent lent = { .value = &n };
+    n = 2;
+    lent.value = 3;
+}
+
+void a_copy_lends_again() {
+    u32 n = 1;
+    Lent lent = { .value = &n };
+    Lent other = lent;
+    lent.value = 2;
+    other.value = 3;
+}
+
+Lent of_a_variable() {
+    u32 n = 1; return { .value = &n };
+}
+
+void ends_before(ref Lent lent) {
+    u32 one = 1;
+    Lent near = { .value = &one };
+    Rack rack = { .lent = &near };
+    {
+        u32 two = 2; rack.lent = { .value = &two };
+    }
+    near.value = 4;
+}
+
+void grows() {
+    List<u32> list = new(mem.heap);
+    Queue queue = { .list = &list };
+    _ = queue.list.push(1);
+    const ref u32 first = queue.list[0];
+    _ = queue.list.push(2);
+    assert(first == 1);
+}
+
+void a_reference_from_the_field() {
+    u32 n = 1;
+    Lent lent = { .value = &n };
+    ref u32 again = &lent.value;
+    lent.value = 2;
+    again = 3;
+}
+
+void two_tasks() {
+    u32 n = 1;
+    task.Group group = task.group();
+    group.spawn(() => { n += 1; });
+    Lent lent = { .value = &n };
+    group.join();
+}
+
+void main() {
+}

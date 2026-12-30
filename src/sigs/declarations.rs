@@ -423,7 +423,7 @@ pub(super) fn check_extends(sigs: &Sigs, diags: &mut Diags) {
 pub(super) fn check_ref_structs(sigs: &Sigs, prog: &Program, diags: &mut Diags) {
     fn refs(sigs: &Sigs, ty: &Ty, seen: &mut Vec<usize>) -> bool {
         match ty {
-            Ty::Slice(..) | Ty::Fn(_) => true,
+            Ty::Slice(..) | Ty::Fn(_) | Ty::Ref(..) => true,
             Ty::Array(t, _) | Ty::Opt(t) => refs(sigs, t, seen),
             Ty::Res(t, e) => refs(sigs, t, seen) || refs(sigs, e, seen),
             Ty::Struct(s) => {
@@ -857,17 +857,21 @@ pub(super) fn field_info(
                 other => other,
             }
         }
-        (_, ParamMode::Ref | ParamMode::ConstRef) => {
-            diags.push(
-                Diagnostic::new(
-                    "E0103",
-                    f.ty.span,
-                    "a field is a reference only to a `dyn` interface",
-                )
-                .label("not a `dyn` type")
-                .help("hold a slice, or a `ref dyn` of an interface"),
-            );
-            Ty::Error
+        // One value of somebody else's (ADR-0071).
+        (_, mode @ (ParamMode::Ref | ParamMode::ConstRef)) => {
+            match resolve_type(sigs, module, owner, env, &f.ty, false, diags) {
+                Ty::Error => Ty::Error,
+                t @ Ty::Slice(..) => {
+                    let name = sigs.type_name(&t);
+                    diags.push(
+                        Diagnostic::new("E0103", f.ty.span, "a slice is already a reference")
+                            .label("no `ref` before it in a field")
+                            .help(format!("write `{name}`")),
+                    );
+                    Ty::Error
+                }
+                t => Ty::Ref(Box::new(t), mode == ParamMode::Ref),
+            }
         }
         _ => resolve_type(sigs, module, owner, env, &f.ty, false, diags),
     };

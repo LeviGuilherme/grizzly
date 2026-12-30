@@ -617,7 +617,7 @@ impl Parser<'_> {
                 if !matches!(self.peek(), Tok::LParen | Tok::Lt) {
                     self.diags.push(
                         Diagnostic::new("E0201", ret.span, "a constant is not a reference")
-                            .label("a reference to one value is only a result or a local"),
+                            .label("a reference to one value is only a result, a local or a field of a struct"),
                     );
                     return Err(Bail);
                 }

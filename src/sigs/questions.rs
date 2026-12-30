@@ -695,6 +695,32 @@ impl Sigs {
         })
     }
 
+    /// Whether a value of the type has a field `ref T`, which writes to a
+    /// value of somebody else. What a closure captured has rules of its own.
+    pub fn writes_elsewhere(&self, ty: &Ty) -> bool {
+        fn has(sigs: &Sigs, ty: &Ty, seen: &mut Vec<StructId>) -> bool {
+            match ty {
+                Ty::Ref(_, true) => true,
+                Ty::Ref(t, _) | Ty::Slice(t, _) | Ty::Array(t, _) | Ty::Opt(t) => {
+                    has(sigs, t, seen)
+                }
+                Ty::Res(t, e) => has(sigs, t, seen) || has(sigs, e, seen),
+                Ty::Struct(s) if !seen.contains(s) => {
+                    seen.push(*s);
+                    let info = &sigs.structs[s.0];
+                    let mut fields = info.fields.iter();
+                    info.closure.is_none() && fields.any(|f| has(sigs, info.held(f), seen))
+                }
+                Ty::Enum(e) => {
+                    let mut all = sigs.enums[e.0].variants.iter().flat_map(|v| &v.fields);
+                    all.any(|f| has(sigs, &f.ty, seen))
+                }
+                _ => false,
+            }
+        }
+        has(self, ty, &mut Vec::new())
+    }
+
     /// Whether a value of the type has a function or a `dyn` in it.
     pub fn holds_calls(&self, ty: &Ty) -> bool {
         self.any_part(ty, &mut Vec::new(), &|t| {
@@ -947,8 +973,8 @@ impl Sigs {
     }
 
     /// Whether a copy of a value of the type must not be used in turns with
-    /// the original: the value holds a `ref dyn` that may change what it
-    /// points to, or a `@cell` field, as the mark of an arena, which two
+    /// the original: the value holds a `ref` that may change what it points
+    /// to, or a `@cell` field, as the mark of an arena, which two
     /// copies would advance apart over the same block. Such a copy
     /// reborrows the original for writing.
     pub fn copy_reborrows(&self, ty: &Ty) -> bool {
@@ -959,6 +985,7 @@ impl Sigs {
             Ty::Fn(f) => self.may_reenter(f),
             _ => false,
         }) && !self.is_resource(ty)
+            || self.writes_elsewhere(ty) && !self.is_resource(ty)
             || self.has_cell(ty, &mut Vec::new())
     }
 

@@ -5,7 +5,10 @@ use super::*;
 /// Whether the expression names a place in memory.
 pub(super) fn is_place(e: &TExpr) -> bool {
     match &e.kind {
-        TExprKind::Local(_) | TExprKind::Global(_) | TExprKind::Stored(..) => true,
+        TExprKind::Local(_)
+        | TExprKind::Global(_)
+        | TExprKind::Stored(..)
+        | TExprKind::Deref(_) => true,
         TExprKind::Field(b, _) => is_place(b),
         TExprKind::Index { base, .. } => base.ty.is_slice() || is_place(base),
         _ => false,

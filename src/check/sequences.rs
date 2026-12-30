@@ -639,6 +639,10 @@ impl Checker<'_> {
                                 out.push((idx, v));
                                 continue;
                             }
+                            if matches!(fty, Ty::Ref(..)) {
+                                out.push((idx, self.ref_value(e, &fty)));
+                                continue;
+                            }
                             let v = self.expr(e, Some(&fty));
                             let v = self.coerce(v, &fty, e.span);
                             let v = self.for_field(v, &target, idx, e.span);

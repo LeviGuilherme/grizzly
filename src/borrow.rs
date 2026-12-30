@@ -1066,6 +1066,9 @@ impl Checker<'_> {
         let mut s = self.name(p.root).to_string();
         let mut ty = self.f.locals[p.root].ty.clone();
         for &i in &p.path {
+            if let Ty::Ref(t, _) = ty {
+                ty = *t;
+            }
             if let Ty::Struct(sid) = ty {
                 let field = &self.sigs.structs[sid.0].fields[i];
                 // A part of a pool, which the program knows as the pool.
@@ -1089,10 +1092,17 @@ impl Checker<'_> {
         }
     }
 
-    /// Whether the place holds a `dyn` reference. A call through it lends
-    /// the place as `Self`, but what the call gives back lives where the
-    /// reference points, which the place's own loans already name.
-    fn is_dyn_place(&self, p: &Place) -> bool {
+    /// Whether the place holds a `dyn` reference, or is where a field that is
+    /// a reference points. A call through it lends the place as `Self`, but
+    /// what the call gives back lives where the reference points, which the
+    /// place's own loans already name.
+    fn is_elsewhere(&self, p: &Place) -> bool {
+        self.crosses(p, true)
+    }
+
+    /// Whether the place is reached through a field that is a reference, or,
+    /// with `or_dyn`, is a `dyn` one.
+    fn crosses(&self, p: &Place, or_dyn: bool) -> bool {
         let strip = |mut t: &Ty| {
             while let Ty::Array(e, _) = t {
                 t = e;
@@ -1106,8 +1116,11 @@ impl Checker<'_> {
                 return false;
             };
             ty = strip(&f.ty);
+            if matches!(ty, Ty::Ref(..)) {
+                return true;
+            }
         }
-        matches!(ty, Ty::Dyn(..))
+        or_dyn && matches!(ty, Ty::Dyn(..))
     }
 
     /// The variable a destination is reached from, through fields,
@@ -1120,6 +1133,7 @@ impl Checker<'_> {
             | TExprKind::Index { base: b, .. }
             | TExprKind::SliceOf { base: b, .. }
             | TExprKind::Borrow(b)
+            | TExprKind::Deref(b)
             | TExprKind::ToDyn(b) => Self::dest_root(b),
             _ => None,
         }
@@ -1139,7 +1153,10 @@ impl Checker<'_> {
             self.declared_store(root, &kept, at);
         }
         let mut roots = vec![root];
-        if matches!(self.f.locals[root].ty, Ty::Slice(_, View::Mut)) || is_ref_local(self.f, root) {
+        if matches!(self.f.locals[root].ty, Ty::Slice(_, View::Mut))
+            || is_ref_local(self.f, root)
+            || self.sigs.writes_elsewhere(&self.f.locals[root].ty)
+        {
             if let Some(h) = st.loans.get(&root) {
                 for (_, l) in h {
                     if l.write && !l.external && !roots.contains(&l.place.root) {
@@ -1256,7 +1273,7 @@ impl Checker<'_> {
                     self.origins.own |= !self.sigs.fns[self.f.id].params[k].captured;
                     self.origins.from.insert((k, Vec::new()));
                 }
-                _ => self.origins.gone |= !l.external && !self.is_dyn_place(&l.place),
+                _ => self.origins.gone |= !l.external && !self.is_elsewhere(&l.place),
             }
         }
     }
@@ -1615,7 +1632,10 @@ impl Checker<'_> {
                     }
                 }
             }
-            _ => out.push((path.clone(), matches!(ty, Ty::Slice(_, View::Mut)))),
+            _ => {
+                let write = matches!(ty, Ty::Slice(_, View::Mut) | Ty::Ref(_, true));
+                out.push((path.clone(), write));
+            }
         }
     }
 
@@ -1735,7 +1755,7 @@ impl Checker<'_> {
                             if whole {
                                 st.moved.remove(&t.root);
                             }
-                            if is_ref_local(self.f, t.root) {
+                            if is_ref_local(self.f, t.root) || self.crosses(t, false) {
                                 // Written through: the place it names keeps
                                 // what the value refers to.
                                 self.store_into(&mut st, t.root, held, Some(v.span), *sp);
@@ -1878,6 +1898,13 @@ impl Checker<'_> {
         // others, refers to memory that no longer exists: each one is mapped
         // to the ended variable at the bottom of the chain.
         let mut through: BTreeMap<LocalId, LocalId> = ids.iter().map(|&i| (i, i)).collect();
+        let mut apart: BTreeSet<Place> = BTreeSet::new();
+        for (_, l) in st.loans.values().flatten() {
+            if self.is_elsewhere(&l.place) {
+                apart.insert(l.place.clone());
+            }
+        }
+        let ended = |l: &Loan| !l.external && !apart.contains(&l.place);
         loop {
             let mut grew = false;
             for (h, held) in &st.loans {
@@ -1886,7 +1913,7 @@ impl Checker<'_> {
                 }
                 if let Some(l) = held
                     .iter()
-                    .find(|(_, l)| !l.external && through.contains_key(&l.place.root))
+                    .find(|(_, l)| ended(l) && through.contains_key(&l.place.root))
                 {
                     let bottom = through[&l.1.place.root];
                     through.insert(*h, bottom);
@@ -1905,7 +1932,7 @@ impl Checker<'_> {
             }
             let Some(next) = live.get(h) else { continue };
             for (_, l) in held {
-                if l.external {
+                if !ended(l) {
                     continue;
                 }
                 if let Some(&bottom) = through.get(&l.place.root) {
@@ -3675,7 +3702,7 @@ impl Checker<'_> {
             return;
         }
         for (path, l) in held {
-            if l.external || self.is_dyn_place(&l.place) {
+            if l.external || self.is_elsewhere(&l.place) {
                 continue;
             }
             let root = &self.f.locals[l.place.root];
@@ -3795,6 +3822,9 @@ fn place_of(e: &TExpr) -> Option<Place> {
         TExprKind::Index {
             base, len: Some(_), ..
         } => place_of(base),
+        // What a field refers to is reached only through the field, as if it
+        // were in it (ADR-0071).
+        TExprKind::Deref(b) if matches!(b.kind, TExprKind::Field(..)) => place_of(b),
         _ => None,
     }
 }
@@ -3802,6 +3832,7 @@ fn place_of(e: &TExpr) -> Option<Place> {
 fn root_span(e: &TExpr) -> Span {
     match &e.kind {
         TExprKind::Field(b, _) | TExprKind::Index { base: b, .. } => root_span(b),
+        TExprKind::Deref(b) if matches!(b.kind, TExprKind::Field(..)) => root_span(b),
         _ => e.span,
     }
 }
