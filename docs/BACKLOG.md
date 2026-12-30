@@ -11,9 +11,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-040: ESP32-S3 and Arduino Uno targets
 - **Priority**: medium
 - **Epic**: EPIC-008
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_the_two_boards
 - **Description**: ESP32-S3 and Arduino Uno targets.
 
 ### FEAT-041: unsafe and std.hardware
@@ -105,9 +105,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-054: Microcontroller targets with --target
 - **Priority**: high
 - **Epic**: EPIC-002
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_the_two_boards
 - **Description**: ADR-0007: grizzly build --target <chip> (first atmega328p and esp32s3) selects Clang with the target triple and C library (avr-libc; Espressif Clang build for Xtensa), downloads them when missing, and CI compiles the suite for each target without running it. Notes of 2026-12-20, to weigh with measurements at stage 8: Espressif's Clang is a second LLVM version next to the pinned one of ADR-0021, and whether upstream Clang builds for Xtensa by then is to be confirmed, with xtensa-esp-elf-gcc as the other way; the AVR code of LLVM is compared in size with avr-gcc before it is chosen, since the Uno acceptance of IMP-008 was measured with avr-gcc; the RISC-V ESP32-C3 and C6 are chips upstream Clang reaches, an alternative that would change Chapters 29 to 31. The GCC run of CI (test-gcc) keeps the generated C compiling with GCC until then. Decided by plan 023 (ADR-0038): main has no arguments to receive on a target with no operating system; this item decides the error of a main that asks for them there, and what a trap utf8 does.
 
 ### FEAT-060: Trap handler: on_trap and std.trap
@@ -441,9 +441,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### IMP-008: Index checks in the target's usize and the Uno size acceptance
 - **Priority**: medium
 - **Epic**: EPIC-008
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-13, risk prototype report
-- **Plan**: -
+- **Plan**: grizzly_the_two_boards
 - **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 6: index and range checks use the target's usize (64-bit checks cost 52 bytes in the echo on the ATmega328P), and the Uno target is accepted when blink and serial echo are within 1.3 times the size of plain C (with FEAT-040).
 
 ### IMP-019: Evaluate a build guided by a profile of a real run
@@ -747,9 +747,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### ADJ-015: Decide how u32 converts to usize where usize has 16 bits
 - **Priority**: medium
 - **Epic**: EPIC-008
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-22, while writing the section on usize
-- **Plan**: -
+- **Plan**: grizzly_the_two_boards
 - **Description**: u8, u16 and u32 convert to usize implicitly (IntTy::widens_to in src/types.rs), and Chapter 4 says the only implicit conversion is to a type that holds every value of the source. On the Arduino Uno usize has 16 bits (Chapter 30), so a u32 does not always fit there. Decide before the Uno target (FEAT-040 and IMP-008): the conversion is checked and traps on that target, or it must be written there. The book, the checker and the runtime then follow the decision.
 
 ### ADJ-016: The language has its own version, carried by the book, from v1.0.0
