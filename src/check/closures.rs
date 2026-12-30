@@ -351,6 +351,7 @@ impl Checker<'_> {
                 params: first,
                 body,
                 contract: None,
+                after: None,
                 dyn_uses: std::mem::take(&mut self.dyn_uses),
                 fn_uses: std::mem::take(&mut self.fn_uses),
                 hashed: std::mem::take(&mut self.hashed),

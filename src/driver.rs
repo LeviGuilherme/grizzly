@@ -2720,6 +2720,40 @@ mod tests {
         assert!(!r.contains("grz_index"));
     }
 
+    /// A function of the library says what holds when it returns: it tests
+    /// that once, and `push` stores with no check after it (IMP-110).
+    #[test]
+    fn what_grow_leaves_removes_the_check_of_push() {
+        let c = emitted(
+            "after_push",
+            "import std.mem;\nimport std.list: List;\n\nvoid main() {\n    List<u32> xs = list.new(mem.heap);\n    try xs.push(1) else {}\n    try xs.insert(0, 2) else {}\n}\n",
+        );
+        let push = body(&c, "grz_list_List_f1_u32_push_at");
+        assert!(!push.contains("grz_index"), "{push}");
+        let grow = body(&c, "grz_list_List_f1_u32_grow_at");
+        assert_eq!(grow.matches("grz_trap(\"bounds\"").count(), 1, "{grow}");
+        // `insert` stores at a position that is not the one `grow` made
+        // room for, and keeps its check.
+        let insert = body(&c, "grz_list_List_f1_u32_insert_at");
+        assert!(insert.contains("grz_index"), "{insert}");
+    }
+
+    /// A position below the length of a slice that is a field needs no
+    /// check, until the position, the slice or their owner may have changed.
+    #[test]
+    fn a_guard_on_a_slice_in_a_field_removes_the_check() {
+        let head = "struct Bag {\n    u32[] data;\n    usize n;\n}\n\nvoid touch(ref Bag b) {\n    b.n += 1;\n}\n\n";
+        let tail = "void main() {\n    u32[4] room = {};\n    Bag b = { .data = &room[0..4], .n = 0 };\n    put(&b);\n}\n";
+        let put = |inside: &str| {
+            let f = format!("void put(ref Bag b) {{\n    if (b.n < b.data.len()) {{\n{inside}        b.data[b.n] = 7;\n    }}\n}}\n\n");
+            emitted("after_guard", &format!("{head}{f}{tail}"))
+        };
+        assert!(!body(&put(""), "main_put").contains("grz_index"));
+        assert!(body(&put("        b.n += 1;\n"), "main_put").contains("grz_index"));
+        assert!(body(&put("        touch(&b);\n"), "main_put").contains("grz_index"));
+        assert!(body(&put("        b.data = &b.data[0..0];\n"), "main_put").contains("grz_index"));
+    }
+
     #[test]
     fn a_near_miss_keeps_its_checks() {
         // 128 * 2 does not fit a `u8`, and 8 is outside an array of 8.

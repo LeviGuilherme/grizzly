@@ -274,6 +274,7 @@ pub ref struct Text : Show {
     }
 
     // A block with room for at least `need` bytes: twice the one there is.
+    @after(need <= text.bytes.len())
     void!mem.Error grow(ref Self text, usize need) {
         usize cap = text.bytes.len() * 2;
         if (cap < 4) {

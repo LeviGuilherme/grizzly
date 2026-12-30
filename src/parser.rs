@@ -1362,7 +1362,14 @@ impl Parser<'_> {
             let mut number = None;
             let mut names = Vec::new();
             let mut has_args = false;
-            if self.eat(&Tok::LParen) {
+            let mut cond = None;
+            if name == "after" && self.eat(&Tok::LParen) {
+                // What holds when a function of the library returns: one
+                // condition over its parameters.
+                has_args = true;
+                cond = Some(Box::new(self.expr()?));
+                end = self.expect(Tok::RParen)?;
+            } else if self.eat(&Tok::LParen) {
                 has_args = true;
                 let first = self.pos;
                 let mut depth = 1;
@@ -1393,6 +1400,7 @@ impl Parser<'_> {
                 number,
                 names,
                 has_args,
+                cond,
                 span: start.to(end),
             });
         }

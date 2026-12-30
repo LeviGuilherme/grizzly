@@ -1,0 +1,117 @@
+// A position below the length of a slice that is a field needs no check
+// while the position, the slice and their owner stay as they were; any of
+// them changed brings the check back (IMP-110). A list that grows past its
+// block many times keeps every value, and so does a text: `push` stores
+// with no check after `grow` made room, which `grow` itself tests once.
+// expect-no-check: bounds @ 32
+// expect-check: bounds @ 40
+// expect-check: bounds @ 51
+// expect-check: bounds @ 58
+// expect-stdout:
+// 4 of 6 stored, 28
+// 3
+// 1
+// 0
+// 5000 values, 12497500, first 0, last 4999
+// 5000 values, 12497500, first 4999, last 0
+// 3000 bytes, 300 times
+import std.io;
+import std.mem;
+import std.list: List;
+import std.text: Text;
+
+struct Bag {
+    u32[] data;
+    usize n;
+}
+
+bool put(ref Bag b, u32 v) {
+    if (b.n >= b.data.len()) {
+        return false;
+    }
+    b.data[b.n] = v;
+    b.n += 1;
+    return true;
+}
+
+void put_after(ref Bag b, u32 v) {
+    if (b.n + 1 < b.data.len()) {
+        b.n += 1;
+        b.data[b.n] = v;
+    }
+}
+
+void skip(ref Bag b) {
+    b.n += 0;
+}
+
+void put_past_a_call(ref Bag b, u32 v) {
+    if (b.n < b.data.len()) {
+        skip(&b);
+        b.data[b.n] = v;
+    }
+}
+
+void put_in_the_half(ref Bag b, u32 v) {
+    if (b.n < b.data.len()) {
+        b.data = &b.data[0..b.data.len()];
+        b.data[b.n] = v;
+    }
+}
+
+void!mem.Error lists() {
+    List<u32> up = list.new(mem.heap);
+    List<u32> down = list.new(mem.heap);
+    for (i in 0..u32(5000)) {
+        try up.push(i);
+        try down.insert(0, i);
+    }
+    u64 a = 0;
+    u64 b = 0;
+    for (i in 0..up.len()) {
+        a += up[i];
+        b += down[i];
+    }
+    io.println("{} values, {a}, first {}, last {}", up.len(), up[0], up[4999]);
+    io.println("{} values, {b}, first {}, last {}", down.len(), down[0], down[4999]);
+
+    Text text = text.new(mem.heap);
+    for (i in 0..u32(300)) {
+        try text.append("grizzly");
+        try text.push('!');
+        try text.append("é");
+    }
+    str all = text;
+    u32 times = 0;
+    for (letter in all) {
+        if (letter == '!') {
+            times += 1;
+        }
+    }
+    io.println("{} bytes, {times} times", all.len());
+}
+
+void main() {
+    u32[4] room = {};
+    Bag b = { .data = &room[0..4], .n = 0 };
+    u32 stored = 0;
+    for (v in u32(5)..u32(11)) {
+        if (put(&b, v)) {
+            stored += 1;
+        }
+    }
+    io.println("{stored} of 6 stored, {}", room[0] + room[1] + room[2] + room[3] + 2);
+
+    u32[4] other = {};
+    Bag c = { .data = &other[0..4], .n = 0 };
+    put_after(&c, 3);
+    io.println("{}", c.data[1]);
+    put_past_a_call(&c, 1);
+    io.println("{}", c.data[1]);
+    put_in_the_half(&c, 0);
+    io.println("{}", c.data[1]);
+
+    try lists() else {
+        io.println("out of memory");
+    }
+}

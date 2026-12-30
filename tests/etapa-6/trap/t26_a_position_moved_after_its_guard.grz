@@ -1,0 +1,24 @@
+// A guard says the position has room in the slice of a field; the position
+// moves before the store, so the store is checked and traps (IMP-110).
+// stdin:
+// 4
+// expect-trap: bounds @ 16
+import std.io;
+
+struct Bag {
+    u32[] data;
+    usize n;
+}
+
+void put(ref Bag b, usize step) {
+    if (b.n < b.data.len()) {
+        b.n += step;
+        b.data[b.n] = 7;
+    }
+}
+
+void main() {
+    u32[4] room = {};
+    Bag b = { .data = &room[0..4], .n = 0 };
+    put(&b, usize(io.ask_u32("")));
+}
