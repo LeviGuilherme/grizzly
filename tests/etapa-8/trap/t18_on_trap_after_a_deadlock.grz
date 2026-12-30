@@ -1,4 +1,4 @@
-// expect-trap: deadlock @ 23
+// expect-trap: deadlock @ 22
 // expect-stdout:
 // Kind.Deadlock
 import std.io;
@@ -8,7 +8,7 @@ import std.trap;
 
 void on_trap(trap.Info info) {
     io.println("{info.kind}");
-    if (info.line != 23) {
+    if (info.line != 22) {
         io.println("line {info.line}");
     }
     trap.end();
@@ -18,7 +18,6 @@ void main() {
     Channel<u8, 1> numbers = {};
     Sender<u8> output = numbers.sender();
     Receiver<u8> input = numbers.receiver();
-
 
     _ = input.receive();
     _ = output.send(1);

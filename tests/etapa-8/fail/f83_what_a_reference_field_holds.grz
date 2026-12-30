@@ -1,11 +1,11 @@
 // The rules of a local reference, for a field that is one (Chapter 6).
 // expect-error: E0501 @ 29
 // expect-error: E0501 @ 37
-// expect-error: E0504 @ 42
-// expect-error: E0504 @ 50
-// expect-error: E0501 @ 60
-// expect-error: E0501 @ 68
-// expect-error: E0501 @ 76
+// expect-error: E0504 @ 43
+// expect-error: E0504 @ 52
+// expect-error: E0501 @ 62
+// expect-error: E0501 @ 70
+// expect-error: E0501 @ 78
 // expect-errors: 7
 import std.list: List, new;
 import std.mem;
@@ -39,7 +39,8 @@ void a_copy_lends_again() {
 }
 
 Lent of_a_variable() {
-    u32 n = 1; return { .value = &n };
+    u32 n = 1;
+    return { .value = &n };
 }
 
 void ends_before(ref Lent lent) {
@@ -47,7 +48,8 @@ void ends_before(ref Lent lent) {
     Lent near = { .value = &one };
     Rack rack = { .lent = &near };
     {
-        u32 two = 2; rack.lent = { .value = &two };
+        u32 two = 2;
+        rack.lent = { .value = &two };
     }
     near.value = 4;
 }

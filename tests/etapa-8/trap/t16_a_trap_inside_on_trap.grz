@@ -1,6 +1,6 @@
 // expect-trap: div @ 16
 // expect-stderr:
-// trap: panic at t16_a_trap_inside_on_trap.grz:23: first
+// trap: panic at t16_a_trap_inside_on_trap.grz:21: first
 // trap: div at t16_a_trap_inside_on_trap.grz:16
 // expect-stdout:
 // Kind.Panic
@@ -18,7 +18,5 @@ void on_trap(trap.Info info) {
 }
 
 void main() {
-
-
     panic("first");
 }

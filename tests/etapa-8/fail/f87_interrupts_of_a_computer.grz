@@ -1,12 +1,13 @@
 // A computer has no interrupt to take and none to turn off, and the modules
 // of the chips are only theirs.
 // expect-errors: 4
-// expect-error: E0305 @ 10
-// expect-error: E0305 @ 23
+// expect-error: E0305 @ 11
 // expect-error: E0305 @ 24
+// expect-error: E0305 @ 25
 import esp32s3: Irq;
 import std.sync: Critical;
 import std.task;
+
 Critical<u32> calls = {};
 
 struct Counter : task.Handler {

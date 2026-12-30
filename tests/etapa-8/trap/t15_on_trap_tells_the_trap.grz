@@ -1,11 +1,11 @@
-// expect-trap: bounds @ 31
+// expect-trap: bounds @ 30
 // expect-stdout:
 // before
 // Kind.Bounds: true true
 import std.io;
 import std.trap;
 
-const u32 WHERE = 31;
+const u32 WHERE = 30;
 
 void on_trap(trap.Info info) {
     told(info);
@@ -26,7 +26,6 @@ void main() {
     io.println("before");
     u8[4] data = {};
     usize i = data.len();
-
 
     data[i] = 1;
     io.println("after");
