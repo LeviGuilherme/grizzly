@@ -3,10 +3,10 @@ plan_id: grizzly_the_two_boards
 project: grizzly
 title: The two boards
 version: v0.8.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-30T00:47:39'
-updated_at: '2026-12-30T02:38:13'
+updated_at: '2026-12-30T02:48:32'
 session_id: null
 tags: []
 supersedes: null
@@ -44,7 +44,9 @@ milestones:
   done_at: '2026-12-30'
   by: LeviGuilherme
 - name: Docs and close
-  done: false
+  done: true
+  done_at: '2026-12-30'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-30T00:47:39'
   by: LeviGuilherme
@@ -72,6 +74,17 @@ status_log:
 - at: '2026-12-30T02:38:13'
   by: LeviGuilherme
   note: 'Milestone ''Arduino Uno'' completed: Blink 206 bytes against 202 in C and the echo 398 against 360'
+- at: '2026-12-30T02:48:31'
+  by: LeviGuilherme
+  note: 'Milestone ''Docs and close'' completed: Translations, specification, ADR-0066 and ADR-0067, docs/architecture/targets.md, the Candidate workflow and the integration round; the programs of the performance suite are the same bytes as on dev'
+- at: '2026-12-30T02:48:31'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
+- at: '2026-12-30T02:48:32'
+  by: LeviGuilherme
+  status: completed
+  note: The seven milestones are done; FEAT-041 and IMP-045 end with the plan of interrupts and tasks on the chips
 ---
 
 The complete detail lives in `specs/037-boards/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.

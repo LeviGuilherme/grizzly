@@ -8,14 +8,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Features
 
-### FEAT-040: ESP32-S3 and Arduino Uno targets
-- **Priority**: medium
-- **Epic**: EPIC-008
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_the_two_boards
-- **Description**: ESP32-S3 and Arduino Uno targets.
-
 ### FEAT-041: unsafe and std.hardware
 - **Priority**: medium
 - **Epic**: EPIC-008
@@ -101,14 +93,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-10
 - **Plan**: -
 - **Description**: The release has builds only for x86_64-linux (glibc), aarch64-macos and x86_64-windows; install.sh sends every other system to cargo install. Found with FEAT-051.
-
-### FEAT-054: Microcontroller targets with --target
-- **Priority**: high
-- **Epic**: EPIC-002
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_the_two_boards
-- **Description**: ADR-0007: grizzly build --target <chip> (first atmega328p and esp32s3) selects Clang with the target triple and C library (avr-libc; Espressif Clang build for Xtensa), downloads them when missing, and CI compiles the suite for each target without running it. Notes of 2026-12-20, to weigh with measurements at stage 8: Espressif's Clang is a second LLVM version next to the pinned one of ADR-0021, and whether upstream Clang builds for Xtensa by then is to be confirmed, with xtensa-esp-elf-gcc as the other way; the AVR code of LLVM is compared in size with avr-gcc before it is chosen, since the Uno acceptance of IMP-008 was measured with avr-gcc; the RISC-V ESP32-C3 and C6 are chips upstream Clang reaches, an alternative that would change Chapters 29 to 31. The GCC run of CI (test-gcc) keeps the generated C compiling with GCC until then. Decided by plan 023 (ADR-0038): main has no arguments to receive on a target with no operating system; this item decides the error of a main that asks for them there, and what a trap utf8 does.
 
 ### FEAT-060: Trap handler: on_trap and std.trap
 - **Priority**: medium
@@ -438,14 +422,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: install.sh installs the Windows build in MSYS2, Git Bash and Cygwin, the same way as on Linux and macOS, and offers Clang through pacman in MSYS2 or winget elsewhere. Found in the v0.1.0-rc.2 manual run, where it stopped with 'no Grizzly build for MINGW64_NT'.
 
-### IMP-008: Index checks in the target's usize and the Uno size acceptance
-- **Priority**: medium
-- **Epic**: EPIC-008
-- **Status**: in_progress
-- **Found**: 2026-12-13, risk prototype report
-- **Plan**: grizzly_the_two_boards
-- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 6: index and range checks use the target's usize (64-bit checks cost 52 bytes in the echo on the ATmega328P), and the Uno target is accepted when blink and serial echo are within 1.3 times the size of plain C (with FEAT-040).
-
 ### IMP-019: Evaluate a build guided by a profile of a real run
 - **Priority**: medium
 - **Epic**: EPIC-013
@@ -743,14 +719,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-20, review of an external analysis of v0.4.0
 - **Plan**: -
 - **Description**: An open question for the plan of stage 9. TLS and the primitives that must run in constant time are not written by hand in this project, where a mistake is a security defect that no test shows. To decide then, with research: which audited C library they wrap, built by the Clang of the installation or taken from the system; what stays written in Grizzly, such as hashes checked against published vectors; what this means for ADR-0026 and for one small executable; and whether a trap or a checked choice can leak a secret through time.
-
-### ADJ-015: Decide how u32 converts to usize where usize has 16 bits
-- **Priority**: medium
-- **Epic**: EPIC-008
-- **Status**: in_progress
-- **Found**: 2026-12-22, while writing the section on usize
-- **Plan**: grizzly_the_two_boards
-- **Description**: u8, u16 and u32 convert to usize implicitly (IntTy::widens_to in src/types.rs), and Chapter 4 says the only implicit conversion is to a type that holds every value of the source. On the Arduino Uno usize has 16 bits (Chapter 30), so a u32 does not always fit there. Decide before the Uno target (FEAT-040 and IMP-008): the conversion is checked and traps on that target, or it must be written there. The book, the checker and the runtime then follow the decision.
 
 ### ADJ-016: The language has its own version, carried by the book, from v1.0.0
 - **Priority**: medium
@@ -2747,3 +2715,39 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_tasks_that_talk_to_each_other_stay_on_one_thread
 - **Closed**: 2026-12-30, plan grizzly_tasks_that_talk_to_each_other_stay_on_one_thread: grz_wake makes fewer calls while they find nothing, grz_stays; tests/etapa-7 p46
 - **Description**: Measured on 2026-12-29 on sensor_pipeline (two tasks send 4 000 000 readings through a channel of four places to main, which waits with a select and a limit of time). On hosted runners Grizzly takes 1.015 s and 0.972 s on two Intel processors, against Blood's 0.682 s and 0.812 s and Go's 0.865 s and 0.578 s, and 0.672 s on an AMD one, ahead of both. On an Intel Xeon with four processors, the best of 10: 1.31 s with four threads and 3.7 s of processor time, and 0.58 s with one thread (Go: 1.08 s and 0.85 s). With no thread taking a task from another it takes 1.07 s, and with no other thread called either, 0.61 s. Two causes. A task put in the queue of its thread calls a thread that rests, which looks for 20 us, finds one task it leaves alone and rests again, 20 000 times in a run: each call is a system call on the thread that works, and the thread that looks reads again and again the words the other writes at each message. And a thread that had looked for 15 us took the only task of another, which is right when the other is in a long task and wrong when it goes through three short ones in a fraction of that time: 125 000 tasks taken, 275 000 changes of thread and 720 000 waits for the lock of the channel in a run. Change, in src/rt/grz_sched.c: while the threads that look find nothing only one call in 2, 4, up to 256 is made, the first that finds a task makes every call count again, and the watcher's call each 10 ms is always made; the only task in the queue of a thread is taken when that thread has stayed in the same turn for 5 us. Here sensor_pipeline goes from 1.31 s to 0.59 s. Blood has a thread of the system for each task and a channel that sleeps in the system, a design that does not keep ten thousand tasks. Not closed: counter_server, where Blood is 24% to 30% ahead on Intel, spends one sample in four in grz_select, which a send and a receive alone also go through, 6% reading the clock for the case of time of a select at each pass and 11% in the lock of the output at each line.
+
+### FEAT-040: ESP32-S3 and Arduino Uno targets
+- **Priority**: medium
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_the_two_boards
+- **Closed**: 2026-12-30, plan grizzly_the_two_boards
+- **Description**: ESP32-S3 and Arduino Uno targets.
+
+### FEAT-054: Microcontroller targets with --target
+- **Priority**: high
+- **Epic**: EPIC-002
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_the_two_boards
+- **Closed**: 2026-12-30, plan grizzly_the_two_boards
+- **Description**: ADR-0007: grizzly build --target <chip> (first atmega328p and esp32s3) selects Clang with the target triple and C library (avr-libc; Espressif Clang build for Xtensa), downloads them when missing, and CI compiles the suite for each target without running it. Notes of 2026-12-20, to weigh with measurements at stage 8: Espressif's Clang is a second LLVM version next to the pinned one of ADR-0021, and whether upstream Clang builds for Xtensa by then is to be confirmed, with xtensa-esp-elf-gcc as the other way; the AVR code of LLVM is compared in size with avr-gcc before it is chosen, since the Uno acceptance of IMP-008 was measured with avr-gcc; the RISC-V ESP32-C3 and C6 are chips upstream Clang reaches, an alternative that would change Chapters 29 to 31. The GCC run of CI (test-gcc) keeps the generated C compiling with GCC until then. Decided by plan 023 (ADR-0038): main has no arguments to receive on a target with no operating system; this item decides the error of a main that asks for them there, and what a trap utf8 does.
+
+### IMP-008: Index checks in the target's usize and the Uno size acceptance
+- **Priority**: medium
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-13, risk prototype report
+- **Plan**: grizzly_the_two_boards
+- **Closed**: 2026-12-30, plan grizzly_the_two_boards
+- **Description**: From the risk prototype report (specs/008-risk-prototype/report.md), change 6: index and range checks use the target's usize (64-bit checks cost 52 bytes in the echo on the ATmega328P), and the Uno target is accepted when blink and serial echo are within 1.3 times the size of plain C (with FEAT-040).
+
+### ADJ-015: Decide how u32 converts to usize where usize has 16 bits
+- **Priority**: medium
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-22, while writing the section on usize
+- **Plan**: grizzly_the_two_boards
+- **Closed**: 2026-12-30, plan grizzly_the_two_boards
+- **Description**: u8, u16 and u32 convert to usize implicitly (IntTy::widens_to in src/types.rs), and Chapter 4 says the only implicit conversion is to a type that holds every value of the source. On the Arduino Uno usize has 16 bits (Chapter 30), so a u32 does not always fit there. Decide before the Uno target (FEAT-040 and IMP-008): the conversion is checked and traps on that target, or it must be written there. The book, the checker and the runtime then follow the decision.
