@@ -9,12 +9,14 @@ on:
       - installer/toolchain/**
       - tests/boards/**
       - .github/workflows/boards.yml
+      - .github/workflows/board-toolchains.yml
   push:
     branches: [dev, main, 'feat/**']
     paths:
       - installer/toolchain/**
       - tests/boards/**
       - .github/workflows/boards.yml
+      - .github/workflows/board-toolchains.yml
   workflow_dispatch:
 
 permissions:
@@ -26,30 +28,7 @@ concurrency:
 
 jobs:
   toolchain:
-    name: Toolchain (${{ matrix.chip }}, ${{ matrix.target }})
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        chip: [esp32s3, atmega328p]
-        target: [x86_64-linux, aarch64-macos, x86_64-windows]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/cache@v4
-        id: cache
-        with:
-          path: dist
-          key: board-${{ matrix.chip }}-${{ matrix.target }}-${{ hashFiles('installer/toolchain/boards/**', 'installer/toolchain/llvm.env') }}
-      - name: Download, verify and trim
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: |
-          command -v llvm-ar || export BOARDS_AR="$(ls /usr/bin/llvm-ar-* | sort -V | tail -1)"
-          command -v ninja || { sudo apt-get update -qq; sudo apt-get install -y -qq ninja-build; }
-          installer/toolchain/boards/build.sh ${{ matrix.chip }} ${{ matrix.target }} dist
-      - uses: actions/upload-artifact@v4
-        with:
-          name: board-${{ matrix.chip }}-${{ matrix.target }}
-          path: dist/*
+    uses: ./.github/workflows/board-toolchains.yml
 
   run:
     name: In the emulators (${{ matrix.target }})

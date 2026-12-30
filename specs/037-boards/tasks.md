@@ -6,7 +6,7 @@
 - [x] T001 Keep the C of every case of the suite, to compare (SC-004)
 - [x] T002 `installer/toolchain/`: Espressif's Clang trimmed for the three systems, the AVR for Windows (R5), and the helpers of compiler-rt for both chips
 - [ ] T003 The echo of R1 and R4 built and run by GitHub's runners on Linux, macOS and Windows, before anything is built on them
-- [ ] T004 `src/toolchain.rs`: `grizzly toolchain <target>` and the search of the emulators, with cases in `tests/toolchain.rs` (rule 22)
+- [x] T004 `src/toolchain.rs`: `grizzly toolchain <target>` and the search of the emulators, with cases in `tests/toolchain.rs` (rule 22)
 
 ## Phase 2: The book (M2)
 - [x] T005 `docs/src/ch29-uart-driver.md`: `unsafe = true`, where the target package comes from, `--port` (rules 1, 10, 20)

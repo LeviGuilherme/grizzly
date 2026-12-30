@@ -17,7 +17,6 @@ use crate::target::Target;
 
 pub use emulator::{run, End};
 use image::Elf;
-pub use tools::version_line;
 
 /// What a board has, for the message of a build.
 struct Memory {
@@ -98,7 +97,7 @@ pub fn build(
     release: bool,
     dir: &Path,
 ) -> Result<String, Failure> {
-    let tools = tools::find(target)?;
+    let tools = tools::for_a_build(target)?;
     let c = dir.join("c");
     for f in files {
         crate::cache::write(&c.join(&f.name), &f.text)?;

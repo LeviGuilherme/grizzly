@@ -9,6 +9,8 @@ use std::io::{IsTerminal, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
+use crate::target::Target;
+
 /// Where the C compiler was found.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Origin {
@@ -101,7 +103,7 @@ pub fn find_clang() -> Option<PathBuf> {
 }
 
 /// The folder of an installation with what a chip needs.
-pub fn board_folder(root: &Path, target: crate::target::Target) -> PathBuf {
+pub fn board_folder(root: &Path, target: Target) -> PathBuf {
     root.join(format!("toolchain-{}", target.name()))
 }
 
@@ -116,27 +118,31 @@ pub fn version_line() -> String {
 /// The C compiler for a build. When there is none and somebody is at the
 /// terminal, it offers the download first.
 pub fn for_a_build(ask: bool) -> Result<CCompiler, String> {
-    let found = find();
-    let terminal = ask && std::io::stdin().is_terminal() && std::io::stderr().is_terminal();
-    let (Err(msg), true, Some(root)) = (&found, terminal, installation()) else {
-        return found;
-    };
-    if ARCHIVE.is_none() {
-        return found;
+    match find() {
+        Err(msg) if ask && offer(&msg, Pack::Clang)? => find(),
+        found => found,
     }
-    errln!("{msg}");
-    err!("Download Clang now ({SIZE})? [Y/n] ");
+}
+
+/// Says what is missing and offers to download it, when somebody is at the
+/// terminal of an installation. Whether it is there now.
+pub fn offer(missing: &str, pack: Pack) -> Result<bool, String> {
+    let terminal = std::io::stdin().is_terminal() && std::io::stderr().is_terminal();
+    let (true, Some(root), Some(_)) = (terminal, installation(), ARCHIVE) else {
+        return Ok(false);
+    };
+    errln!("{missing}");
+    err!("Download {} now ({})? [Y/n] ", pack.what(), pack.size());
     let _ = std::io::stderr().flush();
     let mut answer = String::new();
     let read = std::io::stdin().read_line(&mut answer);
     // The end of the input is not an answer.
     let yes = read.is_ok_and(|n| n > 0)
         && matches!(answer.trim().to_lowercase().as_str(), "" | "y" | "yes");
-    if !yes {
-        return found;
+    if yes {
+        install(&root, pack)?;
     }
-    install(&root)?;
-    find()
+    Ok(yes)
 }
 
 /// The Clang of the installation of `exe`: the installers put the toolchain in
@@ -195,10 +201,88 @@ const ARCHIVE: Option<&str> = if cfg!(all(target_os = "linux", target_arch = "x8
 } else if cfg!(all(target_os = "macos", target_arch = "aarch64")) {
     Some("-aarch64-macos.tar.xz")
 } else if cfg!(all(windows, target_arch = "x86_64")) {
-    Some(".zip")
+    Some("-x86_64-windows.zip")
 } else {
     None
 };
+
+/// What `grizzly toolchain` downloads.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Pack {
+    /// The Clang of the installation.
+    Clang,
+    /// What a chip needs: its C compiler, where the Clang of the installation
+    /// does not know it, and the emulator of the ESP32-S3.
+    Board(Target),
+}
+
+impl Pack {
+    fn what(self) -> String {
+        match self {
+            Pack::Clang => "Clang".into(),
+            Pack::Board(t) => format!("what the target `{}` needs", t.name()),
+        }
+    }
+
+    fn size(self) -> &'static str {
+        match self {
+            Pack::Clang => SIZE,
+            Pack::Board(Target::Atmega328p) if cfg!(windows) => "38 MB",
+            Pack::Board(Target::Atmega328p) => "1 MB",
+            Pack::Board(_) if cfg!(windows) => "99 MB",
+            Pack::Board(_) if cfg!(target_os = "macos") => "39 MB",
+            Pack::Board(_) => "72 MB",
+        }
+    }
+
+    fn version(self) -> &'static str {
+        match self {
+            Pack::Clang => VERSION,
+            Pack::Board(_) => BOARDS_VERSION,
+        }
+    }
+
+    fn folder(self, root: &Path) -> PathBuf {
+        match self {
+            Pack::Clang => root.join("toolchain"),
+            Pack::Board(t) => board_folder(root, t),
+        }
+    }
+
+    /// Whether what is in the folder runs here.
+    fn works(self, folder: &Path) -> bool {
+        let clang = clang_of(folder);
+        match self {
+            Pack::Clang => runs(&clang),
+            Pack::Board(_) => {
+                folder.join("lib").join("libbuiltins.a").is_file()
+                    && (!clang.is_file() || runs(&clang))
+            }
+        }
+    }
+}
+
+/// The versions of `installer/toolchain/boards/boards.env`, and the hashes of
+/// the emulator that Espressif publishes.
+const BOARDS_VERSION: &str = "1";
+const ESP_QEMU_VERSION: &str = "9.2.2-20260417";
+const ESP_QEMU: (&str, &str) = if cfg!(windows) {
+    (
+        "x86_64-w64-mingw32",
+        "3c483d77f5350a568df1faf4d8dbc82c95d6bc2b826d0d4be910485e0a68ca2a",
+    )
+} else if cfg!(target_os = "macos") {
+    (
+        "aarch64-apple-darwin",
+        "bb8c15810565d3df1665dc34962430885e11bc95575b228fb44698146be1e9d6",
+    )
+} else {
+    (
+        "x86_64-linux-gnu",
+        "0eecb2a34a5586c0e59110f77b9343b7b336e82fdb0e1a30e1dc1bab8a547e35",
+    )
+};
+const ESP_QEMU_RELEASES: &str = "https://github.com/espressif/qemu/releases/download";
 
 /// The version in the mark of the toolchain, and what it takes to download.
 /// The first is the one of `installer/toolchain/llvm.env` and, on Windows, of
@@ -255,10 +339,20 @@ fn how_to_get_one() -> &'static str {
 
 /// `grizzly toolchain`, and its exit code.
 pub fn run(args: &[String]) -> i32 {
-    if let Some(a) = args.first() {
-        errln!("error: unexpected argument `{a}`");
-        return 2;
-    }
+    let pack = match args {
+        [] => Pack::Clang,
+        [name] => match Target::from_name(name).filter(|t| t.is_board()) {
+            Some(t) => Pack::Board(t),
+            None => {
+                errln!("error: `{name}` is not a chip: it is `esp32s3` or `atmega328p`");
+                return 2;
+            }
+        },
+        [_, a, ..] => {
+            errln!("error: unexpected argument `{a}`");
+            return 2;
+        }
+    };
     if ARCHIVE.is_none() {
         errln!("error: there is no Clang of Grizzly for this system; install Clang and put it on the PATH");
         return 1;
@@ -267,7 +361,7 @@ pub fn run(args: &[String]) -> i32 {
         errln!("error: this Grizzly was not installed by `install.sh` or by its setup.exe, so it has no folder for a Clang; install Clang and put it on the PATH");
         return 1;
     };
-    match install(&root) {
+    match install(&root, pack) {
         Ok(()) => 0,
         Err(msg) => {
             errln!("error: {msg}");
@@ -289,10 +383,11 @@ fn runs(clang: &Path) -> bool {
         .is_ok_and(|o| o.status.success())
 }
 
-/// Downloads, checks and installs the Clang. A step that fails leaves the
+/// Downloads, checks and installs a pack. A step that fails leaves the
 /// installation as it was.
-fn install(root: &Path) -> Result<(), String> {
-    let place = root.join("toolchain");
+fn install(root: &Path, pack: Pack) -> Result<(), String> {
+    let place = pack.folder(root);
+    let version = pack.version();
     let new = root.join("toolchain.new");
     let cannot =
         |what: &str, p: &Path, e: std::io::Error| format!("cannot {what} `{}`: {e}", p.display());
@@ -309,9 +404,10 @@ fn install(root: &Path) -> Result<(), String> {
             place.display()
         ));
     }
-    if mark_of(&place).as_deref() == Some(VERSION) && runs(&clang_of(&place)) {
+    if mark_of(&place).as_deref() == Some(version) && pack.works(&place) {
         errln!(
-            "Clang {VERSION} is already installed in `{}`",
+            "{} {version} is already installed in `{}`",
+            pack.what(),
             place.display()
         );
         return Ok(());
@@ -320,12 +416,12 @@ fn install(root: &Path) -> Result<(), String> {
         fs::remove_dir_all(&new).map_err(|e| cannot("remove", &new, e))?;
     }
     fs::create_dir(&new).map_err(|e| cannot("create", &new, e))?;
-    let done = fetch_into(root, &new).and_then(|unpacked| swap(&unpacked, &place, &new));
+    let done = fetch_into(root, &new, pack).and_then(|unpacked| swap(&unpacked, &place, &new));
     let _ = fs::remove_dir_all(&new);
     done?;
-    errln!("installed Clang in `{}`", place.display());
+    errln!("installed {} in `{}`", pack.what(), place.display());
     // It has no C library of its own on these systems.
-    if !cfg!(windows) && !builds(&clang_of(&place), root) {
+    if pack == Pack::Clang && !cfg!(windows) && !builds(&clang_of(&place), root) {
         let missing = if cfg!(target_os = "macos") {
             "Apple's command line tools are missing: run xcode-select --install"
         } else {
@@ -336,9 +432,9 @@ fn install(root: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// Downloads the archive, checks it and opens it. The folder of the toolchain
-/// in it, whose Clang runs.
-fn fetch_into(root: &Path, new: &Path) -> Result<PathBuf, String> {
+/// Downloads the archives of a pack, checks and opens them. The folder in
+/// them, whose programs run.
+fn fetch_into(root: &Path, new: &Path, pack: Pack) -> Result<PathBuf, String> {
     let from = std::env::var("GRIZZLY_DOWNLOAD_URL")
         .ok()
         .filter(|u| !u.is_empty());
@@ -346,23 +442,59 @@ fn fetch_into(root: &Path, new: &Path) -> Result<PathBuf, String> {
         let url = from.as_deref().unwrap_or(other);
         url.trim_end_matches('/').to_string()
     };
-    let (url, archive, hash) = if cfg!(windows) {
+    let (url, archive, hash) = if cfg!(windows) && pack == Pack::Clang {
         let archive = format!("llvm-mingw-{MINGW_TAG}-ucrt-x86_64.zip");
         let url = format!("{}/{MINGW_TAG}/{archive}", base(MINGW_RELEASES));
         (url, archive, MINGW_SHA256.to_string())
     } else {
-        let tag = fs::read_to_string(root.join(INSTALLED)).unwrap_or_default();
+        // The setup.exe leaves no file with the tag.
+        let tag = fs::read_to_string(root.join(INSTALLED))
+            .unwrap_or_else(|_| format!("v{}", env!("CARGO_PKG_VERSION")));
         let base = format!("{}/{}", base(RELEASES), tag.trim());
         let sums = new.join("SHA256SUMS");
         fetch(&format!("{base}/SHA256SUMS"), &sums, true)?;
         let sums = fs::read_to_string(&sums).map_err(|e| format!("cannot read SHA256SUMS: {e}"))?;
-        let (archive, hash) = archive_of(&sums, ARCHIVE.unwrap_or_default())
-            .ok_or("the release has no Clang for this system")?;
+        let (archive, hash) = archive_of(&sums, ARCHIVE.unwrap_or_default(), pack)
+            .ok_or_else(|| format!("the release does not have {} for this system", pack.what()))?;
         (format!("{base}/{archive}"), archive, hash)
     };
-    errln!("downloading `{url}` ({SIZE})");
-    let file = new.join(&archive);
-    fetch(&url, &file, false)?;
+    errln!("downloading `{url}` ({})", pack.size());
+    fetch_and_open(&url, &archive, &hash, new)?;
+    let name = archive.trim_end_matches(".tar.xz").trim_end_matches(".zip");
+    let unpacked = new.join(name);
+    if cfg!(windows) && pack == Pack::Clang {
+        fs::write(unpacked.join(MARK), MINGW_TAG)
+            .map_err(|e| format!("`{archive}` is not a toolchain: {e}"))?;
+    }
+    if mark_of(&unpacked).is_none() {
+        return Err(format!("`{archive}` is not a toolchain of Grizzly"));
+    }
+    if !pack.works(&unpacked) {
+        return Err(
+            "the Clang of this release does not run on this system; nothing was installed".into(),
+        );
+    }
+    if pack == Pack::Board(Target::Esp32s3) {
+        let (system, hash) = ESP_QEMU;
+        let archive = format!(
+            "qemu-xtensa-softmmu-esp_develop_{}-{system}.tar.xz",
+            ESP_QEMU_VERSION.replace('-', "_")
+        );
+        let base = base(ESP_QEMU_RELEASES);
+        let url = format!("{base}/esp-develop-{ESP_QEMU_VERSION}/{archive}");
+        errln!("downloading the emulator, `{url}`");
+        fetch_and_open(&url, &archive, hash, new)?;
+        fs::rename(new.join("qemu"), unpacked.join("qemu"))
+            .map_err(|e| format!("`{archive}` has no emulator: {e}"))?;
+    }
+    Ok(unpacked)
+}
+
+/// Downloads an archive into a folder, holds it to its hash and opens it
+/// there.
+fn fetch_and_open(url: &str, archive: &str, hash: &str, new: &Path) -> Result<(), String> {
+    let file = new.join(archive);
+    fetch(url, &file, false)?;
     let got = sha256(&file).map_err(|e| format!("cannot read `{}`: {e}", file.display()))?;
     if got != hash {
         return Err(format!(
@@ -370,37 +502,48 @@ fn fetch_into(root: &Path, new: &Path) -> Result<PathBuf, String> {
         ));
     }
     errln!("unpacking");
-    let how = if cfg!(windows) { "-xf" } else { "-xJf" };
+    let xz = archive.ends_with(".xz");
     let out = Command::new(tool("tar"))
-        .arg(how)
+        .arg(if xz && !cfg!(windows) { "-xJf" } else { "-xf" })
         .arg(&file)
         .arg("-C")
         .arg(new)
         .stdin(Stdio::null())
         .output()
         .map_err(|e| format!("could not run `tar`: {e}"))?;
-    if !out.status.success() {
-        let said = String::from_utf8_lossy(&out.stderr);
-        return Err(format!(
-            "`tar` could not unpack `{archive}`; on Linux it needs `xz`\n{}",
-            said.trim_end()
-        ));
+    if out.status.success() || cfg!(windows) && xz && seven_zip(&file, new) {
+        return Ok(());
     }
-    let name = archive.trim_end_matches(".tar.xz").trim_end_matches(".zip");
-    let unpacked = new.join(name);
-    if cfg!(windows) {
-        fs::write(unpacked.join(MARK), MINGW_TAG)
-            .map_err(|e| format!("`{archive}` is not a toolchain: {e}"))?;
-    }
-    if mark_of(&unpacked).is_none() {
-        return Err(format!("`{archive}` is not a toolchain of Grizzly"));
-    }
-    if !runs(&clang_of(&unpacked)) {
-        return Err(
-            "the Clang of this release does not run on this system; nothing was installed".into(),
-        );
-    }
-    Ok(unpacked)
+    let needs = match cfg!(windows) {
+        true => "; before Windows 11 it does not read `.xz`, and 7-Zip does: install it, from https://www.7-zip.org",
+        false => "; on Linux it needs `xz`",
+    };
+    let said = String::from_utf8_lossy(&out.stderr);
+    Err(format!(
+        "`tar` could not unpack `{archive}`{needs}\n{}",
+        said.trim_end()
+    ))
+}
+
+/// Opens a `.tar.xz` with 7-Zip, for a Windows whose `tar` does not read it.
+fn seven_zip(file: &Path, into: &Path) -> bool {
+    let Some(files) = std::env::var_os("ProgramFiles") else {
+        return false;
+    };
+    let program = Path::new(&files).join("7-Zip").join("7z.exe");
+    let open = |archive: &Path| {
+        let mut to = std::ffi::OsString::from("-o");
+        to.push(into);
+        Command::new(&program)
+            .args(["x", "-y"])
+            .arg(to)
+            .arg(archive)
+            .stdin(Stdio::null())
+            .output()
+            .is_ok_and(|o| o.status.success())
+    };
+    // The `.tar` first, and then what is in it.
+    open(file) && open(&file.with_extension(""))
 }
 
 /// Puts the new toolchain in the place of the old one, which comes back when
@@ -441,14 +584,21 @@ fn builds(clang: &Path, root: &Path) -> bool {
     made
 }
 
-/// The archive in the lines of `SHA256SUMS` whose name has this end, and its
-/// hash.
-fn archive_of(sums: &str, end: &str) -> Option<(String, String)> {
+/// The archive of a pack in the lines of `SHA256SUMS`, by the end of its
+/// name, and its hash. After the chip, or right after the first words for the
+/// Clang, comes a version, which starts with a digit.
+fn archive_of(sums: &str, end: &str, pack: Pack) -> Option<(String, String)> {
+    let start = match pack {
+        Pack::Clang => "grizzly-toolchain-".to_string(),
+        Pack::Board(t) => format!("grizzly-toolchain-{}-", t.name()),
+    };
     sums.lines().find_map(|l| {
         let (hash, name) = l.split_once(char::is_whitespace)?;
         let name = name.trim_start().trim_start_matches('*');
         let plain = !name.contains(['/', '\\']);
-        let ours = plain && name.starts_with("grizzly-toolchain-") && name.ends_with(end);
+        let version = name.strip_prefix(&start)?;
+        let ours =
+            plain && version.starts_with(|c: char| c.is_ascii_digit()) && name.ends_with(end);
         ours.then(|| (name.to_string(), hash.to_lowercase()))
     })
 }
@@ -575,17 +725,24 @@ mod tests {
 
     #[test]
     fn the_archive_of_a_release() {
-        let sums = "AB12  grizzly-v0.7.0-x86_64-linux.tar.gz\nCD34 *grizzly-toolchain-23.1.5-x86_64-linux.tar.xz\n";
+        let sums = "AB12  grizzly-v0.7.0-x86_64-linux.tar.gz\nEF56  grizzly-toolchain-esp32s3-1-x86_64-linux.tar.xz\nCD34 *grizzly-toolchain-23.1.5-x86_64-linux.tar.xz\n";
         assert_eq!(
-            archive_of(sums, "-x86_64-linux.tar.xz"),
+            archive_of(sums, "-x86_64-linux.tar.xz", Pack::Clang),
             Some((
                 "grizzly-toolchain-23.1.5-x86_64-linux.tar.xz".into(),
                 "cd34".into()
             ))
         );
-        assert_eq!(archive_of(sums, "-aarch64-macos.tar.xz"), None);
+        assert_eq!(archive_of(sums, "-aarch64-macos.tar.xz", Pack::Clang), None);
+        assert_eq!(
+            archive_of(sums, "-x86_64-linux.tar.xz", Pack::Board(Target::Esp32s3)),
+            Some((
+                "grizzly-toolchain-esp32s3-1-x86_64-linux.tar.xz".into(),
+                "ef56".into()
+            ))
+        );
         let away = "ab  grizzly-toolchain-/../x-x86_64-linux.tar.xz";
-        assert_eq!(archive_of(away, "-x86_64-linux.tar.xz"), None);
+        assert_eq!(archive_of(away, "-x86_64-linux.tar.xz", Pack::Clang), None);
     }
 
     /// The versions and the hash are written in the installers too.
@@ -596,5 +753,9 @@ mod tests {
         let iss = include_str!("../installer/windows/grizzly.iss").replace('\r', "");
         assert!(iss.contains(&format!("#define ClangTag \"{MINGW_TAG}\"\n")));
         assert!(iss.contains(&format!("#define ClangSha256 \"{MINGW_SHA256}\"\n")));
+        let boards = include_str!("../installer/toolchain/boards/boards.env").replace('\r', "");
+        assert!(boards.contains(&format!("\nBOARDS_VERSION={BOARDS_VERSION}\n")));
+        assert!(boards.contains(&format!("\nESP_QEMU_VERSION={ESP_QEMU_VERSION}\n")));
+        assert!(boards.contains(&format!("={}\n", ESP_QEMU.1)));
     }
 }

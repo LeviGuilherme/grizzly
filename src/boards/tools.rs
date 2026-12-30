@@ -1,7 +1,6 @@
 //! Where the C compiler, the linker and the emulator of each chip are.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use crate::target::Target;
 use crate::toolchain;
@@ -44,6 +43,19 @@ fn how(target: Target) -> String {
             "this Grizzly was not put here by its installer: open the toolchain of the chip, which each release has, in a folder named `{}`, and set GRIZZLY_BOARDS to the folder it is in",
             target.name()
         ),
+    }
+}
+
+/// The tools for a build, which offers to download what is missing.
+pub fn for_a_build(target: Target) -> Result<Tools, String> {
+    match find(target) {
+        Err(msg)
+            if folder(target).is_none()
+                && toolchain::offer(&msg, toolchain::Pack::Board(target))? =>
+        {
+            find(target)
+        }
+        found => found,
     }
 }
 
@@ -127,25 +139,4 @@ pub fn writer(target: Target) -> Result<PathBuf, String> {
             names[0]
         )
     })
-}
-
-/// What `grizzly --version --target <chip>` says.
-pub fn version_line(target: Target) -> String {
-    let first = |tool: &Path| {
-        let out = Command::new(tool).arg("--version").output().ok()?;
-        let text = String::from_utf8_lossy(&out.stdout).to_string();
-        text.lines().next().map(str::to_string)
-    };
-    let line = |what: &str, tool: Result<PathBuf, String>| match tool {
-        Ok(p) => {
-            let said = first(&p).unwrap_or_else(|| "does not run".into());
-            format!("{what}: {}: {said}", p.display())
-        }
-        Err(msg) => format!("{what}: none ({msg})"),
-    };
-    format!(
-        "{}\n{}",
-        line("C compiler", find(target).map(|t| t.clang)),
-        line("emulator", emulator(target))
-    )
 }

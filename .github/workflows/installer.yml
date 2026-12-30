@@ -37,7 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: shellcheck
-        run: shellcheck install.sh installer/test/*.sh installer/toolchain/*.sh
+        run: shellcheck install.sh installer/test/*.sh installer/toolchain/*.sh installer/toolchain/boards/*.sh
 
   install-sh:
     name: install.sh (${{ matrix.target }})
