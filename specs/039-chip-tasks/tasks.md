@@ -36,9 +36,9 @@
 - [x] T023 `src/std/hardware.grz`: `wait_until`, `Transfer`, `Loan`, `lend`
 
 ## Phase 6: Traps (M6)
-- [ ] T024 Cases of rules 25 to 28, seen failing
-- [ ] T025 `src/std/trap.grz`, `src/sigs/`, `src/check/`: `on_trap` and `trap.Info` (rules 25, 27)
-- [ ] T026 `src/rt/`, `src/boards/emulator.rs`: when it runs, on each target (rules 26, 28)
+- [x] T024 Cases of rules 25 to 28, seen failing
+- [x] T025 `src/std/trap.grz`, `src/sigs/`, `src/check/`: `on_trap` and `trap.Info` (rules 25, 27)
+- [x] T026 `src/rt/`, `src/boards/emulator.rs`: when it runs, on each target (rules 26, 28)
 
 ## Phase 7: Docs and close (M7)
 - [ ] T027 `src/fmt.rs`, `src/complete.rs`, `src/lsp.rs`, `src/explain.rs`, `editors/`: what is new

@@ -35,7 +35,7 @@ use crate::temps;
 use crate::types::{FloatTy, FnTy, IntTy, RangeId, StructId, Ty};
 
 use alive::*;
-pub use board::{is_small, BOARD, BOARD_MAIN, BOARD_MEMORY, KINDS, TRAPS};
+pub use board::{is_small, BOARD, BOARD_MAIN, BOARD_MEMORY, BOARD_TRAP, KINDS, TRAPS};
 use ends::*;
 use expressions::*;
 use header::*;
@@ -108,6 +108,11 @@ pub fn emit_program(
         if !uses_tasks(sigs) {
             depth = Depth::default();
         }
+    } else {
+        sigs.chip.set(crate::sigs::ChipUses {
+            traps: sigs.on_trap().is_some() && !tests,
+            ..Default::default()
+        });
     }
     let packed = match board {
         true => uses_tasks(sigs),
@@ -121,7 +126,7 @@ pub fn emit_program(
     let target = crate::target::current();
     files.extend(board::files(target, sigs.chip.get(), &sigs.direct.borrow()));
     if uses_tasks(sigs) && !target.is_board() {
-        files.extend(runtime_files(packed, live));
+        files.extend(runtime_files(packed, live, sigs.chip.get().traps));
     }
     if uses_process(sigs) {
         let texts = [("grz_exe.h", EXE_HEADER), (PROGRAM_FILE, EXE_SOURCE)];
@@ -224,6 +229,7 @@ pub fn emit_program(
                 text,
                 "\n{own}uint64_t grz_key[2] = GRZ_KEY;\n#ifdef GRZ_CONSOLE\ngrz_console_t grz_console;\n#endif\n"
             );
+            text += &on_trap(sigs, tests);
             if target.is_board() {
                 text += &board_main(sigs, sources, &ends);
             } else {
@@ -316,6 +322,66 @@ pub fn emit_program(
     }
     let stacks = stacks(sigs, sources, &depth, packed);
     (files, stacks)
+}
+
+/// What the runtime calls after the message of a trap: `on_trap` of the
+/// program with the trap (Chapter 12), when there is one.
+fn on_trap(sigs: &Sigs, tests: bool) -> String {
+    let Some(f) = sigs.on_trap().filter(|_| !tests) else {
+        return String::new();
+    };
+    let (small, board) = {
+        let target = crate::target::current();
+        (is_small(target), target.is_board())
+    };
+    let f = &sigs.fns[f];
+    let info = c_type(sigs, &f.params[0].ty);
+    let mut own = "    grz_sink = NULL;\n".to_string();
+    if uses_tasks(sigs) {
+        own = "    static grz_own_t own;\n    grz_sched_alone(&own);\n".into();
+    }
+    let mut text = String::from("\n");
+    if !board {
+        text += "const char *grz_trap_kind, *grz_trap_file;\nint grz_trap_line;\n";
+        own.insert_str(
+            0,
+            "    static bool again;\n    if (again) grz_trap_over();\n    again = true;\n",
+        );
+    }
+    let given = match small {
+        true => "    info.number = grz_board_state;\n    info.kind = (uint8_t)((info.number >> 12) - 1);\n".to_string(),
+        false => {
+            let names: Vec<String> = kinds_of_trap(sigs)
+                .iter()
+                .map(|k| format!("\"{k}\""))
+                .collect();
+            format!(
+                "    static const char *const kinds[] = {{{}}};\n    \
+                 for (unsigned k = 0; k < sizeof kinds / sizeof *kinds; k++) {{\n        \
+                 const char *a = kinds[k], *b = grz_trap_kind;\n        \
+                 while (*a && *a == *b) a++, b++;\n        \
+                 if (*a == *b) info.kind = (uint8_t)k;\n    }}\n    \
+                 size_t len = 0;\n    while (grz_trap_file[len]) len++;\n    \
+                 info.file = (grz_sl_u8){{(uint8_t *)(uintptr_t)grz_trap_file, len}};\n    \
+                 info.line = (uint32_t)grz_trap_line;\n",
+                names.join(", ")
+            )
+        }
+    };
+    let call = &f.c_name;
+    let _ = write!(
+        text,
+        "_Noreturn void grz_on_trap(void) {{\n{own}    {info} info = {{0}};\n{given}    {call}(info);\n    grz_trap_over();\n}}\n"
+    );
+    text
+}
+
+/// The names of the traps, in the order of `trap.Kind`.
+fn kinds_of_trap(sigs: &Sigs) -> Vec<String> {
+    let mut all = sigs.enums.iter();
+    let kind = all.find(|e| sigs.is_of_trap(e.module, &e.name, "Kind"));
+    let variants = kind.map(|e| &e.variants[..]).unwrap_or_default();
+    variants.iter().map(|v| v.name.to_lowercase()).collect()
 }
 
 /// What the start of a chip calls. A `main` with no operating system never

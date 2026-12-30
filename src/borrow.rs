@@ -479,9 +479,9 @@ impl<'a> Graph<'a> {
                     return self.or_else(a, block, vec![cont]);
                 }
                 // Nothing comes after a `panic`.
-                let next = match &e.kind {
-                    TExprKind::Panic(_) => Vec::new(),
-                    _ => vec![cont],
+                let next = match e.ends_program() {
+                    true => Vec::new(),
+                    false => vec![cont],
                 };
                 let step = self.add(Step::Eval(vec![e]), next);
                 self.may_fail(step, e);

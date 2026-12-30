@@ -1,0 +1,35 @@
+// expect-stdout:
+// 3
+// one failed: bounds
+// the end
+import std.io;
+import std.task;
+import std.trap;
+
+// Neither the end of the program nor the failure of a supervised task calls
+// it.
+void on_trap(trap.Info info) {
+    io.println("on_trap: {info.kind}");
+    trap.end();
+}
+
+struct Wrong : task.Job {
+    usize at;
+
+    void run(Self wrong) {
+        u8[4] few = {};
+        few[wrong.at] = 1;
+    }
+}
+
+void main() {
+    io.println("3");
+    task.Supervised group = task.supervised();
+    Wrong wrong = { .at = 4 };
+    group.start(wrong);
+    if (group.failed() is some f) {
+        io.println("one failed: {f.kind}");
+    }
+    group.join();
+    io.println("the end");
+}

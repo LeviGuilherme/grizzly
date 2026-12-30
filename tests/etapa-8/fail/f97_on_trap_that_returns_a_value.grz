@@ -1,0 +1,10 @@
+// expect-error: E0205 @ 5
+// expect-errors: 1
+import std.trap;
+
+u32 on_trap(trap.Info info) {
+    return info.line;
+}
+
+void main() {
+}

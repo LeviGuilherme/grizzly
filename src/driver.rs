@@ -1870,6 +1870,7 @@ fn compile_saving(
             packed: false,
             tasks: Vec::new(),
             main: None,
+            on_trap: None,
         };
         let files = Vec::new();
         return Ok((Emitted { files, stacks }, tests));

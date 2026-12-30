@@ -118,7 +118,15 @@ static _Noreturn void grz_deadlock(void) {
         grz_board_text(t->why);
     }
     grz_board_text("\n");
-    grz_board_stop(1);
+    grz_board_over("deadlock", grz_first.place.file, grz_first.place.line);
+}
+#endif
+
+#if defined(GRZ_ON_TRAP)
+void grz_sched_alone(void *own) {
+    grz_first.own = own;
+    grz_task = &grz_first;
+    grz_handling = NULL;
 }
 #endif
 

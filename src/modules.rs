@@ -66,6 +66,7 @@ pub const STD_MODULES: &[(&str, &str)] = &[
     ("target", include_str!("std/target.grz")),
     ("task", include_str!("std/task.grz")),
     ("time", include_str!("std/time.grz")),
+    ("trap", include_str!("std/trap.grz")),
     ("types", include_str!("std/types.grz")),
 ];
 

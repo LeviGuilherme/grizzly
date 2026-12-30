@@ -331,6 +331,7 @@ mod tests {
             consts: Vec::new(),
             entry: 0,
             main_fn: None,
+            trap_fn: None,
         }
     }
 

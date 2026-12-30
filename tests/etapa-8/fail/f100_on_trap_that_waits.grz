@@ -1,0 +1,17 @@
+// expect-error: E0803 @ 8
+// expect-errors: 1
+import std.task;
+import std.time;
+import std.trap;
+
+void on_trap(trap.Info info) {
+    rest();
+    trap.end();
+}
+
+void rest() {
+    task.sleep(time.ms(1));
+}
+
+void main() {
+}

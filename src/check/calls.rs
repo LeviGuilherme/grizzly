@@ -1035,6 +1035,12 @@ impl Checker<'_> {
         let checked = self.call_args(&info.name, &info.params, recv, args, span);
         self.arg_notes = saved;
         match checked {
+            // Nothing runs after `trap.end()`, as after a `panic`.
+            Some(_) if self.sigs.is_of_trap(info.module, &info.name, "end") => texpr(
+                TExprKind::Builtin(Builtin::Task(TaskFn::TrapEnd), Vec::new()),
+                ret,
+                span,
+            ),
             Some(targs) => {
                 self.contract_known(f, &targs, span);
                 texpr(TExprKind::Call(f, targs), ret, span)

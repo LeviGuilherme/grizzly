@@ -1,0 +1,20 @@
+// target: atmega328p
+// expect-error: E0305 @ 8
+// expect-error: E0305 @ 8
+// expect-errors: 2
+import std.trap;
+
+void on_trap(trap.Info info) {
+    if (info.line == 1 && info.file.len() > 0) {
+        trap.end();
+    }
+    u16 n = info.number;
+    while (n > 0) {
+    }
+    trap.end();
+}
+
+void main() {
+    while (true) {
+    }
+}

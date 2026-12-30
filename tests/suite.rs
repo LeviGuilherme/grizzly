@@ -374,27 +374,33 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
             same_lines(lines, &stdout, exp.any_order).map_err(|e| format!("[{label}] {e}"))?;
         }
         if let Some(lines) = &exp.stderr {
-            // The release build keeps no error path: only its first line.
-            let want: Vec<&str> = lines
-                .iter()
-                .map(String::as_str)
-                .filter(|l| !release || !(l.starts_with("  at ") || l.starts_with("  ... ")))
-                .collect();
-            // Places are written with the path the compiler was given:
-            // the folder of the case does not count.
-            let mut got = stderr.replace("\r\n", "\n");
-            got = without_case_folder(&got, &case.path);
-            if got.trim_end() != want.join("\n").trim_end() {
-                return Err(format!(
-                    "[{label}] standard error differs\n--- expected\n{}\n--- got\n{got}",
-                    want.join("\n")
-                ));
-            }
+            same_errors(lines, &stderr, &case.path, release)
+                .map_err(|e| format!("[{label}] {e}"))?;
         }
         let _ = std::fs::remove_file(&exe);
         if !exp.files.is_empty() {
             let _ = std::fs::remove_dir_all(&folder);
         }
+    }
+    Ok(())
+}
+
+/// The standard error is the one of `expect-stderr`.
+fn same_errors(lines: &[String], stderr: &str, case: &Path, release: bool) -> Result<(), String> {
+    // The release build keeps no error path: only its first line.
+    let want: Vec<&str> = lines
+        .iter()
+        .map(String::as_str)
+        .filter(|l| !release || !(l.starts_with("  at ") || l.starts_with("  ... ")))
+        .collect();
+    // Places are written with the path the compiler was given: the folder of
+    // the case does not count.
+    let got = without_case_folder(&stderr.replace("\r\n", "\n"), case);
+    let want = want.join("\n");
+    if got.trim_end() != want.trim_end() {
+        return Err(format!(
+            "standard error differs\n--- expected\n{want}\n--- got\n{got}"
+        ));
     }
     Ok(())
 }
@@ -500,6 +506,10 @@ fn run_for_boards(bin: &Path, case: &Case, exp: &Expect, scratch: &Path) -> Resu
             result.map_err(|e| format!("[{label}] {e}"))?;
             if let (Some(lines), "run") = (&exp.stdout, *command) {
                 same_lines(lines, &stdout, false).map_err(|e| format!("[{label}] {e}"))?;
+            }
+            if let (Some(lines), "run") = (&exp.stderr, *command) {
+                same_errors(lines, &stderr, &case.path, true)
+                    .map_err(|e| format!("[{label}] {e}"))?;
             }
         }
     }

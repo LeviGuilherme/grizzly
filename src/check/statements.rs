@@ -7,7 +7,7 @@ use crate::evaluate::Value;
 pub(super) fn returns(stmts: &[TStmt]) -> bool {
     stmts.iter().any(|s| match s {
         TStmt::Return(..) => true,
-        TStmt::Expr(e, _) => matches!(e.kind, TExprKind::Panic(_)),
+        TStmt::Expr(e, _) => e.ends_program(),
         TStmt::Block(b, _) => returns(b),
         TStmt::If(_, t, e, _) => returns(t) && returns(e),
         TStmt::While(cond, body, _) => matches!(cond.kind, TExprKind::Bool(true)) && !breaks(body),
@@ -21,7 +21,7 @@ pub(super) fn returns(stmts: &[TStmt]) -> bool {
 pub(super) fn leaves(stmts: &[TStmt]) -> bool {
     stmts.iter().any(|s| match s {
         TStmt::Return(..) | TStmt::Break(_) | TStmt::Continue(_) => true,
-        TStmt::Expr(e, _) => matches!(e.kind, TExprKind::Panic(_)),
+        TStmt::Expr(e, _) => e.ends_program(),
         TStmt::Block(b, _) => leaves(b),
         TStmt::If(_, t, e, _) => leaves(t) && leaves(e),
         TStmt::While(cond, body, _) => matches!(cond.kind, TExprKind::Bool(true)) && !breaks(body),

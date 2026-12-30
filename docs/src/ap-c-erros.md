@@ -151,3 +151,6 @@ Um trap interrompe o programa no ponto em que um defeito foi detectado. Num comp
 | `poisoned` | Uma trava marcada pela falha de outra tarefa | 26 |
 | `contract` | Uma chamada que não cumpre o contrato da função, ou um segundo tratador para a mesma interrupção | 12 |
 | `panic` | Um pedido do próprio programa | 12 |
+| `assert` | Um `assert` falso. A mensagem começa com `assert failed`, e não com `trap` | 12 |
+| `io` | Uma escrita num arquivo que falhou | 6 |
+| `input` | A entrada que acabou antes da resposta de um `io.ask` | 3 |

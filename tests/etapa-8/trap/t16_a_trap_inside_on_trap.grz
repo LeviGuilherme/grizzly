@@ -1,0 +1,24 @@
+// expect-trap: div @ 16
+// expect-stderr:
+// trap: panic at t16_a_trap_inside_on_trap.grz:23: first
+// trap: div at t16_a_trap_inside_on_trap.grz:16
+// expect-stdout:
+// Kind.Panic
+import std.io;
+import std.trap;
+
+u32 parts() { return 0; }
+
+void on_trap(trap.Info info) {
+    io.println("{info.kind}");
+    // The program ends here, and `on_trap` does not run again.
+    while (true) {
+        io.println("{}", info.line / parts());
+    }
+}
+
+void main() {
+
+
+    panic("first");
+}

@@ -77,20 +77,27 @@ static int64_t grz_chip_now(void) {
     return (int64_t)(((uint64_t)turns << 16 | at) * GRZ_TICK_NS);
 }
 
+/* The tick that is `ticks` from now. The emulator never rings at the last tick
+ * of a turn nor at the first, so those two are the next one. */
+static uint16_t grz_chip_at(uint16_t ticks) {
+    uint16_t at = (uint16_t)(GRZ_TIMER + ticks);
+    return (uint16_t)(at + 1) > 1 ? at : 1;
+}
+
 /* An instant past the next turn of the timer is asked for after it. */
 static void grz_chip_alarm(int64_t when) {
     int64_t left = when - grz_chip_now();
     GRZ_TIMER_ASKS &= (uint8_t)~2;
     if (left >= 60000 * (int64_t)GRZ_TICK_NS) return;
     uint16_t ticks = left > 40 * GRZ_TICK_NS ? (uint16_t)((uint32_t)left / GRZ_TICK_NS + 1) : 40;
-    GRZ_IO16(0x88) = (uint16_t)(GRZ_TIMER + ticks);
+    GRZ_IO16(0x88) = grz_chip_at(ticks);
     GRZ_TIMER_FLAGS = 2;
     GRZ_TIMER_ASKS |= 2;
 }
 
 /* Ten milliseconds from now. */
 static __attribute__((unused)) void grz_chip_slice(void) {
-    GRZ_IO16(0x8A) = (uint16_t)(GRZ_TIMER + 20000);
+    GRZ_IO16(0x8A) = grz_chip_at(20000);
     GRZ_TIMER_FLAGS = 4;
     GRZ_TIMER_ASKS |= 4;
 }

@@ -121,6 +121,8 @@ extern grz_sched_t *grz_task;
 static void grz_sched_main(void *own, const char *file, int line);
 /* What the program keeps for the task that runs. */
 #define grz_sched_own() (grz_task->own)
+/* Before `on_trap` runs, as `main` with other things of its own. */
+void grz_sched_alone(void *own);
 #define grz_sched_hidden() ((void)0)
 #define grz_chan_shared(state) ((void)(state))
 #define GRZ_LENT ((size_t)-1)

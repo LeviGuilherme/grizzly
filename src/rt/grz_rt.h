@@ -177,6 +177,17 @@ static uint64_t grz_hash_bytes(const void *p, size_t n) {
 
 /* Those of a chip are in `grz_board.h`. */
 #if !defined(GRZ_BOARD)
+#if defined(GRZ_ON_TRAP)
+/* The program has an `on_trap` (Chapter 12): the trap that was told goes to
+ * it, and the end of the program is after it. */
+extern const char *grz_trap_kind, *grz_trap_file;
+extern int grz_trap_line;
+#define GRZ_TOLD(kind, file, line) ((void)(grz_trap_kind = (kind), grz_trap_file = (file), grz_trap_line = (line)))
+_Noreturn void grz_on_trap(void);
+#define GRZ_TRAP_GOES_ON() grz_on_trap()
+#else
+#define GRZ_TRAP_GOES_ON() exit(101)
+#endif
 static _Noreturn GRZ_COLD void grz_trap(const char *kind, const char *file, int line) {
 #if defined(GRZ_TASKS)
     grz_sched_trap(kind, file, line);
@@ -184,7 +195,10 @@ static _Noreturn GRZ_COLD void grz_trap(const char *kind, const char *file, int 
     fflush(stdout);
     fprintf(stderr, "trap: %s at %s:%d\n", kind, file, line);
     fflush(stderr);
-    exit(101);
+#if defined(GRZ_ON_TRAP)
+    GRZ_TOLD(kind, file, line);
+#endif
+    GRZ_TRAP_GOES_ON();
 #endif
 }
 /* Before a trap writes what it has to say, and after it. */
@@ -194,15 +208,29 @@ static _Noreturn GRZ_COLD void grz_trap(const char *kind, const char *file, int 
 #define GRZ_IN_SYSTEM() grz_sched_enter_system()
 #else
 #define GRZ_TRAP_BEGIN() fflush(stdout)
-#define GRZ_TRAP_END() (fflush(stderr), exit(101))
+#define GRZ_TRAP_END() \
+    do {               \
+        fflush(stderr); \
+        GRZ_TRAP_GOES_ON(); \
+    } while (0)
 #define GRZ_IN_SYSTEM() ((void)0)
 #endif
 /* Which trap it is, for the group that keeps it. */
 #if defined(GRZ_SUPERVISED)
 #define GRZ_TRAP_IS(kind, file, line) grz_sched_telling(kind, file, line)
+#elif defined(GRZ_ON_TRAP)
+#define GRZ_TRAP_IS(kind, file, line) GRZ_TOLD(kind, file, line)
 #else
 #define GRZ_TRAP_IS(kind, file, line) ((void)0)
 #endif
+/* `trap.end()`. */
+static __attribute__((unused)) _Noreturn GRZ_COLD void grz_trap_over(void) {
+#if defined(GRZ_TASKS)
+    grz_sched_over();
+#else
+    exit(101);
+#endif
+}
 #endif
 
 /* On arm64 an unsigned sum is checked by comparing it with a part of it: the C
@@ -676,16 +704,19 @@ static _Noreturn GRZ_COLD void grz_panic(grz_sl_u8 text, const char *file, int l
     grz_board_text(": ");
     grz_board_write(text.ptr, text.len);
     grz_board_text("\n");
-    grz_board_stop(1);
+    grz_board_over("panic", file, line);
 }
 static GRZ_COLD void grz_assert_begin(const char *cond, const char *file, int line) {
     grz_alone();
+#if defined(GRZ_ON_TRAP)
+    grz_trap_file = file, grz_trap_line = line;
+#endif
     grz_board_place("assert failed at ", file, line);
     grz_board_text(": ");
     grz_board_text(cond);
     grz_board_text("\n");
 }
-static _Noreturn GRZ_COLD void grz_assert_end(void) { grz_board_stop(1); }
+static _Noreturn GRZ_COLD void grz_assert_end(void) { grz_board_over("assert", grz_trap_file, grz_trap_line); }
 #endif
 
 /* A range `lo..hi` of something with `n` elements (trap `bounds`). */

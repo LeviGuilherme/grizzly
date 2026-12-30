@@ -29,9 +29,12 @@ pub(super) fn uses_tasks(sigs: &Sigs) -> bool {
 /// through the tasks and the handlers it gives to its groups.
 pub(super) fn chip_uses(sigs: &Sigs, fns: &[TFn], depth: &Depth) -> ChipUses {
     let by_id: std::collections::HashMap<usize, &TFn> = fns.iter().map(|f| (f.id, f)).collect();
-    let mut out = ChipUses::default();
+    let mut out = ChipUses {
+        traps: sigs.on_trap().is_some(),
+        ..ChipUses::default()
+    };
     let mut seen = HashSet::new();
-    let mut next: Vec<usize> = sigs.main_fn.into_iter().collect();
+    let mut next: Vec<usize> = sigs.main_fn.into_iter().chain(sigs.on_trap()).collect();
     while let Some(id) = next.pop() {
         let Some(f) = by_id.get(&id).filter(|_| seen.insert(id)) else {
             continue;
@@ -45,6 +48,7 @@ pub(super) fn chip_uses(sigs: &Sigs, fns: &[TFn], depth: &Depth) -> ChipUses {
                 TaskFn::Watch => out.watch = true,
                 TaskFn::Feed | TaskFn::Atomic(AtomicOp::Read | AtomicOp::Write) => {}
                 TaskFn::Fence | TaskFn::DmaReaches | TaskFn::DmaLink | TaskFn::DmaCount => {}
+                TaskFn::TrapEnd => {}
                 _ => out.tasks = true,
             }
             match t {
@@ -79,9 +83,17 @@ pub(super) fn chip_uses(sigs: &Sigs, fns: &[TFn], depth: &Depth) -> ChipUses {
 }
 
 /// The scheduler. `packed` when a stack of the program does not grow, and
-/// `live` when a trap may end one task.
-pub(super) fn runtime_files(packed: bool, live: bool) -> Vec<CFile> {
-    let first = if packed { PACKED } else { "" }.to_string() + if live { SUPERVISED } else { "" };
+/// `live` when a trap may end one task, and `traps` with an `on_trap`.
+pub(super) fn runtime_files(packed: bool, live: bool, traps: bool) -> Vec<CFile> {
+    let first: String = [
+        (packed, PACKED),
+        (live, SUPERVISED),
+        (traps, board::ON_TRAP),
+    ]
+    .iter()
+    .filter(|u| u.0)
+    .map(|u| u.1)
+    .collect();
     let mut out = vec![
         CFile {
             name: "grz_sched.h".into(),
@@ -138,6 +150,8 @@ pub struct Stacks {
     pub tasks: Vec<Task>,
     /// Where `main` is, whose stack is checked on a chip.
     pub main: Option<Span>,
+    /// And where `on_trap` is, which runs on the same stack.
+    pub on_trap: Option<Span>,
 }
 
 /// One task that the program creates.
@@ -175,6 +189,7 @@ pub(super) fn stacks(sigs: &Sigs, sources: &SourceMap, depth: &Depth, packed: bo
         packed,
         tasks: depth.tasks.iter().map(task).collect(),
         main: sigs.main_fn.map(|f| sigs.fns[f].span),
+        on_trap: sigs.on_trap().map(|f| sigs.fns[f].span),
     }
 }
 
@@ -632,6 +647,7 @@ impl FnEmitter<'_> {
             TaskFn::Exit => format!("grz_critical_leave({})", vals[0]),
             TaskFn::Watch => format!("grz_chip_watch({})", vals[0]),
             TaskFn::Feed => "grz_chip_watch_feed()".into(),
+            TaskFn::TrapEnd => "grz_trap_over()".into(),
             TaskFn::Fence => "grz_chip_fence()".into(),
             TaskFn::DmaReaches => {
                 return Some(format!("grz_dma_reaches({0}.ptr, {0}.len)", vals[0]));

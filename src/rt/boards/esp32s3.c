@@ -19,6 +19,9 @@ void grz_board_main(void);
 
 /* What the emulator reads: 0 while the program runs. */
 volatile uint32_t grz_board_state __attribute__((section(".noinit")));
+#if defined(GRZ_ON_TRAP)
+volatile uint32_t grz_board_then; /* the same, for the end after `on_trap` */
+#endif
 
 /* The stack of `main`, with the windows of registers as after a reset. */
 __asm__(".section .fast.start,\"ax\"\n"
@@ -117,6 +120,10 @@ _Noreturn void grz_board_stop(unsigned n) {
 #endif
     while (UART_WAITING != 0) {
     }
+#if defined(GRZ_ON_TRAP)
+    if (grz_board_state != 0) grz_board_then = n;
+    else
+#endif
     grz_board_state = n;
     for (;;) {
     }
@@ -129,8 +136,50 @@ _Noreturn void grz_board_trap(const char *kind, const char *file, int line) {
     grz_board_text(kind);
     grz_board_place(" at ", file, line);
     grz_board_text("\n");
+    grz_board_over(kind, file, line);
+}
+
+#if defined(GRZ_ON_TRAP)
+const char *grz_trap_kind, *grz_trap_file;
+int grz_trap_line;
+
+/* The stack and the windows of registers as at the start, and `on_trap`. */
+void grz_trap_start(void);
+__asm__(".section .text.grz_trap_start,\"ax\"\n"
+        ".literal_position\n"
+        ".global grz_trap_start\n"
+        ".align 4\n"
+        "grz_trap_start:\n"
+        "    movi a2, 0x4000F\n"
+        "    wsr a2, ps\n"
+        "    rsync\n"
+        "    movi a2, 1\n"
+        "    wsr a2, windowstart\n"
+        "    movi a2, 0\n"
+        "    wsr a2, windowbase\n"
+        "    rsync\n"
+        "    movi a0, 0\n"
+        "    movi a1, grz_stack_top\n"
+        "    call4 grz_on_trap\n"
+        ".text\n");
+
+/* A trap of `on_trap` itself stops the chip. */
+_Noreturn void grz_board_over(const char *kind, const char *file, int line) {
+    if (grz_board_state == 0) {
+        grz_trap_kind = kind;
+        grz_trap_file = file;
+        grz_trap_line = line;
+        /* A copy of the DMA that goes on could write in the stack. */
+        R(0x6003F060) = 1;
+        R(0x6003F000) = 1;
+        while (UART_WAITING != 0) {
+        }
+        grz_board_state = 1;
+        grz_trap_start();
+    }
     grz_board_stop(1);
 }
+#endif
 
 void *memcpy(void *to, const void *from, size_t n) {
     uint8_t *a = to;

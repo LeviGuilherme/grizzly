@@ -81,6 +81,16 @@ pub struct TExpr {
     pub cval: Option<i128>,
 }
 
+impl TExpr {
+    /// Whether nothing runs after it: a `panic`, or `trap.end()`.
+    pub fn ends_program(&self) -> bool {
+        matches!(
+            self.kind,
+            TExprKind::Panic(_) | TExprKind::Builtin(Builtin::Task(TaskFn::TrapEnd), _)
+        )
+    }
+}
+
 #[derive(Debug, Clone)]
 pub enum TExprKind {
     Int(i128),
@@ -436,6 +446,8 @@ pub enum TaskFn {
     /// which only some instructions change.
     Watch,
     Feed,
+    /// `mem.trap_end()`: the end of the program after a trap.
+    TrapEnd,
     /// `mem.hardware_fence()`: what the program wrote is in the memory before
     /// it, and what the hardware wrote is read after it.
     Fence,
@@ -476,6 +488,7 @@ impl TaskFn {
             "critical_leave" => TaskFn::Exit,
             "watch" => TaskFn::Watch,
             "watch_feed" => TaskFn::Feed,
+            "trap_end" => TaskFn::TrapEnd,
             "hardware_fence" => TaskFn::Fence,
             "dma_reaches" => TaskFn::DmaReaches,
             "dma_link" => TaskFn::DmaLink,

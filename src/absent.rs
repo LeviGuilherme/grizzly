@@ -20,8 +20,10 @@ pub fn may_use(program: &Program, sources: &SourceMap, target: Target) -> bool {
     let chooses = |t: &Module| match t {
         Module::Module(k) => {
             let key = program.modules[*k].key.as_str();
-            matches!(key, "std.hardware" | "std.target" | "std.build")
-                || crate::modules::is_chip(key)
+            matches!(
+                key,
+                "std.hardware" | "std.target" | "std.build" | "std.trap"
+            ) || crate::modules::is_chip(key)
         }
         t => *t == Module::Options,
     };
@@ -275,6 +277,27 @@ pub fn uses(
         }
         let text = &sources.file(at.file).text;
         let key = match def {
+            // A trap has a message, or a number (Chapter 30).
+            Def::Field(s, k) => {
+                let info = &sigs.structs[s.0];
+                let Some(field) = info.fields.get(*k).map(|f| f.name.as_str()) else {
+                    continue;
+                };
+                let small = target.is_small();
+                let why = match (small, field) {
+                    (true, "file" | "line") => "here a trap has no message, only a number",
+                    (false, "number") => "here a trap has a message, with the file and the line",
+                    _ => continue,
+                };
+                if sigs.is_of_trap(info.module, &info.name, "Info") {
+                    let d = error(target, &format!("info.{field}"), *at, why);
+                    out.push(match small {
+                        true => d.help("use `info.number`"),
+                        false => d.help("use `info.file` and `info.line`"),
+                    });
+                }
+                continue;
+            }
             // A case of the suite writes to the serial port, and reads nothing.
             Def::InModule(_, _, f)
                 if crate::target::in_the_suite() && !matches!(f.as_str(), "print" | "println") =>

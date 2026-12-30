@@ -203,6 +203,8 @@ pub struct ChipUses {
     pub direct: bool,
     /// Only one does, and no timer runs: the interrupts are off until it.
     pub late: bool,
+    /// It has an `on_trap`.
+    pub traps: bool,
 }
 
 pub struct Sigs {
@@ -264,6 +266,8 @@ pub struct Sigs {
     pub pool_values: Vec<Span>,
     /// The entry point, `void main()` of the entry module.
     pub main_fn: Option<usize>,
+    /// `on_trap` of the entry module (Chapter 12).
+    pub trap_fn: Option<usize>,
 }
 
 /// Builds the signature table of a loaded program.
@@ -307,6 +311,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
         pool_file: prog.pool_file,
         pool_values: crate::pools::values(prog.modules.iter().map(|m| &m.ast)),
         main_fn: None,
+        trap_fn: None,
     };
     for (key, info) in &known.closures {
         let id = sigs.closure_id(key.clone());
@@ -1006,6 +1011,10 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
             }
         }
     }
+    if let Some(ItemRef::Fn(f)) = sigs.lookup(prog.entry, "on_trap") {
+        check_on_trap(&sigs, f, diags);
+        sigs.trap_fn = Some(f);
+    }
     // The entry point.
     match sigs.lookup(prog.entry, "main") {
         Some(ItemRef::Fn(f)) => {
@@ -1058,6 +1067,35 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
         }
     }
     sigs
+}
+
+/// `on_trap` receives the trap, and gives nothing (Chapter 12).
+fn check_on_trap(sigs: &Sigs, f: usize, diags: &mut Diags) {
+    let info = &sigs.fns[f];
+    let of_trap = |p: &ParamInfo| match &p.ty {
+        Ty::Struct(s) => {
+            let s = &sigs.structs[s.0];
+            sigs.is_of_trap(s.module, &s.name, "Info") && p.mode == ParamMode::Value
+        }
+        _ => false,
+    };
+    let takes = matches!(&info.params[..], [p] if of_trap(p));
+    if takes && info.ret == Ty::Void {
+        return;
+    }
+    diags.push(
+        Diagnostic::new(
+            "E0205",
+            info.span,
+            "`on_trap` must be `void on_trap(trap.Info info)`",
+        )
+        .label(match takes {
+            true => "it returns no value",
+            false => "the only parameter is the trap",
+        })
+        .note("`on_trap` of the main module runs when a trap ends the program")
+        .help("import `std.trap`, and write `void on_trap(trap.Info info)`"),
+    );
 }
 
 /// `main` of a chip: nobody gives it arguments, and there is nowhere for its

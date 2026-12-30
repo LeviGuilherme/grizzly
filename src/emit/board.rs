@@ -15,6 +15,8 @@ pub const BOARD: &str = "grz_board.c";
 pub const BOARD_MEMORY: &str = "grz_board.ld";
 /// What the start calls.
 pub const BOARD_MAIN: &str = "grz_board_main";
+/// What the end of a program with an `on_trap` calls.
+pub const BOARD_TRAP: &str = "grz_on_trap";
 /// The part of the program with the places of the traps, a line for each. It
 /// does not go to the chip.
 pub const TRAPS: &str = ".grz.traps";
@@ -31,7 +33,7 @@ const LAST: usize = 0xFFE;
 
 /// Whether a trap of the target is a number.
 pub fn is_small(target: Target) -> bool {
-    target.usize_bits() == 16
+    target.is_small()
 }
 
 /// The macros of the target, for the headers of the runtime.
@@ -43,6 +45,9 @@ pub(super) fn macros(target: Target) -> &'static str {
     }
 }
 
+/// The macro of a program with an `on_trap`.
+pub(super) const ON_TRAP: &str = "#define GRZ_ON_TRAP 1\n";
+
 /// The macros of what the program uses: only that of the runtime goes to the
 /// chip.
 pub(super) fn uses_of(uses: ChipUses) -> String {
@@ -53,6 +58,7 @@ pub(super) fn uses_of(uses: ChipUses) -> String {
         (uses.direct, "#define GRZ_VECTOR 1\n"),
         (uses.late, "#define GRZ_LATE 1\n"),
         (uses.watch, "#define GRZ_WATCH 1\n"),
+        (uses.traps, ON_TRAP),
     ];
     all.iter().filter(|u| u.0).map(|u| u.1).collect()
 }

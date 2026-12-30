@@ -85,7 +85,7 @@ O tratador é a função `on_trap` do módulo principal. O nome é uma convenç�
 
 | Campo de `trap.Info` | O que tem |
 | --- | --- |
-| `info.kind` | O tipo do trap, um `trap.Kind`, com uma variante para cada linha da tabela do começo deste capítulo: `Overflow`, `Bounds`, `Convert` e assim por diante |
+| `info.kind` | O tipo do trap, um `trap.Kind`, com uma variante para cada trap da tabela do Apêndice C: `Overflow`, `Bounds`, `Convert` e assim por diante |
 | `info.file` | O nome do arquivo |
 | `info.line` | O número da linha |
 
@@ -112,6 +112,8 @@ void main() {
 ```
 
 O resto do programa está parado enquanto ela roda, e por isso ela não pode esperar por uma tarefa, um canal ou uma trava: é o erro `E0803`. Se houver um trap dentro dela, o programa termina ali. Num grupo de `task.supervised`, do Capítulo 26, a falha de uma tarefa não para o programa, e não chama a `on_trap`.
+
+Num computador com vários processadores, uma tarefa que está rodando em outro deles para na próxima vez em que for esperar ou ceder a vez, e não no mesmo instante. E quando o trap é o fim de uma pilha, pode não haver onde a `on_trap` rodar: nesse caso o programa escreve a mensagem e termina.
 
 Guardar o nome de cada arquivo ocupa espaço, e num microcontrolador pequeno esse espaço faz falta. Nesse caso o compilador pode trocar o arquivo e a linha por um número, e gerar à parte a tabela que traduz cada número de volta. No lugar de `info.file` e `info.line`, a `trap.Info` desse chip tem `info.number`. O Capítulo 30 mostra como.
 

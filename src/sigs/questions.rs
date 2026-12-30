@@ -171,7 +171,12 @@ impl Sigs {
 
     /// The function that runs when a trap would end the program (Chapter 12).
     pub fn on_trap(&self) -> Option<usize> {
-        None
+        self.trap_fn
+    }
+
+    /// Whether a type is the one of `std.trap` with this name.
+    pub fn is_of_trap(&self, module: usize, name: &str, is: &str) -> bool {
+        name == is && self.modules[module].key == "std.trap"
     }
 
     /// `Atomic`, `Mutex`, `Critical` or `Channel` of `std.sync`, when the type is one of

@@ -53,7 +53,7 @@ impl Checker<'_> {
                 vec![param("step", Ty::Int(IntTy::U8), ParamMode::Value)],
                 Ty::Void,
             ),
-            TaskFn::Feed | TaskFn::Fence => (vec![], Ty::Void),
+            TaskFn::Feed | TaskFn::Fence | TaskFn::TrapEnd => (vec![], Ty::Void),
             TaskFn::DmaReaches => (vec![bytes("bytes")], Ty::Bool),
             TaskFn::DmaLink => (vec![bytes("from"), bytes("to")], Ty::Int(IntTy::U32)),
             TaskFn::DmaCount => (vec![], Ty::Int(IntTy::Usize)),

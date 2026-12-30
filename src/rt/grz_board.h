@@ -19,6 +19,12 @@ void *memchr(const void *s, int byte, size_t n);
  * 1 for one already written by the serial port. */
 _Noreturn __attribute__((cold, noinline)) void grz_board_stop(unsigned n);
 
+/* `on_trap` of the program (Chapter 12): it runs from the top of the stack of
+ * `main`, which nobody uses any more, with the interrupts off. */
+#if defined(GRZ_ON_TRAP)
+_Noreturn void grz_on_trap(void);
+#endif
+
 /* What the program wrote is in the memory before it, and what the hardware
  * wrote is read after it. */
 #if defined(__XTENSA__)
@@ -37,6 +43,9 @@ static inline void grz_chip_fence(void) { __asm__ volatile("" : : : "memory"); }
 #define grz_trap(kind, file, line) \
     ((void)(file), grz_board_stop(GRZ_KIND(kind) << 12 | (unsigned)(line)))
 #define grz_board_write(p, n) ((void)(p), (void)(n))
+extern volatile uint16_t grz_board_state;
+/* `trap.end()`: no trap has this number. */
+#define grz_trap_over() grz_board_stop(0x200)
 
 /* A constant of the program memory, which has addresses of its own. The C
  * compiler copies a number from there, and would copy a whole struct from the
@@ -67,6 +76,15 @@ void grz_board_text(const char *s);
 _Noreturn __attribute__((cold, noinline)) void grz_board_trap(const char *kind, const char *file,
                                                               int line);
 #define grz_trap(kind, file, line) grz_board_trap(kind, file, line)
+#define grz_trap_over() grz_board_stop(1)
+/* After the message of a trap. */
+#if defined(GRZ_ON_TRAP)
+extern const char *grz_trap_kind, *grz_trap_file;
+extern int grz_trap_line;
+_Noreturn void grz_board_over(const char *kind, const char *file, int line);
+#else
+#define grz_board_over(kind, file, line) grz_board_stop(1)
+#endif
 
 /* The lists of a copy by the DMA: whether it reaches the bytes, the address
  * of the list for `n` of them (the one of what is read, and 256 bytes after
