@@ -41,7 +41,7 @@
 - [x] T024 `src/fmt.rs`, `src/complete.rs`, `src/lsp.rs`, `src/explain.rs`, `tests/explain/`, `editors/`: what is new
 - [x] T025 The three translations and the paragraphs of `docs/spec/` (SC-006)
 - [x] T026 The two ADRs, `docs/architecture/`, README
-- [ ] T027 The integration round, the checks of the protocol, the performance table against `dev`, the pull request
+- [x] T027 The integration round, the checks of the protocol, the performance table against `dev`, the pull request
 
 ## Order
 

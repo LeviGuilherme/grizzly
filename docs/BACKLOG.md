@@ -24,14 +24,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: import c, .bind.toml and @export.
 
-### FEAT-043: Compile-time functions and type reflection
-- **Priority**: medium
-- **Epic**: EPIC-008
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_at_compile_time
-- **Description**: Compile-time functions and type reflection. To design in Chapter 32: attributes on fields that reflection can read, such as the name a field takes in JSON or a field to leave out.
-
 ### FEAT-044: Build options, forbid and check --traps
 - **Priority**: medium
 - **Epic**: EPIC-008
@@ -2837,3 +2829,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-30, tests/etapa-8/pass/p29_the_size_of_a_result.grz
 - **Description**: struct Reading { u32!Fault value; } passed every check and stopped in the C compiler: the function that compares two values was written for it, with == between two C structs. No program could compare them, so the function is not written.
+
+### FEAT-043: Compile-time functions and type reflection
+- **Priority**: medium
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_at_compile_time
+- **Closed**: 2026-12-30, plan grizzly_at_compile_time
+- **Description**: Compile-time functions and type reflection. To design in Chapter 32: attributes on fields that reflection can read, such as the name a field takes in JSON or a field to leave out.

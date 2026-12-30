@@ -3,10 +3,10 @@ plan_id: grizzly_at_compile_time
 project: grizzly
 title: At compile time
 version: v0.8.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-30T04:13:49'
-updated_at: '2026-12-30T06:18:27'
+updated_at: '2026-12-30T08:03:28'
 session_id: null
 tags: []
 supersedes: null
@@ -41,7 +41,9 @@ milestones:
   done_at: '2026-12-30'
   by: LeviGuilherme
 - name: Docs and close
-  done: false
+  done: true
+  done_at: '2026-12-30'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-30T04:13:49'
   by: LeviGuilherme
@@ -69,6 +71,13 @@ status_log:
 - at: '2026-12-30T06:18:27'
   by: LeviGuilherme
   note: 'Milestone ''Reflection'' completed: T.name, T.kind, T.fields, T.variants, T is Interface, get and set, @named and @skip; suite 1367 of 1367, board cases 110 of 110'
+- at: '2026-12-30T08:03:28'
+  by: LeviGuilherme
+  note: 'Milestone ''Docs and close'' completed: The integration round found six cases of the suite whose output is of the computer alone and none was marked so for the boards; fixed with target: host. The other fronts passed.'
+- at: '2026-12-30T08:03:28'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 The complete detail lives in `specs/038-at-compile-time/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
