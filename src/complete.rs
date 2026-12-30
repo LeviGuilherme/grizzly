@@ -82,13 +82,14 @@ pub fn language() -> Vec<Item> {
     list
 }
 
-/// The attributes a program writes before a function (Appendix D).
+/// The attributes a program writes before a function or a field (Appendix D).
 pub fn attributes() -> Vec<Item> {
     let all = [
         ("test", "@test"),
         ("trap", "@trap(kind)"),
         ("pure", "@pure"),
         ("changes", "@changes(Pool)"),
+        ("at", "@at(offset)"),
     ];
     all.iter()
         .map(|(n, d)| item(*n, kind::KEYWORD, *d))

@@ -97,6 +97,10 @@ interface Linear {}
 /// Before a stored function: the pools it may change (Chapter 24).
 @changes(Pool)
 
+/// Before a field: puts it at this number of bytes from the start of the
+/// struct (Chapter 29).
+@at(offset)
+
 /// The least value of a type of number, as `u8.min` (Chapter 4).
 T min;
 

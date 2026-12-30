@@ -83,6 +83,15 @@ fn programs(kinds: &[&str], bench: bool) -> Vec<PathBuf> {
         if rel.iter().any(|c| REFUSED.contains(&c.as_str())) {
             return false;
         }
+        // A file with no project is for the computer in the editor: what is
+        // for a chip is asked about in the package of `etapa-8/build`.
+        if read(p)
+            .lines()
+            .any(|l| l.starts_with("// target: ") && !l.contains("host"))
+            && !p.iter().any(|c| c == "src")
+        {
+            return false;
+        }
         // The Portuguese book and its translation have the same programs.
         match rel[0].as_str() {
             "bench" => true,
