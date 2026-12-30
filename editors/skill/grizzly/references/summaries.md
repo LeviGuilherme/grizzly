@@ -200,11 +200,11 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 
 - A constant is known at compilation and lives in read-only memory.
 - A common function can calculate a constant, if it depends only on its arguments. A trap in this account is a compilation error.
-- A `assert` outside the functions is checked at compilation.
-- A `if` with a constant condition has only one side. The conditions come from `std.target`, from `std.build`, from the package options and, in short, from the type.
+- An `assert` outside functions is checked at compilation.
+- An `if` with a constant condition keeps only one side, and a `switch` on a constant keeps only one case. The conditions come from `std.target`, `std.build`, the options of the package and, in a template, the type.
 - No compilation mode turns off conferences.
 - A package's options are declared in `grizzly.toml`, have a type, and are read by the `options` module.
-- In a template, `T.fields` and `T.variants` allow you to traverse a type in compilation. You just look, and `pub` is respected.
+- In a template, `T.fields` and `T.variants` let you go through a type at compilation. They only look, and `pub` is respected. `@named` and `@skip` tell whoever goes through it the outside name of a field and which ones stay.
 - There is no preprocessor or macros.
 
 ## Chapter 34: The `grizzly` command

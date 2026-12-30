@@ -46,8 +46,8 @@ These options apply to `check`, `build`, `run` and `test`:
 | Option | What it does |
 | --- | --- |
 | `--target nome` | Chooses the target, in place of the first one in the list of the project file: `host`, which is the computer, `esp32s3` or `atmega328p`, the chip of the Arduino Uno. `test` always runs on the computer |
-| `--release` | Compiles with optimization. Conferences remain on |
-| `--option nome=valor` | Gives value to a package option |
+| `--release` | Compiles with optimization. The checks stay on |
+| `--option nome=valor` | Gives a value to an option of the package. It may appear several times |
 
 ### `grizzly new`
 
@@ -67,7 +67,7 @@ Check the program and stop. It's the fastest command, because it doesn't call th
 | Option | What it does |
 | --- | --- |
 | `--all-targets` | Check once for each target in the project file |
-| `--all-options` | Checks each Boolean option on and off |
+| `--all-options` | Checks with the default values, and then with each boolean option of the package switched, one at a time |
 | `--traps` | Lists places where the program can still stop with a trap; in a folder, warns about the files the program does not import, which were left out |
 | `--unsafe` | Lists each `unsafe` of the program and dependencies, and each line of the `.bind.toml` files |
 | `--docs` | Points out public items without documentation |
@@ -264,11 +264,11 @@ The `grizzly.toml` file sits at the root of the package. A field name that the c
 | Field | What is it for |
 | --- | --- |
 | `target` | The target of the package, when it is just one |
-| `targets` | The hit list. The first is the default |
+| `targets` | The list of targets. The first is the default |
 | `c_sources` | C files compiled along with the package |
-| `const_steps` | The working limit for calculating each constant |
+| `const_steps` | The limit of steps to compute each constant. The default is 10 million |
 
-Without `target` nor `targets`, the target is `host`, the computer on which the command runs.
+With neither `target` nor `targets`, the target is `host`, the computer on which the command runs. Both together, an empty list or a repeated target are errors. `--target` accepts only a target of the package.
 
 ### `[dependencies]`
 
@@ -291,7 +291,7 @@ The `url` field gives a second place to download the dependencies from: the depe
 
 ### `[options]`
 
-The options in the package itself, each with the default value, which also defines the type. Accepted types are `bool`, integer and text.
+The options of the package itself, each with its default value, which also defines the type. The accepted types are `bool`, integer and text. Two different values for the same dependency are an error, unless the program itself gives its own.
 
 ### The other files
 

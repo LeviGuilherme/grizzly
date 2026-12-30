@@ -12374,7 +12374,7 @@ msgstr "`--release`"
 
 #: src/ch34-comando.md
 msgid "Compila com otimização. As conferências continuam ligadas"
-msgstr "Compile avec optimisation. Les conférences restent actives"
+msgstr "Compile avec optimisation. Les vérifications restent actives"
 
 #: src/ch34-comando.md
 msgid "`--option nome=valor`"
@@ -12622,7 +12622,7 @@ msgstr "`targets`"
 
 #: src/ch34-comando.md
 msgid "A lista de alvos. O primeiro é o padrão"
-msgstr "La liste des cibles. Le premier est la valeur par défaut"
+msgstr "La liste des cibles. La première est celle par défaut"
 
 #: src/ch34-comando.md
 msgid "`c_sources`"

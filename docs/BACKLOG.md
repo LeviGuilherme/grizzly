@@ -835,6 +835,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: i32.min / -1 does not fit in an i32, and it is trap div everywhere, also inside checked, wrap and sat (seen running the three). specs/001-nucleo decided it for wrap and sat, before checked was specified; tests/etapa-1/trap/t03_div_overflow keeps the plain case. The book says otherwise: Chapter 4 says that a calculation that does not fit is a trap except inside wrap or sat, Chapter 12 that checked gives none when the result does not fit, and the tables of Chapter 12 and Appendix C say that trap div is a division by zero. The owner decides between two ways. (a) The operation follows its word: checked gives none, wrap gives the smallest value and sat the largest, only a zero divisor stays trap div inside them, and outside them the case stays a trap, div or overflow, to be chosen too. (b) The behaviour stays, and the book states the exception in Chapters 4 and 12 and Appendix C. Recommended: (a), because the result exists and only does not fit, which is what the three words are for; it changes the language, so it starts in the book, with cases in pass/ and trap/.
 
+### ADJ-036: The translations say conference where the book says check
+- **Priority**: low
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-30, v0.8.0, plan 2 of stage 8
+- **Plan**: -
+- **Description**: The machine translation gives conference, conférence and conferencia for conferência, which in the book is a check of the compiler or of the program. It is in about 30 paragraphs of each language. Correct them, and add the word to docs/po/fixes.toml so that new text comes right.
+
 ## Epics
 
 ### EPIC-001: Stage 1: Core

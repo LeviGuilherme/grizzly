@@ -41,7 +41,7 @@ Each error message has a code. The first two digits tell the family. `grizzly he
 | `E0214` | A value that does not meet a contract or range | 12 |
 | `E0215` | A closure that carries more than its `Closure<F, N>` holds | 22 |
 | `E0216` | `auto` instead of a size, in a public item or in a field | 22 |
-| `E0217` | An attribute out of place, or a test with parameters or a result a test cannot have | 20 |
+| `E0217` | A misplaced attribute, two fields with the same name in `@named`, or a test with parameters or a result that a test does not have | 20 |
 
 ### E03: modules and visibility
 
@@ -119,8 +119,8 @@ Each error message has a code. The first two digits tell the family. `grizzly he
 | Code | What points | Chapter |
 | --- | --- | --- |
 | `E0901` | A function that cannot run on compilation | 32 |
-| `E0902` | A constant whose count ends in trap | 32 |
-| `E0903` | A `assert` of module that is false | 32 |
+| `E0902` | A constant whose calculation ends in a trap, or goes past the limit of steps | 32 |
+| `E0903` | An `assert` outside functions that is false | 32 |
 | `E0904` | A package option that doesn't exist | 32 |
 | `E0905` | Something the package banned itself with `forbid` | 30 |
 

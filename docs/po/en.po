@@ -12374,7 +12374,7 @@ msgstr "`--release`"
 
 #: src/ch34-comando.md
 msgid "Compila com otimização. As conferências continuam ligadas"
-msgstr "Compiles with optimization. Conferences remain on"
+msgstr "Compiles with optimization. The checks stay on"
 
 #: src/ch34-comando.md
 msgid "`--option nome=valor`"
@@ -12622,7 +12622,7 @@ msgstr "`targets`"
 
 #: src/ch34-comando.md
 msgid "A lista de alvos. O primeiro é o padrão"
-msgstr "The hit list. The first is the default"
+msgstr "The list of targets. The first is the default"
 
 #: src/ch34-comando.md
 msgid "`c_sources`"
