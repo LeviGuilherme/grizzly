@@ -2846,3 +2846,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_at_compile_time
 - **Closed**: 2026-12-30, plan grizzly_at_compile_time
 - **Description**: Compile-time functions and type reflection. To design in Chapter 32: attributes on fields that reflection can read, such as the name a field takes in JSON or a field to leave out.
+
+### IMP-112: replace searches the text once
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-30
+- **Plan**: grizzly_replace_searches_the_text_once
+- **Closed**: 2026-12-30, perf/replace-one-search: room, change in src/std/text.grz
+- **Description**: Part of what is left of text_parts against C (IMP-104, measured by parts on 2026-12-30): set and replace cost 0.101 s against 0.057 s in C over the walk of the lines. replace on a Text of a fixed size searched the text twice, once in growth to know the size and once in change, and a text without the word was searched twice too. Now room takes the most the text can grow when that fits in the capacity, with no search; change looks for the first word before it moves the text, returns at once when there is none, and does not look for that one again. What replace promises does not change: a result that does not fit is Full with nothing changed.
