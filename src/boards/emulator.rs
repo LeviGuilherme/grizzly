@@ -88,7 +88,9 @@ pub fn run(target: Target, elf: &Path, dir: &Path, port: Option<&str>) -> Result
         let from = port.try_clone().map_err(|e| e.to_string())?;
         let to = port.try_clone().map_err(|e| e.to_string())?;
         let (ready, started) = mpsc::channel();
-        shown = Some(std::thread::spawn(move || show(from, target, ready)));
+        shown = Some(std::thread::spawn(move || {
+            show(from, target == Target::Esp32s3, ready)
+        }));
         std::thread::spawn(move || {
             // What is typed waits for the program: the ROM would read it.
             if started.recv().is_ok() {
@@ -150,13 +152,13 @@ fn ended(target: Target, program: &Elf, number: u32) -> End {
     })
 }
 
-/// Shows what the program sends, without what the ROM of the chip says
-/// before it.
-fn show(from: impl Read, target: Target, ready: mpsc::Sender<()>) {
+/// Shows what the program sends. With `rom`, without what the ROM of the
+/// ESP32-S3 says before it.
+fn show(from: impl Read, rom: bool, ready: mpsc::Sender<()>) {
     use std::io::ErrorKind::{Interrupted, TimedOut, WouldBlock};
     let mut from = BufReader::new(from);
     let mut line = Vec::new();
-    while target == Target::Esp32s3 && !line.starts_with(ROM_ENDS) {
+    while rom && !line.starts_with(ROM_ENDS) {
         line.clear();
         match from.read_until(b'\n', &mut line) {
             Ok(n) if n > 0 => {}
@@ -348,6 +350,7 @@ fn on_the_board(target: Target, elf: &Path, dir: &Path, port: &str) -> Result<En
     let to = from.try_clone().map_err(failed)?;
     std::thread::spawn(move || send(to));
     let (ready, _started) = mpsc::channel();
-    show(from, target, ready);
+    // The board began when it was written, so what the ROM says may be gone.
+    show(from, false, ready);
     Err(format!("the serial port `{port}` closed"))
 }

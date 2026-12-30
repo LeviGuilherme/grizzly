@@ -67,7 +67,7 @@ status_log:
   note: 'Milestone ''Targets'' completed: --target, target.name and the types that a target does not have'
 - at: '2026-12-30T02:38:11'
   by: LeviGuilherme
-  note: 'Milestone ''Unsafe and registers'' completed: unsafe, @at, @volatile registers and grizzly check --unsafe'
+  note: 'Milestone ''Unsafe and registers'' completed: unsafe, @at, Reg and ReadReg of std.hardware, and grizzly check --unsafe'
 - at: '2026-12-30T02:38:12'
   by: LeviGuilherme
   note: 'Milestone ''ESP32-S3'' completed: uart-driver of Chapter 29 answers in the emulator, and 377 programs of the suite give their output there'
