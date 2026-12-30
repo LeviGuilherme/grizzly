@@ -61,7 +61,7 @@ pub fn run(target: Target, elf: &Path, dir: &Path, port: Option<&str>) -> Result
     let mut cmd = Command::new(&emulator);
     cmd.current_dir(dir)
         .args(["-nographic", "-monitor", "none", "-serial"])
-        .arg(format!("tcp:127.0.0.1:{}", serial_at.port()))
+        .arg(format!("tcp:127.0.0.1:{},nodelay=on", serial_at.port()))
         .arg("-qmp")
         .arg(format!("tcp:127.0.0.1:{}", at.port()));
     match target {
@@ -97,10 +97,15 @@ pub fn run(target: Target, elf: &Path, dir: &Path, port: Option<&str>) -> Result
         });
         let end = watch(&mut child, &listener, state, is_small(target));
         // Everything it sent is taken before it is stopped: a connection that
-        // closes with something typed and never read may drop the rest.
-        let _ = port.set_nonblocking(true);
-        while matches!(port.peek(&mut [0]), Ok(1)) {
-            std::thread::sleep(Duration::from_millis(1));
+        // closes with something typed and never read drops the rest.
+        let mut quiet = 0;
+        let _ = port.set_read_timeout(Some(Duration::from_millis(5)));
+        while quiet < 4 {
+            quiet = match port.peek(&mut [0]) {
+                Ok(1) => 0,
+                _ => quiet + 1,
+            };
+            std::thread::sleep(Duration::from_millis(5));
         }
         end
     });
@@ -148,6 +153,7 @@ fn ended(target: Target, program: &Elf, number: u32) -> End {
 /// Shows what the program sends, without what the ROM of the chip says
 /// before it.
 fn show(from: impl Read, target: Target, ready: mpsc::Sender<()>) {
+    use std::io::ErrorKind::{Interrupted, TimedOut, WouldBlock};
     let mut from = BufReader::new(from);
     let mut line = Vec::new();
     while target == Target::Esp32s3 && !line.starts_with(ROM_ENDS) {
@@ -161,6 +167,8 @@ fn show(from: impl Read, target: Target, ready: mpsc::Sender<()>) {
     loop {
         let block = match from.fill_buf() {
             Ok(b) if !b.is_empty() => b,
+            // The end sets a limit of time.
+            Err(e) if matches!(e.kind(), WouldBlock | TimedOut | Interrupted) => continue,
             _ => return,
         };
         let mut out = std::io::stdout().lock();

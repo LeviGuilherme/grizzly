@@ -44,6 +44,7 @@ flowchart LR
 - **The C of a chip is one unit**, in both kinds of build, with `GRZ_BOARD` defined and, on a chip of 16 bits, `GRZ_SMALL`. `-O1` for the ESP32-S3 in development, `-O2` in a release, and `-Os` always for the Uno.
 - **The ESP32-S3** starts from an image that the ROM reads into the fast memory. The start turns the watchdogs off, turns on the unit of `f32`, maps the pages of flash with the code and the constants, and calls `main`. A trap writes its line to serial port 0.
 - **The Uno** starts at address 0 with the table of interrupts, copies the constants and the variables, and calls `main`. A trap leaves a number of 16 bits in `grz_board_state`: four bits of kind and twelve of place.
+- **The serial port in the emulator** is a second local socket, not the emulator's console, which on Windows loses a letter that comes before the program has read the one before it. Before the emulator is stopped, the socket is read until nothing comes for 40 ms: a connection that closes with letters typed and never read drops what was still on its way.
 - **The end of a program**: the emulator is asked through QMP, over a local socket, for `grz_board_state`, which is 0 while the program runs. `grizzly run` then ends with 101, and on the Uno writes the line of the trap from the table of the `.elf`.
 - **The stack of `main`** is added up from the C as the one of a task, with the report of the C compiler, and compared with the memory between the variables and the top.
 - **The suite on a chip**: `GRIZZLY_BOARD_SUITE` and `GRIZZLY_SUITE_TARGET` (`tests/README.md`).

@@ -6,7 +6,7 @@ version: v0.8.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-30T00:47:39'
-updated_at: '2026-12-30T01:15:45'
+updated_at: '2026-12-30T02:38:13'
 session_id: null
 tags: []
 supersedes: null
@@ -20,17 +20,29 @@ backlog_items:
 spec_dir: specs/037-boards
 milestones:
 - name: Toolchains
-  done: false
+  done: true
+  done_at: '2026-12-30'
+  by: LeviGuilherme
 - name: Book
-  done: false
+  done: true
+  done_at: '2026-12-30'
+  by: LeviGuilherme
 - name: Targets
-  done: false
+  done: true
+  done_at: '2026-12-30'
+  by: LeviGuilherme
 - name: Unsafe and registers
-  done: false
+  done: true
+  done_at: '2026-12-30'
+  by: LeviGuilherme
 - name: ESP32-S3
-  done: false
+  done: true
+  done_at: '2026-12-30'
+  by: LeviGuilherme
 - name: Arduino Uno
-  done: false
+  done: true
+  done_at: '2026-12-30'
+  by: LeviGuilherme
 - name: Docs and close
   done: false
 status_log:
@@ -42,6 +54,24 @@ status_log:
   by: LeviGuilherme
   status: in_progress
   note: Approved by the owner on 2026-12-30
+- at: '2026-12-30T02:38:09'
+  by: LeviGuilherme
+  note: 'Milestone ''Toolchains'' completed: The archives of the two chips built for the three systems; echo and trap run from C in the emulators on GitHub''s runners'
+- at: '2026-12-30T02:38:10'
+  by: LeviGuilherme
+  note: 'Milestone ''Book'' completed: Chapters 4, 29, 30, 31 and 34 and the appendices, with cases in tests/book'
+- at: '2026-12-30T02:38:11'
+  by: LeviGuilherme
+  note: 'Milestone ''Targets'' completed: --target, target.name and the types that a target does not have'
+- at: '2026-12-30T02:38:11'
+  by: LeviGuilherme
+  note: 'Milestone ''Unsafe and registers'' completed: unsafe, @at, @volatile registers and grizzly check --unsafe'
+- at: '2026-12-30T02:38:12'
+  by: LeviGuilherme
+  note: 'Milestone ''ESP32-S3'' completed: uart-driver of Chapter 29 answers in the emulator, and 377 programs of the suite give their output there'
+- at: '2026-12-30T02:38:13'
+  by: LeviGuilherme
+  note: 'Milestone ''Arduino Uno'' completed: Blink 206 bytes against 202 in C and the echo 398 against 360'
 ---
 
 The complete detail lives in `specs/037-boards/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.

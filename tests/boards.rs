@@ -370,3 +370,46 @@ void main() {
     }
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// What a program sent before its trap is shown whole, with letters typed
+/// that it never read.
+#[test]
+fn nothing_is_lost_before_a_trap() {
+    if !has_board("esp32s3") {
+        return;
+    }
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let from = root.join("tests/etapa-8/build/b01_uart_driver");
+    let to = std::env::temp_dir().join(format!("grizzly-lost-{}", std::process::id()));
+    std::fs::create_dir_all(to.join("src")).unwrap();
+    for file in ["grizzly.toml", "src/board.grz", "src/uart.grz"] {
+        std::fs::copy(from.join(file), to.join(file)).unwrap();
+    }
+    let main = std::fs::read_to_string(from.join("src/main.grz")).unwrap();
+    let (start, _) = main.split_once("    while (true)").unwrap();
+    let end = "    for (i in 0..300) {\n        serial.write(\"one more line\\n\");\n    }
+    u8[2] all = { 1, 2 };\n    usize n = 2;\n    while (true) {\n        assert(all[n] == 1);\n    }\n}\n";
+    std::fs::write(to.join("src/main.grz"), format!("{start}{end}")).unwrap();
+    for _ in 0..8 {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_grizzly"))
+            .arg("run")
+            .arg(&to)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .expect("grizzly runs");
+        let mut input = child.stdin.take().unwrap();
+        let typing = std::thread::spawn(move || {
+            // The command ends before it takes everything.
+            let _ = input.write_all(&[b'x'; 100_000]);
+        });
+        let out = child.wait_with_output().unwrap();
+        typing.join().unwrap();
+        let said = String::from_utf8_lossy(&out.stdout);
+        assert_eq!(said.matches("one more line\n").count(), 300, "{out:?}");
+        assert!(said.contains("trap: bounds at"), "{out:?}");
+        assert_eq!(out.status.code(), Some(101));
+    }
+    let _ = std::fs::remove_dir_all(to);
+}
