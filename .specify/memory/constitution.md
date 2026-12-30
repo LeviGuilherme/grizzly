@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 26e6f41eaa7e9f97845934d035a03bbb19050c1c67f696d6aff54f58f252f8d9
-content-sha256: 5bb65f3c01e9834a94772eb27a4b57dc98d481454073e273886009db7314042c
+sources-sha256: e347008c07dbaef7e8c3b4379de30b0b29d3f08e8487683d9c6986d61b3b6407
+content-sha256: c0060225accc8b8a9220a97e85d5c74077d1c9e14383e1fff568145f3dfed09a
 -->
 # grizzly Constitution
 
@@ -235,6 +235,8 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0063: The command finds or downloads its C compiler, and a package names the Grizzly it needs (`docs/adr/0063-the-command-finds-or-downloads-its-c-compiler-and-a-package.md`)
 - ADR-0064: A lock goes to who asks first, and to who has waited a millisecond (`docs/adr/0064-a-lock-goes-to-who-asks-first-and-to-who-has-waited-a-millis.md`)
 - ADR-0065: The specification says each rule in a paragraph with its cases, and the book still wins (`docs/adr/0065-the-specification-says-each-rule-in-a-paragraph-with-its-cas.md`)
+- ADR-0066: A program for a chip is one unit of C with a start of its own, from an official Clang and no SDK (`docs/adr/0066-a-program-for-a-chip-is-one-unit-of-c-with-a-start-of-its-ow.md`)
+- ADR-0067: The word unsafe signs calls and turns no check off, and a register is a type the program cannot make (`docs/adr/0067-the-word-unsafe-signs-calls-and-turns-no-check-off-and-a-reg.md`)
 
 ## Governance
 
@@ -242,4 +244,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.39.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-28
+**Version**: 1.40.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-30

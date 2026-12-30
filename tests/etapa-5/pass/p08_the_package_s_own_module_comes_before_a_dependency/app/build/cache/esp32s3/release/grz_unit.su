@@ -1,2 +1,0 @@
-tests/etapa-5/pass/p08_the_package_s_own_module_comes_before_a_dependency/app/build/cache/esp32s3/release/c/main.c:17:grz_board_main	32	static
-tests/etapa-5/pass/p08_the_package_s_own_module_comes_before_a_dependency/app/src/main.grz:8:grz_main	32	static

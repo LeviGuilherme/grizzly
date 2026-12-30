@@ -6,4 +6,6 @@ node_modules/
 editors/vscode/syntaxes/
 editors/vscode/LICENSE
 # What the tests build in a package of the suite.
-/tests/etapa-*/*/*/build/
+/tests/etapa-*/**/build/cache/
+/tests/etapa-*/**/build/esp32s3/
+/tests/etapa-*/**/build/atmega328p/

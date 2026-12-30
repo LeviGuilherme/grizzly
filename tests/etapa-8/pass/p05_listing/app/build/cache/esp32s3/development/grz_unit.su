@@ -1,3 +1,0 @@
-tests/etapa-8/pass/r11-listing/app/build/cache/esp32s3/development/c/main.c:17:grz_board_main	32	static
-tests/etapa-8/pass/r11-listing/app/src/main.grz:9:grz_main	64	static
-tests/etapa-8/pass/r11-listing/app/build/cache/esp32s3/development/c/grz_rt.h:1230:grz_out	64	static
