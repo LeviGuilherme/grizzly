@@ -1,0 +1,128 @@
+name: Boards
+
+# The C toolchains of the microcontrollers (installer/toolchain/boards), built
+# once and tried in the emulators from the three systems (specs/037-boards).
+
+on:
+  pull_request:
+    paths:
+      - installer/toolchain/**
+      - tests/boards/**
+      - .github/workflows/boards.yml
+  push:
+    branches: [dev, main, 'feat/**']
+    paths:
+      - installer/toolchain/**
+      - tests/boards/**
+      - .github/workflows/boards.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: boards-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  toolchain:
+    name: Toolchain (${{ matrix.chip }}, ${{ matrix.target }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        chip: [esp32s3, atmega328p]
+        target: [x86_64-linux, aarch64-macos, x86_64-windows]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: dist
+          key: board-${{ matrix.chip }}-${{ matrix.target }}-${{ hashFiles('installer/toolchain/boards/**', 'installer/toolchain/llvm.env') }}
+      - name: Download, verify and trim
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          command -v llvm-ar || export BOARDS_AR="$(ls /usr/bin/llvm-ar-* | sort -V | tail -1)"
+          installer/toolchain/boards/build.sh ${{ matrix.chip }} ${{ matrix.target }} dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: board-${{ matrix.chip }}-${{ matrix.target }}
+          path: dist/*
+
+  run:
+    name: In the emulators (${{ matrix.target }})
+    needs: toolchain
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-linux
+            qemu: x86_64-linux-gnu
+          - os: macos-latest
+            target: aarch64-macos
+            qemu: aarch64-apple-darwin
+          - os: windows-latest
+            target: x86_64-windows
+            qemu: x86_64-w64-mingw32
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: board-*-${{ matrix.target }}
+          path: dist
+          merge-multiple: true
+      - name: Open the toolchains
+        run: |
+          mkdir boards
+          for chip in esp32s3 atmega328p; do
+            case ${{ matrix.target }} in
+              *-windows) 7z x -y -oopen dist/grizzly-toolchain-$chip-*.zip > /dev/null ;;
+              *) mkdir -p open && tar -xJf dist/grizzly-toolchain-$chip-*.tar.xz -C open ;;
+            esac
+            mv open/grizzly-toolchain-$chip-* boards/$chip
+          done
+      - name: The emulator of the ESP32-S3
+        run: |
+          . installer/toolchain/boards/boards.env
+          case ${{ matrix.target }} in
+            x86_64-linux) sha=$ESP_QEMU_SHA256_X86_64_LINUX ;;
+            aarch64-macos) sha=$ESP_QEMU_SHA256_AARCH64_MACOS ;;
+            x86_64-windows) sha=$ESP_QEMU_SHA256_X86_64_WINDOWS ;;
+          esac
+          name=qemu-xtensa-softmmu-esp_develop_$(echo "$ESP_QEMU_VERSION" | tr - _)-${{ matrix.qemu }}.tar.xz
+          curl -fsSL --retry 3 -o "$name" "https://github.com/espressif/qemu/releases/download/esp-develop-$ESP_QEMU_VERSION/$name"
+          python -c "import hashlib,sys; sys.exit(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest() != sys.argv[2])" "$name" "$sha" || python3 -c "import hashlib,sys; sys.exit(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest() != sys.argv[2])" "$name" "$sha"
+          case ${{ matrix.target }} in
+            *-windows) 7z x -y "$name" > /dev/null && 7z x -y "${name%.xz}" > /dev/null ;;
+            *) tar -xJf "$name" ;;
+          esac
+          echo "QEMU=$PWD/qemu/bin/qemu-system-xtensa" >> "$GITHUB_ENV"
+      - name: The emulator of the Arduino Uno, and what the other one needs (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qemu-system-misc clang lld libsdl2-2.0-0 libpixman-1-0 libslirp0 libpulse0
+      - name: The emulator of the Arduino Uno, and what the other one needs (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install --quiet qemu llvm lld
+          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix lld)/bin" >> "$GITHUB_PATH"
+          otool -L "$QEMU"
+      - name: The emulator of the Arduino Uno (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          choco install qemu -y --no-progress > choco.log || { tail -20 choco.log; exit 1; }
+          echo "C:\\Program Files\\qemu" >> "$GITHUB_PATH"
+      - name: Build and run
+        run: |
+          PYTHON=python; command -v python > /dev/null || PYTHON=python3
+          case ${{ matrix.target }} in *-windows) QEMU=$(cygpath -m "$QEMU.exe") ;; esac
+          PYTHONUTF8=1 $PYTHON tests/boards/check.py --boards boards --qemu "$QEMU"
