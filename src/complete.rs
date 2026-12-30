@@ -789,8 +789,9 @@ pub fn of_file(sigs: &Sigs, m: usize) -> Vec<Item> {
 
 /// What closes the brackets still open on the line of the cursor, the word
 /// `i`, where the next line is not a part of them: it goes on with a chain
-/// (`.filter(x => x|` before `.map(...)`), or it closes the block the line is
-/// in (`add({ .id|` before the `}` of an `if`).
+/// (`.filter(x => x|` before `.map(...)`), it closes the block the line is
+/// in (`add({ .id|` before the `}` of an `if`), or it is outside the block
+/// the line opens (`void f() { g(|` before another function).
 pub fn closers(toks: &[Token], i: usize, text: &str) -> String {
     let next = &toks[i + 1];
     let between = &text[toks[i].span.hi as usize..next.span.lo as usize];
@@ -800,7 +801,7 @@ pub fn closers(toks: &[Token], i: usize, text: &str) -> String {
         && toks[i - 1].tok == Tok::Dot
         && matches!(toks[i - 2].tok, Tok::LBrace | Tok::Comma);
     let other = if field { Tok::RBrace } else { Tok::Dot };
-    if next.tok != other || !between.contains('\n') {
+    if !between.contains('\n') {
         return String::new();
     }
     let step = |t: &Tok| match t {
@@ -808,7 +809,8 @@ pub fn closers(toks: &[Token], i: usize, text: &str) -> String {
         Tok::RParen | Tok::RBracket | Tok::RBrace => -1,
         _ => 0,
     };
-    let start = text[..toks[i].span.lo as usize].rfind('\n').unwrap_or(0) as u32;
+    let start_of = |at: u32| text[..at as usize].rfind('\n').map_or(0, |k| k + 1) as u32;
+    let start = start_of(toks[i].span.lo);
     let mut open: Vec<char> = Vec::new();
     for t in toks[..i].iter().filter(|t| t.span.lo >= start) {
         match t.tok {
@@ -820,6 +822,11 @@ pub fn closers(toks: &[Token], i: usize, text: &str) -> String {
             }
             _ => {}
         }
+    }
+    let first = toks.iter().find(|t| t.span.lo >= start).unwrap_or(next);
+    let outside = next.span.lo - start_of(next.span.lo) <= first.span.lo - start;
+    if next.tok != other && !(open.contains(&'}') && outside) {
+        return String::new();
     }
     // The ones that a later line closes stay as they are.
     let missing: i32 = toks.iter().map(|t| step(&t.tok)).sum();
@@ -1030,6 +1037,19 @@ mod tests {
             let toks = crate::lexer::lex(FileId(0), k, &mut Diags::default());
             assert!(!matches!(toks[0].tok, Tok::Ident(_)), "{k}");
         }
+    }
+
+    #[test]
+    fn the_block_of_a_line_ends_before_what_is_outside_it() {
+        let closed = |text: &str| {
+            let (toks, i, text) = at_cursor(text);
+            closers(&toks, i, &text)
+        };
+        assert_eq!(closed("void f() { g(|\n\nu8 h() { return 1; }\n"), ")}");
+        assert_eq!(closed("void f() {\n    if (a) { g(|\n    b();\n}\n"), ")}");
+        assert_eq!(closed("void f() { g(|\n    a);\n}\n"), "");
+        assert_eq!(closed("void f() {\n    g(|\n    b();\n}\n"), "");
+        assert_eq!(closed("void f() { g(|); }\nu8 h() { return 1; }\n"), "");
     }
 
     #[test]

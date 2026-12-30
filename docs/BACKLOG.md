@@ -2910,3 +2910,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_replace_searches_the_text_once
 - **Closed**: 2026-12-30, perf/replace-one-search: room, change in src/std/text.grz
 - **Description**: Part of what is left of text_parts against C (IMP-104, measured by parts on 2026-12-30): set and replace cost 0.101 s against 0.057 s in C over the walk of the lines. replace on a Text of a fixed size searched the text twice, once in growth to know the size and once in change, and a text without the word was searched twice too. Now room takes the most the text can grow when that fits in the capacity, with no search; change looks for the first word before it moves the text, returns at once when there is none, and does not look for that one again. What replace promises does not change: a result that does not fit is Full with nothing changed.
+
+### BUG-085: The editor does not offer a function declared after an unfinished one-line function
+- **Severity**: low
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-30, 2026-12-30, integration round 1 of v0.8.0
+- **Plan**: -
+- **Closed**: 2026-12-30, feat/039-chip-tasks
+- **Description**: In void f() { g( with the rest of the line not written yet, the declaration after it was read as part of the block of f, and the completion did not offer its name. The server closes what the line opened when the next line is outside it. Held by the case etapa-8/test/t01 in tests/editor.rs and by a unit test of the closers.
