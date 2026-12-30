@@ -1,0 +1,18 @@
+// expect-error: E0902 @ 6
+// expect-errors: 1
+// A copy counts what is inside the elements too: without that, the compiler
+// would copy a million bytes thousands of times before the limit (Chapter 32).
+struct Screen { u8[1000][1000] dots; }
+const u32 NEVER = forever();
+
+u32 forever() {
+    Screen first = {};
+    u32 n = 0;
+    while (true) {
+        Screen other = first;
+        n = (n + u32(other.dots[3][4])) % 7;
+    }
+}
+
+void main() {
+}

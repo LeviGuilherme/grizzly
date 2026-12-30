@@ -549,7 +549,11 @@ fn options(entries: &[Entry], diags: &mut Diags) -> Vec<PackageOption> {
     let mut out: Vec<PackageOption> = Vec::new();
     for e in entries {
         let word = |c: char| c.is_ascii_alphanumeric() || c == '_';
-        if e.key.starts_with(|c: char| c.is_ascii_digit()) || !e.key.chars().all(word) {
+        let name = !e.key.is_empty()
+            && !e.key.starts_with(|c: char| c.is_ascii_digit())
+            && e.key.chars().all(word)
+            && !crate::lexer::is_keyword(&e.key);
+        if !name {
             let msg = format!(
                 "`{}` cannot be the name of an option: the program writes it after `options.`",
                 e.key
@@ -842,6 +846,23 @@ mod tests {
             "[profile]\n",                              // 17
         ));
         assert_eq!(errs, vec![1, 4, 5, 6, 8, 10, 11, 12, 14, 15, 16, 17]);
+    }
+
+    #[test]
+    fn an_option_has_a_name_that_a_program_can_write() {
+        let (p, errs) = checked(concat!(
+            "[package]\n",
+            "name = \"x\"\n",
+            "version = \"1.0.0\"\n",
+            "[options]\n",
+            "size = 1\n",
+            "for = 1\n",    // 6
+            "\"\" = 1\n",   // 7
+            "2nd = 1\n",    // 8
+            "a-b = true\n", // 9
+        ));
+        let names: Vec<&str> = p.options.iter().map(|o| o.name.as_str()).collect();
+        assert_eq!((names, errs), (vec!["size"], vec![6, 7, 8, 9]));
     }
 
     #[test]

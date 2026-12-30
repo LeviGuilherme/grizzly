@@ -22,12 +22,11 @@ impl<'a> Evaluator<'a> {
         let Some(v) = self.at(p) else {
             return self.unknown(span);
         };
-        let (v, size) = match v {
-            Value::Parts(parts) => (v.clone(), parts.len()),
-            v => (v.clone(), 0),
-        };
-        self.work(size as u64, span)?;
-        Ok(v)
+        // What is inside the parts is copied with them. Counted first, so that
+        // the limit comes before the work.
+        let size = count(v) - 1;
+        self.work(size, span)?;
+        self.at(p).cloned().map_or_else(|| self.unknown(span), Ok)
     }
 
     pub(super) fn write(&mut self, p: &Place, v: Value, span: Span) -> Eval<()> {
@@ -190,6 +189,13 @@ impl<'a> Evaluator<'a> {
             Some(Value::Parts(p)) if s.lo + s.len <= p.len() => Ok(&p[s.lo..s.lo + s.len]),
             _ => self.unknown(span),
         }
+    }
+
+    /// Counts what a copy of the elements at once takes, with what is inside
+    /// each one.
+    fn work_of_copy(&mut self, s: &Slice, span: Span) -> Eval<()> {
+        let inside: u64 = self.elements(s, span)?.iter().map(count).sum();
+        self.work(inside / 8, span)
     }
 
     pub(super) fn bytes(&mut self, s: &Slice, span: Span) -> Eval<Vec<u8>> {
@@ -535,7 +541,7 @@ impl<'a> Evaluator<'a> {
                     let what = format!("{} bytes over {}", from.len, to.len);
                     return self.trap(("bounds", what), span);
                 }
-                self.work(from.len as u64 / 8, span)?;
+                self.work_of_copy(&from, span)?;
                 let all = self.elements(&from, span)?.to_vec();
                 for (i, v) in all.into_iter().enumerate() {
                     self.put_element(&to, i, v, span)?;
@@ -569,7 +575,7 @@ impl<'a> Evaluator<'a> {
                 if s.len == 0 {
                     return Ok(Value::Void);
                 }
-                self.work(s.len as u64 / 8, span)?;
+                self.work_of_copy(&s, span)?;
                 let mut all = self.elements(&s, span)?.to_vec();
                 let zero = match &args[0].ty {
                     Ty::Slice(t, _) => self.zero(t, span)?,

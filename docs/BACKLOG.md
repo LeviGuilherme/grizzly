@@ -6,6 +6,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
+### BUG-079: i64(-9223372036854775808.0) ends in the trap convert
+- **Severity**: low
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-30, review of plan 038
+- **Plan**: -
+- **Description**: The number is the smallest an i64 holds, and it is exact in an f64, so the conversion should give it. The test in src/rt/grz_rt.h is v > MIN - 1.0, and for 64 bits MIN - 1.0 is MIN again. The same for isize, and for i32 from an f32 to check. src/evaluate/numbers.rs (from_float) follows the runtime and changes with it.
+
 ## Features
 
 ### FEAT-041: unsafe and std.hardware
