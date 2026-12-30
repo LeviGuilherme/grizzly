@@ -1,0 +1,15 @@
+// Extracted from the en book, docs/src/ch12-erros.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// open the door
+// take the box
+// close the door
+
+import std.io;
+
+void main() {
+    io.println("open the door");
+    defer io.println("close the door");
+
+    io.println("take the box");
+}

@@ -1,0 +1,15 @@
+// Extracted from docs/src/ch12-erros.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-exit: 0
+// expect-stdout:
+// abre a porta
+// pega a caixa
+// fecha a porta
+
+import std.io;
+
+void main() {
+    io.println("abre a porta");
+    defer io.println("fecha a porta");
+
+    io.println("pega a caixa");
+}

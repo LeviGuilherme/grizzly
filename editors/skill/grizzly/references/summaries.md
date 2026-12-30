@@ -67,6 +67,7 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 - You can leave a `T!E` with `try`, which passes the error forward, with `try ... else`, which solves it instead, or by examining it with `is` and `switch`.
 - `try` converts the error when the outside type has a variant that carries the inside.
 - `defer` schedules a command for the end of the block, for any output.
+- `checked(calculation)` gives back an optional, which is `none` when the result does not fit in the type.
 - A contract, with `where`, writes in the signature what the role requires of the caller. A ranged type, such as `type Percent = u8 in 0..101;`, takes the rule along with the value.
 - `grizzly check --traps` lists places where the program may still stop.
 - There are no exceptions. Every output of a function appears written.

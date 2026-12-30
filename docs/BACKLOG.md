@@ -821,6 +821,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: At the end of the launch week (ADJ-030), one article gathers the best questions of every channel with their answers, is published on the blog (FEAT-115) and is linked where the questions were asked. It is the second news of the launch and the way the owner answers without being live. Each new answer also goes into the page of the hard questions (FEAT-117).
 
+### ADJ-035: The smallest integer divided by -1 inside checked, wrap and sat
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-30, writing the section on checked of Chapter 12 (ADJ-034)
+- **Plan**: -
+- **Description**: i32.min / -1 does not fit in an i32, and it is trap div everywhere, also inside checked, wrap and sat (seen running the three). specs/001-nucleo decided it for wrap and sat, before checked was specified; tests/etapa-1/trap/t03_div_overflow keeps the plain case. The book says otherwise: Chapter 4 says that a calculation that does not fit is a trap except inside wrap or sat, Chapter 12 that checked gives none when the result does not fit, and the tables of Chapter 12 and Appendix C say that trap div is a division by zero. The owner decides between two ways. (a) The operation follows its word: checked gives none, wrap gives the smallest value and sat the largest, only a zero divisor stays trap div inside them, and outside them the case stays a trap, div or overflow, to be chosen too. (b) The behaviour stays, and the book states the exception in Chapters 4 and 12 and Appendix C. Recommended: (a), because the result exists and only does not fit, which is what the three words are for; it changes the language, so it starts in the book, with cases in pass/ and trap/.
+
 ## Epics
 
 ### EPIC-001: Stage 1: Core
@@ -2751,3 +2758,19 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_the_two_boards
 - **Closed**: 2026-12-30, plan grizzly_the_two_boards
 - **Description**: u8, u16 and u32 convert to usize implicitly (IntTy::widens_to in src/types.rs), and Chapter 4 says the only implicit conversion is to a type that holds every value of the source. On the Arduino Uno usize has 16 bits (Chapter 30), so a u32 does not always fit there. Decide before the Uno target (FEAT-040 and IMP-008): the conversion is checked and traps on that target, or it must be written there. The book, the checker and the runtime then follow the decision.
+
+### ADJ-033: Chapter 12 explains when a line of a file is not text
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-29, the owner's reading of Chapter 12
+- **Plan**: -
+- **Closed**: 2026-12-29, Chapter 12 rewritten in Portuguese, English, French and Spanish
+- **Description**: The paragraph about fs.Error.NotText put five facts in a row without saying what an encoding is or showing the error handled. It becomes two short sections: the line that is not text (why the error exists, an example with switch, what the next call reads, where to read raw bytes, and the line longer than the buffer, whose rest is discarded) and the file whose name is not text. The behaviour of the language does not change.
+
+### ADJ-034: Chapter 12 explains defer and checked
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-30, the owner's reading of Chapter 12
+- **Plan**: -
+- **Closed**: 2026-12-30, Chapter 12 rewritten in Portuguese, English, French and Spanish
+- **Description**: The section on defer showed one example and put its rules in a sentence, and checked had no explanation in the chapter that Chapter 27 sends the reader to. defer gets a first program with its output, the three ways out of the example, and its rules: the block and not the function, only when reached, last scheduled first, the whole statement at the end, the value of a return before it, and no way out of the block. checked gets its own section: a program, a table beside wrap and sat, and what it does and does not cover. The behaviour of the language does not change.

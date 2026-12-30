@@ -1,0 +1,20 @@
+// Extracted from docs/src/ch12-erros.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-exit: 0
+// expect-stdout:
+// 100 + 50 = 150
+// 250 + 10 não cabe num u8
+
+import std.io;
+
+void main() {
+    add(100, 50);
+    add(250, 10);
+}
+
+void add(u8 level, u8 step) {
+    if (checked(level + step) is some total) {
+        io.println("{level} + {step} = {total}");
+    } else {
+        io.println("{level} + {step} não cabe num u8");
+    }
+}
