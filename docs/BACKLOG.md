@@ -46,6 +46,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: u8[] part = &data[0..3]; ref u8 one = &part[0]; part[0] = 9; one += 1; compiles, and the same over the array itself is E0501. The place of an element of a slice that is a variable is followed as a use of the variable, not as a part of what it names. BUG-082 fixed it for a slice that is a parameter. No memory is reached out of its place: what is lost is that a value has one writer at a time inside a function.
 
+### BUG-084: The end of the stack of main has no message in a program without tasks
+- **Severity**: medium
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-30, review of plan grizzly_chip_tasks
+- **Plan**: -
+- **Description**: Chapter 26 says that a recursion of main with no end stops at the trap stack. It does in a program that starts a task or opens a channel, whose scheduler handles the fault. In any other program the operating system stops it at the guard of the stack: the program ends by a signal with nothing written, and grizzly run gives 101 with no message. No memory is written out of the stack. Not of plan 039: `dev` before it does the same.
+
 ## Features
 
 ### FEAT-041: unsafe and std.hardware

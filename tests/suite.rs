@@ -536,11 +536,16 @@ fn too_large(said: &str) -> bool {
     said.contains("does not fit") || said.contains("error[E0512]")
 }
 
+/// The cases whose output depends on sleeps that end some milliseconds apart.
+/// The emulator wakes late on some machines, so there the clock of the chip
+/// counts instructions. It is slow for a case that calculates much.
+const BY_STEPS: [&str; 1] = ["etapa-7/pass/p19_the_sensor_pipeline_of_chapter_25.grz"];
+
 /// What a case on a chip may do that a program does not (`tests/README.md`).
-/// One that counts time has a clock that no other work of this machine moves.
+/// A case of [`BY_STEPS`] has a clock that no other work of this machine moves.
 fn in_the_suite<'a>(cmd: &'a mut Command, case: &Case) -> &'a mut Command {
     cmd.env("GRIZZLY_BOARD_SUITE", "1");
-    if std::fs::read_to_string(&case.entry).is_ok_and(|s| s.contains("import std.time")) {
+    if BY_STEPS.iter().any(|n| case.path.ends_with(n)) {
         cmd.env("GRIZZLY_BOARD_STEPS", "1");
     }
     cmd
