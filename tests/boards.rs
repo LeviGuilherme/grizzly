@@ -297,6 +297,26 @@ fn the_heartbeat_of_chapter_31_beats_on_both() {
     );
 }
 
+/// With the clock of the machine, a sleep of the chip may end late, and never
+/// early. How late is shown: on some machines it is tens of milliseconds.
+#[test]
+fn a_sleep_never_ends_early() {
+    if !has_board("esp32s3") {
+        return;
+    }
+    let out = Command::new(env!("CARGO_BIN_EXE_grizzly"))
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .env("GRIZZLY_BOARD_SUITE", "1")
+        .args(["run", "--target", "esp32s3", "tests/boards/sleeps.grz"])
+        .output()
+        .expect("grizzly runs");
+    let said = String::from_utf8_lossy(&out.stdout);
+    println!("{said}");
+    let error = String::from_utf8_lossy(&out.stderr);
+    assert_eq!(out.status.code(), Some(0), "{said}{error}");
+    assert_eq!(said.lines().filter(|l| l.contains("us late")).count(), 4);
+}
+
 /// Its files are the ones that the chapter builds, over the driver of
 /// Chapter 29.
 #[test]

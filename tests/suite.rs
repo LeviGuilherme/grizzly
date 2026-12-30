@@ -486,8 +486,7 @@ fn run_for_boards(bin: &Path, case: &Case, exp: &Expect, scratch: &Path) -> Resu
                 let name = executable_stem(case, Path::new("")) + ".elf";
                 start.arg("-o").arg(scratch.join(name));
             }
-            let out = start
-                .env("GRIZZLY_BOARD_SUITE", "1")
+            let out = in_the_suite(&mut start, case)
                 .stdin(Stdio::null())
                 .output()
                 .map_err(|e| e.to_string())?;
@@ -537,6 +536,16 @@ fn too_large(said: &str) -> bool {
     said.contains("does not fit") || said.contains("error[E0512]")
 }
 
+/// What a case on a chip may do that a program does not (`tests/README.md`).
+/// One that counts time has a clock that no other work of this machine moves.
+fn in_the_suite<'a>(cmd: &'a mut Command, case: &Case) -> &'a mut Command {
+    cmd.env("GRIZZLY_BOARD_SUITE", "1");
+    if std::fs::read_to_string(&case.entry).is_ok_and(|s| s.contains("import std.time")) {
+        cmd.env("GRIZZLY_BOARD_STEPS", "1");
+    }
+    cmd
+}
+
 /// `GRIZZLY_SUITE_TARGET`: the programs written for the computer, on a chip.
 /// The ones that use what the chip does not have, or whose numbers are of a
 /// `usize` of 64 bits, are left out; the others give the same output on the
@@ -557,8 +566,7 @@ fn run_on(bin: &Path, case: &Case, target: &str, scratch: &Path) -> Result<bool,
     }
     let start = |command: &str| {
         let mut cmd = Command::new(bin);
-        cmd.args([command, "--target", target])
-            .env("GRIZZLY_BOARD_SUITE", "1");
+        in_the_suite(cmd.args([command, "--target", target]), case);
         cmd
     };
     let text = |b: &[u8]| String::from_utf8_lossy(b).to_string();

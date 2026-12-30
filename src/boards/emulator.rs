@@ -70,6 +70,11 @@ pub fn run(target: Target, elf: &Path, dir: &Path, port: Option<&str>) -> Result
             .args(["-M", "esp32s3", "-drive"])
             .arg(format!("file={file},if=mtd,format=raw")),
     };
+    // The suite: each instruction takes 64 ns of the chip, so that what a
+    // case does in some milliseconds depends on nothing of this machine.
+    if target == Target::Esp32s3 && std::env::var_os("GRIZZLY_BOARD_STEPS").is_some() {
+        cmd.args(["-icount", "shift=6,sleep=off"]);
+    }
     let mut child = cmd
         .stdin(Stdio::null())
         .stdout(Stdio::null())
