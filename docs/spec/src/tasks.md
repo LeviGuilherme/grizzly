@@ -60,7 +60,7 @@ A task does not have to give its turn for the others to run: a long loop delays 
 
 r[task.order]
 The order in which tasks run, and the thread each one runs in, is not specified.
-@ 26: etapa-7/pass/p19
+@ 26: etapa-7/pass/p19 etapa-7/pass/p46
 
 r[task.yield]
 `task.yield()` lets other tasks that are ready run before the task goes on.
