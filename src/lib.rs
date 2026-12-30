@@ -8,7 +8,9 @@
 #[macro_use]
 pub mod out;
 
+pub mod absent;
 pub mod ast;
+pub mod boards;
 pub mod borrow;
 pub mod bounds;
 pub mod cache;
@@ -48,6 +50,7 @@ pub mod sha256;
 pub mod sigs;
 pub mod span;
 pub mod stacks;
+pub mod target;
 pub mod tast;
 pub mod temps;
 pub mod toml;

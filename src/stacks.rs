@@ -119,6 +119,9 @@ pub struct Program {
     thunks: BTreeMap<String, Vec<Token>>,
     /// The ones of the field `call` of a type.
     types: HashMap<String, Vec<Token>>,
+    /// What a call puts on the stack of a chip, and what stays free below
+    /// its deepest function.
+    board: Option<(u64, u64)>,
 }
 
 /// The type of what a function gives and receives: `int f(void *env, int a0)`
@@ -139,6 +142,16 @@ fn shape(before: &[Token], params: &[Token]) -> Vec<Token> {
 }
 
 impl Program {
+    /// The program of a chip, `small` for one of 8 bits. The operations it
+    /// has no instruction for come compiled, with no report: the largest of
+    /// them, the quotient of two `u64` or `f64`, is what stays free below.
+    pub fn for_a_board(small: bool) -> Self {
+        Program {
+            board: Some(if small { (2, 96) } else { (0, 256) }),
+            ..Program::default()
+        }
+    }
+
     /// Adds what a file of C has, after the preprocessor.
     pub fn read(&mut self, text: &str) {
         let t = tokens(text);
@@ -336,7 +349,8 @@ impl Program {
     /// What a function puts on the stack, with the address it returns to.
     /// One with no size is inside the ones that call it.
     fn own(&self, f: &str) -> u64 {
-        self.size.get(f).map_or(0, |s| s + 8)
+        let back = self.board.map_or(8, |(back, _)| back);
+        self.size.get(f).map_or(0, |s| s + back)
     }
 }
 
@@ -415,6 +429,12 @@ impl<'a> Sizes<'a> {
     /// The stack of `main`.
     pub fn main(&mut self) -> Result<u64, Endless> {
         Ok(self.of_all(&["main"])? + BELOW)
+    }
+
+    /// The stack of the program of a chip, from what its start calls.
+    pub fn board(&mut self, main: &str) -> Result<u64, Endless> {
+        let below = self.program.board.map_or(BELOW, |(_, below)| below);
+        Ok(self.of_all(&[main])? + below)
     }
 
     /// The room that each function that may reach itself asks for: its own

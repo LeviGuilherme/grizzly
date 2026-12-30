@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 
 use crate::diag::{Diagnostic, Diags};
 use crate::span::{FileId, SourceMap, Span};
+use crate::target::Target;
 use crate::toml::{self, Doc, Entry, Kind, Value};
 
 pub const PROJECT_FILE: &str = "grizzly.toml";
@@ -126,6 +127,10 @@ pub struct Project {
     pub version: Version,
     pub deps: Vec<Dep>,
     pub mirror: Option<String>,
+    /// `target` in `[build]`: what it is compiled for (Chapter 29).
+    pub target: Target,
+    /// `unsafe = true`: the package may have the word (Chapter 30).
+    pub is_unsafe: bool,
 }
 
 impl Project {
@@ -141,6 +146,8 @@ impl Project {
             },
             deps: Vec::new(),
             mirror: None,
+            target: Target::Host,
+            is_unsafe: false,
         }
     }
 }
@@ -292,7 +299,7 @@ fn check_tables(root: &Path, file: FileId, doc: &Doc, diags: &mut Diags) -> Proj
                 }
                 p.mirror = url;
             }
-            "build" => later(diags, t.span, "`[build]`"),
+            "build" => p.target = build(t, diags),
             "options" => later(diags, t.span, "`[options]`"),
             name => err(
                 diags,
@@ -346,7 +353,15 @@ fn check_tables(root: &Path, file: FileId, doc: &Doc, diags: &mut Diags) -> Proj
             "description" | "license" | "repository" => {
                 string(diags, e);
             }
-            "unsafe" | "forbid" => later(diags, e.key_span, &format!("`{}`", e.key)),
+            "unsafe" => match e.value.kind {
+                Kind::Bool(b) => p.is_unsafe = b,
+                _ => err(
+                    diags,
+                    e.value.span,
+                    format!("`unsafe` is `true` or `false`, not {}", e.value.kind.what()),
+                ),
+            },
+            "forbid" => later(diags, e.key_span, "`forbid`"),
             k => err(
                 diags,
                 e.key_span,
@@ -361,6 +376,36 @@ fn check_tables(root: &Path, file: FileId, doc: &Doc, diags: &mut Diags) -> Proj
         err(diags, t.span, "`[package]` needs a `version`");
     }
     p
+}
+
+/// `[build]`: what the program is compiled for (Chapter 29).
+fn build(t: &crate::toml::Table, diags: &mut Diags) -> Target {
+    let mut target = Target::Host;
+    for e in &t.entries {
+        match e.key.as_str() {
+            "target" => {
+                let Some(name) = string(diags, e) else {
+                    continue;
+                };
+                match Target::from_name(name) {
+                    Some(t) => target = t,
+                    None => err(
+                        diags,
+                        e.value.span,
+                        format!("`{name}` is not a target: it is {}", Target::names()),
+                    ),
+                }
+            }
+            // At the table, as when none of its fields was read.
+            "targets" | "c_sources" => later(diags, t.span, &format!("`{}`", e.key)),
+            k => err(
+                diags,
+                e.key_span,
+                format!("`{k}` is not a field of `[build]`"),
+            ),
+        }
+    }
+    target
 }
 
 fn dependencies(p: &mut Project, entries: &[Entry], diags: &mut Diags) {
@@ -605,7 +650,7 @@ mod tests {
             "[package]\n",
             "name = \"x\"\n",
             "version = \"1.0\"\n",  // 4
-            "unsafe = true\n",      // 5: later
+            "forbid = []\n",        // 5: later
             "authors = [\"me\"]\n", // 6
             "[build]\n",            // 7: later
             "targets = [\"host\"]\n",

@@ -60,6 +60,8 @@ pub const SIZES: &str = "grz_stacks.c";
 pub struct Stacks {
     pub packed: bool,
     pub tasks: Vec<Task>,
+    /// Where `main` is, whose stack is checked on a chip.
+    pub main: Option<Span>,
 }
 
 /// One task that the program creates.
@@ -96,6 +98,7 @@ pub(super) fn stacks(sigs: &Sigs, sources: &SourceMap, depth: &Depth, packed: bo
     Stacks {
         packed,
         tasks: depth.tasks.iter().map(task).collect(),
+        main: sigs.main_fn.map(|f| sigs.fns[f].span),
     }
 }
 

@@ -10,6 +10,7 @@ use crate::diag::{Diagnostic, Diags};
 use crate::git::{self, GitError};
 use crate::project::{self, Project, Req, Source, Version, LOCK_FILE, PROJECT_FILE};
 use crate::span::{SourceMap, Span};
+use crate::target::Target;
 use crate::toml::{self, Kind};
 
 /// One package of a build.
@@ -45,6 +46,9 @@ impl Package {
 #[derive(Debug, Default)]
 pub struct Graph {
     pub packages: Vec<Package>,
+    /// What the program is compiled for: `--target`, or the one of the
+    /// project file.
+    pub target: Target,
 }
 
 impl Graph {
@@ -61,6 +65,7 @@ impl Graph {
                 locked: None,
                 chosen_by: None,
             }],
+            target: Target::Host,
         }
     }
 
@@ -172,7 +177,10 @@ pub fn resolve(
     }
     let mirror = project.mirror.clone();
     let vendor = Some(root.join("vendor")).filter(|v| v.is_dir() && !opts.ignore_vendor);
-    let mut graph = Graph::default();
+    let mut graph = Graph {
+        target: project.target,
+        ..Graph::default()
+    };
     graph.packages.push(Package {
         name: project.name.clone(),
         src: root.join("src"),

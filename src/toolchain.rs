@@ -91,6 +91,20 @@ pub fn find() -> Result<CCompiler, String> {
     })
 }
 
+/// The Clang of the installation or of the `PATH`, whatever `CC` says: only
+/// a Clang knows the chips.
+pub fn find_clang() -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok();
+    let path = std::env::var_os("PATH").unwrap_or_default();
+    let found = find_among(None, exe.as_deref(), &path, &|p: &Path| p.is_file())?;
+    matches!(found.origin, Origin::Toolchain | Origin::Path).then(|| (&found.cmd[0]).into())
+}
+
+/// The folder of an installation with what a chip needs.
+pub fn board_folder(root: &Path, target: crate::target::Target) -> PathBuf {
+    root.join(format!("toolchain-{}", target.name()))
+}
+
 /// The second line of `grizzly --version`.
 pub fn version_line() -> String {
     match find() {
@@ -215,7 +229,7 @@ const MARK: &str = ".grizzly-toolchain";
 const INSTALLED: &str = ".grizzly-install";
 
 /// The folder of the installation of this `grizzly`, when an installer made it.
-fn installation() -> Option<PathBuf> {
+pub fn installation() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
     let root = exe.parent()?.parent()?;
     let ours = root.join(INSTALLED).is_file() || (cfg!(windows) && has_uninstaller(root));

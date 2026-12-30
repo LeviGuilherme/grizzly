@@ -924,6 +924,14 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                 [p] => p.ty == args && p.mode == ParamMode::Value,
                 _ => false,
             };
+            if crate::target::current().is_board()
+                && !crate::target::in_the_suite()
+                && !for_tests
+                && void
+                && takes
+            {
+                check_board_main(info, diags);
+            }
             if !void || !takes {
                 let mut d = Diagnostic::new(
                     "E0205",
@@ -952,4 +960,27 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
         }
     }
     sigs
+}
+
+/// `main` of a chip: nobody gives it arguments, and there is nowhere for its
+/// error to go (Chapter 29).
+fn check_board_main(info: &FnInfo, diags: &mut Diags) {
+    let name = crate::target::current().name();
+    if let Some(p) = info.params.first() {
+        let msg = format!("`main` has no arguments for the target `{name}`");
+        diags.push(
+            Diagnostic::new("E0305", p.span, msg)
+                .label("nobody gives them")
+                .note("this target has no operating system")
+                .help("write `void main()`"),
+        );
+    }
+    if matches!(info.ret, Ty::Res(..)) {
+        let msg = format!("`main` never returns for the target `{name}`, not even an error");
+        diags.push(
+            Diagnostic::new("E0206", info.span, msg)
+                .label("nowhere for the error to go")
+                .help("write `void main()`, and handle each error in it"),
+        );
+    }
 }

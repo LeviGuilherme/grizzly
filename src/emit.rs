@@ -6,6 +6,7 @@
 //! statement carries a `#line` that points to the Grizzly source.
 
 mod alive;
+mod board;
 mod ends;
 mod expressions;
 mod header;
@@ -31,6 +32,7 @@ use crate::temps;
 use crate::types::{FloatTy, FnTy, IntTy, RangeId, StructId, Ty};
 
 use alive::*;
+pub use board::{is_small, BOARD, BOARD_MAIN, BOARD_MEMORY, KINDS, TRAPS};
 use ends::*;
 use expressions::*;
 use header::*;
@@ -59,7 +61,7 @@ fn uses_process(sigs: &Sigs) -> bool {
 
 /// Whether the C file is one of the runtime, and no part of the program.
 pub fn of_the_runtime(name: &str) -> bool {
-    name == TASK_RUNTIME || name == PROGRAM_FILE
+    name == TASK_RUNTIME || name == PROGRAM_FILE || name == BOARD
 }
 
 pub const PROGRAM_HEADER: &str = "grz_program.h";
@@ -68,6 +70,20 @@ pub const PROGRAM_HEADER: &str = "grz_program.h";
 pub struct CFile {
     pub name: String,
     pub text: String,
+}
+
+/// One unit that includes every module, with the program's functions
+/// internal, so the C compiler can inline across modules.
+pub fn single_unit(files: &[CFile]) -> CFile {
+    let mut text = String::from("#define GRZ_SINGLE_UNIT 1\n");
+    let modules = files.iter().filter(|f| f.name.ends_with(".c"));
+    for f in modules.filter(|f| !of_the_runtime(&f.name)) {
+        text += &format!("#include \"{}\"\n", f.name);
+    }
+    CFile {
+        name: "grz_unit.c".into(),
+        text,
+    }
 }
 
 /// `tests` makes the program of `grizzly test`: its entry point runs the test
@@ -89,6 +105,8 @@ pub fn emit_program(
         name: "grz_rt.h".into(),
         text: RUNTIME.to_string(),
     }];
+    let target = crate::target::current();
+    files.extend(board::files(target));
     if uses_tasks(sigs) {
         files.extend(runtime_files(packed, live));
     }
@@ -185,9 +203,15 @@ pub fn emit_program(
                 text,
                 "\n{own}uint64_t grz_key[2] = GRZ_KEY;\n#ifdef GRZ_CONSOLE\ngrz_console_t grz_console;\n#endif\n"
             );
-            text += &gdb_script();
+            if target.is_board() {
+                text += &board_main(sigs, &ends);
+            } else {
+                text += &gdb_script();
+            }
         }
-        if mi == sigs.entry && tests {
+        if target.is_board() {
+            // Its entry point is `grz_board_main`.
+        } else if mi == sigs.entry && tests {
             text += &test_main(sigs, sources, &ends, live);
         } else if mi == sigs.entry {
             if let Some(main) = sigs.main_fn {
@@ -257,8 +281,36 @@ pub fn emit_program(
             text,
         });
     }
+    if board::is_small(target) {
+        if let Some(entry) = files.last_mut() {
+            entry.text += &sites.places.table();
+        }
+    }
     let stacks = stacks(sigs, sources, &depth, packed);
     (files, stacks)
+}
+
+/// What the start of a chip calls. A `main` with no operating system never
+/// returns; the one of a case of the acceptance suite does
+/// (`tests/README.md`), and ends with a code as in a computer.
+fn board_main(sigs: &Sigs, ends: &str) -> String {
+    let Some(main) = sigs.main_fn else {
+        return String::new();
+    };
+    let info = &sigs.fns[main];
+    let call = &info.c_name;
+    let body = match &info.ret {
+        _ if !crate::target::in_the_suite() => {
+            format!("    {call}();\n    __builtin_unreachable();\n")
+        }
+        Ty::Res(_, err) => format!(
+            "    {} r = {call}();\n    if (r.is_err) {{\n        grz_board_text(\"error: \");\n        grz_eprint_{}(r.as.err);\n        grz_board_text(\"\\n\");\n    {ends}    grz_board_stop(0x101);\n    }}\n{ends}    grz_board_stop(0x100);\n",
+            c_type(sigs, &info.ret),
+            c_type(sigs, err)
+        ),
+        _ => format!("    {call}();\n{ends}    grz_board_stop(0x100);\n"),
+    };
+    format!("\nvoid {BOARD_MAIN}(void);\nvoid {BOARD_MAIN}(void) {{\n{body}}}\n")
 }
 
 /// The end of the values still in the pools, when `main` ends: the pools of a
@@ -367,6 +419,8 @@ struct Sites {
     /// Whether an allocator of the program may trap when it gives memory
     /// back.
     loud: bool,
+    /// The places of the traps that are numbers.
+    places: board::Places,
 }
 
 impl Sites {
@@ -956,6 +1010,10 @@ impl FnEmitter<'_> {
         }
         if in_std(self.sigs, self.f.id) {
             return "grz_site.file, grz_site.line".into();
+        }
+        if board::is_small(crate::target::current()) {
+            let file = &self.sources.file(span.file).display;
+            return format!("0, {}", self.sites.places.number(file, self.line_no(span)));
         }
         format!("{}, {}", self.file_lit(span), self.line_no(span))
     }

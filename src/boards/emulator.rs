@@ -1,0 +1,314 @@
+//! A program in the emulator of its chip, or in the board at a serial port
+//! (rules 20 and 21 of `specs/037-boards`). The serial port of the chip is the
+//! standard input and output of the command. The end of a program is a number
+//! in its memory (`grz_board_state`), which the control protocol of QEMU
+//! reads.
+
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::path::Path;
+use std::process::{Child, Command, Stdio};
+use std::sync::mpsc;
+use std::time::{Duration, Instant};
+
+use super::image::Elf;
+use super::{for_the_board, tools};
+use crate::emit::{is_small, KINDS, TRAPS};
+use crate::target::Target;
+
+/// How a program ended.
+pub enum End {
+    Code(i32),
+    /// A trap that only has a number: the line it would write.
+    Trap(String),
+}
+
+/// What the ROM of the ESP32-S3 writes ends at the line with this start.
+const ROM_ENDS: &[u8] = b"entry 0x";
+
+/// Runs the program at `elf` until it ends. `dir` is a folder for the files
+/// of the way, and `port` the serial port of a board.
+pub fn run(target: Target, elf: &Path, dir: &Path, port: Option<&str>) -> Result<End, String> {
+    if let Some(port) = port {
+        return on_the_board(target, elf, dir, port);
+    }
+    let cannot = |what: &str, e: std::io::Error| format!("cannot {what} the emulator: {e}");
+    let emulator = tools::emulator(target)?;
+    let bytes = std::fs::read(elf).map_err(|e| format!("cannot read `{}`: {e}", elf.display()))?;
+    let program = Elf::read(&bytes).ok_or("the program cannot be read")?;
+    let state = program.symbols.get("grz_board_state");
+    let state = *state.ok_or("the program has no place for its end")?;
+    // Its names have no comma, which QEMU takes as the end of a path.
+    let file = match target {
+        Target::Atmega328p => {
+            std::fs::write(dir.join("board.elf"), &bytes).map_err(|e| cannot("prepare", e))?;
+            "board.elf"
+        }
+        _ => {
+            let mut image =
+                std::fs::read(for_the_board(target, elf)).map_err(|e| cannot("prepare", e))?;
+            image.resize(4 << 20, 0xFF);
+            std::fs::write(dir.join("board.bin"), image).map_err(|e| cannot("prepare", e))?;
+            "board.bin"
+        }
+    };
+    let listener = TcpListener::bind("127.0.0.1:0").map_err(|e| cannot("talk to", e))?;
+    let at = listener.local_addr().map_err(|e| cannot("talk to", e))?;
+    let mut cmd = Command::new(&emulator);
+    cmd.current_dir(dir)
+        .args(["-nographic", "-monitor", "none", "-serial", "stdio", "-qmp"])
+        .arg(format!("tcp:127.0.0.1:{}", at.port()));
+    match target {
+        Target::Atmega328p => cmd.args(["-M", "uno", "-bios", file]),
+        _ => cmd
+            .args(["-M", "esp32s3", "-drive"])
+            .arg(format!("file={file},if=mtd,format=raw")),
+    };
+    let mut child = cmd
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("could not run `{}`: {e}", emulator.display()))?;
+    let (ready, started) = mpsc::channel();
+    let shown = child
+        .stdout
+        .take()
+        .map(|from| std::thread::spawn(move || show(from, target, ready)));
+    let said = child.stderr.take().map(|mut from| {
+        std::thread::spawn(move || {
+            let mut text = String::new();
+            let _ = from.read_to_string(&mut text);
+            text
+        })
+    });
+    if let Some(to) = child.stdin.take() {
+        std::thread::spawn(move || {
+            // What is typed waits for the program: the ROM would read it.
+            if started.recv().is_ok() {
+                send(to);
+            }
+        });
+    }
+    let end = watch(&mut child, &listener, state, is_small(target));
+    let _ = child.kill();
+    let _ = child.wait();
+    let _ = shown.map(|t| t.join());
+    let said = said.and_then(|t| t.join().ok()).unwrap_or_default();
+    let number = end.map_err(|e| {
+        let said = said.trim_end();
+        let help = match said.contains("shared libraries") {
+            true => "\nthe emulator needs libraries of the system: libsdl2-2.0-0, libpixman-1-0, libslirp0 and libpulse0 on Debian and Ubuntu",
+            false => "",
+        };
+        format!("`{}` stopped: {e}\n{said}{help}", emulator.display())
+    })?;
+    Ok(ended(target, &program, number))
+}
+
+/// What the number that the program left says.
+fn ended(target: Target, program: &Elf, number: u32) -> End {
+    if number & 0xFF00 == 0x100 && !is_small(target) {
+        return End::Code((number & 0xFF) as i32);
+    }
+    if !is_small(target) {
+        // The program wrote its trap.
+        return End::Code(101);
+    }
+    let kind = KINDS.get((number as usize >> 12).wrapping_sub(1));
+    let kind = kind.copied().unwrap_or("unknown");
+    let places = String::from_utf8_lossy(program.section(TRAPS)).to_string();
+    let place = (number as usize & 0xFFF).wrapping_sub(1);
+    let place = places.lines().nth(place).unwrap_or("an unknown line");
+    End::Trap(match kind {
+        "assert" => format!("assert failed at {place}"),
+        _ => format!("trap: {kind} at {place}"),
+    })
+}
+
+/// Shows what the program sends, without what the ROM of the chip says
+/// before it.
+fn show(from: impl Read, target: Target, ready: mpsc::Sender<()>) {
+    let mut from = BufReader::new(from);
+    let mut line = Vec::new();
+    while target == Target::Esp32s3 && !line.starts_with(ROM_ENDS) {
+        line.clear();
+        match from.read_until(b'\n', &mut line) {
+            Ok(n) if n > 0 => {}
+            _ => return,
+        }
+    }
+    let _ = ready.send(());
+    loop {
+        let block = match from.fill_buf() {
+            Ok(b) if !b.is_empty() => b,
+            _ => return,
+        };
+        let mut out = std::io::stdout().lock();
+        if let Err(e) = out.write_all(block).and_then(|()| out.flush()) {
+            crate::out::leave(&e);
+        }
+        let n = block.len();
+        from.consume(n);
+    }
+}
+
+/// Sends what is typed, as it comes.
+fn send(mut to: impl Write) {
+    let mut block = [0; 256];
+    let mut from = std::io::stdin();
+    while let Ok(n) = from.read(&mut block) {
+        if n == 0 || to.write_all(&block[..n]).and_then(|()| to.flush()).is_err() {
+            break;
+        }
+    }
+    // The port stays open: a program with nothing to read goes on.
+    std::mem::forget(to);
+}
+
+/// Waits for the number that is not zero.
+fn watch(
+    child: &mut Child,
+    listener: &TcpListener,
+    state: u32,
+    small: bool,
+) -> Result<u32, String> {
+    let gone = |child: &mut Child| match child.try_wait() {
+        Ok(Some(status)) => Err(format!("{status}")),
+        _ => Ok(()),
+    };
+    let text = |e: std::io::Error| e.to_string();
+    listener.set_nonblocking(true).map_err(text)?;
+    let started = Instant::now();
+    let stream = loop {
+        if let Ok((s, _)) = listener.accept() {
+            break s;
+        }
+        gone(child)?;
+        if started.elapsed() > Duration::from_secs(60) {
+            return Err("it did not start in 60 seconds".into());
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    };
+    stream.set_nonblocking(false).map_err(text)?;
+    let mut talk = Talk {
+        from: BufReader::new(stream.try_clone().map_err(text)?),
+        to: stream,
+    };
+    talk.line()?;
+    talk.ask(r#"{"execute":"qmp_capabilities"}"#)?;
+    let size = if small { "h" } else { "w" };
+    let question = format!(
+        r#"{{"execute":"human-monitor-command","arguments":{{"command-line":"xp /1x{size} {state:#x}"}}}}"#
+    );
+    loop {
+        // `{"return": "3fc8c004: 0x00000000\r\n"}`
+        let Ok(answer) = talk.ask(&question) else {
+            // The person closed it, or it failed.
+            std::thread::sleep(Duration::from_millis(50));
+            gone(child)?;
+            return Err("it closed the connection".into());
+        };
+        let number = answer.rsplit_once("0x").map(|(_, n)| {
+            let n: String = n.chars().take_while(char::is_ascii_hexdigit).collect();
+            u32::from_str_radix(&n, 16).unwrap_or_default()
+        });
+        match number {
+            Some(0) => std::thread::sleep(Duration::from_millis(10)),
+            Some(n) => return Ok(n),
+            None => return Err(format!("it answered {}", answer.trim_end())),
+        }
+    }
+}
+
+/// The control protocol of QEMU: a line of JSON for each question and each
+/// answer.
+struct Talk {
+    from: BufReader<TcpStream>,
+    to: TcpStream,
+}
+
+impl Talk {
+    fn line(&mut self) -> Result<String, String> {
+        let mut line = String::new();
+        match self.from.read_line(&mut line) {
+            Ok(n) if n > 0 => Ok(line),
+            Ok(_) => Err("it closed the connection".into()),
+            Err(e) => Err(e.to_string()),
+        }
+    }
+
+    fn ask(&mut self, question: &str) -> Result<String, String> {
+        let sent = self.to.write_all(format!("{question}\n").as_bytes());
+        sent.map_err(|e| e.to_string())?;
+        loop {
+            // What it tells by itself is no answer.
+            let line = self.line()?;
+            if !line.contains(r#""event""#) {
+                return Ok(line);
+            }
+        }
+    }
+}
+
+/// Writes the program to the board and talks to it until the command is
+/// stopped.
+fn on_the_board(target: Target, elf: &Path, dir: &Path, port: &str) -> Result<End, String> {
+    let writer = tools::writer(target)?;
+    let file = for_the_board(target, elf);
+    // In its own folder: `avrdude` takes a `:` as the end of a name.
+    let name = format!("board.{}", super::suffix(target));
+    std::fs::copy(&file, dir.join(&name))
+        .map_err(|e| format!("cannot copy `{}`: {e}", file.display()))?;
+    let mut cmd = Command::new(&writer);
+    match target {
+        Target::Atmega328p => cmd
+            .args(["-p", "atmega328p", "-c", "arduino", "-b", "115200", "-D"])
+            .args(["-P", port, "-U"])
+            .arg(format!("flash:w:{name}:i")),
+        _ => cmd
+            .args(["--chip", "esp32s3", "--port", port, "write_flash", "0x0"])
+            .arg(&name),
+    };
+    // What it says is no output of the program.
+    let out = cmd
+        .current_dir(dir)
+        .output()
+        .map_err(|e| format!("could not run `{}`: {e}", writer.display()))?;
+    if !out.status.success() {
+        return Err(format!(
+            "`{}` could not write to the board at `{port}`\n{}{}",
+            writer.display(),
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        ));
+    }
+    let failed = |e: std::io::Error| format!("cannot open the serial port `{port}`: {e}");
+    let path = match cfg!(windows) {
+        true => format!(r"\\.\{port}"),
+        false => port.to_string(),
+    };
+    if cfg!(windows) {
+        let set = format!("{port}:");
+        let how = ["BAUD=115200", "PARITY=n", "DATA=8", "STOP=1"];
+        let _ = Command::new("mode").arg(set).args(how).output();
+    }
+    let open = || {
+        std::fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .open(&path)
+    };
+    let from = open().map_err(failed)?;
+    if cfg!(unix) {
+        // The speed of the port that is open, which is its standard input.
+        let same = from.try_clone().map_err(failed)?;
+        let how = ["115200", "raw", "-echo", "cs8", "-cstopb", "-parenb"];
+        let _ = Command::new("stty").args(how).stdin(same).output();
+    }
+    let to = from.try_clone().map_err(failed)?;
+    std::thread::spawn(move || send(to));
+    let (ready, _started) = mpsc::channel();
+    show(from, target, ready);
+    Err(format!("the serial port `{port}` closed"))
+}

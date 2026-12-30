@@ -72,6 +72,7 @@ pub(super) fn header(sigs: &Sigs, fns: &[TFn], packed: bool, live: bool) -> Stri
     if live {
         out += SUPERVISED;
     }
+    out += super::board::macros(crate::target::current());
     out += "#include \"grz_rt.h\"\n\n";
     if uses_process(sigs) {
         out += "#include \"grz_exe.h\"\n\n";

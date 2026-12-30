@@ -325,6 +325,26 @@ fn check_fn(
             .label(format!("returns `{}`", sigs.type_name(&info.ret))),
         );
     }
+    let board = crate::target::current();
+    if sigs.main_fn == Some(id)
+        && board.is_board()
+        && info.ret == Ty::Void
+        && !crate::target::in_the_suite()
+    {
+        let returned = returned(&body);
+        if returned.is_some() || !returns(&body) {
+            let msg = format!("`main` must never end for the target `{}`", board.name());
+            c.diags.push(
+                Diagnostic::new("E0206", returned.unwrap_or(f.name_span), msg)
+                    .label(match returned {
+                        Some(_) => "ends here",
+                        None => "a path reaches the end",
+                    })
+                    .note("this target has no operating system to go back to")
+                    .help("end it with a loop: `while (true) { }`"),
+            );
+        }
+    }
     (
         TFn {
             id,

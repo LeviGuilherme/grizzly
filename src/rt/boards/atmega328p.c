@@ -1,0 +1,86 @@
+/* The start of a program on the ATmega328P, the chip of the Arduino Uno, and
+ * its trap (specs/037-boards). A trap has no text: its number stays in
+ * memory, where `grizzly run` and a debugger read it. */
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include "grz_board.h"
+
+/* What the emulator reads: 0 while the program runs. */
+volatile uint16_t grz_board_state __attribute__((section(".noinit")));
+
+/* The table of interrupts, and the start: the stack, the variables that begin
+ * with a value, copied from the program memory, and the ones that begin with
+ * zero. */
+__asm__(".section .vectors,\"ax\",@progbits\n"
+        ".global grz_start\n"
+        "grz_start:\n"
+        "    jmp 1f\n"
+        "    .rept 25\n"
+        "    jmp 2f\n"
+        "    .endr\n"
+        "1:  clr r1\n"
+        "    out 0x3f, r1\n"
+        "    ldi r28, lo8(grz_stack_top - 1)\n"
+        "    ldi r29, hi8(grz_stack_top - 1)\n"
+        "    out 0x3e, r29\n"
+        "    out 0x3d, r28\n"
+        "    ldi r26, lo8(grz_data_start)\n"
+        "    ldi r27, hi8(grz_data_start)\n"
+        "    ldi r30, lo8(grz_data_from)\n"
+        "    ldi r31, hi8(grz_data_from)\n"
+        "    ldi r18, hi8(grz_data_end)\n"
+        "    rjmp 4f\n"
+        "3:  lpm r0, Z+\n"
+        "    st X+, r0\n"
+        "4:  cpi r26, lo8(grz_data_end)\n"
+        "    cpc r27, r18\n"
+        "    brne 3b\n"
+        "    ldi r18, hi8(grz_bss_end)\n"
+        "    rjmp 6f\n"
+        "5:  st X+, r1\n"
+        "6:  cpi r26, lo8(grz_bss_end)\n"
+        "    cpc r27, r18\n"
+        "    brne 5b\n"
+        "    jmp grz_board_main\n"
+        "2:  reti\n"
+        ".text\n");
+
+_Noreturn void grz_board_stop(unsigned n) {
+    __asm__ volatile("cli");
+    grz_board_state = (uint16_t)n;
+    for (;;) __asm__ volatile("sleep");
+}
+
+void *memcpy(void *to, const void *from, size_t n) {
+    uint8_t *a = to;
+    const uint8_t *b = from;
+    while (n-- > 0) *a++ = *b++;
+    return to;
+}
+void *memmove(void *to, const void *from, size_t n) {
+    uint8_t *a = to;
+    const uint8_t *b = from;
+    if ((uintptr_t)a <= (uintptr_t)b) return memcpy(to, from, n);
+    while (n-- > 0) a[n] = b[n];
+    return to;
+}
+void *memset(void *to, int byte, size_t n) {
+    uint8_t *a = to;
+    while (n-- > 0) *a++ = (uint8_t)byte;
+    return to;
+}
+int memcmp(const void *a, const void *b, size_t n) {
+    const uint8_t *x = a, *y = b;
+    for (; n > 0; n--, x++, y++) {
+        if (*x != *y) return *x < *y ? -1 : 1;
+    }
+    return 0;
+}
+void *memchr(const void *s, int byte, size_t n) {
+    const uint8_t *p = s;
+    for (; n > 0; n--, p++) {
+        if (*p == (uint8_t)byte) return (void *)(uintptr_t)p;
+    }
+    return NULL;
+}
