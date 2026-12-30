@@ -10,7 +10,7 @@
 
 ## Phase 2: The book (M2)
 - [x] T005 `docs/src/ch29-uart-driver.md`: `unsafe = true`, where the target package comes from, `--port` (rules 1, 10, 20)
-- [ ] T006 `docs/src/ch04-conceitos-comuns.md`, `ch30-baixo-nivel.md`, `ch34-comando.md` and Appendices A, C, D and E, where they differ from the rules (rules 2 to 22)
+- [x] T006 `docs/src/ch04-conceitos-comuns.md`, `ch30-baixo-nivel.md`, `ch34-comando.md` and Appendices A, C, D and E, where they differ from the rules (rules 2 to 22)
 
 ## Phase 3: Targets (M3)
 - [x] T007 Cases of rules 1 to 6, seen failing; the directive `// target:` in `tests/suite.rs` and `tests/README.md`
@@ -37,10 +37,10 @@
 - [x] T022 Blink and echo in Grizzly and in C, with their sizes checked (SC-002)
 
 ## Phase 7: Docs and close (M7)
-- [ ] T023 The job `boards` in `.github/workflows/`, the packing in the release, `uart-driver` in the Candidate workflow and in the integration round
-- [ ] T024 `src/fmt.rs`, `src/complete.rs`, `src/lsp.rs`, `src/explain.rs`, `tests/explain/`, `editors/`: what is new
-- [ ] T025 The three translations and the paragraphs of `docs/spec/` (SC-005)
-- [ ] T026 The two ADRs, `docs/architecture/`, README
+- [x] T023 The job `boards` in `.github/workflows/`, the packing in the release, `uart-driver` in the Candidate workflow and in the integration round
+- [x] T024 `src/fmt.rs`, `src/complete.rs`, `src/lsp.rs`, `src/explain.rs`, `tests/explain/`, `editors/`: what is new
+- [x] T025 The three translations and the paragraphs of `docs/spec/` (SC-005)
+- [x] T026 The two ADRs, `docs/architecture/`, README
 - [ ] T027 The checks of the protocol, the performance table against `dev`, the pull request
 
 ## Order

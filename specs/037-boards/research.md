@@ -10,7 +10,7 @@ Everything below was built and run on Linux x86_64 on 2026-12-30, with hand-writ
 
 **R4. The Uno needs nothing of `avr-gcc`.** The echo built by the pinned Clang and linked by its `lld`, with a start of 15 lines of assembly and no `avr-libc`, runs on the `arduino-uno` machine of QEMU 8.2.2. Clang calls helpers for products and divisions of 16 and 32 bits (`__mulsi3`, `__udivmodhi4`, `__udivmodsi4`), which come from LLVM's compiler-rt, built when the toolchain is packed.
 
-**R5. Windows.** The LLVM-MinGW 20261202 that Grizzly installs there has no AVR in its `libLLVM-23.dll`. The official LLVM 23.1.5 for Windows, trimmed as in ADR-0021, is the source for the Uno on that system. To be confirmed in the first milestone.
+**R5. Windows.** The LLVM-MinGW 20261202 that Grizzly installs there has no AVR in its `libLLVM-23.dll`. The official LLVM 23.1.5 for Windows, trimmed as in ADR-0021, is the source for the Uno on that system. Confirmed in the first milestone, with one change: only the AVR target of that LLVM is needed, so a workflow builds it from the pinned sources, and the archive has 38 MB.
 
 **R6. The size on the Uno.** Program memory in bytes, `-Os`, with linker relaxation where GNU `ld` linked:
 
@@ -22,6 +22,15 @@ Everything below was built and run on Linux x86_64 on 2026-12-30, with hand-writ
 | The same, sent by the serial port | 378 (1.49) | 414 (1.50) |
 
 One number for each place that can trap, with a table kept by `grizzly` beside the program, says kind, file and line, and is smaller than the kind and the line of the risk prototype. Blink goes from 194 to 216 bytes with `avr-gcc` (1.11); it was not measured with Clang, which has no `__builtin_avr_delay_cycles`, so the wait of blink is written by the target package.
+
+Measured at the end, with the compiler of the branch and Clang 23.1.5, against C written for the same compiler:
+
+| Program | Grizzly | C, Clang 23.1.5 | C, avr-gcc 7.3 |
+| --- | --- | --- | --- |
+| Blink | 206 | 202 (1.02) | 172 |
+| Serial echo | 398 | 360 (1.11) | 314 |
+
+`tests/boards.rs` holds both to 1.3 times the C of Clang (SC-002). The downloads of SC-006: the ESP32-S3 has 72 MB on Linux, 39 MB on macOS and 99 MB on Windows; the Uno has 1 MB on Linux and macOS and 38 MB on Windows.
 
 **R7. Reading the trap of the Uno.** QEMU's control protocol (QMP), over a local socket, reads two bytes of the memory of the chip while it runs: 0 before the trap, and its number after. `grizzly run` uses that, with the standard library of Rust only.
 

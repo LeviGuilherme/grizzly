@@ -29,6 +29,7 @@ The tests that once lived here and a program decides now run in the Candidate wo
 | MT-RUN-015: `grizzly test --fuzz` with the Clang of the installation: the book's defect of Chapter 20 found and reduced, a hang saved, `--seconds` | `programs` (`tests/fuzz.rs`, with `GRIZZLY_BIN`) |
 | MT-RUN-016: accented text in a real Windows console, written and typed, and the console's code page kept | `programs` (`tests/console.rs`, with `GRIZZLY_BIN`; Windows) |
 | MT-RUN-017: arguments of a program, text that is not valid UTF-8 and the command in a pipe that closes, with the installed `grizzly` | `programs` (`tests/args.rs`, `tests/lines.rs` and `tests/pipe.rs`, with `GRIZZLY_BIN`) |
+| MT-RUN-018: `grizzly toolchain` for the two chips, the driver of Chapter 29 typed to in the emulator of the ESP32-S3, and a program for the Arduino Uno, with the installed `grizzly` | `programs` (`tests/candidate/cli_checks.py board`), on the three systems |
 | MT-DBG-001: the debugger, with the values shown as Grizzly by the installed scripts | `programs` (`tests/debugger.rs`: `gdb`, or `lldb` on macOS) |
 | MT-EDIT-001: VS Code, with the language client inside the `.vsix` | `editor` (`tests/candidate/vsix_checks.py`) |
 | MT-GOV-001: the rulesets of `dev` and `main` | `rules` (`tests/candidate/rules_check.py`, the live rulesets against `.github/rulesets/`) |

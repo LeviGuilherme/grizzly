@@ -406,7 +406,7 @@ fn install(root: &Path, pack: Pack) -> Result<(), String> {
     }
     if mark_of(&place).as_deref() == Some(version) && pack.works(&place) {
         errln!(
-            "{} {version} is already installed in `{}`",
+            "{}, version {version}, is already installed in `{}`",
             pack.what(),
             place.display()
         );

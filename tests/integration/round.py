@@ -29,6 +29,9 @@ The fronts:
                 `doc` and `check --docs`, `fix` on a mistake, the language
                 server on a file of the program, and `test --fuzz` on its
                 bytes test;
+  boards        the ESP32-S3 and the Arduino Uno in their emulators, with the
+                toolchains of GRIZZLY_BOARDS: the driver of Chapter 29, the
+                echo and the size of the Uno, and the programs of the suite;
   fuzzing       the attack on the guarantees (IMP-044): programs generated
                 and mutated from the book's, held to the oracles of
                 tests/fuzz/fuzz.py for the budget of --fuzz-seconds, which
@@ -74,14 +77,14 @@ EVIDENCE_LINES = 40
 POLL_SECONDS = 60
 WAIT_MINUTES = 120
 
-FRONTS = ("program", "installation", "tools", "packages", "fuzzing", "service")
+FRONTS = ("program", "installation", "tools", "packages", "boards", "fuzzing", "service")
 FUZZ_SECONDS = 600
 SERVICE_SECONDS = 300
 
 # The fronts of ADR-0030 that come with later stages, and the release that
 # brings each. A stage that brings one moves it into FRONTS.
 NOT_COVERED = [
-    ("The boards in QEMU", "IMP-045, v0.8.0"),
+    ("Interrupts and tasks on the boards", "IMP-045, v0.8.0"),
     ("The book in its three translations", "v1.0.0"),
 ]
 
@@ -567,6 +570,22 @@ def front_packages():
     return rows
 
 
+def front_boards():
+    """The two chips in their emulators (Chapters 29 and 30). The toolchains
+    come from GRIZZLY_BOARDS, as in the Boards workflow."""
+    rows = []
+    boards = {"GRIZZLY_BOARDS_REQUIRED": "1", "GRIZZLY_SKIP_SANITIZERS": "1"}
+    for what, command, env in (
+        ("the driver of Chapter 29 and the echo of the Uno answer in the emulators, and blink and echo are near the size of C", ["--test", "boards"], boards),
+        ("the programs for a chip give their output in the emulators", ["--test", "suite", "--", "etapa-8"], boards),
+        ("the programs of the computer give the same output on the ESP32-S3", ["--test", "suite"], {"GRIZZLY_SUITE_TARGET": "esp32s3"}),
+        ("the programs of the computer compile for the Uno", ["--test", "suite"], {"GRIZZLY_SUITE_TARGET": "atmega328p"}),
+    ):
+        code, out = sh(["cargo", "test", *command], env=env)
+        rows.append(row("boards", what, code == 0, out))
+    return rows
+
+
 def front_fuzzing(seconds, seed=None):
     sys.path.insert(0, os.path.join(ROOT, "tests", "fuzz"))
     import fuzz
@@ -652,6 +671,7 @@ def markdown(result):
         "installation": "Clean installation and the book as a reader",
         "tools": "The tools end to end",
         "packages": "Packages, the language server, `doc` and `fix` end to end",
+        "boards": "The ESP32-S3 and the Arduino Uno in their emulators",
         "fuzzing": "Attack on the guarantees: fuzzing of the compiler and of the generated programs",
         "service": "A long-running service under load",
     }
@@ -684,6 +704,8 @@ def run_round(version, skip=(), installation_run=None, fixed=(), fuzz_seconds=FU
         rows += front_tools()
     if "packages" not in skip:
         rows += front_packages()
+    if "boards" not in skip:
+        rows += front_boards()
     if "fuzzing" not in skip:
         rows += front_fuzzing(fuzz_seconds, fuzz_seed)
     if "service" not in skip:

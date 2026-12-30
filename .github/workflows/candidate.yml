@@ -443,6 +443,34 @@ jobs:
           "GRIZZLY_BIN=$env:LOCALAPPDATA\Programs\Grizzly\bin\grizzly.exe" | Out-File -FilePath $env:GITHUB_ENV -Append
       - name: The installed compiler
         run: '"$GRIZZLY_BIN" --version'
+      - name: What the emulator of the ESP32-S3 asks of the system
+        if: runner.os != 'Windows'
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then
+            brew install --quiet sdl2 pixman libgcrypt
+          else
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq libsdl2-2.0-0 libpixman-1-0 libslirp0 libpulse0
+          fi
+      - name: Where `grizzly toolchain` downloads from, for a packaged commit
+        if: needs.subject.outputs.published == 'false'
+        run: |
+          # The layout of the release page, and the emulator of Espressif
+          # beside it. The setup.exe leaves no tag, only the version.
+          for tag in "$TAG" "v${{ needs.subject.outputs.version }}"; do
+            mkdir -p "served/$tag"
+            cp candidate-assets/grizzly-toolchain-* candidate-assets/SHA256SUMS "served/$tag/"
+          done
+          . installer/toolchain/boards/boards.env
+          release="esp-develop-$ESP_QEMU_VERSION"
+          case ${{ matrix.system }} in
+            linux) system=x86_64-linux-gnu ;;
+            macos) system=aarch64-apple-darwin ;;
+            windows) system=x86_64-w64-mingw32 ;;
+          esac
+          archive="qemu-xtensa-softmmu-esp_develop_$(echo "$ESP_QEMU_VERSION" | tr - _)-$system.tar.xz"
+          mkdir -p "served/$release"
+          curl -fsSL --retry 3 -o "served/$release/$archive" "https://github.com/espressif/qemu/releases/download/$release/$archive"
       - name: Build the tests
         run: cargo test --no-run --test suite --test debugger --test packages --test json --test help --test traps --test doc --test lsp --test editor --test editor_time --test watch --test fuzz --test console --test args --test lines --test pipe
       - name: Checks
@@ -459,6 +487,14 @@ jobs:
           python tests/candidate/check.py run --id MT-RUN-015 --system ${{ matrix.system }} -- cargo test --test fuzz
           if [ "${{ matrix.system }}" = windows ]; then python tests/candidate/check.py run --id MT-RUN-016 --system windows -- cargo test --test console -- --nocapture; fi
           python tests/candidate/check.py run --id MT-RUN-017 --system ${{ matrix.system }} -- cargo test --test args --test lines --test pipe
+          if [ -d served ]; then
+            python -m http.server 8766 --bind 127.0.0.1 --directory served > /dev/null 2>&1 &
+            server=$!
+            sleep 2
+            export GRIZZLY_DOWNLOAD_URL=http://127.0.0.1:8766
+          fi
+          python tests/candidate/check.py run --id MT-RUN-018 --system ${{ matrix.system }} -- python tests/candidate/cli_checks.py board
+          if [ -d served ]; then kill "$server"; unset GRIZZLY_DOWNLOAD_URL; fi
           python tests/candidate/check.py run --id MT-DBG-001 --system ${{ matrix.system }} -- cargo test --test debugger -- --nocapture
           python tests/candidate/check.py finish
       - uses: actions/upload-artifact@v4
