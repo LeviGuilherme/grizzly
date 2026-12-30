@@ -1,0 +1,12 @@
+import std.hardware: Reg;
+
+struct Port {
+    Reg<u32> data;
+}
+
+void send(ref Port port, u32 value) {
+    port.data.write(value);
+}
+
+void main() {
+}

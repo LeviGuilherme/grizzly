@@ -230,6 +230,8 @@ fn executable_stem(case: &Case, root: &Path) -> String {
     let rel = case.path.strip_prefix(root).unwrap_or(&case.path);
     rel.with_extension("")
         .components()
+        // Not the root nor the disk of a whole path.
+        .filter(|c| matches!(c, std::path::Component::Normal(_)))
         .map(|c| c.as_os_str().to_string_lossy().into_owned())
         .collect::<Vec<_>>()
         .join("_")

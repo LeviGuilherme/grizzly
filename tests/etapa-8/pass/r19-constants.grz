@@ -5,6 +5,7 @@ struct Note {
     u16 pitch;
     u8 length;
 }
+
 struct Grid {
     u32[2][2] rows;
 }

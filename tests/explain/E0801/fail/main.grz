@@ -1,0 +1,11 @@
+import std.io;
+
+// The value must be even.
+unsafe u32 half(u32 value) {
+    return value / 2;
+}
+
+void main() {
+    u32 middle = half(80);
+    io.println("{middle}");
+}
