@@ -318,3 +318,55 @@ fn the_echo_of_the_uno_answers() {
         "Grizzly pronto\nol\u{e1}\n",
     );
 }
+
+/// Rules 17 and 18: what does not fit in the chip is an error of the build,
+/// and the stack of `main` is part of it.
+#[test]
+fn what_does_not_fit_is_refused() {
+    let dir = std::env::temp_dir().join(format!("grizzly-fit-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let ends = "    while (true) {\n    }\n}\n";
+    let endless = format!(
+        "u16 sum(u16 n) {{\n    if (n == 0) {{\n        return 0;\n    }}\n    return n + sum(n - 1);\n}}\n\nvoid main() {{\n    u16 total = sum(3);\n    assert(total == 6);\n{ends}"
+    );
+    // The chip writes positions that the C compiler does not know.
+    let wide = "import std.hardware: Reg;
+
+void main() {
+    ref Reg<u8> port = unsafe hardware.at(0xC6);
+    u8[2040] all = {};
+    while (true) {
+        u8 at = port.read();
+        all[at] = at;
+        port.write(all[usize(at) * 4]);
+    }
+}
+"
+    .to_string();
+    for target in ["esp32s3", "atmega328p"] {
+        if !has_board(target) {
+            continue;
+        }
+        for (name, text) in [("endless", &endless), ("wide", &wide)] {
+            let source = dir.join(name).with_extension("grz");
+            std::fs::write(&source, text).unwrap();
+            let out = dir.join(format!("{name}-{target}.elf"));
+            let (code, _, err) = grizzly(&[
+                "build",
+                "--target",
+                target,
+                source.to_str().unwrap(),
+                "-o",
+                out.to_str().unwrap(),
+            ]);
+            let fits = name == "wide" && target == "esp32s3";
+            assert_eq!(code == 0, fits, "{target} {name}: {err}");
+            assert!(
+                fits || err.contains("error[E0512]"),
+                "{target} {name}: {err}"
+            );
+            assert_eq!(out.exists(), fits, "{target} {name}");
+        }
+    }
+    let _ = std::fs::remove_dir_all(dir);
+}

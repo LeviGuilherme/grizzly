@@ -115,6 +115,8 @@ jobs:
           gh release download --repo "$GITHUB_REPOSITORY" --pattern 'grizzly-toolchain-*-${{ matrix.target }}.tar.xz'
           mkdir clang && tar -xJf grizzly-toolchain-*-${{ matrix.target }}.tar.xz -C clang --strip-components 1
           clang/bin/clang --version
+          # Outside an installation, it does not know where the system is.
+          if command -v xcrun; then echo "SDKROOT=$(xcrun --show-sdk-path)" >> "$GITHUB_ENV"; fi
           echo "$PWD/clang/bin" >> "$GITHUB_PATH"
       - name: The emulator of the Arduino Uno, and what the other one needs (Linux)
         if: runner.os == 'Linux'
