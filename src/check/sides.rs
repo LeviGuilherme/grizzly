@@ -133,7 +133,7 @@ impl Checker<'_> {
 
     /// The names of a side left out, with their types where they have one,
     /// for the editor alone: nothing else of this check stays.
-    fn shown(&mut self, check: impl FnOnce(&mut Self)) {
+    pub(super) fn shown(&mut self, check: impl FnOnce(&mut Self)) {
         if !crate::names::for_the_editor() {
             return;
         }
@@ -152,7 +152,9 @@ impl Checker<'_> {
         );
         let asked = self.sigs.requests.borrow().len();
         let missed = self.sigs.missed.get();
+        let late = std::mem::take(&mut self.late);
         check(self);
+        self.late = late;
         self.sigs.missed.set(missed);
         self.sigs.requests.borrow_mut().truncate(asked);
         self.locals.truncate(sizes.0);

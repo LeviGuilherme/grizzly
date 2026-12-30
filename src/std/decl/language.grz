@@ -101,6 +101,49 @@ interface Linear {}
 /// struct (Chapter 29).
 @at(offset)
 
+/// Before a field: the name it has outside the program, which who goes
+/// through the fields reads in `field.label` (Chapter 32).
+@named(text)
+
+/// Before a field: who goes through the fields finds `field.skip` true, and
+/// leaves it out (Chapter 32).
+@skip
+
+/// The name of a type, as `Header.name`, and in a `for` over `T.fields` or
+/// `T.variants` the one of the field or the variant (Chapter 32).
+str name;
+
+/// What a type is, as `T.kind` or `field.kind`: a `Kind` of `std.types`
+/// (Chapter 32).
+types.Kind kind;
+
+/// The fields of a struct, for a `for` to go through: `T.fields`
+/// (Chapter 32).
+list fields;
+
+/// The variants of an enum, for a `for` to go through: `T.variants`
+/// (Chapter 32).
+list variants;
+
+/// The name of the field outside the program: the one of `@named`, or its
+/// own (Chapter 32).
+str label;
+
+/// Whether the field has `@skip` (Chapter 32).
+bool skip;
+
+/// The value of the variant, in an enum whose variants carry no data
+/// (Chapter 32).
+T value;
+
+/// The field of a value that a `for` over `T.fields` is at, in place:
+/// `value.get(field)` (Chapter 32).
+T get(field);
+
+/// Changes the field of a value that a `for` over `T.fields` is at:
+/// `value.set(field, x);` (Chapter 32).
+void set(field, value);
+
 /// The least value of a type of number, as `u8.min` (Chapter 4).
 T min;
 

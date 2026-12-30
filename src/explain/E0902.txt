@@ -1,4 +1,4 @@
-E0902: Uma constante cuja conta termina em trap, ou passa do limite de passos
+E0902: A constant whose calculation ends in a trap, or goes past the limit of steps
 
 The Grizzly Language, Chapter 32, and Appendix C.
 

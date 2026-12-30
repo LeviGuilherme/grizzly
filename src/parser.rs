@@ -699,7 +699,12 @@ impl Parser<'_> {
         let mstart = self.span();
         let optional = mode != ParamMode::Value && self.eat(&Tok::Question);
         let ty = self.type_expr()?;
-        let (fname, span) = self.ident("a field name")?;
+        // With the cursor in the type, the name may not be written yet.
+        let named = matches!(self.peek(), Tok::Ident(_)) || !self.forgive;
+        let (fname, span) = match named {
+            true => self.ident("a field name")?,
+            false => (String::new(), self.prev_span()),
+        };
         // `ref T name(...)`: a function that returns a reference.
         let is_fn = matches!(self.peek(), Tok::LParen | Tok::Lt);
         if is_fn && mode != ParamMode::Value {
@@ -1044,10 +1049,15 @@ impl Parser<'_> {
             };
             return Ok((f, false));
         }
-        if self.peek() != &Tok::LBrace {
-            return Err(self.syntax_error("`{`"));
-        }
-        let body = self.block();
+        let body = match self.peek() {
+            Tok::LBrace => self.block(),
+            // With the cursor before it, the body may not be written yet.
+            _ if self.forgive => Block {
+                stmts: Vec::new(),
+                span: self.prev_span(),
+            },
+            _ => return Err(self.syntax_error("`{`")),
+        };
         Ok((
             FnDecl {
                 owner: None,

@@ -41,6 +41,7 @@ flowchart LR
 ## Behavior
 
 - **The target** comes from `--target`, or from `target` or the first of `targets` in `[build]`, or is `host`. `grizzly test` always runs on the computer.
+- **Several targets**: `targets` in `[build]` lists the ones of a package; `check --all-targets` runs the phases once for each, and a dependency that lists its own and does not have the one of the program is `E0307`. `std.target` and `std.build` are modules of constants (`src/std/target.grz`, `src/std/build.grz`) that `target.rs` and the command fill in, and an `if` on them leaves the other side out ([ADR-0070](../adr/0070-a-side-that-is-not-kept-is-not-in-the-program-and-a-template.md)).
 - **The C of a chip is one unit**, in both kinds of build, with `GRZ_BOARD` defined and, on a chip of 16 bits, `GRZ_SMALL`. `-O1` for the ESP32-S3 in development, `-O2` in a release, and `-Os` always for the Uno.
 - **The ESP32-S3** starts from an image that the ROM reads into the fast memory. The start turns the watchdogs off, turns on the unit of `f32`, maps the pages of flash with the code and the constants, and calls `main`. A trap writes its line to serial port 0.
 - **The Uno** starts at address 0 with the table of interrupts, copies the constants and the variables, and calls `main`. A trap leaves a number of 16 bits in `grz_board_state`: four bits of kind and twelve of place.

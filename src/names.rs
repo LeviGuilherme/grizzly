@@ -45,6 +45,12 @@ pub enum Def {
     /// What the language gives a value of this type (`true`) or the type
     /// itself, as `len` of a slice and `parse` of `u32`.
     Member(Ty, bool, String),
+    /// The name of a `for` over `T.fields` or `T.variants`: where it is
+    /// declared, the type, and whether it is a variant.
+    Part(Span, Ty, bool),
+    /// What such a name has, as `label` in `field.label`, and `get` and `set`
+    /// of a value: whether the `for` is over variants, and the word.
+    PartMember(bool, String),
     /// The kind of a trap, as `bounds` in `@trap(bounds)`.
     Trap(String),
     /// A function or an attribute of the language, as `panic` and `test`.

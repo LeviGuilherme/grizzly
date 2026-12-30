@@ -35,6 +35,8 @@ pub struct Local {
 #[derive(Debug, Clone)]
 pub struct Part {
     pub of: Ty,
+    /// Whether it is a variant, and not a field.
+    pub variant: bool,
     pub at: usize,
 }
 

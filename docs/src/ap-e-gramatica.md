@@ -132,6 +132,7 @@ or_expr: and_expr ("||" and_expr)*
 and_expr: compare ("&&" compare)*
 // Comparisons do not chain: `a < b < c` is not an expression.
 compare: bits (COMPARE_OP bits | "is" pattern | "in" range)?
+    | path generic_args "is" pattern
 bits: sum (BIT_OP sum)*
 sum: product (SUM_OP product)*
 product: unary (PRODUCT_OP unary)*

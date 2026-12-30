@@ -397,6 +397,17 @@ fn tell(sigs: &Sigs, prog: &Program, sources: &SourceMap, def: &Def) -> Option<T
             };
             listed(list, name, file, true)?
         }
+        Def::Part(decl, ty, variant) => {
+            let word = if *variant { "variant" } else { "field" };
+            let text = format!("{} : {word} of {}", text_of(*decl), sigs.type_name(ty));
+            told(*decl, text)
+        }
+        Def::PartMember(variant, name) => {
+            let mut list = complete::of_part(*variant);
+            list.extend(complete::with_parts());
+            list.extend(complete::of_list());
+            listed(list, name, "language", true)?
+        }
         Def::Trap(kind) => Told {
             decl: None,
             given: Some(("language", "trap".into(), false)),

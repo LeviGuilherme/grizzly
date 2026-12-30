@@ -1,0 +1,27 @@
+// Extracted from docs/src/ch32-compilacao.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-exit: 0
+// expect-stdout:
+// true true
+
+import std.io;
+
+enum Mode {
+    Idle,
+    Reading,
+    Sleeping,
+}
+
+T? named<T: Copy>(str name) {
+    for (variant in T.variants) {
+        if (variant.name == name) {
+            return variant.value;
+        }
+    }
+    return none;
+}
+
+void main() {
+    Mode mode = named<Mode>("Reading") else Mode.Idle;
+    bool unknown = named<Mode>("Flying") is none;
+    io.println("{} {unknown}", mode == Mode.Reading);
+}

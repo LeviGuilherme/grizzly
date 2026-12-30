@@ -38,6 +38,8 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0070](docs/adr/0070-a-side-that-is-not-kept-is-not-in-the-program-and-a-template.md) | A side that is not kept is not in the program, and a template that looks at its type is written out for each use | accepted | v0.8.0 | 2026-12-30 |
+| [ADR-0069](docs/adr/0069-a-constant-is-computed-by-walking-the-typed-tree-and-the-c.md) | A constant is computed by walking the typed tree, and the C compiler holds the sizes | accepted | v0.8.0 | 2026-12-30 |
 | [ADR-0068](docs/adr/0068-a-function-of-the-library-says-what-holds-when-it-returns.md) | A function of the library says what holds when it returns | accepted | v0.8.0 | 2026-12-30 |
 | [ADR-0067](docs/adr/0067-the-word-unsafe-signs-calls-and-turns-no-check-off-and-a-reg.md) | The word unsafe signs calls and turns no check off, and a register is a type the program cannot make | accepted | v0.8.0 | 2026-12-30 |
 | [ADR-0066](docs/adr/0066-a-program-for-a-chip-is-one-unit-of-c-with-a-start-of-its-ow.md) | A program for a chip is one unit of C with a start of its own, from an official Clang and no SDK | accepted | v0.8.0 | 2026-12-30 |

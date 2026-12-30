@@ -1,4 +1,4 @@
-E0903: A `assert` of module that is false
+E0903: An `assert` outside functions that is false
 
 The Grizzly Language, Chapter 32, and Appendix C.
 

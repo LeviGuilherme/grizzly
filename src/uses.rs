@@ -368,7 +368,15 @@ impl Walker<'_> {
                     }
                 }
             }
-            Item::Assert(e) => self.expr(e),
+            Item::Assert(e) => {
+                let before = self.toks.partition_point(|t| t.span.lo < e.span.lo);
+                let mut before = self.toks[..before].iter().rev();
+                let is = |t: &&Token| matches!(&t.tok, Tok::Ident(n) if n == "assert");
+                if let Some(word) = before.find(is) {
+                    record(word.span, Def::Language("assert".into()));
+                }
+                self.expr(e);
+            }
             Item::Pool(p) => {
                 if let Some(i) = here(&p.name) {
                     self.item_name(p.name_span, i);
@@ -589,6 +597,15 @@ impl Walker<'_> {
             ExprKind::Name(n) => {
                 self.named(None, n, 0, e.span);
             }
+            // `T.` with the cursor after it, in the length of a field.
+            ExprKind::Field(base, name, _) if crate::names::is_cursor(name) => {
+                let ExprKind::Name(n) = &base.kind else {
+                    return;
+                };
+                if let Some(k) = self.generics.iter().rposition(|(g, _)| g == n) {
+                    self.found(crate::cursor::Place::Type(Ty::Param(0, k)));
+                }
+            }
             ExprKind::Field(base, name, at) => {
                 let owner = match &base.kind {
                     ExprKind::Name(n) if self.target(n).is_some() => {
@@ -657,6 +674,12 @@ impl Walker<'_> {
                     self.constant(a, inner.as_ref());
                 }
             }
+            ExprKind::Generic(f, args) => {
+                self.constant(f, None);
+                for t in args {
+                    self.ty(t);
+                }
+            }
             _ => {}
         }
     }
@@ -667,13 +690,17 @@ impl Walker<'_> {
             InitItem::Named(n, ..) => Some(n.clone()),
             InitItem::Positional(_) => None,
         });
+        self.found(crate::cursor::Place::Field(ty.clone(), given.collect()));
+    }
+
+    fn found(&self, place: crate::cursor::Place) {
         crate::cursor::found(
             true,
             crate::cursor::Cursor {
                 module: self.module,
                 owner: None,
                 env: crate::sigs::Env::default(),
-                place: crate::cursor::Place::Field(ty.clone(), given.collect()),
+                place,
             },
         );
     }

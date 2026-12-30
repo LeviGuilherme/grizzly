@@ -553,7 +553,7 @@ impl Checker<'_> {
                         return Some(TStmt::Block(e, *span));
                     }
                     None if late && self.waits() => {
-                        self.waits_for_copy(then, &[]);
+                        self.where_it_is(cond, |s| s.waits_for_copy(then, &[]));
                         self.scopes.pop();
                         els.iter().for_each(|s| self.waits_for_copy_else(s));
                         return Some(TStmt::Block(Vec::new(), *span));

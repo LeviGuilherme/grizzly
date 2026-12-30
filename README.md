@@ -36,6 +36,9 @@ The compiler translates Grizzly to C11 and calls a C compiler, so a program runs
 - `std.io` for output (`io.println("{x}")`), reading numbers (`io.ask_u32("...")`) and lines (`io.read_line(&buffer)`), and formats for tables (`{b:02x}`, `{b:c}`); `std.fs` to open, create, write and read files, by line or in blocks of bytes, where opening and reading give errors as values.
 - The arguments of the program in `void main(const str[] args)`, already checked as text.
 - Errors with a code, the source line and a mark under the problem, all reported in one run.
+- Functions that run while the program is compiled: a constant, a length or an `assert` outside functions may call the program's own functions, with every check on and a limit of steps, so a table of 256 numbers is in the program and the function that made it is not.
+- One program for several targets, with no preprocessor: `targets` in `grizzly.toml`, `std.target`, `std.build` and options of the package in an ordinary `if`, which leaves the other side out, and `grizzly check --all-targets` and `--all-options` to check every one.
+- Templates that look at their type: `T.size`, `T.name`, `T.kind`, `T is Interface`, and a `for` over `T.fields` or `T.variants` that becomes the same C as the lines written by hand for each field.
 - Programs for a chip with no operating system, the ESP32-S3 and the Arduino Uno (`--target esp32s3`, `--target atmega328p`): `grizzly toolchain esp32s3` brings its compiler and its emulator, and `grizzly run` shows the serial port of the emulator, or of the board with `--port`. The checks stay on, a stack that does not fit is an error of the build, and blink and a serial echo for the Uno take 1.02 and 1.11 times the C.
 - Registers described by a struct (`@at(0x14) Reg<u32> divider;`) and reached by a signed line, `unsafe hardware.at(0x6000_0000)`: `unsafe` turns no check off, and `grizzly check --unsafe` lists every one in the program and in its dependencies.
 - Debug information that points to the Grizzly lines, so `gdb` and `lldb` stop on them, and scripts for both that show `str`, slices, optionals, errors, enums, letters and closures as Grizzly writes them.
@@ -43,7 +46,7 @@ The compiler translates Grizzly to C11 and calls a C compiler, so a program runs
 - `grizzly fmt`, the one style of the language, which keeps comments and the author's line breaks.
 - Tools that read the compiler: diagnostics and traps as JSON Lines with the edits that fix them (`--format json`), `grizzly help <code>` for every error code, `grizzly fix`, `--watch`, `check --traps` (the checks the compiler could not prove), `grizzly doc` with examples that run as tests, and `grizzly lsp`, the language server.
 
-The language is being built stage by stage, following the book; today the compiler covers Chapters 1 to 18, 21 to 27 and 29, the packages of Chapter 14, the tests of Chapter 20 that a single program can use, `grizzly fmt` and the tools of Chapter 34. See `docs/ROADMAP.md`.
+The language is being built stage by stage, following the book; today the compiler covers Chapters 1 to 18, 21 to 27, 29 and 32, the packages of Chapter 14, the tests of Chapter 20 that a single program can use, `grizzly fmt` and the tools of Chapter 34. See `docs/ROADMAP.md`.
 
 ## How Grizzly compares
 
@@ -179,7 +182,7 @@ grizzly --version
 | `grizzly help <code or subcommand>` | Explains an error code (`grizzly help E0210`), with a failing program and the same program fixed |
 | `grizzly lsp` | The language server, for editors, over standard input and output |
 
-`check` also takes `--traps`, which lists the places where the program can still stop with a trap, and `--docs`, which warns about public items without documentation (`--deny-warnings` turns warnings into errors). `--format json` makes `check`, `build`, `run` and `test` write diagnostics and traps as JSON Lines on standard error. `--watch` makes `check`, `run` and `test` run again when a file of the package changes.
+`check` also takes `--traps`, which lists the places where the program can still stop with a trap, and `--docs`, which warns about public items without documentation (`--deny-warnings` turns warnings into errors). `--all-targets` checks a package once for each target of its `grizzly.toml`, and `--all-options` once more for each boolean option changed. `--option name=value` gives an option of the package its value, in `build`, `run`, `check`, `test` and `emit-c`. `--format json` makes `check`, `build`, `run` and `test` write diagnostics and traps as JSON Lines on standard error. `--watch` makes `check`, `run` and `test` run again when a file of the package changes.
 
 `--release` makes `build`, `run` and `test` compile the C with optimization (`-O2`); every check stays on. Without it the C is not optimized (`-g -O0`), so a debugger stops on every Grizzly line.
 

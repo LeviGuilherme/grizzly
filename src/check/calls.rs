@@ -378,7 +378,9 @@ impl Checker<'_> {
                     return self.read_block(base, args, *mspan, span);
                 }
                 let has = self.sigs.has_method(&b.ty, method, &self.env);
-                if !has && !matches!(b.ty, Ty::Dyn(..)) {
+                // Each copy says what a type not known yet has.
+                let waits = b.ty.is_error() || crate::sigs::depends(self.sigs, &b.ty);
+                if !has && !waits && !matches!(b.ty, Ty::Dyn(..)) {
                     let word = crate::names::Def::Member(b.ty.clone(), true, method.clone());
                     crate::names::record(*mspan, word);
                 }
@@ -950,8 +952,12 @@ impl Checker<'_> {
         // In an instance, what the interface of a `T` requires is called on
         // the type that has it: the template says what it may call.
         // So is the `next` a `for` calls.
-        let instance = self.sigs.concrete_inst(self.fn_id)
-            || matches!(recv.kind, TExprKind::Local(id) if self.locals[id].name == "#for");
+        let by_for = matches!(recv.kind, TExprKind::Local(id) if self.locals[id].name == "#for");
+        let instance = self.sigs.concrete_inst(self.fn_id) || by_for;
+        // Also where an argument is wrong.
+        if !by_for {
+            crate::names::record(nspan, crate::names::Def::Fn(f));
+        }
         if module != self.module && !self.sigs.fns[f].is_pub && !instance {
             self.private_fn(f, name, &sname, span);
         }

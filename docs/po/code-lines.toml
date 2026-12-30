@@ -14,6 +14,7 @@
 "três dois três TRêS DOIS TRêS" = "café two café CAFé TWO CAFé"
 "praia.jpg" = "beach.jpg"
 "fotos/verão/praia" = "photos/été/beach"
+"  place = sala" = "  place = living room"
 
 [fr]
 "{\"answer\": \"Os pinos 4 e 6 estão ligados por um fio.\"}" = "{\"answer\": \"Les broches 4 et 6 sont reliées par un fil.\"}"
@@ -26,6 +27,7 @@
 "três dois três TRêS DOIS TRêS" = "été deux été éTé DEUX éTé"
 "praia.jpg" = "plage.jpg"
 "fotos/verão/praia" = "photos/été/plage"
+"  place = sala" = "  place = salon"
 
 [es]
 "{\"answer\": \"Os pinos 4 e 6 estão ligados por um fio.\"}" = "{\"answer\": \"Los pines 4 y 6 están conectados por un cable.\"}"

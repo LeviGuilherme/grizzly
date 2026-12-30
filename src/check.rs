@@ -706,7 +706,9 @@ impl<'a> Checker<'a> {
         let mut out: Vec<(String, Ty)> = Vec::new();
         for (name, id) in self.scopes.iter().rev().flat_map(|s| s.iter().rev()) {
             if !out.iter().any(|(n, _)| n == name) {
-                out.push((name.clone(), self.locals[*id].ty.clone()));
+                let l = &self.locals[*id];
+                let ty = l.part.as_ref().map_or(&l.ty, |p| &p.of);
+                out.push((name.clone(), ty.clone()));
             }
         }
         out
@@ -716,6 +718,20 @@ impl<'a> Checker<'a> {
     /// function is expected there (`held`).
     fn cursor_after(&mut self, base: &Expr, held: bool, span: Span) -> TExpr {
         let place = if held { Place::Held } else { Place::Type };
+        if let ExprKind::Generic(..) = &base.kind {
+            if let Some(ty) = self.type_named(base).filter(|t| !t.is_error()) {
+                return self.at_cursor(place(ty), span);
+            }
+        }
+        if let ExprKind::Name(n) = &base.kind {
+            let part = self.find_local(n).map(|id| self.locals[id].part.clone());
+            if let Some(Some(p)) = part {
+                return self.at_cursor(Place::Part(p.variant), span);
+            }
+            if let Some((_, GenArg::Ty(t))) = self.env.get(n) {
+                return self.at_cursor(place(t.clone()), span);
+            }
+        }
         if let Some(e) = self.enum_path(base) {
             return self.at_cursor(place(Ty::Enum(e)), span);
         }
@@ -741,11 +757,18 @@ impl<'a> Checker<'a> {
         if let Some((_, target)) = self.module_alias(base) {
             return self.at_cursor(Place::Module(target), span);
         }
+        if self.list_of(base).is_some() {
+            return self.at_cursor(Place::List, span);
+        }
         let b = self.expr(base, None);
         if b.ty.is_error() {
             return error_expr(span);
         }
-        self.at_cursor(Place::Value(b.ty), span)
+        let walks = |l: &Local| l.part.as_ref().is_some_and(|p| p.of == b.ty);
+        match self.locals.iter().any(walks) {
+            true => self.at_cursor(Place::Walked(b.ty), span),
+            false => self.at_cursor(Place::Value(b.ty), span),
+        }
     }
 
     fn find_local(&self, name: &str) -> Option<LocalId> {

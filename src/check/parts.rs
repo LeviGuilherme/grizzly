@@ -61,6 +61,9 @@ impl Checker<'_> {
             own: Vec::new(),
         };
         names.block(side, |n| binds.iter().for_each(|p| n.pattern(p)));
+        self.shown(|c| {
+            c.block(side, true);
+        });
     }
 
     /// The same, for what comes after `else`.
@@ -71,6 +74,9 @@ impl Checker<'_> {
             own: Vec::new(),
         };
         names.stmt(s);
+        self.shown(|c| {
+            c.stmt(s);
+        });
     }
 
     /// Checks a side that depends on a parameter of the template: in a copy,
@@ -133,7 +139,8 @@ impl Checker<'_> {
             GenArg::Val(_) => None,
         });
         let types = types.collect::<Vec<_>>().join(", ");
-        for d in &mut self.diags.list[from..] {
+        // What is tried and forgotten leaves fewer than before.
+        for d in self.diags.list.iter_mut().skip(from) {
             // A name is wrong in every copy.
             if matches!(d.code, "E0101" | "E0103") || d.code == "E0702" && d.span == at {
                 continue;
@@ -180,12 +187,46 @@ impl Checker<'_> {
         let Some(iface) = iface.filter(|_| !ty.is_error()) else {
             return Some(error_expr(span));
         };
-        crate::names::record(p.span, crate::names::Def::Iface(iface));
+        // `T is shapes.Shape` names the module too.
+        let mut at = p.span;
+        if let Some((alias, of)) = name.rsplit_once('.') {
+            at.lo = at.hi - of.len() as u32;
+            let end = p.span.lo + alias.len() as u32;
+            let module = Span { hi: end, ..p.span };
+            crate::names::record(module, crate::names::Def::Module(self.module, alias.into()));
+        }
+        crate::names::record(at, crate::names::Def::Iface(iface));
         if crate::sigs::depends(self.sigs, &ty) {
             return Some(texpr(TExprKind::ValueParam(usize::MAX), Ty::Bool, span));
         }
         let is = self.sigs.implements(&ty, iface, &self.env);
         Some(texpr(TExprKind::Bool(is), Ty::Bool, span))
+    }
+
+    /// Checks the side of `if (T is Interface)`, in the template, where `T` is
+    /// one: the editor shows what it has.
+    pub(super) fn where_it_is(&mut self, cond: &Expr, check: impl FnOnce(&mut Self)) {
+        let known = match &cond.kind {
+            ExprKind::Is(x, p) => match &x.kind {
+                ExprKind::Name(n) => self.env.get(n).map(|(i, _)| i).zip(path_of(p)),
+                _ => None,
+            },
+            _ => None,
+        };
+        let known = known.and_then(|(i, name)| {
+            let (sigs, module) = (self.sigs, self.module);
+            let mut quiet = Diags::default();
+            let iface = crate::sigs::resolve_iface(sigs, module, &name, cond.span, &mut quiet)?;
+            Some((i, iface))
+        });
+        let before = self.env.bounds.clone();
+        if let Some((i, iface)) = known {
+            let all = self.env.names.len();
+            self.env.bounds.resize(all, Vec::new());
+            self.env.bounds[i].push(iface);
+        }
+        check(self);
+        self.env.bounds = before;
     }
 
     /// Whether the text of a type names a parameter of the template.
@@ -228,7 +269,7 @@ impl Checker<'_> {
     }
 
     /// The type and the word of `T.fields` and `T.variants`.
-    fn list_of(&mut self, e: &Expr) -> Option<(Ty, &'static str, Span)> {
+    pub(super) fn list_of(&mut self, e: &Expr) -> Option<(Ty, &'static str, Span)> {
         let ExprKind::Field(base, word, wspan) = &e.kind else {
             return None;
         };
@@ -258,13 +299,24 @@ impl Checker<'_> {
             return Some(TStmt::Block(Vec::new(), span));
         }
         if crate::sigs::depends(self.sigs, &ty) {
-            self.waits_for_copy(
-                body,
-                &[Pattern {
-                    kind: PatKind::Bind(var.into()),
-                    span: var_span,
-                }],
-            );
+            self.unsure = true;
+            let mut names = Names {
+                c: self,
+                own: vec![var.to_string()],
+            };
+            names.block(body, |_| {});
+            // For the editor, as a field of a type not known yet.
+            let part = Part {
+                of: ty,
+                variant: word == "variants",
+                at: 0,
+            };
+            self.shown(|c| {
+                c.scopes.push(Vec::new());
+                c.declare_part(var, var_span, part);
+                c.block(body, true);
+                c.scopes.pop();
+            });
             return Some(TStmt::Block(Vec::new(), span));
         }
         let all = self.late(late, |c| c.parts_of(&ty, word, at));
@@ -274,11 +326,12 @@ impl Checker<'_> {
             let what = self.part_shown(&ty, i);
             self.copies.push(i as u32);
             self.scopes.push(Vec::new());
-            let id = self.declare(var, Ty::Bool, false, var_span);
-            self.locals[id].part = Some(Part {
+            let part = Part {
                 of: ty.clone(),
+                variant: word == "variants",
                 at: i,
-            });
+            };
+            self.declare_part(var, var_span, part);
             self.loops += 1;
             copies.push(self.late_part(late, Some(what), |c| c.scoped_block(body)));
             self.loops -= 1;
@@ -286,6 +339,15 @@ impl Checker<'_> {
             self.copies.pop();
         }
         Some(self.written_out(copies, span))
+    }
+
+    fn declare_part(&mut self, name: &str, span: Span, part: Part) {
+        crate::names::record(
+            span,
+            crate::names::Def::Part(span, part.of.clone(), part.variant),
+        );
+        let id = self.declare(name, Ty::Bool, false, span);
+        self.locals[id].part = Some(part);
     }
 
     fn part_shown(&self, ty: &Ty, i: usize) -> String {
@@ -354,6 +416,7 @@ impl Checker<'_> {
                 format!("write `{name}.name`, or `value.get({name})` for what it has in `value`"),
             ),
         };
+        self.part_named(p, name, span);
         let msg = format!(
             "`{name}` is {what} of `{}`, not a value",
             self.tyname(&p.of)
@@ -366,8 +429,18 @@ impl Checker<'_> {
         error_expr(span)
     }
 
+    /// Notes, for the editor, that the name at `span` is the one of the `for`.
+    pub(super) fn part_named(&self, p: &Part, name: &str, span: Span) {
+        let decl = self.find_local(name).map(|id| self.locals[id].span);
+        if let Some(decl) = decl {
+            crate::names::record(span, crate::names::Def::Part(decl, p.of.clone(), p.variant));
+        }
+    }
+
     /// `field.name` and the others.
     pub(super) fn of_part(&mut self, p: &Part, word: &str, at: Span, span: Span) -> TExpr {
+        let member = crate::names::Def::PartMember(p.variant, word.into());
+        crate::names::record(at, member);
         let text = |s: &str| texpr(TExprKind::Str(s.as_bytes().to_vec()), Ty::str(), span);
         let sigs = self.sigs;
         match &p.of {
@@ -404,6 +477,16 @@ impl Checker<'_> {
                 }
             }
             _ => {}
+        }
+        // In the editor, inside a template that waits for a copy.
+        if crate::sigs::depends(sigs, &p.of) {
+            let ty = match word {
+                "name" | "label" => Ty::str(),
+                "skip" => Ty::Bool,
+                "value" => p.of.clone(),
+                _ => return error_expr(span),
+            };
+            return texpr(TExprKind::ValueParam(usize::MAX), ty, span);
         }
         let has = match p.of {
             Ty::Enum(_) => "a variant has `name` and `value`",
@@ -466,7 +549,11 @@ impl Checker<'_> {
             return None;
         };
         if method == "len" && args.is_empty() {
-            let (ty, word, at) = self.list_of(base)?;
+            let (ty, word, list) = self.list_of(base)?;
+            // As the one of an array.
+            let member = crate::names::Def::PartMember(false, "len".into());
+            crate::names::record(*at, member);
+            let at = list;
             let number = Ty::Int(IntTy::Usize);
             if ty.is_error() {
                 return Some(error_expr(span));
@@ -487,6 +574,11 @@ impl Checker<'_> {
             return None;
         }
         let part = self.part_given(args)?;
+        let member = crate::names::Def::PartMember(false, method.clone());
+        crate::names::record(*at, member);
+        if let ExprKind::Name(n) = &args[0].kind {
+            self.part_named(&part, n, args[0].span);
+        }
         if method == "set" {
             let msg = "`set` changes a field, and gives nothing";
             self.diags
@@ -544,6 +636,8 @@ impl Checker<'_> {
             return None;
         }
         self.part_given(args)?;
+        let member = crate::names::Def::PartMember(false, "set".into());
+        crate::names::record(*at, member);
         let get = Expr {
             kind: ExprKind::Field(base.clone(), "get".into(), *at),
             ..(**callee).clone()

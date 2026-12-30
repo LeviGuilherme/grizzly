@@ -1135,6 +1135,18 @@ impl Checker<'_> {
         {
             let place = match before.strip_suffix('.') {
                 Some(base) => {
+                    let part = self.find_local(base).map(|id| &self.locals[id].part);
+                    if let Some(Some(p)) = part {
+                        return self.at_cursor(Place::Part(p.variant), hole);
+                    }
+                    let name = Expr {
+                        kind: ExprKind::Name(base.into()),
+                        span: hole,
+                        paren: false,
+                    };
+                    if let Some(ty) = self.type_named(&name).filter(|t| !t.is_error()) {
+                        return self.at_cursor(Place::Type(ty), hole);
+                    }
                     let b = self.format_path(base, hole, hole);
                     if b.ty.is_error() {
                         return b;

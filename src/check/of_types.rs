@@ -36,10 +36,14 @@ impl Checker<'_> {
                 Some(ty)
             }
             ExprKind::Generic(inner, args) => {
+                let mut at = inner.span;
                 let (m, n) = match &inner.kind {
                     ExprKind::Name(n) => (None, n),
-                    ExprKind::Field(m, n, _) => match &m.kind {
-                        ExprKind::Name(m) => (Some(m.clone()), n),
+                    ExprKind::Field(m, n, nspan) => match &m.kind {
+                        ExprKind::Name(m) => {
+                            at = *nspan;
+                            (Some(m.clone()), n)
+                        }
                         _ => return None,
                     },
                     _ => return None,
@@ -48,7 +52,7 @@ impl Checker<'_> {
                     kind: ast::TypeKind::Generic(m, n.clone(), args.clone()),
                     span: base.span,
                 };
-                Some(crate::sigs::resolve_type(
+                let ty = crate::sigs::resolve_type(
                     self.sigs,
                     self.module,
                     self.owner.as_ref(),
@@ -56,7 +60,9 @@ impl Checker<'_> {
                     &written,
                     false,
                     &mut self.diags,
-                ))
+                );
+                self.type_name(at, &ty);
+                Some(ty)
             }
             _ => self.type_of_module(base),
         }
@@ -74,6 +80,7 @@ impl Checker<'_> {
         if let ExprKind::Name(n) = &base.kind {
             let part = self.find_local(n).map(|id| self.locals[id].part.clone());
             if let Some(Some(p)) = part {
+                self.part_named(&p, n, base.span);
                 return Some(self.of_part(&p, field, fspan, span));
             }
         }
