@@ -551,8 +551,7 @@ fn options(entries: &[Entry], diags: &mut Diags) -> Vec<PackageOption> {
         let word = |c: char| c.is_ascii_alphanumeric() || c == '_';
         let name = !e.key.is_empty()
             && !e.key.starts_with(|c: char| c.is_ascii_digit())
-            && e.key.chars().all(word)
-            && !crate::lexer::is_keyword(&e.key);
+            && e.key.chars().all(word);
         if !name {
             let msg = format!(
                 "`{}` cannot be the name of an option: the program writes it after `options.`",
@@ -856,13 +855,12 @@ mod tests {
             "version = \"1.0.0\"\n",
             "[options]\n",
             "size = 1\n",
-            "for = 1\n",    // 6
-            "\"\" = 1\n",   // 7
-            "2nd = 1\n",    // 8
-            "a-b = true\n", // 9
+            "\"\" = 1\n",   // 6
+            "2nd = 1\n",    // 7
+            "a-b = true\n", // 8
         ));
         let names: Vec<&str> = p.options.iter().map(|o| o.name.as_str()).collect();
-        assert_eq!((names, errs), (vec!["size"], vec![6, 7, 8, 9]));
+        assert_eq!((names, errs), (vec!["size"], vec![6, 7, 8]));
     }
 
     #[test]

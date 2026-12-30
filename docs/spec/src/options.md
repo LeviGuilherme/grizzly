@@ -4,7 +4,7 @@ An **option** is a value that a package leaves to who builds it. The package dec
 
 r[option.declare]
 The value of an option is a `bool`, an integer or a text, and that is also its type. Any other value is `E0306`.
-@ 32: etapa-8/pass/p16 etapa-8/fail/f44
+@ 32: etapa-8/pass/p16 etapa-8/fail/f44 etapa-8/fail/f73
 
 r[option.read]
 `import options` gives the options of the package where it is written, as constants: `options.name`. An option that the package does not declare is `E0904`.

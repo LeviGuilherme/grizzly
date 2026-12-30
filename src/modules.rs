@@ -399,6 +399,7 @@ pub fn load_package(
         pool: None,
     };
     let display = entry.display().to_string();
+    loader.options_have_names();
     let first = loader.add(0, name.clone(), name.clone(), name, display, text);
     if INTEGRATION_TESTS.load(std::sync::atomic::Ordering::Relaxed) {
         loader.add_integration_tests();
@@ -761,6 +762,20 @@ impl Loader<'_> {
                             .any(|i| matches!(i, crate::ast::Item::Range(r) if r.name == *t))
                     })
             })
+    }
+
+    /// A word of the language as the name of an option, which no program could
+    /// write.
+    fn options_have_names(&mut self) {
+        for o in self.graph.packages.iter().flat_map(|p| &p.options) {
+            if crate::lexer::is_keyword(&o.name) {
+                let msg = format!(
+                    "`{}` cannot be the name of an option: it is a word of the language",
+                    o.name
+                );
+                self.diags.push(Diagnostic::new("E0306", o.span, msg));
+            }
+        }
     }
 
     /// `import options;`: a name kept for the options of the package.
