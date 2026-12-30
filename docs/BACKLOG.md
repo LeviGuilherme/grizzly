@@ -38,6 +38,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_chip_tasks
 - **Description**: Inside a function that receives ref u8[] xs, a view taken from xs did not stop xs[0] = 1, reading xs[0], or giving xs to another function, against Chapter 6; only a value that ends was checked. The same through an array was E0501. Two parts taken directly with &xs[a..b] from a local slice that is itself a view stay as they are.
 
+### BUG-083: The elements of a local slice do not conflict with a live reference to one of them
+- **Severity**: medium
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-30, plan grizzly_chip_tasks
+- **Plan**: -
+- **Description**: u8[] part = &data[0..3]; ref u8 one = &part[0]; part[0] = 9; one += 1; compiles, and the same over the array itself is E0501. The place of an element of a slice that is a variable is followed as a use of the variable, not as a part of what it names. BUG-082 fixed it for a slice that is a parameter. No memory is reached out of its place: what is lost is that a value has one writer at a time inside a function.
+
 ## Features
 
 ### FEAT-041: unsafe and std.hardware
@@ -726,6 +734,22 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-30
 - **Plan**: -
 - **Description**: Measured on 2026-12-29 on counter_server (one task reads and parses 1 000 000 commands and sends them through a channel of 8 places to main, which keeps a map and answers). After IMP-108 and IMP-109 it ties Blood on an Intel Xeon 8573C (0.188 s against 0.190 s) and is behind it on an AMD EPYC 9V45 (0.140 s against 0.112 s); Go takes 0.263 s and 0.174 s. Samples on an Intel Xeon: 20% in the select of main, 11% in the reader, 7% in the hash of the name, 13% in writing each line. Taking the lock of the output away gives at most 4% (fwrite_unlocked in a scratch copy: 0.280 s to 0.269 s). Read in Blood's source, not measured: its reader runs in a fork of its pool of threads, beside main, so reading and parsing happen while main stores and answers; in Grizzly the two tasks stay on one thread, which is what puts sensor_pipeline ahead of Blood (IMP-108). To close the difference the scheduler would let a task that produces and one that consumes run on two threads when each has work of its own between two messages, without calling a thread at each message; that changes when a thread is called and is the owner's to decide. Smaller and sure: the pass of a select that finds a value and the lock of the output, 5% to 8% together. Not started. Tried on 2026-12-30 in a scratch runtime (branch test/prototype-pair-apart, to measure only): a thread that looks for work takes the only task in the queue or in the slot of another, a task made ready always calls a thread, and a task with nothing else to run on its thread looks at its channels again for a while before it leaves. On a hosted Intel Xeon 6975P-C, 10 runs, against dev on the same processor: task_idle 2.72 s against 0.67 s, task_ping 0.30 s to 0.32 s against 0.25 s, task_start the same, task_workers 0.285 s against 0.297 s; counter_server 0.428 s where Blood takes 0.146 s and Go 0.216 s, and sensor_pipeline 1.537 s where Go takes 0.572 s. Here, on an Intel Xeon of 4 processors, counter_server apart takes 0.173 s to 0.217 s against 0.185 s together, with twice the processor time, and sensor_pipeline 1.40 s against 0.39 s. Each message between two threads moves the lock and the places of the channel from one processor to the other, which costs more than the work between two messages in these programs. The difference to Blood is not on every processor: on dev of the same day counter_server takes 0.202 s against 0.268 s of Blood on an AMD EPYC 7763 and 0.134 s against 0.105 s on an AMD EPYC 9V45. Putting the pair on two threads is not the way; what is left to try is the smaller part named above.
+
+### IMP-122: Tasks on the two processors of the ESP32-S3
+- **Priority**: low
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-30, plan grizzly_chip_tasks
+- **Plan**: -
+- **Description**: The scheduler of the chips (ADR-0072) uses one processor, and the second one of the ESP32-S3 stays stopped. The rules of Chapter 26 already hold for two. It needs a start of the second processor, a lock between processors in place of turning the interrupts off, in every channel, mutex, group and list of the scheduler, a way to wake it, and handlers that say on which one they run. Chapter 30 says that the package does not have it yet.
+
+### IMP-123: Deep sleep on the chips
+- **Priority**: low
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-30, plan grizzly_chip_tasks
+- **Plan**: -
+- **Description**: Chapter 30 says that the packages of the two chips do not have the deep sleep, which turns clocks and peripherals off and takes long to wake: power-down and its modes on the ATmega328P, light sleep and deep sleep on the ESP32-S3. It is a function of the module of each chip, with what wakes it as a parameter. The emulators do not measure it, so it needs a board.
 
 ## Adjustments
 

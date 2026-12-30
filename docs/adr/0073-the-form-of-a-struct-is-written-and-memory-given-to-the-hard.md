@@ -35,4 +35,4 @@ A register of a manual is a number whose bits have names. A packet and a table o
 
 ## Consequences
 
-The registers of Chapters 29 and 30 are written as the manual shows them. Two defects of the borrow checks came out with the loans, and were fixed: a function that returned a struct with a reference that writes did not lock what it was lent (BUG-081), and an element read through a slice parameter did not conflict with a live reference to it (BUG-082). A slice kept in a variable and cut from another slice is still not followed to its parts.
+The registers of Chapters 29 and 30 are written as the manual shows them. Two defects of the borrow checks came out with the loans, and were fixed: a function that returned a struct with a reference that writes did not lock what it was lent (BUG-081), and an element read through a slice parameter did not conflict with a live reference to it (BUG-082). A slice kept in a variable is still not followed to its parts (BUG-083).
