@@ -97,7 +97,12 @@ pub fn run(target: Target, elf: &Path, dir: &Path, port: Option<&str>) -> Result
     let said = said.and_then(|t| t.join().ok()).unwrap_or_default();
     let number = end.map_err(|e| {
         let said = said.trim_end();
-        let help = match said.contains("shared libraries") {
+        // What the system says of a program whose libraries it does not have.
+        let missing = ["shared libraries", "Library not loaded"];
+        let help = match missing.iter().any(|m| said.contains(m)) {
+            true if cfg!(target_os = "macos") => {
+                "\nthe emulator needs libraries of the system; run: brew install sdl2 pixman libgcrypt"
+            }
             true => "\nthe emulator needs libraries of the system: libsdl2-2.0-0, libpixman-1-0, libslirp0 and libpulse0 on Debian and Ubuntu",
             false => "",
         };

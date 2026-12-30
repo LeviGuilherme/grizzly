@@ -124,7 +124,7 @@ jobs:
       - name: The emulator of the Arduino Uno, and what the other one needs (macOS)
         if: runner.os == 'macOS'
         run: |
-          brew install --quiet qemu
+          brew install --quiet qemu sdl2 pixman libgcrypt
           otool -L "$QEMU"
       - name: The emulator of the Arduino Uno (Windows)
         if: runner.os == 'Windows'
