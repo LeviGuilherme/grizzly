@@ -7,7 +7,7 @@ version: v0.8.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-30T20:14:44'
-updated_at: '2026-12-30T22:28:27'
+updated_at: '2026-12-30T22:39:44'
 session_id: null
 tags:
 - book
@@ -19,7 +19,9 @@ backlog_items:
 - IMP-113
 milestones:
 - name: M1 One translation for what repeats
-  done: false
+  done: true
+  done_at: '2026-12-30'
+  by: LeviGuilherme
 - name: M2 The map of the book
   done: false
 - name: M3 The continuity check and the writing rules
@@ -38,7 +40,10 @@ status_log:
 - at: '2026-12-30T22:28:27'
   by: LeviGuilherme
   status: in_progress
-  note: 'Approved by the owner on 2026-12-30, with "aparelho" in the place of "instrumento" for the piece of the project (the device), conductor, conducteur and conductor for "condutor", release v0.8.0 and no Spec Kit folder; gate 3 reports installer/toolchain/llvm.env as before and installer/toolchain/boards/boards.env, new with stage 8 (versions, a tag, a commit and SHA-256 sums only, accepted); implementation started.'
+  note: Approved by the owner on 2026-12-30, with "aparelho" in the place of "instrumento" for the piece of the project (the device), conductor, conducteur and conductor for "condutor", release v0.8.0 and no Spec Kit folder; gate 3 reports installer/toolchain/llvm.env as before and installer/toolchain/boards/boards.env, new with stage 8 (versions, a tag, a commit and SHA-256 sums only, accepted); implementation started.
+- at: '2026-12-30T22:39:44'
+  by: LeviGuilherme
+  note: 'Milestone ''M1 One translation for what repeats'' completed: book.py gives one translation to titles, labels and words of the project, with 30 tests; the 46 sentences of condutor and the 43 of the board have one word in each language, eight corrected by hand'
 ---
 
 # The book in parts, with the page of its project and a pilot pair of chapters

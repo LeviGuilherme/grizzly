@@ -10208,7 +10208,7 @@ msgstr "C'est aussi là que vous rencontrez le mot `unsafe` pour la première fo
 
 #: src/ch29-uart-driver.md
 msgid "A placa"
-msgstr "Le conseil"
+msgstr "La carte"
 
 #: src/ch29-uart-driver.md
 msgid "Crie o pacote e diga para que chip ele é compilado, no `grizzly.toml`:"
@@ -16070,7 +16070,7 @@ msgstr "La carte mémoire de la puce : où se trouve le code et où se trouvent
 
 #: src/ch30-baixo-nivel.md
 msgid "O programa que `grizzly run` chama para gravar na placa ou para emular"
-msgstr "Le programme que `grizzly run` appelle pour écrire sur le tableau ou pour émuler"
+msgstr "Le programme que `grizzly run` appelle pour écrire sur la carte ou pour émuler"
 
 #: src/ch30-baixo-nivel.md
 msgid "`irq.grz`"
@@ -17720,7 +17720,7 @@ msgstr "La forme des commandes, utilisée par les deux parties"
 
 #: src/ch05-palavras.md
 msgid "O condutor"
-msgstr "Le chauffeur"
+msgstr "Le conducteur"
 
 #: src/ch05-palavras.md src/ch33-biblioteca.md
 msgid "`ranger`"
@@ -17916,7 +17916,7 @@ msgstr "Au **Chapitre 9**, l'instrument commence à comprendre les commandes, av
 
 #: src/ch07-ring-buffer.md
 msgid "O `probe` do Capítulo 5 lia uma linha inteira de cada vez, porque o teclado e o sistema operacional a entregavam pronta. Na placa não vai ser assim. Os comandos chegam pela porta serial, um byte por vez, na hora em que o outro lado quiser, e precisam esperar em algum lugar até o instrumento ter tempo de tratá-los."
-msgstr "Le `probe` du chapitre 5 lisait une ligne entière à la fois, car le clavier et le système d'exploitation la livraient prête à l'emploi. Ce ne sera pas comme ça au tableau. Les commandes arrivent via le port série, un octet à la fois, quand l'autre côté le souhaite, et elles doivent attendre quelque part jusqu'à ce que l'instrument ait le temps de les traiter."
+msgstr "Le `probe` du chapitre 5 lisait une ligne entière à la fois, car le clavier et le système d'exploitation la livraient prête à l'emploi. Ce ne sera pas comme ça sur la carte. Les commandes arrivent via le port série, un octet à la fois, quand l'autre côté le souhaite, et elles doivent attendre quelque part jusqu'à ce que l'instrument ait le temps de les traiter."
 
 #: src/ch07-ring-buffer.md
 msgid "Esse lugar é uma **fila circular**, conhecida em inglês como _ring buffer_, e nesta prática você vai construir a do instrumento. É uma das estruturas mais usadas em programas que conversam com o mundo de fora: bytes de uma porta serial, teclas apertadas e leituras de um sensor costumam esperar numa fila dessas."
@@ -17924,7 +17924,7 @@ msgstr "Cet endroit est une **file d'attente circulaire**, connue en anglais sou
 
 #: src/ch07-ring-buffer.md
 msgid "Para terminar, uma simulação do que vai acontecer na placa. A porta serial entrega três bytes por rodada, e o instrumento só consegue tratar dois. A fila absorve a diferença enquanto pode."
-msgstr "Enfin, une simulation de ce qui va se passer sur le plateau. Le port série délivre trois octets par tour et l'instrument ne peut en gérer que deux. La file d’attente absorbe la différence tant qu’elle le peut."
+msgstr "Enfin, une simulation de ce qui va se passer sur la carte. Le port série délivre trois octets par tour et l'instrument ne peut en gérer que deux. La file d’attente absorbe la différence tant qu’elle le peut."
 
 #: src/ch07-ring-buffer.md
 msgid "A fila cresce um valor por rodada até a sexta. Na sétima, ela tem seis valores e chegam três: dois entram e o terceiro, o byte 21, é recusado. Veja que o 21 não aparece na última linha. Daí em diante a fila perde um byte por rodada. Num instrumento, um byte perdido é um comando estragado, e por isso o Capítulo 30 vai tratar a chegada de cada byte na hora, com uma interrupção."
@@ -18040,7 +18040,7 @@ msgstr "Reçoit un `Wave` à modifier et ne renvoie rien"
 
 #: src/introducao.md
 msgid "No **Capítulo 11** você escreve o leitor de configuração do condutor, o `config-reader`, que precisa lidar com arquivos malformados. O **Capítulo 12** explora o tratamento de erros: as falhas irrecuperáveis, que param o programa com um trap, e as recuperáveis, que aparecem no tipo como `T!E`."
-msgstr "Dans le **Chapitre 11**, vous écrivez le lecteur de configuration du pilote, `config-reader`, qui doit gérer les fichiers mal formés. **Le chapitre 12** explore la gestion des erreurs : les erreurs irrécupérables, qui arrêtent le programme avec un trap, et les erreurs récupérables, qui apparaissent sous la forme `T!E`."
+msgstr "Dans le **Chapitre 11**, vous écrivez le lecteur de configuration du conducteur, `config-reader`, qui doit gérer les fichiers mal formés. **Le chapitre 12** explore la gestion des erreurs : les erreurs irrécupérables, qui arrêtent le programme avec un trap, et les erreurs récupérables, qui apparaissent sous la forme `T!E`."
 
 #: src/introducao.md
 msgid "No **Capítulo 13** você junta os arquivos do instrumento numa pasta, a `probe`, e a divide em módulos. O **Capítulo 14** apresenta pacotes e módulos, e as regras de visibilidade que organizam o código e a sua interface pública."
@@ -18052,7 +18052,7 @@ msgstr "Créez le fichier `ring-buffer.grz` dans votre dossier pratiques, à cô
 
 #: src/ch11-config-reader.md
 msgid "Até aqui você trabalhou no instrumento. Esta prática começa a outra ponta do sistema, o condutor, que mais adiante se chama `ranger`. Antes de mandar o primeiro comando, ele precisa saber como falar com o instrumento: a que velocidade, com quantos bits por byte, com eco ou sem. Essas escolhas ficam num arquivo de configuração, escrito por uma pessoa."
-msgstr "Jusqu’à présent, vous avez travaillé sur l’instrument. Cette pratique commence à l'autre extrémité du système, le pilote, appelé plus tard `ranger`. Before sending the first command, he needs to know how to speak to the instrument: at what speed, with how many bits per byte, with echo or without. Ces choix se trouvent dans un fichier de configuration, écrit par une personne."
+msgstr "Jusqu’à présent, vous avez travaillé sur l’instrument. Cette pratique commence à l'autre extrémité du système, le conducteur, appelé plus tard `ranger`. Before sending the first command, he needs to know how to speak to the instrument: at what speed, with how many bits per byte, with echo or without. Ces choix se trouvent dans un fichier de configuration, écrit par une personne."
 
 #: src/ch11-config-reader.md
 msgid "Você vai escrever o `config-reader`, que lê linhas no formato `chave=valor` e monta com elas a configuração da porta serial que liga o condutor ao instrumento. O programa vai encontrar dois tipos de falha bem diferentes, e parte do trabalho é aprender a separá-los:"
@@ -18060,7 +18060,7 @@ msgstr "Vous écrirez `config-reader`, qui lit les lignes au format `chave=valor
 
 #: src/ch11-config-reader.md
 msgid "leu a configuração da porta serial que liga o condutor ao instrumento;"
-msgstr "lire la configuration du port série qui connecte le driver à l'instrument ;"
+msgstr "lire la configuration du port série qui connecte le conducteur à l'instrument ;"
 
 #: src/ch13-modulos-pratica.md
 msgid "O instrumento está espalhado por arquivos soltos. O maior deles, o `command-parser` do Capítulo 9, cabe num arquivo, mas já mistura três assuntos: a saída de sinal, os comandos e a leitura de texto. Num programa de verdade cada um deles cresce, e um arquivo só vira um lugar em que tudo enxerga tudo e qualquer mudança pode quebrar qualquer coisa."
@@ -18088,7 +18088,7 @@ msgstr "Cette fois, les champs ont été laissés sans `pub`, volontairement. La
 
 #: src/ch13-modulos-pratica.md
 msgid "Olhe a pasta com os olhos do sistema inteiro. A saída de sinal e a fila são do instrumento. Já a forma dos comandos, em `command.grz` e `util/text.grz`, é o que o instrumento e o condutor precisam ter em comum. É o começo do protocolo, o `wire`, e mais adiante ele sai daqui para um pacote próprio, que os dois lados usam."
-msgstr "Regardez le dossier avec les yeux de tout le système. La sortie du signal et la file d'attente proviennent de l'instrument. La forme des commandes, dans `command.grz` et `util/text.grz`, est ce que l'instrument et le pilote doivent avoir en commun. C'est le début du protocole, `wire`, et plus tard, il passe à son propre package, que les deux parties utilisent."
+msgstr "Regardez le dossier avec les yeux de tout le système. La sortie du signal et la file d'attente proviennent de l'instrument. La forme des commandes, dans `command.grz` et `util/text.grz`, est ce que l'instrument et le conducteur doivent avoir en commun. C'est le début du protocole, `wire`, et plus tard, il passe à son propre package, que les deux parties utilisent."
 
 #: src/ch13-modulos-pratica.md
 msgid "Peça o C gerado com `grizzly emit-c probe`. Como ficaram os nomes das funções de cada módulo?"
@@ -18128,11 +18128,11 @@ msgstr "Dans le **Chapitre 33**, vous publiez `wire` en tant que bibliothèque. 
 
 #: src/ch14-modulos.md
 msgid "Até aqui, todos os dados dos programas tinham um tamanho conhecido na compilação: um array de 8 bytes, um `buffer` de 64. No Capítulo 15 você vai escrever o registro de ferramentas do condutor, em que a quantidade de itens só é conhecida quando o programa roda."
-msgstr "Jusqu'à présent, toutes les données du programme avaient une taille connue lors de la compilation : un tableau de 8 octets, un `buffer` de 64. Au chapitre 15, vous écrirez le registre de l'outil du pilote, dans lequel le nombre d'éléments n'est connu que lorsque le programme s'exécute."
+msgstr "Jusqu'à présent, toutes les données du programme avaient une taille connue lors de la compilation : un tableau de 8 octets, un `buffer` de 64. Au chapitre 15, vous écrirez le registre de l'outil du conducteur, dans lequel le nombre d'éléments n'est connu que lorsque le programme s'exécute."
 
 #: src/ch15-registry.md
 msgid "Todos os programas até aqui sabiam, na compilação, quantos valores iam guardar: a fila do Capítulo 7 tinha sempre 8 posições. Muitos programas não têm esse luxo, e o condutor é um deles. Ele oferece ao modelo de linguagem uma lista de **ferramentas**, que são as ações que o modelo pode pedir: ler um pino, escrever num pino, medir uma tensão. Quem decide quais ferramentas existem, e quantas vezes cada uma pode ser chamada numa conversa, é a pessoa que opera o sistema. O programa não sabe de antemão quantas serão, nem o tamanho do nome de cada uma."
-msgstr "Jusqu'à présent, tous les programmes savaient, lors de la compilation, combien de valeurs ils allaient stocker : la file d'attente du chapitre 7 avait toujours 8 positions. De nombreux programmes n'ont pas ce luxe, et Conductor en fait partie. Il propose au modèle de langage une liste d'**outils**, qui sont les actions que le modèle peut demander : lire une broche, écrire sur une broche, mesurer une tension. Celui qui décide quels outils existent et combien de fois chacun peut être appelé dans une conversation est la personne qui exploite le système. Le programme ne sait pas à l'avance combien il y en aura, ni quelle sera la longueur de chaque nom."
+msgstr "Jusqu'à présent, tous les programmes savaient, lors de la compilation, combien de valeurs ils allaient stocker : la file d'attente du chapitre 7 avait toujours 8 positions. De nombreux programmes n'ont pas ce luxe, et le conducteur en fait partie. Il propose au modèle de langage une liste d'**outils**, qui sont les actions que le modèle peut demander : lire une broche, écrire sur une broche, mesurer une tension. Celui qui décide quels outils existent et combien de fois chacun peut être appelé dans une conversation est la personne qui exploite le système. Le programme ne sait pas à l'avance combien il y en aura, ni quelle sera la longueur de chaque nom."
 
 #: src/ch15-registry.md
 msgid "Nesta prática você vai escrever o `registry`, o registro de ferramentas do condutor. Ele lê nomes de ferramentas e o número de chamadas permitido a cada uma, até a pessoa terminar, e depois mostra o registro. O limite de chamadas é a primeira proteção de um condutor: um modelo que se perde e repete o mesmo pedido sem parar esbarra nele. Para isso vai usar duas peças da biblioteca padrão: uma **lista**, que guarda uma quantidade variável de valores, e um **texto**, que guarda uma quantidade variável de letras. As duas são declaradas com a simplicidade de um array. O Capítulo 16 explica o que há por trás delas."
@@ -18264,7 +18264,7 @@ msgstr "La file d'attente circulaire du chapitre 7 contenait des octets, et exac
 
 #: src/ch17-generic-queue.md
 msgid "A `List` do Capítulo 15 mostrou que há outro caminho: `List<Entry, 32>` e `List<u32, 8>` são o mesmo código, escrito uma vez. Nesta prática você vai fazer o mesmo com a fila. O resultado é o primeiro módulo do `wire`, o protocolo que o instrumento e o condutor têm em comum. É um módulo que você vai testar no Capítulo 19 e publicar como biblioteca no Capítulo 33. O Capítulo 18 explica as regras em detalhe."
-msgstr "Le `List` du chapitre 15 a montré qu'il existe une autre manière : `List<Entry, 32>` et `List<u32, 8>` sont le même code, écrit une seule fois. Dans cet exercice pratique, vous ferez de même avec la file d'attente. Le résultat est le premier module de `wire`, le protocole que l'instrument et le driver ont en commun. C'est un module que vous testerez au chapitre 19 et publierez sous forme de bibliothèque au chapitre 33. Le chapitre 18 explique les règles en détail."
+msgstr "Le `List` du chapitre 15 a montré qu'il existe une autre manière : `List<Entry, 32>` et `List<u32, 8>` sont le même code, écrit une seule fois. Dans cet exercice pratique, vous ferez de même avec la file d'attente. Le résultat est le premier module de `wire`, le protocole que l'instrument et le conducteur ont en commun. C'est un module que vous testerez au chapitre 19 et publierez sous forme de bibliothèque au chapitre 33. Le chapitre 18 explique les règles en détail."
 
 #: src/ch17-generic-queue.md
 msgid "Crie a pasta `wire`, com um `main.grz` vazio por enquanto e um módulo `queue.grz`. Comece pela fila do Capítulo 7, com três melhorias que os capítulos seguintes ensinaram: `push` devolve um erro, `pop` devolve um opcional, e os campos da struct são privados, para que só o módulo mexa neles."
@@ -18304,7 +18304,7 @@ msgstr "C'est l'outil pour ceux qui déboguent un protocole. Lorsque l'instrumen
 
 #: src/ch21-hex-dump.md
 msgid "Nesta prática você vai escrever o `hex-dump`, que mais adiante vira uma das ferramentas que o condutor oferece. Pelo caminho aparecem três novidades: um tipo que entrega valores um de cada vez, chamado **iterador**, uma função passada como argumento para outra, e uma função escrita no próprio lugar em que é usada, chamada **closure**. O Capítulo 22 explica as três em detalhe."
-msgstr "Dans cette pratique, vous écrirez `hex-dump`, qui deviendra plus tard l'un des outils proposés par le pilote. Chemin faisant, trois nouvelles fonctionnalités apparaissent : un type qui délivre les valeurs une à une, appelé **iterator**, une fonction passée en argument à une autre, et une fonction écrite à l'endroit où elle est utilisée, appelée **closure**. Le chapitre 22 explique les trois en détail."
+msgstr "Dans cette pratique, vous écrirez `hex-dump`, qui deviendra plus tard l'un des outils proposés par le conducteur. Chemin faisant, trois nouvelles fonctionnalités apparaissent : un type qui délivre les valeurs une à une, appelé **iterator**, une fonction passée en argument à une autre, et une fonction écrite à l'endroit où elle est utilisée, appelée **closure**. Le chapitre 22 explique les trois en détail."
 
 #: src/ch21-hex-dump.md
 msgid "escreveu a ferramenta que mostra os bytes exatos de um arquivo;"
@@ -18388,11 +18388,11 @@ msgstr "faire mesurer l'instrument en plusieurs points à la fois, chacun dans s
 
 #: src/ch29-uart-driver.md
 msgid "Chegou a hora de o instrumento ir para a placa. Até aqui os seus programas rodaram sobre um sistema operacional, que cuidou do teclado, da tela e dos arquivos. Num microcontrolador não há nada disso. O programa é a única coisa rodando, e para escrever uma letra ele precisa conversar diretamente com o chip."
-msgstr "Le moment est venu pour l’instrument d’entrer au tableau. Jusqu'à présent, vos programmes fonctionnaient sur un système d'exploitation qui s'occupait du clavier, de l'écran et des fichiers. Dans un microcontrôleur, il n'y a rien de tel. Le programme est la seule chose qui fonctionne, et pour écrire une lettre, il doit parler directement à la puce."
+msgstr "Le moment est venu pour l’instrument d’entrer sur la carte. Jusqu'à présent, vos programmes fonctionnaient sur un système d'exploitation qui s'occupait du clavier, de l'écran et des fichiers. Dans un microcontrôleur, il n'y a rien de tel. Le programme est la seule chose qui fonctionne, et pour écrire une lettre, il doit parler directement à la puce."
 
 #: src/ch29-uart-driver.md
 msgid "Nesta prática você vai escrever um **driver**: o código que controla um periférico. O periférico é a UART, a porta serial, que envia e recebe bytes por dois fios. É o `println` do mundo embarcado, e costuma ser a primeira coisa que se põe para funcionar numa placa nova. Para o instrumento ela é mais do que isso: é por esses dois fios que os comandos do condutor chegam e as respostas voltam."
-msgstr "Dans cet exercice pratique, vous écrirez un **driver** : le code qui contrôle un périphérique. Le périphérique est l'UART, le port série, qui envoie et reçoit des octets sur deux fils. C'est le `println` du monde embarqué, et c'est généralement la première chose à faire pour commencer à travailler sur une nouvelle carte. Pour l'instrument, c'est bien plus que cela : c'est par ces deux fils qu'arrivent les ordres du chef d'orchestre et que reviennent les réponses."
+msgstr "Dans cet exercice pratique, vous écrirez un **driver** : le code qui contrôle un périphérique. Le périphérique est l'UART, le port série, qui envoie et reçoit des octets sur deux fils. C'est le `println` du monde embarqué, et c'est généralement la première chose à faire pour commencer à travailler sur une nouvelle carte. Pour l'instrument, c'est bien plus que cela : c'est par ces deux fils qu'arrivent les commandes du conducteur et que reviennent les réponses."
 
 #: src/ch29-uart-driver.md
 msgid "pôs para funcionar a porta serial por onde o instrumento vai receber os comandos;"
@@ -18404,11 +18404,11 @@ msgstr "Le pilote du chapitre 29 ne fonctionne que sur le microcontrôleur et le
 
 #: src/ch31-heartbeat.md
 msgid "Nesta prática você vai escrever o `heartbeat`, o sinal de vida do instrumento: um programa que a cada segundo escreve há quanto tempo está ligado. É por ele que o condutor sabe que o instrumento continua do outro lado do fio. No computador ele escreve na tela. No ESP32-S3 do Capítulo 29, na porta serial. É um programa só, com um código-fonte só."
-msgstr "Dans cette pratique, vous écrirez le `heartbeat`, le signe de vie de l'instrument : un programme qui écrit chaque seconde depuis combien de temps il est allumé. C'est pourquoi le chef d'orchestre sait que l'instrument est toujours de l'autre côté du fil. Sur l'ordinateur, il écrit sur l'écran. Sur l'ESP32-S3 du chapitre 29, sur le port série. Il s'agit d'un seul programme, avec un seul code source."
+msgstr "Dans cette pratique, vous écrirez le `heartbeat`, le signe de vie de l'instrument : un programme qui écrit chaque seconde depuis combien de temps il est allumé. C'est pourquoi le conducteur sait que l'instrument est toujours de l'autre côté du fil. Sur l'ordinateur, il écrit sur l'écran. Sur l'ESP32-S3 du chapitre 29, sur le port série. Il s'agit d'un seul programme, avec un seul code source."
 
 #: src/ch31-heartbeat.md
 msgid "escreveu o sinal de vida do instrumento, que roda igual no computador e na placa;"
-msgstr "écrit le signe de vie de l'instrument, qui fonctionne de la même manière sur l'ordinateur et sur le tableau ;"
+msgstr "écrit le signe de vie de l'instrument, qui fonctionne de la même manière sur l'ordinateur et sur la carte ;"
 
 #: src/ch33-biblioteca.md
 msgid "No Capítulo 17 você começou o `wire` com uma fila genérica, e nos Capítulos 19 e 20 a cobriu de testes. O instrumento e o condutor dependem dela, e cada um vive no seu pacote. Ela está pronta para um passo que muda a natureza do código: ser usada por outras pessoas, em programas que você nunca vai ver."
@@ -18478,7 +18478,7 @@ msgstr ""
 
 #: src/ch33-biblioteca.md
 msgid "publicou o `wire`, a peça que o instrumento e o condutor têm em comum;"
-msgstr "publié le `wire`, la partie que l'instrument et le chef d'orchestre ont en commun ;"
+msgstr "publié le `wire`, la partie que l'instrument et le conducteur ont en commun ;"
 
 #: src/ch34-comando.md
 msgid "`grizzly test wire`"
@@ -18500,7 +18500,7 @@ msgstr ""
 
 #: src/SUMMARY.md src/ch27-counter-server.md
 msgid "O servidor de comandos e o condutor"
-msgstr "Le serveur de commandes et le pilote"
+msgstr "Le serveur de commandes et le conducteur"
 
 #: src/introducao.md
 msgid "No **Capítulo 25** o instrumento passa a medir em vários pontos ao mesmo tempo, cada um na sua tarefa, no `sensor-pipeline`. O **Capítulo 26** explica as tarefas, os canais e os dados divididos, e mostra a parte da biblioteca que fala com a rede e com outros programas."
@@ -18508,7 +18508,7 @@ msgstr "Dans le **Chapitre 25**, l'instrument commence à mesurer en plusieurs p
 
 #: src/introducao.md
 msgid "No **Capítulo 27** você escreve o servidor de comandos do instrumento, o `counter-server`, e a primeira versão do condutor, o `ranger`, que opera o instrumento a pedido de um modelo de linguagem. O **Capítulo 28** transforma as escolhas feitas até ali em orientações de desenho."
-msgstr "Dans le **Chapitre 27**, vous écrivez le serveur de commandes de l'instrument, `counter-server`, et la première version du pilote, `ranger`, qui fait fonctionner l'instrument à la demande d'un modèle de langage. **Le chapitre 28** transforme les choix faits jusqu'à présent en lignes directrices de conception."
+msgstr "Dans le **Chapitre 27**, vous écrivez le serveur de commandes de l'instrument, `counter-server`, et la première version du conducteur, `ranger`, qui fait fonctionner l'instrument à la demande d'un modèle de langage. **Le chapitre 28** transforme les choix faits jusqu'à présent en lignes directrices de conception."
 
 #: src/introducao.md
 msgid "No **Capítulo 29** o instrumento vai para a placa: você escreve o driver da porta serial de um ESP32-S3. O **Capítulo 30** cobre o baixo nível: `unsafe`, registradores de hardware, layout de dados e interrupções."
@@ -18624,7 +18624,7 @@ msgstr "\"quit\\n\""
 
 #: src/ch27-counter-server.md
 msgid "Compile o instrumento e rode o condutor, que recebe o caminho do executável e o arquivo de respostas:"
-msgstr "Compilez l'instrument et exécutez le pilote, qui reçoit le chemin de l'exécutable et le fichier de réponses :"
+msgstr "Compilez l'instrument et exécutez le conducteur, qui reçoit le chemin de l'exécutable et le fichier de réponses :"
 
 #: src/ch27-counter-server.md
 msgid "São menos de cem linhas, e todas as peças vieram dos Capítulos 24 e 26. Cada escolha responde a um defeito conhecido de programas desse tipo."
@@ -18680,7 +18680,7 @@ msgstr "Ils envoient la demande et renvoient la réponse dès que l'en-tête arr
 
 #: src/ch27-counter-server.md
 msgid "O servidor está pronto para ser operado por outro programa. É a hora de escrever o condutor, o `ranger`: o programa que fica entre um modelo de linguagem e o instrumento. O nome que se dá a um programa assim é _harness_, a estrutura que conduz um agente de IA."
-msgstr "Le serveur est prêt à être exploité par un autre programme. Il est temps d'écrire le pilote, le `ranger` : le programme qui se situe entre un modèle de langage et l'instrument. Le nom donné à un tel programme est _harness_, la structure qui pilote un agent IA."
+msgstr "Le serveur est prêt à être exploité par un autre programme. Il est temps d'écrire le conducteur, le `ranger` : le programme qui se situe entre un modèle de langage et l'instrument. Le nom donné à un tel programme est _harness_, la structure qui pilote un agent IA."
 
 #: src/ch27-counter-server.md
 msgid "Um modelo de verdade"
@@ -18688,7 +18688,7 @@ msgstr "Un vrai modèle"
 
 #: src/ch27-counter-server.md
 msgid "O condutor acima só sabe ler respostas de um arquivo. Para falar com um modelo de verdade ele não precisa ser reescrito. Precisa de uma fronteira: um lugar único por onde as respostas do modelo entram, com duas formas de cumpri-lo. É o trabalho de uma interface, do Capítulo 18:"
-msgstr "Le pilote ci-dessus sait uniquement comment lire les réponses d'un fichier. Pour parler d'un modèle réel, il n'est pas nécessaire de le réécrire. Il lui faut une frontière : un lieu unique où entrent les réponses du modèle, avec deux manières de le réaliser. C'est le travail d'une interface, du chapitre 18 :"
+msgstr "Le conducteur ci-dessus sait uniquement comment lire les réponses d'un fichier. Pour parler d'un modèle réel, il n'est pas nécessaire de le réécrire. Il lui faut une frontière : un lieu unique où entrent les réponses du modèle, avec deux manières de le réaliser. C'est le travail d'une interface, du chapitre 18 :"
 
 #: src/ch27-counter-server.md
 msgid "Um `Model` recebe o resultado do último passo, em `last`, e devolve o passo seguinte, escrito no `space` de quem chamou. O arquivo de respostas gravadas cumpre a interface ignorando `last`:"
@@ -18752,7 +18752,7 @@ msgstr "Trois choses à noter."
 
 #: src/ch27-counter-server.md
 msgid "A função `drive` não sabe com quem fala. As conferências do pedido, o limite de passos e a entrega ao instrumento estão escritos uma vez, e valem para os dois modelos. O arquivo de respostas deixou de ser um quebra-galho e virou a forma de testar o condutor: um teste monta um `Recorded` com as respostas difíceis e confere o que `drive` faz com cada uma."
-msgstr "La fonction `drive` ne sait pas à qui elle s'adresse. Les contrôles de commande, la limite de pas et la livraison à l'instrument sont rédigés une seule fois et sont valables pour les deux modèles. Le fichier de réponses n'est plus une solution miracle et est devenu un moyen de tester le pilote : un test crée un `Recorded` avec les réponses difficiles et vérifie ce que `drive` fait avec chacune d'elles."
+msgstr "La fonction `drive` ne sait pas à qui elle s'adresse. Les contrôles de commande, la limite de pas et la livraison à l'instrument sont rédigés une seule fois et sont valables pour les deux modèles. Le fichier de réponses n'est plus une solution miracle et est devenu un moyen de tester le conducteur : un test crée un `Recorded` avec les réponses difficiles et vérifie ce que `drive` fait avec chacune d'elles."
 
 #: src/ch27-counter-server.md
 msgid "Cada serviço de modelo tem o seu formato de pedido, que costuma levar a conversa inteira e uma chave de acesso. Tudo isso mora dentro de `Remote.next`. Trocar de serviço é reescrever um método, e nada mais no programa fica sabendo."
@@ -18768,7 +18768,7 @@ msgstr "Plusieurs outils en même temps"
 
 #: src/ch27-counter-server.md
 msgid "O instrumento atende a um comando de cada vez, porque há um fio só. Outras ferramentas são programas, e podem rodar juntas. Dê ao condutor a ferramenta `dump`, que mostra os bytes de arquivos com o `hex-dump` do Capítulo 21. O modelo a pede com uma lista de nomes:"
-msgstr "L'instrument répond à une commande à la fois, car il n'y a qu'un seul fil. D'autres outils sont des programmes et peuvent fonctionner ensemble. Donnez au pilote l'outil `dump`, qui affiche les octets des fichiers avec le `hex-dump` du chapitre 21. Le modèle le demande avec une liste de noms :"
+msgstr "L'instrument répond à une commande à la fois, car il n'y a qu'un seul fil. D'autres outils sont des programmes et peuvent fonctionner ensemble. Donnez au conducteur l'outil `dump`, qui affiche les octets des fichiers avec le `hex-dump` du chapitre 21. Le modèle le demande avec une liste de noms :"
 
 #: src/ch27-counter-server.md
 msgid ""
@@ -18842,7 +18842,7 @@ msgstr "Commandez cinq fichiers en une seule commande. Qu'arrive-t-il au cinqui�
 
 #: src/ch27-counter-server.md
 msgid "escreveu o condutor, que opera o instrumento a pedido de um modelo, sem confiar no que o modelo escreve;"
-msgstr "» a écrit le chef d'orchestre, qui manie l'instrument à la demande d'un modèle, sans se fier à ce qu'écrit le modèle ;"
+msgstr "» a écrit le conducteur, qui manie l'instrument à la demande d'un modèle, sans se fier à ce qu'écrit le modèle ;"
 
 #: src/ch27-counter-server.md
 msgid "pôs o modelo atrás de uma interface, cumprida por um arquivo de respostas gravadas e por um serviço HTTP;"
@@ -19006,7 +19006,7 @@ msgstr "Les trois pièces ensemble"
 
 #: src/ch33-biblioteca.md
 msgid "O protocolo está publicado. Falta ver o sistema inteiro funcionar: o instrumento na placa, o condutor no computador, e um modelo decidindo o que medir."
-msgstr "Le protocole est publié. Il ne reste plus qu'à voir l'ensemble du système fonctionner : l'instrument sur la carte, le pilote sur l'ordinateur et un modèle qui décide ce qu'il faut mesurer."
+msgstr "Le protocole est publié. Il ne reste plus qu'à voir l'ensemble du système fonctionner : l'instrument sur la carte, le conducteur sur l'ordinateur et un modèle qui décide ce qu'il faut mesurer."
 
 #: src/ch33-biblioteca.md
 msgid "O problema é de bancada. Quatro pinos livres da placa, do 4 ao 7, estão à vista, e um fio liga dois deles. Qual par? Uma pessoa resolveria com um multímetro. O agente vai resolver com dois comandos: `write`, que põe um pino em nível alto ou baixo, e `read`, que lê um pino."
@@ -19014,7 +19014,7 @@ msgstr "Le problème est sur le banc. Quatre broches libres sur la carte, 4 à 7
 
 #: src/ch33-biblioteca.md
 msgid "O instrumento, na placa"
-msgstr "L'instrument, au tableau"
+msgstr "L'instrument, sur la carte"
 
 #: src/ch33-biblioteca.md
 msgid "O programa parte do eco do Capítulo 29. Em vez de devolver cada byte, ele junta os bytes de uma linha e responde ao comando:"
@@ -19058,15 +19058,15 @@ msgstr "La lecture utilise `Pull.Down`. Une broche lâche lit zéro et n'en lit 
 
 #: src/ch33-biblioteca.md
 msgid "O condutor, no computador"
-msgstr "Le pilote, sur l'ordinateur"
+msgstr "Le conducteur, sur l'ordinateur"
 
 #: src/ch33-biblioteca.md
 msgid "No Capítulo 27 o condutor falava com o instrumento por um processo. Agora há uma segunda forma de chegar a ele, e a saída é a mesma que serviu para o modelo: uma interface."
-msgstr "Au chapitre 27, le chef d'orchestre parlait à l'instrument à travers un processus. Il existe désormais une deuxième façon d'y accéder, et le résultat est le même que celui utilisé pour le modèle : une interface."
+msgstr "Au chapitre 27, le conducteur parlait à l'instrument à travers un processus. Il existe désormais une deuxième façon d'y accéder, et le résultat est le même que celui utilisé pour le modèle : une interface."
 
 #: src/ch33-biblioteca.md
 msgid "A função `relay` do Capítulo 27 vira o método `exchange` de um tipo `Local`, que guarda o `process.Child`. A placa ganha o seu:"
-msgstr "La fonction `relay` du chapitre 27 transforme la méthode `exchange` d'un type `Local`, qui stocke le `process.Child`. Le conseil gagne :"
+msgstr "La fonction `relay` du chapitre 27 transforme la méthode `exchange` d'un type `Local`, qui stocke le `process.Child`. La carte gagne :"
 
 #: src/ch33-biblioteca.md
 msgid "O corpo é o de `relay`, com a porta no lugar do processo. A função `drive` passa a receber os dois lados por interface, `void!Error drive<M: Model, L: Link>(ref M model, ref L link)`, e chama `link.exchange` onde chamava `relay`. A lista de `allowed` troca os verbos dos contadores por `read` e `write`. O enum `Error` ganha a variante `Serial(serial.Error cause)`."
@@ -19074,11 +19074,11 @@ msgstr "Le corps est celui de `relay`, avec la porte à la place du processus. L
 
 #: src/ch33-biblioteca.md
 msgid "Na `main`, a placa é aberta com a velocidade que o instrumento usa:"
-msgstr "À `main`, la plaque est ouverte à la vitesse utilisée par l'instrument :"
+msgstr "À `main`, la carte est ouverte à la vitesse utilisée par l'instrument :"
 
 #: src/ch33-biblioteca.md
 msgid "Se a placa não responder em dois segundos, `read` devolve `serial.Error.Timeout`, o `try` o leva até a `main`, e o condutor termina dizendo o que houve. Um cabo solto não deixa o programa parado."
-msgstr "Si le panneau ne répond pas dans les deux secondes, `read` renvoie `serial.Error.Timeout`, `try` l'emmène à `main` et le chauffeur termine en disant ce qui s'est passé. Un câble lâche n'arrête pas le programme."
+msgstr "Si la carte ne répond pas dans les deux secondes, `read` renvoie `serial.Error.Timeout`, `try` l'emmène à `main` et le conducteur termine en disant ce qui s'est passé. Un câble lâche n'arrête pas le programme."
 
 #: src/ch33-biblioteca.md
 msgid "A demonstração"
@@ -19162,7 +19162,7 @@ msgstr "Demandez au conducteur de choisir la porte parmi `serial.ports()` lorsqu
 
 #: src/ch33-biblioteca.md
 msgid "Escreva um teste do condutor com um `Link` falso, que responde de uma tabela, e um `Recorded`. Nenhuma placa é necessária."
-msgstr "Écrivez un test de conduite avec un faux `Link`, qui répond à partir d'un tableau, et un `Recorded`. Aucune plaque d'immatriculation n'est requise."
+msgstr "Écrivez un test du conducteur avec un faux `Link`, qui répond à partir d'un tableau, et un `Recorded`. Aucune carte n'est nécessaire."
 
 #: src/ch33-biblioteca.md
 msgid "viu uma mudança que quebra ser recusada, e a trocou por uma função marcada com `@deprecated`;"
@@ -19170,7 +19170,7 @@ msgstr "a vu un changement radical rejeté et l'a remplacé par une fonction mar
 
 #: src/ch33-biblioteca.md
 msgid "pôs as três peças para funcionar juntas: o instrumento na placa, o condutor no computador e um modelo decidindo o que medir."
-msgstr "faites fonctionner les trois pièces ensemble : l'instrument sur le tableau, le pilote sur l'ordinateur et un modèle qui décide ce qu'il faut mesurer."
+msgstr "faites fonctionner les trois pièces ensemble : l'instrument sur la carte, le conducteur sur l'ordinateur et un modèle qui décide ce qu'il faut mesurer."
 
 #: src/ch04-conceitos-comuns.md
 msgid "\"Nível: \""

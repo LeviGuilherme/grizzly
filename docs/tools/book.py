@@ -6,6 +6,11 @@ docs/po/<lang>.po, one gettext catalog per language, and are filled in by
 machine translation. Only entries that are new or whose Portuguese text has
 changed are translated, so a translation corrected by hand is never overwritten.
 
+What repeats in the book has one translation (docs/po/terms.toml): the title
+of a page, the fixed lines of the box under it and the words of the book's
+project. `sync` gives it to every message, new or already translated, and
+lists the messages that still lack a fixed word, to be corrected by hand.
+
 Commands:
     python docs/tools/book.py sync      extract the text, update the catalogs,
                                         translate what is missing
@@ -34,6 +39,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from dataclasses import dataclass
 from pathlib import Path
 
 import polib
@@ -48,6 +54,8 @@ GLOSSARY = PO_DIR / "glossary.txt"
 # Published file name of each page, per language.
 PAGES = DOCS / "pages.toml"
 FIXES = PO_DIR / "fixes.toml"
+# What has one translation in each language: labels and words of the project.
+TERMS = PO_DIR / "terms.toml"
 
 SOURCE = "pt"
 # Directory name -> book metadata. The first entry is the source language.
@@ -115,8 +123,8 @@ def translate_text(text: str, target: str) -> str:
 
 
 # --------------------------------------------------------------------------
-# Markdown protection: code, link targets and glossary terms are replaced by
-# placeholders before translation and restored afterwards.
+# Markdown protection: code, link targets, footnote marks and glossary terms
+# are replaced by placeholders before translation and restored afterwards.
 # --------------------------------------------------------------------------
 
 PLACEHOLDER = re.compile(r"\[\[\s*(\d+)\s*\]\]")
@@ -124,6 +132,9 @@ INLINE_CODE = re.compile(r"(`+)(?:(?!\1).)+\1", re.DOTALL)
 LINK_TARGET = re.compile(r"(?<=\])\([^)\s]+\)")
 HEADING_ID = re.compile(r"\{#[^}]+\}")
 HTML_TAG = re.compile(r"<[^>]+>")
+# The mark of a footnote, `[^label]`. The note is a message of its own, tied
+# to the mark by the label, so the label must cross the translation untouched.
+FOOTNOTE_MARK = re.compile(r"\[\^[^\]\s]+\]")
 # Messages taken from code samples: a comment or a string literal.
 CODE_COMMENT = re.compile(r"^(?P<mark>(?://+|/\*+|#)\s*)(?P<text>.*?)(?P<end>\s*)$", re.DOTALL)
 CODE_FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
@@ -171,7 +182,7 @@ def protect(text: str, glossary: re.Pattern[str] | None) -> tuple[str, list[str]
         kept.append(match.group(0))
         return f"[[{len(kept) - 1}]]"
 
-    for pattern in (INLINE_CODE, LINK_TARGET, HEADING_ID, HTML_TAG):
+    for pattern in (INLINE_CODE, LINK_TARGET, HEADING_ID, HTML_TAG, FOOTNOTE_MARK):
         text = pattern.sub(keep, text)
     if glossary is not None:
         text = glossary.sub(keep, text)
@@ -248,6 +259,310 @@ def translate_message(text: str, target: str, glossary: re.Pattern[str] | None) 
         body = translate_prose(comment["text"], target, glossary)
         return None if body is None else comment["mark"] + body + comment["end"]
     return translate_prose(text, target, glossary)
+
+
+# --------------------------------------------------------------------------
+# One translation for what repeats (docs/po/terms.toml). The machine sees one
+# sentence at a time, so the same title, label or word of the project would
+# get a different translation in each place. These are pure functions over a
+# catalog: sync runs them on every message, new or already translated, and a
+# second run changes nothing.
+# --------------------------------------------------------------------------
+
+SUMMARY_PAGE = "src/SUMMARY.md"
+LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
+# A chapter in the table of contents: its number, then the title of its page.
+NUMBERED = re.compile(r"(\d+)\. (.+)", re.DOTALL)
+BOLD = re.compile(r"\*\*(.+?)\*\*", re.DOTALL)
+# A number inside a label, as in "Capítulo {n} de {total}".
+NUMBER = re.compile(r"\{(\w+)\}")
+# What joins the pieces of the first line of the box under a title.
+PIECE = " · "
+
+
+@dataclass(frozen=True)
+class Word:
+    """A word of the book's project, with its one translation per language."""
+
+    name: str
+    source: re.Pattern[str]  # its forms in Portuguese
+    unless: re.Pattern[str] | None  # source words that make a correction uncertain
+    right: dict[str, re.Pattern[str]]  # language -> any of the right forms
+    shown: dict[str, str]  # language -> the right form a report names
+    fixes: dict[str, list[tuple[re.Pattern[str], str]]]  # language -> corrections
+
+
+@dataclass(frozen=True)
+class Terms:
+    """The table of docs/po/terms.toml."""
+
+    labels: list[tuple[re.Pattern[str], dict[str, str]]]
+    words: list[Word]
+
+    def label(self, text: str, lang: str) -> str | None:
+        """The translation of `text` when it is a label, with its numbers."""
+        for pattern, translations in self.labels:
+            match = pattern.fullmatch(text)
+            if match:
+                return translations[lang].format(**match.groupdict())
+        return None
+
+
+def whole(words: list[str]) -> re.Pattern[str]:
+    """Any of `words` as a whole word, in any case, the longest first."""
+    ordered = sorted(words, key=len, reverse=True)
+    return re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, ordered)) + r")(?!\w)", re.IGNORECASE)
+
+
+def parse_terms(text: str, name: str = "terms.toml") -> Terms:
+    """Read the table. Raises ValueError with every problem it has."""
+    try:
+        table = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as error:
+        raise ValueError(f"{name}: {error}") from None
+    problems: list[str] = []
+    for key in sorted(set(table) - {"labels", "words"}):
+        problems.append(f"[{key}]: not a table of this file (labels, words)")
+
+    labels: list[tuple[re.Pattern[str], dict[str, str]]] = []
+    for source, translations in table.get("labels", {}).items():
+        numbers = sorted(NUMBER.findall(source))
+        for lang in TARGETS:
+            translation = translations.get(lang) if isinstance(translations, dict) else None
+            if not isinstance(translation, str) or not translation:
+                problems.append(f'[labels] "{source}": no translation for {lang}')
+            elif sorted(NUMBER.findall(translation)) != numbers:
+                wanted = ", ".join("{" + number + "}" for number in numbers)
+                problems.append(f'[labels] "{source}": the {lang} translation does not have the same numbers ({wanted})')
+        pattern = "".join(
+            f"(?P<{piece[1:-1]}>\\d+)" if NUMBER.fullmatch(piece) else re.escape(piece)
+            for piece in re.split(r"(\{\w+\})", source)
+        )
+        labels.append((re.compile(pattern), translations))
+
+    words: list[Word] = []
+    for word, entry in table.get("words", {}).items():
+        where = f"[words.{word}]"
+        for key in sorted(set(entry) - {"forms", "unless", "fixes", *TARGETS}):
+            problems.append(f"{where}: {key} is not a key of a word (forms, unless, fixes, {', '.join(TARGETS)})")
+        forms = entry.get("forms") or []
+        if not forms:
+            problems.append(f"{where}: no forms")
+        for lang in sorted(set(entry.get("fixes", {})) - set(TARGETS)):
+            problems.append(f"[words.{word}.fixes.{lang}]: {lang} is not a language of the book")
+        right: dict[str, re.Pattern[str]] = {}
+        shown: dict[str, str] = {}
+        fixes: dict[str, list[tuple[re.Pattern[str], str]]] = {}
+        for lang in TARGETS:
+            good = entry.get(lang) or []
+            if not good:
+                problems.append(f"{where}: no word for {lang}")
+                continue
+            right[lang], shown[lang] = whole(good), good[0]
+            pairs = entry.get("fixes", {}).get(lang, {})
+            for wrong, correct in pairs.items():
+                at = f'[words.{word}.fixes.{lang}] "{wrong}"'
+                if right[lang].fullmatch(wrong):
+                    problems.append(f"{at} is the right word")
+                # A correction another one would change again makes a second run differ from the first.
+                for other in pairs:
+                    if whole([other]).search(correct):
+                        problems.append(f'{at} = "{correct}" would be corrected again by "{other}"')
+            ordered = sorted(pairs.items(), key=lambda item: len(item[0]), reverse=True)
+            fixes[lang] = [(whole([wrong]), correct) for wrong, correct in ordered]
+        unless = entry.get("unless") or []
+        words.append(
+            Word(word, whole(forms) if forms else re.compile("(?!)"), whole(unless) if unless else None, right, shown, fixes)
+        )
+    if problems:
+        raise ValueError("\n".join(f"{name}: {problem}" for problem in problems))
+    return Terms(labels, words)
+
+
+def load_terms() -> Terms:
+    """The table of the book. A table that does not parse stops the run."""
+    if not TERMS.exists():
+        return Terms([], [])
+    try:
+        return parse_terms(TERMS.read_text(encoding="utf-8"), TERMS.name)
+    except ValueError as error:
+        sys.exit(f"error: {error}")
+
+
+def in_summary(entry: polib.POEntry) -> bool:
+    return any(path == SUMMARY_PAGE for path, _ in entry.occurrences)
+
+
+def translated(entry: polib.POEntry) -> bool:
+    return bool(entry.msgstr) and not entry.fuzzy
+
+
+def page_titles(catalog: polib.POFile) -> dict[str, str | None]:
+    """The title of each page of the table of contents -> its translation,
+    None while it has none. A chapter is there twice: with its number, as the
+    table of contents shows it, and without, as its page does. Its numbered
+    form takes the number and the translation of the title of the page."""
+    by_id = {entry.msgid: entry for entry in catalog if not entry.obsolete}
+    titles: dict[str, str | None] = {}
+    for entry in by_id.values():
+        if not in_summary(entry):
+            continue
+        numbered = NUMBERED.fullmatch(entry.msgid)
+        title = by_id.get(numbered.group(2)) if numbered else None
+        if title is None:
+            titles[entry.msgid] = entry.msgstr if translated(entry) else None
+            continue
+        text = title.msgstr if translated(title) else None
+        titles[title.msgid] = text
+        titles[entry.msgid] = None if text is None else f"{numbered.group(1)}. {text}"
+    return titles
+
+
+def fixed_pieces(source: str, lang: str, terms: Terms, titles: dict[str, str | None]) -> tuple[bool, str | None]:
+    """Whether every piece of `source` has a fixed translation (a label, or a
+    link whose text is the title of a page), and the line made of them: None
+    while one of the titles waits for its translation."""
+    built: list[str | None] = []
+    for piece in source.split(PIECE):
+        bold = BOLD.fullmatch(piece)
+        link = LINK.fullmatch(piece)
+        label = terms.label(bold.group(1) if bold else piece, lang)
+        if label is not None:
+            built.append(f"**{label}**" if bold else label)
+        elif link and link.group(1) in titles:
+            title = titles[link.group(1)]
+            built.append(None if title is None else f"[{title}]({link.group(2)})")
+        else:
+            return False, None
+    return True, None if None in built else PIECE.join(built)  # type: ignore[arg-type]
+
+
+def repeats(catalog: polib.POFile, lang: str, terms: Terms) -> dict[str, str | None]:
+    """The messages made from the table and from other messages: Portuguese ->
+    translation, None while a title it is made from has no translation. The
+    machine never translates them."""
+    titles = page_titles(catalog)
+    made: dict[str, str | None] = {}
+    for entry in catalog:
+        if entry.obsolete:
+            continue
+        numbered = NUMBERED.fullmatch(entry.msgid)
+        if numbered and in_summary(entry) and numbered.group(2) in titles:
+            made[entry.msgid] = titles[entry.msgid]
+            continue
+        fixed, text = fixed_pieces(entry.msgid, lang, terms, titles)
+        if fixed:
+            made[entry.msgid] = text
+    return made
+
+
+def capital(found: str, right: str) -> str:
+    return right[:1].upper() + right[1:] if found[:1].isupper() else right
+
+
+def fix_label(source: str, text: str, lang: str, terms: Terms) -> tuple[str, str | None]:
+    """A line that starts with a label in bold starts with its translation.
+    Returns the text, and the label when the translation has no bold start
+    to put it in."""
+    start = BOLD.match(source)
+    label = terms.label(start.group(1), lang) if start else None
+    if label is None:
+        return text, None
+    found = BOLD.match(text)
+    if found is None:
+        return text, label
+    return f"**{label}**{text[found.end():]}", None
+
+
+def fix_words(source: str, text: str, lang: str, words: list[Word]) -> tuple[str, list[str]]:
+    """The words of the project in `text`, the translation of `source`.
+
+    A correction applies only when the Portuguese has the word and none of
+    the words of `unless`, and never inside code or the address of a link.
+    Returns the text and the right word of each word it still lacks. A
+    phrase of `unless` that holds the word ("placa de rede") is another
+    sense of it, and the right word is not expected for it."""
+    said, _ = protect(source, None)
+    protected, kept = protect(text, None)
+    missing: list[str] = []
+    for word in words:
+        if not word.source.search(said):
+            continue
+        certain = word.unless is None or not word.unless.search(said)
+        if certain:
+            for pattern, right in word.fixes.get(lang, []):
+                protected = pattern.sub(lambda match, right=right: capital(match.group(0), right), protected)
+        elif not word.source.search(word.unless.sub(" ", said)):
+            continue
+        if not word.right[lang].search(protected):
+            missing.append(f'the word "{word.shown[lang]}" for "{word.name}"')
+    restored = restore(protected, kept)
+    return (text if restored is None else restored), missing
+
+
+def fix_links(source: str, text: str, titles: dict[str, str | None]) -> str:
+    """A link whose text is the title of a page says it as the page does.
+    The links are matched by their address, which the translation keeps."""
+    wanted: dict[str, list[str | None]] = {}
+    for label, target in LINK.findall(source):
+        wanted.setdefault(target, []).append(titles.get(label))
+    found: dict[str, list[re.Match[str]]] = {}
+    for match in LINK.finditer(text):
+        found.setdefault(match.group(2), []).append(match)
+    edits: list[tuple[int, int, str]] = []
+    for target, translations in wanted.items():
+        matches = found.get(target, [])
+        if len(matches) != len(translations):
+            continue  # the translation lost or repeated a link: leave it to a reader
+        for match, title in zip(matches, translations):
+            if title is not None and match.group(1) != title:
+                edits.append((match.start(1), match.end(1), title))
+    for start, end, title in sorted(edits, reverse=True):
+        text = text[:start] + title + text[end:]
+    return text
+
+
+def apply_repeats(catalog: polib.POFile, lang: str, terms: Terms) -> list[tuple[polib.POEntry, str]]:
+    """Give every message that repeats its one translation. Returns the
+    messages that still lack a fixed word or label, each with what it lacks."""
+    made = repeats(catalog, lang, terms)
+    ordinary = [
+        entry
+        for entry in catalog
+        if not entry.obsolete and entry.msgid not in made and not CODE_FENCE.match(entry.msgid)
+    ]
+    lacking: list[tuple[polib.POEntry, str]] = []
+    # The words first: the title of a page is a sentence like any other, and
+    # the lines made from it below must take it already corrected.
+    for entry in ordinary:
+        if not translated(entry):
+            continue
+        text, label = fix_label(entry.msgid, entry.msgstr, lang, terms)
+        entry.msgstr, missing = fix_words(entry.msgid, text, lang, terms.words)
+        lacking += [(entry, f'the label "{label}"')] if label else []
+        lacking += [(entry, what) for what in missing]
+    made = repeats(catalog, lang, terms)  # again: a title may have been corrected above
+    for entry in catalog:
+        text = made.get(entry.msgid)
+        if text is None or entry.obsolete:
+            continue
+        entry.msgstr = text
+        if entry.fuzzy:
+            entry.flags.remove("fuzzy")
+        lacking += [(entry, what) for what in fix_words(entry.msgid, text, lang, terms.words)[1]]
+    titles = page_titles(catalog)
+    for entry in ordinary:
+        if translated(entry):
+            entry.msgstr = fix_links(entry.msgid, entry.msgstr, titles)
+    return lacking
+
+
+def report(lang: str, lacking: list[tuple[polib.POEntry, str]]) -> None:
+    for entry, what in lacking:
+        page = entry.occurrences[0][0] if entry.occurrences else "?"
+        print(f"{lang}: {page}: lacks {what}: {' '.join(entry.msgstr.split())[:140]}")
+    if lacking:
+        print(f"{lang}: {len(lacking)} messages lack a fixed word or label; correct them by hand in {lang}.po")
 
 
 # --------------------------------------------------------------------------
@@ -338,6 +653,7 @@ def prepare_strings(catalog: polib.POFile) -> None:
 def sync(check: bool, translate: bool) -> int:
     template = extract()
     glossary = load_glossary()
+    terms = load_terms()
     PO_DIR.mkdir(exist_ok=True)
     missing = 0
     for lang in TARGETS:
@@ -345,12 +661,16 @@ def sync(check: bool, translate: bool) -> int:
         fixes = load_fixes(lang)
         merge(catalog, template)
         prepare_strings(catalog)
-        todo = pending(catalog)
+        # What is made from the table and from other messages is not sent to the machine.
+        made = repeats(catalog, lang, terms)
+        todo = [entry for entry in pending(catalog) if entry.msgid not in made]
         if check:
-            print(f"{lang}: {len(todo)} of {len(catalog)} messages need translation")
-            missing += len(todo)
+            lacking = apply_repeats(catalog, lang, terms)
+            waiting = len(pending(catalog))
+            print(f"{lang}: {waiting} of {len(catalog)} messages need translation")
+            report(lang, lacking)
+            missing += waiting + len(lacking)
             continue
-        failed = 0
         if translate:
             for number, entry in enumerate(todo, 1):
                 print(f"\r{lang}: translating {number}/{len(todo)}", end="", flush=True)
@@ -358,20 +678,19 @@ def sync(check: bool, translate: bool) -> int:
                     result = translate_message(entry.msgid, lang, glossary)
                 except (urllib.error.URLError, TimeoutError, ValueError) as error:
                     print(f"\n{lang}: translation stopped: {error}")
-                    failed += len(todo) - number + 1
                     break
                 if result is None:
-                    failed += 1
                     continue
                 entry.msgstr = apply_fixes(entry.msgid, result, fixes)
                 if entry.fuzzy:
                     entry.flags.remove("fuzzy")
             if todo:
                 print()
-        else:
-            failed = len(todo)
+        lacking = apply_repeats(catalog, lang, terms)
+        failed = len(pending(catalog))
         catalog.save(str(PO_DIR / f"{lang}.po"))
         print(f"{lang}: {len(catalog) - failed} of {len(catalog)} messages translated")
+        report(lang, lacking)
         missing += failed
     if missing:
         print(f"{missing} messages are not translated; they appear in Portuguese.")
