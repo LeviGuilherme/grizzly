@@ -809,7 +809,10 @@ impl Checker<'_> {
         let f = &info.fields[idx];
         // A name of the compiler, for a part of a pool.
         let made = crate::chain::is_made(base) || field.starts_with('#');
-        if info.module != self.module && !f.is_pub && !made {
+        // The modules of the library see the fields of one another.
+        let library = crate::modules::is_std(&self.sigs.modules[self.module].key)
+            && crate::modules::is_std(&self.sigs.modules[info.module].key);
+        if info.module != self.module && !f.is_pub && !made && !library {
             self.diags.push(
                 Diagnostic::new(
                     "E0303",

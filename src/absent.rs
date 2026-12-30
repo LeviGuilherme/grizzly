@@ -16,17 +16,25 @@ use crate::tast::{TExprKind, TFn};
 
 /// Whether the names must be recorded: the program may use what its target
 /// does not have, or leave out a module.
-pub fn may_use(program: &Program, target: Target) -> bool {
+pub fn may_use(program: &Program, sources: &SourceMap, target: Target) -> bool {
     let chooses = |t: &Module| match t {
-        Module::Module(k) => matches!(
-            program.modules[*k].key.as_str(),
-            "std.hardware" | "std.target" | "std.build"
-        ),
+        Module::Module(k) => {
+            let key = program.modules[*k].key.as_str();
+            matches!(key, "std.hardware" | "std.target" | "std.build")
+                || crate::modules::is_chip(key)
+        }
         t => *t == Module::Options,
     };
     // What the library asks of the target leaves nothing out.
     let mut own = program.modules.iter().filter(|m| m.package != STD);
-    target.is_board() || own.any(|m| m.imports.iter().any(|(_, t, _)| chooses(t)))
+    target.is_board()
+        || own.any(|m| {
+            let text = &sources.file(m.file).text;
+            m.imports.iter().any(|(_, t, _)| chooses(t))
+                || ["Critical", "critical", "interrupt("]
+                    .iter()
+                    .any(|w| text.contains(w))
+        })
 }
 
 /// Whether the names must be recorded after all: a condition known while
@@ -104,6 +112,14 @@ impl Left {
             return false;
         }
         let of = |m: &usize| program.modules[*m].file == d.span.file;
+        // An address of one chip may not fit in another.
+        let mut chips = program
+            .modules
+            .iter()
+            .filter(|m| crate::modules::is_chip(&m.key));
+        if of_a_value(d) && chips.any(|m| m.file == d.span.file) {
+            return false;
+        }
         d.code.starts_with("E00") || d.code.starts_with("E01") || !self.modules.iter().any(of)
     }
 }
@@ -223,6 +239,9 @@ fn why(target: Target, module: &str) -> Option<&'static str> {
         (false, "std.hardware") => {
             Some("the operating system does not let a program reach the hardware")
         }
+        (_, chip) if crate::modules::is_chip(chip) && target.name() != chip => {
+            Some("it has the pins and the interrupts of another chip")
+        }
         _ => None,
     }
 }
@@ -281,6 +300,25 @@ pub fn uses(
                     out.push(error(target, "mem.heap", *at, "this target has no operating system").help(
                         "give the collection a capacity, as in `List<u32, 16>`, or an arena over an array",
                     ));
+                    continue;
+                }
+                let of_a_chip = match key.as_str() {
+                    "std.task" => name == "interrupt",
+                    "std.sync" => matches!(name, "Critical" | "critical"),
+                    _ => false,
+                };
+                if of_a_chip && !target.is_board() {
+                    let what = format!("{}.{name}", &key[4..]);
+                    let mut d = error(
+                        target,
+                        &what,
+                        *at,
+                        "the operating system handles the interrupts",
+                    );
+                    if key == "std.sync" {
+                        d = d.help("a `Mutex` protects what tasks share");
+                    }
+                    out.push(d);
                     continue;
                 }
                 let grows = match name {

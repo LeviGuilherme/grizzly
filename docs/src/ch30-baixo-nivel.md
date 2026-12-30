@@ -305,7 +305,7 @@ void main() {
     u8[512] space = {};
     mem.Arena arena = mem.arena(&space);
     Channel<u8, 64> bytes = {};
-    SerialHandler handler = { .uart = serial, .received = bytes.sender() };
+    SerialHandler handler = { .uart = &serial, .received = bytes.sender() };
 
     task.Group workers = task.group_in(arena);
     workers.interrupt(esp32s3.Irq.Uart0, handler);
@@ -465,12 +465,13 @@ u8!hardware.Error first_byte(ref Dma dma) {
 ```
 
 ```console
-error[E0501]: `buffer` is read while a reference to it is still in use
+error[E0501]: `buffer` is read while a reference that changes it is still in use
  --> exemplo.grz:4:16
   |
 4 |     u8 first = buffer[0];
   |                ^^^^^^^^^ `buffer` is read here
-  note: `loan`, on line 3, holds `buffer` for writing until `wait` or `cancel`
+  note: `loan` has been a reference to `buffer` since line 3
+  note: `loan` is used again on line 5
 ```
 
 `hardware.Loan` é um empréstimo ao hardware. Ele guarda a referência de escrita para o buffer, e enquanto existir ninguém mais lê nem altera o buffer. E ele declara `Linear`: não pode ser esquecido, e só termina de duas formas.
@@ -497,7 +498,7 @@ Quem escreve essa função entrega à biblioteca duas coisas: o buffer, e um val
 ```c,grizzly
     pub hardware.Loan receive(ref Self dma, ref u8[] buffer) {
         ...
-        return unsafe hardware.lend(buffer, dma);
+        return unsafe hardware.lend(&buffer, &dma);
     }
 ```
 

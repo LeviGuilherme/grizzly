@@ -1,0 +1,98 @@
+// A wait with a limit lets the other tasks run, and a buffer lent to a
+// transfer comes back when the transfer has ended or stopped.
+// target: esp32s3, atmega328p
+import std.hardware;
+import std.mem;
+import std.sync: Atomic;
+import std.target;
+import std.task;
+import std.time;
+
+// A stack of the ESP32-S3 is larger.
+const u32 SPACE = 800 + target.pointer_bits / 32 * 5000;
+
+// A transfer that the program itself does, a piece each time it is asked.
+struct Slow : hardware.Transfer {
+    u8 left;
+    u8 asked;
+    bool stopped;
+
+    bool done(ref Self slow) {
+        slow.asked += 1;
+        if (slow.left > 0) {
+            slow.left -= 1;
+        }
+        return slow.left == 0;
+    }
+
+    usize count(ref Self slow) {
+        return 7;
+    }
+
+    void stop(ref Self slow) {
+        slow.stopped = true;
+    }
+}
+
+struct Driver {
+    Slow slow;
+
+    hardware.Loan receive(ref Self driver, ref u8[] buffer, u8 pieces) {
+        buffer[0] = pieces;
+        driver.slow = { .left = pieces, .asked = 0, .stopped = false };
+        return unsafe hardware.lend(&buffer, &driver.slow);
+    }
+}
+
+Atomic<bool> ready = {};
+Atomic<u16> beats = {};
+
+struct Late : task.Job {
+    void run(Self _) {
+        for (_ in 0..5) {
+            task.sleep(time.ms(1));
+            _ = beats.add(1);
+        }
+        ready.set(true);
+    }
+}
+
+usize!hardware.Error bytes(ref Driver driver, u8 pieces, time.Duration limit) {
+    u8[8] buffer = {};
+    hardware.Loan loan = driver.receive(&buffer, pieces);
+    usize count = try loan.wait(limit);
+    assert(buffer[0] == pieces);
+    return count;
+}
+
+void main() {
+    // What is already true needs no time, and what never is ends.
+    assert(hardware.wait_until(() => true, time.us(0)));
+    assert(!hardware.wait_until(() => false, time.us(0)));
+    time.Timer before = time.timer(time.ms(3));
+    assert(!hardware.wait_until(() => false, time.ms(3)));
+    before.done();
+
+    // The other tasks run in the meantime, the ones of low priority too.
+    u8[SPACE] space = {};
+    mem.Arena arena = mem.arena(&space);
+    task.Group workers = task.group_in(arena);
+    Late late = {};
+    workers.start_at(task.Priority.Low, late);
+    assert(!hardware.wait_until(() => ready.get(), time.ms(2)));
+    assert(hardware.wait_until(() => ready.get(), time.s(2)));
+    assert(beats.get() == 5);
+    workers.join();
+
+    Driver driver = { .slow = { .left = 0, .asked = 0, .stopped = false } };
+    assert(bytes(&driver, 4, time.ms(100)) is ok n && n == 7);
+    assert(driver.slow.asked == 4 && !driver.slow.stopped);
+    assert(bytes(&driver, 200, time.ms(2)) is err e && e == hardware.Error.Timeout);
+    assert(driver.slow.stopped);
+
+    u8[8] buffer = {};
+    hardware.Loan loan = driver.receive(&buffer, 3);
+    loan.cancel();
+    assert(driver.slow.stopped && driver.slow.asked == 0);
+    buffer[0] = 0;
+}

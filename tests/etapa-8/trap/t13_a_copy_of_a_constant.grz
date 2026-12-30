@@ -1,0 +1,19 @@
+// The DMA does not reach the flash, where the constants are.
+// target: esp32s3
+// expect-trap: contract @ 17
+import esp32s3: Dma;
+import std.hardware;
+import std.time;
+
+const u8[4] NUMBERS = { 1, 2, 3, 4 };
+
+void main() {
+    ref Dma dma = unsafe hardware.at(esp32s3.DMA);
+    u8[4] from = NUMBERS;
+    u8[4] to = {};
+    hardware.Loan loan = dma.copy(from, &to);
+    _ = loan.wait(time.ms(100));
+    assert(to[3] == 4);
+    loan = dma.copy(NUMBERS, &to);
+    loan.cancel();
+}

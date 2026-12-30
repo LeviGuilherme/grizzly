@@ -18,7 +18,7 @@ mod sequences;
 mod sides;
 mod statements;
 mod tasks;
-pub use tasks::work_of;
+pub use tasks::{handler_of, work_of};
 
 use std::collections::HashMap;
 

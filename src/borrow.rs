@@ -62,6 +62,7 @@ pub fn check_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Diags {
     let mut diags = crate::changes::broken(sigs, fns, &given.changes, &locks);
     diags.extend(locks.wrong(sigs, fns, sources));
     diags.extend(crate::depth::wrong(sigs, fns, sources));
+    diags.extend(crate::waits::wrong(sigs, fns, sources));
     for f in fns {
         let again = given.fns.contains_key(&f.id);
         if sigs.concrete_inst(f.id) && !again {
@@ -1633,7 +1634,10 @@ impl Checker<'_> {
                 }
             }
             _ => {
-                let write = matches!(ty, Ty::Slice(_, View::Mut) | Ty::Ref(_, true));
+                let write = matches!(
+                    ty,
+                    Ty::Slice(_, View::Mut) | Ty::Ref(_, true) | Ty::Dyn(_, true)
+                );
                 out.push((path.clone(), write));
             }
         }
@@ -1769,6 +1773,9 @@ impl Checker<'_> {
                         // A write through a slice, or into a temporary. What a
                         // slice parameter's elements hold, the caller holds.
                         self.eval_place_parts(p, &mut st);
+                        if let Some(slice) = sliced(p) {
+                            self.elements(slice, &st, true, *sp);
+                        }
                         // A resource written into an element of a slice ends
                         // the one it replaces, and the block that one owns:
                         // the write changes the collection that keeps the
@@ -1803,6 +1810,7 @@ impl Checker<'_> {
                 }
             }
             Step::Bind(id, it, sp) => {
+                self.elements(it, &st, false, it.span);
                 let held = match place_of(it) {
                     Some(p) if self.holds_refs(&self.f.locals[*id].ty) => self
                         .held_at(&st, &p)
@@ -2660,6 +2668,7 @@ impl Checker<'_> {
             TExprKind::Index { base, idx, .. } => {
                 // An element of a slice: what the slice holds.
                 let held = self.eval(base, st, None);
+                self.elements(base, st, false, e.span);
                 let of = self.memory_of(base, st);
                 self.pending.push(of);
                 self.eval(idx, st, None);
@@ -2713,7 +2722,14 @@ impl Checker<'_> {
                     // data of a list from an allocator: a view of it
                     // borrows the collection, which may free the block
                     // when it grows.
-                    _ => self.slice_storage(base, st, *mutable, e.span),
+                    _ => {
+                        // `split` is what gives two parts that change.
+                        let own = self.sigs.fns[self.f.id].module;
+                        if self.sigs.modules[own].key != "std.slice" {
+                            self.elements(base, st, *mutable, e.span);
+                        }
+                        self.slice_storage(base, st, *mutable, e.span)
+                    }
                 };
                 if let Some((l, h)) = range {
                     let of = self.memory_of(base, st);
@@ -2733,6 +2749,9 @@ impl Checker<'_> {
                 self.index_parts(inner, st);
                 self.access(st, &p, write, e.span, false);
                 let mut h = self.held_at(st, &p);
+                if !write {
+                    h = only_read(h);
+                }
                 h.insert((
                     Vec::new(),
                     Loan {
@@ -2939,7 +2958,7 @@ impl Checker<'_> {
                 if !self.holds_refs(&sig.ret) {
                     return Held::new();
                 }
-                let write = gives_write(&sig.ret);
+                let write = self.gives_write(&sig.ret);
                 held = held
                     .into_iter()
                     .map(|(_, mut l)| {
@@ -3192,6 +3211,33 @@ impl Checker<'_> {
     /// A call: each argument is evaluated, two arguments may not lend the
     /// same place when one of them changes it (FR-012), and the result
     /// refers to everything the reference arguments refer to (FR-016).
+    /// An access to the elements of a slice that the function received: what
+    /// they are belongs to the caller, and the parameter names it here as a
+    /// variable names an array. A reference that another variable took from
+    /// the parameter conflicts with it.
+    fn elements(&mut self, slice: &TExpr, st: &State, write: bool, span: Span) {
+        let Some(p) = place_of(slice).filter(|_| slice.ty.is_slice()) else {
+            return;
+        };
+        if self.f.params.contains(&p.root) {
+            self.through_caller = true;
+            self.access(st, &p, write, span, false);
+            self.through_caller = false;
+        }
+    }
+
+    /// Whether a value of the type changes what it refers to, also through one
+    /// of its fields, as a loan of a buffer does.
+    fn gives_write(&self, ty: &Ty) -> bool {
+        let inner = match ty {
+            Ty::Opt(t) | Ty::Res(t, _) => t,
+            t => t,
+        };
+        let mut parts = Vec::new();
+        self.ref_parts(inner, &mut Vec::new(), &mut parts);
+        parts.iter().any(|(_, write)| *write)
+    }
+
     fn call(
         &mut self,
         fname: &str,
@@ -3267,6 +3313,9 @@ impl Checker<'_> {
                                 held: false,
                             });
                             let mut h = self.held_at(st, &p);
+                            if !write {
+                                h = only_read(h);
+                            }
                             // What two tasks do to one place is for `crossing`.
                             if write && !self.sigs.holds_group(&inner.ty) {
                                 for (_, l) in h.iter().filter(|(_, l)| l.write && !l.external) {
@@ -3322,6 +3371,7 @@ impl Checker<'_> {
                 }
                 _ => {
                     let held = self.eval(a, st, Some(&into));
+                    self.elements(a, st, mode == ParamMode::Ref, a.span);
                     let direct = match (&a.kind, place_of(a)) {
                         (TExprKind::SliceOf { base, mutable, .. }, _) => place_of(base)
                             .filter(|_| matches!(base.ty, Ty::Array(..)))
@@ -3551,7 +3601,7 @@ impl Checker<'_> {
         if matches!(callee, Some(Callee::Fn(f)) if self.is_receive(f)) {
             return self.received(result);
         }
-        let write = gives_write(ret);
+        let write = self.gives_write(ret);
         if self.sigs.holds_group(ret) {
             result.extend(crossing::pool_loans(&self.pool_places(&set), at));
         }
@@ -3787,13 +3837,22 @@ enum Callee {
     Value,
 }
 
-/// Whether a result changes what it refers to.
-fn gives_write(ret: &Ty) -> bool {
-    match ret {
-        Ty::Slice(_, View::Mut) | Ty::Ref(_, true) => true,
-        Ty::Opt(r) => matches!(**r, Ty::Ref(_, true)),
-        _ => false,
+/// The slice whose elements a place is reached through: `xs` in `xs[0].name`.
+fn sliced(e: &TExpr) -> Option<&TExpr> {
+    match &e.kind {
+        TExprKind::Index {
+            base, len: None, ..
+        } => Some(base),
+        TExprKind::Field(b, _) | TExprKind::Index { base: b, .. } => sliced(b),
+        _ => None,
     }
+}
+
+/// What a value lent only to be read refers to: nothing is changed through it.
+fn only_read(held: Held) -> Held {
+    held.into_iter()
+        .map(|(path, l)| (path, Loan { write: false, ..l }))
+        .collect()
 }
 
 /// A local that is a reference to one value: a pointer to a place, as a

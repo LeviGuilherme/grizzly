@@ -144,6 +144,17 @@ static void grz_group_go(grz_group_t *g, void (*run)(void *), const void *env, s
     ((void)(ends), (void)(given),                                                                             \
      grz_group_go(g, run, env, size, align, priority, name, (room) != 0 ? (room) : (declared),                \
                   GRZ_PLACE(file, line)))
+/* The group owns the handler, which `handle` runs at each interrupt `number`
+ * and `over` ends. */
+static void grz_group_handler(grz_group_t *g, void (*handle)(void *), void (*over)(void *), const void *env,
+                              size_t size, uint8_t number, grz_place_t at);
+#define grz_group_handle(g, handle, over, env, size, number, file, line) \
+    grz_group_handler(g, handle, over, env, size, number, GRZ_PLACE(file, line))
+#if defined(GRZ_VECTOR)
+/* The vector of the interrupt `n` runs its handler, which is ready now. */
+static void grz_chip_give(uint8_t n);
+static void grz_chip_mute(uint8_t n, uint8_t line);
+#endif
 static void grz_group_stop(grz_group_t *g);
 static void grz_group_ends(grz_group_t *g, grz_place_t at);
 #define grz_group_join(g, file, line) grz_group_ends(g, GRZ_PLACE(file, line))
@@ -175,6 +186,10 @@ static void grz_guard_two(grz_guard_t *a, grz_guard_t *b, grz_place_t at);
 static void grz_guard_free(grz_guard_t *g);
 #define grz_guard_take(g, file, line) grz_guard_lock(g, GRZ_PLACE(file, line))
 #define grz_guard_both(a, b, file, line) grz_guard_two(a, b, GRZ_PLACE(file, line))
+
+/* A `Critical`: the interrupts are off while a function runs. */
+static inline uint32_t grz_critical_enter(void) { return grz_off(); }
+static void grz_critical_leave(uint32_t were);
 
 /* Nanoseconds since the start of the program. */
 static int64_t grz_now(void);

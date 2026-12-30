@@ -890,6 +890,9 @@ impl FnEmitter<'_> {
             }
             TExprKind::Call(f, args) => {
                 let vals = self.in_order(&args.iter().collect::<Vec<_>>());
+                if self.direct_interrupt(e, &vals) {
+                    return String::new();
+                }
                 // The contract is tested at the call, where a broken one is
                 // the caller's defect (Chapter 12).
                 if !self.sigs.fns[*f].contract.is_empty() {

@@ -78,6 +78,11 @@ typedef int8_t grz_i8;
 #endif
 #if defined(GRZ_BOARD)
 #include "grz_board.h"
+/* The compiler of C knows what these do, also where it may use nothing of a C
+ * library: a copy that nobody reads goes away. */
+#define memcpy(to, from, n) __builtin_memcpy(to, from, n)
+#define memmove(to, from, n) __builtin_memmove(to, from, n)
+#define memset(to, byte, n) __builtin_memset(to, byte, n)
 #else
 #include <stdio.h>
 #include <stdlib.h>

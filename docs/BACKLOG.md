@@ -22,6 +22,22 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_chip_tasks
 - **Description**: With ref C same(ref C c), same(&c).add(3) leaves c as it was, with no error, since references as results exist (v0.5.0). The emitter did not take what a returned reference points to as a place, so it copied the value and changed the copy.
 
+### BUG-081: A buffer lent through a struct that a function returns can still be read
+- **Severity**: high
+- **Epic**: EPIC-008
+- **Status**: in_progress
+- **Found**: 2026-12-30, plan 039, the loan of a buffer to the hardware
+- **Plan**: grizzly_chip_tasks
+- **Description**: With Loan s = lend(&buffer), where Loan is a ref struct with a field u8[], reading buffer[0] while s is still used gives no error, against Chapter 6: the borrow checker took only a slice or a reference as a result that writes, and not a struct with one inside.
+
+### BUG-082: The elements of a slice parameter change while a reference to them is in use
+- **Severity**: high
+- **Epic**: EPIC-008
+- **Status**: in_progress
+- **Found**: 2026-12-30, plan 039, the loan of a buffer to the hardware
+- **Plan**: grizzly_chip_tasks
+- **Description**: Inside a function that receives ref u8[] xs, a view taken from xs did not stop xs[0] = 1, reading xs[0], or giving xs to another function, against Chapter 6; only a value that ends was checked. The same through an array was E0501. Two parts taken directly with &xs[a..b] from a local slice that is itself a view stay as they are.
+
 ## Features
 
 ### FEAT-041: unsafe and std.hardware

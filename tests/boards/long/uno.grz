@@ -1,0 +1,142 @@
+// Ten minutes of tasks that calculate, talk and are interrupted, on the
+// Arduino Uno: every result is checked, and a wrong one is a trap.
+//
+// It is interrupted by what the serial port receives, which never stops:
+//
+// yes | GRIZZLY_BOARD_SUITE=1 grizzly run --target atmega328p tests/boards/long/uno.grz
+import atmega328p: Irq;
+import std.hardware: Reg;
+import std.mem;
+import std.sync: Atomic, Channel, Critical, Receiver, Sender;
+import std.task;
+import std.time;
+
+const u16 SECONDS = 600;
+
+struct Serial {
+    @at(0) Reg<u8> status;
+    @at(1) Reg<u8> control;
+    @at(4) Reg<u16> divider;
+    @at(6) Reg<u8> data;
+}
+
+struct Pair : Zero {
+    u32 whole;
+    u32 half;
+}
+
+Critical<Pair> pair = {};
+Atomic<bool> over = {};
+Atomic<u32> interrupted = {};
+
+// Each byte that comes, "y" and the end of a line in turn.
+struct Tick : task.Handler {
+    ref Serial serial;
+    Sender<u8> output;
+    u8 count;
+
+    void handle(ref Self tick) {
+        u8 byte = tick.serial.data.read();
+        assert(byte == 'y' || byte == '\n');
+        pair.lock(now => {
+            now.whole += 2;
+            now.half += 1;
+        });
+        _ = interrupted.add(1);
+        // One that nobody took is counted again.
+        if (tick.output.try_send(tick.count) is none) {
+            tick.count = wrap(tick.count + 1);
+        }
+    }
+}
+
+struct Worker : task.Job {
+    u16 seed;
+
+    void run(Self worker) {
+        u32 want = work(worker.seed);
+        while (!over.get()) {
+            assert(work(worker.seed) == want);
+            pair.lock(now => {
+                assert(now.whole == now.half * 2);
+                now.whole += 2;
+                now.half += 1;
+            });
+        }
+    }
+}
+
+u32 work(u16 seed) {
+    u32 state = seed;
+    for (i in u8(1)..60) {
+        state = wrap(state * 1_103_515_245 + u32(i));
+        state = state ^ (state / u32(i));
+        state ^= u32(u16.wrap(state) % 1000) << (i % 8);
+    }
+    return state;
+}
+
+// Takes what the handler sends, in order, and passes it on.
+struct Middle : task.Job {
+    Receiver<u8> input;
+    Sender<u8> output;
+
+    void run(Self middle) {
+        u8 next = 0;
+        while (middle.input.receive() is some n) {
+            assert(n == next);
+            next = wrap(next + 1);
+            if (!middle.output.send(n)) {
+                return;
+            }
+        }
+    }
+}
+
+struct Last : task.Job {
+    Receiver<u8> input;
+
+    void run(Self last) {
+        u8 next = 0;
+        while (last.input.receive() is some n) {
+            assert(n == next);
+            next = wrap(next + 1);
+            if (next == 0) {
+                task.sleep(time.ms(2));
+            }
+        }
+    }
+}
+
+void main() {
+    ref Serial serial = unsafe hardware.at(0xC0);
+    serial.divider.write(8);
+    serial.control.write(0b1001_1000);
+    Channel<u8, 4> ticks = {};
+    Channel<u8, 2> line = {};
+    u8[80] few = {};
+    mem.Arena handlers = mem.arena(&few);
+    u8[1120] space = {};
+    mem.Arena arena = mem.arena(&space);
+    Tick tick = { .serial = &serial, .output = ticks.sender(), .count = 0 };
+    Middle middle = { .input = ticks.receiver(), .output = line.sender() };
+    Last last = { .input = line.receiver() };
+    Worker worker = { .seed = 7 };
+    task.Group interrupts = task.group_in(handlers);
+    interrupts.interrupt(Irq.SerialReceived, tick);
+    task.Group workers = task.group_in(arena);
+    workers.start_at(task.Priority.High, middle);
+    workers.start(last);
+    workers.start(worker);
+    // Each second says that it is alive.
+    ref Reg<u8> says = unsafe hardware.at(0xC6);
+    for (_ in 0..SECONDS) {
+        task.sleep(time.s(1));
+        says.write('.');
+    }
+    over.set(true);
+    interrupts.stop();
+    interrupts.join();
+    workers.join();
+    assert(interrupted.get() > SECONDS * u32(1000));
+}

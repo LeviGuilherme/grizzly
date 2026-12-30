@@ -1,0 +1,163 @@
+// Ten minutes of tasks that calculate, talk and are interrupted, on the
+// ESP32-S3: every result is checked, and a wrong one is a trap.
+//
+// GRIZZLY_BOARD_SUITE=1 grizzly run --target esp32s3 tests/boards/long/esp32.grz
+import esp32s3: Irq;
+import std.hardware: Reg;
+import std.io;
+import std.mem;
+import std.sync: Atomic, Channel, Critical, Receiver, Sender;
+import std.task;
+import std.time;
+
+const u32 SECONDS = 600;
+
+struct Software {
+    @at(0) Reg<u32> asks;
+}
+
+// The same register, four bytes after another address.
+struct Next {
+    @at(4) Reg<u32> asks;
+}
+
+struct Pair : Zero {
+    u64 whole;
+    u64 half;
+}
+
+Critical<Pair> pair = {};
+Atomic<bool> over = {};
+const f32 QUARTERS = 0.75;
+const f32 THIRD = 3.0;
+const f32 FINE = 4096.0;
+
+Atomic<u32> rounds = {};
+
+struct Bell : task.Handler {
+    ref Software source;
+    Sender<u32> output;
+    u32 count;
+
+    void handle(ref Self bell) {
+        bell.source.asks.write(0);
+        bell.count += 1;
+        pair.lock(now => {
+            now.whole += 2;
+            now.half += 1;
+        });
+        assert(bell.output.try_send(bell.count) is none);
+    }
+}
+
+// Rings each millisecond, more or less, and waits for the handler.
+struct Ringer : task.Job {
+    ref Next source;
+    Receiver<u32> input;
+
+    void run(Self ringer) {
+        u32 count = 0;
+        while (!over.get()) {
+            ringer.source.asks.write(1);
+            count += 1;
+            assert(ringer.input.receive() is some n && n == count);
+            task.sleep(time.us(300 + u64(count % 7) * 200));
+        }
+        io.println("{} interrupts", count);
+    }
+}
+
+// Numbers of 32 and 64 bits and with a point, in every register.
+struct Worker : task.Job {
+    u32 seed;
+
+    void run(Self worker) {
+        u64 want = work(worker.seed);
+        while (!over.get()) {
+            assert(work(worker.seed) == want);
+            pair.lock(now => {
+                assert(now.whole == now.half * 2);
+                now.whole += 2;
+                now.half += 1;
+            });
+            _ = rounds.add(1);
+        }
+    }
+}
+
+u64 work(u32 seed) {
+    u64 state = seed;
+    f32 near = 1.0;
+    f64 far = 1.0;
+    for (i in 1..200) {
+        state = wrap(state * 6364136223846793005 + u64(i));
+        near = near * QUARTERS + f32(state >> 60) / THIRD;
+        far = far * 0.75 + f64(state >> 50) / 7.0;
+        state ^= u64(near * FINE) ^ u64(far * 65536.0);
+        state = state % 1_000_000_000_007;
+    }
+    return state;
+}
+
+struct Producer : task.Job {
+    Sender<u32> output;
+
+    void run(Self producer) {
+        u32 n = 0;
+        while (!over.get()) {
+            n += 1;
+            if (!producer.output.send(n)) {
+                return;
+            }
+        }
+    }
+}
+
+struct Consumer : task.Job {
+    Receiver<u32> input;
+
+    void run(Self consumer) {
+        u32 last = 0;
+        while (consumer.input.receive() is some n) {
+            last += 1;
+            assert(n == last);
+            if (n % 64 == 0) {
+                task.sleep(time.us(700));
+            }
+        }
+        io.println("{} values", last);
+    }
+}
+
+void main() {
+    ref Software source = unsafe hardware.at(0x600C_0030);
+    ref Next next = unsafe hardware.at(0x600C_002C);
+    Channel<u32, 4> rings = {};
+    Channel<u32, 8> line = {};
+    u8[256] few = {};
+    mem.Arena handlers = mem.arena(&few);
+    u8[40000] space = {};
+    mem.Arena arena = mem.arena(&space);
+    Bell bell = { .source = &source, .output = rings.sender() };
+    Ringer ringer = { .source = &next, .input = rings.receiver() };
+    Producer producer = { .output = line.sender() };
+    Consumer consumer = { .input = line.receiver() };
+    task.Group interrupts = task.group_in(handlers);
+    interrupts.interrupt(Irq.Software0, bell);
+    task.Group workers = task.group_in(arena);
+    workers.start_at(task.Priority.High, ringer);
+    Worker first = { .seed = 7 };
+    Worker second = { .seed = 11 };
+    workers.start(first);
+    workers.start(second);
+    workers.start(producer);
+    workers.start(consumer);
+    for (_ in 0..SECONDS) {
+        task.sleep(time.s(1));
+    }
+    over.set(true);
+    workers.join();
+    interrupts.stop();
+    interrupts.join();
+    io.println("{} rounds, and no wrong result", rounds.get());
+}

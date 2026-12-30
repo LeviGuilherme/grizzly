@@ -1,0 +1,52 @@
+// The DMA of the ESP32-S3 copies while the program does another thing.
+// target: esp32s3
+// expect-stdout:
+// 1 bytes, 1 equal
+// 4095 bytes, 4095 equal
+// 4096 bytes, 4096 equal
+// 20000 bytes, 20000 equal
+// stopped, and used again: 100
+import esp32s3: Dma;
+import std.hardware;
+import std.io;
+import std.time;
+
+const usize MOST = 20_000;
+
+usize arrived(hardware.Loan loan) {
+    if (loan.wait(time.ms(100)) is ok count) {
+        return count;
+    }
+    return 0;
+}
+
+void main() {
+    ref Dma dma = unsafe hardware.at(esp32s3.DMA);
+    u8[MOST] from = {};
+    u8[MOST] to = {};
+    for (i in 0..MOST) {
+        from[i] = u8(i % 251 + 1);
+    }
+    usize[4] sizes = { 1, 4095, 4096, MOST };
+    for (size in sizes) {
+        for (i in 0..MOST) {
+            to[i] = 0;
+        }
+        hardware.Loan loan = dma.copy(from[0..size], &to);
+        usize count = arrived(loan);
+        usize equal = 0;
+        for (i in 0..MOST) {
+            if (to[i] == from[i]) {
+                equal += 1;
+            }
+        }
+        io.println("{} bytes, {} equal", count, equal);
+    }
+    hardware.Loan loan = dma.copy(from, &to);
+    loan.cancel();
+    to[0] = 0;
+    loan = dma.copy(from[0..100], &to);
+    usize count = arrived(loan);
+    assert(to[0] == 1);
+    io.println("stopped, and used again: {}", count);
+}

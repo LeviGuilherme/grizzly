@@ -18,6 +18,43 @@ static inline void grz_chip_on(void) {
     (void)was;
 }
 
+/* Each interrupt that the program handles comes by a line of the processor of
+ * its own, of the first priority. There are eleven: the last one serves all
+ * the ones that come after, which the registers with the state of each source
+ * tell apart. A source with the line 16 goes nowhere. */
+#define GRZ_FREE_LINES 0x6333Eu
+#define GRZ_LAST_LINE 18
+static uint32_t grz_lines; /* the ones in use */
+static void grz_chip_enable(uint32_t lines) {
+    __asm__ volatile("wsr %0, intenable\n\trsync" : : "a"(lines | 1));
+}
+static uint8_t grz_chip_listen(uint8_t n) {
+    uint32_t left = GRZ_FREE_LINES & ~grz_lines;
+    uint8_t line = left ? (uint8_t)__builtin_ctz(left) : GRZ_LAST_LINE;
+    grz_lines |= 1u << line;
+    GRZ_IO(GRZ_LINES + 4u * n) = line;
+    grz_chip_enable(grz_lines);
+    return line;
+}
+static void grz_chip_mute(uint8_t n, uint8_t line) {
+    GRZ_IO(GRZ_LINES + 4u * n) = 16;
+    if (line != GRZ_LAST_LINE) grz_lines &= ~(1u << line);
+    grz_chip_enable(grz_lines);
+}
+static bool grz_chip_asks(uint8_t n, uint8_t line, uint8_t now) {
+    uint32_t asked;
+    __asm__ volatile("rsr %0, interrupt" : "=a"(asked));
+    (void)now;
+    if (!(asked >> line & 1)) return false;
+    return line != GRZ_LAST_LINE || (GRZ_IO(GRZ_LINES + 0x18C + n / 32 * 4) >> n % 32 & 1);
+}
+
+/* Sleeps until an interrupt, and comes back with them off. */
+static __attribute__((unused)) void grz_chip_rest(void) {
+    __asm__ volatile("waiti 0\n    rsil a15, 3" : : : "a15", "memory");
+}
+
+#if defined(GRZ_TIMED)
 static inline uint64_t grz_ticks(void) {
     GRZ_IO(GRZ_TIMER + 4) = 1u << 30;
     while (!(GRZ_IO(GRZ_TIMER + 4) & 1u << 29)) {
@@ -44,22 +81,32 @@ static void grz_chip_alarm(int64_t when) {
     grz_chip_ring(0, at > now + 32 ? at : now + 32);
 }
 /* Ten milliseconds from now. */
-static void grz_chip_slice(void) { grz_chip_ring(1, grz_ticks() + 160000); }
+static __attribute__((unused)) void grz_chip_slice(void) { grz_chip_ring(1, grz_ticks() + 160000); }
+
+/* The interrupts that the library keeps for it. */
+static bool grz_chip_keeps(uint8_t n) { return n == GRZ_TIMER_SOURCE || n == GRZ_TIMER_SOURCE + 1; }
+
+static void grz_time_pass(void);
+static void grz_slice_pass(void);
+#else
+static bool grz_chip_keeps(uint8_t n) { return (void)n, false; }
+#endif
 
 static void grz_chip_start(void) {
     extern unsigned char grz_vectors[];
     __asm__ volatile("wsr %0, vecbase\n\trsync" : : "a"(grz_vectors));
+#if defined(GRZ_TIMED)
     GRZ_IO(GRZ_TIMER) |= 1u << 30;
     grz_first_tick = grz_ticks();
     GRZ_IO(GRZ_LINES + 4 * GRZ_TIMER_SOURCE) = 0;
     GRZ_IO(GRZ_LINES + 4 * (GRZ_TIMER_SOURCE + 1)) = 0;
     GRZ_IO(GRZ_TIMER + 0x64) = 3;
-    __asm__ volatile("wsr %0, intenable\n\trsync" : : "a"(1));
+#endif
+    grz_chip_enable(0);
 }
 
-static void grz_time_pass(void);
-static void grz_slice_pass(void);
 static void grz_interrupted(void);
+static bool grz_handlers_run(uint8_t n);
 
 /* `cause` is 4 for an interrupt, and any other is a fault of the processor. */
 static __attribute__((used, noinline)) void grz_interrupt(uint32_t cause) {
@@ -68,16 +115,20 @@ static __attribute__((used, noinline)) void grz_interrupt(uint32_t cause) {
         grz_board_text("\n");
         grz_board_stop(1);
     }
-    uint32_t rang = GRZ_IO(GRZ_TIMER + 0x70);
+#if defined(GRZ_TIMED)
+    uint32_t rang = GRZ_IO(GRZ_TIMER + 0x70) & 3;
     GRZ_IO(GRZ_TIMER + 0x6C) = rang;
     if (rang & 1) grz_time_pass();
     if (rang & 2) grz_slice_pass();
+#endif
+    grz_handlers_run(0);
     grz_interrupted();
 }
 
 extern unsigned char grz_stack_low[];
 #define grz_chip_low() ((const unsigned char *)grz_stack_low)
 
+#if defined(GRZ_STARTS)
 static void grz_task_begin(void);
 /* What `grz_switch` finds in the stack of a task that never ran. */
 static void *grz_chip_stack(unsigned char *low, size_t room) {
@@ -87,6 +138,7 @@ static void *grz_chip_stack(unsigned char *low, size_t room) {
     at[4] = (uint32_t)(uintptr_t)grz_task_begin;
     return at;
 }
+#endif
 
 /* The table of the vectors: the windows of registers that go to the stack and
  * come back, and the interrupts, which keep in the stack of who was running

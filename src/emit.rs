@@ -12,6 +12,7 @@ mod expressions;
 mod flash;
 mod header;
 mod indirect;
+mod interrupts;
 mod maps;
 mod names;
 mod statements;
@@ -97,21 +98,28 @@ pub fn emit_program(
     sources: &SourceMap,
     tests: bool,
 ) -> (Vec<CFile>, Stacks) {
-    let packed = match crate::target::current().is_board() {
+    let board = crate::target::current().is_board();
+    let mut depth = match board || uses_tasks(sigs) {
+        true => Depth::find(sigs, fns),
+        false => Depth::default(),
+    };
+    if board {
+        sigs.chip.set(chip_uses(sigs, fns, &depth));
+        if !uses_tasks(sigs) {
+            depth = Depth::default();
+        }
+    }
+    let packed = match board {
         true => uses_tasks(sigs),
         false => crate::depth::packed(sigs, fns),
     };
     let live = crate::depth::supervised(sigs, fns);
-    let depth = match uses_tasks(sigs) {
-        true => Depth::find(sigs, fns),
-        false => Depth::default(),
-    };
     let mut files = vec![CFile {
         name: "grz_rt.h".into(),
         text: RUNTIME.to_string(),
     }];
     let target = crate::target::current();
-    files.extend(board::files(target, uses_tasks(sigs)));
+    files.extend(board::files(target, sigs.chip.get(), &sigs.direct.borrow()));
     if uses_tasks(sigs) && !target.is_board() {
         files.extend(runtime_files(packed, live));
     }

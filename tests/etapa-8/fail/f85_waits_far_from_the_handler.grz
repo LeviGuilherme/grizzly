@@ -1,0 +1,95 @@
+// The wait may be several functions away, behind an interface or in a
+// function that the handler was given.
+// target: esp32s3
+// expect-errors: 6
+// expect-error: E0803 @ 61
+// expect-error: E0803 @ 62
+// expect-error: E0803 @ 63
+// expect-error: E0803 @ 64
+// expect-error: E0803 @ 67
+// expect-error: E0803 @ 74
+import esp32s3: Irq;
+import std.mem;
+import std.sync: Channel, Mutex, Receiver, Sender;
+import std.task;
+import std.time;
+
+Mutex<u32> kept = {};
+
+interface Told {
+    void tell(ref Self told);
+}
+
+struct Slow : Told {
+    u8 times;
+
+    void tell(ref Self slow) {
+        slow.times += 1;
+        far(slow.times);
+    }
+}
+
+struct Quick : Told {
+    u8 times;
+
+    void tell(ref Self quick) {
+        quick.times += 1;
+    }
+}
+
+void far(u8 n) {
+    farther(n);
+}
+
+void farther(u8 n) {
+    task.sleep(time.ms(n));
+}
+
+struct Deep : task.Handler {
+    Sender<u8> output;
+    Receiver<u8> input;
+    void fn(u8) next;
+    Slow slow;
+    Quick quick;
+
+    void handle(ref Self deep) {
+        // These never wait.
+        _ = deep.output.try_send(1);
+        _ = deep.input.try_receive();
+        deep.quick.tell();
+        // These may.
+        far(1);
+        deep.next(2);
+        deep.slow.tell();
+        kept.lock(total => {
+            total += 1;
+        });
+        select {
+            case deep.input.receive() is some _ {
+                deep.quick.tell();
+            } else {
+                deep.quick.tell();
+            }
+        }
+        task.yield();
+    }
+}
+
+void main() {
+    u8[512] space = {};
+    mem.Arena arena = mem.arena(&space);
+    Channel<u8, 1> line = {};
+    Deep deep = {
+        .output = line.sender(),
+        .input = line.receiver(),
+        .next = n => far(n),
+        .slow = { .times = 0 },
+        .quick = { .times = 0 },
+    };
+    task.Group interrupts = task.group_in(arena);
+    interrupts.interrupt(Irq.Software0, deep);
+    interrupts.stop();
+    interrupts.join();
+    while (true) {
+    }
+}

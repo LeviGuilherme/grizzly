@@ -21,14 +21,42 @@ pub fn work_of(sigs: &Sigs, ty: &Ty) -> Option<usize> {
     }
 }
 
+/// The function that a handler of interrupts runs.
+pub fn handler_of(sigs: &Sigs, ty: &Ty) -> Option<usize> {
+    matches!(ty, Ty::Struct(_) | Ty::Enum(_))
+        .then(|| sigs.method_of(ty, "handle"))
+        .flatten()
+}
+
 impl Checker<'_> {
     /// A call of one of these functions.
     pub(super) fn task_call(&mut self, f: TaskFn, name: &str, args: &[Expr], span: Span) -> TExpr {
         let group = || param("group", Ty::Int(IntTy::Usize), ParamMode::Value);
+        let bytes = |n| {
+            param(
+                n,
+                Ty::Slice(Box::new(Ty::Int(IntTy::U8)), View::Const),
+                ParamMode::Value,
+            )
+        };
         let time = |n| param(n, Ty::Int(IntTy::U64), ParamMode::Value);
         let (params, ret) = match f {
             TaskFn::Select | TaskFn::Sent => unreachable!("written by `select`"),
             TaskFn::Start => return self.task_start(args, span),
+            TaskFn::Interrupt => return self.task_interrupt(args, span),
+            TaskFn::Enter => (vec![], Ty::Int(IntTy::U32)),
+            TaskFn::Exit => (
+                vec![param("were", Ty::Int(IntTy::U32), ParamMode::Value)],
+                Ty::Void,
+            ),
+            TaskFn::Watch => (
+                vec![param("step", Ty::Int(IntTy::U8), ParamMode::Value)],
+                Ty::Void,
+            ),
+            TaskFn::Feed | TaskFn::Fence => (vec![], Ty::Void),
+            TaskFn::DmaReaches => (vec![bytes("bytes")], Ty::Bool),
+            TaskFn::DmaLink => (vec![bytes("from"), bytes("to")], Ty::Int(IntTy::U32)),
+            TaskFn::DmaCount => (vec![], Ty::Int(IntTy::Usize)),
             TaskFn::Open | TaskFn::Send | TaskFn::Receive => {
                 return self.chan_call(f, args, span);
             }
@@ -110,6 +138,29 @@ impl Checker<'_> {
         };
         let all = Builtin::Task(TaskFn::Atomic(op));
         self.builtin(all, "mem.atomic", &params, ret, args, span)
+    }
+
+    /// `mem.task_interrupt(group, handler, number)`: the group owns the
+    /// handler.
+    fn task_interrupt(&mut self, args: &[Expr], span: Span) -> TExpr {
+        let [group, handler, number] = args else {
+            unreachable!("only the library calls `mem.task_interrupt`")
+        };
+        let group = self.expr(group, Some(&Ty::Int(IntTy::Usize)));
+        let handler = self.expr(handler, None);
+        let handler = self.consume(handler);
+        let number = self.expr(number, Some(&Ty::Int(IntTy::U8)));
+        if [&group, &handler, &number].iter().any(|t| t.ty.is_error()) {
+            return error_expr(span);
+        }
+        texpr(
+            TExprKind::Builtin(
+                Builtin::Task(TaskFn::Interrupt),
+                vec![group, handler, number],
+            ),
+            Ty::Void,
+            span,
+        )
     }
 
     /// `mem.task_start(group, work, priority)`: `work` is a closure with no

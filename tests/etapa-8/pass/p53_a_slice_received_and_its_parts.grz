@@ -1,0 +1,65 @@
+// The parts of a slice that a function received, each one until its last use
+// (BUG-082).
+// expect-stdout:
+// 1 2 3 4 5
+// 97 98 99 and 5 left
+// 15
+import std.io;
+
+void quick(ref i32[] xs) {
+    if (xs.len() < 2) {
+        return;
+    }
+    i32 pivot = xs[xs.len() / 2];
+    usize i = 0;
+    usize j = xs.len() - 1;
+    while (true) {
+        while (xs[i] < pivot) {
+            i += 1;
+        }
+        while (xs[j] > pivot) {
+            j -= 1;
+        }
+        if (i >= j) {
+            break;
+        }
+        i32 kept = xs[i];
+        xs[i] = xs[j];
+        xs[j] = kept;
+        i += 1;
+        j -= 1;
+    }
+    quick(&xs[0..i]);
+    quick(&xs[i..xs.len()]);
+}
+
+usize fill(ref u8[] out, str text) {
+    u8[] rest = out;
+    for (byte in text) {
+        rest[0] = byte;
+        rest = &rest[1..rest.len()];
+    }
+    usize left = rest.len();
+    assert(out[0] == text[0]);
+    return left;
+}
+
+i32 sum(ref i32[] xs) {
+    const i32[] all = xs[0..xs.len()];
+    i32 total = 0;
+    for (x in all) {
+        total += x + xs[0] - all[0];
+    }
+    xs[0] = total;
+    return xs[0];
+}
+
+void main() {
+    i32[5] xs = { 5, 3, 1, 4, 2 };
+    quick(&xs);
+    io.println("{} {} {} {} {}", xs[0], xs[1], xs[2], xs[3], xs[4]);
+    u8[8] out = {};
+    usize left = fill(&out, "abc");
+    io.println("{} {} {} and {} left", out[0], out[1], out[2], left);
+    io.println("{}", sum(&xs));
+}

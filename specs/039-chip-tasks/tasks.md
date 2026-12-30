@@ -24,16 +24,16 @@
 - [x] T015 `heartbeat`, and the cases of stage 7 on the ESP32-S3 (SC-001, SC-002)
 
 ## Phase 4: Interrupts (M4)
-- [ ] T016 Cases of rules 9, 10 and 16 to 21, seen failing
-- [ ] T017 `src/std/esp32s3.grz`, `src/std/atmega328p.grz`: `Irq`, `Gpio`, `Watchdog`, `Dma` (rules 9, 10)
-- [ ] T018 `src/std/task.grz`, `src/rt/`: `Handler` and `interrupt` (rules 16 to 18)
-- [ ] T019 `src/check/`, `src/changes.rs`: what may wait, and `E0803` (rule 19)
-- [ ] T020 `src/std/sync.grz`: `Critical`, and `Atomic` on both chips (rules 20, 21)
-- [ ] T021 The echo by interrupt, its size on the Uno and the long run (SC-001, SC-003, SC-004)
+- [x] T016 Cases of rules 9, 10 and 16 to 21, seen failing
+- [x] T017 `src/std/esp32s3.grz`, `src/std/atmega328p.grz`: `Irq`, `Gpio`, `Watchdog`, `Dma` (rules 9, 10)
+- [x] T018 `src/std/task.grz`, `src/rt/`: `Handler` and `interrupt` (rules 16 to 18)
+- [x] T019 `src/check/`, `src/changes.rs`: what may wait, and `E0803` (rule 19)
+- [x] T020 `src/std/sync.grz`: `Critical`, and `Atomic` on both chips (rules 20, 21)
+- [x] T021 The echo by interrupt, its size on the Uno and the long run (SC-001, SC-003, SC-004)
 
 ## Phase 5: Waits and lent memory (M5)
-- [ ] T022 Cases of rules 22 to 24, seen failing
-- [ ] T023 `src/std/hardware.grz`: `wait_until`, `Transfer`, `Loan`, `lend`
+- [x] T022 Cases of rules 22 to 24, seen failing
+- [x] T023 `src/std/hardware.grz`: `wait_until`, `Transfer`, `Loan`, `lend`
 
 ## Phase 6: Traps (M6)
 - [ ] T024 Cases of rules 25 to 28, seen failing

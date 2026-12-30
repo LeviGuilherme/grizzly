@@ -6,6 +6,7 @@ use std::cell::RefCell;
 use std::fmt::Write;
 
 use super::CFile;
+use crate::sigs::{ChipUses, Direct};
 use crate::target::Target;
 
 /// The start of the chip, its trap and its serial port.
@@ -42,9 +43,23 @@ pub(super) fn macros(target: Target) -> &'static str {
     }
 }
 
-/// The files of a chip. `tasks` when the program has some, or waits: then the
-/// start has the vectors of the interrupts, and the scheduler is there.
-pub(super) fn files(target: Target, tasks: bool) -> Vec<CFile> {
+/// The macros of what the program uses: only that of the runtime goes to the
+/// chip.
+pub(super) fn uses_of(uses: ChipUses) -> String {
+    let all = [
+        (uses.tasks, "#define GRZ_TASKS 1\n"),
+        (uses.starts, "#define GRZ_STARTS 1\n"),
+        (uses.timed, "#define GRZ_TIMED 1\n"),
+        (uses.direct, "#define GRZ_VECTOR 1\n"),
+        (uses.late, "#define GRZ_LATE 1\n"),
+        (uses.watch, "#define GRZ_WATCH 1\n"),
+    ];
+    all.iter().filter(|u| u.0).map(|u| u.1).collect()
+}
+
+/// The files of a chip. When the program has tasks, or waits, the start has
+/// the vectors of the interrupts, and the scheduler is there.
+pub(super) fn files(target: Target, uses: ChipUses, direct: &[Direct]) -> Vec<CFile> {
     let (start, memory, chip) = match target {
         Target::Host => return Vec::new(),
         Target::Esp32s3 => (
@@ -62,14 +77,17 @@ pub(super) fn files(target: Target, tasks: bool) -> Vec<CFile> {
         name: name.into(),
         text: text.into(),
     };
-    let with = if tasks { "#define GRZ_TASKS 1\n" } else { "" };
+    let mut with = uses_of(uses);
+    if uses.direct {
+        with += &super::interrupts::vectors(direct, uses.timed);
+    }
     let mut out = vec![
         file("grz_board.h", include_str!("../rt/grz_board.h")),
         file("grz_decimal.h", include_str!("../rt/grz_decimal.h")),
         file(BOARD, &format!("{with}{}{start}", macros(target))),
         file(BOARD_MEMORY, memory),
     ];
-    if tasks {
+    if uses.tasks {
         let scheduler = include_str!("../rt/grz_sched_board.c");
         out.extend([
             file("grz_sched.h", include_str!("../rt/grz_sched_board.h")),

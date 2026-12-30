@@ -171,3 +171,54 @@ void *memchr(const void *s, int byte, size_t n) {
     }
     return NULL;
 }
+
+/* The lists of the DMA (Chapter 30): each part has at most 4095 bytes. */
+#define GRZ_PARTS 21
+#define GRZ_PART 4095u
+typedef struct {
+    volatile uint32_t what; /* the size, the bytes, the end and the owner */
+    void *bytes;
+    void *next;
+} grz_dma_part_t;
+static struct {
+    grz_dma_part_t from[GRZ_PARTS];
+    uint32_t space;
+    grz_dma_part_t to[GRZ_PARTS];
+} grz_dma;
+_Static_assert(offsetof(__typeof__(grz_dma), to) == 256, "where the second list is");
+
+bool grz_dma_reaches(const void *p, size_t n) {
+    uintptr_t at = (uintptr_t)p;
+    return at >= 0x3FC88000u && at < 0x3FD00000u && n <= 0x3FD00000u - at;
+}
+
+uint32_t grz_dma_link(const void *from, size_t n, void *to) {
+    const uint8_t *a = from;
+    uint8_t *b = to;
+    size_t i = 0;
+    do {
+        uint32_t part = n < GRZ_PART ? (uint32_t)n : GRZ_PART;
+        n -= part;
+        void *next = n == 0 ? NULL : &grz_dma.from[i + 1];
+        grz_dma.from[i].what = part | part << 12 | (uint32_t)(n == 0) << 30 | 1u << 31;
+        grz_dma.from[i].bytes = (void *)(uintptr_t)a;
+        grz_dma.from[i].next = next;
+        grz_dma.to[i].what = part | 1u << 31;
+        grz_dma.to[i].bytes = b;
+        grz_dma.to[i].next = n == 0 ? NULL : &grz_dma.to[i + 1];
+        a += part;
+        b += part;
+        i++;
+    } while (n != 0);
+    grz_chip_fence();
+    return (uint32_t)(uintptr_t)&grz_dma;
+}
+
+/* The DMA gives a part back with the bytes that it wrote there. */
+size_t grz_dma_count(void) {
+    size_t n = 0;
+    for (const grz_dma_part_t *p = grz_dma.to; p != NULL && p->what >> 31 == 0; p = p->next) {
+        n += p->what >> 12 & 0xFFFu;
+    }
+    return n;
+}

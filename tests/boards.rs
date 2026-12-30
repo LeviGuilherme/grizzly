@@ -4,7 +4,7 @@
 use std::io::{Read, Write};
 use std::path::Path;
 use std::process::{Command, Stdio};
-use std::sync::mpsc;
+use std::sync::mpsc::{self, RecvTimeoutError};
 use std::time::{Duration, Instant};
 
 use grizzly::boards::image::Elf;
@@ -120,6 +120,13 @@ fn has_board(target: &str) -> bool {
 /// Runs a program that never ends, until its serial port has sent `want`
 /// after receiving `sent`.
 fn talks(args: &[&str], sent: &str, want: &str) {
+    talks_every(args, sent, want, Duration::from_secs(120));
+}
+
+/// The same, sending again after each `pause` with no answer: the emulator
+/// tells of a byte when it comes, and not of the ones that came before the
+/// program asked for the interrupt.
+fn talks_every(args: &[&str], sent: &str, want: &str, pause: Duration) {
     let mut start = Command::new(env!("CARGO_BIN_EXE_grizzly"));
     // A group of its own, to stop the emulator with the command, as Ctrl+C.
     #[cfg(unix)]
@@ -149,8 +156,13 @@ fn talks(args: &[&str], sent: &str, want: &str) {
     let text = |got: &[u8]| String::from_utf8_lossy(got).replace('\r', "");
     let end = Instant::now() + Duration::from_secs(120);
     while !text(&got).contains(want) {
-        match told.recv_timeout(end.saturating_duration_since(Instant::now())) {
+        let left = end.saturating_duration_since(Instant::now());
+        match told.recv_timeout(left.min(pause)) {
             Ok(more) => got.extend(more),
+            Err(RecvTimeoutError::Timeout) if left > pause => {
+                let _ = input.write_all(sent.as_bytes());
+                let _ = input.flush();
+            }
             Err(_) => break,
         }
     }
@@ -209,6 +221,51 @@ fn the_driver_is_the_one_of_the_book() {
         inside.contains("pub void write") && uart.contains(inside)
     });
     assert_eq!(steps.count(), 2);
+}
+
+const ECHO: &str = "tests/etapa-8/build/b03_echo_by_interrupt";
+
+/// The echo by interrupt of Chapter 30 answers what is typed.
+#[test]
+fn the_echo_by_interrupt_of_chapter_30_answers() {
+    if !has_board("esp32s3") {
+        return;
+    }
+    let pause = Duration::from_secs(2);
+    talks_every(&[ECHO], "ol\u{e1}\n", "ol\u{e1}\n", pause);
+    talks_every(&["--release", ECHO], "abc", "abc", pause);
+}
+
+/// Its handler, its `main` and what the driver gains are the ones of the
+/// chapter.
+#[test]
+fn the_echo_by_interrupt_is_the_one_of_the_book() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let read = |p: &str| {
+        std::fs::read_to_string(root.join(p))
+            .unwrap()
+            .replace("\r\n", "\n")
+    };
+    let book = read("docs/src/ch30-baixo-nivel.md");
+    let mine = |file: &str| read(&format!("{ECHO}/src/{file}.grz"));
+    let main = mine("main");
+    let handler = main.find("struct SerialHandler").expect("the handler");
+    let start = main.find("void main() {").expect("`main`");
+    let uart = mine("uart");
+    let types = uart.find("@as(u32)").expect("the registers");
+    let init = uart.find("\n    pub void init").expect("`init`");
+    let rx = uart.find("    pub void enable_rx").expect("the methods");
+    let write = uart.find("\n    pub void write(").expect("`write`");
+    for text in [
+        &main[handler..start - 1],
+        &main[start..],
+        &format!("{}}}\n", &uart[types..init]),
+        &uart[rx..write],
+    ] {
+        assert!(book.contains(&format!("```c,grizzly\n{text}```")), "{text}");
+    }
+    let line = "pub const usize GPIO = esp32s3.GPIO;";
+    assert!(book.contains(line) && mine("board").contains(line));
 }
 
 const HEARTBEAT: &str = "tests/etapa-8/build/b02_heartbeat";
@@ -306,6 +363,9 @@ fn constants_read_by_position_stay_in_program_memory() {
     assert!(!c("esp32s3").contains("GRZ_FLASH grz_arr"));
 }
 
+/// The vectors of a program in C with the function of the 18th.
+const VECTOR_18: &str = "-DGRZ_VECTORS=\"    .rept 17\\n    jmp 2f\\n    .endr\\n    jmp __vector_18\\n    .rept 7\\n    jmp 2f\\n    .endr\\n\"";
+
 /// The program memory of one of the programs of `tests/boards/uno` written
 /// in C, with the flags, the start and the linker of a Grizzly program.
 fn size_in_c(name: &str, dir: &Path) -> u64 {
@@ -318,6 +378,11 @@ fn size_in_c(name: &str, dir: &Path) -> u64 {
     };
     let program = root.join(format!("tests/boards/uno/{name}.c"));
     let objects = [(program, "c.o"), (boards.join("atmega328p.c"), "start.o")];
+    // The program by interrupt has the function of one of them.
+    let vectors = match name {
+        "echo_irq" => &[VECTOR_18][..],
+        _ => &[],
+    };
     let objects = objects.map(|(source, object)| {
         let object = dir.join(object);
         done(
@@ -325,6 +390,7 @@ fn size_in_c(name: &str, dir: &Path) -> u64 {
                 .args(grizzly::boards::flags(Target::Atmega328p, true))
                 .args(["-Wall", "-DGRZ_BOARD=1", "-DGRZ_SMALL=1", "-I"])
                 .arg(root.join("src/rt"))
+                .args(vectors)
                 .arg("-c")
                 .arg(source)
                 .arg("-o")
@@ -355,7 +421,7 @@ fn blink_and_echo_are_near_the_size_of_c() {
     }
     let dir = std::env::temp_dir().join(format!("grizzly-uno-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    for name in ["blink", "echo"] {
+    for name in ["blink", "echo", "echo_irq"] {
         let program = format!("tests/boards/uno/{name}.grz");
         let out = dir.join("grizzly.elf");
         let out = out.to_str().unwrap();
@@ -374,12 +440,19 @@ fn blink_and_echo_are_near_the_size_of_c() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
-/// The echo answers in the emulator of the Uno.
+/// The echo answers in the emulator of the Uno, and the one by interrupt.
 #[test]
 fn the_echo_of_the_uno_answers() {
     if !has_board("atmega328p") {
         return;
     }
+    let by_interrupt = "tests/boards/uno/echo_irq.grz";
+    talks(&["--target", "atmega328p", by_interrupt], "abc", "abc");
+    talks(
+        &["--target", "atmega328p", "--release", by_interrupt],
+        "abc",
+        "abc",
+    );
     talks(
         &["--target", "atmega328p", "tests/boards/uno/echo.grz"],
         "ol\u{e1}\n",

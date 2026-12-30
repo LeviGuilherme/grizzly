@@ -1691,7 +1691,7 @@ fn compile_saving(
     let mut load_diags = Diags::default();
     let program =
         modules::load_package(entry, graph, sources, &mut load_diags).map_err(Failure::Io)?;
-    let mut absent = crate::absent::may_use(&program, graph.target);
+    let mut absent = crate::absent::may_use(&program, sources, graph.target);
     let served = crate::names::is_on();
     if absent && !served {
         crate::names::start_for_checks();

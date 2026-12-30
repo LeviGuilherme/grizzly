@@ -1,8 +1,10 @@
 //! The C of the tasks (Chapters 25 and 26): the calls of the runtime in
 //! `src/rt/grz_sched.c`, and the function each task runs.
 
+use super::interrupts::{handler_fns, handler_names};
 use super::*;
 use crate::depth::Depth;
+use crate::sigs::ChipUses;
 use std::collections::BTreeMap;
 
 /// The C file of the runtime, compiled on its own: it needs more of the
@@ -13,10 +15,67 @@ const HEADER: &str = include_str!("../rt/grz_sched.h");
 const SOURCE: &str = include_str!("../rt/grz_sched.c");
 const OUTSIDE: &str = include_str!("../rt/grz_out.h");
 
-/// Whether the program loads `std.task`, `std.sync` or `std.time`.
+/// Whether the program loads `std.task`, `std.sync` or `std.time`. On a chip,
+/// whether it uses something of them: the module of the chip loads them too.
 pub(super) fn uses_tasks(sigs: &Sigs) -> bool {
+    if crate::target::current().is_board() {
+        return sigs.chip.get().tasks;
+    }
     let of = |m: &str| matches!(m, "std.task" | "std.sync" | "std.time");
     sigs.modules.iter().any(|m| of(&m.key))
+}
+
+/// What a program for a chip uses of the tasks: what `main` reaches, also
+/// through the tasks and the handlers it gives to its groups.
+pub(super) fn chip_uses(sigs: &Sigs, fns: &[TFn], depth: &Depth) -> ChipUses {
+    let by_id: std::collections::HashMap<usize, &TFn> = fns.iter().map(|f| (f.id, f)).collect();
+    let mut out = ChipUses::default();
+    let mut seen = HashSet::new();
+    let mut next: Vec<usize> = sigs.main_fn.into_iter().collect();
+    while let Some(id) = next.pop() {
+        let Some(f) = by_id.get(&id).filter(|_| seen.insert(id)) else {
+            continue;
+        };
+        next.extend(depth.calls(id));
+        let mut see = |e: &TExpr| {
+            let TExprKind::Builtin(Builtin::Task(t), args) = &e.kind else {
+                return;
+            };
+            match t {
+                TaskFn::Watch => out.watch = true,
+                TaskFn::Feed | TaskFn::Atomic(AtomicOp::Read | AtomicOp::Write) => {}
+                TaskFn::Fence | TaskFn::DmaReaches | TaskFn::DmaLink | TaskFn::DmaCount => {}
+                _ => out.tasks = true,
+            }
+            match t {
+                TaskFn::Start => {
+                    (out.starts, out.timed) = (true, true);
+                    next.extend(crate::check::work_of(sigs, &args[1].ty));
+                }
+                TaskFn::Interrupt => next.extend(crate::check::handler_of(sigs, &args[1].ty)),
+                TaskFn::Stop | TaskFn::Join | TaskFn::Stopping => out.ends = true,
+                TaskFn::Now | TaskFn::Tick | TaskFn::Sleep => out.timed = true,
+                TaskFn::Select => {
+                    let time = |a: &[TExpr; 3]| matches!(a[0].ty, Ty::Int(k) if k != IntTy::Usize);
+                    out.timed |= args.as_chunks::<3>().0.iter().any(time);
+                }
+                _ => {}
+            }
+        };
+        each_expr(&f.body, &mut see);
+        if let Some(c) = &f.contract {
+            see(c);
+        }
+    }
+    let reached: Vec<&TFn> = seen
+        .iter()
+        .filter_map(|id| by_id.get(id).copied())
+        .collect();
+    let direct = interrupts::direct(sigs, &reached, depth, out);
+    out.direct = !direct.is_empty();
+    out.late = direct.len() == 1 && !out.timed;
+    *sigs.direct.borrow_mut() = direct;
+    out
 }
 
 /// The scheduler. `packed` when a stack of the program does not grow, and
@@ -249,6 +308,7 @@ pub(super) fn run_fns(sigs: &Sigs, fns: &[TFn]) -> String {
     }
     let works = works(fns);
     let mut out = ends_fns(sigs, fns, &works);
+    out += &handler_fns(sigs, fns);
     for ty in works {
         let body = match is_closure(sigs, &ty) {
             Some(id) => {
@@ -518,6 +578,8 @@ impl FnEmitter<'_> {
                 ));
                 return None;
             }
+            // Nothing asks for the group.
+            TaskFn::GroupIn if self.sigs.chip.get().direct => return Some("(size_t)0".into()),
             TaskFn::GroupIn => {
                 let a = self.temp(&args[0].ty, &vals[0]);
                 return Some(format!(
@@ -550,6 +612,37 @@ impl FnEmitter<'_> {
                     vals[2]
                 )
             }
+            // The call of the library has nothing left to do, and is not made.
+            TaskFn::Interrupt if self.sigs.chip.get().direct => return None,
+            TaskFn::Interrupt => {
+                let ty = &args[1].ty;
+                let handler = self.temp(ty, &vals[1]);
+                let (handle, over) = handler_names(self.sigs, ty);
+                let over = match self.sigs.is_resource(ty) {
+                    true => over,
+                    false => "NULL".into(),
+                };
+                format!(
+                    "grz_group_handle({}, {handle}, {over}, &{handler}, sizeof {handler}, {}, {loc})",
+                    group(&vals[0]),
+                    vals[2]
+                )
+            }
+            TaskFn::Enter => return Some("grz_critical_enter()".into()),
+            TaskFn::Exit => format!("grz_critical_leave({})", vals[0]),
+            TaskFn::Watch => format!("grz_chip_watch({})", vals[0]),
+            TaskFn::Feed => "grz_chip_watch_feed()".into(),
+            TaskFn::Fence => "grz_chip_fence()".into(),
+            TaskFn::DmaReaches => {
+                return Some(format!("grz_dma_reaches({0}.ptr, {0}.len)", vals[0]));
+            }
+            TaskFn::DmaLink => {
+                return Some(format!(
+                    "grz_dma_link({0}.ptr, {0}.len, {1}.ptr)",
+                    vals[0], vals[1]
+                ));
+            }
+            TaskFn::DmaCount => return Some("grz_dma_count()".into()),
             TaskFn::Open => {
                 let TExprKind::Borrow(data) = &args[1].kind else {
                     unreachable!("a channel lends its data")

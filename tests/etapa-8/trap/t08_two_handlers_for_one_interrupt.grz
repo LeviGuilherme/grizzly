@@ -1,0 +1,33 @@
+// target: esp32s3
+// expect-trap: contract @ 30
+import esp32s3: Irq;
+import std.mem;
+import std.sync: Atomic;
+import std.task;
+
+Atomic<u32> calls = {};
+
+struct Counter : task.Handler {
+    u32 step;
+
+    void handle(ref Self counter) {
+        _ = calls.add(counter.step);
+    }
+}
+
+void main() {
+    u8[512] space = {};
+    mem.Arena arena = mem.arena(&space);
+    Counter one = { .step = 1 };
+    Counter two = one;
+    Counter three = one;
+    task.Group first = task.group_in(arena);
+    first.interrupt(Irq.Uart1, one);
+    first.stop();
+    first.join();
+    task.Group second = task.group_in(arena);
+    second.interrupt(Irq.Uart1, two);
+    second.interrupt(Irq.Uart1, three);
+    second.stop();
+    second.join();
+}

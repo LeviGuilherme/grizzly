@@ -1,0 +1,39 @@
+// target: esp32s3, atmega328p
+// expect-errors: 1
+// expect-error: E0803 @ 12
+import std.mem;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+
+struct Ring : task.Handler {
+    Sender<u8> output;
+
+    void handle(ref Self ring) {
+        _ = ring.output.send(1);
+    }
+}
+
+enum Line : u8 {
+    First = 1,
+}
+
+extend Line : task.Interrupt {
+    u8 number(Self line) {
+        return u8(line);
+    }
+}
+
+void main() {
+    u8[256] space = {};
+    mem.Arena arena = mem.arena(&space);
+    Channel<u8, 1> line = {};
+    Receiver<u8> input = line.receiver();
+    Ring ring = { .output = line.sender() };
+    task.Group interrupts = task.group_in(arena);
+    interrupts.interrupt(Line.First, ring);
+    _ = input.receive();
+    interrupts.stop();
+    interrupts.join();
+    while (true) {
+    }
+}

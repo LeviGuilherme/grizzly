@@ -425,6 +425,25 @@ pub enum TaskFn {
     /// `mem.atomic_get(value)` and the others: the first argument is the
     /// place, by reference.
     Atomic(AtomicOp),
+    /// `mem.task_interrupt(group, handler, number)`: the group owns the
+    /// handler, which runs at each interrupt with that number (Chapter 30).
+    Interrupt,
+    /// `mem.critical_enter()`: turns the interrupts off, and gives how they
+    /// were for `mem.critical_leave`.
+    Enter,
+    Exit,
+    /// `mem.watch(step)` and `mem.watch_feed()`: the watchdog of the Uno,
+    /// which only some instructions change.
+    Watch,
+    Feed,
+    /// `mem.hardware_fence()`: what the program wrote is in the memory before
+    /// it, and what the hardware wrote is read after it.
+    Fence,
+    /// `mem.dma_reaches(bytes)`, `mem.dma_link(from, to)` and
+    /// `mem.dma_count()`: the lists that the DMA of the ESP32-S3 reads.
+    DmaReaches,
+    DmaLink,
+    DmaCount,
 }
 
 /// One operation on the value of an `Atomic` (Chapter 26).
@@ -452,6 +471,15 @@ impl TaskFn {
             "task_supervised" => TaskFn::Supervised,
             "task_failed" => TaskFn::Failed,
             "task_start" => TaskFn::Start,
+            "task_interrupt" => TaskFn::Interrupt,
+            "critical_enter" => TaskFn::Enter,
+            "critical_leave" => TaskFn::Exit,
+            "watch" => TaskFn::Watch,
+            "watch_feed" => TaskFn::Feed,
+            "hardware_fence" => TaskFn::Fence,
+            "dma_reaches" => TaskFn::DmaReaches,
+            "dma_link" => TaskFn::DmaLink,
+            "dma_count" => TaskFn::DmaCount,
             "task_stop" => TaskFn::Stop,
             "task_join" => TaskFn::Join,
             "task_stopping" => TaskFn::Stopping,

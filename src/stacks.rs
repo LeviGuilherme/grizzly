@@ -49,6 +49,9 @@ fn assembly(name: &str) -> Option<u64> {
 /// A call through an address that is none of the ones known here.
 const UNKNOWN: &str = "? ";
 
+/// A call of a handler of interrupts, or of what ends one (`emit::tasks`).
+const HANDLER: &str = "handler ";
+
 /// Why a function has no size: it reaches itself, and this is its name in C.
 pub type Endless = String;
 
@@ -295,6 +298,10 @@ impl Program {
                 }
                 // A task starts on its own stack.
                 "run" => {}
+                // The handlers of the program, on the stack of who they stop.
+                "handle" | "over" => {
+                    calls.insert(format!("{HANDLER}{called}"));
+                }
                 _ => {
                     calls.insert(format!("{UNKNOWN}{called}"));
                 }
@@ -344,7 +351,7 @@ impl Program {
     /// one of these functions.
     pub fn measured(&self) -> bool {
         let first = match self.chip {
-            Some(_) => "grz_task_begin",
+            Some(_) => "grz_board_main",
             None => "grz_begin",
         };
         self.size.contains_key(first)
@@ -373,6 +380,11 @@ impl Program {
                 .filter(|f| f.starts_with(&start) && f.ends_with(&end))
                 .map(String::as_str)
                 .collect();
+        }
+        if let Some(what) = call.strip_prefix(HANDLER) {
+            let start = format!("grz_{what}_");
+            let all = self.fns.keys().map(String::as_str);
+            return all.filter(|f| f.starts_with(&start)).collect();
         }
         match self.fns.get_key_value(call) {
             Some((name, _)) => vec![name],
@@ -492,6 +504,13 @@ impl<'a> Sizes<'a> {
             true => chip.interrupt + self.of_all(&["grz_interrupt"])?,
             false => 0,
         };
+        // The ones that the vectors of the Uno run: the report leaves out
+        // three registers of each.
+        let program = self.program;
+        let mut keeps = keeps;
+        for f in program.fns.keys().filter(|f| f.starts_with("grz_vector_")) {
+            keeps = keeps.max(3 + self.deep(f)?);
+        }
         Ok(chip.below + keeps)
     }
 

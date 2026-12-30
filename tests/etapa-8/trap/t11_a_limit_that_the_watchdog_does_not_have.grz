@@ -1,0 +1,12 @@
+// The longest limit of the watchdog of the Arduino Uno is 8 seconds.
+// target: atmega328p
+// expect-trap: contract @ 11
+import atmega328p: Watchdog;
+import std.hardware;
+import std.time;
+
+void main() {
+    ref Watchdog dog = unsafe hardware.at(atmega328p.WATCHDOG);
+    dog.start(time.s(8));
+    dog.start(time.s(9));
+}

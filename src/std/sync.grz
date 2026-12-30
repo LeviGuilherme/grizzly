@@ -153,6 +153,27 @@ pub Mutex<T> mutex<T>(T value) {
     return { .value = value };
 }
 
+/// A value of any type that tasks share with the handlers of interrupts,
+/// inside `lock` (Chapter 30). Only on a chip.
+pub struct Critical<T> : Zero {
+    @cell
+    T value;
+
+    /// Turns the interrupts off, runs the function with the value and turns
+    /// them on again. Nothing else runs in the meantime, so the function
+    /// cannot wait.
+    pub R lock<R, F: R fn(ref T)>(const ref Self critical, F work) {
+        u32 were = mem.critical_enter();
+        defer mem.critical_leave(were);
+        return work(&critical.value);
+    }
+}
+
+/// A `Critical` that starts with a value.
+pub Critical<T> critical<T>(T value) {
+    return { .value = value };
+}
+
 /// Takes two locks of one type, in an order that is the same whichever comes
 /// first, and runs the function with the two values. The same lock twice is
 /// the trap `contract`.

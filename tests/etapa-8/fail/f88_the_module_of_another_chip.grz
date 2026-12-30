@@ -1,0 +1,17 @@
+// A program may have the modules of the two chips, and uses the one of the
+// target that it is built for.
+// target: atmega328p
+// expect-errors: 1
+// expect-error: E0305 @ 13
+import atmega328p;
+import esp32s3;
+import std.hardware;
+
+void main() {
+    ref atmega328p.Gpio pins = unsafe hardware.at(atmega328p.GPIO);
+    pins.output(13);
+    u8 number = u8(esp32s3.Irq.Uart0);
+    pins.set(13, number == 1);
+    while (true) {
+    }
+}

@@ -179,6 +179,32 @@ impl Sides {
     }
 }
 
+/// A handler that the vector of its interrupt runs.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Direct {
+    pub number: u8,
+    pub ty: Ty,
+}
+
+/// What a program for a chip uses of the tasks (`emit::tasks`).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct ChipUses {
+    /// Something of `std.task`, `std.sync` or `std.time`.
+    pub tasks: bool,
+    /// It starts a task: there is a scheduler.
+    pub starts: bool,
+    /// It counts time: the library keeps a timer.
+    pub timed: bool,
+    /// It starts the watchdog of the Uno.
+    pub watch: bool,
+    /// It stops a group, waits for one or asks whether one stops.
+    pub ends: bool,
+    /// The vectors of the chip run the handlers (`emit::interrupts`).
+    pub direct: bool,
+    /// Only one does, and no timer runs: the interrupts are off until it.
+    pub late: bool,
+}
+
 pub struct Sigs {
     /// The library interfaces first, in the order of `ifaces::CORE`.
     pub ifaces: Table<crate::ifaces::IfaceInfo>,
@@ -214,6 +240,9 @@ pub struct Sigs {
     pub autos: RefCell<Autos>,
     /// The sides that a condition known while compiling chose from.
     pub sides: RefCell<Sides>,
+    /// What a program for a chip uses of the tasks, found before its C.
+    pub chip: std::cell::Cell<ChipUses>,
+    pub direct: RefCell<Vec<Direct>>,
     /// The modules that only sides left out use: nothing of them is in the
     /// program.
     pub left_out: std::collections::HashSet<usize>,
@@ -263,6 +292,8 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
             missing: Vec::new(),
         }),
         sides: RefCell::new(Sides::default()),
+        chip: Default::default(),
+        direct: Default::default(),
         left_out: Default::default(),
         copies: RefCell::new(Vec::new()),
         modules: Vec::new(),

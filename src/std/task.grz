@@ -20,6 +20,20 @@ pub interface Job {
     void run(Self job);
 }
 
+/// What `interrupt` runs: the group owns the value, and calls `handle` each
+/// time the chip calls (Chapter 30). It runs with the other interrupts off
+/// and the rest of the program stopped, so it can never wait.
+pub interface Handler {
+    /// The work of one interrupt.
+    void handle(ref Self handler);
+}
+
+/// An interrupt of a chip. The module of each chip has them in its `Irq`.
+pub interface Interrupt {
+    /// The number the chip gives it.
+    u8 number(Self irq);
+}
+
 /// A set of tasks. It is made by `task.group()` or `task.group_in(alloc)` and must reach `join`.
 pub ref struct Group : Linear {
     usize raw;
@@ -59,8 +73,16 @@ pub ref struct Group : Linear {
         mem.task_start(group.raw, job, 1, bytes);
     }
 
+    /// Calls `handler.handle()` at each interrupt `irq`, until `stop`. The
+    /// handler ends at `join`, which waits for `stop`. Only on a chip. An
+    /// interrupt that already has a handler is the trap `contract`.
+    pub void interrupt<I: Interrupt, H: Handler>(ref Self group, I irq, H handler) {
+        mem.task_interrupt(group.raw, handler, irq.number());
+    }
+
     /// Asks the tasks of the group, and those of the groups they made, to
     /// end: `task.stopping()` is `true` for them, and they no longer wait.
+    /// The interrupts of the group stop.
     pub void stop(ref Self group) {
         mem.task_stop(group.raw);
     }

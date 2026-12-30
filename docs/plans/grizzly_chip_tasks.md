@@ -18,6 +18,8 @@ backlog_items:
 - IMP-045
 - BUG-079
 - BUG-080
+- BUG-081
+- BUG-082
 spec_dir: specs/039-chip-tasks
 milestones:
 - name: Book

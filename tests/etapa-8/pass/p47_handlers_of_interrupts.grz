@@ -1,0 +1,99 @@
+// A group owns the handler of an interrupt, and calls it at each one, until
+// `stop`. `join` ends the handler. The chip has interrupts that the program
+// asks for itself.
+// target: esp32s3
+// expect-stdout:
+// 1 1
+// 2 2
+// 3 3
+// after stop: 3 calls, sum 6
+// the channel is over: true
+// again: 1 of the first, 2 of the second
+import esp32s3: Irq;
+import std.hardware: Reg;
+import std.io;
+import std.mem;
+import std.sync: Atomic, Channel, Critical, Receiver, Sender;
+import std.task;
+
+struct Software {
+    @at(0) Reg<u32> asks;
+}
+
+Atomic<u32> calls = {};
+Critical<u32> sum = {};
+
+struct Counter : task.Handler {
+    ref Software source;
+    Sender<u32> output;
+    u32 seen;
+
+    void handle(ref Self counter) {
+        counter.source.asks.write(0);
+        assert(!task.stopping());
+        counter.seen += 1;
+        _ = calls.add(1);
+        sum.lock(total => {
+            total += 2;
+        });
+        _ = counter.output.try_send(counter.seen);
+    }
+}
+
+struct Tally : task.Handler {
+    ref Software source;
+    const ref Atomic<u32> count;
+
+    void handle(ref Self tally) {
+        tally.source.asks.write(0);
+        _ = tally.count.add(1);
+    }
+}
+
+// Asks for one of the four interrupts of the program.
+struct Bell {
+    @at(4) Reg<u32>[4] ask;
+}
+
+void main() {
+    ref Bell bell = unsafe hardware.at(0x600C_002C);
+    u8[1024] space = {};
+    mem.Arena arena = mem.arena(&space);
+    Channel<u32, 4> line = {};
+    Receiver<u32> input = line.receiver();
+    {
+        ref Software source = unsafe hardware.at(0x600C_0030);
+        Counter counter = { .source = &source, .output = line.sender() };
+        task.Group interrupts = task.group_in(arena);
+        interrupts.interrupt(Irq.Software0, counter);
+        for (_ in 0..3) {
+            bell.ask[0].write(1);
+            if (input.receive() is some n) {
+                io.println("{} {}", n, calls.get());
+            }
+        }
+        interrupts.stop();
+        bell.ask[0].write(1);
+        interrupts.join();
+    }
+    bell.ask[0].write(0);
+    u32 total = sum.lock(total => total);
+    io.println("after stop: {} calls, sum {}", calls.get(), total);
+    io.println("the channel is over: {}", input.receive() is none);
+
+    Atomic<u32> first = {};
+    Atomic<u32> second = {};
+    ref Software one = unsafe hardware.at(0x600C_0034);
+    ref Software two = unsafe hardware.at(0x600C_0038);
+    task.Group interrupts = task.group_in(arena);
+    Tally left = { .source = &one, .count = first };
+    Tally right = { .source = &two, .count = second };
+    interrupts.interrupt(Irq.Software1, left);
+    interrupts.interrupt(Irq.Software2, right);
+    bell.ask[2].write(1);
+    bell.ask[1].write(1);
+    bell.ask[2].write(1);
+    interrupts.stop();
+    interrupts.join();
+    io.println("again: {} of the first, {} of the second", first.get(), second.get());
+}

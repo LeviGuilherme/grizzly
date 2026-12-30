@@ -69,6 +69,18 @@ pub const STD_MODULES: &[(&str, &str)] = &[
     ("types", include_str!("std/types.grz")),
 ];
 
+/// The modules of the chips that come with the compiler, each for the target
+/// of its name (Chapter 30).
+pub const CHIPS: &[(&str, &str)] = &[
+    ("atmega328p", include_str!("std/atmega328p.grz")),
+    ("esp32s3", include_str!("std/esp32s3.grz")),
+];
+
+/// Whether a name is the one of the module of a chip.
+pub fn is_chip(name: &str) -> bool {
+    CHIPS.iter().any(|(m, _)| *m == name)
+}
+
 /// What a function of `LETTERS_FNS` is called on.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum On {
@@ -345,10 +357,13 @@ pub fn is_own(package: usize) -> bool {
     package == 0 || package == TESTS
 }
 
-/// Whether a module key names a module of the standard library.
+/// Whether a module key names a module of the standard library, or the one of
+/// a chip.
 pub fn is_std(key: &str) -> bool {
-    key.strip_prefix("std.")
-        .is_some_and(|n| STD_MODULES.iter().any(|(m, _)| *m == n))
+    match key.strip_prefix("std.") {
+        Some(n) => STD_MODULES.iter().any(|(m, _)| *m == n),
+        None => is_chip(key),
+    }
 }
 
 pub use crate::project::module_name;
@@ -803,6 +818,22 @@ impl Loader<'_> {
         }
     }
 
+    /// `import esp32s3;`: a name kept for the module of the chip.
+    fn chip_has_the_name(&mut self, imp: &ast::Import, package: usize) {
+        let src = self.graph.packages.get(package).map(|p| p.src.clone());
+        if let Some(file) = src.and_then(|src| self.find_file(&src, &imp.path)) {
+            self.diags.push(
+                Diagnostic::new(
+                    "E0102",
+                    imp.span,
+                    format!("`{}` has the name of the module of a chip", file.display()),
+                )
+                .label("the module that comes with `grizzly`, and not that file")
+                .help("give the file another name"),
+            );
+        }
+    }
+
     fn resolve_imports(&mut self, id: usize) {
         let imports = self.modules[id].ast.imports.clone();
         let mut resolved = Vec::new();
@@ -834,11 +865,16 @@ impl Loader<'_> {
                 continue;
             }
             let key = imp.path.join(".");
-            if let [first, name] = imp.path.as_slice() {
-                if let Some((_, text)) = STD_MODULES
-                    .iter()
-                    .find(|(m, _)| first == "std" && m == name)
-                {
+            let library = match imp.path.as_slice() {
+                [first, name] if first == "std" => Some((name, STD_MODULES)),
+                [name] => Some((name, CHIPS)),
+                _ => None,
+            };
+            if let Some((name, all)) = library {
+                if let Some((_, text)) = all.iter().find(|(m, _)| m == name) {
+                    if package != STD && is_chip(name) {
+                        self.chip_has_the_name(&imp, package);
+                    }
                     if let Some(&m) = self.by_key.get(&(STD, name.clone())) {
                         resolved.push((alias, Target::Module(m), imp.span));
                         continue;

@@ -60,4 +60,5 @@ pub mod toolchain;
 pub mod traps;
 pub mod types;
 pub mod uses;
+pub mod waits;
 pub mod watch;

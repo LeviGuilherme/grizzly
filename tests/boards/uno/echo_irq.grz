@@ -1,0 +1,46 @@
+// An echo of each byte by the interrupt of the serial port of the Arduino
+// Uno, with nothing else to do. Its size is compared with `echo_irq.c`.
+import atmega328p: Irq;
+import std.hardware: Reg;
+import std.mem;
+import std.task;
+
+struct Serial {
+    @at(0) Reg<u8> status;
+    @at(1) Reg<u8> control;
+    @at(4) Reg<u16> divider;
+    @at(6) Reg<u8> data;
+
+    void write_byte(ref Self serial, u8 byte) {
+        while (!serial.status.read().bit(CAN_WRITE)) {
+        }
+        serial.data.write(byte);
+    }
+}
+
+const u8 CAN_WRITE = 5;
+const u8 RECEIVE_AND_SEND = 0b0001_1000;
+const u16 BAUD_115200 = 8;
+
+struct Echo : task.Handler {
+    ref Serial serial;
+
+    void handle(ref Self echo) {
+        echo.serial.write_byte(echo.serial.data.read());
+    }
+}
+
+void main() {
+    ref Serial serial = unsafe hardware.at(0xC0);
+    serial.divider.write(BAUD_115200);
+    serial.control.write(RECEIVE_AND_SEND);
+    serial.write_byte('>');
+
+    u8[64] space = {};
+    mem.Arena arena = mem.arena(&space);
+    Echo echo = { .serial = &serial };
+    task.Group interrupts = task.group_in(arena);
+    interrupts.interrupt(Irq.SerialReceived, echo);
+    while (true) {
+    }
+}

@@ -16,6 +16,9 @@ __asm__(".section .vectors,\"ax\",@progbits\n"
         ".global grz_start\n"
         "grz_start:\n"
         "    jmp 1f\n"
+#if defined(GRZ_VECTORS)
+        GRZ_VECTORS
+#else
         "    .rept 25\n"
 #if defined(GRZ_TASKS)
         "    call grz_vector\n"
@@ -23,8 +26,17 @@ __asm__(".section .vectors,\"ax\",@progbits\n"
         "    jmp 2f\n"
 #endif
         "    .endr\n"
+#endif
         "1:  clr r1\n"
         "    out 0x3f, r1\n"
+#if defined(GRZ_WATCH)
+        /* After the watchdog starts the chip again it counts 16 ms. */
+        "    wdr\n"
+        "    out 0x34, r1\n"
+        "    ldi r16, 0x18\n"
+        "    sts 0x60, r16\n"
+        "    sts 0x60, r1\n"
+#endif
         "    ldi r28, lo8(grz_stack_top - 1)\n"
         "    ldi r29, hi8(grz_stack_top - 1)\n"
         "    out 0x3e, r29\n"

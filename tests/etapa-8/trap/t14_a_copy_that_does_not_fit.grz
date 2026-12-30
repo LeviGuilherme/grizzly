@@ -1,0 +1,12 @@
+// target: esp32s3
+// expect-trap: contract @ 10
+import esp32s3: Dma;
+import std.hardware;
+
+void main() {
+    ref Dma dma = unsafe hardware.at(esp32s3.DMA);
+    u8[5] from = {};
+    u8[4] to = {};
+    hardware.Loan loan = dma.copy(from, &to);
+    loan.cancel();
+}

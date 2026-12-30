@@ -169,7 +169,12 @@ impl Sigs {
         format!("{}_{}", self.modules[info.module].c_prefix, info.name)
     }
 
-    /// `Atomic`, `Mutex` or `Channel` of `std.sync`, when the type is one of
+    /// The function that runs when a trap would end the program (Chapter 12).
+    pub fn on_trap(&self) -> Option<usize> {
+        None
+    }
+
+    /// `Atomic`, `Mutex`, `Critical` or `Channel` of `std.sync`, when the type is one of
     /// the made to be shared by tasks (Chapter 26), and its arguments.
     pub fn shared_type(&self, ty: &Ty) -> Option<(&str, &[GenArg])> {
         let Ty::Struct(s) = ty else { return None };
@@ -179,7 +184,7 @@ impl Sigs {
         }
         let inst = &self.instances[info.inst?];
         let name = crate::modules::plain_name(&self.templates[inst.template].name);
-        matches!(name, "Atomic" | "Mutex" | "Channel").then_some((name, &inst.args))
+        matches!(name, "Atomic" | "Mutex" | "Critical" | "Channel").then_some((name, &inst.args))
     }
 
     /// Whether the type is a register of the hardware, and whether it is
