@@ -853,6 +853,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: At the end of the launch week (ADJ-030), one article gathers the best questions of every channel with their answers, is published on the blog (FEAT-115) and is linked where the questions were asked. It is the second news of the launch and the way the owner answers without being live. Each new answer also goes into the page of the hard questions (FEAT-117).
 
+### ADJ-035: The smallest integer divided by -1 inside checked, wrap and sat
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-30, writing the section on checked of Chapter 12 (ADJ-034)
+- **Plan**: -
+- **Description**: i32.min / -1 does not fit in an i32, and it is trap div everywhere, also inside checked, wrap and sat (seen running the three). specs/001-nucleo decided it for wrap and sat, before checked was specified; tests/etapa-1/trap/t03_div_overflow keeps the plain case. The book says otherwise: Chapter 4 says that a calculation that does not fit is a trap except inside wrap or sat, Chapter 12 that checked gives none when the result does not fit, and the tables of Chapter 12 and Appendix C say that trap div is a division by zero. The owner decides between two ways. (a) The operation follows its word: checked gives none, wrap gives the smallest value and sat the largest, only a zero divisor stays trap div inside them, and outside them the case stays a trap, div or overflow, to be chosen too. (b) The behaviour stays, and the book states the exception in Chapters 4 and 12 and Appendix C. Recommended: (a), because the result exists and only does not fit, which is what the three words are for; it changes the language, so it starts in the book, with cases in pass/ and trap/.
+
 ## Epics
 
 ### EPIC-001: Stage 1: Core
@@ -2747,3 +2754,19 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_tasks_that_talk_to_each_other_stay_on_one_thread
 - **Closed**: 2026-12-30, plan grizzly_tasks_that_talk_to_each_other_stay_on_one_thread: grz_wake makes fewer calls while they find nothing, grz_stays; tests/etapa-7 p46
 - **Description**: Measured on 2026-12-29 on sensor_pipeline (two tasks send 4 000 000 readings through a channel of four places to main, which waits with a select and a limit of time). On hosted runners Grizzly takes 1.015 s and 0.972 s on two Intel processors, against Blood's 0.682 s and 0.812 s and Go's 0.865 s and 0.578 s, and 0.672 s on an AMD one, ahead of both. On an Intel Xeon with four processors, the best of 10: 1.31 s with four threads and 3.7 s of processor time, and 0.58 s with one thread (Go: 1.08 s and 0.85 s). With no thread taking a task from another it takes 1.07 s, and with no other thread called either, 0.61 s. Two causes. A task put in the queue of its thread calls a thread that rests, which looks for 20 us, finds one task it leaves alone and rests again, 20 000 times in a run: each call is a system call on the thread that works, and the thread that looks reads again and again the words the other writes at each message. And a thread that had looked for 15 us took the only task of another, which is right when the other is in a long task and wrong when it goes through three short ones in a fraction of that time: 125 000 tasks taken, 275 000 changes of thread and 720 000 waits for the lock of the channel in a run. Change, in src/rt/grz_sched.c: while the threads that look find nothing only one call in 2, 4, up to 256 is made, the first that finds a task makes every call count again, and the watcher's call each 10 ms is always made; the only task in the queue of a thread is taken when that thread has stayed in the same turn for 5 us. Here sensor_pipeline goes from 1.31 s to 0.59 s. Blood has a thread of the system for each task and a channel that sleeps in the system, a design that does not keep ten thousand tasks. Not closed: counter_server, where Blood is 24% to 30% ahead on Intel, spends one sample in four in grz_select, which a send and a receive alone also go through, 6% reading the clock for the case of time of a select at each pass and 11% in the lock of the output at each line.
+
+### ADJ-033: Chapter 12 explains when a line of a file is not text
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-29, the owner's reading of Chapter 12
+- **Plan**: -
+- **Closed**: 2026-12-29, Chapter 12 rewritten in Portuguese, English, French and Spanish
+- **Description**: The paragraph about fs.Error.NotText put five facts in a row without saying what an encoding is or showing the error handled. It becomes two short sections: the line that is not text (why the error exists, an example with switch, what the next call reads, where to read raw bytes, and the line longer than the buffer, whose rest is discarded) and the file whose name is not text. The behaviour of the language does not change.
+
+### ADJ-034: Chapter 12 explains defer and checked
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-30, the owner's reading of Chapter 12
+- **Plan**: -
+- **Closed**: 2026-12-30, Chapter 12 rewritten in Portuguese, English, French and Spanish
+- **Description**: The section on defer showed one example and put its rules in a sentence, and checked had no explanation in the chapter that Chapter 27 sends the reader to. defer gets a first program with its output, the three ways out of the example, and its rules: the block and not the function, only when reached, last scheduled first, the whole statement at the end, the value of a return before it, and no way out of the block. checked gets its own section: a program, a table beside wrap and sat, and what it does and does not cover. The behaviour of the language does not change.

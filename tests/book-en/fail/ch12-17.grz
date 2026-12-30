@@ -2,7 +2,9 @@
 // expect-error: E0214 @ 5
 
 void main() {
-    Percent done = 150;
+    u8 result = double(150);
 }
 
-type Percent = u8 in 0..101;
+u8 double(u8 percent) where percent <= 100 {
+    return percent * 2;
+}
