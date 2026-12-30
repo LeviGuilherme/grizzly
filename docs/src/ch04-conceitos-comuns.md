@@ -519,14 +519,17 @@ Para o resto, escolha um tipo de tamanho fixo. Uma temperatura, um preço ou a c
 
 ### Convertendo de e para `usize`
 
-Como o tamanho do `usize` muda, o compilador não o trata como igual a nenhum outro tipo, nem ao `u64` num computador de 64 bits. Assim, um programa que compila numa máquina compila também nas outras.
+Como o tamanho do `usize` muda, o compilador não o trata como igual a nenhum outro tipo, nem ao `u64` num computador de 64 bits.
 
 | De | Para | Conversão |
 | --- | --- | --- |
-| `u8`, `u16`, `u32` | `usize` | Automática |
+| `u8`, `u16` | `usize` | Automática |
+| `u32` | `usize` | Automática, menos num chip de 16 bits, como o do Arduino Uno: `usize(n)` |
 | `u64` | `usize` | Escrita: `usize(big)` |
 | `i8`, `i16`, `i32`, `i64` | `usize` | Escrita: `usize(delta)`. Um valor negativo é um trap |
 | `usize` | Qualquer outro | Escrita: `u32(count)`, `u64(count)` |
+
+O `u32` segue a regra das outras conversões: ela só é automática quando todo valor cabe. Num computador e no ESP32-S3 todo `u32` cabe num `usize`. No Uno não cabe, e lá o compilador pede que você escreva a conversão, que é conferida. Um programa que usa `u16` ou `usize` para posições compila igual nos três.
 
 A última linha é a que mais aparece na prática. Aqui, a média de uma lista de números:
 

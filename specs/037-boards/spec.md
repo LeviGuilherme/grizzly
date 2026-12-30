@@ -67,7 +67,7 @@ Not in this plan: what the table of plans gives to the others. Until plan 3, `st
 3. `std.hardware` exists only on a target with no operating system. `std.io`, `std.fs`, `std.process` and `mem.heap` exist only on one that has it. Using what does not exist is `E0305`, at the use, with the name of the target.
 4. `main` of a target with no operating system never returns: a path that reaches its end is `E0206`. It has no parameters (`E0305`) and gives no error (`E0206`).
 5. The size of `usize` is the target's: 16 bits on `atmega328p`, 32 on `esp32s3`. A constant or a length that does not fit is an error at compile time, and the runtime checks positions in that size.
-6. A `u32` converts to `usize` without being written only where `usize` has 32 bits or more. Elsewhere it is `E0205`, and the help writes `usize(n)`.
+6. A `u32` converts to `usize` without being written only where `usize` has 32 bits or more. Elsewhere it is `E0202`, as every conversion that may lose a value, and the help writes `usize(n)`.
 
 ### `unsafe`
 

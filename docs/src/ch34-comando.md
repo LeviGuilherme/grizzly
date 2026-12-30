@@ -45,7 +45,7 @@ Estas opções valem para `check`, `build`, `run` e `test`:
 
 | Opção | O que faz |
 | --- | --- |
-| `--target nome` | Escolhe o alvo, no lugar do primeiro da lista do arquivo de projeto |
+| `--target nome` | Escolhe o alvo, no lugar do primeiro da lista do arquivo de projeto: `host`, que é o computador, `esp32s3` ou `atmega328p`, o chip do Arduino Uno. `test` roda sempre no computador |
 | `--release` | Compila com otimização. As conferências continuam ligadas |
 | `--option nome=valor` | Dá valor a uma opção do pacote |
 
@@ -104,7 +104,9 @@ $ grizzly run counter-server -- --port 8080
 
 Dentro da pasta do pacote, `grizzly run -- a b` roda o pacote com `a` e `b`: sem o `--`, o primeiro nome seria o da pasta.
 
-Com um alvo que não é o computador, `run` usa o que o pacote do alvo oferece: um emulador, ou a gravação na placa.
+Com um alvo que não é o computador, `run` abre um emulador, mostra o que sai pela porta serial e entrega a ela o que você digita. Um trap termina o comando com o código 101, como num computador.
+
+Com `--port nome`, `run` grava o programa na placa que está naquela porta, como `COM3` ou `/dev/ttyUSB0`, e conversa com ela. A gravação é feita pelo programa do fabricante, que precisa estar no `PATH`: `esptool` para o ESP32-S3, `avrdude` para o Uno.
 
 Com `--watch`, o comando fica rodando, e compila e roda de novo a cada vez que um arquivo do pacote, ou de uma dependência que está numa pasta, é gravado. Só o que mudou é refeito. A opção vale também em `check` e em `test`.
 
@@ -199,9 +201,10 @@ Mostra o C que o compilador gera. O C é legível de propósito: as funções sa
 
 ```console
 $ grizzly toolchain
+$ grizzly toolchain esp32s3
 ```
 
-Baixa o Clang desta versão do Grizzly para a pasta `toolchain` da instalação. O arquivo é conferido por um hash antes de ser aberto, e o Clang novo só toma o lugar do antigo depois de rodar. Se algo falha no caminho, a instalação fica como estava. Se o Clang certo já está lá, o comando diz isso e termina. O download usa o `curl` ou o `wget` do sistema.
+Sem mais nada, baixa o Clang desta versão do Grizzly para a pasta `toolchain` da instalação. O arquivo é conferido por um hash antes de ser aberto, e o Clang novo só toma o lugar do antigo depois de rodar. Se algo falha no caminho, a instalação fica como estava. Se o Clang certo já está lá, o comando diz isso e termina. O download usa o `curl` ou o `wget` do sistema.
 
 O comando procura um compilador C nesta ordem:
 
@@ -217,6 +220,8 @@ Com um compilador que não é suportado, cada compilação avisa qual está em u
 Sem nenhum compilador, `build`, `run` e `test` mostram os lugares em que procuraram. Num terminal, eles dizem o tamanho do download e perguntam se podem fazê-lo, e depois seguem com a compilação. Fora de um terminal, como na integração contínua, nada é perguntado, e o erro termina com o comando a rodar.
 
 A pasta `toolchain` só é baixada para um Grizzly instalado, nos sistemas em que ele traz o próprio Clang: Linux e Windows em x86_64, e macOS em arm64. Nos outros casos, a mensagem diz qual compilador instalar.
+
+Com o nome de um chip, baixa o que falta para compilar para ele, com os mesmos cuidados: um Clang que conhece o chip, quando o da instalação não o conhece, e o emulador do ESP32-S3. O emulador do Uno é o QEMU comum, que vem do instalador de programas do seu sistema, e a mensagem diz como obtê-lo. `grizzly build` e `grizzly run` também oferecem o download, quando há alguém no terminal para responder.
 
 ### `grizzly help`
 
