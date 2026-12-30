@@ -9,6 +9,7 @@ mod alive;
 mod board;
 mod ends;
 mod expressions;
+mod flash;
 mod header;
 mod indirect;
 mod names;
@@ -128,10 +129,12 @@ pub fn emit_program(
             text: FUZZ.to_string(),
         });
     }
-    let mut head = header(sigs, fns, packed, live);
+    let flash = flash::in_flash(sigs, fns);
+    let mut head = header(sigs, fns, packed, live, &flash);
     let mut sites = sites(sigs, fns, fields, sources, &head);
     sites.empties = empties(sigs, fns);
     sites.leaves = leaves(sigs, fns);
+    sites.flash = flash;
     sites.packed = packed;
     sites.tests = tests;
     sites.live = live;
@@ -257,7 +260,7 @@ pub fn emit_program(
                 let _ = writeln!(
                     text,
                     "\n{}{} {} = {};",
-                    if info.global { "" } else { "const " },
+                    kept(info.global, sites.flash.contains(&c)),
                     c_type(sigs, &info.ty),
                     const_c_name(sigs, c),
                     const_init(sigs, &info.ty, &info.value)
@@ -419,6 +422,8 @@ struct Sites {
     /// Whether an allocator of the program may trap when it gives memory
     /// back.
     loud: bool,
+    /// The constants that stay in the program memory (`emit/flash.rs`).
+    flash: HashSet<usize>,
     /// The places of the traps that are numbers.
     places: board::Places,
 }

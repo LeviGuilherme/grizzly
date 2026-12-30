@@ -229,6 +229,15 @@ pub(super) fn const_in_memory(sigs: &Sigs, c: usize) -> bool {
     )
 }
 
+/// What goes before the C type of a module constant: in which memory it is.
+pub(super) fn kept(global: bool, flash: bool) -> &'static str {
+    match (global, flash) {
+        (true, _) => "",
+        (_, true) => "const GRZ_FLASH ",
+        _ => "const ",
+    }
+}
+
 /// The C initializer of a constant value of type `ty`.
 pub(super) fn const_init(sigs: &Sigs, ty: &Ty, v: &ConstVal) -> String {
     match (v, ty) {

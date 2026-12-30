@@ -4,7 +4,13 @@ use super::*;
 
 /// The internal header: every struct and array type in dependency order, a
 /// zero value for each, and every function prototype.
-pub(super) fn header(sigs: &Sigs, fns: &[TFn], packed: bool, live: bool) -> String {
+pub(super) fn header(
+    sigs: &Sigs,
+    fns: &[TFn],
+    packed: bool,
+    live: bool,
+    flash: &HashSet<usize>,
+) -> String {
     let mut types: Vec<Ty> = Vec::new();
     // An instance that checks a template on its own, or that depends on the
     // parameters of another template, is never emitted.
@@ -89,7 +95,7 @@ pub(super) fn header(sigs: &Sigs, fns: &[TFn], packed: bool, live: bool) -> Stri
             let _ = writeln!(
                 out,
                 "extern {}{} {};",
-                if info.global { "" } else { "const " },
+                kept(info.global, flash.contains(&c)),
                 c_type(sigs, &info.ty),
                 const_c_name(sigs, c)
             );

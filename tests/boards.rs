@@ -7,6 +7,9 @@ use std::process::{Command, Stdio};
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
+use grizzly::boards::image::Elf;
+use grizzly::target::Target;
+
 /// A chip has no C library: its texts of numbers are the ones of the
 /// computer, and the numbers of its texts too.
 #[test]
@@ -204,4 +207,114 @@ fn the_driver_is_the_one_of_the_book() {
         inside.contains("pub void write") && uart.contains(inside)
     });
     assert_eq!(steps.count(), 2);
+}
+
+/// Rule 19: on the Uno, only the constants read by position alone stay in
+/// the program memory.
+#[test]
+fn constants_read_by_position_stay_in_program_memory() {
+    let c = |target: &str| {
+        let out = Command::new(env!("CARGO_BIN_EXE_grizzly"))
+            .current_dir(env!("CARGO_MANIFEST_DIR"))
+            .env("GRIZZLY_BOARD_SUITE", "1")
+            .args(["emit-c", "--target", target])
+            .arg("tests/etapa-8/pass/r19-constants.grz")
+            .output()
+            .expect("grizzly runs");
+        String::from_utf8_lossy(&out.stdout).into_owned()
+    };
+    let kept = |c: &str, name: &str| {
+        let line = c.lines().find(|l| l.contains(&format!("_{name} = {{")));
+        line.unwrap_or_else(|| panic!("no {name}"))
+            .contains("GRZ_FLASH")
+    };
+    let uno = c("atmega328p");
+    for name in ["TABLE", "SONG", "RATIOS", "FLAGS", "GRID"] {
+        assert!(kept(&uno, name), "{name}");
+    }
+    for name in ["NAME", "SLICED"] {
+        assert!(!kept(&uno, name), "{name}");
+    }
+    assert!(!c("esp32s3").contains("GRZ_FLASH grz_arr"));
+}
+
+/// The program memory of one of the programs of `tests/boards/uno` written
+/// in C, with the flags, the start and the linker of a Grizzly program.
+fn size_in_c(name: &str, dir: &Path) -> u64 {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let boards = root.join("src/rt/boards");
+    let tools = grizzly::boards::tools::find(Target::Atmega328p).expect("the toolchain");
+    let done = |cmd: &mut Command| {
+        let out = cmd.output().expect("the tool runs");
+        assert!(out.status.success(), "{out:?}");
+    };
+    let program = root.join(format!("tests/boards/uno/{name}.c"));
+    let objects = [(program, "c.o"), (boards.join("atmega328p.c"), "start.o")];
+    let objects = objects.map(|(source, object)| {
+        let object = dir.join(object);
+        done(
+            Command::new(&tools.clang)
+                .args(grizzly::boards::flags(Target::Atmega328p, true))
+                .args(["-Wall", "-DGRZ_BOARD=1", "-DGRZ_SMALL=1", "-I"])
+                .arg(root.join("src/rt"))
+                .arg("-c")
+                .arg(source)
+                .arg("-o")
+                .arg(&object),
+        );
+        object
+    });
+    let out = dir.join("c.elf");
+    done(
+        Command::new(&tools.linker)
+            .args(["--gc-sections", "-T"])
+            .arg(boards.join("atmega328p.ld"))
+            .args(objects)
+            .arg(&tools.builtins)
+            .arg("-o")
+            .arg(&out),
+    );
+    let bytes = std::fs::read(out).expect("the program");
+    u64::from(Elf::read(&bytes).expect("an ELF file").kept())
+}
+
+/// SC-002 (IMP-008): a program for the Uno takes at most 1.3 times the
+/// program memory of the same one in C.
+#[test]
+fn blink_and_echo_are_near_the_size_of_c() {
+    if !has_board("atmega328p") {
+        return;
+    }
+    let dir = std::env::temp_dir().join(format!("grizzly-uno-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    for name in ["blink", "echo"] {
+        let program = format!("tests/boards/uno/{name}.grz");
+        let out = dir.join("grizzly.elf");
+        let out = out.to_str().unwrap();
+        let target = ["build", "--release", "--target", "atmega328p"];
+        let (code, told, said) = grizzly(&[&target[..], &[&program, "-o", out]].concat());
+        assert_eq!(code, 0, "{said}");
+        let size = told
+            .split("program memory: ")
+            .nth(1)
+            .and_then(|s| s.split(' ').next()?.parse::<u64>().ok())
+            .unwrap_or_else(|| panic!("no size in {told:?}"));
+        let c = size_in_c(name, &dir);
+        println!("{name}: {size} bytes, and {c} in C");
+        assert!(size * 10 <= c * 13, "{name}: {size} bytes, and {c} in C");
+    }
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// The echo answers in the emulator of the Uno.
+#[test]
+fn the_echo_of_the_uno_answers() {
+    if !has_board("atmega328p") {
+        return;
+    }
+    talks(
+        &["--target", "atmega328p", "tests/boards/uno/echo.grz"],
+        "ol\u{e1}\n",
+        "Grizzly pronto\nol\u{e1}\n",
+    );
 }

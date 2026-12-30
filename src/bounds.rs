@@ -216,7 +216,7 @@ fn stored_array(s: &TStmt) -> Option<LocalId> {
 
 /// Every statement of a list, with those inside its statements; the blocks
 /// of its expressions are not entered.
-fn each_stmt(stmts: &[TStmt], out: &mut dyn FnMut(&TStmt)) {
+pub fn each_stmt(stmts: &[TStmt], out: &mut dyn FnMut(&TStmt)) {
     for s in stmts {
         out(s);
         match s {

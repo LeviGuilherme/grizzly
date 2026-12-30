@@ -1,0 +1,54 @@
+// A greeting and an echo of each line by the serial port of the Arduino Uno.
+// Its size is compared with `echo.c`.
+import std.hardware: Reg;
+
+struct Serial {
+    @at(0) Reg<u8> status;
+    @at(1) Reg<u8> control;
+    @at(4) Reg<u16> divider;
+    @at(6) Reg<u8> data;
+
+    void write_byte(ref Self serial, u8 byte) {
+        while (!serial.status.read().bit(CAN_WRITE)) {
+        }
+        serial.data.write(byte);
+    }
+
+    void write(ref Self serial, const u8[] bytes) {
+        for (byte in bytes) {
+            serial.write_byte(byte);
+        }
+    }
+
+    u8 read_byte(ref Self serial) {
+        while (!serial.status.read().bit(CAN_READ)) {
+        }
+        return serial.data.read();
+    }
+}
+
+const u8 CAN_READ = 7;
+const u8 CAN_WRITE = 5;
+const u8 RECEIVE_AND_SEND = 0b0001_1000;
+const u16 BAUD_115200 = 8;
+
+void main() {
+    ref Serial serial = unsafe hardware.at(0xC0);
+    serial.divider.write(BAUD_115200);
+    serial.control.write(RECEIVE_AND_SEND);
+    serial.write("Grizzly pronto\n");
+
+    u8[32] line = {};
+    usize length = 0;
+    while (true) {
+        u8 byte = serial.read_byte();
+        if (length < line.len()) {
+            line[length] = byte;
+            length += 1;
+        }
+        if (byte == '\n') {
+            serial.write(line[0..length]);
+            length = 0;
+        }
+    }
+}

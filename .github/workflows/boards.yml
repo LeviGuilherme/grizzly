@@ -1,7 +1,8 @@
 name: Boards
 
 # The C toolchains of the microcontrollers (installer/toolchain/boards), built
-# once and tried in the emulators from the three systems (specs/037-boards).
+# once, and the programs for them in the emulators from the three systems
+# (specs/037-boards).
 
 on:
   pull_request:
@@ -10,6 +11,15 @@ on:
       - tests/boards/**
       - .github/workflows/boards.yml
       - .github/workflows/board-toolchains.yml
+      - src/boards.rs
+      - src/boards/**
+      - src/emit/**
+      - src/rt/**
+      - src/std/hardware.grz
+      - src/target.rs
+      - tests/boards.rs
+      - tests/suite.rs
+      - tests/etapa-8/**
   push:
     branches: [dev, main, 'feat/**']
     paths:
@@ -17,6 +27,15 @@ on:
       - tests/boards/**
       - .github/workflows/boards.yml
       - .github/workflows/board-toolchains.yml
+      - src/boards.rs
+      - src/boards/**
+      - src/emit/**
+      - src/rt/**
+      - src/std/hardware.grz
+      - src/target.rs
+      - tests/boards.rs
+      - tests/suite.rs
+      - tests/etapa-8/**
   workflow_dispatch:
 
 permissions:
@@ -34,7 +53,7 @@ jobs:
     name: In the emulators (${{ matrix.target }})
     needs: toolchain
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -83,26 +102,52 @@ jobs:
             *-windows) 7z x -y "$name" > /dev/null && 7z x -y "${name%.xz}" > /dev/null ;;
             *) tar -xJf "$name" ;;
           esac
-          echo "QEMU=$PWD/qemu/bin/qemu-system-xtensa" >> "$GITHUB_ENV"
+          here=$PWD
+          case ${{ matrix.target }} in *-windows) here=$(cygpath -m "$PWD") ;; esac
+          echo "QEMU=$here/qemu/bin/qemu-system-xtensa" >> "$GITHUB_ENV"
+          echo "GRIZZLY_BOARDS=$here/boards" >> "$GITHUB_ENV"
+          echo "$here/qemu/bin" >> "$GITHUB_PATH"
+      - name: The Clang that Grizzly installs, which knows the Uno
+        if: runner.os != 'Windows'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern 'grizzly-toolchain-*-${{ matrix.target }}.tar.xz'
+          mkdir clang && tar -xJf grizzly-toolchain-*-${{ matrix.target }}.tar.xz -C clang --strip-components 1
+          clang/bin/clang --version
+          echo "$PWD/clang/bin" >> "$GITHUB_PATH"
       - name: The emulator of the Arduino Uno, and what the other one needs (Linux)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq qemu-system-misc clang lld libsdl2-2.0-0 libpixman-1-0 libslirp0 libpulse0
+          sudo apt-get install -y -qq qemu-system-misc libsdl2-2.0-0 libpixman-1-0 libslirp0 libpulse0
       - name: The emulator of the Arduino Uno, and what the other one needs (macOS)
         if: runner.os == 'macOS'
         run: |
-          brew install --quiet qemu llvm lld
-          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
-          echo "$(brew --prefix lld)/bin" >> "$GITHUB_PATH"
+          brew install --quiet qemu
           otool -L "$QEMU"
       - name: The emulator of the Arduino Uno (Windows)
         if: runner.os == 'Windows'
         run: |
           choco install qemu -y --no-progress > choco.log || { tail -20 choco.log; exit 1; }
           echo "C:\\Program Files\\qemu" >> "$GITHUB_PATH"
-      - name: Build and run
+      - name: C programs, with the toolchains alone
         run: |
           PYTHON=python; command -v python > /dev/null || PYTHON=python3
-          case ${{ matrix.target }} in *-windows) QEMU=$(cygpath -m "$QEMU.exe") ;; esac
+          case ${{ matrix.target }} in *-windows) QEMU=$QEMU.exe ;; esac
           PYTHONUTF8=1 $PYTHON tests/boards/check.py --boards boards --qemu "$QEMU"
+      - name: The programs for a chip, and the size of blink and echo
+        env:
+          GRIZZLY_BOARDS_REQUIRED: 1
+          GRIZZLY_SKIP_SANITIZERS: 1
+        run: |
+          cargo test --test boards -- --nocapture
+          cargo test --test suite -- etapa-8
+      - name: The programs of the computer, on the ESP32-S3
+        env:
+          GRIZZLY_SUITE_TARGET: esp32s3
+        run: cargo test --test suite
+      - name: The programs of the computer, compiled for the Uno
+        env:
+          GRIZZLY_SUITE_TARGET: atmega328p
+        run: cargo test --test suite

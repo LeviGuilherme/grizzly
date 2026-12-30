@@ -4,8 +4,8 @@
 //! the board reads, and `boards/emulator.rs` runs it.
 
 mod emulator;
-mod image;
-mod tools;
+pub mod image;
+pub mod tools;
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -65,7 +65,7 @@ impl From<String> for Failure {
 }
 
 /// How the C compiler reads a program for the chip.
-fn flags(target: Target, release: bool) -> Vec<&'static str> {
+pub fn flags(target: Target, release: bool) -> Vec<&'static str> {
     let mut out = match target {
         // An `f64` has 64 bits in every target; in C for this chip a
         // `double` has 32 unless it is asked.

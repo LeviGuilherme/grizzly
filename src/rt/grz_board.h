@@ -29,6 +29,16 @@ _Noreturn __attribute__((cold, noinline)) void grz_board_stop(unsigned n);
 #define grz_trap(kind, file, line) \
     ((void)(file), grz_board_stop(GRZ_KIND(kind) << 12 | (unsigned)(line)))
 #define grz_board_write(p, n) ((void)(p), (void)(n))
+
+/* A constant of the program memory, which has addresses of its own. The C
+ * compiler copies a number from there, and would copy a whole struct from the
+ * working memory. */
+#define GRZ_FLASH __attribute__((address_space(1)))
+static inline void grz_flash_copy(void *to, const GRZ_FLASH void *from, size_t n) {
+    const GRZ_FLASH unsigned char *b = (const GRZ_FLASH unsigned char *)from;
+    for (size_t i = 0; i < n; i++) ((unsigned char *)to)[i] = b[i];
+}
+
 #define grz_board_text(s) ((void)(s))
 
 #else
