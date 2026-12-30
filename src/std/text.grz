@@ -124,6 +124,17 @@ pub struct Text<usize N> : Zero, Show {
     // The size with `to` in the place of the first `most` of `from`, or the
     // size there is when the text does not grow.
     usize!Error room(const ref Self text, str from, str to, usize most) {
+        // The most the text can grow, when that fits: no search to count.
+        if (from.len() > 0 && to.len() > from.len()) {
+            usize times = text.count / from.len();
+            if (times > most) {
+                times = most;
+            }
+            usize worst = times * (to.len() - from.len());
+            if (worst <= N - text.count) {
+                return text.count + worst;
+            }
+        }
         usize more = growth(text, from, to, most, N - text.count) else {
             return Error.Full;
         }
@@ -381,6 +392,11 @@ usize change(ref u8[] bytes, usize count, usize size, str from, str to, usize mo
     if (from.len() == 0) {
         return count;
     }
+    // Nothing to change: the text stays where it is.
+    usize first = mem.find(mem.as_text(bytes[0..count]), from);
+    if (first > count || most == 0) {
+        return count;
+    }
     usize end = size;
     usize read = size - count;
     if (read > 0) {
@@ -388,8 +404,12 @@ usize change(ref u8[] bytes, usize count, usize size, str from, str to, usize mo
     }
     usize written = 0;
     usize done = 0;
+    usize at = first;
     while (done < most) {
-        usize at = mem.find(mem.as_text(bytes[read..end]), from);
+        // The first one was found before the text moved.
+        if (done > 0) {
+            at = mem.find(mem.as_text(bytes[read..end]), from);
+        }
         if (at > end - read) {
             break;
         }
