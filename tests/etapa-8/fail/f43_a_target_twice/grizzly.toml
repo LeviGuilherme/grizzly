@@ -1,0 +1,6 @@
+[package]
+name = "logger"
+version = "0.1.0"
+
+[build]
+targets = ["host", "esp32s3", "host"]

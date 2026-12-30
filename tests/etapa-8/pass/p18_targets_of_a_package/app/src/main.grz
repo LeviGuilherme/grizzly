@@ -1,0 +1,11 @@
+// expect-exit: 0
+
+import plain;
+import std.target;
+import store;
+
+void main() {
+    // The first of the list is the one of a command with no `--target`.
+    assert(target.name == "host");
+    assert(store.answer() + plain.answer() == 5);
+}

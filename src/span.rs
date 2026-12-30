@@ -1,5 +1,8 @@
 //! Source files and positions in them.
 
+use std::collections::HashMap;
+use std::path::Path;
+
 /// Index of a file in the [`SourceMap`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
 pub struct FileId(pub u32);
@@ -36,6 +39,7 @@ impl Span {
 pub type Added = (usize, Vec<(usize, isize)>);
 
 /// One loaded source file.
+#[derive(Debug, Clone)]
 pub struct SourceFile {
     /// The path shown in diagnostics and traps.
     pub display: String,
@@ -48,8 +52,31 @@ pub struct SourceFile {
     added: Option<Added>,
 }
 
+thread_local! {
+    /// Texts that stand for files, by their full path: the files open in
+    /// the editor of `grizzly lsp`, with what is not saved yet.
+    static OPEN: std::cell::RefCell<HashMap<std::path::PathBuf, String>> =
+        std::cell::RefCell::new(HashMap::new());
+}
+
+/// Gives the texts that stand for files (see [`read_source`]).
+pub fn set_open_files(files: HashMap<std::path::PathBuf, String>) {
+    OPEN.with(|o| *o.borrow_mut() = files);
+}
+
+/// The text of a source file: the one open in the editor, if any.
+pub fn read_source(path: &Path) -> std::io::Result<String> {
+    let full = std::fs::canonicalize(path)
+        .or_else(|_| std::path::absolute(path))
+        .unwrap_or_else(|_| path.to_path_buf());
+    if let Some(text) = OPEN.with(|o| o.borrow().get(&full).cloned()) {
+        return Ok(text);
+    }
+    std::fs::read_to_string(path)
+}
+
 /// Every source file of a compilation.
-#[derive(Default)]
+#[derive(Debug, Clone, Default)]
 pub struct SourceMap {
     files: Vec<SourceFile>,
 }

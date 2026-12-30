@@ -13,10 +13,10 @@
 - [x] T006 `src/check/statements.rs`, `src/absent.rs`: the side kept, the names of the other, and the modules that leave with it (rules 1 to 4)
 
 ## Phase 3: Targets and options (M3)
-- [ ] T007 Cases of rules 6 to 11, seen failing
-- [ ] T008 `src/project.rs`, `src/deps.rs`, `src/driver.rs`: `targets`, `--all-targets` and the targets of a dependency (rules 6 to 8)
-- [ ] T009 `src/project.rs`, `src/modules.rs`, `src/sigs/`, `src/driver.rs`: `[options]`, `import options`, `--option`, `--all-options` (rules 9 to 11)
-- [ ] T010 `src/cache.rs`: the files of each target, mode and set of options apart
+- [x] T007 Cases of rules 6 to 11, seen failing
+- [x] T008 `src/project.rs`, `src/deps.rs`, `src/driver.rs`: `targets`, `--all-targets` and the targets of a dependency (rules 6 to 8)
+- [x] T009 `src/project.rs`, `src/modules.rs`, `src/sigs/`, `src/driver.rs`: `[options]`, `import options`, `--option`, `--all-options` (rules 9 to 11)
+- [x] T010 `src/cache.rs`: the files of each target, mode and set of options apart
 
 ## Phase 4: Evaluator (M4)
 - [ ] T011 Cases of rules 12 to 17, seen failing

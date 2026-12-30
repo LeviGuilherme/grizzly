@@ -80,39 +80,6 @@ pub(super) fn call_in(e: &TExpr) -> Option<Span> {
     }
 }
 
-/// The name among `names` closest to `name`, when it is close enough to be
-/// a likely typo.
-pub(super) fn closest<'n>(name: &str, names: impl Iterator<Item = &'n str>) -> Option<&'n str> {
-    let mut best: Option<(usize, &str)> = None;
-    for n in names {
-        let d = distance(name, n);
-        if d <= name.len().max(n.len()) / 3 + 1 && best.is_none_or(|(b, _)| d < b) {
-            best = Some((d, n));
-        }
-    }
-    best.map(|(_, n)| n)
-}
-
-/// Edit distance between two names.
-pub(super) fn distance(a: &str, b: &str) -> usize {
-    let b: Vec<char> = b.chars().collect();
-    let mut row: Vec<usize> = (0..=b.len()).collect();
-    for (i, ca) in a.chars().enumerate() {
-        let mut prev = row[0];
-        row[0] = i + 1;
-        for (j, cb) in b.iter().enumerate() {
-            let cur = row[j + 1];
-            row[j + 1] = if ca == *cb {
-                prev
-            } else {
-                1 + prev.min(row[j]).min(cur)
-            };
-            prev = cur;
-        }
-    }
-    row[b.len()]
-}
-
 pub(super) fn private_diag(name: &str, module: &str, span: Span) -> Diagnostic {
     Diagnostic::new(
         "E0302",
@@ -203,6 +170,14 @@ impl Checker<'_> {
             }
             _ => expected,
         };
+        match self.option(e) {
+            Some(Ok(value)) => return self.expr(&value, expected),
+            Some(Err(d)) => {
+                self.diags.push(*d);
+                return error_expr(e.span);
+            }
+            None => {}
+        }
         if let ExprKind::Name(_) | ExprKind::Field(..) | ExprKind::Generic(..) = &e.kind {
             if let Some(t) = self.fn_named(e, expected) {
                 return t;
@@ -486,7 +461,7 @@ impl Checker<'_> {
                 }
             };
         }
-        let hint = if flexible(inner) { expected } else { None };
+        let hint = if self.flexible(inner) { expected } else { None };
         let t = self.expr(inner, hint);
         if t.ty.is_error() {
             return t;
@@ -590,7 +565,7 @@ impl Checker<'_> {
             );
         }
         if op.is_shift() {
-            let hint = if flexible(l) { expected } else { None };
+            let hint = if self.flexible(l) { expected } else { None };
             let a = self.expr(l, hint.filter(|t| matches!(t, Ty::Int(_))));
             let b = self.expr(r, None);
             if a.ty.is_error() || b.ty.is_error() {

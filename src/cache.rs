@@ -81,15 +81,27 @@ pub fn fingerprint(graph: &Graph, how: &str) -> String {
 /// Whether the last build of this profile read the same things and left
 /// its executable at `out`.
 pub fn up_to_date(dir: &Path, print: &str, out: &Path) -> bool {
-    let saved = std::fs::read_to_string(dir.join("fingerprint")).unwrap_or_default();
-    saved == format!("{print}\n{}\n", out.display()) && out.is_file()
+    let written = format!("{print}\n{}\n", out.display());
+    let is = |file: PathBuf| std::fs::read_to_string(file).is_ok_and(|saved| saved == written);
+    is(dir.join("fingerprint")) && is(last(dir)) && out.is_file()
 }
 
 pub fn save_fingerprint(dir: &Path, print: &str, out: &Path) -> Result<(), String> {
-    write(
-        &dir.join("fingerprint"),
-        &format!("{print}\n{}\n", out.display()),
-    )
+    let written = format!("{print}\n{}\n", out.display());
+    write(&dir.join("fingerprint"), &written)?;
+    write(&last(dir), &written)
+}
+
+/// Whether the executable in its place is the one of this profile.
+pub fn own_program(dir: &Path) -> bool {
+    std::fs::read(dir.join("fingerprint"))
+        .is_ok_and(|own| std::fs::read(last(dir)).is_ok_and(|last| last == own))
+}
+
+/// The two profiles leave their executable in the same place: which build was
+/// the last to do it.
+fn last(dir: &Path) -> PathBuf {
+    dir.with_file_name("last")
 }
 
 /// Writes through a file beside the destination, so a build that runs at

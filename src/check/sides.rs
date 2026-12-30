@@ -270,6 +270,12 @@ impl Names<'_, '_> {
         match &e.kind {
             ExprKind::Name(n) => self.name(n, e.span),
             ExprKind::Field(b, f, at) => {
+                if let Some(option) = self.c.option(e) {
+                    if let Err(d) = option {
+                        self.c.diags.push(*d);
+                    }
+                    return;
+                }
                 self.expr(b);
                 self.member(b, f, *at);
             }
@@ -349,8 +355,9 @@ impl Names<'_, '_> {
         if self.own.contains(alias) {
             return;
         }
-        let Some((alias, Target::Module(m))) = self.c.module_alias(base) else {
-            return;
+        let (alias, m) = match self.c.module_alias(base) {
+            Some((alias, Target::Module(m))) => (alias, m),
+            _ => return,
         };
         match self.c.sigs.lookup(m, name) {
             Some(item) => crate::names::record(at, item.def()),

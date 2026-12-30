@@ -2,24 +2,6 @@
 
 use super::*;
 
-/// An expression made only of integer literals and operators takes its type
-/// from the context (D5).
-pub(super) fn flexible(e: &Expr) -> bool {
-    match &e.kind {
-        ExprKind::Int(_) => true,
-        ExprKind::Unary(UnOp::Neg | UnOp::BitNot, x) => flexible(x),
-        ExprKind::Binary(op, l, r, _) if op.is_arith() || op.is_bitwise() => {
-            if op.is_shift() {
-                flexible(l)
-            } else {
-                flexible(l) && flexible(r)
-            }
-        }
-        ExprKind::Mode(_, x) => flexible(x),
-        _ => false,
-    }
-}
-
 /// Whether the type is a reference to one value, `ref T` or `ref? T`.
 pub(super) fn is_ref_ty(t: &Ty) -> bool {
     match t {
@@ -51,6 +33,39 @@ pub fn wrap_value(v: i128, it: IntTy) -> i128 {
 }
 
 impl Checker<'_> {
+    /// `options.name`, unless a variable has the name of the module.
+    pub(super) fn option(&self, e: &Expr) -> Option<Result<Expr, Box<Diagnostic>>> {
+        let ExprKind::Field(base, ..) = &e.kind else {
+            return None;
+        };
+        match &base.kind {
+            ExprKind::Name(n) if self.find_local(n).is_none() => self.sigs.option(self.module, e),
+            _ => None,
+        }
+    }
+
+    /// An expression made only of integer literals and operators takes its type
+    /// from the context (D5).
+    pub(super) fn flexible(&self, e: &Expr) -> bool {
+        match &e.kind {
+            ExprKind::Int(_) => true,
+            ExprKind::Unary(UnOp::Neg | UnOp::BitNot, x) => self.flexible(x),
+            ExprKind::Binary(op, l, r, _) if op.is_arith() || op.is_bitwise() => {
+                if op.is_shift() {
+                    self.flexible(l)
+                } else {
+                    self.flexible(l) && self.flexible(r)
+                }
+            }
+            ExprKind::Mode(_, x) => self.flexible(x),
+            ExprKind::Field(..) => matches!(
+                self.option(e),
+                Some(Ok(v)) if !matches!(v.kind, ExprKind::Field(..)) && self.flexible(&v)
+            ),
+            _ => false,
+        }
+    }
+
     /// Makes `e` fit `target`, widening when every value fits (FR-024).
     pub(super) fn coerce(&mut self, e: TExpr, target: &Ty, span: Span) -> TExpr {
         if e.ty == *target || e.ty.is_error() || target.is_error() {
@@ -350,7 +365,7 @@ impl Checker<'_> {
     /// Checks two operands that must have the same type. A side made only of
     /// literals takes the other side's type, or `hint`, or `i32`.
     pub(super) fn pair(&mut self, l: &Expr, r: &Expr, hint: Option<&Ty>) -> (TExpr, TExpr) {
-        let (lf, rf) = (flexible(l), flexible(r));
+        let (lf, rf) = (self.flexible(l), self.flexible(r));
         let span = l.span.to(r.span);
         // `r == 'a'`: the letter is a `rune` next to another.
         let letter = |e: &Expr| match e.kind {

@@ -1,0 +1,8 @@
+import options;
+
+const usize BUFFER = options.buffer_size;
+
+void main() {
+    u8[BUFFER] bytes = {};
+    assert(bytes.len() == 256);
+}

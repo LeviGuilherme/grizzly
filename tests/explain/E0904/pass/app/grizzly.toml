@@ -1,0 +1,6 @@
+[package]
+name = "logger"
+version = "0.1.0"
+
+[options]
+buffer_size = 256

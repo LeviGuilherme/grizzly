@@ -29,6 +29,64 @@ impl Sigs {
         })
     }
 
+    /// The options that a module reads, and their package. The files of
+    /// `tests/` are of the package being built.
+    pub fn options_of(&self, module: usize) -> (usize, &[crate::project::PackageOption]) {
+        let package = self.modules[module].package;
+        match self.options.get(package) {
+            Some(all) => (package, all),
+            None => (0, self.options.first().map_or(&[], |o| o)),
+        }
+    }
+
+    /// `options.name`, where `options` is the module of the options: the
+    /// value written in its place, or the error of a name that is not of one
+    /// (Chapter 32).
+    pub fn option(
+        &self,
+        module: usize,
+        e: &ast::Expr,
+    ) -> Option<Result<ast::Expr, Box<Diagnostic>>> {
+        use crate::project::OptionValue;
+        let ExprKind::Field(base, name, at) = &e.kind else {
+            return None;
+        };
+        let ExprKind::Name(alias) = &base.kind else {
+            return None;
+        };
+        let m = &self.modules[module];
+        if m.imports.get(alias) != Some(&Target::Options) || crate::names::is_cursor(name) {
+            return None;
+        }
+        if *at != e.span {
+            crate::names::record(base.span, crate::names::Def::Module(module, alias.clone()));
+        }
+        let (package, options) = self.options_of(module);
+        let Some(k) = options.iter().position(|o| o.name == *name) else {
+            return Some(Err(Box::new(crate::deps::no_option(options, name, *at))));
+        };
+        // One written among types is recorded there, apart from its module.
+        if *at != e.span {
+            crate::names::record(*at, crate::names::Def::Option(package, k));
+        }
+        let kind = match &options[k].value {
+            OptionValue::Bool(b) => ExprKind::Bool(*b),
+            OptionValue::Text(s) => ExprKind::Str(s.as_bytes().to_vec()),
+            OptionValue::Int(n) => {
+                let size = ExprKind::Int(u128::from(n.unsigned_abs()));
+                let size = ast::Expr {
+                    kind: size,
+                    ..e.clone()
+                };
+                match n < &0 {
+                    true => ExprKind::Unary(UnOp::Neg, Box::new(size)),
+                    false => size.kind,
+                }
+            }
+        };
+        Some(Ok(ast::Expr { kind, ..e.clone() }))
+    }
+
     /// `lookup` of a type written with `arity` arguments: when the name has
     /// two forms (R10), the one with that many parameters.
     pub fn lookup_form(&self, module: usize, name: &str, arity: usize) -> Option<ItemRef> {

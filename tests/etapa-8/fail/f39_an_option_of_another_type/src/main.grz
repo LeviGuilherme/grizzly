@@ -1,0 +1,11 @@
+// expect-error: E0201 @ 7
+// expect-error: E0201 @ 10
+// expect-errors: 2
+
+import options;
+
+const bool LOG = options.buffer_size;
+
+void main() {
+    str text = options.log;
+}

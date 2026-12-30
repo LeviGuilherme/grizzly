@@ -641,11 +641,18 @@ fn std_fs() -> Vec<Item> {
     .collect()
 }
 
-/// What goes after the `.` of a module.
-pub fn of_module(sigs: &Sigs, target: Target) -> Vec<Item> {
+/// What goes after the `.` of a module that the module `from` imports.
+pub fn of_module(sigs: &Sigs, from: usize, target: Target) -> Vec<Item> {
     match target {
         Target::StdIo => std_io(),
         Target::StdFs => std_fs(),
+        Target::Options => {
+            let options = sigs.options_of(from).1.iter();
+            let detail = |o: &crate::project::PackageOption| format!("= {}", o.value);
+            options
+                .map(|o| item(o.name.clone(), kind::CONSTANT, detail(o)))
+                .collect()
+        }
         Target::Module(m) => declared(sigs, m, true),
     }
 }
@@ -702,6 +709,7 @@ pub fn of_file(sigs: &Sigs, m: usize) -> Vec<Item> {
             Target::Module(t) => sigs.modules[*t].key.clone(),
             Target::StdIo => "std.io".into(),
             Target::StdFs => "std.fs".into(),
+            Target::Options => "options".into(),
         };
         list.push(item(alias.clone(), kind::MODULE, detail));
     }
@@ -776,7 +784,7 @@ pub fn at(sigs: &Sigs, cursor: &Cursor) -> Option<Vec<Item>> {
             list.extend(fns(sigs, m, ty, &cursor.env, true));
             list
         }
-        Place::Module(t) => of_module(sigs, *t),
+        Place::Module(t) => of_module(sigs, m, *t),
         Place::Names(names) => {
             let mut list = variables(sigs, names);
             let params = cursor.env.names.iter();

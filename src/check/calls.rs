@@ -276,6 +276,11 @@ impl Checker<'_> {
                     return match target {
                         Target::StdIo => self.io_call(method, *mspan, args, span),
                         Target::StdFs => self.fs_call(method, *mspan, args, span),
+                        Target::Options => {
+                            self.args_only(args);
+                            self.expr(callee, None);
+                            error_expr(span)
+                        }
                         Target::Module(m) => match self.sigs.lookup(m, method) {
                             None if Some(m) == self.mem_module()
                                 && is_mem_builtin(method)
@@ -551,10 +556,10 @@ impl Checker<'_> {
                 ret => ret.clone(),
             };
             let mut order: Vec<usize> = (0..args.len().min(aparams.len()))
-                .filter(|&i| !flexible(&args[i]))
+                .filter(|&i| !self.flexible(&args[i]))
                 .collect();
             order.push(usize::MAX);
-            order.extend((0..args.len().min(aparams.len())).filter(|&i| flexible(&args[i])));
+            order.extend((0..args.len().min(aparams.len())).filter(|&i| self.flexible(&args[i])));
             // A function given for a parameter bound by a `fn` type comes last:
             // the types of a closure's parameters come from the others.
             order.sort_by_key(|&i| i != usize::MAX && self.fn_bound(t, &aparams[i].ty).is_some());

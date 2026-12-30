@@ -1,0 +1,10 @@
+[package]
+name = "logger"
+version = "0.1.0"
+
+[options]
+log = true
+quiet = false
+buffer_size = 256
+offset = -3
+name = "north \"wing\""

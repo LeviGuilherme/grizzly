@@ -52,7 +52,7 @@ fn new(args: &[String]) -> i32 {
         .file_name()
         .map(|n| n.to_string_lossy().to_string())
         .unwrap_or_default();
-    if !project::valid_name(&name) || name == "std" {
+    if !project::valid_name(&name) || project::RESERVED.contains(&name.as_str()) {
         return fail(format!(
             "`{name}` cannot be a package name: it has letters, digits and `_`, with hyphens between words, and does not start with a digit"
         ));

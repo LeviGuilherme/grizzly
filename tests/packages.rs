@@ -744,3 +744,126 @@ fn a_build_lists_the_stacks_and_refuses_a_small_one_every_time() {
     assert_eq!(out.status.code(), Some(2));
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// A package for two targets with two options, the sample of the tests below.
+fn switches(name: &str) -> PathBuf {
+    let dir = scratch(name);
+    std::fs::create_dir_all(dir.join("src")).unwrap();
+    let toml = "[package]\nname = \"switches\"\nversion = \"0.1.0\"\n\n[build]\ntargets = [\"host\", \"esp32s3\"]\n\n[options]\nlog = false\nsize = 4\n";
+    std::fs::write(dir.join("grizzly.toml"), toml).unwrap();
+    let main = "import options;\nimport std.build;\nimport std.io;\n\nvoid main() {\n    io.println(\"{} {} {}\", options.log, options.size, build.release);\n}\n\n@test\nvoid size() {\n    assert(options.size == 9);\n}\n";
+    std::fs::write(dir.join("src/main.grz"), main).unwrap();
+    dir
+}
+
+fn told(bytes: &[u8]) -> String {
+    String::from_utf8_lossy(bytes).replace("\r\n", "\n")
+}
+
+fn stderr(out: &Output) -> String {
+    told(&out.stderr)
+}
+
+#[test]
+fn a_command_gives_values_to_the_options() {
+    let dir = switches("options");
+    let run = |args: &[&str]| ok(&dir, &[&["run"], args].concat());
+    assert_eq!(run(&[]), "false 4 false\n");
+    // Each value is another build, also when it comes back.
+    assert_eq!(run(&["--option", "log=true"]), "true 4 false\n");
+    assert_eq!(
+        run(&["--option", "size=9", "--option", "log=true"]),
+        "true 9 false\n"
+    );
+    assert_eq!(run(&[]), "false 4 false\n");
+    assert!(!grizzly(&dir, &["test"]).status.success());
+    ok(&dir, &["test", "--option", "size=9"]);
+
+    for (args, said) in [
+        (
+            &["build", "--option", "logs=true"][..],
+            "it has `log`, `size`",
+        ),
+        (
+            &["build", "--option", "log=1"],
+            "is `true` or `false`, not `1`",
+        ),
+        (
+            &["build", "--option", "size=big"],
+            "is an integer, not `big`",
+        ),
+        (&["build", "--option", "log"], "needs a name and a value"),
+        (&["doc", "--option", "log=true"], "goes with build"),
+    ] {
+        let out = grizzly(&dir, args);
+        assert_eq!(out.status.code(), Some(2), "{args:?}");
+        assert!(stderr(&out).contains(said), "{args:?}: {}", stderr(&out));
+    }
+}
+
+/// BUG-075: the release build took the executable's place, and the next build
+/// without `--release` found its own objects up to date and left it there.
+#[test]
+fn a_build_after_a_release_build_makes_its_own_program() {
+    let dir = switches("release-and-back");
+    assert_eq!(ok(&dir, &["run"]), "false 4 false\n");
+    assert_eq!(ok(&dir, &["run", "--release"]), "false 4 true\n");
+    assert_eq!(ok(&dir, &["run"]), "false 4 false\n");
+}
+
+#[test]
+fn check_goes_over_the_targets_and_the_options() {
+    let dir = switches("every");
+    // `std.io` is only on the computer.
+    let out = grizzly(&dir, &["check", "--all-targets"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert_eq!(told(&out.stdout), "host ... ok\nesp32s3 ...\n");
+    assert!(says(&out, "E0305"), "{}", stderr(&out));
+
+    let main = "import options;\nimport std.io;\nimport std.target;\n\nvoid main() {\n    if (target.os != target.Os.None) {\n        io.println(\"on\");\n    }\n    if (options.log) {\n        usize size = options.size;\n        assert(size > 0);\n    }\n    if (target.os == target.Os.None) {\n        while (true) {\n        }\n    }\n}\n";
+    std::fs::write(dir.join("src/main.grz"), main).unwrap();
+    assert_eq!(
+        ok(&dir, &["check", "--all-targets"]),
+        "host ... ok\nesp32s3 ... ok\n"
+    );
+    assert_eq!(
+        ok(&dir, &["check", "--all-options"]),
+        "the default options ... ok\nlog=true ... ok\n"
+    );
+    assert_eq!(
+        ok(&dir, &["check", "--all-targets", "--all-options", "--docs"]),
+        "host ... ok\nhost, log=true ... ok\nesp32s3 ... ok\nesp32s3, log=true ... ok\n"
+    );
+
+    // A mistake in the side that only one value keeps.
+    let wrong = main.replace("usize size = options.size", "usize size = \"text\"");
+    std::fs::write(dir.join("src/main.grz"), wrong).unwrap();
+    ok(&dir, &["check"]);
+    let out = grizzly(&dir, &["check", "--all-options"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert_eq!(
+        told(&out.stdout),
+        "the default options ... ok\nlog=true ...\n"
+    );
+    let out = grizzly(&dir, &["check", "--all-options", "--format", "json"]);
+    assert_eq!(out.status.code(), Some(1));
+    let said = stderr(&out);
+    assert_eq!(said.matches("\"kind\":\"start\"").count(), 1, "{said}");
+    assert!(
+        said.contains(r#"{"kind":"checked","target":"host","ok":false,"option":"log=true"}"#),
+        "{said}"
+    );
+    assert!(
+        said.ends_with("{\"kind\":\"end\",\"errors\":1,\"warnings\":0}\n"),
+        "{said}"
+    );
+
+    for args in [
+        &["check", "--all-targets", "--target", "host"][..],
+        &["build", "--all-targets"],
+        &["build", "--all-options"],
+        &["check", "--target", "atmega328p"],
+    ] {
+        assert_eq!(grizzly(&dir, args).status.code(), Some(2), "{args:?}");
+    }
+}

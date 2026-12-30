@@ -204,6 +204,8 @@ pub struct Sigs {
     pub fns: Table<FnInfo>,
     pub consts: Vec<ConstInfo>,
     pub entry: usize,
+    /// The options of each package.
+    pub options: Vec<Vec<crate::project::PackageOption>>,
     /// The file the types of the pools come from ([`crate::pools`]).
     pub pool_file: Option<crate::span::FileId>,
     /// The type of the values of each pool, where the program wrote it.
@@ -243,6 +245,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
         fns: Table::default(),
         consts: Vec::new(),
         entry: prog.entry,
+        options: prog.options.clone(),
         pool_file: prog.pool_file,
         pool_values: crate::pools::values(prog.modules.iter().map(|m| &m.ast)),
         main_fn: None,

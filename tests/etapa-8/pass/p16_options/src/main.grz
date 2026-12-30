@@ -1,0 +1,43 @@
+// expect-stdout:
+// started
+// 256 253
+// expect-exit: 0
+
+import options;
+import std.io;
+import sizes;
+
+const usize BUFFER_SIZE = options.buffer_size;
+const i32 OFFSET = options.offset;
+
+/// An option is as the literal in its place, of any type that holds it.
+u16 as_literal(u16 n) {
+    return n + options.buffer_size;
+}
+
+void main() {
+    u8[options.buffer_size] bytes = {};
+    assert(bytes.len() == 256);
+    assert(BUFFER_SIZE == 256);
+    assert(OFFSET == -3);
+    assert(as_literal(4) == 260);
+    assert(options.name == "north \"wing\"");
+    assert(sizes.of_the_queue() == 256);
+
+    // A known condition keeps one side.
+    if (options.log && !options.quiet) {
+        io.println("started");
+    } else {
+        i32 wrong = "only the names count here";
+    }
+    i64 sum = 256 + options.offset;
+    io.println("{} {}", options.buffer_size, sum);
+
+    // A variable with the name of the module hides it.
+    Choices options = { .log = 7 };
+    assert(options.log == 7);
+}
+
+struct Choices {
+    u32 log;
+}

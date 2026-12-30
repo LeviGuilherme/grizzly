@@ -40,6 +40,8 @@ pub enum Def {
     /// A name of a module the compiler has no text of, as `io.println`: the
     /// module that imports it, its name there, and the name.
     InModule(usize, String, String),
+    /// An option, by its package and its place in `[options]`.
+    Option(usize, usize),
     /// What the language gives a value of this type (`true`) or the type
     /// itself, as `len` of a slice and `parse` of `u32`.
     Member(Ty, bool, String),

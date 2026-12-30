@@ -2782,3 +2782,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-30, Chapter 12 rewritten in Portuguese, English, French and Spanish
 - **Description**: The section on defer showed one example and put its rules in a sentence, and checked had no explanation in the chapter that Chapter 27 sends the reader to. defer gets a first program with its output, the three ways out of the example, and its rules: the block and not the function, only when reached, last scheduled first, the whole statement at the end, the value of a return before it, and no way out of the block. checked gets its own section: a program, a table beside wrap and sat, and what it does and does not cover. The behaviour of the language does not change.
+
+### BUG-075: A build without --release keeps the program that --release built
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-30, review of the build's cache while making the options, 2026-12-30
+- **Plan**: -
+- **Closed**: 2026-12-30, tests/packages.rs a_build_after_a_release_build_makes_its_own_program
+- **Description**: In a package, grizzly build, then grizzly build --release, then grizzly build again left the optimized program in build/: each profile has its own cache, found its own objects up to date and did not look at whose program was in the place. grizzly run then ran the optimized one, and a debugger did not stop on every line. No check is lost, because every profile keeps them all. The cache now also keeps which build left its program there.

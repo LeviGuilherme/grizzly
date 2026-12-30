@@ -157,6 +157,13 @@ impl Walker<'_> {
         };
         self.module_name(m, alias);
         let Some(target) = self.target(alias) else {
+            let (package, options) = self.sigs.options_of(self.module);
+            let of_options =
+                self.sigs.modules[self.module].imports.get(alias) == Some(&Target::Options);
+            if let Some(k) = options.iter().position(|o| of_options && o.name == name) {
+                record(at, Def::Option(package, k));
+                return None;
+            }
             record(at, Def::InModule(self.module, alias.into(), name.into()));
             return None;
         };

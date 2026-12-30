@@ -17,6 +17,8 @@ pub enum Target {
     Module(usize),
     StdIo,
     StdFs,
+    /// `import options;`: the options of the package (Chapter 32).
+    Options,
 }
 
 pub struct LoadedModule {
@@ -37,6 +39,8 @@ pub struct Program {
     pub modules: Vec<LoadedModule>,
     /// The module that holds `main`.
     pub entry: usize,
+    /// The options of each package, with the values of this build.
+    pub options: Vec<Vec<crate::project::PackageOption>>,
     /// The file of the text the types of the pools come from, in a program
     /// that has one.
     pub pool_file: Option<FileId>,
@@ -247,11 +251,6 @@ fn second_forms(ast: &mut ast::Module) {
 }
 
 thread_local! {
-    /// Texts that stand for files, by their full path: the files open in
-    /// the editor of `grizzly lsp`, with what is not saved yet.
-    static OPEN: std::cell::RefCell<HashMap<std::path::PathBuf, String>> =
-        std::cell::RefCell::new(HashMap::new());
-
     /// Files that are part of the program although nothing imports them: the
     /// ones of the package that the person has open in the editor.
     static ALSO: std::cell::RefCell<Vec<PathBuf>> = const { std::cell::RefCell::new(Vec::new()) };
@@ -261,22 +260,6 @@ thread_local! {
 /// when nothing imports them (BUG-036).
 pub fn set_also(files: Vec<PathBuf>) {
     ALSO.with(|a| *a.borrow_mut() = files);
-}
-
-/// Gives the texts that stand for files (see [`read_source`]).
-pub fn set_open_files(files: HashMap<std::path::PathBuf, String>) {
-    OPEN.with(|o| *o.borrow_mut() = files);
-}
-
-/// The text of a source file: the one open in the editor, if any.
-pub fn read_source(path: &Path) -> std::io::Result<String> {
-    let full = std::fs::canonicalize(path)
-        .or_else(|_| std::path::absolute(path))
-        .unwrap_or_else(|_| path.to_path_buf());
-    if let Some(text) = OPEN.with(|o| o.borrow().get(&full).cloned()) {
-        return Ok(text);
-    }
-    std::fs::read_to_string(path)
 }
 
 /// Set for `grizzly test`: the examples of the documentation are tests.
@@ -348,7 +331,8 @@ pub fn load_package(
     sources: &mut SourceMap,
     diags: &mut Diags,
 ) -> Result<Program, String> {
-    let text = read_source(entry).map_err(|e| format!("cannot read `{}`: {e}", entry.display()))?;
+    let text = crate::span::read_source(entry)
+        .map_err(|e| format!("cannot read `{}`: {e}", entry.display()))?;
     let stem = entry
         .file_stem()
         .and_then(|s| s.to_str())
@@ -418,6 +402,7 @@ pub fn load_package(
     Ok(Program {
         modules: loader.modules,
         entry: first,
+        options: graph.packages.iter().map(|p| p.options.clone()).collect(),
         pool_file: loader.pool.map(|(f, _)| f),
     })
 }
@@ -652,7 +637,7 @@ impl Loader<'_> {
                 continue;
             };
             let name = module_name(stem);
-            let text = match read_source(&file) {
+            let text = match crate::span::read_source(&file) {
                 Ok(t) => t,
                 Err(e) => {
                     return self.diags.push(Diagnostic::new(
@@ -706,7 +691,7 @@ impl Loader<'_> {
             if path.is_empty() || main || self.by_key.contains_key(&(0, key.clone())) {
                 continue;
             }
-            let Ok(text) = read_source(&file) else {
+            let Ok(text) = crate::span::read_source(&file) else {
                 continue;
             };
             let display = file.display().to_string();
@@ -730,6 +715,31 @@ impl Loader<'_> {
                             .any(|i| matches!(i, crate::ast::Item::Range(r) if r.name == *t))
                     })
             })
+    }
+
+    /// `import options;`: a name kept for the options of the package.
+    fn options_module(&mut self, imp: &ast::Import, package: usize) {
+        if !imp.names.is_empty() {
+            self.diags.push(
+                Diagnostic::new("E0904", imp.span, "an option is read as `options.name`")
+                    .help("write `import options;`"),
+            );
+        }
+        let src = self.graph.packages.get(package).map(|p| p.src.clone());
+        if let Some(file) = src.and_then(|src| self.find_file(&src, &imp.path)) {
+            self.diags.push(
+                Diagnostic::new(
+                    "E0102",
+                    imp.span,
+                    format!(
+                        "`{}` has the name of the options of the package",
+                        file.display()
+                    ),
+                )
+                .label("the options, and not that file")
+                .help("give the file another name"),
+            );
+        }
     }
 
     fn resolve_imports(&mut self, id: usize) {
@@ -757,6 +767,11 @@ impl Loader<'_> {
                 continue;
             }
             let package = self.modules[id].package;
+            if imp.path == ["options"] && package != STD {
+                self.options_module(&imp, package);
+                resolved.push((alias, Target::Options, imp.span));
+                continue;
+            }
             let key = imp.path.join(".");
             if let [first, name] = imp.path.as_slice() {
                 if let Some((_, text)) = STD_MODULES
@@ -830,7 +845,7 @@ impl Loader<'_> {
                 }
             }
             match found {
-                Some((pkg, path, file)) => match read_source(&file) {
+                Some((pkg, path, file)) => match crate::span::read_source(&file) {
                     Ok(text) => {
                         let display = file.display().to_string();
                         let key = if pkg == 0 {

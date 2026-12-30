@@ -522,6 +522,14 @@ pub fn value_arg(
     e: &ast::Expr,
     diags: &mut Diags,
 ) -> Option<Option<i128>> {
+    match sigs.option(module, e) {
+        Some(Ok(value)) => return value_arg(sigs, module, env, &value, diags),
+        Some(Err(d)) => {
+            diags.push(*d);
+            return None;
+        }
+        None => {}
+    }
     match &e.kind {
         ExprKind::Int(v) => Some(Some(*v as i128)),
         ExprKind::Bool(b) => Some(Some(*b as i128)),

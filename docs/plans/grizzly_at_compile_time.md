@@ -6,7 +6,7 @@ version: v0.8.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-30T04:13:49'
-updated_at: '2026-12-30T04:52:35'
+updated_at: '2026-12-30T05:13:32'
 session_id: null
 tags: []
 supersedes: null
@@ -25,7 +25,9 @@ milestones:
   done_at: '2026-12-30'
   by: LeviGuilherme
 - name: Targets and options
-  done: false
+  done: true
+  done_at: '2026-12-30'
+  by: LeviGuilherme
 - name: Evaluator
   done: false
 - name: Assertions and sizes
@@ -49,6 +51,9 @@ status_log:
 - at: '2026-12-30T04:52:35'
   by: LeviGuilherme
   note: 'Milestone ''Conditions'' completed: An if and a switch over a known value keep one side; std.target and std.build; a module only used in sides left out leaves the program'
+- at: '2026-12-30T05:13:32'
+  by: LeviGuilherme
+  note: 'Milestone ''Targets and options'' completed: Rules 6 to 11 with cases p16 to p18 and f38 to f49; BUG-075 fixed on the way'
 ---
 
 The complete detail lives in `specs/038-at-compile-time/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.

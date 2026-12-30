@@ -1,0 +1,9 @@
+import options;
+
+pub usize size() {
+    return options.size;
+}
+
+pub str name() {
+    return options.name;
+}

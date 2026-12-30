@@ -55,6 +55,14 @@ mutex.poisoned
 mutex.priority
 mutex.type
 mutex.waits
+option.check
+option.declare
+option.dependency
+option.dependency.one
+option.give
+option.module
+option.read
+option.value
 register.access
 register.address
 register.address.once
@@ -103,6 +111,9 @@ supervised.groups
 supervised.start-only
 supervised.stops
 target.constants
+target.list
+target.list.check
+target.list.dependency
 target.main
 target.main.stack
 target.modules

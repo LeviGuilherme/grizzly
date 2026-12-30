@@ -1,0 +1,5 @@
+import store;
+
+pub usize size() {
+    return store.size();
+}

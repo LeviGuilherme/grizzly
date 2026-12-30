@@ -1,0 +1,6 @@
+[package]
+name = "left"
+version = "0.1.0"
+
+[dependencies]
+store = { path = "../store", options = { size = 2, name = "left" } }

@@ -353,6 +353,14 @@ impl ConstEval<'_, '_> {
         if let Ty::Fn(sig) = ty {
             return self.function(sigs, e, sig);
         }
+        match sigs.option(self.module, e) {
+            Some(Ok(value)) => return self.eval(sigs, &value, ty, mode),
+            Some(Err(d)) => {
+                self.diags.push(*d);
+                return None;
+            }
+            None => {}
+        }
         // A type with a range: a value of its base type, inside the range.
         if let Ty::Ranged(r) = ty {
             let info = sigs.ranges[r.0].clone();

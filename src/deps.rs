@@ -8,7 +8,7 @@ use std::path::{Component, Path, PathBuf};
 
 use crate::diag::{Diagnostic, Diags};
 use crate::git::{self, GitError};
-use crate::project::{self, Project, Req, Source, Version, LOCK_FILE, PROJECT_FILE};
+use crate::project::{self, PackageOption, Project, Req, Source, Version, LOCK_FILE, PROJECT_FILE};
 use crate::span::{SourceMap, Span};
 use crate::target::Target;
 use crate::toml::{self, Kind};
@@ -29,6 +29,10 @@ pub struct Package {
     pub deps: Vec<(String, usize)>,
     /// What the lock records for it; none for the root package.
     pub locked: Option<Locked>,
+    /// Where a project file asks for it first; none for the root package.
+    pub asked: Option<Span>,
+    /// Its options, with the values of this build (Chapter 32).
+    pub options: Vec<PackageOption>,
     /// The first requirement that chose its version, for a later one that
     /// asks for another (`E0308`).
     pub chosen_by: Option<(Span, Req)>,
@@ -49,6 +53,9 @@ pub struct Graph {
     /// What the program is compiled for: `--target`, or the one of the
     /// project file.
     pub target: Target,
+    /// The project files read: a compilation starts from them, so what they
+    /// declare has a place there too.
+    pub files: SourceMap,
 }
 
 impl Graph {
@@ -63,9 +70,12 @@ impl Graph {
                 project: None,
                 deps: Vec::new(),
                 locked: None,
+                asked: None,
+                options: Vec::new(),
                 chosen_by: None,
             }],
             target: Target::Host,
+            files: SourceMap::default(),
         }
     }
 
@@ -171,6 +181,8 @@ pub fn resolve(
             project: Some(project),
             deps: Vec::new(),
             locked: None,
+            asked: None,
+            options: Vec::new(),
             chosen_by: None,
         });
         return Ok(g);
@@ -185,6 +197,8 @@ pub fn resolve(
         name: project.name.clone(),
         src: root.join("src"),
         root: root.clone(),
+        options: project.options.clone(),
+        asked: None,
         project: Some(project),
         deps: Vec::new(),
         locked: None,
@@ -203,7 +217,156 @@ pub fn resolve(
         cache: git::cache_dir(),
     };
     r.dependencies(0)?;
-    Ok(r.graph)
+    let mut graph = r.graph;
+    choose_options(&mut graph, sources, diags);
+    graph.files = sources.clone();
+    Ok(graph)
+}
+
+/// `E0904`: a name that is not of an option of the package.
+pub fn no_option(options: &[PackageOption], name: &str, span: Span) -> Diagnostic {
+    let d = Diagnostic::new(
+        "E0904",
+        span,
+        format!("this package has no option named `{name}`"),
+    )
+    .label("not declared under `[options]` in grizzly.toml");
+    let names = || options.iter().map(|o| o.name.as_str());
+    // `buffer` for `buffer_size` is a slip as common as a wrong letter.
+    let near = crate::diag::closest(name, names())
+        .or_else(|| names().find(|n| n.starts_with(name) || name.starts_with(n)));
+    match near {
+        Some(c) => d.help(format!("there is an option named `{c}`")),
+        None => d,
+    }
+}
+
+/// Gives each package the values that the others ask for in their
+/// `[dependencies]`. A program has one copy of each package, so two values
+/// for one option are `E0306`, unless the program itself gives one.
+fn choose_options(graph: &mut Graph, sources: &SourceMap, diags: &mut Diags) {
+    // The package and the option, and who asked for the value.
+    let mut chosen: HashMap<(usize, usize), (usize, PackageOption)> = HashMap::new();
+    for (from, package) in graph.packages.iter().enumerate() {
+        for dep in package.project.iter().flat_map(|p| &p.deps) {
+            let name = project::module_name(&dep.name);
+            let Some((_, to)) = package.deps.iter().find(|(n, _)| *n == name) else {
+                continue;
+            };
+            let options = &graph.packages[*to].options;
+            for asked in &dep.options {
+                let Some(k) = options.iter().position(|o| o.name == asked.name) else {
+                    diags.push(
+                        no_option(options, &asked.name, asked.span)
+                            .label(format!("`{}` does not declare it", dep.name)),
+                    );
+                    continue;
+                };
+                if !options[k].value.same_type(&asked.value) {
+                    let msg = format!(
+                        "the option `{}` of `{}` is {}, and this is {}",
+                        asked.name,
+                        dep.name,
+                        options[k].value.what(),
+                        asked.value.what()
+                    );
+                    diags.push(Diagnostic::new("E0306", asked.value_span, msg));
+                    continue;
+                }
+                let first = chosen
+                    .entry((*to, k))
+                    .or_insert_with(|| (from, asked.clone()));
+                if first.0 != 0 && first.1.value != asked.value {
+                    let at = first.1.value_span;
+                    let (line, _) = sources.line_col(at.file, at.lo);
+                    let file = &sources.file(at.file).display;
+                    diags.push(
+                        Diagnostic::new(
+                            "E0306",
+                            asked.value_span,
+                            format!(
+                                "two packages ask for different values of the option `{}` of `{}`",
+                                asked.name, dep.name
+                            ),
+                        )
+                        .label(format!("this one asks for {}", asked.value))
+                        .note(format!("{file}:{line} asks for {}", first.1.value))
+                        .help(format!(
+                            "a program has one copy of `{0}`: put `{0}` in the `[dependencies]` of the program, with the value to use",
+                            dep.name
+                        )),
+                    );
+                }
+            }
+        }
+    }
+    for ((package, option), (_, asked)) in chosen {
+        graph.packages[package].options[option].value = asked.value;
+    }
+}
+
+impl Graph {
+    /// `E0307` for each dependency that lists its targets without the one of
+    /// the program (Chapter 31).
+    pub fn check_targets(&self, diags: &mut Diags) {
+        for p in &self.packages[1..] {
+            let targets = p.project.as_ref().map_or(&[][..], |p| &p.targets);
+            let Some(asked) = p.asked.filter(|_| !targets.is_empty()) else {
+                continue;
+            };
+            if !targets.contains(&self.target) {
+                let names: Vec<String> =
+                    targets.iter().map(|t| format!("`{}`", t.name())).collect();
+                diags.push(
+                    Diagnostic::new(
+                        "E0307",
+                        asked,
+                        format!(
+                            "`{}` is not made for the target `{}`",
+                            p.name,
+                            self.target.name()
+                        ),
+                    )
+                    .note(format!("its `targets` are {}", names.join(", "))),
+                );
+            }
+        }
+    }
+
+    /// Gives an option of the package being built the value written in a
+    /// command. The error is what is wrong with it.
+    pub fn set_option(&mut self, name: &str, text: &str) -> Result<(), String> {
+        let options = &mut self.packages[0].options;
+        let Some(o) = options.iter_mut().find(|o| o.name == name) else {
+            let names: Vec<String> = options.iter().map(|o| format!("`{}`", o.name)).collect();
+            return Err(match names.is_empty() {
+                true => format!(
+                    "this package has no option named `{name}`: its grizzly.toml declares none"
+                ),
+                false => format!(
+                    "this package has no option named `{name}`: it has {}",
+                    names.join(", ")
+                ),
+            });
+        };
+        o.value = o
+            .value
+            .read(text)
+            .ok_or_else(|| format!("the option `{name}` is {}, not `{text}`", o.value.what()))?;
+        Ok(())
+    }
+
+    /// The values of every option, for what tells one build from another.
+    pub fn options_text(&self) -> String {
+        let all = self.packages.iter().enumerate();
+        all.flat_map(|(i, p)| {
+            p.options
+                .iter()
+                .map(move |o| format!("{i}.{}={}", o.name, o.value))
+        })
+        .collect::<Vec<_>>()
+        .join(",")
+    }
 }
 
 struct Resolver<'a> {
@@ -414,6 +577,8 @@ impl Resolver<'_> {
             name: project.name.clone(),
             root,
             src,
+            options: project.options.clone(),
+            asked: Some(dep.span),
             project: Some(project),
             deps: Vec::new(),
             locked: Some(locked),

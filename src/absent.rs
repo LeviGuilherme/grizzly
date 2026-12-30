@@ -18,6 +18,7 @@ use crate::tast::{TExprKind, TFn};
 pub fn may_use(program: &Program, target: Target) -> bool {
     let chooses = |m: &crate::modules::LoadedModule| {
         matches!(m.key.as_str(), "std.hardware" | "std.target" | "std.build")
+            || m.imports.iter().any(|(_, t, _)| *t == Module::Options)
     };
     target.is_board() || program.modules.iter().any(chooses)
 }
@@ -201,7 +202,7 @@ pub fn uses(
                 Some(Module::StdIo) => "std.io".to_string(),
                 Some(Module::StdFs) => "std.fs".to_string(),
                 Some(Module::Module(k)) => sigs.modules[*k].key.clone(),
-                None => continue,
+                Some(Module::Options) | None => continue,
             },
             _ => {
                 let Some(owner) = owner(sigs, def) else {

@@ -24,7 +24,7 @@ use crate::ast::{
     Pattern, Stmt, TypeExpr, TypeKind, UnOp,
 };
 use crate::cursor::Place;
-use crate::diag::{Diagnostic, Diags};
+use crate::diag::{closest, Diagnostic, Diags};
 use crate::modules::{Program, Target};
 use crate::sigs::{
     closure_struct, fn_sig, ClosureKey, ClosureOf, ConstVal, Env, FieldInfo, FnInfo, GenArg,
