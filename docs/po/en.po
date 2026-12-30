@@ -80,7 +80,7 @@ msgstr "2"
 msgid "`grizzly fmt`"
 msgstr "`grizzly fmt`"
 
-#: src/ch04-conceitos-comuns.md src/ch28-desenho.md src/ch33-biblioteca.md src/ch34-comando.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-f-vindo-do-c.md
+#: src/ch04-conceitos-comuns.md src/ch12-erros.md src/ch28-desenho.md src/ch33-biblioteca.md src/ch34-comando.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-f-vindo-do-c.md
 msgid "4"
 msgstr "4"
 
@@ -3987,10 +3987,6 @@ msgstr "A `try` can exit the function on any line. What happens to what the func
 #: src/ch12-erros.md
 msgid "Para os valores que têm dono, nada de especial. Como você viu no Capítulo 6, um valor acaba quando o dono acaba, por qualquer caminho. O arquivo aberto em `load` é fechado tanto no fim normal da função quanto numa saída antecipada por `try`."
 msgstr "For the values that have an owner, nothing special. As you saw in Chapter 6, a value ends when the owner ends, by any means. The file opened at `load` is closed either at the normal end of the function or in an early exit by `try`."
-
-#: src/ch12-erros.md
-msgid "Para as outras providências existe `defer`. Ele agenda um comando para o fim do bloco, qualquer que seja a saída:"
-msgstr "For other measures there is `defer`. It schedules a command for the end of the block, whatever the output:"
 
 #: src/ch12-erros.md
 msgid "Opcional, erro ou trap?"
@@ -18130,10 +18126,6 @@ msgstr "In `main`, try writing `wave.apply(parse(line));`, without the `is some`
 msgid "ensinou ao instrumento os comandos da saída de sinal;"
 msgstr "taught the instrument the signal output commands;"
 
-#: src/ch12-erros.md
-msgid "A saída é marcada como ocupada no começo. A linha do `defer` garante que a marca será retirada, quer a função chegue ao fim, quer um dos dois `try` saia antes. Sem o `defer`, cada saída precisaria repetir a limpeza, e a que fosse esquecida deixaria a lâmpada ocupada para sempre."
-msgstr "The exit is marked as busy at first. The `defer` line guarantees that the mark will be removed, whether the function reaches the end or one of the two `try` exits before. Without `defer`, each output would need to repeat the cleaning, and the one that was forgotten would leave the lamp busy forever."
-
 #: src/ch13-modulos-pratica.md
 msgid "Você sabe desde o Capítulo 2 que cada arquivo `.grz` é um módulo. Criar um módulo é criar um arquivo. Comece pela saída: crie `wave.grz` ao lado de `main.grz` e mova para lá a struct `Wave`, com os métodos `show` e `apply`."
 msgstr "You know from Chapter 2 that each file `.grz` is a module. Creating a module is creating a file. Start with the output: create `wave.grz` next to `main.grz` and move the struct `Wave` there, with the methods `show` and `apply`."
@@ -20716,7 +20708,7 @@ msgstr "Every `str` is accepted where a `const u8[]` is expected: text is bytes 
 msgid "Duas funções fazem essa passagem, e nenhuma copia nada: o `str` que elas devolvem olha para os mesmos bytes."
 msgstr "Two functions make this passage, and neither copies anything: the `str` they give back looks at the same bytes."
 
-#: src/ch06-dono-unico.md
+#: src/ch06-dono-unico.md src/ch12-erros.md
 msgid "Use quando"
 msgstr "Use it when"
 
@@ -20811,10 +20803,6 @@ msgstr "`fs.Error.Other`"
 #: src/ch12-erros.md
 msgid "Qualquer outro motivo"
 msgstr "Any other reason"
-
-#: src/ch12-erros.md
-msgid "`NotText` existe porque `fs.read_line` devolve um `str`, e um arquivo pode conter qualquer coisa: uma imagem, ou um texto antigo gravado noutra codificação. A linha não é entregue, e a chamada seguinte lê a próxima. Uma linha maior que o `buffer` termina na última letra inteira que coube. O caminho dado a `fs.open` e a `fs.create` também é um `str`, em todos os sistemas, e por isso um arquivo cujo nome não é texto válido não pode ser aberto por ele."
-msgstr "`NotText` exists because `fs.read_line` gives back a `str`, and a file can hold anything: an image, or an old text saved in another encoding. The line is not delivered, and the next call reads the one after it. A line longer than the `buffer` ends at the last whole letter that fit. The path given to `fs.open` and `fs.create` is also a `str`, on every system, so a file whose name is not valid text cannot be opened by it."
 
 #: src/ch16-colecoes.md
 msgid "`t.set_lossy(bytes)`"
@@ -22748,10 +22736,6 @@ msgstr "`E0310`"
 msgid "Um pacote que pede outra versão do Grizzly"
 msgstr "A package that asks for another version of Grizzly"
 
-#: src/ch12-erros.md
-msgid "Quando há mais de um `defer`, eles rodam na ordem inversa em que foram escritos, e o último agendado é o primeiro a rodar. Um trap não executa os `defer`: depois de um defeito, o programa para onde está. A exceção são as tarefas dos grupos supervisionados, do Capítulo 26."
-msgstr "When there is more than one `defer`, they run in the reverse of the order they were written in, and the last one scheduled is the first to run. A trap does not run the `defer`s: after a defect, the program stops where it is. The exception is the tasks of supervised groups, in Chapter 26."
-
 #: src/ch24-pools.md
 msgid "Um trap não roda nenhum `drop`, como não roda nenhum `defer`. O programa para onde está. A exceção são as tarefas dos grupos supervisionados, do Capítulo 26."
 msgstr "A trap runs no `drop`, just as it runs no `defer`. The program stops where it is. The exception is the tasks of supervised groups, in Chapter 26."
@@ -22835,3 +22819,199 @@ msgstr "The command takes a file or a folder. The program from Chapter 11 is a s
 #: src/ap-e-gramatica.md
 msgid "As regras do significado estão sendo escritas uma a uma na [especificação da linguagem](../spec/index.html), em inglês, cada uma com o capítulo de onde vem e os testes que a provam. Onde ela e este livro discordarem, vale o livro."
 msgstr "The rules of the meaning are being written one by one in the [specification of the language](../spec/index.html), each with the chapter it comes from and the tests that prove it. Where it and this book disagree, the book is right."
+
+#: src/ch12-erros.md
+msgid "Quando a linha não é texto"
+msgstr "When the line is not text"
+
+#: src/ch12-erros.md
+msgid "Um arquivo guarda bytes, e nada obriga esses bytes a formar um texto. Ele pode ser uma imagem, ou um texto antigo gravado noutra codificação, isto é, com outra regra para transformar letras em bytes. Em UTF-8, o `ç` ocupa dois bytes, `c3 a7`. Em Latin-1, uma codificação antiga, ele é um byte só, `e7`, que sozinho não é letra nenhuma em UTF-8."
+msgstr "A file holds bytes, and nothing forces those bytes to form a text. It can be an image, or an old text saved in another encoding, that is, with another rule for turning letters into bytes. In UTF-8, `ç` takes two bytes, `c3 a7`. In Latin-1, an old encoding, it is a single byte, `e7`, which on its own is no letter at all in UTF-8."
+
+#: src/ch12-erros.md
+msgid "`fs.read_line` devolve um `str`, e um `str` promete que os seus bytes são sempre UTF-8 válido, como você viu no Capítulo 6. Quando os bytes da linha não cumprem essa promessa, não há `str` que possa ser devolvido. O que volta é o erro `fs.Error.NotText`:"
+msgstr "`fs.read_line` gives back a `str`, and a `str` promises that its bytes are always valid UTF-8, as you saw in Chapter 6. When the bytes of the line do not keep that promise, there is no `str` to give back. What comes back is the error `fs.Error.NotText`:"
+
+#: src/ch12-erros.md
+msgid "\"{line}\""
+msgstr "\"{line}\""
+
+#: src/ch12-erros.md
+msgid "\"a linha não é texto em UTF-8\""
+msgstr "\"the line is not UTF-8 text\""
+
+#: src/ch12-erros.md
+msgid "\"não consegui ler o arquivo\""
+msgstr "\"could not read the file\""
+
+#: src/ch12-erros.md
+msgid "O erro vale só para aquela linha. O arquivo continua aberto, e a chamada seguinte de `fs.read_line` lê a próxima linha. Se o seu programa precisa dos bytes como eles estão, leia o arquivo com `file.read`, do Capítulo 21, que não exige texto."
+msgstr "The error is about that line only. The file stays open, and the next call to `fs.read_line` reads the next line. If your program needs the bytes as they are, read the file with `file.read`, from Chapter 21, which does not require text."
+
+#: src/ch12-erros.md
+msgid "Uma linha comprida demais não é um erro. Se ela não cabe no `buffer`, `fs.read_line` devolve o começo e descarta o resto. O corte nunca parte uma letra ao meio: num `buffer` de 4 bytes, a linha `ação` chega como `aç`, que ocupa 3, porque o `ã` precisa de dois bytes e só sobrou um."
+msgstr "A line that is too long is not an error. If it does not fit in the `buffer`, `fs.read_line` gives back the beginning and discards the rest. The cut never splits a letter in half: in a `buffer` of 4 bytes, the line `ação` arrives as `aç`, which takes 3, because `ã` needs two bytes and only one was left."
+
+#: src/ch12-erros.md
+msgid "Quando o nome do arquivo não é texto"
+msgstr "When the name of the file is not text"
+
+#: src/ch12-erros.md
+msgid "O caminho dado a `fs.open` e a `fs.create` também é um `str`, e por isso é sempre UTF-8 válido. Alguns sistemas, como o Linux, aceitam arquivos com um nome que não é. Essas duas funções não conseguem abrir um arquivo assim, porque não há `str` que escreva o nome dele. A regra é a mesma em todos os sistemas."
+msgstr "The path given to `fs.open` and `fs.create` is also a `str`, so it is always valid UTF-8. Some systems, such as Linux, accept files with a name that is not. These two functions cannot open such a file, because there is no `str` that spells its name. The rule is the same on every system."
+
+#: src/ch12-erros.md
+msgid "Mas nem toda providência é um valor com dono. Às vezes é preciso desligar o que foi ligado, ou retirar uma marca. Para isso existe `defer`, que quer dizer _adiar_. O comando escrito depois dele não roda na hora: ele fica guardado, e roda quando o bloco acaba."
+msgstr "Not every duty is a value with an owner, though. Sometimes what was switched on has to be switched off, or a mark has to be removed. For that there is `defer`, which means _to put off_. The statement written after it does not run right away: it is set aside, and runs when the block ends."
+
+#: src/ch12-erros.md
+msgid "\"abre a porta\""
+msgstr "\"open the door\""
+
+#: src/ch12-erros.md
+msgid "\"fecha a porta\""
+msgstr "\"close the door\""
+
+#: src/ch12-erros.md
+msgid "\"pega a caixa\""
+msgstr "\"take the box\""
+
+#: src/ch12-erros.md
+msgid "O `defer` é escrito logo depois daquilo que ele vai desfazer. As duas metades ficam juntas, e quem lê não precisa procurar a segunda no fim da função."
+msgstr "The `defer` is written right after the thing it will undo. The two halves stay together, and the reader does not have to look for the second one at the end of the function."
+
+#: src/ch12-erros.md
+msgid "A vantagem aparece quando a função tem mais de uma saída:"
+msgstr "The advantage shows when the function has more than one way out:"
+
+#: src/ch12-erros.md
+msgid "Esta função pode acabar de três jeitos: o primeiro `try` sai com um erro, o segundo sai com um erro, ou tudo dá certo e ela chega ao fim. Nos três, `wave.busy` volta a ser `false`. Sem o `defer`, essa linha teria de ser repetida em cada saída, e a que fosse esquecida deixaria a lâmpada ocupada para sempre."
+msgstr "This function can end in three ways: the first `try` leaves with an error, the second leaves with an error, or everything goes well and it reaches the end. In all three, `wave.busy` goes back to `false`. Without the `defer`, that line would have to be repeated at every way out, and a forgotten one would leave the lamp busy forever."
+
+#: src/ch12-erros.md
+msgid "As regras do `defer`"
+msgstr "The rules of `defer`"
+
+#: src/ch12-erros.md
+msgid "**Ele vale para o bloco em que foi escrito, e não para a função.** Dentro de um `for`, o comando roda no fim de cada volta, mesmo que ela acabe com `continue` ou `break`."
+msgstr "**It belongs to the block where it was written, not to the function.** Inside a `for`, the statement runs at the end of each turn, even one that ends with `continue` or `break`."
+
+#: src/ch12-erros.md
+msgid "**Ele só conta se o programa passou por ele.** Se a função retorna antes da linha do `defer`, não há nada agendado, e nada roda."
+msgstr "**It only counts if the program went through it.** If the function returns before the line of the `defer`, nothing is scheduled, and nothing runs."
+
+#: src/ch12-erros.md
+msgid "**O último agendado é o primeiro a rodar.** Se você ligou a bomba e depois abriu a válvula, a válvula é fechada antes de a bomba ser desligada."
+msgstr "**The last one scheduled is the first to run.** If you switched on the pump and then opened the valve, the valve is closed before the pump is switched off."
+
+#: src/ch12-erros.md
+msgid "**O comando inteiro fica para o fim.** Em `defer show(x);`, a função recebe o valor que `x` tiver no fim do bloco, e não o que tinha na linha do `defer`."
+msgstr "**The whole statement waits for the end.** In `defer show(x);`, the function receives the value `x` has at the end of the block, not the one it had on the line of the `defer`."
+
+#: src/ch12-erros.md
+msgid "**O valor de um `return` é calculado antes.** Em `return wave.count;`, um `defer` que muda `wave.count` não muda o que a função devolve."
+msgstr "**The value of a `return` is calculated first.** In `return wave.count;`, a `defer` that changes `wave.count` does not change what the function gives back."
+
+#: src/ch12-erros.md
+msgid "**Ele não pode sair do bloco.** Um `return`, um `try` que passa o erro adiante ou um `break` do laço de fora não compilam dentro de um `defer`."
+msgstr "**It cannot leave the block.** A `return`, a `try` that passes the error on or a `break` of the loop outside does not compile inside a `defer`."
+
+#: src/ch12-erros.md
+msgid "Um trap não executa os `defer`: depois de um defeito, o programa para onde está. A exceção são as tarefas dos grupos supervisionados, do Capítulo 26."
+msgstr "A trap does not run the `defer` statements: after a defect, the program stops where it is. The exception is the tasks of supervised groups, in Chapter 26."
+
+#: src/ch12-erros.md
+msgid "`checked`: a conta que pode não caber"
+msgstr "`checked`: the calculation that may not fit"
+
+#: src/ch12-erros.md
+msgid "Uma conta que não cabe no tipo gera um trap, porque quase sempre é um defeito. Quando os números vêm de fora, porém, não caber é uma falha esperada: qualquer pessoa pode digitar um número grande demais. Para esse caso existe `checked`. Ele faz a conta e devolve um opcional, com o resultado se ele coube, ou `none` se não coube:"
+msgstr "A calculation that does not fit in the type causes a trap, because it is almost always a defect. When the numbers come from outside, though, not fitting is an expected failure: anyone can type a number that is too big. For that case there is `checked`. It does the calculation and gives back an optional, with the result if it fit, or `none` if it did not:"
+
+#: src/ch12-erros.md
+msgid "\"{level} + {step} = {total}\""
+msgstr "\"{level} + {step} = {total}\""
+
+#: src/ch12-erros.md
+msgid "\"{level} + {step} não cabe num u8\""
+msgstr "\"{level} + {step} does not fit in a u8\""
+
+#: src/ch12-erros.md
+msgid "Com ele, são quatro as formas de escrever a mesma conta. A diferença está só no que acontece quando o resultado não cabe:"
+msgstr "With it, there are four ways to write the same calculation. The only difference is what happens when the result does not fit:"
+
+#: src/ch12-erros.md
+msgid "Conta"
+msgstr "Calculation"
+
+#: src/ch12-erros.md
+msgid "Com 250 e 10, num `u8`"
+msgstr "With 250 and 10, in a `u8`"
+
+#: src/ch12-erros.md
+msgid "`level + step`"
+msgstr "`level + step`"
+
+#: src/ch12-erros.md
+msgid "Trap `overflow`"
+msgstr "Trap `overflow`"
+
+#: src/ch12-erros.md
+msgid "Não caber seria um defeito do programa"
+msgstr "Not fitting would be a defect of the program"
+
+#: src/ch12-erros.md
+msgid "`wrap(level + step)`"
+msgstr "`wrap(level + step)`"
+
+#: src/ch12-erros.md
+msgid "Dar a volta faz parte da conta"
+msgstr "Going around is part of the calculation"
+
+#: src/ch12-erros.md
+msgid "`sat(level + step)`"
+msgstr "`sat(level + step)`"
+
+#: src/ch12-erros.md
+msgid "255"
+msgstr "255"
+
+#: src/ch12-erros.md
+msgid "Parar no limite resolve"
+msgstr "Stopping at the limit is enough"
+
+#: src/ch12-erros.md
+msgid "`checked(level + step)`"
+msgstr "`checked(level + step)`"
+
+#: src/ch12-erros.md
+msgid "`none`"
+msgstr "`none`"
+
+#: src/ch12-erros.md
+msgid "Não caber pode acontecer, e o programa precisa decidir o que fazer"
+msgstr "Not fitting can happen, and the program needs to decide what to do"
+
+#: src/ch12-erros.md
+msgid "O resultado de `checked` é um `u8?`, e não um `u8`. O compilador não deixa usá-lo sem tratar o `none`. Você pode examiná-lo com `is some`, como no exemplo, dar um valor com `else`, ou devolver um erro, como `parse_number` faz com `TooBig`."
+msgstr "The result of `checked` is a `u8?`, not a `u8`. The compiler does not let you use it without handling the `none`. You can examine it with `is some`, as in the example, give a value with `else`, or return an error, as `parse_number` does with `TooBig`."
+
+#: src/ch12-erros.md
+msgid "Três detalhes ajudam a usá-lo bem:"
+msgstr "Three details help you use it well:"
+
+#: src/ch12-erros.md
+msgid "**Cada passo da conta é conferido, e não só o final.** Em `checked(a + b - c)`, se `a + b` não couber, o resultado é `none`, mesmo que a subtração trouxesse o valor de volta para a faixa."
+msgstr "**Every step of the calculation is checked, not only the final one.** In `checked(a + b - c)`, if `a + b` does not fit, the result is `none`, even if the subtraction would bring the value back into range."
+
+#: src/ch12-erros.md
+msgid "**Ele também serve para conversões.** `checked(u8(n))` é `none` quando `n` não cabe num `u8`."
+msgstr "**It also works for conversions.** `checked(u8(n))` is `none` when `n` does not fit in a `u8`."
+
+#: src/ch12-erros.md
+msgid "**Ele só cuida do que está escrito dentro dos parênteses, e só do que não cabe.** Uma divisão por zero ou uma posição fora do array continua sendo um trap. Uma conta feita dentro de uma função também: `checked(sum(a, b))` não protege a soma que `sum` faz por dentro."
+msgstr "**It only takes care of what is written inside the parentheses, and only of what does not fit.** A division by zero or a position outside the array is still a trap. So is a calculation done inside a function: `checked(sum(a, b))` does not protect the addition that `sum` does on its own."
+
+#: src/ch12-erros.md
+msgid "`checked(conta)` devolve um opcional, que é `none` quando o resultado não cabe no tipo."
+msgstr "`checked(calculation)` gives back an optional, which is `none` when the result does not fit in the type."

@@ -853,6 +853,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: At the end of the launch week (ADJ-030), one article gathers the best questions of every channel with their answers, is published on the blog (FEAT-115) and is linked where the questions were asked. It is the second news of the launch and the way the owner answers without being live. Each new answer also goes into the page of the hard questions (FEAT-117).
 
+### ADJ-035: The smallest integer divided by -1 inside checked, wrap and sat
+- **Priority**: low
+- **Status**: open
+- **Found**: 2026-12-30, writing the section on checked of Chapter 12 (ADJ-034)
+- **Plan**: -
+- **Description**: i32.min / -1 does not fit in an i32, and it is trap div everywhere, also inside checked, wrap and sat (seen running the three). specs/001-nucleo decided it for wrap and sat, before checked was specified; tests/etapa-1/trap/t03_div_overflow keeps the plain case. The book says otherwise: Chapter 4 says that a calculation that does not fit is a trap except inside wrap or sat, Chapter 12 that checked gives none when the result does not fit, and the tables of Chapter 12 and Appendix C say that trap div is a division by zero. The owner decides between two ways. (a) The operation follows its word: checked gives none, wrap gives the smallest value and sat the largest, only a zero divisor stays trap div inside them, and outside them the case stays a trap, div or overflow, to be chosen too. (b) The behaviour stays, and the book states the exception in Chapters 4 and 12 and Appendix C. Recommended: (a), because the result exists and only does not fit, which is what the three words are for; it changes the language, so it starts in the book, with cases in pass/ and trap/.
+
 ## Epics
 
 ### EPIC-001: Stage 1: Core
@@ -2755,3 +2762,19 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_a_channel_operation_that_does_not_wait_takes_a_short_path
 - **Closed**: 2026-12-30, plan grizzly_a_channel_operation_that_does_not_wait_takes_a_short_path: grz_chan_wait answers under the lock, GRZ_CLOCK_LOOKS; tests/etapa-7 p47
 - **Description**: Measured on 2026-12-29, after IMP-108. On hosted runners Blood is ahead in counter_server (0.152 s against 0.169 s on an AMD EPYC 9V74, 0.227 s against 0.245 s on an Intel Xeon 8573C) and in task_workers on the Xeon (0.375 s against 0.395 s). Samples of counter_server on an Intel Xeon: 24% in grz_select, 6% reading the clock, 11% in the lock of the output. A send or a receive alone went through grz_select as a select of one case, about 220 instructions for an operation that most times finds room or a value at once; and a select with a case of time read the clock at each pass, half of the times before it looked at the channel, for a time a second or an hour away. Change, in src/rt/grz_sched.c: grz_chan_wait tries the operation under the lock of the channel and answers when it is done or the other side is gone, and only what has to wait goes on to grz_select (not with chosen orders, where each step is one choice); each thread keeps the last time a select read, a time after it has not come by that reading, and the clock is read again once in 16 such looks and always before the task waits, so a time is never taken early. Here, the best of 10: counter_server 0.312 s to 0.284 s, task_workers 0.548 s to 0.474 s, sensor_pipeline 0.583 s to 0.478 s. Not closed: the lock of the output at each line, which the C library takes at each write.
+
+### ADJ-033: Chapter 12 explains when a line of a file is not text
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-29, the owner's reading of Chapter 12
+- **Plan**: -
+- **Closed**: 2026-12-29, Chapter 12 rewritten in Portuguese, English, French and Spanish
+- **Description**: The paragraph about fs.Error.NotText put five facts in a row without saying what an encoding is or showing the error handled. It becomes two short sections: the line that is not text (why the error exists, an example with switch, what the next call reads, where to read raw bytes, and the line longer than the buffer, whose rest is discarded) and the file whose name is not text. The behaviour of the language does not change.
+
+### ADJ-034: Chapter 12 explains defer and checked
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-30, the owner's reading of Chapter 12
+- **Plan**: -
+- **Closed**: 2026-12-30, Chapter 12 rewritten in Portuguese, English, French and Spanish
+- **Description**: The section on defer showed one example and put its rules in a sentence, and checked had no explanation in the chapter that Chapter 27 sends the reader to. defer gets a first program with its output, the three ways out of the example, and its rules: the block and not the function, only when reached, last scheduled first, the whole statement at the end, the value of a return before it, and no way out of the block. checked gets its own section: a program, a table beside wrap and sat, and what it does and does not cover. The behaviour of the language does not change.
