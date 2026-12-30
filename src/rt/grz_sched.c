@@ -69,7 +69,8 @@ static inline __attribute__((unused)) void grz_every_stack_grows(void) {}
 #define GRZ_GUARD ((size_t)1 << 20)   /* what is never given, below them */
 #define GRZ_THREADS 512               /* the most threads of a program */
 #define GRZ_SEARCH_NS 20000LL         /* how long a thread looks before it rests */
-#define GRZ_KEEP_NS 15000LL           /* how long it leaves the only task of another alone */
+#define GRZ_KEEP_NS 5000LL            /* how long a thread stays on one task before its only other one is taken */
+#define GRZ_CALLS_LEFT 8              /* at most one call in two to this power, while calls find nothing */
 #define GRZ_SLICE_NS 10000000LL       /* how long before others get a thread */
 #define GRZ_KEPT 256                  /* stacks kept for the next tasks */
 
@@ -373,6 +374,9 @@ typedef struct grz_worker {
     /* The place of this thread was given to another. */
     atomic_bool lent;
     unsigned long long seen; /* by the watcher */
+    /* By a thread that looks for a task: the turn it saw here, and when. */
+    atomic_ullong looked_turn;
+    atomic_llong looked_at;
     unsigned picks, random;
     bool searches; /* counted in `grz_searching` */
     /* While it rests: under `grz_rest`. */
@@ -871,10 +875,23 @@ static void grz_unpark(grz_worker_t *w) {
     if (!grz_watching) grz_cond_signal(&grz_watch);
 }
 
+/* How many threads in a row looked and rested without a task, and how many
+ * calls were asked for since. */
+static atomic_uint grz_fruitless, grz_asked;
+
 /* There is something ready: a thread comes for it, unless as many as there
- * are processors are awake or one is already looking. */
-static void grz_wake(void) {
+ * are processors are awake or one is already looking. Tasks that talk to each
+ * other leave one in the queue of their thread again and again, which that
+ * thread reaches before any other could: while the threads that are called
+ * find nothing, only one call in 2, 4, ... is made, unless it is `sure`. The
+ * watcher is, each slice, so a task that is really there waits at most that. */
+static void grz_wake(bool sure) {
     if (atomic_load(&grz_active) >= grz_procs || atomic_load(&grz_searching) > 0) return;
+    unsigned fruitless = atomic_load_explicit(&grz_fruitless, memory_order_relaxed);
+    if (fruitless && !sure) {
+        if (fruitless > GRZ_CALLS_LEFT) fruitless = GRZ_CALLS_LEFT;
+        if (atomic_fetch_add_explicit(&grz_asked, 1, memory_order_relaxed) & ((1u << fruitless) - 1)) return;
+    }
     grz_mutex_lock(&grz_rest);
     if (atomic_load(&grz_searching) > 0) {
         grz_mutex_unlock(&grz_rest);
@@ -910,7 +927,7 @@ static void grz_enqueue(grz_sched_t *t, bool next) {
     } else {
         grz_push(&w->queue, t);
     }
-    grz_wake();
+    grz_wake(false);
 #endif
 }
 
@@ -1044,9 +1061,20 @@ static void grz_time_pass(void) {
 /* ---- the threads ---- */
 
 /* The slot of a thread that lent its place is for the others. The only task in
- * the queue of a thread is left there without `all`: that thread is about to
- * run it, and tasks that talk to each other cost several times more when each
- * is on a thread of its own. */
+ * the queue of a thread is left there without `all` while that thread goes
+ * from task to task: it is about to run it, and tasks that talk to each other
+ * cost several times more when each is on a thread of its own. It is taken
+ * when the thread has stayed in the same turn for `GRZ_KEEP_NS`, which is a
+ * long task that keeps the other one waiting. */
+static bool grz_stays(grz_worker_t *o) {
+    unsigned long long turn = atomic_load(&o->turn);
+    int64_t now = grz_now();
+    if (turn != atomic_exchange(&o->looked_turn, turn)) {
+        atomic_store(&o->looked_at, now);
+        return false;
+    }
+    return now - atomic_load(&o->looked_at) >= GRZ_KEEP_NS;
+}
 static grz_sched_t *grz_steal(grz_worker_t *w, bool all) {
     int n = atomic_load(&grz_threads);
     w->random = w->random * 1103515245u + 12345u;
@@ -1055,7 +1083,8 @@ static grz_sched_t *grz_steal(grz_worker_t *w, bool all) {
         grz_worker_t *o = grz_workers[(from + k) % n];
         if (o == w) continue;
         bool lent = atomic_load(&o->lent);
-        if (!all && !lent && atomic_load(&o->queue.len) < 2) continue;
+        size_t len = atomic_load(&o->queue.len);
+        if (!all && !lent && len < 2 && (len == 0 || !grz_stays(o))) continue;
         grz_sched_t *t = grz_pop(&o->queue);
         if (!t && lent && atomic_load(&o->slot)) t = atomic_exchange(&o->slot, NULL);
         if (t) return t;
@@ -1345,7 +1374,7 @@ static grz_sched_t *grz_wait_for_work(grz_worker_t *w, bool surplus) {
     grz_sched_t *t = NULL;
     grz_mutex_lock(&grz_rest);
     atomic_fetch_sub(&grz_active, 1);
-    if (!surplus && (t = grz_pick(w, true))) {
+    if (!surplus && (t = grz_pick(w, false))) {
         atomic_fetch_add(&grz_active, 1);
         grz_mutex_unlock(&grz_rest);
         return t;
@@ -1417,10 +1446,10 @@ static grz_sched_t *grz_search(grz_worker_t *w) {
         atomic_fetch_add(&grz_searching, 1);
     }
     grz_sched_t *t = NULL;
-    int64_t late = grz_now() + GRZ_KEEP_NS, until = late - GRZ_KEEP_NS + GRZ_SEARCH_NS;
+    int64_t until = grz_now() + GRZ_SEARCH_NS;
     do {
         for (int k = 0; k < 32; k++) grz_relax();
-        t = grz_pick(w, grz_now() > late);
+        t = grz_pick(w, false);
     } while (!t && grz_now() < until);
     return t;
 }
@@ -1462,11 +1491,13 @@ static _Noreturn void grz_schedule(void) {
                 w->searches = false;
                 atomic_fetch_sub(&grz_searching, 1);
                 searched = true;
+                if (t) atomic_store(&grz_fruitless, 0);
+                else atomic_fetch_add(&grz_fruitless, 1);
             }
             if (!t) t = grz_wait_for_work(w, false);
         }
         /* While it looked, nobody was called for what else is ready. */
-        if (searched && grz_any_ready()) grz_wake();
+        if (searched && grz_any_ready()) grz_wake(false);
 #endif
         if (!t->stack && t != &grz_main && !grz_make(&t->context, &t->stack)) {
             grz_sched_trap("stack", t->file, t->line);
@@ -1486,7 +1517,7 @@ static void grz_lend(grz_worker_t *w) {
 #endif
     if (atomic_exchange(&w->lent, true)) return;
     atomic_fetch_sub(&grz_active, 1);
-    if (grz_any_ready()) grz_wake();
+    if (grz_any_ready()) grz_wake(true);
 }
 
 void grz_sched_enter_system(void) {
@@ -1520,7 +1551,7 @@ static void grz_watch_threads(void) {
             if ((turn & 1) && turn == w->seen && ready) grz_lend(w);
             w->seen = turn;
         }
-        if (ready) grz_wake();
+        if (ready) grz_wake(true);
         int64_t now = grz_now();
         if (now < look) continue;
         grz_look();
