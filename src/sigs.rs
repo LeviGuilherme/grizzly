@@ -931,7 +931,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                 _ => false,
             };
             if crate::target::current().is_board()
-                && !crate::target::in_the_suite()
+                && (!crate::target::in_the_suite() || !info.params.is_empty())
                 && !for_tests
                 && void
                 && takes

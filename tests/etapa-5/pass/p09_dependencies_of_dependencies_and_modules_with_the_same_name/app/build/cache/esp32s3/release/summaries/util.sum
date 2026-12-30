@@ -1,0 +1,10 @@
+# The interface of a module, for the builds that follow.
+format = 1
+compiler = "0.7.0"
+profile = "release"
+module = "util"
+source = "sha256:1ea0ec5d1525415da8fac01f128639fa1e7d5f7f0c6c803ac96f799276a0d755"
+interface = "sha256:e0fdeff257044cf94fc01b075d52666e9240f250f5ca4d95982d5ac251d47611"
+imports = []
+# The pools each public function changes.
+changes = []

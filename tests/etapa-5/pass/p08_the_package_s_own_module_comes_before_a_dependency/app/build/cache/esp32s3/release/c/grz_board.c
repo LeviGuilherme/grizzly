@@ -1,0 +1,168 @@
+#define GRZ_BOARD 1
+/* The start of a program on the ESP32-S3, and its trap (specs/037-boards).
+ *
+ * The ROM of the chip reads the head of the image into the fast memory and
+ * jumps to `grz_start`. The rest of the program stays in flash, and the chip
+ * reads it through a cache: the page `k` of the addresses of code and of the
+ * ones of constants is the page `k` of the flash, 64 KB each. Everything
+ * here runs before that is ready, so it lives in the fast memory. */
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include "grz_board.h"
+
+#define FAST __attribute__((section(".fast.text"), noinline))
+#define R(a) (*(volatile uint32_t *)(a))
+
+extern uint32_t grz_data_start[], grz_data_end[], grz_data_from[];
+extern uint32_t grz_bss_start[], grz_bss_end[], grz_flash_end[];
+void grz_board_main(void);
+
+/* What the emulator reads: 0 while the program runs. */
+volatile uint32_t grz_board_state __attribute__((section(".noinit")));
+
+/* The stack of `main`, with the windows of registers as after a reset. */
+__asm__(".section .fast.start,\"ax\"\n"
+        ".literal_position\n"
+        ".global grz_start\n"
+        ".align 4\n"
+        "grz_start:\n"
+        "    movi a2, 0x4000F\n" /* windows on, interrupts off */
+        "    wsr a2, ps\n"
+        "    rsync\n"
+        "    movi a2, 1\n"
+        "    wsr a2, windowstart\n"
+        "    movi a2, 0\n"
+        "    wsr a2, windowbase\n"
+        "    rsync\n"
+        "    movi a2, 1\n" /* the unit of the f32, off after a reset */
+        "    wsr a2, cpenable\n"
+        "    rsync\n"
+        "    movi a0, 0\n"
+        "    movi a1, grz_stack_top\n"
+        "    call4 grz_begin\n"
+        ".text\n");
+
+/* The functions of the ROM that turn the caches off and on. */
+typedef uint32_t (*rom_off)(void);
+typedef void (*rom_on)(uint32_t);
+#define CACHE_OFF_CODE ((rom_off)0x4000186C)
+#define CACHE_ON_CODE ((rom_on)0x40001878)
+#define CACHE_OFF_DATA ((rom_off)0x40001884)
+#define CACHE_ON_DATA ((rom_on)0x40001890)
+
+/* The watchdogs that the ROM leaves on. */
+static inline __attribute__((always_inline)) void watchdogs_off(void) {
+    R(0x600080B0) = 0x50D83AA1;
+    R(0x60008098) = 0;
+    R(0x600080B0) = 0;
+    R(0x600080B8) = 0x8F1D312A;
+    R(0x600080B4) |= 1u << 31;
+    R(0x600080B8) = 0;
+    R(0x6001F064) = 0x50D83AA1;
+    R(0x6001F048) = 0;
+    R(0x6001F064) = 0;
+}
+
+FAST _Noreturn void grz_begin(void) {
+    grz_board_state = 0;
+    watchdogs_off();
+    CACHE_OFF_CODE();
+    CACHE_OFF_DATA();
+    volatile uint32_t *page = (volatile uint32_t *)0x600C5000;
+    uint32_t pages = (((uint32_t)(uintptr_t)grz_flash_end & 0x1FFFFFF) + 0xFFFF) >> 16;
+    for (uint32_t i = 0; i < 512; i++) page[i] = i < pages ? i : 1u << 14;
+    R(0x600C4004) &= ~3u;
+    R(0x600C4064) &= ~3u;
+    CACHE_ON_CODE(0);
+    CACHE_ON_DATA(0);
+    const uint32_t *from = grz_data_from;
+    for (uint32_t *p = grz_data_start; p < grz_data_end; p++) *p = *from++;
+    for (uint32_t *p = grz_bss_start; p < grz_bss_end; p++) *p = 0;
+    grz_board_main();
+    for (;;) {
+    }
+}
+
+/* The serial port 0, which the ROM leaves ready. */
+#define UART_DATA R(0x60000000)
+#define UART_STATUS R(0x6000001C)
+#define UART_WAITING ((UART_STATUS >> 16) & 0x3FF)
+
+void grz_board_write(const void *p, size_t n) {
+    const uint8_t *s = p;
+    for (size_t i = 0; i < n; i++) {
+        while (UART_WAITING >= 128) {
+        }
+        UART_DATA = s[i];
+    }
+}
+void grz_board_text(const char *s) {
+    for (; *s != 0; s++) grz_board_write(s, 1);
+}
+void grz_board_place(const char *what, const char *file, int line) {
+    grz_board_text(what);
+    grz_board_text(file);
+    char d[12];
+    size_t at = sizeof d;
+    do {
+        d[--at] = (char)('0' + line % 10);
+        line /= 10;
+    } while (line != 0);
+    d[--at] = ':';
+    grz_board_write(d + at, sizeof d - at);
+}
+_Noreturn void grz_board_stop(unsigned n) {
+    while (UART_WAITING != 0) {
+    }
+    grz_board_state = n;
+    for (;;) {
+    }
+}
+_Noreturn void grz_board_trap(const char *kind, const char *file, int line) {
+    grz_board_text("trap: ");
+    grz_board_text(kind);
+    grz_board_place(" at ", file, line);
+    grz_board_text("\n");
+    grz_board_stop(1);
+}
+
+void *memcpy(void *to, const void *from, size_t n) {
+    uint8_t *a = to;
+    const uint8_t *b = from;
+    if ((((uintptr_t)a | (uintptr_t)b) & 3) == 0) {
+        for (; n >= 4; n -= 4, a += 4, b += 4) *(uint32_t *)(void *)a = *(const uint32_t *)(const void *)b;
+    }
+    for (; n > 0; n--) *a++ = *b++;
+    return to;
+}
+void *memmove(void *to, const void *from, size_t n) {
+    uint8_t *a = to;
+    const uint8_t *b = from;
+    if ((uintptr_t)a <= (uintptr_t)b || (uintptr_t)a >= (uintptr_t)b + n) return memcpy(to, from, n);
+    while (n-- > 0) a[n] = b[n];
+    return to;
+}
+void *memset(void *to, int byte, size_t n) {
+    uint8_t *a = to;
+    if (((uintptr_t)a & 3) == 0) {
+        uint32_t w = (uint8_t)byte * 0x01010101u;
+        for (; n >= 4; n -= 4, a += 4) *(uint32_t *)(void *)a = w;
+    }
+    for (; n > 0; n--) *a++ = (uint8_t)byte;
+    return to;
+}
+int memcmp(const void *a, const void *b, size_t n) {
+    const uint8_t *x = a, *y = b;
+    for (; n > 0; n--, x++, y++) {
+        if (*x != *y) return *x < *y ? -1 : 1;
+    }
+    return 0;
+}
+void *memchr(const void *s, int byte, size_t n) {
+    const uint8_t *p = s;
+    for (; n > 0; n--, p++) {
+        if (*p == (uint8_t)byte) return (void *)(uintptr_t)p;
+    }
+    return NULL;
+}

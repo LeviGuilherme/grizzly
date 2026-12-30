@@ -1,0 +1,2 @@
+tests/etapa-5/pass/p09_dependencies_of_dependencies_and_modules_with_the_same_name/app/build/cache/esp32s3/development/c/main.c:17:grz_board_main	32	static
+tests/etapa-5/pass/p09_dependencies_of_dependencies_and_modules_with_the_same_name/app/src/main.grz:14:grz_main	96	static

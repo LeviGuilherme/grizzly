@@ -493,6 +493,99 @@ fn run_for_boards(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
     Ok(())
 }
 
+/// The text of these cases has the largest `usize` of a computer.
+const OF_64_BITS: [&str; 1] = ["p34_parse_every_type_at_its_limits.grz"];
+
+/// Whether a build stopped because the chip does not have the memory.
+fn too_large(said: &str) -> bool {
+    said.contains("does not fit") || said.contains("error[E0512]")
+}
+
+/// `GRIZZLY_SUITE_TARGET`: the programs written for the computer, on a chip.
+/// The ones that use what the chip does not have, or whose numbers are of a
+/// `usize` of 64 bits, are left out; the others give the same output on the
+/// ESP32-S3, and are only compiled for the Arduino Uno, which has nowhere to
+/// write it. Whether the case was left out.
+fn run_on(bin: &Path, case: &Case, target: &str, scratch: &Path) -> Result<bool, String> {
+    let src = std::fs::read_to_string(&case.entry).map_err(|e| e.to_string())?;
+    let exp = parse_directives(&src);
+    let wide = OF_64_BITS.iter().any(|n| case.path.ends_with(n));
+    if wide || !exp.targets.is_empty() || !exp.files.is_empty() || !exp.program_args.is_empty() {
+        return Ok(true);
+    }
+    let start = |command: &str| {
+        let mut cmd = Command::new(bin);
+        cmd.args([command, "--target", target])
+            .env("GRIZZLY_BOARD_SUITE", "1");
+        cmd
+    };
+    let text = |b: &[u8]| String::from_utf8_lossy(b).to_string();
+    let checked = start("check").arg(&case.path).output();
+    let checked = checked.map_err(|e| e.to_string())?;
+    if !checked.status.success() {
+        let said = text(&checked.stderr);
+        let left_out = ["E0305", "E0202", "E0214", "E0703"];
+        let mut codes = said.lines().filter_map(|l| l.strip_prefix("error["));
+        // A `u32` for a `usize` of 16 bits, where the types are compared.
+        let small = |c: &str| target == "atmega328p" && c.contains("`usize`");
+        return match codes.all(|c| left_out.iter().any(|x| c.starts_with(x)) || small(c)) {
+            true => Ok(true),
+            false => Err(said),
+        };
+    }
+    if target != "esp32s3" || case.kind == "build" {
+        let program = scratch.join(executable_stem(case, Path::new("")) + ".elf");
+        let built = start("build")
+            .arg(&case.path)
+            .arg("-o")
+            .arg(&program)
+            .output();
+        let built = built.map_err(|e| e.to_string())?;
+        let said = text(&built.stderr);
+        for end in ["elf", "hex", "bin"] {
+            let _ = std::fs::remove_file(program.with_extension(end));
+        }
+        return match built.status.success() {
+            true => Ok(false),
+            false if too_large(&said) => Ok(true),
+            false => Err(said),
+        };
+    }
+    for more in [&[][..], &["--release"]] {
+        let child = start("run")
+            .args(more)
+            .arg(&case.path)
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .map_err(|e| e.to_string())?;
+        let label = |e: String| format!("[run {}] {e}", more.join(" "));
+        let ran = child.wait_with_output().map_err(|e| e.to_string())?;
+        let (stdout, stderr) = (text(&ran.stdout), text(&ran.stderr));
+        let code = ran.status.code().unwrap_or(-1);
+        if too_large(&stderr) {
+            return Ok(true);
+        }
+        if case.kind == "trap" {
+            // The chip has one way out, the serial port.
+            let trap = exp.trap.as_deref().unwrap_or_default();
+            told_trap(trap, code, &(stdout + &stderr)).map_err(label)?;
+            continue;
+        }
+        if code != exp.exit.unwrap_or(0) {
+            return Err(label(format!("exit {code}\n{stdout}{stderr}")));
+        }
+        if let Some(lines) = &exp.stdout {
+            // The error of `main` goes by the serial port too.
+            let error = exp.stderr.iter().flatten().take(1);
+            let lines: Vec<String> = lines.iter().chain(error).cloned().collect();
+            same_lines(&lines, &stdout, exp.any_order).map_err(label)?;
+        }
+    }
+    Ok(false)
+}
+
 /// A `fix/` case: `grizzly fix` on a copy of the program must turn every
 /// file into the one of the same name in `<case>.fixed` (a file for a
 /// program of one file, a folder otherwise); without it, nothing changes.
@@ -902,10 +995,15 @@ fn main() {
     if let Some(f) = &filter {
         cases.retain(|c| c.path.to_string_lossy().contains(f.as_str()));
     }
+    let target = std::env::var("GRIZZLY_SUITE_TARGET").ok();
+    if target.is_some() {
+        cases.retain(|c| matches!(c.kind.as_str(), "pass" | "trap" | "build"));
+    }
     let scratch = std::env::temp_dir().join(format!("grizzly-suite-{}", std::process::id()));
     std::fs::create_dir_all(&scratch).unwrap();
     let failures = Mutex::new(Vec::new());
     let next = Mutex::new(0usize);
+    let left_out = Mutex::new(0usize);
     let workers = std::thread::available_parallelism().map_or(4, |n| n.get());
     std::thread::scope(|s| {
         for _ in 0..workers {
@@ -918,7 +1016,13 @@ fn main() {
                 };
                 let Some(case) = cases.get(i) else { break };
                 let rel = case.path.strip_prefix(&root).unwrap_or(&case.path);
-                match run_case(&bin, case, &root, &scratch) {
+                let ran = match &target {
+                    Some(t) => run_on(&bin, case, t, &scratch).map(|left| {
+                        *left_out.lock().unwrap() += usize::from(left);
+                    }),
+                    None => run_case(&bin, case, &root, &scratch),
+                };
+                match ran {
                     Ok(()) => println!("ok    {}", rel.display()),
                     Err(e) => {
                         println!("FAIL  {}", rel.display());
@@ -947,6 +1051,10 @@ fn main() {
             " (detectors off)"
         }
     );
+    if let Some(t) = &target {
+        let left = left_out.into_inner().unwrap();
+        println!("{left} of them are not for the target `{t}`");
+    }
     if !failures.is_empty() {
         std::process::exit(1);
     }

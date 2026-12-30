@@ -29,6 +29,7 @@ _Noreturn __attribute__((cold, noinline)) void grz_board_stop(unsigned n);
 #define grz_trap(kind, file, line) \
     ((void)(file), grz_board_stop(GRZ_KIND(kind) << 12 | (unsigned)(line)))
 #define grz_board_write(p, n) ((void)(p), (void)(n))
+#define grz_board_text(s) ((void)(s))
 
 #else
 

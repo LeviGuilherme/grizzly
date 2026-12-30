@@ -1,0 +1,10 @@
+# The interface of a module, for the builds that follow.
+format = 1
+compiler = "0.7.0"
+profile = "development"
+module = "tools.extra"
+source = "sha256:53d31362a1f3ad1ff506563e5449fb2da573950686e9f34985a926c6fc51df7c"
+interface = "sha256:e0fdeff257044cf94fc01b075d52666e9240f250f5ca4d95982d5ac251d47611"
+imports = []
+# The pools each public function changes.
+changes = []

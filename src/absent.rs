@@ -63,6 +63,13 @@ pub fn uses(
         }
         let text = &sources.file(at.file).text;
         let key = match def {
+            // A case of the suite writes to the serial port, and reads nothing.
+            Def::InModule(_, _, f)
+                if crate::target::in_the_suite() && !matches!(f.as_str(), "print" | "println") =>
+            {
+                out.push(error(target, f, *at, "this target has no input"));
+                continue;
+            }
             Def::Module(from, alias) => match sigs.modules[*from].imports.get(alias) {
                 // Where a `show` writes, which is a text too.
                 Some(Module::StdIo) if text[at.hi as usize..].starts_with(".Writer") => continue,

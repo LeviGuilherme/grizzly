@@ -1,0 +1,2 @@
+tests/etapa-5/pass/p24_build_does_not_read_the_tests_folder/build/cache/esp32s3/development/c/main.c:17:grz_board_main	32	static
+tests/etapa-5/pass/p24_build_does_not_read_the_tests_folder/src/main.grz:7:grz_main	48	static

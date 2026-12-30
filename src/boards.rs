@@ -156,9 +156,7 @@ pub fn build(
     let symbol = |name: &str| elf.symbols.get(name).copied().unwrap_or_default();
     let left = symbol("grz_stack_top").saturating_sub(symbol("grz_stack_low"));
     let stack = Sizes::new(&program).board(BOARD_MAIN);
-    if !crate::target::in_the_suite() {
-        check_stack(target, &stack, left, stacks)?;
-    }
+    check_stack(target, &stack, left, stacks)?;
     let board = match target {
         Target::Atmega328p => image::hex(&elf).into_bytes(),
         _ => image::esp32s3(&elf),
@@ -199,6 +197,8 @@ fn check_stack(
                 memory(target).working
             ),
         ),
+        // A case of the suite may call itself (`tests/README.md`).
+        Err(_) if crate::target::in_the_suite() => return Ok(()),
         Err(f) => (
             "the stack of `main` cannot be calculated".to_string(),
             format!("`{f}` calls itself, or a function that cannot be known here"),

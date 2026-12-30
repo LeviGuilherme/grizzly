@@ -1,0 +1,10 @@
+# The interface of a module, for the builds that follow.
+format = 1
+compiler = "0.7.0"
+profile = "development"
+module = "tools"
+source = "sha256:7abbc7d34d4ef050d0700f4e651226e0bb59397dafe5bf66ee53b9aa7203bfda"
+interface = "sha256:902e1222faeab50b6348ba4c2e38f03af7c18bf7ee897f58e70605dd5a5aea35"
+imports = ["numbers sha256:77f93b63f2b509d7f3639bd1aaecfef51382a9171b40ef579fd5e89cd9a98204", "tools.extra sha256:e0fdeff257044cf94fc01b075d52666e9240f250f5ca4d95982d5ac251d47611", "tools.util sha256:e0fdeff257044cf94fc01b075d52666e9240f250f5ca4d95982d5ac251d47611"]
+# The pools each public function changes.
+changes = []
