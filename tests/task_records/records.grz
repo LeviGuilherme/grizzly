@@ -1,0 +1,32 @@
+// A thousand tasks started and joined, many times, with records of two
+// sizes: what the tasks of one round held serves the tasks of the next.
+import std.io;
+import std.sync: Atomic;
+import std.task;
+
+void main() {
+    u8[64] buffer = {};
+    u32 rounds = io.ask_u32("");
+    Atomic<u64> sum = {};
+    u64 a = 1;
+    u64 b = 2;
+    u64 c = 3;
+    for (round in 0..rounds) {
+        task.Group group = task.group();
+        for (_ in 0..1000) {
+            if (round % 2 == 0) {
+                group.spawn(() => {
+                    _ = sum.add(1);
+                });
+            } else {
+                group.spawn(() => {
+                    _ = sum.add(a + b + c);
+                });
+            }
+        }
+        group.join();
+    }
+    io.println("{}", sum.get());
+    // The test looks at the memory of the program while it waits here.
+    _ = io.read_line(&buffer);
+}

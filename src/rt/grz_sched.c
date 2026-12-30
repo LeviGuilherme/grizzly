@@ -285,6 +285,7 @@ struct grz_task {
     int priority;
     grz_group_t *group;                 /* none for `main` */
     grz_sched_t *group_next, *group_prev; /* under the lock of the group */
+    size_t spare;                         /* the size of its record, when it may serve another task */
     grz_group_t *groups;                /* the ones this task made */
     unsigned char *stack;               /* none before it runs */
 #if defined(GRZ_PACKED)
@@ -1865,7 +1866,78 @@ grz_group_t *grz_group_new(const char *file, int line) {
     return g;
 }
 
+/* The records of the tasks that ended, kept for the next ones. A task is
+ * started and its group is joined on whichever thread runs their owner, and
+ * the C library keeps what is freed for the thread that freed it: without
+ * this, the memory of every thread grows to hold the tasks of a whole group.
+ * Each size keeps up to GRZ_SPARE_BYTES, so that the tasks of a group that
+ * fits there never go back to the C library: the ones that would, a few in
+ * each round, are enough to make that memory grow again. Under
+ * AddressSanitizer a record goes back to the system, so that a use of it
+ * after its task ended is seen. */
+#define GRZ_SPARE_SIZES 4
+#define GRZ_SPARE_BYTES ((size_t)1 << 20)
+#if !defined(GRZ_ASAN)
+static struct {
+    size_t size, bytes;
+    grz_sched_t *first;
+} grz_spare[GRZ_SPARE_SIZES];
+static grz_lock_t grz_spare_lock;
+#endif
+
+/* Memory of zeros for a record of `size` bytes, or NULL. */
+static grz_sched_t *grz_record_new(size_t size) {
+#if !defined(GRZ_ASAN)
+    grz_sched_t *t = NULL;
+    grz_lock(&grz_spare_lock);
+    for (int k = 0; k < GRZ_SPARE_SIZES && !t; k++) {
+        if (grz_spare[k].size != size || !grz_spare[k].first) continue;
+        t = grz_spare[k].first;
+        grz_spare[k].first = t->group_next;
+        grz_spare[k].bytes -= size;
+    }
+    grz_unlock(&grz_spare_lock);
+    if (t) {
+        memset(t, 0, size);
+        t->spare = size;
+        return t;
+    }
+#endif
+    grz_sched_t *made = calloc(1, size);
+    if (made) made->spare = size;
+    return made;
+}
+
 static void grz_free_all(grz_sched_t *t) {
+#if !defined(GRZ_ASAN)
+    grz_sched_t *rest = NULL;
+    grz_lock(&grz_spare_lock);
+    while (t) {
+        grz_sched_t *next = t->group_next;
+        size_t size = t->spare;
+        int at = -1;
+        for (int k = 0; k < GRZ_SPARE_SIZES && size; k++) {
+            if (grz_spare[k].size == size) {
+                at = k;
+                break;
+            }
+            /* A size that has none left gives its place to another. */
+            if (at < 0 && !grz_spare[k].first) at = k;
+        }
+        if (at >= 0 && grz_spare[at].bytes + size <= GRZ_SPARE_BYTES) {
+            grz_spare[at].size = size;
+            t->group_next = grz_spare[at].first;
+            grz_spare[at].first = t;
+            grz_spare[at].bytes += size;
+        } else {
+            t->group_next = rest;
+            rest = t;
+        }
+        t = next;
+    }
+    grz_unlock(&grz_spare_lock);
+    t = rest;
+#endif
     while (t) {
         grz_sched_t *next = t->group_next;
         free(t);
@@ -1926,7 +1998,7 @@ void grz_group_start(grz_group_t *g, void (*run)(void *), const void *env, size_
                      size_t given) {
     /* Its own and what it receives stay beside it. The stack comes when it
      * runs: most tasks start on the stack of one that ended. */
-    grz_sched_t *t = calloc(1, grz_task_size(size, align, given));
+    grz_sched_t *t = grz_record_new(grz_task_size(size, align, given));
     if (!t) grz_sched_trap("stack", file, line);
     grz_task_set(t, g, run, env, size, align, priority, name, file, line, ends, given);
     grz_task_go(g, t);
