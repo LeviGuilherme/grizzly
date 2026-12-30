@@ -338,7 +338,7 @@ fn every_rename_keeps_the_program_right() {
     #[rustfmt::skip]
     const FIXED: &[&str] = &[
         "main", "eq", "less", "hash", "show", "add", "sub", "mul", "allocate", "grow",
-        "release", "free", "next", "drop", "run",
+        "release", "free", "next", "drop", "run", "handle",
     ];
     each(&programs(RIGHT, true), |file, path| {
         let mut p = Program::open(path);

@@ -1,4 +1,4 @@
-E0206: Uma função que não devolve valor em todos os caminhos, ou uma que nunca deveria retornar e retorna
+E0206: A function that does not return a value on every path, or one that should never return and does
 
 The Grizzly Language, Chapter 4, and Appendix C.
 

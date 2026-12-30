@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use crate::lexer::Tok;
-use crate::modules::STD_MODULES;
+use crate::modules::{CHIPS, STD_MODULES};
 use crate::span::FileId;
 
 /// What the compiler gives itself: `std.io`, `std.fs` and the language.
@@ -46,7 +46,7 @@ pub fn is_ours(file: &Path) -> bool {
 pub fn write(path: &Path) -> std::io::Result<()> {
     static COUNT: AtomicUsize = AtomicUsize::new(0);
     let name = path.file_stem().and_then(|n| n.to_str()).unwrap_or("");
-    let mut all = STD_MODULES.iter().chain(DECLARED);
+    let mut all = STD_MODULES.iter().chain(CHIPS).chain(DECLARED);
     let (Some((_, text)), Some(dir)) = (all.find(|(n, _)| *n == name), path.parent()) else {
         return Ok(());
     };

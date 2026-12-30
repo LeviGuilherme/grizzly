@@ -17,9 +17,9 @@ void on_trap(trap.Info info) {
 @trap(bounds)
 @test
 void traps() {
-    u8[4] few = {};
-    usize at = few.len();
-    few[at] = 1;
+    u8[4] row = {};
+    usize at = row.len();
+    row[at] = 1;
 }
 
 @test

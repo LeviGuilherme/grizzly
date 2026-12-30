@@ -1,4 +1,4 @@
-E0803: Uma espera dentro de um tratador de interrupção, de um `Critical` ou da `on_trap`
+E0803: A wait inside an interrupt handler, a `Critical` or `on_trap`
 
 The Grizzly Language, Chapter 30, and Appendix C.
 

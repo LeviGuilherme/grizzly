@@ -1723,9 +1723,13 @@ impl Parser<'_> {
 
     /// `T x`, `a.T x` or `T[N] x` at the start of a statement.
     fn looks_like_decl(&self) -> bool {
-        // `ring.` before a line that starts with a name is not a type.
+        // `ring.` and `handler.uart.` before a line that starts with a name
+        // are not types.
         if self.has_cursor {
-            let end = if self.peek_at(1) == &Tok::Dot { 2 } else { 0 };
+            let mut end = 0;
+            while self.peek_at(end + 1) == &Tok::Dot {
+                end += 2;
+            }
             if matches!(self.peek_at(end), Tok::Ident(n) if n == crate::names::CURSOR) {
                 return false;
             }

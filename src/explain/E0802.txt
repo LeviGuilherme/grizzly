@@ -1,4 +1,4 @@
-E0802: Campos de registrador ou de bits que se sobrepõem, ou fora do alinhamento, e uma referência para um deles que não pode existir
+E0802: Fields of a register or of bits that overlap, or out of alignment, and a reference to one of them that cannot exist
 
 The Grizzly Language, Chapter 29, and Appendix C.
 

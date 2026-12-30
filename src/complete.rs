@@ -117,6 +117,10 @@ pub fn attributes() -> Vec<Item> {
         ("pure", "@pure"),
         ("changes", "@changes(Pool)"),
         ("at", "@at(offset)"),
+        ("as", "@as(u32)"),
+        ("bits", "@bits(start, width)"),
+        ("packed", "@packed"),
+        ("align", "@align(n)"),
         ("named", "@named(\"text\")"),
         ("skip", "@skip"),
     ];
@@ -973,6 +977,8 @@ pub fn of_import(path: &[String], graph: &crate::deps::Graph, in_tests: bool) ->
         } else {
             list.extend(modules(&root.src));
         }
+        let chips = crate::modules::CHIPS.iter();
+        list.extend(chips.map(|(n, _)| item(*n, kind::MODULE, format!("the chip {n}"))));
         list.extend(
             root.deps
                 .iter()

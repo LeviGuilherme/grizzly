@@ -16,7 +16,7 @@ pub(super) fn param(name: &str, ty: Ty, mode: ParamMode) -> ParamInfo {
 
 impl Checker<'_> {
     pub(super) fn call(&mut self, callee: &Expr, args: &[Expr], span: Span) -> TExpr {
-        let t = self.call_of(callee, args, span);
+        let mut t = self.call_of(callee, args, span);
         if let TExprKind::Call(f, _) = &t.kind {
             let named = match &callee.kind {
                 ExprKind::Generic(inner, _) => inner.as_ref(),
@@ -29,6 +29,11 @@ impl Checker<'_> {
             };
             if let Some(at) = at {
                 crate::names::record(at, crate::names::Def::Fn(*f));
+            }
+            // Nothing runs after `trap.end()`, as after a `panic`.
+            let info = &self.sigs.fns[*f];
+            if self.sigs.is_of_trap(info.module, &info.name, "end") {
+                t.kind = TExprKind::Builtin(Builtin::Task(TaskFn::TrapEnd), Vec::new());
             }
         }
         t
@@ -1035,12 +1040,6 @@ impl Checker<'_> {
         let checked = self.call_args(&info.name, &info.params, recv, args, span);
         self.arg_notes = saved;
         match checked {
-            // Nothing runs after `trap.end()`, as after a `panic`.
-            Some(_) if self.sigs.is_of_trap(info.module, &info.name, "end") => texpr(
-                TExprKind::Builtin(Builtin::Task(TaskFn::TrapEnd), Vec::new()),
-                ret,
-                span,
-            ),
             Some(targs) => {
                 self.contract_known(f, &targs, span);
                 texpr(TExprKind::Call(f, targs), ret, span)
