@@ -12,7 +12,7 @@ The stack of a task on a board never grows, and has room for the largest handler
 
 r[chip.turn]
 One task runs at a time. A task that becomes ready runs at once when its priority is higher than the one of the task that runs. A task that does not wait leaves the processor after 10 milliseconds when another of the same priority, or of a higher one, is ready.
-@ 26: etapa-8/pass/p42 etapa-8/pass/p44 etapa-8/pass/p48
+@ 26: etapa-8/pass/p42 etapa-8/pass/p44 etapa-8/pass/p48 etapa-8/pass/p55 etapa-8/pass/p56
 
 r[chip.sleep]
 With no task ready the processor sleeps until the next interrupt, or until the next time that a task waits for. When neither can come the program traps with `deadlock`. The search for a group that is stuck while other tasks run is not made on a board.
