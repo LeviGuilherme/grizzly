@@ -1,0 +1,31 @@
+E0801: An unsafe operation without the `unsafe` mark, a mark with nothing to mark, or a package that does not declare the ones it has
+
+The Grizzly Language, Chapter 29, and Appendix C.
+
+An example of the error:
+
+    import std.io;
+
+    // The value must be even.
+    unsafe u32 half(u32 value) {
+        return value / 2;
+    }
+
+    void main() {
+        u32 middle = half(80);
+        io.println("{middle}");
+    }
+
+The same program, fixed:
+
+    import std.io;
+
+    // The value must be even.
+    unsafe u32 half(u32 value) {
+        return value / 2;
+    }
+
+    void main() {
+        u32 middle = unsafe half(80);
+        io.println("{middle}");
+    }

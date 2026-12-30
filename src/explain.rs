@@ -31,6 +31,7 @@ pub const EXPLANATIONS: &[(&str, &str)] = &[
     ("E0302", include_str!("explain/E0302.txt")),
     ("E0303", include_str!("explain/E0303.txt")),
     ("E0304", include_str!("explain/E0304.txt")),
+    ("E0305", include_str!("explain/E0305.txt")),
     ("E0306", include_str!("explain/E0306.txt")),
     ("E0307", include_str!("explain/E0307.txt")),
     ("E0308", include_str!("explain/E0308.txt")),
@@ -63,6 +64,8 @@ pub const EXPLANATIONS: &[(&str, &str)] = &[
     ("E0705", include_str!("explain/E0705.txt")),
     ("E0706", include_str!("explain/E0706.txt")),
     ("E0707", include_str!("explain/E0707.txt")),
+    ("E0801", include_str!("explain/E0801.txt")),
+    ("E0802", include_str!("explain/E0802.txt")),
     ("W0001", include_str!("explain/W0001.txt")),
 ];
 

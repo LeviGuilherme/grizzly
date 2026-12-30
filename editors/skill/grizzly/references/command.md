@@ -35,7 +35,7 @@ Almost every subcommand accepts a job target, which can take three forms:
 | `publish` | Publish a version of a library | 33 |
 | `emit-c` | Shows the generated C | 1 |
 | `clean` | Deletes what the compilation generated |  |
-| `toolchain` | Downloads Grizzly's C compiler, if it is not installed | 2 |
+| `toolchain` | Downloads Grizzly's C compiler, if it is not installed, or what is missing to compile for a chip | 2 |
 | `lsp` | Serves the editor: errors when typing, completing, going to definition | 2 |
 | `help` | Explains a subcommand or error code |  |
 
@@ -45,7 +45,7 @@ These options apply to `check`, `build`, `run` and `test`:
 
 | Option | What it does |
 | --- | --- |
-| `--target nome` | Choose the target, instead of the first one in the project file list |
+| `--target nome` | Chooses the target, in place of the first one in the list of the project file: `host`, which is the computer, `esp32s3` or `atmega328p`, the chip of the Arduino Uno. `test` always runs on the computer |
 | `--release` | Compiles with optimization. Conferences remain on |
 | `--option nome=valor` | Gives value to a package option |
 
@@ -82,7 +82,17 @@ Compiles the package. The result goes to the `build` folder, in the root of the 
 | `--stacks` | Shows the stack calculated for each task and for `main` |
 | `--lib` | Generates a library and a C header with functions marked with `@export` |
 
-The C compiler comes with the command, and it is what makes it possible to compile for any target without installing anything else. The environment variable `CC` chooses another one. The section `grizzly toolchain` says what happens when it is missing.
+The C compiler comes with the command. The one of each chip is downloaded the first time that chip is the target. The environment variable `CC` chooses another one for the computer. The section `grizzly toolchain` says what happens when it is missing.
+
+For a chip, `build` writes two files in the folder `build/` followed by the name of the target, as in `build/esp32s3/`: the program, `.elf`, which a debugger reads, and what goes to the board, `.bin` on the ESP32-S3 and `.hex` on the Uno. And it says how much memory the program takes:
+
+```console
+$ grizzly build uart-driver
+program memory: 799 of 4128768 bytes
+working memory: 4 of 386048 bytes, and up to 480 for the stack
+```
+
+A program that does not fit in the memory of the chip is an error, and so is a stack of `main` that does not fit in what is left.
 
 Development compilation does not optimize C, so it is fast. With `--release`, C is optimized, and compilation takes longer. The conferences are the same in both.
 
@@ -104,7 +114,9 @@ $ grizzly run counter-server -- --port 8080
 
 Inside the package's folder, `grizzly run -- a b` runs the package with `a` and `b`: without the `--`, the first name would be the folder's.
 
-With a target that is not the computer, `run` uses what the target package offers: an emulator, or writing to the board.
+With a target that is not the computer, `run` opens an emulator, shows what comes out of the serial port and hands it what you type. A trap ends the command with code 101, as on a computer.
+
+With `--port name`, `run` writes the program to the board that is on that port, such as `COM3` or `/dev/ttyUSB0`, and talks to it. The writing is done by the manufacturer's program, which must be on the `PATH`: `esptool` for the ESP32-S3, `avrdude` for the Uno.
 
 With `--watch`, the command keeps running, and compiles and runs again each time a file of the package, or of a dependency that is in a folder, is saved. Only what changed is redone. The option also works with `check` and `test`.
 
@@ -199,9 +211,10 @@ Shows the C that the compiler generates. C is readable on purpose: functions com
 
 ```console
 $ grizzly toolchain
+$ grizzly toolchain esp32s3
 ```
 
-Downloads the Clang of this version of Grizzly into the `toolchain` folder of the installation. The file is checked against a hash before it is opened, and the new Clang only takes the place of the old one after it runs. If something fails along the way, the installation stays as it was. If the right Clang is already there, the command says so and ends. The download uses the system's `curl` or `wget`.
+With nothing else, downloads the Clang of this version of Grizzly into the `toolchain` folder of the installation. The file is checked against a hash before it is opened, and the new Clang only takes the place of the old one after it runs. If something fails along the way, the installation stays as it was. If the right Clang is already there, the command says so and ends. The download uses the system's `curl` or `wget`.
 
 The command looks for a C compiler in this order:
 
@@ -217,6 +230,8 @@ With a compiler that is not supported, each build warns which one is in use. The
 With no compiler at all, `build`, `run` and `test` show the places where they looked. In a terminal, they tell the size of the download and ask whether they may do it, and then go on with the build. Outside a terminal, as in continuous integration, nothing is asked, and the error ends with the command to run.
 
 The `toolchain` folder is only downloaded for an installed Grizzly, on the systems where it brings its own Clang: Linux and Windows on x86_64, and macOS on arm64. In the other cases, the message says which compiler to install.
+
+With the name of a chip, downloads what is missing to compile for it, with the same care: a Clang that knows the chip, when the one of the installation does not, and the emulator of the ESP32-S3. The emulator of the Uno is the common QEMU, which comes from your system's package installer, and the message says how to get it. `grizzly build` and `grizzly run` also offer the download, when there is someone at the terminal to answer.
 
 ### `grizzly help`
 

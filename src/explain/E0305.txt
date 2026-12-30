@@ -1,0 +1,31 @@
+E0305: A module, or a part of it, that does not exist for the target
+
+The Grizzly Language, Chapter 31, and Appendix C.
+
+An example of the error:
+
+    import std.hardware: Reg;
+
+    struct Port {
+        Reg<u32> data;
+    }
+
+    void send(ref Port port, u32 value) {
+        port.data.write(value);
+    }
+
+    void main() {
+    }
+
+The same program, fixed:
+
+    struct Port {
+        u32 data;
+    }
+
+    void send(ref Port port, u32 value) {
+        port.data = value;
+    }
+
+    void main() {
+    }

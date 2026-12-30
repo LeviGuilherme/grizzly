@@ -8,7 +8,7 @@ subsystems: [compiler, distribution, acceptance]
 supersedes: []
 superseded_by: []
 amends: [3, 7, 9, 20]
-amended_by: [63]
+amended_by: [63, 66]
 ---
 
 # ADR-0021: The Clang of the installation is the only supported C compiler

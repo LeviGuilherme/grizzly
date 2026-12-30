@@ -51,7 +51,7 @@ fn grizzly(args: &[&str]) -> (i32, String, String) {
     )
 }
 
-const LISTED: &str = "tests/etapa-8/pass/r11-listing/app";
+const LISTED: &str = "tests/etapa-8/pass/p05_listing/app";
 
 /// `grizzly check --unsafe` (Chapter 30): each `unsafe` with its place, the
 /// ones of a dependency under its name, and none of the library.
@@ -83,7 +83,7 @@ fn every_unsafe_is_listed_in_json() {
 
 #[test]
 fn a_program_with_errors_is_not_listed() {
-    let case = "tests/etapa-8/fail/r07-call-not-marked.grz";
+    let case = "tests/etapa-8/fail/f10_call_not_marked.grz";
     let (code, out, err) = grizzly(&["check", "--unsafe", case]);
     assert_eq!((code, out.as_str()), (1, ""));
     assert!(err.contains("E0801"), "{err}");
@@ -92,7 +92,7 @@ fn a_program_with_errors_is_not_listed() {
 /// `--target` names what the program is for, and wins over the project file.
 #[test]
 fn the_options_of_a_target() {
-    let program = "tests/etapa-8/pass/r14-at.grz";
+    let program = "tests/etapa-8/pass/p08_at.grz";
     let (code, _, err) = grizzly(&["check", "--target", "z80", program]);
     assert_eq!(code, 2, "{err}");
     assert!(err.contains("esp32s3"), "{err}");
@@ -168,7 +168,7 @@ fn talks(args: &[&str], sent: &str, want: &str) {
     assert!(got.contains(want), "{args:?} sent {got:?}");
 }
 
-const DRIVER: &str = "tests/etapa-8/build/uart-driver";
+const DRIVER: &str = "tests/etapa-8/build/b01_uart_driver";
 
 /// SC-001: the driver of Chapter 29 answers what is typed.
 #[test]
@@ -195,13 +195,13 @@ fn the_driver_is_the_one_of_the_book() {
         .skip(1)
         .filter_map(|p| p.split("```").next())
         .collect();
-    let main = read("tests/etapa-8/build/uart-driver/src/main.grz");
+    let main = read("tests/etapa-8/build/b01_uart_driver/src/main.grz");
     let main = main.lines().skip(2).collect::<Vec<_>>().join("\n") + "\n";
     assert!(pieces.contains(&main.as_str()));
-    let board = read("tests/etapa-8/build/uart-driver/src/board.grz");
+    let board = read("tests/etapa-8/build/b01_uart_driver/src/board.grz");
     assert!(pieces.contains(&board.as_str()));
     // The driver is written in two steps.
-    let uart = read("tests/etapa-8/build/uart-driver/src/uart.grz");
+    let uart = read("tests/etapa-8/build/b01_uart_driver/src/uart.grz");
     let steps = pieces.iter().filter(|p| {
         let inside = p.trim_end().trim_end_matches('}').trim_end();
         inside.contains("pub void write") && uart.contains(inside)
@@ -218,7 +218,7 @@ fn constants_read_by_position_stay_in_program_memory() {
             .current_dir(env!("CARGO_MANIFEST_DIR"))
             .env("GRIZZLY_BOARD_SUITE", "1")
             .args(["emit-c", "--target", target])
-            .arg("tests/etapa-8/pass/r19-constants.grz")
+            .arg("tests/etapa-8/pass/p09_constants.grz")
             .output()
             .expect("grizzly runs");
         String::from_utf8_lossy(&out.stdout).into_owned()

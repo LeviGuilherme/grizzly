@@ -128,11 +128,25 @@ jobs:
         run: |
           brew install --quiet qemu sdl2 pixman libgcrypt
           otool -L "$QEMU"
-      - name: The emulator of the Arduino Uno (Windows)
+      # Its server is slow: the folder is kept as soon as it is there.
+      - name: The emulator of the Arduino Uno, kept from another run (Windows)
         if: runner.os == 'Windows'
-        run: |
-          choco install qemu -y --no-progress > choco.log || { tail -20 choco.log; exit 1; }
-          echo "C:\\Program Files\\qemu" >> "$GITHUB_PATH"
+        id: qemu
+        uses: actions/cache/restore@v4
+        with:
+          path: C:\Program Files\qemu
+          key: qemu-windows-1
+      - name: The emulator of the Arduino Uno (Windows)
+        if: runner.os == 'Windows' && steps.qemu.outputs.cache-hit != 'true'
+        run: choco install qemu -y --no-progress > choco.log || { tail -20 choco.log; exit 1; }
+      - uses: actions/cache/save@v4
+        if: runner.os == 'Windows' && steps.qemu.outputs.cache-hit != 'true'
+        with:
+          path: C:\Program Files\qemu
+          key: qemu-windows-1
+      - name: The path of the emulator (Windows)
+        if: runner.os == 'Windows'
+        run: echo "C:\\Program Files\\qemu" >> "$GITHUB_PATH"
       - name: C programs, with the toolchains alone
         run: |
           PYTHON=python; command -v python > /dev/null || PYTHON=python3
