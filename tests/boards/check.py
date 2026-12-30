@@ -12,10 +12,10 @@ import argparse
 import os
 import pathlib
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
-import threading
 import time
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -30,27 +30,32 @@ def run(*cmd, cwd=None):
 
 
 def talk(cmd, says, answers, limit=40):
-    """Runs an emulator, writes each text once the one before it was read."""
-    p = subprocess.Popen([str(c) for c in cmd], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    """Runs an emulator, writes each text once the one before it was read. The
+    serial port is a connection: the console of the emulator on Windows loses
+    what comes before the program reads it."""
+    listener = socket.create_server(("127.0.0.1", 0))
+    listener.settimeout(limit)
+    serial = f"tcp:127.0.0.1:{listener.getsockname()[1]}"
+    p = subprocess.Popen([str(c) for c in cmd] + ["-serial", serial], stdin=subprocess.DEVNULL)
+    port, _ = listener.accept()
     got = bytearray()
-
-    def read():
-        while b := p.stdout.read1(256):
-            got.extend(b)
-
-    threading.Thread(target=read, daemon=True).start()
+    port.settimeout(0.05)
     ok = True
     for wait_for, write in answers:
         end = time.time() + limit
         while wait_for not in got and time.time() < end and p.poll() is None:
-            time.sleep(0.05)
+            try:
+                got.extend(port.recv(256))
+            except TimeoutError:
+                pass
         if wait_for not in got:
             ok = False
             break
-        p.stdin.write(write)
-        p.stdin.flush()
+        port.sendall(write)
     p.kill()
     p.wait()
+    port.close()
+    listener.close()
     text = got.decode("utf-8", "replace")
     print(f"--- {says}: {'ok' if ok else 'FAILED'}\n{text.strip()}")
     return ok
@@ -77,7 +82,7 @@ def main():
     qemu = shutil.which(a.qemu) or a.qemu
     rom = pathlib.Path(qemu).resolve().parent.parent / "share" / "qemu"
     ok &= talk(
-        [qemu, "-L", rom, "-M", "esp32s3", "-nographic", "-drive", f"file={(out / 'e.bin').as_posix()},if=mtd,format=raw", "-serial", "stdio", "-monitor", "none"],
+        [qemu, "-L", rom, "-M", "esp32s3", "-nographic", "-drive", f"file={(out / 'e.bin').as_posix()},if=mtd,format=raw", "-monitor", "none"],
         "esp32s3 echo and trap",
         [(b"Grizzly ready", b"ola\n!"), (b"trap: bounds at main.grz:22", b"")],
     )
@@ -95,7 +100,7 @@ def main():
     run(clang, *flags, "-c", probe / "atmega328p.c", "-o", out / "a.o")
     run(clang, *flags, "-c", probe / "atmega328p.S", "-o", out / "as.o")
     run(lld, "-T", probe / "atmega328p.ld", "--gc-sections", "-e", "__vectors", out / "as.o", out / "a.o", lib, "-o", out / "a.elf")
-    uno = [a.qemu_avr, "-M", "uno", "-nographic", "-serial", "stdio", "-monitor", "none", "-bios"]
+    uno = [a.qemu_avr, "-M", "uno", "-nographic", "-monitor", "none", "-bios"]
     ok &= talk([*uno, out / "a.elf"], "atmega328p echo", [(b"", b"ola\n"), (b"ola\n", b"")])
 
     arith = HERE / "arith"

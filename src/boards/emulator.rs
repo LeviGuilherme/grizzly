@@ -54,9 +54,15 @@ pub fn run(target: Target, elf: &Path, dir: &Path, port: Option<&str>) -> Result
     };
     let listener = TcpListener::bind("127.0.0.1:0").map_err(|e| cannot("talk to", e))?;
     let at = listener.local_addr().map_err(|e| cannot("talk to", e))?;
+    // The serial port goes through a connection too: on Windows the emulator
+    // loses what is typed in its console before the program reads it.
+    let serial = TcpListener::bind("127.0.0.1:0").map_err(|e| cannot("talk to", e))?;
+    let serial_at = serial.local_addr().map_err(|e| cannot("talk to", e))?;
     let mut cmd = Command::new(&emulator);
     cmd.current_dir(dir)
-        .args(["-nographic", "-monitor", "none", "-serial", "stdio", "-qmp"])
+        .args(["-nographic", "-monitor", "none", "-serial"])
+        .arg(format!("tcp:127.0.0.1:{}", serial_at.port()))
+        .arg("-qmp")
         .arg(format!("tcp:127.0.0.1:{}", at.port()));
     match target {
         Target::Atmega328p => cmd.args(["-M", "uno", "-bios", file]),
@@ -65,16 +71,11 @@ pub fn run(target: Target, elf: &Path, dir: &Path, port: Option<&str>) -> Result
             .arg(format!("file={file},if=mtd,format=raw")),
     };
     let mut child = cmd
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
         .stderr(Stdio::piped())
         .spawn()
         .map_err(|e| format!("could not run `{}`: {e}", emulator.display()))?;
-    let (ready, started) = mpsc::channel();
-    let shown = child
-        .stdout
-        .take()
-        .map(|from| std::thread::spawn(move || show(from, target, ready)));
     let said = child.stderr.take().map(|mut from| {
         std::thread::spawn(move || {
             let mut text = String::new();
@@ -82,15 +83,27 @@ pub fn run(target: Target, elf: &Path, dir: &Path, port: Option<&str>) -> Result
             text
         })
     });
-    if let Some(to) = child.stdin.take() {
+    let mut shown = None;
+    let end = connected(&mut child, &serial).and_then(|port| {
+        let from = port.try_clone().map_err(|e| e.to_string())?;
+        let to = port.try_clone().map_err(|e| e.to_string())?;
+        let (ready, started) = mpsc::channel();
+        shown = Some(std::thread::spawn(move || show(from, target, ready)));
         std::thread::spawn(move || {
             // What is typed waits for the program: the ROM would read it.
             if started.recv().is_ok() {
                 send(to);
             }
         });
-    }
-    let end = watch(&mut child, &listener, state, is_small(target));
+        let end = watch(&mut child, &listener, state, is_small(target));
+        // Everything it sent is taken before it is stopped: a connection that
+        // closes with something typed and never read may drop the rest.
+        let _ = port.set_nonblocking(true);
+        while matches!(port.peek(&mut [0]), Ok(1)) {
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        end
+    });
     let _ = child.kill();
     let _ = child.wait();
     let _ = shown.map(|t| t.join());
@@ -172,17 +185,16 @@ fn send(mut to: impl Write) {
     std::mem::forget(to);
 }
 
-/// Waits for the number that is not zero.
-fn watch(
-    child: &mut Child,
-    listener: &TcpListener,
-    state: u32,
-    small: bool,
-) -> Result<u32, String> {
-    let gone = |child: &mut Child| match child.try_wait() {
+/// An error when the emulator is not running.
+fn gone(child: &mut Child) -> Result<(), String> {
+    match child.try_wait() {
         Ok(Some(status)) => Err(format!("{status}")),
         _ => Ok(()),
-    };
+    }
+}
+
+/// The connection that the emulator makes when it starts.
+fn connected(child: &mut Child, listener: &TcpListener) -> Result<TcpStream, String> {
     let text = |e: std::io::Error| e.to_string();
     listener.set_nonblocking(true).map_err(text)?;
     let started = Instant::now();
@@ -197,6 +209,19 @@ fn watch(
         std::thread::sleep(Duration::from_millis(5));
     };
     stream.set_nonblocking(false).map_err(text)?;
+    let _ = stream.set_nodelay(true);
+    Ok(stream)
+}
+
+/// Waits for the number that is not zero.
+fn watch(
+    child: &mut Child,
+    listener: &TcpListener,
+    state: u32,
+    small: bool,
+) -> Result<u32, String> {
+    let text = |e: std::io::Error| e.to_string();
+    let stream = connected(child, listener)?;
     let mut talk = Talk {
         from: BufReader::new(stream.try_clone().map_err(text)?),
         to: stream,
