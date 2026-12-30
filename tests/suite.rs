@@ -268,7 +268,7 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
         );
     }
     if !exp.targets.is_empty() {
-        return run_for_boards(bin, case, &exp);
+        return run_for_boards(bin, case, &exp, scratch);
     }
     if case.kind == "fail" {
         return run_fail(bin, case, &exp, &[]);
@@ -450,7 +450,7 @@ fn has_board(target: &str) -> bool {
 /// others run in its emulator, in both kinds of build. There `main` may end
 /// and `std.io` writes to the serial port (`GRIZZLY_BOARD_SUITE`). Without
 /// the toolchain of the chip the program is only checked.
-fn run_for_boards(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
+fn run_for_boards(bin: &Path, case: &Case, exp: &Expect, scratch: &Path) -> Result<(), String> {
     for target in &exp.targets {
         let options = ["--target", target.as_str()];
         if case.kind == "fail" {
@@ -460,16 +460,20 @@ fn run_for_boards(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
             continue;
         }
         let ways: &[(&str, &[&str])] = match has_board(target) {
+            // A program that never ends.
+            true if case.kind == "build" => &[("build", &[]), ("build", &["--release"])],
             true => &[("run", &[]), ("run", &["--release"])],
             false => &[("check", &[])],
         };
         for (command, more) in ways {
             let label = format!("{target}, {command} {}", more.join(" "));
-            let out = Command::new(bin)
-                .arg(command)
-                .args(options)
-                .args(*more)
-                .arg(&case.path)
+            let mut start = Command::new(bin);
+            start.arg(command).args(options).args(*more).arg(&case.path);
+            if *command == "build" {
+                let name = executable_stem(case, Path::new("")) + ".elf";
+                start.arg("-o").arg(scratch.join(name));
+            }
+            let out = start
                 .env("GRIZZLY_BOARD_SUITE", "1")
                 .stdin(Stdio::null())
                 .output()

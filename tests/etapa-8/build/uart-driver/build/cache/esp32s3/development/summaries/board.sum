@@ -1,0 +1,10 @@
+# The interface of a module, for the builds that follow.
+format = 1
+compiler = "0.7.0"
+profile = "development"
+module = "board"
+source = "sha256:a0611ed902ebd96ff851a5aac649e3a1d22589a309c05a80d30d0b268ce565c7"
+interface = "sha256:ea50bcbdbbccf6439007c4f7cdf4045f15b4bcaf9a2b821a7159ddea97e3b3ec"
+imports = ["std.hardware sha256:6b95bace289fadbf5c1e4f69313e757fc518f2c2a417d163fa5f503b18bce00e"]
+# The pools each public function changes.
+changes = []

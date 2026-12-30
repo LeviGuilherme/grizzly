@@ -1,0 +1,10 @@
+# The interface of a module, for the builds that follow.
+format = 1
+compiler = "0.7.0"
+profile = "release"
+module = "uart"
+source = "sha256:7736302e1af8753dc31a9380d93213f8ee58f9b3be0750f76ee084612bc13d11"
+interface = "sha256:0391c8f2ebd0f7f38cc1f01d1525cca1ee9ece38dc52cd15c3b0c678f57eedb9"
+imports = ["std.hardware sha256:6b95bace289fadbf5c1e4f69313e757fc518f2c2a417d163fa5f503b18bce00e"]
+# The pools each public function changes.
+changes = []

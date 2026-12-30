@@ -1,8 +1,11 @@
 //! Programs for the two chips (`specs/037-boards`): what a case of the suite
 //! cannot hold, and the parts of their runtime that run on the computer too.
 
+use std::io::{Read, Write};
 use std::path::Path;
-use std::process::Command;
+use std::process::{Command, Stdio};
+use std::sync::mpsc;
+use std::time::{Duration, Instant};
 
 /// A chip has no C library: its texts of numbers are the ones of the
 /// computer, and the numbers of its texts too.
@@ -102,4 +105,103 @@ fn the_options_of_a_target() {
     assert!(err.contains("E0305"), "{err}");
     let (code, _, _) = grizzly(&["check", "--target", "host", program]);
     assert_eq!(code, 0);
+}
+
+/// The folder with the toolchain of a chip, as the suite looks for it.
+fn has_board(target: &str) -> bool {
+    std::env::var_os("GRIZZLY_BOARDS_REQUIRED").is_some()
+        || std::env::var_os("GRIZZLY_BOARDS").is_some_and(|d| Path::new(&d).join(target).is_dir())
+}
+
+/// Runs a program that never ends, until its serial port has sent `want`
+/// after receiving `sent`.
+fn talks(args: &[&str], sent: &str, want: &str) {
+    let mut start = Command::new(env!("CARGO_BIN_EXE_grizzly"));
+    // A group of its own, to stop the emulator with the command, as Ctrl+C.
+    #[cfg(unix)]
+    std::os::unix::process::CommandExt::process_group(&mut start, 0);
+    let mut child = start
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .arg("run")
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .expect("grizzly runs");
+    let mut input = child.stdin.take().unwrap();
+    input.write_all(sent.as_bytes()).unwrap();
+    input.flush().unwrap();
+    let mut output = child.stdout.take().unwrap();
+    let (tell, told) = mpsc::channel();
+    let reader = std::thread::spawn(move || {
+        let mut block = [0; 256];
+        while let Ok(n @ 1..) = output.read(&mut block) {
+            if tell.send(block[..n].to_vec()).is_err() {
+                break;
+            }
+        }
+    });
+    let mut got = Vec::new();
+    let end = Instant::now() + Duration::from_secs(120);
+    while !String::from_utf8_lossy(&got).contains(want) {
+        match told.recv_timeout(end.saturating_duration_since(Instant::now())) {
+            Ok(more) => got.extend(more),
+            Err(_) => break,
+        }
+    }
+    let id = child.id().to_string();
+    let _ = match cfg!(windows) {
+        true => Command::new("taskkill")
+            .args(["/T", "/F", "/PID", &id])
+            .output(),
+        false => Command::new("kill")
+            .args(["-KILL", "--", &format!("-{id}")])
+            .output(),
+    };
+    let _ = child.wait();
+    drop(told);
+    let _ = reader.join();
+    let got = String::from_utf8_lossy(&got).replace('\r', "");
+    assert!(got.contains(want), "{args:?} sent {got:?}");
+}
+
+const DRIVER: &str = "tests/etapa-8/build/uart-driver";
+
+/// SC-001: the driver of Chapter 29 answers what is typed.
+#[test]
+fn the_driver_of_chapter_29_answers() {
+    if !has_board("esp32s3") {
+        return;
+    }
+    talks(&[DRIVER], "ol\u{e1}\n", "Grizzly pronto\nol\u{e1}\n");
+    talks(&["--release", DRIVER], "abc", "Grizzly pronto\nabc");
+}
+
+/// Its files are the ones that the chapter builds.
+#[test]
+fn the_driver_is_the_one_of_the_book() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let read = |p: &str| {
+        std::fs::read_to_string(root.join(p))
+            .unwrap()
+            .replace("\r\n", "\n")
+    };
+    let book = read("docs/src/ch29-uart-driver.md");
+    let pieces: Vec<&str> = book
+        .split("```c,grizzly\n")
+        .skip(1)
+        .filter_map(|p| p.split("```").next())
+        .collect();
+    let main = read("tests/etapa-8/build/uart-driver/src/main.grz");
+    let main = main.lines().skip(2).collect::<Vec<_>>().join("\n") + "\n";
+    assert!(pieces.contains(&main.as_str()));
+    let board = read("tests/etapa-8/build/uart-driver/src/board.grz");
+    assert!(pieces.contains(&board.as_str()));
+    // The driver is written in two steps.
+    let uart = read("tests/etapa-8/build/uart-driver/src/uart.grz");
+    let steps = pieces.iter().filter(|p| {
+        let inside = p.trim_end().trim_end_matches('}').trim_end();
+        inside.contains("pub void write") && uart.contains(inside)
+    });
+    assert_eq!(steps.count(), 2);
 }
