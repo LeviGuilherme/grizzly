@@ -4,10 +4,10 @@ project: grizzly
 title: The book in parts, with the page of its project and a pilot pair of chapters
 kind: feature
 version: v0.8.0
-status: active
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-30T20:14:44'
-updated_at: '2026-12-30T20:22:31'
+updated_at: '2026-12-30T22:28:27'
 session_id: null
 tags:
 - book
@@ -35,6 +35,10 @@ status_log:
   by: LeviGuilherme
   status: active
   note: Plan updated
+- at: '2026-12-30T22:28:27'
+  by: LeviGuilherme
+  status: in_progress
+  note: 'Approved by the owner on 2026-12-30, with "aparelho" in the place of "instrumento" for the piece of the project (the device), conductor, conducteur and conductor for "condutor", release v0.8.0 and no Spec Kit folder; gate 3 reports installer/toolchain/llvm.env as before and installer/toolchain/boards/boards.env, new with stage 8 (versions, a tag, a commit and SHA-256 sums only, accepted); implementation started.'
 ---
 
 # The book in parts, with the page of its project and a pilot pair of chapters
@@ -46,7 +50,7 @@ Batch 0 of the revision of the book (EPIC-016), release v0.8.0. Only the book, i
 ### IMP-113: The book gets its parts, the page of its project and a pilot pair of chapters
 - **Priority**: medium
 - **Found**: 2026-12-30, owner's request to review how the book teaches the language
-- **Description**: Batch 0 of the revision, the foundation the other batches build on. The table of contents shows the five parts the Introduction names, each with a page that opens it (its subject, what the reader already knows, what each chapter of the part brings, the state of the project at its end and the terms it presents), and the number of each chapter is written in its title. A page for the project of the book: the system when it is ready, the three pieces, the path practice by practice and the commands of the instrument at each phase. The start of the glossary. The box at the top of a page that says where the reader is. The writing rules in docs/architecture/book.md and the continuity sheet of the chapters, checked by a tool at every pull request. In the translation tool: the title of a page translated once, footnote marks kept, and one translation in each language for the words of the project (the conductor is a driver in 37 of the 46 English sentences, the word of the UART driver of Chapter 29, and has four words in French and four in Spanish; the board is also a plate, a card, a sign and a license plate). Chapters 9 and 10 are revised in full as the pilot of the format: the practice says what the project has and what it gains, and every section of the concept chapter has a program the reader runs, its output and the compiler's real message for what it refuses.
+- **Description**: Batch 0 of the revision, the foundation the other batches build on. The table of contents shows the five parts the Introduction names, each with a page that opens it (its subject, what the reader already knows, what each chapter of the part brings, the state of the project at its end and the terms it presents), and the number of each chapter is written in its title. A page for the project of the book: the system when it is ready, the three pieces, the path practice by practice and the commands of the device at each phase. The start of the glossary. The box at the top of a page that says where the reader is. The writing rules in docs/architecture/book.md and the continuity sheet of the chapters, checked by a tool at every pull request. In the translation tool: the title of a page translated once, footnote marks kept, and one translation in each language for the words of the project (the conductor is a driver in 37 of the 46 English sentences, the word of the UART driver of Chapter 29, and has four words in French and four in Spanish; the board is also a plate, a card, a sign and a license plate). Chapters 9 and 10 are revised in full as the pilot of the format: the practice says what the project has and what it gains, and every section of the concept chapter has a program the reader runs, its output and the compiler's real message for what it refuses. Approved by the owner on 2026-12-30, with "aparelho" in the place of "instrumento" for the piece `probe` (the device, in English): the new pages and Chapters 9 and 10 use the new word, and the glossary has both while the other chapters wait for their batch.
 
 ## 1. Goal and decisions
 
@@ -63,7 +67,7 @@ A reader who opens the book on any page knows where they are, in the book and in
 
 On the text of `dev` today, which is the book of v0.7.0:
 
-- The project of the book (the instrument `probe`, its conductor `ranger` and the protocol `wire`) is defined once, in a table of Chapter 5. "Instrumento" has 75 uses in 14 pages, and only 3 say "instrumento de bancada"; "condutor" has 47 uses.
+- The project of the book (the piece `probe`, "o instrumento" in that text, its conductor `ranger` and the protocol `wire`) is defined once, in a table of Chapter 5. "Instrumento" has 75 uses in 14 pages, and only 3 say "instrumento de bancada"; "condutor" has 47 uses.
 - In the concept chapters, 261 of the 339 blocks of Grizzly code are fragments a reader cannot run. Chapter 10 has 26 blocks, 2 complete programs and one case in the suite.
 - 94 examples are marked "Não compila", and the suite checks the error of 32.
 - Chapters are mentioned 401 times and no mention is a link.
@@ -101,11 +105,13 @@ One decision record, with the next free number (ADR-0071 today), subsystem `book
 
 The owner's decisions of 2026-12-30 this plan carries out: the parts with a page each; the format of the sample as the starting point; the text says what the code does about `wire` (on the page of the project, which says for each practice whether it builds a piece or is a study); the revision starts with this batch.
 
-### Points the approval of this plan confirms
+### Approved by the owner on 2026-12-30
 
-- **The word "instrumento"**. The plan keeps it and never leaves it alone: at its first use on a page it is "o instrumento de medida", the page of the project compares it with a multimeter that obeys commands and separates it from "a placa", where it runs. The alternative is to replace it by "aparelho" (75 uses in 14 pages, done batch by batch); the structure of this plan is the same with either.
+- **The word of the piece**: "aparelho" replaces "instrumento", which is not a usual word for a programmer. The new pages and Chapters 9 and 10 use it, and never leave it alone: at its first use on a page it is "o aparelho de medida", the page of the project compares it with a multimeter that obeys commands and separates it from "a placa", where it runs. The 75 uses of the old word, in 14 pages, change batch by batch: a chapter takes the new word when a batch gives it its box or revises it, whichever comes first. Until the last one, the glossary has both words and says they name one piece. In the translations the piece is the device, l'appareil and el aparato; this plan and the documents written from now on say "the device".
 - **One translation of "condutor"**: conductor, conducteur and conductor. Driver, pilote and controlador stay for the driver of Chapter 29.
 - **Release**: v0.8.0, the release being built. What merges into `dev` reaches the published book with it.
+- **Without Spec Kit**: this plan is the whole specification of the batch. It changes no rule of the language, and has no folder in `specs/`.
+- **Gate 3** reports `installer/toolchain/llvm.env`, as before, and `installer/toolchain/boards/boards.env`, new with stage 8, as tracked credential files because of their extension. Both hold only versions, a tag, a commit and SHA-256 sums, no secret; accepted.
 
 ### What changes in the batches agreed
 
@@ -161,14 +167,14 @@ Five blocks, in this order: the opening (the subject of the part and the phase o
 | I. O começo | 1 to 4 | Before the project: two programs on their own |
 | II. Memória e tipos | 5 to 12 | The first pieces, each in its file |
 | III. Programas maiores | 13 to 24 | From loose pieces to packages, and the start of the protocol |
-| IV. Concorrência | 25 to 28 | The instrument answers commands, and the conductor operates it |
-| V. Até o metal | 29 to 35 | The instrument goes to the board, and the three pieces work together |
+| IV. Concorrência | 25 to 28 | The device answers commands, and the conductor operates it |
+| V. Até o metal | 29 to 35 | The device goes to the board, and the three pieces work together |
 
 The rows of Chapters 12, 26, 30, 31 and 33 say in one line what those chapters teach today, and batch 7 revisits them after stage 8.
 
 ### The page of the project
 
-Four sections: the system when it is ready (what a bench instrument is, the drawing of the model, the conductor, the instrument and the board, and the problem Chapter 33 solves with them); the three pieces (name, what it is, where it runs); the path, practice by practice (for each of the 15 practices: the program, the piece, what it adds, and whether its code goes on or it is a study); the commands of the instrument at each phase (Chapters 5, 9, 27 and 33). The drawing is a `text` block, and its labels are translated through `docs/po/code-lines.toml`, as the diagrams the book already has.
+Four sections: the system when it is ready (what the device is, a measuring device of the bench that obeys commands, the drawing of the model, the conductor, the device and the board, and the problem Chapter 33 solves with them); the three pieces (name, what it is, where it runs); the path, practice by practice (for each of the 15 practices: the program, the piece, what it adds, and whether its code goes on or it is a study); the commands of the device at each phase (Chapters 5, 9, 27 and 33). The drawing is a `text` block, and its labels are translated through `docs/po/code-lines.toml`, as the diagrams the book already has.
 
 ### The glossary
 
@@ -194,7 +200,7 @@ A concept chapter has "Explica a prática.", "Você precisa de:" (the chapters i
 
 ### A section of a concept chapter
 
-One sentence that says what the feature is and what it is for; the complete program, with its imports, the command and the output; "O programa mostra", each point tied to a line of the code by quoting it; what the compiler refuses, changing one line of the program, with the real message; the comparison with C when it helps; "No projeto", where the instrument or the conductor use the feature, with a link. The example is the smallest one that shows the rule and need not come from the project.
+One sentence that says what the feature is and what it is for; the complete program, with its imports, the command and the output; "O programa mostra", each point tied to a line of the code by quoting it; what the compiler refuses, changing one line of the program, with the real message; the comparison with C when it helps; "No projeto", where the device or the conductor use the feature, with a link. The example is the smallest one that shows the rule and need not come from the project.
 
 ### One translation for what repeats (`docs/tools/book.py`, `docs/po/terms.toml`)
 
@@ -203,11 +209,11 @@ All of it is pure functions over a catalog, with no network, run by `sync` on ev
 - **Footnote marks**: `[^label]` joins the pieces `protect` keeps out of the translation. The note is a message of its own, tied to the mark by the label.
 - **The title of a page is translated once**: the entry "9. Interpretando comandos" of the sidebar takes "9. " and the translation of "Interpretando comandos"; a link whose text is the title of a page takes the translation of that title.
 - **The labels of the box** ("Onde estamos", "O projeto até aqui." and the others) have one translation in each language, in `terms.toml`.
-- **The words of the project**: for each Portuguese word, `terms.toml` gives the right word in each language, the corrections (`wrong = right`, the longest first, as `fixes.toml`) and the source words that make a correction uncertain (`unless`: a sentence that has "condutor" and "driver" is left alone). The corrections apply only to a message whose Portuguese has the word. A message that still lacks the right word is listed by `sync`, counts as missing in `sync --check` and is corrected by hand. The table starts with "condutor" and "placa"; "instrumento" and "protocolo", which the machine already gets right, are in it so that they stay right.
+- **The words of the project**: for each Portuguese word, `terms.toml` gives the right word in each language, the corrections (`wrong = right`, the longest first, as `fixes.toml`) and the source words that make a correction uncertain (`unless`: a sentence that has "condutor" and "driver" is left alone). The corrections apply only to a message whose Portuguese has the word. A message that still lacks the right word is listed by `sync`, counts as missing in `sync --check` and is corrected by hand. The table starts with "condutor", "placa" and "aparelho", the word of the piece from this batch on (device, appareil, aparato); "instrumento" and "protocolo", which the machine already gets right, are in it so that they stay right.
 
 ### The continuity sheet and its check (`docs/continuity.toml`, `docs/tools/continuity.py`)
 
-The sheet has one entry per chapter: its kind (practice, concept or closing); the chapters it assumes; the terms it presents; what the project gains (the piece, the program, and whether it goes on); the commands of the instrument at its end; the promises it makes about later chapters; and whether it is revised. It also holds the words the book retired ("janela" and "fatia" for the slice, "brilho" and "lâmpada" of the older example). This batch fills it for the 35 chapters as far as the pages of the parts and of the project need, and marks Chapters 9 and 10 as revised.
+The sheet has one entry per chapter: its kind (practice, concept or closing); the chapters it assumes; the terms it presents; what the project gains (the piece, the program, and whether it goes on); the commands of the device at its end; the promises it makes about later chapters; and whether it is revised. It also holds the words the book retired ("janela" and "fatia" for the slice, "brilho" and "lâmpada" of the older example, and "instrumento", the older name of the device, which only the glossary shows, beside the new one, while a chapter not revised yet uses it). This batch fills it for the 35 chapters as far as the pages of the parts and of the project need, and marks Chapters 9 and 10 as revised.
 
 `continuity.py check` reports, each as `file:line: what is wrong`, all of them in one run, and exits with 1 when there is any:
 
@@ -216,7 +222,7 @@ The sheet has one entry per chapter: its kind (practice, concept or closing); th
 3. A term used in a revised page before the chapter that presents it, with no link to the glossary and no footnote at its first use; a word of the project that the box of the page does not explain.
 4. In a revised page: a mention of a chapter that is not a link; a link to a section that has no fixed id; a link to a page that does not exist.
 5. In a revised page: a complete program that uses `io.` without `import std.io;`; a "Não compila" without the message of the compiler after it; a "Gera trap" without the trap.
-6. A retired word in a revised page.
+6. A retired word in a revised page; an older name the glossary still explains when no page uses it any more.
 7. The pages against the sheet: a term of the sheet that is not in the table of its part or in the glossary, or whose meaning differs between the two; a program or a command of the page of the project that is not what the sheet says.
 
 A chapter not revised yet is counted and printed, never an error: each batch marks its chapters, and the last one makes the mark mandatory. `continuity.py show <chapter>` prints what the chapters before it assume and promise about it, which is what is read before revising it.
@@ -282,9 +288,9 @@ Added: **MT-BOOK-001, the pages of the book read well**, in a new section "The b
 
 1. The book builds in the four languages. The sidebar shows the Introduction, the page of the project, the five parts with their chapters under them numbered 1 to 35, the appendices and the glossary. Every address of today still opens the same page.
 2. Each of the five parts opens with its page of five blocks; the page of the project has its four sections; every term of the pages of the parts is in the glossary with the same meaning.
-3. Chapters 9 and 10 open with the box. In Chapter 9, the instrument is explained at its first use, the leftover of the older example ("ajustar o brilho para 40") is gone, and the page says which commands the instrument had in Chapter 5 and which it has now. In Chapter 10, every section starts from a program that runs as shown, every "Não compila" shows the message the compiler writes, and the reference to `ref Timers.Id? head` of Chapter 24 gives way to an example of the chapter itself.
+3. Chapters 9 and 10 open with the box. In Chapter 9, the device is "o aparelho", explained at its first use, the leftover of the older example ("ajustar o brilho para 40") is gone, and the page says which commands the device had in Chapter 5 and which it has now. In Chapter 10, every section starts from a program that runs as shown, every "Não compila" shows the message the compiler writes, and the reference to `ref Timers.Id? head` of Chapter 24 gives way to an example of the chapter itself.
 4. Every mention of a chapter in the new pages and in Chapters 9 and 10 is a link, and every link to a section points to a fixed id.
-5. In English, French and Spanish: the 35 titles of the sidebar are the titles of their pages with the number; the conductor has one word in its 46 sentences and the board one word in its 45; every new message was read and says what the Portuguese says.
+5. In English, French and Spanish: the 35 titles of the sidebar are the titles of their pages with the number; the conductor has one word in its 46 sentences, the board one word in its 45 and the device one word wherever the Portuguese says "aparelho"; every new message was read and says what the Portuguese says.
 6. `continuity.py check` passes on the branch, and each of its problems has a test that provokes it.
 7. The checks of the Book workflow and of CI are green on the pull request.
 
@@ -319,7 +325,7 @@ Added: **MT-BOOK-001, the pages of the book read well**, in a new section "The b
 ### M1 One translation for what repeats
 
 1. `test_book.py` with the cases of section 4, then the functions in `book.py`: the footnote mark in `protect`, the titles, the labels, the words of the project and the report of what lacks a fixed word.
-2. `docs/po/terms.toml` with "condutor", "placa", "instrumento", "protocolo" and the labels of the box.
+2. `docs/po/terms.toml` with "condutor", "placa", "aparelho", "instrumento", "protocolo" and the labels of the box.
 3. `sync --no-translate` on the branch: the 46 and 45 sentences corrected in the three catalogs, each one read; what the tool lists is corrected by hand.
 
 ### M2 The map of the book
@@ -338,7 +344,7 @@ Added: **MT-BOOK-001, the pages of the book read well**, in a new section "The b
 
 ### M4 The pilot of Chapters 9 and 10
 
-12. Chapter 9: the box, the terms, the commands against Chapter 5, the leftover, the links.
+12. Chapter 9: the box, the terms, the word of the device, the commands against Chapter 5, the leftover, the links.
 13. Chapter 10, section by section in the order of section 2, each program and each refused line run on the compiler built from the branch, with the output and the message copied from it.
 14. `extract_cases.py`, `cargo test`, `check_grammar.py`, `spec.py check`, `continuity.py check`; Chapters 9 and 10 marked as revised in the sheet.
 15. MT-BOOK-001 in `tests/MANUAL_TESTS.md`, `manual_tests validate`, `check_design`.
