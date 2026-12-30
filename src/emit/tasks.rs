@@ -380,8 +380,23 @@ impl FnEmitter<'_> {
         if self.sites.tests {
             self.line("GRZ_STEP();");
         }
-        let register = || format!("*(volatile {} *)({at})", c_type(self.sigs, ty));
+        let number = match ty {
+            Ty::Struct(s) => self.sigs.structs[s.0].form.number,
+            _ => None,
+        };
+        let size = number.map_or_else(|| c_type(self.sigs, ty), |n| int_c(n).to_string());
+        let register = || format!("*(volatile {size} *)({at})");
         match op {
+            // One access of the size of the number that the struct is.
+            AtomicOp::Read if number.is_some() => {
+                let c = c_type(self.sigs, ty);
+                Some(self.temp(ty, &format!("grz_of_number_{c}({})", register())))
+            }
+            AtomicOp::Write if number.is_some() => {
+                let c = c_type(self.sigs, ty);
+                self.line(&format!("{} = grz_number_{c}({});", register(), vals[1]));
+                None
+            }
             AtomicOp::Read => Some(self.temp(ty, &register())),
             AtomicOp::Write => {
                 self.line(&format!("{} = {};", register(), vals[1]));

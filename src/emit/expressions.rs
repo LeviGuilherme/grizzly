@@ -89,7 +89,7 @@ pub(super) fn of_field(e: &TExpr) -> bool {
 impl FnEmitter<'_> {
     /// An lvalue for the value of `e`: the place itself, or a temporary.
     pub(super) fn lvalue(&mut self, e: &TExpr) -> String {
-        if is_place(e) {
+        if is_place(e) && !crate::tast::no_address(self.sigs, e) {
             self.place(e)
         } else {
             let v = self.expr(e);
@@ -342,7 +342,12 @@ impl FnEmitter<'_> {
             TExprKind::Field(b, idx) => {
                 let base = self.expr(b);
                 let base = self.used(base, b);
-                format!("{base}.{}", self.field_name(&b.ty, *idx))
+                let read = format!("{base}.{}", self.field_name(&b.ty, *idx));
+                match self.sigs.field_bits(&b.ty, *idx) {
+                    // In C a field of bits has a type of its own.
+                    Some(_) => format!("(({}){read})", c_type(self.sigs, &e.ty)),
+                    None => read,
+                }
             }
             TExprKind::Index {
                 base,
@@ -1058,6 +1063,10 @@ impl FnEmitter<'_> {
                     op,
                     BitOp::TrailingZeros | BitOp::LeadingZeros | BitOp::CountOnes
                 ) {
+                    let call = format!("grz_{}_{}({x})", op.name(), it.name());
+                    return self.temp(&e.ty, &call);
+                }
+                if matches!(op, BitOp::ToBe | BitOp::ToLe) {
                     let call = format!("grz_{}_{}({x})", op.name(), it.name());
                     return self.temp(&e.ty, &call);
                 }

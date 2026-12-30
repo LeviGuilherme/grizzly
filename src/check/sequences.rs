@@ -641,6 +641,7 @@ impl Checker<'_> {
                             }
                             let v = self.expr(e, Some(&fty));
                             let v = self.coerce(v, &fty, e.span);
+                            let v = self.for_field(v, &target, idx, e.span);
                             // A resource given to a field moves into it.
                             out.push((idx, self.consume(v)));
                         }

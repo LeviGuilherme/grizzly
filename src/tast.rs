@@ -2,6 +2,7 @@
 //! is already made here; emission only translates.
 
 use crate::ast::{ArithMode, BinOp, UnOp};
+use crate::sigs::Sigs;
 use crate::span::Span;
 use crate::types::{EnumId, IntTy, StructId, Ty};
 
@@ -490,6 +491,10 @@ pub enum BitOp {
     TrailingZeros,
     LeadingZeros,
     CountOnes,
+    /// `x.to_be()` and `u32.from_be(x)`, which are one exchange of bytes, and
+    /// `x.to_le()` and `u32.from_le(x)`, which are none (Chapter 30).
+    ToBe,
+    ToLe,
 }
 
 impl BitOp {
@@ -504,6 +509,8 @@ impl BitOp {
             "trailing_zeros" => BitOp::TrailingZeros,
             "leading_zeros" => BitOp::LeadingZeros,
             "count_ones" => BitOp::CountOnes,
+            "to_be" => BitOp::ToBe,
+            "to_le" => BitOp::ToLe,
             _ => return None,
         })
     }
@@ -519,6 +526,8 @@ impl BitOp {
             BitOp::TrailingZeros => "trailing_zeros",
             BitOp::LeadingZeros => "leading_zeros",
             BitOp::CountOnes => "count_ones",
+            BitOp::ToBe => "to_be",
+            BitOp::ToLe => "to_le",
         }
     }
 
@@ -530,7 +539,11 @@ impl BitOp {
             BitOp::Field => "(start, width)",
             BitOp::WithField => "(start, width, value)",
             BitOp::Rotl | BitOp::Rotr => "(count)",
-            BitOp::TrailingZeros | BitOp::LeadingZeros | BitOp::CountOnes => "()",
+            BitOp::TrailingZeros
+            | BitOp::LeadingZeros
+            | BitOp::CountOnes
+            | BitOp::ToBe
+            | BitOp::ToLe => "()",
         }
     }
 
@@ -539,7 +552,11 @@ impl BitOp {
             BitOp::Bit | BitOp::Rotl | BitOp::Rotr => 1,
             BitOp::WithBit | BitOp::Field => 2,
             BitOp::WithField => 3,
-            BitOp::TrailingZeros | BitOp::LeadingZeros | BitOp::CountOnes => 0,
+            BitOp::TrailingZeros
+            | BitOp::LeadingZeros
+            | BitOp::CountOnes
+            | BitOp::ToBe
+            | BitOp::ToLe => 0,
         }
     }
 }
@@ -635,6 +652,33 @@ impl TFn {
             dyn_uses: Vec::new(),
             fn_uses: Vec::new(),
             hashed: Vec::new(),
+        }
+    }
+}
+
+/// Whether no reference to this place may exist: a field of bits has no
+/// address, and a field of a `@packed` struct may have one that its type
+/// does not accept (Chapter 30). The same in every target.
+pub fn no_address(sigs: &Sigs, place: &TExpr) -> bool {
+    let mut at = place;
+    loop {
+        match &at.kind {
+            TExprKind::Field(b, i) => {
+                if let Ty::Struct(s) = &b.ty {
+                    let info = &sigs.structs[s.0];
+                    if info.fields[*i].bits.is_some() {
+                        return true;
+                    }
+                    if info.form.packed && !sigs.anywhere(&place.ty) {
+                        return true;
+                    }
+                }
+                at = b;
+            }
+            TExprKind::Index {
+                base, len: Some(_), ..
+            } => at = base,
+            _ => return false,
         }
     }
 }

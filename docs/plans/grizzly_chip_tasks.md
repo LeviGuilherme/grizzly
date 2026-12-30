@@ -6,7 +6,7 @@ version: v0.8.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-30T19:16:15'
-updated_at: '2026-12-30T19:20:16'
+updated_at: '2026-12-30T19:46:22'
 session_id: null
 tags: []
 supersedes: null
@@ -20,9 +20,13 @@ backlog_items:
 spec_dir: specs/039-chip-tasks
 milestones:
 - name: Book
-  done: false
+  done: true
+  done_at: '2026-12-30'
+  by: LeviGuilherme
 - name: Bits and layout
-  done: false
+  done: true
+  done_at: '2026-12-30'
+  by: LeviGuilherme
 - name: Tasks and time
   done: false
 - name: Interrupts
@@ -42,6 +46,12 @@ status_log:
   by: LeviGuilherme
   status: in_progress
   note: Approved by the owner on 2026-12-30
+- at: '2026-12-30T19:46:20'
+  by: LeviGuilherme
+  note: Milestone 'Book' completed
+- at: '2026-12-30T19:46:22'
+  by: LeviGuilherme
+  note: Milestone 'Bits and layout' completed
 ---
 
 The complete detail lives in `specs/039-chip-tasks/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.

@@ -3,17 +3,17 @@
 **Input**: `specs/039-chip-tasks/spec.md`, `plan.md` and `research.md`
 
 ## Phase 1: The book (M1)
-- [ ] T001 `docs/src/ch30-baixo-nivel.md`: the timers taken, `Transfer` and `lend`, one processor, deep sleep, the watchdog, target packages by others (rules 1 to 10, 16 to 24)
-- [ ] T002 `docs/src/ch12-erros.md`: `trap.Info` on each target (rules 25 to 28)
-- [ ] T003 `docs/src/ch26-concorrencia.md`, `ch31-heartbeat.md`, `ch33-biblioteca.md` and Appendices B, C, D and E, where they differ from the rules
+- [x] T001 `docs/src/ch30-baixo-nivel.md`: the timers taken, `Transfer` and `lend`, one processor, deep sleep, the watchdog, target packages by others (rules 1 to 10, 16 to 24)
+- [x] T002 `docs/src/ch12-erros.md`: `trap.Info` on each target (rules 25 to 28)
+- [x] T003 `docs/src/ch26-concorrencia.md`, `ch31-heartbeat.md`, `ch33-biblioteca.md` and Appendices B, C, D and E, where they differ from the rules
 
 ## Phase 2: Bits and layout (M2)
-- [ ] T004 Keep the C and the time of every case of the suite, to compare (SC-005)
-- [ ] T005 Cases of rules 1 to 8 and 29, seen failing
-- [ ] T006 `src/parser.rs`, `src/sigs/`: `@as`, `@bits`, `@packed`, `@align`, with `E0802` and `E0804` (rules 1, 2, 4, 6, 7)
-- [ ] T007 `src/check/`, `src/borrow.rs`: the range of a field, conversions, and the references refused (rules 3, 5, 6)
-- [ ] T008 `src/emit/`, `src/sigs/layout.rs`, `src/evaluate/`: masks and shifts, `Reg` of an `@as` struct, sizes held by the C compiler (SC-006)
-- [ ] T009 The order of bytes, and the conversion of BUG-079 at both times (rules 8, 29)
+- [x] T004 Keep the C and the time of every case of the suite, to compare (SC-005)
+- [x] T005 Cases of rules 1 to 8 and 29, seen failing
+- [x] T006 `src/parser.rs`, `src/sigs/`: `@as`, `@bits`, `@packed`, `@align`, with `E0802` and `E0804` (rules 1, 2, 4, 6, 7)
+- [x] T007 `src/check/`, `src/borrow.rs`: the range of a field, conversions, and the references refused (rules 3, 5, 6)
+- [x] T008 `src/emit/`, `src/sigs/layout.rs`, `src/evaluate/`: masks and shifts, `Reg` of an `@as` struct, sizes held by the C compiler (SC-006)
+- [x] T009 The order of bytes, and the conversion of BUG-079 at both times (rules 8, 29)
 
 ## Phase 3: Tasks and time (M3)
 - [ ] T010 Cases of rules 11 to 15, seen failing

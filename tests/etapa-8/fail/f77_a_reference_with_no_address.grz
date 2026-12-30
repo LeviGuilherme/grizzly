@@ -1,0 +1,61 @@
+// expect-error: E0802 @ 50
+// expect-error: E0802 @ 51
+// expect-error: E0802 @ 52
+// expect-error: E0802 @ 53
+// expect-error: E0802 @ 54
+// expect-error: E0802 @ 56
+// expect-error: E0802 @ 57
+// expect-errors: 7
+
+@as(u8)
+struct Mode {
+    @bits(0, 8) u8 speed;
+}
+
+struct Point {
+    u32 x;
+
+    void grow(ref Self p) {
+        p.x += 1;
+    }
+}
+
+@packed
+struct Header {
+    u8 kind;
+    u32 length;
+    Point point;
+    u32[2] words;
+    u8[3] name;
+}
+
+void add(ref u8 n) {
+    n += 1;
+}
+
+void add_long(ref u32 n) {
+    n += 1;
+}
+
+void fill(ref u32[] words) {
+    words[0] = 1;
+}
+
+void main() {
+    Mode mode = {};
+    Header h = {};
+    u32 n = h.length;
+    add(&h.kind);
+    add(&h.name[1]);
+    add(&mode.speed);
+    add_long(&h.length);
+    add_long(&h.point.x);
+    h.point.grow();
+    fill(&h.words);
+    Point copy = h.point;
+    const ref u32 seen = h.length;
+    const ref Point there = h.point;
+    copy.grow();
+    n += copy.x + seen + there.x;
+    assert(n == 0);
+}

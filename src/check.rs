@@ -368,6 +368,7 @@ fn check_fn(
     c.counts = c.what_counts(&f.ret);
     let body = c.block(&f.body, false);
     c.report_literal_cuts();
+    places::without_address(&mut c, &body);
     found.closures.extend(std::mem::take(&mut c.closures));
     found.questions.append(&mut c.questions);
     let ends_ok = matches!(&info.ret, Ty::Res(t, _) if **t == Ty::Void);

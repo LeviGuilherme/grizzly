@@ -63,6 +63,8 @@ fn io_writer() -> StructInfo {
             cell: false,
             promise: None,
             at: None,
+            align: None,
+            bits: None,
             label: None,
             skip: false,
         }],
@@ -86,6 +88,7 @@ fn io_writer() -> StructInfo {
         inner: false,
         lender: None,
         own_blocks: false,
+        form: Form::default(),
     }
 }
 
@@ -466,6 +469,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                             _ => None,
                         }),
                         inner: places && s.name.contains('.'),
+                        form: Form::of(s),
                         own_blocks: places
                             && !s.fields.iter().any(|f| f.name == crate::pools::ALLOC),
                         handle: crate::pools::has_attr(s, "handle", prog.pool_file),

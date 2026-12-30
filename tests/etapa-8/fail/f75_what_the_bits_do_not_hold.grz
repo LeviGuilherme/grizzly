@@ -1,0 +1,49 @@
+// expect-error: E0214 @ 33
+// expect-error: E0214 @ 34
+// expect-error: E0202 @ 35
+// expect-error: E0202 @ 36
+// expect-error: E0202 @ 37
+// expect-error: E0214 @ 38
+// expect-error: E0202 @ 41
+// expect-error: E0202 @ 43
+// expect-errors: 8
+
+@as(u8)
+struct Mode {
+    @bits(0, 3) u8 speed;
+    @bits(3, 2) u8 parity;
+    @bits(5, 2) i8 turn;
+}
+
+struct Holder {
+    Mode[2] modes;
+}
+
+type Speed = u8 in 0..8;
+
+@as(u16)
+struct Other {
+    @bits(0, 4) u8 four;
+    @bits(4, 8) u8 whole;
+}
+
+void main() {
+    u8 n = 3;
+    Holder h = {};
+    Mode mode = { .speed = 9 };
+    mode.speed = 8;
+    mode.speed = n;
+    mode = { .parity = n };
+    h.modes[1].speed = n.field(0, 4);
+    mode.turn = -3;
+    Other o = { .whole = n };
+    o.four = mode.speed;
+    mode.speed = o.four;
+    o.whole += 1;
+    mode.speed += 1;
+    mode.speed = n.field(4, 3);
+    mode.speed = Speed(n);
+    n = mode.speed;
+    i32 turn = mode.turn;
+    assert(turn == 0 && n == 3);
+}

@@ -346,7 +346,26 @@ impl Checker<'_> {
                         let v = self.coerce(v, &ty, value.span);
                         self.consume(v)
                     }
-                    Some(op) => self.compound(*op, &place, value),
+                    Some(op) => {
+                        let v = self.compound(*op, &place, value);
+                        match self.narrow(&place) {
+                            // The result is any number of the type.
+                            Some((owner, i)) if !v.ty.is_error() => {
+                                let mut any = place.clone();
+                                any.kind = TExprKind::Error;
+                                any.span = *span;
+                                match self.for_field(any, &owner, i, *span).ty.is_error() {
+                                    true => error_expr(*span),
+                                    false => v,
+                                }
+                            }
+                            _ => v,
+                        }
+                    }
+                };
+                let v = match self.narrow(&place) {
+                    Some((owner, i)) if op.is_none() => self.for_field(v, &owner, i, value.span),
+                    _ => v,
                 };
                 TStmt::Assign(place, op.map(|o| (o, ArithMode::Checked)), v, *span)
             }
@@ -1096,6 +1115,14 @@ impl Checker<'_> {
     }
 
     /// `place op= value`, with the same rules as `place op value`.
+    /// The struct and the number of a field of bits.
+    fn narrow(&self, place: &TExpr) -> Option<(Ty, usize)> {
+        let TExprKind::Field(b, i) = &place.kind else {
+            return None;
+        };
+        self.sigs.field_bits(&b.ty, *i).map(|_| (b.ty.clone(), *i))
+    }
+
     pub(super) fn compound(&mut self, op: BinOp, place: &TExpr, value: &Expr) -> TExpr {
         let ty = place.ty.clone();
         if ty.is_error() {

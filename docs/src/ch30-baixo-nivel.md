@@ -236,6 +236,8 @@ error[E0804]: `Percent` holds 0 to 100, and 4 bits hold 0 to 15
   help: give the field 7 bits, or use a type with a smaller range
 ```
 
+Um registrador guarda o que o chip quiser, inclusive um número que o tipo do campo não tem. Por isso uma struct lida de um registrador não aceita, também com o erro `E0804`, um tipo que não cobre todos os valores dos bits, como um enum de três variantes em dois bits. Guarde o número, e peça a variante com `Color.from(n)`, que devolve `none` para o valor que o manual não descreve.
+
 Um campo de bits não tem endereço próprio, porque divide os bytes com os vizinhos. Por isso não existe referência para ele: `&mode.speed` é o erro `E0802`. Leia o campo numa variável e entregue a variável.
 
 Em C existem campos de bits, e os programadores de hardware os evitam, porque a ordem dos bits depende do compilador. Aqui cada campo diz a sua posição, e ela é a mesma em todo lugar.

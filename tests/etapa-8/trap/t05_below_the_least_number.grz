@@ -1,0 +1,8 @@
+// expect-trap: convert @ 6
+
+void main() {
+    f64 below = -9223372036854777856.0;
+    // The number after it is the least one.
+    i64 n = i64(below);
+    assert(n == 0);
+}

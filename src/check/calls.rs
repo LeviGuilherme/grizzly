@@ -228,6 +228,9 @@ impl Checker<'_> {
                             let kind = match method.as_str() {
                                 "wrap" => ConvKind::Wrap,
                                 "sat" => ConvKind::Sat,
+                                "from_be" | "from_le" if it.bits() > 8 => {
+                                    return self.order_back(it, method == "from_be", args, span);
+                                }
                                 _ => {
                                     self.diags.error(
                                         "E0101",
@@ -755,6 +758,31 @@ impl Checker<'_> {
         Some(self.call_owned(t, known, written, args, nspan, span))
     }
 
+    /// `u32.from_be(x)` and `u32.from_le(x)`, which exchange the same bytes
+    /// as the way there (Chapter 30).
+    fn order_back(&mut self, it: IntTy, big: bool, args: &[Expr], span: Span) -> TExpr {
+        let name = if big { "from_be" } else { "from_le" };
+        let [x] = args else {
+            let msg = format!("`{}.{name}` takes one number", it.name());
+            self.diags
+                .push(Diagnostic::new("E0205", span, msg).label(format!("{} given", args.len())));
+            self.args_only(args);
+            return error_expr(span);
+        };
+        let ty = Ty::Int(it);
+        let v = self.expr(x, Some(&ty));
+        let v = self.coerce(v, &ty, x.span);
+        if v.ty.is_error() {
+            return v;
+        }
+        let op = if big {
+            crate::tast::BitOp::ToBe
+        } else {
+            crate::tast::BitOp::ToLe
+        };
+        texpr(TExprKind::BitMethod(op, Box::new(v), Vec::new()), ty, span)
+    }
+
     /// `Type.name(...)`: a function of the struct that does not take the
     /// struct first (FR-031).
     pub(super) fn type_call(
@@ -1218,7 +1246,10 @@ impl Checker<'_> {
         let _ = fname;
         match p.mode {
             ParamMode::Ref => {
-                if !Self::is_place(&r) {
+                if !self.has_address(&r) {
+                    return error_expr(r.span);
+                }
+                if !self.is_place(&r) {
                     self.diags.error(
                         "E0201",
                         r.span,
@@ -1332,7 +1363,10 @@ impl Checker<'_> {
                 );
                 return error_expr(span);
             }
-            if !Self::is_place(&t) {
+            if !self.has_address(&t) {
+                return error_expr(span);
+            }
+            if !self.is_place(&t) {
                 self.diags.error(
                     "E0201",
                     inner.span,
@@ -1443,7 +1477,7 @@ impl Checker<'_> {
             return error_expr(span);
         }
         if mutable {
-            if !Self::is_place(&t) {
+            if !self.is_place(&t) {
                 self.diags.error(
                     "E0201",
                     t.span,

@@ -398,7 +398,7 @@ static _Noreturn GRZ_COLD void grz_trap(const char *kind, const char *file, int 
         return (T)v;                                                                   \
     }                                                                                  \
     static inline T grz_from_f_##N(double v, const char *f, int l) {                   \
-        if (!(v > (double)(MIN) - 1.0 && v < (double)(MAX) + 1.0))                     \
+        if (!((v > (double)(MIN) - 1.0 || v == (double)(MIN)) && v < (double)(MAX) + 1.0))                     \
             grz_trap("convert", f, l);                                                 \
         return (T)v;                                                                   \
     }                                                                                  \
@@ -473,6 +473,30 @@ GRZ_INT_OPS(u16, uint16_t, uint16_t, 0, UINT16_MAX, 0, 16)
 GRZ_INT_OPS(u32, uint32_t, uint32_t, 0, UINT32_MAX, 0, 32)
 GRZ_INT_OPS(u64, uint64_t, uint64_t, 0, UINT64_MAX, 0, 64)
 GRZ_INT_OPS(usize, size_t, size_t, 0, SIZE_MAX, 0, (sizeof(size_t) * 8))
+
+/* The order of the bytes (Chapter 30). Every target keeps the low byte first,
+ * and the bits of a struct `@as` a number are the same in all of them for
+ * that reason: the C compilers put the first field in the lowest bits. */
+#if !defined(__BYTE_ORDER__) || __BYTE_ORDER__ != __ORDER_LITTLE_ENDIAN__
+#error "Grizzly needs a target that keeps the low byte first"
+#endif
+#define GRZ_ORDER(N, T, SWAP)                                                          \
+    static inline T grz_to_be_##N(T x) { return (T)SWAP(x); }                          \
+    static inline T grz_to_le_##N(T x) { return x; }
+
+GRZ_ORDER(i16, int16_t, __builtin_bswap16)
+GRZ_ORDER(i32, int32_t, __builtin_bswap32)
+GRZ_ORDER(i64, int64_t, __builtin_bswap64)
+GRZ_ORDER(u16, uint16_t, __builtin_bswap16)
+GRZ_ORDER(u32, uint32_t, __builtin_bswap32)
+GRZ_ORDER(u64, uint64_t, __builtin_bswap64)
+#if SIZE_MAX == UINT16_MAX
+GRZ_ORDER(usize, size_t, __builtin_bswap16)
+#elif SIZE_MAX == UINT32_MAX
+GRZ_ORDER(usize, size_t, __builtin_bswap32)
+#else
+GRZ_ORDER(usize, size_t, __builtin_bswap64)
+#endif
 
 /* A shift count of a signed type: a negative count is out of range. */
 static inline uint64_t grz_count_s(int64_t c) { return c < 0 ? UINT64_MAX : (uint64_t)c; }

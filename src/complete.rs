@@ -535,8 +535,11 @@ fn bit_methods(it: IntTy) -> impl Iterator<Item = Item> {
         TrailingZeros,
         LeadingZeros,
         CountOnes,
+        ToBe,
+        ToLe,
     ]
     .into_iter()
+    .filter(move |op| it.bits() > 8 || !matches!(op, ToBe | ToLe))
     .map(move |op| {
         let ret = match op {
             Bit => "bool",
@@ -580,6 +583,11 @@ pub fn of_type(sigs: &Sigs, module: usize, ty: &Ty) -> Vec<Item> {
     if matches!(ty, Ty::Int(_) | Ty::Float(_)) {
         list.push(item("min", kind::CONSTANT, name.clone()));
         list.push(item("max", kind::CONSTANT, name.clone()));
+    }
+    if matches!(ty, Ty::Int(it) if it.bits() > 8) {
+        for n in ["from_be", "from_le"] {
+            list.push(item(n, kind::FUNCTION, format!("{name} {n}({name} value)")));
+        }
     }
     if matches!(ty, Ty::Int(_) | Ty::Ranged(_)) {
         for (n, args) in [

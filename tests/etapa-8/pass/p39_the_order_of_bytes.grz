@@ -1,0 +1,31 @@
+// expect-exit: 0
+// expect-stdout:
+// 1234 3412
+// 12345678 78563412
+// 0102030405060708 0807060504030201
+// 256 1
+// 1 -9223372036854775808
+// -9223372036854775808 -2147483648 -128
+
+import std.io;
+
+const u32 MARK = u32(0x1234_5678).to_be();
+const i64 LEAST = i64(-9223372036854775808.0);
+
+void main() {
+    u16 a = 0x1234;
+    io.println("{:04x} {:04x}", a.to_le(), a.to_be());
+    u32 b = 0x1234_5678;
+    io.println("{b:x} {MARK:x}");
+    assert(b.to_be() == MARK && u32.from_be(MARK) == b && u32.from_le(b) == b);
+    u64 c = 0x0102_0304_0506_0708;
+    io.println("{:016x} {:016x}", c.to_le(), c.to_be());
+    i16 d = 1;
+    io.println("{} {}", d.to_be(), i16.from_be(d.to_be()));
+    usize e = 1;
+    f64 least = -9223372036854775808.0;
+    io.println("{} {}", usize.from_be(e.to_be()), i64(least));
+    f64 small = -2147483648.0;
+    f32 byte = f32(-128.0);
+    io.println("{} {} {}", LEAST, i32(small), i8(byte));
+}

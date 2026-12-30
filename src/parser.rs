@@ -1388,6 +1388,7 @@ impl Parser<'_> {
             let mut number = None;
             let mut text = None;
             let mut names = Vec::new();
+            let mut numbers = Vec::new();
             let mut has_args = false;
             let mut cond = None;
             if name == "after" && self.eat(&Tok::LParen) {
@@ -1421,11 +1422,13 @@ impl Parser<'_> {
                     }
                 }
                 names = attr_names(&self.toks[first..self.pos - 1]);
+                numbers = attr_numbers(&self.toks[first..self.pos - 1]);
             }
             attrs.push(Attr {
                 name,
                 arg,
                 number,
+                numbers,
                 text,
                 names,
                 has_args,
@@ -2846,6 +2849,19 @@ fn attr_names(toks: &[Token]) -> Vec<(String, Span)> {
         }
     }
     names
+}
+
+/// The arguments of an attribute when they are numbers, as `16, 10`.
+fn attr_numbers(toks: &[Token]) -> Vec<(u128, Span)> {
+    let one = |t: &[Token]| match t {
+        [Token {
+            tok: Tok::Int(n),
+            span,
+        }] => Some((*n, *span)),
+        _ => None,
+    };
+    let all: Option<Vec<_>> = toks.split(|t| t.tok == Tok::Comma).map(one).collect();
+    all.unwrap_or_default()
 }
 
 #[cfg(test)]

@@ -209,11 +209,17 @@ impl Sigs {
         let fits = matches!(
             ty,
             Ty::Int(IntTy::U8 | IntTy::U16 | IntTy::U32) | Ty::Param(..) | Ty::Error
+        ) || matches!(
+            ty,
+            Ty::Struct(s) if matches!(
+                self.structs[s.0].form.number,
+                Some(IntTy::U8 | IntTy::U16 | IntTy::U32)
+            )
         );
         (!fits).then(|| {
             let (name, tn) = (&info.name, self.type_name(ty));
             Diagnostic::new("E0205", at, format!("a `{name}` cannot hold a `{tn}`"))
-                .label("`u8`, `u16` or `u32` is expected")
+                .label("`u8`, `u16`, `u32` or a struct `@as` one of them is expected")
         })
     }
 

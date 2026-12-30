@@ -654,6 +654,8 @@ pub(super) fn enum_variants(
                 cell: false,
                 promise: None,
                 at: None,
+                align: None,
+                bits: None,
                 label: None,
                 skip: false,
             });
@@ -875,6 +877,8 @@ pub(super) fn field_info(
     let mut at = None;
     let mut label = None;
     let mut skip = false;
+    let mut align = None;
+    let mut bits = None;
     for a in &f.attrs {
         if a.name == "named" {
             match &a.text {
@@ -923,6 +927,32 @@ pub(super) fn field_info(
             }
             continue;
         }
+        if a.name == "align" {
+            align = align_attr(a, align.is_some(), diags).or(align);
+            continue;
+        }
+        if a.name == "bits" {
+            match a.numbers[..] {
+                [(start, _), (width, _)] if bits.is_none() => {
+                    let small = |n: u128| u32::try_from(n).unwrap_or(u32::MAX);
+                    bits = Some(Bits {
+                        start: small(start),
+                        width: small(width),
+                        span: a.span,
+                    });
+                }
+                [_, _] => diags.push(
+                    Diagnostic::new("E0217", a.span, "a field has one group of bits")
+                        .label("a second `@bits`"),
+                ),
+                _ => diags.push(
+                    Diagnostic::new("E0217", a.span, "`@bits` takes two numbers")
+                        .label("the first bit and how many they are")
+                        .help("write them as in `@bits(16, 10)`"),
+                ),
+            }
+            continue;
+        }
         if a.name == "cell" && std && !a.has_args && !cell {
             cell = true;
             continue;
@@ -949,7 +979,7 @@ pub(super) fn field_info(
                 a.span,
                 format!("`@{}` is not allowed here", a.name),
             )
-            .label("a field takes only `@at`, `@named`, `@skip`, `@pure` and `@changes`"),
+            .label("a field takes only `@at`, `@align`, `@bits`, `@named`, `@skip`, `@pure` and `@changes`"),
         );
     }
     FieldInfo {
@@ -960,9 +990,33 @@ pub(super) fn field_info(
         cell,
         promise: promised,
         at,
+        align,
+        bits,
         label: label.map(String::into_boxed_str),
         skip,
     }
+}
+
+/// The number of `@align(n)` and where it is, on a field or on a struct.
+pub(super) fn align_attr(a: &ast::Attr, second: bool, diags: &mut Diags) -> Option<(u64, Span)> {
+    let Some((n, span)) = a.number.filter(|_| !second) else {
+        diags.push(match second {
+            true => Diagnostic::new("E0217", a.span, "one `@align` says it all")
+                .label("a second `@align`"),
+            false => Diagnostic::new("E0217", a.span, "`@align` takes a number of bytes")
+                .label("no number here")
+                .help("write the multiple of the address, as in `@align(16)`"),
+        });
+        return None;
+    };
+    let got = align_of(n);
+    if got.is_none() {
+        let msg = format!("{n} is not an alignment");
+        diags.push(
+            Diagnostic::new("E0802", span, msg).label("a power of two, up to 4096, is expected"),
+        );
+    }
+    got.map(|n| (n, span))
 }
 
 /// `E0217` for two fields with the same name for the outside.
@@ -1155,10 +1209,17 @@ pub(super) fn struct_attrs(
 ) -> StructAttrs {
     let mut out = StructAttrs::default();
     check_labels(fields, diags);
+    let mut forms: Vec<&str> = Vec::new();
     let std = crate::modules::is_std(&sigs.modules[module].key);
     for a in &sd.attrs {
         let found = |n: &str| fields.iter().position(|f| f.name == n);
         if crate::pools::is_text(a.span, sigs.pool_file) {
+            continue;
+        }
+        if matches!(a.name.as_str(), "as" | "packed" | "align") {
+            let before = forms.contains(&a.name.as_str());
+            forms.push(&a.name);
+            form_attr(a, before, diags);
             continue;
         }
         if a.name == "text" && std && !a.has_args {
@@ -1207,11 +1268,43 @@ pub(super) fn struct_attrs(
                     a.span,
                     format!("`@{}` is not allowed here", a.name),
                 )
-                .label("a struct takes no attributes"),
+                .label("a struct takes only `@as`, `@packed` and `@align`"),
             ),
         }
     }
+    if let (true, Some(a)) = (
+        forms.contains(&"as") && forms.len() > 1,
+        sd.attrs.iter().find(|a| a.name != "as"),
+    ) {
+        diags.push(
+            Diagnostic::new("E0217", a.span, "a struct `@as` a number is that number")
+                .label("the number says the size and the alignment"),
+        );
+    }
     out
+}
+
+/// `E0217` for an `@as`, `@packed` or `@align` of a struct that says nothing.
+fn form_attr(a: &ast::Attr, second: bool, diags: &mut Diags) {
+    let wrong = |label: &str| {
+        let msg = format!("`@{}` is not written like this", a.name);
+        Diagnostic::new("E0217", a.span, msg).label(label.to_string())
+    };
+    if a.name == "align" {
+        align_attr(a, second, diags);
+    } else if second {
+        diags.push(wrong("written twice"));
+    } else if a.name == "packed" && a.has_args {
+        diags.push(wrong("takes nothing"));
+    } else if a.name == "as" {
+        let known =
+            matches!(&a.arg, Some((n, _)) if ["u8", "u16", "u32", "u64"].contains(&n.as_str()));
+        if !known {
+            diags.push(wrong(
+                "`u8`, `u16`, `u32` or `u64` is expected in the parentheses",
+            ));
+        }
+    }
 }
 
 /// The interfaces a struct declares after `:`, with their conditions.

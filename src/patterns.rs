@@ -275,6 +275,8 @@ mod tests {
                     cell: false,
                     promise: None,
                     at: None,
+                    align: None,
+                    bits: None,
                     label: None,
                     skip: false,
                 })
