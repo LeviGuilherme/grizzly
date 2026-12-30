@@ -1,5 +1,5 @@
-// target: host
 // expect-exit: 0
+// target: host
 
 import plain;
 import std.target;
