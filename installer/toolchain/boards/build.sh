@@ -3,12 +3,16 @@
 #   installer/toolchain/boards/build.sh <chip> <target> <output folder>
 # <chip> is esp32s3 or atmega328p, <target> x86_64-linux, aarch64-macos or
 # x86_64-windows. Runs on Linux, with GNU tar, xz, zip, git, and a Clang and
-# an llvm-ar that know the AVR.
+# an llvm-ar that know the AVR; the one of the atmega328p for Windows also
+# needs cmake and ninja.
 #
 # The archive has bin/clang and bin/ld.lld, the headers of Clang that need no
 # C library, and lib/libbuiltins.a, the operations the chip has no instruction
 # for. The one of the atmega328p has no bin on Linux and macOS, where the Clang
-# of the installation knows the AVR.
+# of the installation knows the AVR. Neither the Clang installed on Windows nor
+# the one LLVM publishes for it does, so that one is built here, from the
+# sources of the same version, with nothing but the AVR. It takes most of an
+# hour.
 #
 # BOARDS_DOWNLOADS=<folder> keeps what is downloaded, for the next run.
 set -eu
@@ -52,6 +56,45 @@ take() {
     cp -R "$work/from/lib/clang/$3/include" "$to/lib/clang/$3/"
 }
 
+# The Clang and the linker of the AVR for Windows, built with the C++ compiler
+# that makes programs for it.
+avr_clang() {
+    archive="llvm-mingw-$MINGW_TAG-ucrt-ubuntu-22.04-x86_64.tar.xz"
+    fetch "https://github.com/mstorsjo/llvm-mingw/releases/download/$MINGW_TAG/$archive" \
+        "$MINGW_SHA256_X86_64_LINUX" "$archive"
+    mkdir "$work/mingw"
+    tar -xJf "$downloads/$archive" -C "$work/mingw" --strip-components=1
+    git -C "$work/llvm" sparse-checkout add llvm clang lld libc cmake third-party libunwind/include
+    cxx="$work/mingw/bin/x86_64-w64-mingw32"
+    cmake -G Ninja -S "$work/llvm/llvm" -B "$work/build" \
+        -DCMAKE_BUILD_TYPE=MinSizeRel -DCMAKE_SYSTEM_NAME=Windows \
+        -DCMAKE_C_COMPILER="$cxx-clang" -DCMAKE_CXX_COMPILER="$cxx-clang++" \
+        -DCMAKE_RC_COMPILER="$cxx-windres" \
+        -DCMAKE_FIND_ROOT_PATH="$work/mingw/x86_64-w64-mingw32" \
+        -DCMAKE_FIND_ROOT_PATH_MODE_PROGRAM=NEVER \
+        -DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=ONLY -DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=ONLY \
+        -DCMAKE_EXE_LINKER_FLAGS="-static -s" \
+        -DLLVM_HOST_TRIPLE=x86_64-w64-windows-gnu -DLLVM_DEFAULT_TARGET_TRIPLE=avr \
+        -DLLVM_ENABLE_PROJECTS="clang;lld" -DLLVM_TARGETS_TO_BUILD=AVR \
+        -DLLVM_ENABLE_ZLIB=OFF -DLLVM_ENABLE_ZSTD=OFF -DLLVM_ENABLE_LIBXML2=OFF \
+        -DLLVM_ENABLE_ASSERTIONS=OFF -DLLVM_INCLUDE_TESTS=OFF -DLLVM_INCLUDE_BENCHMARKS=OFF \
+        -DLLVM_INCLUDE_EXAMPLES=OFF -DLLVM_INCLUDE_DOCS=OFF -DCLANG_INCLUDE_TESTS=OFF \
+        -DCLANG_ENABLE_STATIC_ANALYZER=OFF -DCLANG_PLUGIN_SUPPORT=OFF \
+        -DLLVM_ENABLE_PLUGINS=OFF -DLLVM_BUILD_TOOLS=OFF > "$work/cmake.log" ||
+        { tail -30 "$work/cmake.log" >&2; exit 1; }
+    ninja -C "$work/build" clang lld clang-resource-headers > "$work/ninja.log" ||
+        { tail -40 "$work/ninja.log" >&2; exit 1; }
+    major="${LLVM_VERSION%%.*}"
+    mkdir -p "$to/bin" "$to/lib/clang/$major/include"
+    cp -L "$work/build/bin/clang.exe" "$to/bin/clang.exe"
+    cp -L "$work/build/bin/lld.exe" "$to/bin/ld.lld.exe"
+    for h in "$work/build/lib/clang/$major/include"/*std*.h \
+        "$work/build/lib/clang/$major/include"/float.h "$work/build/lib/clang/$major/include"/limits.h; do
+        cp "$h" "$to/lib/clang/$major/include/"
+    done
+    cp "$work/llvm/llvm/LICENSE.TXT" "$to/LICENSE-LLVM.TXT"
+}
+
 case "$target" in
     x86_64-linux)
         esp=x86_64-linux-gnu
@@ -85,16 +128,11 @@ case "$chip" in
         cp "$work/from/LICENSE.txt" "$work/from/THIRD-PARTY-LICENSES.txt" "$to/"
         ;;
     atmega328p)
-        if [ -n "$exe" ]; then
-            top="clang+llvm-$LLVM_VERSION-x86_64-pc-windows-msvc"
-            fetch "https://github.com/llvm/llvm-project/releases/download/llvmorg-$LLVM_VERSION/$top.tar.xz" \
-                "$LLVM_SHA256_X86_64_WINDOWS" "$top.tar.xz"
-            take "$top.tar.xz" "$top" "${LLVM_VERSION%%.*}" "$exe"
-        fi
         git -c advice.detachedHead=false clone -q --depth 1 --filter=blob:none --sparse \
             -b "llvmorg-$LLVM_VERSION" https://github.com/llvm/llvm-project.git "$work/llvm"
         test "$(git -C "$work/llvm" rev-parse HEAD)" = "$LLVM_COMMIT"
         git -C "$work/llvm" sparse-checkout set compiler-rt/lib/builtins
+        if [ -n "$exe" ]; then avr_clang; fi
         rt="$work/llvm/compiler-rt/lib/builtins"
         cp "$work/llvm/compiler-rt/LICENSE.TXT" "$to/LICENSE.TXT"
         mkdir "$work/o"
