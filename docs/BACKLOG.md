@@ -2742,7 +2742,8 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### ADJ-033: Chapter 12 explains when a line of a file is not text
 - **Priority**: medium
-- **Status**: open
+- **Status**: done
 - **Found**: 2026-12-29, the owner's reading of Chapter 12
 - **Plan**: -
+- **Closed**: 2026-12-29, Chapter 12 rewritten in Portuguese, English, French and Spanish
 - **Description**: The paragraph about fs.Error.NotText put five facts in a row without saying what an encoding is or showing the error handled. It becomes two short sections: the line that is not text (why the error exists, an example with switch, what the next call reads, where to read raw bytes, and the line longer than the buffer, whose rest is discarded) and the file whose name is not text. The behaviour of the language does not change.
