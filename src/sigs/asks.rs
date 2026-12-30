@@ -73,9 +73,9 @@ pub(super) fn runs(sigs: &Sigs, module: usize, e: &ast::Expr) -> bool {
         ExprKind::Binary(op, a, b, _) => {
             op.is_comparison() || op.is_logic() || inner(a) || inner(b)
         }
-        ExprKind::Field(base, ..) => match &base.kind {
+        ExprKind::Field(base, name, _) => match &base.kind {
             ExprKind::Name(b) => {
-                Ty::from_primitive(b).is_none()
+                (Ty::from_primitive(b).is_none() || matches!(&**name, "size" | "align"))
                     && !sigs.modules[module].imports.contains_key(b)
                     && sigs.lookup(module, b).is_some()
             }

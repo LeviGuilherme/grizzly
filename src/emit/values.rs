@@ -389,7 +389,7 @@ pub(super) fn has_c_eq(sigs: &Sigs, ty: &Ty) -> bool {
             return false;
         }
         match ty {
-            Ty::Fn(_) => false,
+            Ty::Fn(_) | Ty::Res(..) => false,
             Ty::Slice(t, _) | Ty::Array(t, _) | Ty::Opt(t) => walk(sigs, t, seen),
             // A type inside itself, through a slice, is looked at once.
             Ty::Struct(_) | Ty::Enum(_) if seen.contains(ty) => true,

@@ -10,6 +10,7 @@
 
 mod allowed;
 mod answers;
+mod asserts;
 mod numbers;
 mod places;
 mod room;
@@ -28,6 +29,7 @@ use crate::types::{FloatTy, IntTy, Ty, View};
 
 pub use allowed::contracts;
 pub use answers::{answer, Answers, Question};
+pub use asserts::check as asserts;
 pub use room::{unless_deep, with_room};
 use value::*;
 pub use value::{from_const, Value};

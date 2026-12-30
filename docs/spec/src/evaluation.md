@@ -1,5 +1,7 @@
 # Functions that run while compiling
 
+{{grammar assert_decl}}
+
 r[eval.where]
 The value of a constant, the length of an array, an argument of a template and a condition may call functions. The compiler runs the call, with the types, the checks and the widths of the target.
 @ 32: etapa-8/pass/p19 etapa-8/pass/p23 etapa-8/fail/f55 etapa-8/fail/f60
@@ -39,3 +41,11 @@ A condition that calls functions is known when the call can run while compiling,
 r[eval.contract]
 A contract may call a function that nothing keeps from running while compiling, whatever its arguments are (`E0901`): here every path of the function counts. The call shall not change a value (`E0201`). A call of the function with known arguments that break the contract is an error (`E0214`), and with others a trap `contract`.
 @ 12, 32: etapa-8/pass/p21 etapa-8/trap/t03 etapa-8/fail/f56 etapa-8/fail/f57 etapa-3/fail/f31
+
+r[eval.assert]
+`assert(condition);` outside the functions is computed while compiling, and gives no code. The condition is a `bool` (`E0201`) that follows the rules of a constant (`E0901`, `E0902`). When it is false, the program does not compile (`E0903`). It takes no attribute (`E0217`) and no `pub`.
+@ 32: etapa-8/pass/p27 etapa-8/fail/f62 etapa-8/fail/f63 etapa-8/fail/f65
+
+r[eval.size]
+Every type has the constants `size` and `align`, of type `usize`: the bytes that a value takes and the multiple of its address, in the target. The fields of a struct are in the order they are written, each at the next multiple of its alignment, and the size of the struct is a multiple of its own. In a template they are known in each copy. A type whose size depends on itself is an error (`E0201`).
+@ 32: etapa-8/pass/p26 etapa-8/pass/p28 etapa-8/pass/p29 etapa-8/fail/f64

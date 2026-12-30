@@ -424,7 +424,7 @@ fn distinct_c_names(modules: &mut [LoadedModule]) {
                     ast::Item::Const(c) => &c.name,
                     ast::Item::Range(r) => &r.name,
                     ast::Item::Interface(f) => &f.name,
-                    ast::Item::Extend(_) | ast::Item::Pool(_) => continue,
+                    ast::Item::Extend(_) | ast::Item::Pool(_) | ast::Item::Assert(_) => continue,
                 };
                 let c = format!("{}_{name}", m.c_prefix);
                 match seen.get(&c) {

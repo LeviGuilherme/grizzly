@@ -9,6 +9,7 @@ mod fitting;
 mod generic;
 mod given;
 mod matching;
+mod of_types;
 mod places;
 mod pools;
 mod select;
@@ -53,6 +54,8 @@ pub struct Checked {
     pub fns: Vec<TFn>,
     /// What to run now, for the next round.
     pub questions: Vec<Question>,
+    /// The `assert` outside the functions, for the last round.
+    pub asserts: Vec<Question>,
     pub diags: Diags,
 }
 
@@ -267,6 +270,20 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> Checke
             found.questions.push(q);
         }
     }
+    let mut asserts = Vec::new();
+    for (mi, m) in prog.modules.iter().enumerate() {
+        for item in &m.ast.items {
+            let ast::Item::Assert(e) = item else {
+                continue;
+            };
+            let mut k = Checker::bare(sigs, sources, &contracts, mi, crate::sigs::OUTSIDE);
+            let q = k.assertion(e);
+            found.closures.extend(k.closures);
+            found.questions.extend(k.questions);
+            asserts.extend(q.filter(|_| k.diags.is_empty()));
+            diags.extend(k.diags);
+        }
+    }
     let mut closures: Vec<TFn> = found.closures.into_values().collect();
     closures.sort_by_key(|f| f.id);
     fns.extend(closures);
@@ -281,6 +298,7 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> Checke
     Checked {
         fns,
         questions: found.questions,
+        asserts,
         diags,
     }
 }
@@ -603,6 +621,30 @@ impl<'a> Checker<'a> {
                 std::mem::take(&mut self.held),
             ),
         }
+    }
+
+    /// `assert(condition);` outside the functions.
+    fn assertion(&mut self, e: &ast::Expr) -> Option<Question> {
+        let v = self.expr(e, Some(&Ty::Bool));
+        if v.ty != Ty::Bool {
+            if !v.ty.is_error() {
+                let msg = format!("an `assert` takes a `bool`, not `{}`", self.tyname(&v.ty));
+                self.diags
+                    .push(Diagnostic::new("E0201", e.span, msg).label("not a `bool`"));
+            }
+            return None;
+        }
+        self.report_literal_cuts();
+        Some(Question {
+            key: (e.span, Vec::new()),
+            of: None,
+            condition: false,
+            body: TFn::giving(
+                v,
+                std::mem::take(&mut self.locals),
+                std::mem::take(&mut self.held),
+            ),
+        })
     }
 
     /// Declares the parameters of the function, in order: their numbers are

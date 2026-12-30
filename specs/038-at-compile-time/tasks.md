@@ -27,9 +27,9 @@
 - [x] T016 The comparison of the two times, over the suite and the fuzzer (SC-002)
 
 ## Phase 5: Assertions and sizes (M5)
-- [ ] T017 Cases of rules 18 and 19, seen failing
-- [ ] T018 `src/sigs/layout.rs`, `src/emit/`: the size and the alignment of every type, with `_Static_assert` in the C (R6, rule 19)
-- [ ] T019 `src/parser.rs`, `src/sigs/`: `assert` outside functions and `E0903` (rule 18)
+- [x] T017 Cases of rules 18 and 19, seen failing
+- [x] T018 `src/sigs/layout.rs`, `src/emit/`: the size and the alignment of every type, with `_Static_assert` in the C (R6, rule 19)
+- [x] T019 `src/parser.rs`, `src/sigs/`: `assert` outside functions and `E0903` (rule 18)
 
 ## Phase 6: Reflection (M6)
 - [ ] T020 Cases of rules 20 to 25, seen failing

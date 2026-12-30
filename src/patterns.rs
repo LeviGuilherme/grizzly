@@ -296,6 +296,8 @@ mod tests {
             closures: Default::default(),
             const_closures: Vec::new(),
             asks: Default::default(),
+            supervised: false,
+            measured: Default::default(),
             answers: Default::default(),
             autos: Default::default(),
             options: Vec::new(),

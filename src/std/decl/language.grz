@@ -107,6 +107,13 @@ T min;
 /// The greatest value of a type of number, as `u8.max` (Chapter 4).
 T max;
 
+/// How many bytes a value of the type takes, as `Header.size` (Chapter 32).
+usize size;
+
+/// The multiple that the address of a value of the type is, in bytes, as
+/// `Header.align` (Chapter 32).
+usize align;
+
 /// Converts keeping the low bits: `u8.wrap(300)` is 44 (Chapter 4).
 T wrap(value);
 

@@ -718,6 +718,9 @@ impl Checker<'_> {
     }
 
     pub(super) fn field_of(&mut self, base: &Expr, field: &str, fspan: Span, span: Span) -> TExpr {
+        if let Some(t) = self.of_type(base, field, fspan, span) {
+            return t;
+        }
         if let Some(e) = self.enum_path(base) {
             return self.enum_value(e, field, fspan, span);
         }

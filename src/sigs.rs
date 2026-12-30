@@ -142,6 +142,9 @@ pub struct Known {
     ifaces: Vec<(usize, Vec<GenArg>)>,
     /// The values that functions gave.
     pub answers: std::rc::Rc<HashMap<AskKey, Answer>>,
+    /// Whether the program makes a supervised group, which the format of a
+    /// `T!E` depends on.
+    pub supervised: bool,
 }
 
 /// A closure in the value of a module constant, checked with the bodies.
@@ -195,6 +198,10 @@ pub struct Sigs {
     /// before found of them.
     pub asks: RefCell<Vec<Ask>>,
     pub answers: std::rc::Rc<HashMap<AskKey, Answer>>,
+    /// Whether the program makes a supervised group.
+    pub supervised: bool,
+    /// The types whose size or alignment the program uses, and where.
+    pub measured: RefCell<Vec<(Ty, Span)>>,
     /// What was counted for the `Closure<F, auto>` of the results.
     pub autos: RefCell<Autos>,
     /// The sides that a condition known while compiling chose from.
@@ -241,6 +248,8 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
         const_closures: Vec::new(),
         asks: RefCell::new(Vec::new()),
         answers: known.answers.clone(),
+        supervised: known.supervised,
+        measured: RefCell::new(Vec::new()),
         autos: RefCell::new(Autos {
             counted: known.autos.clone(),
             missing: Vec::new(),
@@ -279,7 +288,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                 ast::Item::Const(c) => (&c.name, c.name_span),
                 ast::Item::Range(r) => (&r.name, r.name_span),
                 ast::Item::Interface(i) => (&i.name, i.name_span),
-                ast::Item::Extend(_) | ast::Item::Pool(_) => continue,
+                ast::Item::Extend(_) | ast::Item::Pool(_) | ast::Item::Assert(_) => continue,
             };
             // A method with parameters of its own shares its name with none
             // of the others.
@@ -524,7 +533,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                     });
                     ItemRef::Iface(sigs.ifaces.len() - 1)
                 }
-                ast::Item::Extend(_) | ast::Item::Pool(_) => continue,
+                ast::Item::Extend(_) | ast::Item::Pool(_) | ast::Item::Assert(_) => continue,
                 ast::Item::Const(c) => {
                     sigs.consts.push(ConstInfo {
                         module: mi,
@@ -873,7 +882,8 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                 ast::Item::Range(_)
                 | ast::Item::Interface(_)
                 | ast::Item::Extend(_)
-                | ast::Item::Pool(_) => {}
+                | ast::Item::Pool(_)
+                | ast::Item::Assert(_) => {}
 
                 ast::Item::Const(c) => {
                     let Some(ItemRef::Const(id)) = sigs.lookup(mi, &c.name) else {

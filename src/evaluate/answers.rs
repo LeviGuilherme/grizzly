@@ -65,7 +65,7 @@ pub fn answer(
             Err(s) => {
                 // A condition that is not known leaves this round as it is.
                 out.news |= !q.condition;
-                let d = Box::new(told(sigs, sources, q, &s, limit));
+                let d = Box::new(told(sigs, sources, (q, what(q)), &s, limit));
                 out.list.push((q.key.clone(), Err(d)));
             }
         }
@@ -74,7 +74,7 @@ pub fn answer(
 }
 
 impl<'a> Bodies<'a> {
-    fn with(fns: &'a [TFn], questions: &'a [Question], limit: u64) -> Bodies<'a> {
+    pub(super) fn with(fns: &'a [TFn], questions: &'a [Question], limit: u64) -> Bodies<'a> {
         let mut out = Bodies::new(fns);
         out.questions = questions.iter().map(|q| Body::new(&q.body)).collect();
         out.limits = questions
@@ -87,7 +87,7 @@ impl<'a> Bodies<'a> {
     }
 
     /// What a question gives, computed once.
-    fn ask(&'a self, sigs: &'a Sigs, i: usize) -> Result<ConstVal, Stop> {
+    pub(super) fn ask(&'a self, sigs: &'a Sigs, i: usize) -> Result<ConstVal, Stop> {
         let body = self.questions[i].get(sigs);
         let at = body.body.last().map_or(Span::default(), |s| match s {
             TStmt::Return(_, span) => *span,
@@ -263,13 +263,23 @@ pub(super) fn reason(sources: &SourceMap, at: Span, place: Span, why: &str) -> S
     }
 }
 
-/// The error of a question that stopped.
-fn told(sigs: &Sigs, sources: &SourceMap, q: &Question, s: &Stop, limit: u64) -> Diagnostic {
-    let at = q.key.0;
-    let what = match q.of {
+/// What a question is, for a person.
+fn what(q: &Question) -> &'static str {
+    match q.of {
         Some(_) => "constant",
         None => "value",
-    };
+    }
+}
+
+/// The error of a question that stopped.
+pub(super) fn told(
+    sigs: &Sigs,
+    sources: &SourceMap,
+    (q, what): (&Question, &str),
+    s: &Stop,
+    limit: u64,
+) -> Diagnostic {
+    let at = q.key.0;
     let file = &sources.file(s.at.file).display;
     let (line, _) = sources.line_col(s.at.file, s.at.lo);
     let expr = written(sources, at).map_or("it".into(), |e| format!("`{e}`"));

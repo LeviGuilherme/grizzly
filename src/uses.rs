@@ -368,6 +368,7 @@ impl Walker<'_> {
                     }
                 }
             }
+            Item::Assert(e) => self.expr(e),
             Item::Pool(p) => {
                 if let Some(i) = here(&p.name) {
                     self.item_name(p.name_span, i);

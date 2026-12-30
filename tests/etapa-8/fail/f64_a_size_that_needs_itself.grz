@@ -1,0 +1,7 @@
+// expect-error: E0201 @ 4
+// expect-errors: 1
+struct Box {
+    u8[Box.size] bytes;
+}
+
+void main() {}

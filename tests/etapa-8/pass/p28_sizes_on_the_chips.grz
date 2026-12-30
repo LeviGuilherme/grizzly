@@ -1,0 +1,29 @@
+// target: esp32s3, atmega328p
+// The sizes and the alignments are the ones of the chip (Chapter 32).
+import std.target;
+
+struct Header { u8 kind; u32 length; }
+struct Wide { u8 a; f64 b; }
+enum Message { None, Number(u64 n), Two(u8 a, u16 b) }
+
+const bool SMALL = target.arch == target.Arch.Avr;
+
+assert(u32.size == 4 && f64.size == 8);
+assert(usize.size * 8 == usize(target.pointer_bits));
+assert(!SMALL || (Header.size == 5 && Header.align == 1));
+assert(SMALL || (Header.size == 8 && Header.align == 4));
+assert(Wide.size == usize(9) + (Wide.align - 1));
+assert(Message.size == usize(9) + (Message.align - 1));
+assert(str.size == 2 * usize.size);
+
+usize size_of<T>() { return T.size; }
+
+void main() {
+    u8 one = 1;
+    if (SMALL) {
+        assert(size_of<Header>() == 5 && size_of<u32?>() == 5);
+    } else {
+        assert(size_of<Header>() == 8 && size_of<u32?>() == 8);
+    }
+    assert(size_of<u8?>() == usize(one) + 1);
+}

@@ -1,0 +1,9 @@
+// expect-error: E0217 @ 4
+// expect-error: E0002 @ 7
+// expect-errors: 2
+@test
+assert(true);
+
+pub assert(true);
+
+void main() { }

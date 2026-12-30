@@ -57,6 +57,8 @@ pub enum Item {
     /// The declaration itself: the types it makes come after it, as items
     /// of the same module (`src/pools.rs`).
     Pool(PoolDecl),
+    /// `assert(condition);`: what has to be true while compiling (Chapter 32).
+    Assert(Expr),
 }
 
 /// `pool Name : T[N];` (Chapter 24). The type and the length are kept as

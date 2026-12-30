@@ -435,11 +435,14 @@ impl Parser<'_> {
         if is_ref {
             self.bump();
         }
+        let asserts = matches!(self.peek(), Tok::Ident(n) if n == "assert")
+            && self.peek_at(1) == &Tok::LParen;
         if !attrs.is_empty()
-            && !matches!(
-                self.peek(),
-                Tok::Void | Tok::Ident(_) | Tok::Struct | Tok::Ref
-            )
+            && (asserts
+                || !matches!(
+                    self.peek(),
+                    Tok::Void | Tok::Ident(_) | Tok::Struct | Tok::Ref
+                ))
         {
             for a in &attrs {
                 self.diags.push(
@@ -453,6 +456,19 @@ impl Parser<'_> {
             }
         }
         match self.peek() {
+            _ if asserts => {
+                let word = self.bump().span;
+                if is_pub {
+                    let msg = "an `assert` has no name for another module to use";
+                    self.diags
+                        .push(Diagnostic::new("E0002", word, msg).label("without `pub`"));
+                }
+                self.bump();
+                let condition = self.expr()?;
+                self.expect(Tok::RParen)?;
+                self.expect(Tok::Semi)?;
+                Ok(Item::Assert(condition))
+            }
             Tok::Struct => {
                 self.bump();
                 let (name, name_span) = self.ident("a struct name")?;
@@ -2581,9 +2597,9 @@ impl Parser<'_> {
             match self.peek() {
                 Tok::Lt
                     if matches!(e.kind, ExprKind::Name(_) | ExprKind::Field(..))
-                        && self
-                            .angle_args_end(0)
-                            .is_some_and(|end| self.peek_at(end) == &Tok::LParen) =>
+                        && self.angle_args_end(0).is_some_and(|end| {
+                            matches!(self.peek_at(end), Tok::LParen | Tok::Dot)
+                        }) =>
                 {
                     let args = self.generic_args()?;
                     let span = e.span.to(self.prev_span());

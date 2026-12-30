@@ -562,7 +562,9 @@ pub fn value_arg(
                 unreachable!()
             };
             let Some(Target::Module(other)) = sigs.modules[module].imports.get(m).copied() else {
-                if Ty::from_primitive(m).is_none() && sigs.lookup(module, m).is_some() {
+                let size = matches!(&**n, "size" | "align");
+                let ty = env.get(m).is_some() || Ty::from_primitive(m).is_some();
+                if size && ty || !ty && sigs.lookup(module, m).is_some() {
                     return called(sigs, module, env, e, diags);
                 }
                 diags.push(

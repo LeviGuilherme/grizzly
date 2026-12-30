@@ -10,7 +10,174 @@ use crate::types::FloatTy;
 /// The size and the alignment of a type, in bytes.
 type Shape = (u64, u64);
 
+/// Bytes of a struct that nothing uses.
+pub struct Gap {
+    pub bytes: u64,
+    /// The multiple that what comes after starts at.
+    pub align: u64,
+    /// The field before them.
+    pub before: usize,
+    /// The field after them; at the end of the struct, none.
+    pub after: Option<usize>,
+}
+
 impl Sigs {
+    /// The bytes a value takes in the program, and the multiple it starts
+    /// at, as the C compiler of the target lays out what the emitter writes
+    /// (`emit/header.rs`). None when a parameter of a template decides it.
+    pub fn layout(&self, ty: &Ty) -> Option<(u64, u64)> {
+        self.laid(ty, &mut Vec::new())
+    }
+
+    /// A number of `n` bytes: on the Arduino Uno any address serves.
+    fn word(n: u64) -> Shape {
+        match crate::target::current() {
+            Target::Atmega328p => (n, 1),
+            _ => (n, n),
+        }
+    }
+
+    /// `inside` is the types around this one, for a type that has itself.
+    fn laid(&self, ty: &Ty, inside: &mut Vec<Ty>) -> Option<Shape> {
+        // The fields one after the other, each where its type may start.
+        fn run(parts: impl IntoIterator<Item = Option<Shape>>) -> Option<Shape> {
+            let (mut size, mut align) = (0u64, 1u64);
+            for p in parts {
+                let (s, a) = p?;
+                size = size.checked_next_multiple_of(a)?.checked_add(s)?;
+                align = align.max(a);
+            }
+            Some((size.checked_next_multiple_of(align)?, align))
+        }
+        // All of them at the same place.
+        fn over(parts: impl IntoIterator<Item = Option<Shape>>) -> Option<Shape> {
+            let (mut size, mut align) = (0u64, 1u64);
+            for p in parts {
+                let (s, a) = p?;
+                (size, align) = (size.max(s), align.max(a));
+            }
+            Some((size.checked_next_multiple_of(align)?, align))
+        }
+        let address = Self::word(u64::from(crate::target::current().usize_bits() / 8));
+        let byte = Some((1, 1));
+        match ty {
+            Ty::Int(i) => Some(Self::word(u64::from(i.bits()) / 8)),
+            Ty::Float(FloatTy::F32) => Some(Self::word(4)),
+            Ty::Float(FloatTy::F64) => Some(Self::word(8)),
+            Ty::Ranged(r) => self.laid(&Ty::Int(self.ranges[r.0].base), inside),
+            Ty::Bool => byte,
+            Ty::Rune => Some(Self::word(4)),
+            Ty::File | Ty::Ref(..) => Some(address),
+            Ty::Slice(..) | Ty::Dyn(..) | Ty::Fn(_) => run([Some(address), Some(address)]),
+            Ty::Array(t, n) => {
+                let (s, a) = self.laid(t, inside)?;
+                let known = !crate::types::is_unknown_len(*n);
+                known.then(|| s.checked_mul(*n)).flatten().map(|s| (s, a))
+            }
+            Ty::Struct(_) | Ty::Enum(_) if inside.contains(ty) => None,
+            Ty::Struct(s) => {
+                let info = &self.structs[s.0];
+                if let Some(k) = &info.kept {
+                    let data = Some((k.room?.max(1), 8));
+                    return run([Some(address), Some(address), data]);
+                }
+                if info.fields.iter().any(|f| f.at.is_some()) {
+                    return self.shape(ty);
+                }
+                inside.push(ty.clone());
+                let fields = info.fields.iter().map(|f| self.laid(&f.ty, inside));
+                // C has no empty struct.
+                let none = info.fields.is_empty().then_some(byte);
+                // Whether its `drop` is still to run.
+                let live = info.drops.then_some(byte);
+                let got = run(fields.chain(none).chain(live));
+                inside.pop();
+                got
+            }
+            Ty::Enum(e) => {
+                let info = &self.enums[e.0];
+                let tag = self.laid(&Ty::Int(info.tag_ty()), inside);
+                if !info.has_data() {
+                    return tag;
+                }
+                inside.push(ty.clone());
+                let each = info.variants.iter().filter(|v| !v.fields.is_empty());
+                let data =
+                    over(each.map(|v| run(v.fields.iter().map(|f| self.laid(&f.ty, inside)))));
+                inside.pop();
+                run([tag, data])
+            }
+            // `none` is the address zero, or the handle that names nothing.
+            Ty::Opt(t) if t.is_slice() || matches!(**t, Ty::Ref(..)) => self.laid(t, inside),
+            Ty::Opt(t) if matches!(**t, Ty::Struct(s) if self.structs[s.0].handle) => {
+                self.laid(t, inside)
+            }
+            Ty::Opt(t) => run([byte, self.laid(t, inside)]),
+            Ty::Res(t, e) => {
+                let err = self.laid(e, inside);
+                let data = match **t {
+                    Ty::Void => err,
+                    // Each at its place in a program with a supervised group
+                    // (`emit/header.rs`).
+                    _ if self.supervised => run([err, self.laid(t, inside)]),
+                    _ => over([err, self.laid(t, inside)]),
+                };
+                run([byte, data])
+            }
+            Ty::Void | Ty::Param(..) | Ty::Error => None,
+        }
+    }
+
+    /// The same, for `T.size` and `T.align`: the C of the program is held to
+    /// it.
+    pub fn measured(&self, ty: &Ty, at: Span) -> Option<(u64, u64)> {
+        let got = self.layout(ty)?;
+        let mut measured = self.measured.borrow_mut();
+        if !measured.iter().any(|(t, s)| t == ty && *s == at) {
+            measured.push((ty.clone(), at));
+        }
+        Some(got)
+    }
+
+    /// The bytes that nothing uses in a struct: how many, the field before
+    /// them, and the field after them with the multiple it starts at.
+    pub fn gaps(&self, info: &StructInfo) -> Vec<Gap> {
+        let mut out = Vec::new();
+        let (mut end, mut most) = (0u64, 1u64);
+        // Those of a struct with `@at` were chosen.
+        if info.kept.is_some() || info.fields.iter().any(|f| f.at.is_some()) {
+            return out;
+        }
+        for (i, f) in info.fields.iter().enumerate() {
+            let Some((size, align)) = self.layout(&f.ty) else {
+                return Vec::new();
+            };
+            let start = end.next_multiple_of(align);
+            if start > end {
+                out.push(Gap {
+                    bytes: start - end,
+                    align,
+                    before: i - 1,
+                    after: Some(i),
+                });
+            }
+            (end, most) = (start + size, most.max(align));
+        }
+        if info.drops {
+            return out;
+        }
+        let bytes = end.next_multiple_of(most) - end;
+        if let (true, Some(before)) = (bytes > 0, info.fields.len().checked_sub(1)) {
+            out.push(Gap {
+                bytes,
+                align: most,
+                before,
+                after: None,
+            });
+        }
+        out
+    }
+
     /// `None` for a type whose format is the compiler's business: a slice,
     /// an optional, an enum with data, a type that releases something.
     fn shape(&self, ty: &Ty) -> Option<Shape> {

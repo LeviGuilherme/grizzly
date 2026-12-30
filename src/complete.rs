@@ -523,6 +523,10 @@ pub fn of_type(sigs: &Sigs, module: usize, ty: &Ty) -> Vec<Item> {
     let name = sigs.type_name(ty);
     let mut list = fields(sigs, module, ty);
     list.retain(|i| is_pool(sigs, ty, i));
+    if !matches!(ty, Ty::Error) {
+        list.push(item("size", kind::CONSTANT, "usize"));
+        list.push(item("align", kind::CONSTANT, "usize"));
+    }
     if matches!(ty, Ty::Int(_) | Ty::Float(_)) {
         list.push(item("min", kind::CONSTANT, name.clone()));
         list.push(item("max", kind::CONSTANT, name.clone()));

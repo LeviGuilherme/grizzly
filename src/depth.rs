@@ -160,6 +160,9 @@ pub fn packed(sigs: &Sigs, fns: &[TFn]) -> bool {
 pub fn supervised(sigs: &Sigs, fns: &[TFn]) -> bool {
     let makes = |g: usize| of_tasks(sigs, g) == Some("supervised");
     let mut found = false;
+    if !sigs.modules.iter().any(|m| m.key == "std.task") {
+        return false;
+    }
     for f in fns.iter().filter(|f| !makes(f.id)) {
         each_expr(&f.body, &mut |e| {
             if let TExprKind::Call(g, _) = &e.kind {

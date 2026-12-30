@@ -1723,9 +1723,15 @@ fn compile_saving(
             .filter(|(k, _)| !known.instances.contains(k))
             .cloned()
             .collect();
+        // The format of a `T!E` is another in a program with a supervised
+        // group, and a closure whose bytes are counted may have grown.
+        let supervised = crate::depth::supervised(&table, &fns);
+        let other = supervised != known.supervised;
         // A round that only gives values never comes back.
         rounds += usize::from(!answers.news);
-        let more = !new.is_empty() || table.counted_more(&known) || answers.news;
+        let other = other || table.counted_more(&known);
+        rounds += usize::from(answers.news && other);
+        let more = !new.is_empty() || answers.news || other;
         // A template that uses itself twice, each time with something new,
         // doubles what is made at each level: it stops long before the last.
         rising = if new.len() > last { rising + 1 } else { 0 };
@@ -1753,6 +1759,13 @@ fn compile_saving(
             if diags.is_empty() {
                 diags.list.extend(answers.open);
             }
+            diags.list.extend(crate::evaluate::asserts(
+                &table,
+                &fns,
+                &checked.asserts,
+                const_steps,
+                sources,
+            ));
             // A `Closure<F, auto>` with nothing to count, as in two functions
             // that give what the other one does.
             if diags.is_empty() {
@@ -1780,7 +1793,12 @@ fn compile_saving(
             break (table, fns, diags);
         }
         table.found(&mut known);
-        std::rc::Rc::make_mut(&mut known.answers).extend(answers.list);
+        let kept = std::rc::Rc::make_mut(&mut known.answers);
+        kept.extend(answers.list);
+        if other {
+            known.supervised = supervised;
+            kept.clear();
+        }
     };
     let mut left = crate::absent::Left::of(&table);
     if absent {

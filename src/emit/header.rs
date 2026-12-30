@@ -62,6 +62,26 @@ pub(super) fn header(
     for c in sigs.consts.iter().filter(|c| stays(c.module)) {
         types.push(c.ty.clone());
     }
+    // Those whose size the program uses, out of what is left out.
+    let mut measured: Vec<Ty> = {
+        let mut all: Vec<Ty> = Vec::new();
+        for (t, at) in sigs.measured.borrow().iter() {
+            let left = sigs
+                .left_out
+                .iter()
+                .any(|m| sigs.modules[*m].file == at.file);
+            if !left && !all.contains(t) {
+                all.push(t.clone());
+            }
+        }
+        all
+    };
+    types.extend(measured.iter().cloned());
+    // The compiler that the acceptance suite runs checks every type of every
+    // program, and not only the ones that ask.
+    if cfg!(debug_assertions) {
+        measured.clone_from(&types);
+    }
     let mut done: HashSet<String> = HashSet::new();
     let mut defs = Defs {
         live,
@@ -93,6 +113,17 @@ pub(super) fn header(
         let _ = writeln!(out, "typedef struct {0} {0};", s.c_name);
     }
     out += &defs.types;
+    // The compiler of C has the last word on what the program was told.
+    let mut checked = HashSet::new();
+    for t in measured.iter().filter(|t| checked.insert(c_type(sigs, t))) {
+        if let Some((size, align)) = sigs.layout(t) {
+            let c = c_type(sigs, t);
+            let _ = writeln!(
+                out,
+                "_Static_assert(sizeof({c}) == {size} && _Alignof({c}) == {align}, \"the size of {c}\");"
+            );
+        }
+    }
     out += &defs.prototypes;
     out += &defs.functions;
     out.push('\n');

@@ -1,0 +1,23 @@
+// A field may be a `T!E`, whose size is another in a program with a group of
+// tasks that may fail (Chapters 26 and 32).
+// expect-stdout:
+// 12 7
+import std.io;
+import std.task;
+
+enum Fault { Low, High }
+
+struct Reading { u32!Fault value; }
+
+const usize SIZE = Reading.size;
+
+struct Room { u8[SIZE] bytes; }
+
+void main() {
+    task.Supervised workers = task.supervised();
+    workers.join();
+    Reading r = { .value = 7 };
+    if (r.value is ok value) {
+        io.println("{} {value}", Room.size);
+    }
+}

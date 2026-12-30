@@ -26,12 +26,14 @@ effect.notes
 effect.pure
 effect.unknown
 eval.allowed
+eval.assert
 eval.condition
 eval.contract
 eval.cycle
 eval.holds
 eval.limit
 eval.same
+eval.size
 eval.trap
 eval.unused
 eval.where
