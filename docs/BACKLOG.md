@@ -2854,3 +2854,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_replace_searches_the_text_once
 - **Closed**: 2026-12-30, perf/replace-one-search: room, change in src/std/text.grz
 - **Description**: Part of what is left of text_parts against C (IMP-104, measured by parts on 2026-12-30): set and replace cost 0.101 s against 0.057 s in C over the walk of the lines. replace on a Text of a fixed size searched the text twice, once in growth to know the size and once in change, and a text without the word was searched twice too. Now room takes the most the text can grow when that fits in the capacity, with no search; change looks for the first word before it moves the text, returns at once when there is none, and does not look for that one again. What replace promises does not change: a result that does not fit is Full with nothing changed.
+
+### IMP-121: The record of a task that ended serves the next one
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-30, 2026-12-30, the performance suite against Blood, task_start
+- **Plan**: IMP-121
+- **Closed**: 2026-12-30, plan grizzly_the_record_of_a_task_that_ended_serves_the_next_one
+- **Description**: task_start (a thousand tasks that do almost nothing, started and joined, a thousand times) has a peak of memory of 4256 to 4766 KiB on hosted runners where Blood has 2372 KiB, the one loss to Blood that repeats on every machine of the suite of 2026-12-30. The record of a task (536 bytes here) comes from calloc when the task starts and goes back with free when its group is joined, both done by the task that owns the group, on whichever thread runs it; the C library keeps a reserve of memory for each thread, so the reserve of every thread grows until a whole batch of records fits in it (six reserves of about 540 KiB in the running program, where one is in use). The stacks are not the cause: four to seven are mapped in all. Proposal: the records of the tasks of a group that was joined go to a pile of the program with a limit, and a task that starts takes one of its size from it; off under the detectors of memory. A scratch runtime with one size takes the peak to 2210 KiB on two AMD processors, below Blood, with 4 KiB more in the executable and the same time and memory in task_ping, task_workers and task_idle.
