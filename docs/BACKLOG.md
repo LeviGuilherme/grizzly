@@ -27,9 +27,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-043: Compile-time functions and type reflection
 - **Priority**: medium
 - **Epic**: EPIC-008
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_at_compile_time
 - **Description**: Compile-time functions and type reflection. To design in Chapter 32: attributes on fields that reflection can read, such as the name a field takes in JSON or a field to leave out.
 
 ### FEAT-044: Build options, forbid and check --traps
