@@ -45,4 +45,4 @@ r[select.leave]
 
 r[select.timer]
 A `time.Timer` made by `time.timer(duration)` passes once, and stays passed. A `time.Ticker` made by `time.ticker(duration)` passes again and again; the times that passed while nobody waited count as one.
-@ 26: etapa-7/pass/p07
+@ 26: etapa-7/pass/p07 etapa-7/pass/p47
