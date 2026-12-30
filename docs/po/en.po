@@ -20812,10 +20812,6 @@ msgstr "`fs.Error.Other`"
 msgid "Qualquer outro motivo"
 msgstr "Any other reason"
 
-#: src/ch12-erros.md
-msgid "`NotText` existe porque `fs.read_line` devolve um `str`, e um arquivo pode conter qualquer coisa: uma imagem, ou um texto antigo gravado noutra codificação. A linha não é entregue, e a chamada seguinte lê a próxima. Uma linha maior que o `buffer` termina na última letra inteira que coube. O caminho dado a `fs.open` e a `fs.create` também é um `str`, em todos os sistemas, e por isso um arquivo cujo nome não é texto válido não pode ser aberto por ele."
-msgstr "`NotText` exists because `fs.read_line` gives back a `str`, and a file can hold anything: an image, or an old text saved in another encoding. The line is not delivered, and the next call reads the one after it. A line longer than the `buffer` ends at the last whole letter that fit. The path given to `fs.open` and `fs.create` is also a `str`, on every system, so a file whose name is not valid text cannot be opened by it."
-
 #: src/ch16-colecoes.md
 msgid "`t.set_lossy(bytes)`"
 msgstr "`t.set_lossy(bytes)`"
@@ -22835,3 +22831,43 @@ msgstr "The command takes a file or a folder. The program from Chapter 11 is a s
 #: src/ap-e-gramatica.md
 msgid "As regras do significado estão sendo escritas uma a uma na [especificação da linguagem](../spec/index.html), em inglês, cada uma com o capítulo de onde vem e os testes que a provam. Onde ela e este livro discordarem, vale o livro."
 msgstr "The rules of the meaning are being written one by one in the [specification of the language](../spec/index.html), each with the chapter it comes from and the tests that prove it. Where it and this book disagree, the book is right."
+
+#: src/ch12-erros.md
+msgid "Quando a linha não é texto"
+msgstr "When the line is not text"
+
+#: src/ch12-erros.md
+msgid "Um arquivo guarda bytes, e nada obriga esses bytes a formar um texto. Ele pode ser uma imagem, ou um texto antigo gravado noutra codificação, isto é, com outra regra para transformar letras em bytes. Em UTF-8, o `ç` ocupa dois bytes, `c3 a7`. Em Latin-1, uma codificação antiga, ele é um byte só, `e7`, que sozinho não é letra nenhuma em UTF-8."
+msgstr "A file holds bytes, and nothing forces those bytes to form a text. It can be an image, or an old text saved in another encoding, that is, with another rule for turning letters into bytes. In UTF-8, `ç` takes two bytes, `c3 a7`. In Latin-1, an old encoding, it is a single byte, `e7`, which on its own is no letter at all in UTF-8."
+
+#: src/ch12-erros.md
+msgid "`fs.read_line` devolve um `str`, e um `str` promete que os seus bytes são sempre UTF-8 válido, como você viu no Capítulo 6. Quando os bytes da linha não cumprem essa promessa, não há `str` que possa ser devolvido. O que volta é o erro `fs.Error.NotText`:"
+msgstr "`fs.read_line` gives back a `str`, and a `str` promises that its bytes are always valid UTF-8, as you saw in Chapter 6. When the bytes of the line do not keep that promise, there is no `str` to give back. What comes back is the error `fs.Error.NotText`:"
+
+#: src/ch12-erros.md
+msgid "\"{line}\""
+msgstr "\"{line}\""
+
+#: src/ch12-erros.md
+msgid "\"a linha não é texto em UTF-8\""
+msgstr "\"the line is not UTF-8 text\""
+
+#: src/ch12-erros.md
+msgid "\"não consegui ler o arquivo\""
+msgstr "\"could not read the file\""
+
+#: src/ch12-erros.md
+msgid "O erro vale só para aquela linha. O arquivo continua aberto, e a chamada seguinte de `fs.read_line` lê a próxima linha. Se o seu programa precisa dos bytes como eles estão, leia o arquivo com `file.read`, do Capítulo 21, que não exige texto."
+msgstr "The error is about that line only. The file stays open, and the next call to `fs.read_line` reads the next line. If your program needs the bytes as they are, read the file with `file.read`, from Chapter 21, which does not require text."
+
+#: src/ch12-erros.md
+msgid "Uma linha comprida demais não é um erro. Se ela não cabe no `buffer`, `fs.read_line` devolve o começo e descarta o resto. O corte nunca parte uma letra ao meio: num `buffer` de 4 bytes, a linha `ação` chega como `aç`, que ocupa 3, porque o `ã` precisa de dois bytes e só sobrou um."
+msgstr "A line that is too long is not an error. If it does not fit in the `buffer`, `fs.read_line` gives back the beginning and discards the rest. The cut never splits a letter in half: in a `buffer` of 4 bytes, the line `ação` arrives as `aç`, which takes 3, because `ã` needs two bytes and only one was left."
+
+#: src/ch12-erros.md
+msgid "Quando o nome do arquivo não é texto"
+msgstr "When the name of the file is not text"
+
+#: src/ch12-erros.md
+msgid "O caminho dado a `fs.open` e a `fs.create` também é um `str`, e por isso é sempre UTF-8 válido. Alguns sistemas, como o Linux, aceitam arquivos com um nome que não é. Essas duas funções não conseguem abrir um arquivo assim, porque não há `str` que escreva o nome dele. A regra é a mesma em todos os sistemas."
+msgstr "The path given to `fs.open` and `fs.create` is also a `str`, so it is always valid UTF-8. Some systems, such as Linux, accept files with a name that is not. These two functions cannot open such a file, because there is no `str` that spells its name. The rule is the same on every system."

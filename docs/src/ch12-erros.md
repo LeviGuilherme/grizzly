@@ -235,7 +235,27 @@ O `fs.Error` tem quatro variantes:
 | `fs.Error.NotText` | A linha lida por `fs.read_line` não é texto em UTF-8 |
 | `fs.Error.Other` | Qualquer outro motivo |
 
-`NotText` existe porque `fs.read_line` devolve um `str`, e um arquivo pode conter qualquer coisa: uma imagem, ou um texto antigo gravado noutra codificação. A linha não é entregue, e a chamada seguinte lê a próxima. Uma linha maior que o `buffer` termina na última letra inteira que coube. O caminho dado a `fs.open` e a `fs.create` também é um `str`, em todos os sistemas, e por isso um arquivo cujo nome não é texto válido não pode ser aberto por ele.
+### Quando a linha não é texto
+
+Um arquivo guarda bytes, e nada obriga esses bytes a formar um texto. Ele pode ser uma imagem, ou um texto antigo gravado noutra codificação, isto é, com outra regra para transformar letras em bytes. Em UTF-8, o `ç` ocupa dois bytes, `c3 a7`. Em Latin-1, uma codificação antiga, ele é um byte só, `e7`, que sozinho não é letra nenhuma em UTF-8.
+
+`fs.read_line` devolve um `str`, e um `str` promete que os seus bytes são sempre UTF-8 válido, como você viu no Capítulo 6. Quando os bytes da linha não cumprem essa promessa, não há `str` que possa ser devolvido. O que volta é o erro `fs.Error.NotText`:
+
+```c,grizzly
+switch (fs.read_line(&file, &buffer)) {
+    case ok line: io.println("{line}");
+    case err fs.Error.NotText: io.println("a linha não é texto em UTF-8");
+    case err _: io.println("não consegui ler o arquivo");
+}
+```
+
+O erro vale só para aquela linha. O arquivo continua aberto, e a chamada seguinte de `fs.read_line` lê a próxima linha. Se o seu programa precisa dos bytes como eles estão, leia o arquivo com `file.read`, do Capítulo 21, que não exige texto.
+
+Uma linha comprida demais não é um erro. Se ela não cabe no `buffer`, `fs.read_line` devolve o começo e descarta o resto. O corte nunca parte uma letra ao meio: num `buffer` de 4 bytes, a linha `ação` chega como `aç`, que ocupa 3, porque o `ã` precisa de dois bytes e só sobrou um.
+
+### Quando o nome do arquivo não é texto
+
+O caminho dado a `fs.open` e a `fs.create` também é um `str`, e por isso é sempre UTF-8 válido. Alguns sistemas, como o Linux, aceitam arquivos com um nome que não é. Essas duas funções não conseguem abrir um arquivo assim, porque não há `str` que escreva o nome dele. A regra é a mesma em todos os sistemas.
 
 ## Erros que chegam à `main`
 
