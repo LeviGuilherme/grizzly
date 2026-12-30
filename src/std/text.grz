@@ -529,7 +529,8 @@ str skip_spaces(str s) {
         }
         at += size;
     }
-    return s[at..s.len()];
+    const u8[] bytes = s;
+    return mem.as_text(bytes[at..s.len()]);
 }
 
 str trim_end(str s) {
@@ -545,7 +546,8 @@ str trim_end(str s) {
         }
         end -= size;
     }
-    return s[0..end];
+    const u8[] bytes = s;
+    return mem.as_text(bytes[0..end]);
 }
 
 // How many bytes the space that starts at `at` has, or 0 when none does. The

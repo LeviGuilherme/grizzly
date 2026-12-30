@@ -33,8 +33,9 @@ pub ref struct Words : Copy, Iterator<str> {
             }
             end += 1;
         }
-        it.rest = rest[end + size..rest.len()];
-        return rest[0..end];
+        const u8[] bytes = rest;
+        it.rest = mem.as_text(bytes[end + size..rest.len()]);
+        return mem.as_text(bytes[0..end]);
     }
 }
 
@@ -58,8 +59,9 @@ pub ref struct Split : Copy, Iterator<str> {
             it.ended = true;
             return rest;
         }
-        it.rest = rest[at + it.sep.len()..rest.len()];
-        return rest[0..at];
+        const u8[] bytes = rest;
+        it.rest = mem.as_text(bytes[at + it.sep.len()..rest.len()]);
+        return mem.as_text(bytes[0..at]);
     }
 }
 
@@ -77,11 +79,12 @@ pub ref struct Lines : Copy, Iterator<str> {
             it.rest = "";
             return rest;
         }
-        it.rest = rest[at + 1..rest.len()];
+        const u8[] bytes = rest;
+        it.rest = mem.as_text(bytes[at + 1..rest.len()]);
         if (at > 0 && rest[at - 1] == '\r') {
             at -= 1;
         }
-        return rest[0..at];
+        return mem.as_text(bytes[0..at]);
     }
 }
 
