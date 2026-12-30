@@ -35,7 +35,7 @@ Quase todo subcomando aceita um alvo de trabalho, que pode ter três formas:
 | `publish` | Publica uma versão de uma biblioteca | 33 |
 | `emit-c` | Mostra o C gerado | 1 |
 | `clean` | Apaga o que a compilação gerou | |
-| `toolchain` | Baixa o compilador C do Grizzly, se ele não estiver instalado | 2 |
+| `toolchain` | Baixa o compilador C do Grizzly, se ele não estiver instalado, ou o que falta para compilar para um chip | 2 |
 | `lsp` | Serve ao editor: erros ao digitar, completar, ir à definição | 2 |
 | `help` | Explica um subcomando ou um código de erro | |
 
@@ -82,7 +82,17 @@ Compila o pacote. O resultado vai para a pasta `build`, na raiz do pacote, que o
 | `--stacks` | Mostra a pilha calculada para cada tarefa e para a `main` |
 | `--lib` | Gera uma biblioteca e um cabeçalho C com as funções marcadas com `@export` |
 
-O compilador C vem junto com o comando, e é ele que permite compilar para qualquer alvo sem instalar mais nada. A variável de ambiente `CC` escolhe outro. A seção `grizzly toolchain` diz o que acontece quando ele falta.
+O compilador C vem junto com o comando. O de cada chip é baixado na primeira vez que ele é o alvo. A variável de ambiente `CC` escolhe outro para o computador. A seção `grizzly toolchain` diz o que acontece quando ele falta.
+
+Para um chip, `build` escreve dois arquivos na pasta `build/` e o nome do alvo, como `build/esp32s3/`: o programa, `.elf`, que um depurador lê, e o que vai para a placa, `.bin` no ESP32-S3 e `.hex` no Uno. E diz quanta memória o programa ocupa:
+
+```console
+$ grizzly build uart-driver
+program memory: 799 of 4128768 bytes
+working memory: 4 of 386048 bytes, and up to 480 for the stack
+```
+
+Um programa que não cabe na memória do chip é um erro, e uma pilha da `main` que não cabe no que sobra também.
 
 A compilação de desenvolvimento não otimiza o C, e por isso é rápida. Com `--release`, o C é otimizado, e a compilação demora mais. As conferências são as mesmas nas duas.
 

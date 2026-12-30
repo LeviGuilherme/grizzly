@@ -228,7 +228,7 @@ error[E0305]: `std.io` does not exist for the target `esp32s3`
   help: move the call into an `if (target.os != target.Os.None)` block, or write through `out`
 ```
 
-O programa para o computador está certo. O do chip não, e a mensagem diz para qual alvo o erro vale. Importar `std.io` não é o problema: um `import` cujos usos ficaram todos de fora é descartado junto. O problema é usar o módulo em código que aquele alvo mantém.
+O programa para o computador está certo. O do chip não, e a mensagem diz para qual alvo o erro vale. Importar `std.io` não é o problema: um `import` cujos usos ficaram todos de fora é descartado junto. O problema é usar o módulo em código que aquele alvo mantém. Só o `io.Writer`, que um `show` recebe (Capítulo 18), existe em todo alvo, porque um `show` também escreve num texto.
 
 ## Para experimentar
 

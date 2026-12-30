@@ -124,10 +124,10 @@ void main() {
 
 ```console
 error[E0801]: `hardware.at` is an unsafe function, and this call is not marked
- --> main.grz:5:24
+ --> main.grz:5:23
   |
 5 |     ref Uart serial = hardware.at(0x6000_0000);
-  |                        ^^^^^^^^^^^ the compiler cannot check that a `Uart` lives at this address
+  |                       ^^^^^^^^^^^ the compiler cannot check that a `Uart` lives at this address
   help: write `unsafe hardware.at(0x6000_0000)`, after checking the address in the chip's manual
 ```
 

@@ -25,16 +25,16 @@
 - [x] T014 `src/std/hardware.grz`, `src/sigs/`, `src/emit/`: registers, `@at` and `hardware.at` (rules 12 to 16)
 
 ## Phase 5: ESP32-S3 (M5)
-- [ ] T015 `src/rt/boards/esp32s3/`: the start, the memory map with flash, the trap by the serial port (R1, R3, rules 19 and 21)
-- [ ] T016 `src/target/`: the image, the memory used, the emulator and `--port` (rules 17, 20 and 22)
-- [ ] T017 `src/stacks.rs`: the stack of `main` (rule 18)
-- [ ] T018 `uart-driver` and the programs of Chapter 29 in the suite (SC-001); the suite on the chip (SC-003)
+- [x] T015 `src/rt/boards/esp32s3/`: the start, the memory map with flash, the trap by the serial port (R1, R3, rules 19 and 21)
+- [x] T016 `src/target/`: the image, the memory used, the emulator and `--port` (rules 17, 20 and 22)
+- [x] T017 `src/stacks.rs`: the stack of `main` (rule 18)
+- [x] T018 `uart-driver` and the programs of Chapter 29 in the suite (SC-001); the suite on the chip (SC-003)
 
 ## Phase 6: Arduino Uno (M6)
-- [ ] T019 `src/rt/boards/atmega328p/`: the start, the memory map, the wait of blink
-- [ ] T020 The trap as a number, its table, and its reading in the emulator (R6, R7, rule 21)
-- [ ] T021 Constants in program memory (R8, rule 19); the `.hex`
-- [ ] T022 Blink and echo in Grizzly and in C, with their sizes checked (SC-002)
+- [x] T019 `src/rt/boards/atmega328p/`: the start, the memory map, the wait of blink
+- [x] T020 The trap as a number, its table, and its reading in the emulator (R6, R7, rule 21)
+- [x] T021 Constants in program memory (R8, rule 19); the `.hex`
+- [x] T022 Blink and echo in Grizzly and in C, with their sizes checked (SC-002)
 
 ## Phase 7: Docs and close (M7)
 - [ ] T023 The job `boards` in `.github/workflows/`, the packing in the release, `uart-driver` in the Candidate workflow and in the integration round

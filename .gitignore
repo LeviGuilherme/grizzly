@@ -5,3 +5,5 @@ node_modules/
 *.vsix
 editors/vscode/syntaxes/
 editors/vscode/LICENSE
+# What the tests build in a package of the suite.
+/tests/etapa-*/*/*/build/
