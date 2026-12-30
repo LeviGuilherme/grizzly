@@ -54,6 +54,8 @@ static __attribute__((unused)) void grz_chip_rest(void) {
     __asm__ volatile("waiti 0\n    rsil a15, 3" : : : "a15", "memory");
 }
 
+#define grz_chip_rested(waits) ((void)0)
+
 #if defined(GRZ_TIMED)
 static inline uint64_t grz_ticks(void) {
     GRZ_IO(GRZ_TIMER + 4) = 1u << 30;

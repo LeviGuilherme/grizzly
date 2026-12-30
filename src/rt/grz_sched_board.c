@@ -312,7 +312,12 @@ static void grz_interrupted(void) {
 }
 #else
 static inline void grz_slice_pass(void) {}
-static inline void grz_interrupted(void) {}
+static inline void grz_interrupted(void) { grz_chip_rested(*(volatile bool *)&grz_first.waits); }
+#endif
+
+#if defined(GRZ_VECTOR)
+/* The end of a vector that runs its handler. */
+static inline void grz_vector_ends(void) { grz_interrupted(); }
 #endif
 
 /* Runs the handlers of the interrupts that ask for them, where `n` is what

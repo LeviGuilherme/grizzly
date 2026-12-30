@@ -43,11 +43,30 @@ static inline __attribute__((always_inline)) void grz_chip_give(uint8_t n) {
 }
 #endif
 
-/* Sleeps until an interrupt, and comes back with them off. The jump is the one
- * of `grz_switch`, below. */
-static __attribute__((unused)) void grz_chip_rest(void) {
-    __asm__ volatile("ldi r30, pm_lo8(1f)\n    ldi r31, pm_hi8(1f)\n    ijmp\n1:  sei\n    sleep\n    cli"
-                     : : : "r30", "r31", "memory");
+/* `main` alone sleeps, until the end of an interrupt that gave it what it waits
+ * for goes on from here, with the others off. That end cannot be a return: in
+ * QEMU one goes back to `sleep`, and not to what follows it. The jump is the
+ * one of `grz_switch`, below. */
+static uint16_t grz_rest_sp, grz_rest_y;
+static __attribute__((unused, noinline)) void grz_chip_rest(void) {
+    __asm__ volatile("in r30, 0x3d\n    in r31, 0x3e\n    sts %0+1, r31\n    sts %0, r30\n"
+                     "    sts %1+1, r29\n    sts %1, r28\n"
+                     "    ldi r30, pm_lo8(1f)\n    ldi r31, pm_hi8(1f)\n    ijmp\n"
+                     "1:  sei\n    sleep\n    rjmp 1b\n"
+                     "grz_rested:"
+                     : "=m"(grz_rest_sp), "=m"(grz_rest_y) :
+                     : "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "r12", "r13", "r14", "r15",
+                       "r16", "r17", "r18", "r19", "r20", "r21", "r22", "r23", "r24", "r25", "r26", "r27", "r30",
+                       "r31", "memory");
+}
+/* The end of an interrupt: `main` goes on when it does not wait any more. */
+static inline __attribute__((always_inline, unused)) void grz_chip_rested(bool waits) {
+    uint16_t sp = grz_rest_sp;
+    if (waits || !sp) return;
+    grz_rest_sp = 0;
+    __asm__ volatile("lds r28, %1\n    lds r29, %1+1\n    out 0x3e, %B0\n    out 0x3d, %A0\n    jmp grz_rested"
+                     : : "r"(sp), "m"(grz_rest_y) : "memory");
+    __builtin_unreachable();
 }
 
 #if defined(GRZ_TIMED)
@@ -74,6 +93,16 @@ static int64_t grz_chip_now(void) {
     uint16_t at = GRZ_TIMER;
     /* It turned, and its interrupt did not run yet. */
     if ((GRZ_TIMER_FLAGS & 1) && at < 0x8000) turns++;
+    /* The emulator says late that it turned, and on some machines loses the
+     * turn. The clock then stops for a moment, and never goes back. */
+    static uint32_t last_turns;
+    static uint16_t last;
+    if (turns < last_turns || (turns == last_turns && at < last)) {
+        turns = last_turns;
+        at = last;
+    }
+    last_turns = turns;
+    last = at;
     return (int64_t)(((uint64_t)turns << 16 | at) * GRZ_TICK_NS);
 }
 

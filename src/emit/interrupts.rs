@@ -164,7 +164,7 @@ pub(super) fn handler_fns(sigs: &Sigs, fns: &[TFn]) -> String {
         };
         let _ = writeln!(
             out,
-            "static {c} grz_handler_{n};\n__attribute__((signal, used)) void grz_vector_{n}(void) {{{early} {run}(&grz_handler_{n}); }}"
+            "static {c} grz_handler_{n};\n__attribute__((signal, used)) void grz_vector_{n}(void) {{{early} {run}(&grz_handler_{n}); grz_vector_ends(); }}"
         );
     }
     if !direct.is_empty() {

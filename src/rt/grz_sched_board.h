@@ -156,6 +156,7 @@ static void grz_group_handler(grz_group_t *g, void (*handle)(void *), void (*ove
 /* The vector of the interrupt `n` runs its handler, which is ready now. */
 static void grz_chip_give(uint8_t n);
 static void grz_chip_mute(uint8_t n, uint8_t line);
+static void grz_vector_ends(void);
 #endif
 static void grz_group_stop(grz_group_t *g);
 static void grz_group_ends(grz_group_t *g, grz_place_t at);
