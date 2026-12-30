@@ -15,7 +15,7 @@ on:
       - src/boards/**
       - src/emit/**
       - src/rt/**
-      - src/std/hardware.grz
+      - src/std/**
       - src/target.rs
       - tests/boards.rs
       - tests/suite.rs
@@ -31,7 +31,7 @@ on:
       - src/boards/**
       - src/emit/**
       - src/rt/**
-      - src/std/hardware.grz
+      - src/std/**
       - src/target.rs
       - tests/boards.rs
       - tests/suite.rs
@@ -168,3 +168,6 @@ jobs:
         env:
           GRIZZLY_SUITE_TARGET: atmega328p
         run: cargo test --test suite
+      - name: Ten minutes of tasks and interrupts, on both chips
+        if: runner.os == 'Linux'
+        run: python3 tests/boards/long.py

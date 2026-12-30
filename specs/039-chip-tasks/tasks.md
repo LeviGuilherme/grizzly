@@ -41,9 +41,9 @@
 - [x] T026 `src/rt/`, `src/boards/emulator.rs`: when it runs, on each target (rules 26, 28)
 
 ## Phase 7: Docs and close (M7)
-- [ ] T027 `src/fmt.rs`, `src/complete.rs`, `src/lsp.rs`, `src/explain.rs`, `editors/`: what is new
-- [ ] T028 The three translations and the paragraphs of `docs/spec/` (SC-007)
-- [ ] T029 The two ADRs, `docs/architecture/`, README, the two backlog items
+- [x] T027 `src/fmt.rs`, `src/complete.rs`, `src/lsp.rs`, `src/explain.rs`, `editors/`: what is new
+- [x] T028 The three translations and the paragraphs of `docs/spec/` (SC-007)
+- [x] T029 The two ADRs, `docs/architecture/`, README, the two backlog items
 - [ ] T030 The integration round with `heartbeat` on the boards (IMP-045), the checks of the protocol, the performance table against `dev`, the pull request
 
 ## Order

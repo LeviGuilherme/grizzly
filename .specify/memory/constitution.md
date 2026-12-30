@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 374ef828ceb00672988cdcd6a41b7e79a67cfa083399fa91cf78f78045d9886e
-content-sha256: a69bff489ba9c7ebb5526770f2378e2140ad7f1b0e6736569ff4b9620e3c5439
+sources-sha256: 2681b2acca4b7ab6960c0afd99c65f9edec10771409f22fa378c3d6cae2e9315
+content-sha256: d9cffd94b3694b6d7253342dbd468d96181b1fd8f1ffe7c2176096f2e14c81d5
 -->
 # grizzly Constitution
 
@@ -241,6 +241,9 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0069: A constant is computed by walking the typed tree, and the C compiler holds the sizes (`docs/adr/0069-a-constant-is-computed-by-walking-the-typed-tree-and-the-c.md`)
 - ADR-0070: A side that is not kept is not in the program, and a template that looks at its type is written out for each use (`docs/adr/0070-a-side-that-is-not-kept-is-not-in-the-program-and-a-template.md`)
 - ADR-0071: A field can be a reference to one value (`docs/adr/0071-a-field-can-be-a-reference-to-one-value.md`)
+- ADR-0072: A chip has a scheduler of its own, and an interrupt is a handler given to a group (`docs/adr/0072-a-chip-has-a-scheduler-of-its-own-and-an-interrupt-is-a-hand.md`)
+- ADR-0073: The form of a struct is written, and memory given to the hardware is a loan (`docs/adr/0073-the-form-of-a-struct-is-written-and-memory-given-to-the-hard.md`)
+- ADR-0074: A function of the main module runs after the message of a trap, and never returns (`docs/adr/0074-a-function-of-the-main-module-runs-after-the-message-of-a-tr.md`)
 
 ## Governance
 
@@ -248,4 +251,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.43.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-30
+**Version**: 1.44.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-30
