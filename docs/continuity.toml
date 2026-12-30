@@ -1,0 +1,284 @@
+# The continuity sheet of the book.
+#
+# The book is revised a few chapters at a time. This sheet says what each
+# chapter assumes, presents and promises, so that a page revised alone still
+# agrees with the others. `python docs/tools/continuity.py check` compares the
+# revised pages with it, and `show <chapter>` prints what the other chapters
+# say of a chapter, which is what is read before revising it. The rules are in
+# docs/architecture/book.md.
+#
+# The terms and the names of the programs are the words of the book, in
+# Portuguese; everything else is in English.
+#
+# [chapters.<n>], one for each chapter:
+#   kind          practice, concept or closing
+#   assumes       the chapters the page counts on
+#   presents      the terms the chapter is the first to explain: each one is
+#                 in the table of the terms of its part and in the glossary,
+#                 with the same meaning
+#   programs      what the practice writes: its name as the page of the
+#                 project shows it, the piece of the project it is of
+#                 (aparelho, protocolo or condutor; none for a program outside
+#                 the project), and what becomes of the code: `study = true`
+#                 when it stays behind, `goes_to = <n>` for the chapter that
+#                 takes it up
+#   commands      the commands of the device when the chapter ends, where the
+#                 chapter changes them, as the page of the project shows them
+#   promises      what the page says of a later chapter
+#   other_senses  terms and words of the project the page uses in their
+#                 everyday sense: the check does not look for them there
+#   revised       true once the page follows the writing rules; the check
+#                 reads only the revised pages
+
+# The pages outside the chapters that are revised.
+pages = ["projeto.md", "parte-1.md", "parte-2.md", "parte-3.md", "parte-4.md", "parte-5.md", "glossario.md"]
+
+# Terms that are also words of everyday Portuguese. The check cannot tell the
+# two senses apart, so it does not look for them before their chapter, and the
+# box of a page need not explain them.
+ordinary = [
+    "compilar", "executável", "módulo", "função", "instrução", "variável", "tipo", "constante", "parâmetro", "faixa",
+    "dono", "mover", "referência", "origem", "congelada", "travada", "campo", "método", "opcional", "padrão",
+    "erro", "defeito", "contrato", "recurso",
+    "privado", "público", "pacote", "biblioteca", "dependência", "coleção", "capacidade", "molde", "interface",
+    "teste", "capturar", "ferramenta",
+    "tarefa", "grupo", "canal", "pilha", "trava", "processo",
+    "alvo", "atributo",
+    "peça", "comando",
+]
+
+# The forms of a term that are not its usual plural.
+[forms]
+"cão de guarda" = ["cães de guarda"]
+"driver" = ["drivers"]
+"hex dump" = ["hex dumps"]
+
+# Words the book no longer uses, and what it says now. A revised page does not
+# have them. `shown_in` names the pages that explain an older name while a
+# chapter not revised yet still uses it.
+[retired]
+"janela" = { now = "slice" }
+"fatia" = { now = "slice" }
+"brilho" = { now = "nível" }
+"lâmpada" = { now = "saída de sinal" }
+"instrumento" = { now = "aparelho", shown_in = ["projeto.md", "glossario.md"] }
+
+[chapters.1]
+kind = "practice"
+presents = ["compilar", "executável"]
+programs = [{ name = "hello-world" }]
+
+[chapters.2]
+kind = "concept"
+assumes = [1]
+presents = ["módulo", "biblioteca padrão", "instrução"]
+
+[chapters.3]
+kind = "practice"
+presents = ["trap"]
+programs = [{ name = "hailstone" }]
+
+[chapters.4]
+kind = "concept"
+assumes = [3]
+presents = [
+    "função",
+    "variável",
+    "tipo",
+    "faixa",
+    "constante",
+    "escopo",
+    "literal",
+    "array",
+    "overflow",
+    "assinatura",
+    "parâmetro",
+]
+
+[chapters.5]
+kind = "practice"
+programs = [{ name = "probe.grz", piece = "aparelho", study = true }]
+commands = []
+
+[chapters.6]
+kind = "concept"
+assumes = [5]
+presents = [
+    "dono",
+    "dado simples",
+    "recurso",
+    "mover",
+    "empréstimo",
+    "slice",
+    "referência",
+    "origem",
+    "congelada",
+    "travada",
+]
+
+[chapters.7]
+kind = "practice"
+presents = ["fila circular"]
+programs = [{ name = "ring-buffer.grz", piece = "aparelho", goes_to = 17 }]
+
+[chapters.8]
+kind = "concept"
+assumes = [7]
+presents = ["campo", "método"]
+
+[chapters.9]
+kind = "practice"
+assumes = [5, 7, 8]
+presents = ["saída de sinal"]
+programs = [{ name = "command-parser.grz", piece = "aparelho", goes_to = 13 }]
+commands = ["on", "off", "toggle", "level 40", "status"]
+promises = [
+    { chapter = 10, what = "explains the enum, the switch and the optional of the practice" },
+    { chapter = 13, what = "the file of the practice becomes a module of the folder of the device" },
+]
+
+[chapters.10]
+kind = "concept"
+assumes = [6, 8, 9]
+presents = ["variante", "opcional", "padrão"]
+
+[chapters.11]
+kind = "practice"
+programs = [{ name = "config-reader.grz", piece = "condutor", study = true }]
+
+[chapters.12]
+kind = "concept"
+assumes = [11]
+presents = ["falha esperada", "defeito", "erro", "contrato"]
+
+[chapters.13]
+kind = "practice"
+assumes = [9]
+programs = [{ name = "probe", piece = "aparelho", study = true }]
+commands = ["on", "off", "toggle", "level 40", "status"]
+
+[chapters.14]
+kind = "concept"
+assumes = [13]
+presents = ["privado", "público", "pacote", "biblioteca", "dependência"]
+
+[chapters.15]
+kind = "practice"
+presents = ["ferramenta"]
+programs = [{ name = "registry.grz", piece = "condutor", study = true }]
+
+[chapters.16]
+kind = "concept"
+assumes = [15]
+presents = ["coleção", "capacidade", "alocador", "arena"]
+
+[chapters.17]
+kind = "practice"
+assumes = [7]
+presents = ["molde"]
+programs = [{ name = "wire", piece = "protocolo", goes_to = 33 }]
+
+[chapters.18]
+kind = "concept"
+assumes = [17]
+presents = ["generic", "parâmetro de tipo", "interface"]
+
+[chapters.19]
+kind = "practice"
+assumes = [17]
+programs = [{ name = "wire", piece = "protocolo", goes_to = 33 }]
+
+[chapters.20]
+kind = "concept"
+assumes = [19]
+presents = ["teste"]
+
+[chapters.21]
+kind = "practice"
+presents = ["hex dump"]
+programs = [{ name = "hex-dump.grz", piece = "condutor", goes_to = 27 }]
+
+[chapters.22]
+kind = "concept"
+assumes = [21]
+presents = ["iterador", "closure", "capturar"]
+
+[chapters.23]
+kind = "practice"
+programs = [{ name = "task-graph.grz", piece = "condutor", study = true }]
+
+[chapters.24]
+kind = "concept"
+assumes = [23]
+presents = ["pool", "handle"]
+
+[chapters.25]
+kind = "practice"
+presents = ["corrida de dados"]
+programs = [{ name = "sensor-pipeline.grz", piece = "aparelho", study = true }]
+
+[chapters.26]
+kind = "concept"
+assumes = [25]
+presents = ["tarefa", "grupo", "canal", "pilha", "atômico", "trava", "deadlock", "processo"]
+
+[chapters.27]
+kind = "practice"
+assumes = [21]
+presents = ["modelo de linguagem", "agente de IA", "harness"]
+programs = [
+    { name = "counter-server", piece = "aparelho", study = true },
+    { name = "ranger", piece = "condutor", goes_to = 33 },
+]
+commands = ["set pulsos 10", "add pulsos 5", "get pulsos", "del pulsos", "quit"]
+
+[chapters.28]
+kind = "concept"
+assumes = [27]
+
+[chapters.29]
+kind = "practice"
+presents = [
+    "placa",
+    "microcontrolador",
+    "porta serial",
+    "driver",
+    "periférico",
+    "UART",
+    "pacote de alvo",
+    "registrador",
+    "atributo",
+]
+programs = [{ name = "uart-driver", piece = "aparelho", goes_to = 33 }]
+
+[chapters.30]
+kind = "concept"
+assumes = [29]
+presents = ["`unsafe`", "ponteiro cru", "interrupção", "cão de guarda"]
+
+[chapters.31]
+kind = "practice"
+presents = ["alvo", "sinal de vida"]
+programs = [{ name = "heartbeat", piece = "aparelho", study = true }]
+
+[chapters.32]
+kind = "concept"
+assumes = [31]
+
+[chapters.33]
+kind = "practice"
+assumes = [17, 19, 27, 29]
+presents = ["pino"]
+programs = [
+    { name = "wire", piece = "protocolo" },
+    { name = "probe", piece = "aparelho" },
+    { name = "ranger", piece = "condutor" },
+]
+commands = ["read 6", "write 4 1"]
+
+[chapters.34]
+kind = "concept"
+assumes = [33]
+
+[chapters.35]
+kind = "closing"

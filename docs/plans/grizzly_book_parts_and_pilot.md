@@ -7,7 +7,7 @@ version: v0.8.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-30T20:14:44'
-updated_at: '2026-12-30T23:17:38'
+updated_at: '2026-12-30T23:34:19'
 session_id: null
 tags:
 - book
@@ -27,7 +27,9 @@ milestones:
   done_at: '2026-12-30'
   by: LeviGuilherme
 - name: M3 The continuity check and the writing rules
-  done: false
+  done: true
+  done_at: '2026-12-30'
+  by: LeviGuilherme
 - name: M4 The pilot of Chapters 9 and 10
   done: false
 status_log:
@@ -49,6 +51,9 @@ status_log:
 - at: '2026-12-30T23:17:38'
   by: LeviGuilherme
   note: 'Milestone ''M2 The map of the book'' completed: the page of the project, the five pages of the parts and the glossary of 98 terms are written; the sidebar has the parts with the chapters 1 to 35 under them; the titles of the new pages and the headings of their tables have one translation in each language; the book builds in the four languages, every address of dev still opens, and the new pages were read at 1280 and at 390 pixels, in the light and in a dark theme'
+- at: '2026-12-30T23:34:19'
+  by: LeviGuilherme
+  note: 'Milestone ''M3 The continuity check and the writing rules'' completed: docs/continuity.toml has the 35 chapters; continuity.py checks the revised pages against it, with 75 tests, and runs in the Book workflow; ADR-0075, the writing rules in docs/architecture/book.md, AGENTS.md, the README and the constitution are written; the first run found the row of Chapter 19 without its program and the chapter its code goes to'
 ---
 
 # The book in parts, with the page of its project and a pilot pair of chapters
@@ -103,7 +108,7 @@ A dry run with the real tool, on a copy of `dev` with the structure of the sampl
 
 ### Decisions
 
-One decision record, with the next free number (ADR-0071 today), subsystem `book`: **the book has parts with a page each, and every page says where the reader is**.
+One decision record, subsystem `book`. It is ADR-0075: the branch of stage 8 had taken 0071 to 0074 when it was written, so it took the number after them, and the thread of stage 8 was told: **the book has parts with a page each, and every page says where the reader is**.
 
 | Decision | Alternatives refused, and why |
 | --- | --- |
@@ -227,13 +232,13 @@ All of it is pure functions over a catalog, with no network, run by `sync` on ev
 
 ### The continuity sheet and its check (`docs/continuity.toml`, `docs/tools/continuity.py`)
 
-The sheet has one entry per chapter: its kind (practice, concept or closing); the chapters it assumes; the terms it presents; what the project gains (the piece, the program, and whether it goes on); the commands of the device at its end; the promises it makes about later chapters; and whether it is revised. It also holds the words the book retired ("janela" and "fatia" for the slice, "brilho" and "lâmpada" of the older example, and "instrumento", the older name of the device, which only the glossary shows, beside the new one, while a chapter not revised yet uses it). This batch fills it for the 35 chapters as far as the pages of the parts and of the project need, and marks Chapters 9 and 10 as revised.
+The sheet has one entry per chapter: its kind (practice, concept or closing); the chapters it assumes; the terms it presents; what the project gains (the piece, the program, and whether it goes on); the commands of the device at its end; the promises it makes about later chapters; and whether it is revised. It also holds the words the book retired ("janela" and "fatia" for the slice, "brilho" and "lâmpada" of the older example, and "instrumento", the older name of the device, which only the glossary shows, beside the new one, while a chapter not revised yet uses it). This batch fills it for the 35 chapters as far as the pages of the parts and of the project need, and marks Chapters 9 and 10 as revised. Three lists keep the check from guessing: `ordinary`, the terms that are also words of everyday Portuguese ("tipo", "erro", "canal"), which it does not look for; `other_senses`, per chapter, for a word a page uses in its everyday sense; and `forms`, for a plural that is not the usual one. `pages` names the revised pages outside the chapters: the page of the project, the pages of the parts and the glossary.
 
 `continuity.py check` reports, each as `file:line: what is wrong`, all of them in one run, and exits with 1 when there is any:
 
 1. In `SUMMARY.md`: a chapter outside a part, or a typed number that is not the number of its file.
 2. A revised chapter without the box, or whose box has the wrong part, number, total or kind, or lacks a line of its form.
-3. A term used in a revised page before the chapter that presents it, with no link to the glossary and no footnote at its first use; a word of the project that the box of the page does not explain.
+3. A term used in a revised page before the chapter that presents it, with no footnote and no link to the glossary or to that chapter at its first use; a word of the project (a term of the table of the project in the glossary) that the line "Termos." of the box does not explain. That line is required only when the page uses such a word.
 4. In a revised page: a mention of a chapter that is not a link; a link to a section that has no fixed id; a link to a page that does not exist.
 5. In a revised page: a complete program that uses `io.` without `import std.io;`; a "Não compila" without the message of the compiler after it; a "Gera trap" without the trap.
 6. A retired word in a revised page; an older name the glossary still explains when no page uses it any more.

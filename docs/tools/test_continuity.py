@@ -1,0 +1,641 @@
+"""Tests of continuity.py: each problem it reports is provoked on a small book
+written in a temporary folder, with no network and without mdBook."""
+import contextlib
+import io
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import continuity  # noqa: E402
+
+SUMMARY = """# Sumário
+
+[O projeto do livro](projeto.md)
+
+- [Parte I: O começo](parte-1.md)
+  - [1. Um comando](ch01-comando.md)
+  - [2. Enums](ch02-enums.md)
+  - [3. O servidor](ch03-servidor.md)
+
+[Glossário](glossario.md)
+"""
+
+PRACTICE = """# Um comando
+
+> **Onde estamos** · [Parte I: O começo](parte-1.md) · Capítulo 1 de 3 · prática
+>
+> **O projeto até aqui.** Nada ainda.
+>
+> **Neste capítulo.** O aparelho passa a entender comandos.
+>
+> **Depois.** O [Capítulo 2](ch02-enums.md) explica o `enum`.
+>
+> **Termos.** O *aparelho* é o programa `probe`.
+
+O aparelho lê um comando e liga a saída de sinal, um pino que pulsa. Veja a seção [O laço](#laco).
+
+## O laço {#laco}
+
+```c,grizzly
+import std.io;
+
+void main() {
+    io.println("ok");
+}
+```
+
+```console
+$ grizzly run probe.grz
+ok
+```
+"""
+
+CONCEPT = """# Enums
+
+> **Onde estamos** · [Parte I: O começo](parte-1.md) · Capítulo 2 de 3 · conceito
+>
+> **Explica a prática.** O [Capítulo 1](ch01-comando.md), em que o programa passou a entender comandos.
+>
+> **Você precisa de:** o [Capítulo 1](ch01-comando.md).
+>
+> **Neste capítulo.** O `enum` e as variantes.
+>
+> **Depois.** O [Capítulo 3](ch03-servidor.md) usa um `enum`.
+
+Cada possibilidade se chama **variante**.
+
+**Não compila**
+
+```c,grizzly
+    Mode mode = 7;
+```
+
+```console
+error[E0201]: expected `Mode`, found `i32`
+ --> mode.grz:4:17
+```
+
+**Gera trap**
+
+```c,grizzly
+import std.io;
+
+void main() {
+    u8 level = 255;
+    level += 1;
+    io.println("{level}");
+}
+```
+
+```console
+$ grizzly run level.grz
+trap: overflow at level.grz:5
+```
+"""
+
+# Not revised: nothing in it is a problem.
+OLDER = """# O servidor
+
+O instrumento do Capítulo 1 ganha um servidor, com um registrador e uma janela.
+
+```c,grizzly
+void main() {
+    io.println("sem import");
+}
+```
+
+**Não compila**
+
+```c,grizzly
+    u8 x = 300;
+```
+"""
+
+PART = """# Parte I: O começo
+
+*Capítulos 1 a 3 · fase do projeto: o começo*
+
+## Termos desta parte
+
+| Termo | O que quer dizer | Onde é explicado |
+| --- | --- | --- |
+| **saída de sinal** | Um pino que pulsa. | [Capítulo 1](ch01-comando.md) |
+| **variante** | Cada possibilidade de um `enum`. | [Capítulo 2](ch02-enums.md) |
+| **registrador** | Uma posição de memória do chip. | [Capítulo 3](ch03-servidor.md) |
+"""
+
+GLOSSARY = """# Glossário
+
+## O projeto {#projeto}
+
+<div class="glossary">
+
+| Termo | O que quer dizer | Onde é explicado |
+| --- | --- | --- |
+| **aparelho** | O programa `probe`. | [O projeto do livro](projeto.md#caminho) |
+| **saída de sinal** | Um pino que pulsa. | [Capítulo 1](ch01-comando.md) |
+
+</div>
+
+## A linguagem {#linguagem}
+
+<div class="glossary">
+
+| Termo | O que quer dizer | Onde é explicado |
+| --- | --- | --- |
+| **registrador** | Uma posição de memória do chip. | [Capítulo 3](ch03-servidor.md) |
+| **variante** | Cada possibilidade de um `enum`. | [Capítulo 2](ch02-enums.md) |
+
+</div>
+"""
+
+PROJECT = """# O projeto do livro
+
+## O caminho {#caminho}
+
+| Capítulo | Peça | O que a prática escreve | O código segue? |
+| --- | --- | --- | --- |
+| [1](ch01-comando.md) | Aparelho | `probe.grz`: os comandos | Sim, até o [Capítulo 3](ch03-servidor.md) |
+| [3](ch03-servidor.md) | Aparelho | `server`: o servidor de comandos | Estudo |
+
+## Os comandos {#comandos}
+
+| Capítulos | O que o aparelho faz | Comandos |
+| --- | --- | --- |
+| [1](ch01-comando.md) | Controla a saída de sinal | `on` e `off` |
+"""
+
+SHEET = """pages = ["projeto.md", "parte-1.md", "glossario.md"]
+ordinary = ["comando"]
+
+[retired]
+janela = { now = "slice" }
+instrumento = { now = "aparelho", shown_in = ["glossario.md"] }
+
+[chapters.1]
+kind = "practice"
+presents = ["saída de sinal"]
+programs = [{ name = "probe.grz", piece = "aparelho", goes_to = 3 }]
+commands = ["on", "off"]
+promises = [{ chapter = 2, what = "explains the enum of the practice" }]
+revised = true
+
+[chapters.2]
+kind = "concept"
+assumes = [1]
+presents = ["variante"]
+revised = true
+
+[chapters.3]
+kind = "practice"
+assumes = [1]
+presents = ["registrador"]
+programs = [{ name = "server", piece = "aparelho", study = true }]
+"""
+
+PAGES = {
+    "SUMMARY.md": SUMMARY,
+    "ch01-comando.md": PRACTICE,
+    "ch02-enums.md": CONCEPT,
+    "ch03-servidor.md": OLDER,
+    "parte-1.md": PART,
+    "glossario.md": GLOSSARY,
+    "projeto.md": PROJECT,
+}
+
+
+class Small(unittest.TestCase):
+    """A small book in a temporary folder: `self.check()` returns the lines the
+    check prints for it."""
+
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.folder.cleanup)
+        self.docs = Path(self.folder.name) / "docs"
+        (self.docs / "src").mkdir(parents=True)
+        self.pages = dict(PAGES)
+        self.sheet = SHEET
+
+    def swap(self, page, old, new):
+        self.assertIn(old, self.pages[page])
+        self.pages[page] = self.pages[page].replace(old, new)
+
+    def swap_sheet(self, old, new):
+        self.assertIn(old, self.sheet)
+        self.sheet = self.sheet.replace(old, new)
+
+    def write(self):
+        for name, text in self.pages.items():
+            (self.docs / "src" / name).write_text(text, encoding="utf-8")
+        (self.docs / "continuity.toml").write_text(self.sheet, encoding="utf-8")
+
+    def check(self):
+        self.write()
+        return [str(problem) for problem in continuity.check(self.docs)]
+
+    def run_command(self, *args):
+        """The exit code and the output of the command on the small book."""
+        self.write()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = continuity.main([*args, "--docs", str(self.docs)])
+        return code, out.getvalue()
+
+    def assertProblem(self, text, where=None):
+        found = self.check()
+        matching = [line for line in found if text in line and (where is None or line.startswith(where))]
+        self.assertTrue(matching, f"no problem with {text!r} at {where!r} in:\n" + "\n".join(found))
+        return found
+
+
+class GoodBook(Small):
+    def test_a_book_with_no_problem(self):
+        self.assertEqual(self.check(), [])
+
+    def test_a_chapter_not_revised_is_counted_and_is_not_an_error(self):
+        self.write()
+        book, problems = continuity.load(self.docs)
+        self.assertEqual(problems, [])
+        self.assertEqual(continuity.not_revised(book), [3])
+        code, out = self.run_command("check")
+        self.assertEqual(code, 0)
+        self.assertIn("2 of 3 chapters are revised; not revised yet, and not checked: 3", out)
+
+    def test_the_command_fails_when_there_is_a_problem(self):
+        self.swap("ch01-comando.md", "> **Depois.**", "> **Mais tarde.**")
+        code, out = self.run_command("check")
+        self.assertEqual(code, 1)
+        self.assertIn("docs/src/ch01-comando.md:9: ", out)
+        self.assertIn("2 problems", out)
+
+    def test_every_problem_is_reported_in_one_run(self):
+        self.swap("ch01-comando.md", "Capítulo 1 de 3", "Capítulo 4 de 3")
+        self.swap("ch02-enums.md", "se chama **variante**", "se chama **variante**, como no Capítulo 1")
+        found = self.check()
+        self.assertEqual(len(found), 2)
+        self.assertEqual(found, sorted(found))
+
+
+class TheSheet(Small):
+    def test_a_sheet_that_does_not_parse(self):
+        self.sheet = SHEET + "\n[chapters.4\n"
+        found = self.check()
+        self.assertEqual(len(found), 1)
+        self.assertRegex(found[0], r"^docs/continuity\.toml:\d+: ")
+
+    def test_a_sheet_that_is_missing(self):
+        self.write()
+        (self.docs / "continuity.toml").unlink()
+        found = [str(problem) for problem in continuity.check(self.docs)]
+        self.assertEqual(found, ["docs/continuity.toml:1: the sheet is missing"])
+
+    def test_a_key_that_names_no_chapter(self):
+        self.sheet = SHEET + '\n[chapters.9]\nkind = "practice"\n'
+        self.assertProblem("[chapters.9] names no chapter of the table of contents", "docs/continuity.toml:")
+
+    def test_a_chapter_without_an_entry(self):
+        self.sheet = SHEET[: SHEET.index("[chapters.3]")]
+        self.swap("projeto.md", "| [3](ch03-servidor.md) | Aparelho | `server`: o servidor de comandos | Estudo |\n", "")
+        self.swap("parte-1.md", "| **registrador** | Uma posição de memória do chip. | [Capítulo 3](ch03-servidor.md) |\n", "")
+        self.swap("glossario.md", "| **registrador** | Uma posição de memória do chip. | [Capítulo 3](ch03-servidor.md) |\n", "")
+        self.swap_sheet("goes_to = 3", "study = true")
+        self.swap("projeto.md", "Sim, até o [Capítulo 3](ch03-servidor.md)", "Estudo")
+        self.assertProblem("Chapter 3 has no entry in the sheet", "docs/src/SUMMARY.md:8:")
+
+    def test_a_key_the_sheet_does_not_have(self):
+        self.swap_sheet('kind = "concept"', 'kind = "concept"\ncolour = "blue"')
+        self.assertProblem("[chapters.2]: colour is not a key of a chapter", "docs/continuity.toml:")
+
+    def test_a_kind_that_does_not_exist(self):
+        self.swap_sheet('kind = "concept"', 'kind = "theory"')
+        self.assertProblem('[chapters.2]: kind is "theory"', "docs/continuity.toml:")
+
+    def test_a_chapter_assumes_a_later_one(self):
+        self.swap_sheet('kind = "concept"\nassumes = [1]', 'kind = "concept"\nassumes = [3]')
+        self.assertProblem("[chapters.2]: assumes Chapter 3, which does not come before it", "docs/continuity.toml:")
+
+    def test_a_promise_about_an_earlier_chapter(self):
+        self.swap_sheet("{ chapter = 2, what", "{ chapter = 1, what")
+        self.assertProblem("[chapters.1]: promises something of Chapter 1, which does not come after it", "docs/continuity.toml:")
+
+    def test_a_term_presented_by_two_chapters(self):
+        self.swap_sheet('presents = ["variante"]', 'presents = ["variante", "saída de sinal"]')
+        self.assertProblem('"saída de sinal" is presented by Chapter 1 and by Chapter 2', "docs/continuity.toml:")
+
+    def test_a_revised_page_that_is_missing(self):
+        self.swap_sheet('"glossario.md"]\nordinary', '"glossario.md", "apendice.md"]\nordinary')
+        self.assertProblem("pages: apendice.md is not a page of the book", "docs/continuity.toml:")
+
+
+class TableOfContents(Small):
+    def test_a_chapter_outside_a_part(self):
+        self.swap("SUMMARY.md", "  - [2. Enums](ch02-enums.md)\n", "")
+        self.swap("SUMMARY.md", "[Glossário]", "[2. Enums](ch02-enums.md)\n[Glossário]")
+        self.assertProblem("Chapter 2 is outside a part", "docs/src/SUMMARY.md:9:")
+
+    def test_a_typed_number_that_is_not_the_number_of_the_file(self):
+        self.swap("SUMMARY.md", "[2. Enums]", "[4. Enums]")
+        self.assertProblem("the number typed is 4, and the file is ch02-enums.md", "docs/src/SUMMARY.md:7:")
+
+    def test_a_chapter_without_its_number(self):
+        self.swap("SUMMARY.md", "[2. Enums]", "[Enums]")
+        self.assertProblem("the title of Chapter 2 does not start with its number", "docs/src/SUMMARY.md:7:")
+
+    def test_a_page_of_the_table_of_contents_that_does_not_exist(self):
+        self.swap("SUMMARY.md", "[Glossário](glossario.md)", "[Glossário](glossario.md)\n[Notas](notas.md)")
+        self.assertProblem("notas.md does not exist", "docs/src/SUMMARY.md:11:")
+
+
+class TheBox(Small):
+    def test_a_revised_chapter_without_the_box(self):
+        start = PRACTICE.index("> **Onde estamos**")
+        end = PRACTICE.index("O aparelho lê")
+        self.pages["ch01-comando.md"] = PRACTICE[:start] + PRACTICE[end:]
+        self.swap_sheet('ordinary = ["comando"]', 'ordinary = ["comando", "aparelho"]')
+        self.assertProblem('the page has no box "Onde estamos" under its title', "docs/src/ch01-comando.md:")
+
+    def test_the_wrong_part(self):
+        self.swap("ch02-enums.md", "[Parte I: O começo](parte-1.md)", "[Parte II: Memória](parte-2.md)")
+        self.assertProblem('the box names "Parte II: Memória" (parte-2.md), and the chapter is in "Parte I: O começo" (parte-1.md)',
+                           "docs/src/ch02-enums.md:3:")
+
+    def test_the_wrong_number(self):
+        self.swap("ch02-enums.md", "Capítulo 2 de 3", "Capítulo 5 de 3")
+        self.assertProblem("the box says Chapter 5, and this is Chapter 2", "docs/src/ch02-enums.md:3:")
+
+    def test_the_wrong_total(self):
+        self.swap("ch02-enums.md", "Capítulo 2 de 3", "Capítulo 2 de 35")
+        self.assertProblem("the box says the book has 35 chapters, and it has 3", "docs/src/ch02-enums.md:3:")
+
+    def test_the_wrong_kind(self):
+        self.swap("ch02-enums.md", "de 3 · conceito", "de 3 · prática")
+        self.assertProblem('the box says "prática", and the sheet says the chapter is a concept ("conceito")',
+                           "docs/src/ch02-enums.md:3:")
+
+    def test_a_first_line_that_is_not_of_the_form(self):
+        self.swap("ch02-enums.md", "> **Onde estamos** · [Parte I: O começo](parte-1.md) · Capítulo 2 de 3 · conceito",
+                  "> **Onde estamos:** Parte I, Capítulo 2")
+        self.assertProblem("the first line of the box is not", "docs/src/ch02-enums.md:3:")
+
+    def test_a_line_of_the_form_that_is_missing(self):
+        self.swap("ch02-enums.md", "> **Você precisa de:** o [Capítulo 1](ch01-comando.md).\n>\n", "")
+        self.assertProblem('the box of a concept lacks the line "Você precisa de:"', "docs/src/ch02-enums.md:3:")
+
+    def test_a_line_that_is_not_of_the_form(self):
+        self.swap("ch01-comando.md", "> **Depois.**", "> **A seguir.**")
+        found = self.assertProblem('"A seguir." is not a line of the box', "docs/src/ch01-comando.md:9:")
+        self.assertTrue(any('lacks the line "Depois."' in line for line in found))
+
+    def test_the_lines_out_of_order(self):
+        self.swap("ch01-comando.md", "> **O projeto até aqui.** Nada ainda.\n>\n> **Neste capítulo.** O aparelho passa a entender comandos.",
+                  "> **Neste capítulo.** O aparelho passa a entender comandos.\n>\n> **O projeto até aqui.** Nada ainda.")
+        self.assertProblem('the line "O projeto até aqui." comes after "Neste capítulo."', "docs/src/ch01-comando.md:")
+
+
+class Terms(Small):
+    def test_a_term_used_before_its_chapter(self):
+        self.swap("ch01-comando.md", "um pino que pulsa.", "um pino que pulsa. O valor fica num registrador.")
+        self.assertProblem('"registrador" is used before Chapter 3, which presents it', "docs/src/ch01-comando.md:13:")
+
+    def test_the_plural_of_a_term_is_the_term(self):
+        self.swap("ch01-comando.md", "um pino que pulsa.", "um pino que pulsa. Os valores ficam em registradores.")
+        self.assertProblem('"registrador" is used before Chapter 3', "docs/src/ch01-comando.md:13:")
+
+    def test_a_term_with_a_footnote_at_its_first_use(self):
+        self.swap("ch01-comando.md", "um pino que pulsa.",
+                  "um pino que pulsa. O valor fica num registrador.[^reg]\n\n[^reg]: Uma posição de memória do chip.")
+        self.assertEqual(self.check(), [])
+
+    def test_a_term_linked_to_the_glossary_at_its_first_use(self):
+        self.swap("ch01-comando.md", "um pino que pulsa.",
+                  "um pino que pulsa. O valor fica num [registrador](glossario.md#linguagem).")
+        self.assertEqual(self.check(), [])
+
+    def test_a_term_linked_to_the_chapter_that_presents_it(self):
+        self.swap("ch01-comando.md", "um pino que pulsa.",
+                  "um pino que pulsa. O valor fica num registrador, que o [Capítulo 3](ch03-servidor.md) apresenta.")
+        self.assertEqual(self.check(), [])
+
+    def test_a_term_inside_code_is_not_a_use(self):
+        self.swap("ch01-comando.md", "um pino que pulsa.", "um pino que pulsa. O campo `registrador` guarda o valor.")
+        self.swap("ch01-comando.md", '    io.println("ok");', '    io.println("ok"); // o registrador')
+        self.assertEqual(self.check(), [])
+
+    def test_an_ordinary_word_is_not_looked_for(self):
+        self.swap("ch01-comando.md", "um pino que pulsa.", "um pino que pulsa. O valor fica num registrador.")
+        self.swap_sheet('ordinary = ["comando"]', 'ordinary = ["comando", "registrador"]')
+        self.assertEqual(self.check(), [])
+
+    def test_another_sense_of_a_word_on_one_page(self):
+        self.swap("ch01-comando.md", "um pino que pulsa.", "um pino que pulsa. O valor fica num registrador.")
+        self.swap_sheet('commands = ["on", "off"]', 'commands = ["on", "off"]\nother_senses = ["registrador"]')
+        self.assertEqual(self.check(), [])
+
+    def test_a_word_of_the_project_the_box_does_not_explain(self):
+        self.swap("ch02-enums.md", "se chama **variante**.", "se chama **variante**. O aparelho usa uma para cada comando.")
+        self.assertProblem('"aparelho" is a word of the project, and the box does not explain it', "docs/src/ch02-enums.md:13:")
+
+    def test_a_word_of_the_project_explained_in_the_box(self):
+        self.swap("ch02-enums.md", "se chama **variante**.", "se chama **variante**. O aparelho usa uma para cada comando.")
+        self.swap("ch02-enums.md", "usa um `enum`.", "usa um `enum`.\n>\n> **Termos.** O *aparelho* é o programa `probe`.")
+        self.assertEqual(self.check(), [])
+
+    def test_a_word_of_the_project_used_only_in_the_box_needs_its_line_too(self):
+        self.swap("ch01-comando.md", ">\n> **Termos.** O *aparelho* é o programa `probe`.\n", "")
+        self.swap("ch01-comando.md", "O aparelho lê um comando", "O programa lê um comando")
+        self.assertProblem('"aparelho" is a word of the project, and the box does not explain it', "docs/src/ch01-comando.md:7:")
+
+    def test_the_chapter_that_presents_a_word_of_the_project_explains_it_in_the_text(self):
+        self.assertNotIn("saída de sinal", PRACTICE[: PRACTICE.index("O aparelho lê")])
+        self.assertEqual(self.check(), [])
+
+
+class Links(Small):
+    def test_a_mention_of_a_chapter_that_is_not_a_link(self):
+        self.swap("ch02-enums.md", "se chama **variante**.", "se chama **variante**, como no Capítulo 1.")
+        self.assertProblem('"Capítulo 1" is not a link', "docs/src/ch02-enums.md:13:")
+
+    def test_a_mention_of_two_chapters_an_appendix_and_a_part(self):
+        self.swap("ch02-enums.md", "se chama **variante**.",
+                  "se chama **variante**. Veja os Capítulos 1 e 3, o Apêndice A e a Parte I.")
+        found = self.check()
+        for mention in ('"Capítulos 1 e 3"', '"Apêndice A"', '"Parte I"'):
+            self.assertTrue(any(mention + " is not a link" in line for line in found), mention)
+
+    def test_a_range_of_chapters_and_the_title_of_a_page_are_not_mentions(self):
+        self.assertIn("*Capítulos 1 a 3", PART)
+        self.assertIn("# Parte I: O começo", PART)
+        self.assertEqual(self.check(), [])
+
+    def test_a_link_to_a_section_with_no_fixed_id(self):
+        self.swap("ch01-comando.md", "## O laço {#laco}", "## O laço")
+        self.assertProblem("the link to #laco points to a section with no fixed id", "docs/src/ch01-comando.md:13:")
+
+    def test_a_link_to_a_section_of_another_page_with_no_fixed_id(self):
+        self.swap("projeto.md", "## O caminho {#caminho}", "## O caminho")
+        self.assertProblem("the link to projeto.md#caminho points to a section with no fixed id", "docs/src/glossario.md:9:")
+
+    def test_a_link_to_a_page_that_does_not_exist(self):
+        self.swap("ch02-enums.md", "se chama **variante**.", "se chama **variante**. Veja [as structs](ch08-structs.md).")
+        self.assertProblem("the link to ch08-structs.md points to a page that does not exist", "docs/src/ch02-enums.md:13:")
+
+    def test_a_link_to_another_site_is_left_alone(self):
+        self.swap("ch02-enums.md", "se chama **variante**.", "se chama **variante**. Veja [o site](https://example.com/a#b).")
+        self.assertEqual(self.check(), [])
+
+
+class Programs(Small):
+    def test_a_program_that_uses_io_without_its_import(self):
+        self.swap("ch01-comando.md", "import std.io;\n\n", "")
+        self.assertProblem("the program uses `io.` without `import std.io;`", "docs/src/ch01-comando.md:17:")
+
+    def test_a_piece_of_a_program_needs_no_import(self):
+        self.swap("ch02-enums.md", "    Mode mode = 7;", '    io.println("{}", 7);')
+        self.assertEqual(self.check(), [])
+
+    def test_a_refused_program_without_the_message_of_the_compiler(self):
+        start = CONCEPT.index("```console\nerror[E0201]")
+        end = CONCEPT.index("**Gera trap**")
+        self.pages["ch02-enums.md"] = CONCEPT[:start] + CONCEPT[end:]
+        self.assertProblem('"Não compila" without the message of the compiler after it', "docs/src/ch02-enums.md:17:")
+
+    def test_a_trap_without_the_trap(self):
+        self.swap("ch02-enums.md", "trap: overflow at level.grz:5", "0")
+        self.assertProblem('"Gera trap" without the trap after it', "docs/src/ch02-enums.md:28:")
+
+
+class RetiredWords(Small):
+    def test_a_retired_word_in_a_revised_page(self):
+        self.swap("ch02-enums.md", "se chama **variante**.", "se chama **variante**. Uma janela mostra as outras.")
+        self.assertProblem('"janela" is a word the book no longer uses: it says "slice"', "docs/src/ch02-enums.md:13:")
+
+    def test_a_retired_word_in_a_page_that_shows_it_while_a_chapter_uses_it(self):
+        self.swap("glossario.md", "| **saída de sinal** |",
+                  "| **instrumento** | O nome antigo do aparelho. | [O projeto do livro](projeto.md#caminho) |\n| **saída de sinal** |")
+        self.assertIn("instrumento", OLDER)
+        self.assertEqual(self.check(), [])
+
+    def test_an_older_name_still_explained_when_no_page_uses_it(self):
+        self.swap("glossario.md", "| **saída de sinal** |",
+                  "| **instrumento** | O nome antigo do aparelho. | [O projeto do livro](projeto.md#caminho) |\n| **saída de sinal** |")
+        self.swap("ch03-servidor.md", "O instrumento do Capítulo 1", "O programa do Capítulo 1")
+        self.assertProblem('"instrumento" is still explained here, and no other page uses it any more', "docs/src/glossario.md:10:")
+
+    def test_another_sense_of_a_retired_word(self):
+        self.swap("ch02-enums.md", "se chama **variante**.", "se chama **variante**. Abra outra janela do terminal.")
+        self.swap_sheet('presents = ["variante"]', 'presents = ["variante"]\nother_senses = ["janela"]')
+        self.assertEqual(self.check(), [])
+
+
+class PagesAgainstTheSheet(Small):
+    def test_a_term_that_is_not_in_the_table_of_its_part(self):
+        self.swap("parte-1.md", "| **variante** | Cada possibilidade de um `enum`. | [Capítulo 2](ch02-enums.md) |\n", "")
+        self.assertProblem('the term "variante", of Chapter 2, is not in the table of the terms of the part', "docs/src/parte-1.md:7:")
+
+    def test_a_term_that_is_not_in_the_glossary(self):
+        self.swap("glossario.md", "| **variante** | Cada possibilidade de um `enum`. | [Capítulo 2](ch02-enums.md) |\n", "")
+        self.assertProblem('the term "variante", of Chapter 2, is not in the glossary', "docs/src/glossario.md:1:")
+
+    def test_a_meaning_that_differs_between_the_part_and_the_glossary(self):
+        self.swap("glossario.md", "| **variante** | Cada possibilidade de um `enum`. |", "| **variante** | Uma possibilidade. |")
+        self.assertProblem('"variante" does not say what the page of its part says (parte-1.md:10)', "docs/src/glossario.md:21:")
+
+    def test_a_term_of_a_part_that_no_chapter_presents(self):
+        self.swap("parte-1.md", "| **variante** |", "| **enum** | Um tipo com variantes. | [Capítulo 2](ch02-enums.md) |\n| **variante** |")
+        self.assertProblem('the term "enum" is not presented by a chapter of this part in the sheet', "docs/src/parte-1.md:10:")
+
+    def test_a_term_of_the_language_that_is_in_no_part(self):
+        self.swap("glossario.md", "| **variante** |", "| **struct** | Um tipo com campos. | [Capítulo 2](ch02-enums.md) |\n| **variante** |")
+        self.assertProblem('the term "struct" is in the glossary and in the table of no part', "docs/src/glossario.md:21:")
+
+    def test_a_program_of_the_page_of_the_project_that_is_not_the_one_of_the_sheet(self):
+        self.swap("projeto.md", "`probe.grz`: os comandos", "`parser.grz`: os comandos")
+        self.assertProblem("the program `probe.grz` of Chapter 1 is not in its row", "docs/src/projeto.md:7:")
+
+    def test_a_piece_that_is_not_the_one_of_the_sheet(self):
+        self.swap("projeto.md", "| [1](ch01-comando.md) | Aparelho |", "| [1](ch01-comando.md) | Condutor |")
+        self.assertProblem('the row of Chapter 1 says "Condutor", and the sheet says aparelho', "docs/src/projeto.md:7:")
+
+    def test_a_study_that_the_page_says_goes_on(self):
+        self.swap("projeto.md", "o servidor de comandos | Estudo |", "o servidor de comandos | Sim |")
+        self.assertProblem('the row of Chapter 3 does not say "Estudo", and the sheet says its program is a study', "docs/src/projeto.md:8:")
+
+    def test_a_program_that_goes_on_without_the_link_to_where(self):
+        self.swap("projeto.md", "Sim, até o [Capítulo 3](ch03-servidor.md)", "Sim")
+        self.assertProblem("the row of Chapter 1 does not link to Chapter 3, where the sheet says its code goes", "docs/src/projeto.md:7:")
+
+    def test_the_table_of_the_practices_is_found_among_the_tables_of_its_section(self):
+        self.swap("projeto.md", "| Capítulo | Peça |", "| Parte | Fase |\n| --- | --- |\n| [Parte I: O começo](parte-1.md) | O começo |\n\n| Capítulo | Peça |")
+        self.assertEqual(self.check(), [])
+
+    def test_a_page_of_the_project_without_its_tables(self):
+        self.swap("projeto.md", "## O caminho {#caminho}", "## O caminho {#percurso}")
+        self.swap("projeto.md", "## Os comandos {#comandos}", "## Os comandos {#lista}")
+        self.swap("glossario.md", "projeto.md#caminho", "projeto.md#percurso")
+        found = self.check()
+        self.assertTrue(any("the page has no table of the practices" in line for line in found), found)
+        self.assertTrue(any("the page has no table of the commands" in line for line in found), found)
+
+    def test_a_practice_of_the_sheet_without_its_row(self):
+        self.swap("projeto.md", "| [3](ch03-servidor.md) | Aparelho | `server`: o servidor de comandos | Estudo |\n", "")
+        self.assertProblem("Chapter 3 has programs in the sheet and no row in the table of the practices", "docs/src/projeto.md:5:")
+
+    def test_a_row_of_a_chapter_with_no_program_in_the_sheet(self):
+        self.swap("projeto.md", "| [3](ch03-servidor.md) | Aparelho |", "| [2](ch02-enums.md) | Aparelho |")
+        self.assertProblem("the row of Chapter 2 has no program in the sheet", "docs/src/projeto.md:8:")
+
+    def test_a_command_of_the_sheet_that_the_page_does_not_show(self):
+        self.swap("projeto.md", "`on` e `off`", "`on` e `toggle`")
+        self.assertProblem("the command `off` of Chapter 1 is not in its row", "docs/src/projeto.md:14:")
+
+    def test_commands_of_the_sheet_without_a_row(self):
+        self.swap_sheet('programs = [{ name = "server", piece = "aparelho", study = true }]',
+                        'programs = [{ name = "server", piece = "aparelho", study = true }]\ncommands = ["get"]')
+        self.assertProblem("Chapter 3 has commands in the sheet and no row in the table of the commands", "docs/src/projeto.md:12:")
+
+    def test_a_row_of_commands_of_a_chapter_with_none_in_the_sheet(self):
+        self.swap("projeto.md", "| [1](ch01-comando.md) | Controla a saída de sinal |", "| [1](ch01-comando.md) e [2](ch02-enums.md) | Controla a saída de sinal |")
+        self.assertProblem("the row names Chapter 2, which has no commands in the sheet", "docs/src/projeto.md:14:")
+
+
+class Show(Small):
+    def test_what_the_other_chapters_say_of_a_chapter(self):
+        self.write()
+        book, _ = continuity.load(self.docs)
+        text = continuity.show(book, 2)
+        self.assertIn("Chapter 2: Enums (concept, Parte I: O começo), revised", text)
+        self.assertIn("assumes: Chapter 1", text)
+        self.assertIn("presents: variante", text)
+        self.assertIn("Chapter 1 promises: explains the enum of the practice", text)
+        self.assertIn("the commands of the device at its end: on, off (Chapter 1)", text)
+
+    def test_the_code_that_comes_to_a_chapter(self):
+        self.write()
+        book, _ = continuity.load(self.docs)
+        text = continuity.show(book, 3)
+        self.assertIn("not revised", text)
+        self.assertIn("the code of probe.grz, of Chapter 1, comes here", text)
+        self.assertIn("assumes: Chapter 1", text)
+
+    def test_a_chapter_that_does_not_exist(self):
+        code, out = self.run_command("show", "7")
+        self.assertEqual(code, 1)
+        self.assertIn("the book has no Chapter 7", out)
+
+    def test_the_command_prints_the_chapter(self):
+        code, out = self.run_command("show", "2")
+        self.assertEqual(code, 0)
+        self.assertIn("Chapter 2: Enums", out)
+
+
+class TheBookItself(unittest.TestCase):
+    def test_the_sheet_of_the_book_parses(self):
+        book, problems = continuity.load(continuity.DOCS)
+        self.assertEqual([str(problem) for problem in problems], [])
+        self.assertEqual(len(book.chapters), 35)
+
+
+if __name__ == "__main__":
+    unittest.main()

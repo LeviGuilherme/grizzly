@@ -29,7 +29,7 @@ flowchart LR
 | [Editor Support](docs/architecture/editors.md) | The TextMate and Tree-sitter grammars, the VS Code extension with its language client, the book's highlighter and the skill for writing Grizzly. |
 | [Performance Suite and Stage Evaluation](docs/architecture/benchmarks.md) | The programs that measure Grizzly against C, C++, Rust, Go and Blood, the safety set, and the runners that build, check, time and classify them. |
 | [Targets](docs/architecture/targets.md) | What a program is compiled for: the computer, the ESP32-S3 or the ATmega328P, and how a program for a chip is built and run. |
-| [The Book](docs/architecture/book.md) | The mdBook that defines the language, its translations, the specification and the grammar check. |
+| [The Book](docs/architecture/book.md) | The mdBook that defines the language, its translations, the specification and the checks of its pages. |
 | [Tools](docs/architecture/tools.md) | The commands around the compiler that read its diagnostics, its names and its documentation comments - JSON, help, fix, watch, doc and the language server - and the fuzzing search of grizzly test. |
 <!-- architecture-docs:subsystems:end -->
 
@@ -38,6 +38,7 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0075](docs/adr/0075-the-book-has-parts-with-a-page-each-and-a-page-says-where-th.md) | The book has parts with a page each, and a page says where the reader is | accepted | v0.8.0 | 2026-12-30 |
 | [ADR-0070](docs/adr/0070-a-side-that-is-not-kept-is-not-in-the-program-and-a-template.md) | A side that is not kept is not in the program, and a template that looks at its type is written out for each use | accepted | v0.8.0 | 2026-12-30 |
 | [ADR-0069](docs/adr/0069-a-constant-is-computed-by-walking-the-typed-tree-and-the-c.md) | A constant is computed by walking the typed tree, and the C compiler holds the sizes | accepted | v0.8.0 | 2026-12-30 |
 | [ADR-0068](docs/adr/0068-a-function-of-the-library-says-what-holds-when-it-returns.md) | A function of the library says what holds when it returns | accepted | v0.8.0 | 2026-12-30 |

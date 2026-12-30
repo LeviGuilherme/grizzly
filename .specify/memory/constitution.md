@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: a6f3a7f96ac969354a87082379b2150642b92d5ec02574b4ca4987f5d6cbae46
-content-sha256: ae03de2603665ad4cf8a274c8fd0061e385a1316be66735e402d403646d4235b
+sources-sha256: 07db6d47cc2a97553e7177ddcbfcf1692cb61ada0422d5708f6241182ec3b479
+content-sha256: c86c644e4e1fc8968484ca7cc26f42e299a2ed922450d7edfa1bfad67de63d11
 -->
 # grizzly Constitution
 
@@ -240,6 +240,7 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0068: A function of the library says what holds when it returns (`docs/adr/0068-a-function-of-the-library-says-what-holds-when-it-returns.md`)
 - ADR-0069: A constant is computed by walking the typed tree, and the C compiler holds the sizes (`docs/adr/0069-a-constant-is-computed-by-walking-the-typed-tree-and-the-c.md`)
 - ADR-0070: A side that is not kept is not in the program, and a template that looks at its type is written out for each use (`docs/adr/0070-a-side-that-is-not-kept-is-not-in-the-program-and-a-template.md`)
+- ADR-0075: The book has parts with a page each, and a page says where the reader is (`docs/adr/0075-the-book-has-parts-with-a-page-each-and-a-page-says-where-th.md`)
 
 ## Governance
 
@@ -247,4 +248,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.42.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-30
+**Version**: 1.43.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-30

@@ -1,7 +1,8 @@
 name: Book
 
-# Checks every code block of the book against the grammar and builds the book
-# in every language. On a pull request it first translates the
+# Checks every code block of the book against the grammar and the pages
+# against the continuity sheet, and builds the book in every language. On a
+# pull request it first translates the
 # Portuguese text that is new or has changed and commits the updated catalogs
 # (docs/po), with the book's programs of every language (tests/book-<lang>),
 # to the pull request branch. A push to `main` or `dev` also
@@ -55,6 +56,11 @@ jobs:
         run: |
           python -m unittest docs/tools/test_spec.py
           python docs/tools/spec.py check
+
+      - name: Check the pages against the continuity sheet
+        run: |
+          python -m unittest docs/tools/test_book.py docs/tools/test_continuity.py
+          python docs/tools/continuity.py check
 
       - name: Cache mdbook tools
         id: tools

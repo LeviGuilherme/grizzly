@@ -65,7 +65,7 @@ Os capítulos de número ímpar são as práticas, e cada prática escreve um pr
 | [13](ch13-modulos-pratica.md) | Aparelho | A pasta `probe`: os arquivos soltos viram os módulos de um programa só | Estudo |
 | [15](ch15-registry.md) | Condutor | `registry.grz`: o registro das ferramentas que o modelo pode pedir, com o limite de chamadas de cada uma | Estudo |
 | [17](ch17-generic-queue.md) | Protocolo | A pasta `wire`: a fila escrita uma vez, para qualquer tipo e qualquer capacidade | Sim, até o [Capítulo 33](ch33-biblioteca.md) |
-| [19](ch19-testes-pratica.md) | Protocolo | Os testes da fila: a ordem dos elementos, a fila cheia e a volta ao começo do array | Sim: vão com a fila para a biblioteca |
+| [19](ch19-testes-pratica.md) | Protocolo | Os testes da fila do `wire`: a ordem dos elementos, a fila cheia e a volta ao começo do array | Sim: vão com a fila para a biblioteca do [Capítulo 33](ch33-biblioteca.md) |
 | [21](ch21-hex-dump.md) | Condutor | `hex-dump.grz`: uma ferramenta que mostra os bytes exatos de um arquivo | Sim: o condutor a oferece ao modelo no [Capítulo 27](ch27-counter-server.md) |
 | [23](ch23-task-graph.md) | Condutor | `task-graph.grz`: o plano de um teste de bancada, com passos que esperam por outros | Estudo |
 | [25](ch25-sensor-pipeline.md) | Aparelho | `sensor-pipeline.grz`: medir em vários pontos ao mesmo tempo, com uma tarefa para cada sensor | Estudo |

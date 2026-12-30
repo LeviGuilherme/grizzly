@@ -23507,10 +23507,6 @@ msgid "[19](ch19-testes-pratica.md)"
 msgstr ""
 
 #: src/projeto.md
-msgid "Sim: vão com a fila para a biblioteca"
-msgstr ""
-
-#: src/projeto.md
 msgid "[21](ch21-hex-dump.md)"
 msgstr ""
 
@@ -25159,10 +25155,6 @@ msgid "A pasta `wire`: a fila escrita uma vez, para qualquer tipo e qualquer cap
 msgstr ""
 
 #: src/projeto.md
-msgid "Os testes da fila: a ordem dos elementos, a fila cheia e a volta ao começo do array"
-msgstr ""
-
-#: src/projeto.md
 msgid "`hex-dump.grz`: uma ferramenta que mostra os bytes exatos de um arquivo"
 msgstr ""
 
@@ -25216,4 +25208,12 @@ msgstr ""
 
 #: src/parte-5.md src/glossario.md
 msgid "Um temporizador do chip que o programa precisa alimentar de tempos em tempos. Se o programa travar, o temporizador chega ao fim e o chip reinicia."
+msgstr ""
+
+#: src/projeto.md
+msgid "Os testes da fila do `wire`: a ordem dos elementos, a fila cheia e a volta ao começo do array"
+msgstr ""
+
+#: src/projeto.md
+msgid "Sim: vão com a fila para a biblioteca do [Capítulo 33](ch33-biblioteca.md)"
 msgstr ""
