@@ -3,8 +3,8 @@
 **Input**: `specs/038-at-compile-time/spec.md`, `plan.md` and `research.md`
 
 ## Phase 1: The book (M1)
-- [ ] T001 `docs/src/ch32-compilacao.md`: `switch`, the values of variants, `std.types`, `@named` and `@skip`, floating point, the steps (rules 2, 7, 14, 20, 21, 25)
-- [ ] T002 `docs/src/ch12-erros.md`, `ch30-baixo-nivel.md`, `ch31-heartbeat.md`, `ch33-biblioteca.md`, `ch34-comando.md` and Appendices A, C, D and E, where they differ from the rules
+- [x] T001 `docs/src/ch32-compilacao.md`: `switch`, the values of variants, `std.types`, `@named` and `@skip`, floating point, the steps (rules 2, 7, 14, 20, 21, 25)
+- [x] T002 `docs/src/ch12-erros.md`, `ch30-baixo-nivel.md`, `ch31-heartbeat.md`, `ch33-biblioteca.md`, `ch34-comando.md` and Appendices A, C, D and E, where they differ from the rules
 
 ## Phase 2: Conditions (M2)
 - [ ] T003 Keep the C and the time of every case of the suite, to compare (SC-003)

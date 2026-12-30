@@ -35,13 +35,14 @@ As cinco primeiras estão na própria gramática. A sexta é a única que fica f
 ```text
 // ---- a file
 module: item*
-item: attr* PUB? (decl | var_decl)
+item: attr* PUB? (decl | var_decl) | assert_decl
 decl: import_decl | struct_decl | enum_decl | interface_decl | extend_decl
     | type_decl | pool_decl | func_decl
 
 attr: ATTR ("(" [value ("," value)*] ")")?
 
 import_decl: "import" (NAME STRING "as" NAME | path ("as" NAME)?) (":" NAME ("," NAME)*)? ";"
+assert_decl: "assert" "(" expr ")" ";"
 type_decl: "type" NAME "=" type "in" range ";"
 pool_decl: "pool" NAME ":" type_name "[" (expr "]" | "]" "in" NAME ("." NAME)*) ";"
 
