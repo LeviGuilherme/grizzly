@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-30
 
-**Status**: Draft
+**Status**: Approved
 
 **Input**: The second of the six plans of stage 8 of the roadmap (`specs/037-boards/spec.md`), release v0.8.0:
 
@@ -32,7 +32,7 @@ Not in this plan: `heartbeat` on the ESP32-S3, which waits a second between beat
 
 ## Clarifications
 
-### Session 2026-12-30 (to be confirmed by the owner with the approval of the plan)
+### Session 2026-12-30 (confirmed by the owner with the approval of the plan)
 
 - Q: What can a program do with `T.variants`, whose variants have only a `name` in the book? → A: each one gains `value`, in an enum whose variants carry no data, so a program writes the name of a value and finds the value of a name. Without it the list serves only to be counted.
 - Q: Which attributes of a field does reflection read (FEAT-043)? → A: two, fixed by the language. `@named("temp_c")` gives `field.label`, which is `field.name` without it, and `@skip` gives `field.skip`. The library that writes the field decides what to do with them. A free text for each library, as the tags of Go, would let a wrong name pass in silence.
