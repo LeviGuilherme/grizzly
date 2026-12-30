@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-30
 
-**Status**: Draft
+**Status**: Approved
 
 **Input**: The first of the six plans of stage 8 of the roadmap (`specs/roteiro.md`), release v0.8.0:
 
@@ -43,7 +43,7 @@ Not in this plan: what the table of plans gives to the others. Until plan 3, `st
 
 ## Clarifications
 
-### To confirm with the approval of the plan
+### Session 2026-12-30 (confirmed by the owner with the approval of the plan)
 
 - Q: Where do the two target packages come from? → A: they come inside `grizzly`, as the standard library does. Only the C compiler of the chip and the emulator are downloaded, after a question, as `grizzly toolchain` does today. The sentence of Chapter 29 that says the package is downloaded changes. Packages written by others come in plan 3.
 - Q: Does `grizzly run` write to a board that is connected? → A: only when its port is named, `--port COM3`; without it, always the emulator. The book says the board goes first when there is one. Naming it avoids writing to the wrong device, and works the same in every machine.
