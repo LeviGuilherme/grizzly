@@ -99,7 +99,7 @@ As linhas recuadas com quatro espaços dentro de um comentário de documentaçã
 ```console
 $ grizzly test
 running 8 tests
-test wire.Queue (doc) ... ok
+  wire.Queue (doc) ... ok
 ...
 8 passed, 0 failed
 ```

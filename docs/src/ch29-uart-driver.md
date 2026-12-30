@@ -143,7 +143,7 @@ Ao assinar esta linha você garante duas coisas: que naquele endereço há uma p
 
 ### Uma referência numa variável
 
-Esta linha traz mais uma novidade. Até aqui, toda referência era criada com `&` e entregue na hora a uma função. `ref Uart serial` é uma variável local que guarda uma referência. Ela segue as regras de um parâmetro `ref`: enquanto estiver em uso, é o único caminho para alterar o valor.
+Quase todas as referências até aqui foram criadas com `&` e entregues na hora a uma função. `ref Uart serial` é uma variável local que guarda uma referência, como você viu no Capítulo 6. Ela segue as regras de um parâmetro `ref`: enquanto estiver em uso, é o único caminho para alterar o valor.
 
 A partir desta linha, `serial` é uma referência como qualquer outra, e tudo o que você fizer com ela é conferido.
 

@@ -914,7 +914,7 @@ O escalonador percebe que todas as tarefas de um grupo, e quem espera por elas, 
 
 A detecção é por grupo. Um grupo travado é encontrado mesmo que o resto do programa continue trabalhando. Se quem criou o grupo não está no `join`, a linha do trap é a que criou o grupo.
 
-O escalonador só acusa o que tem certeza de que não anda mais. Uma tarefa que ainda pode ser acordada por outra que roda, por um tempo ou por uma entrada não é um `deadlock`, e por isso alguns grupos travados só são encontrados quando o programa inteiro para. O caso mais comum é o de uma tarefa que espera uma trava.
+O escalonador só acusa o que tem certeza de que não anda mais. Uma tarefa que ainda pode ser acordada por outra que roda, por um tempo ou por uma entrada não é um `deadlock`, e por isso alguns grupos travados só são encontrados quando o programa inteiro para. O caso mais comum é o de uma tarefa que espera uma trava. Num microcontrolador o escalonador não procura grupos travados enquanto outras tarefas andam: o trap vem quando nenhuma tarefa pode mais andar.
 
 ### Testes com ordens controladas
 

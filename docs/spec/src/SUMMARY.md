@@ -19,6 +19,10 @@
 - [Targets](targets.md)
 - [`unsafe`](unsafe.md)
 - [Registers](registers.md)
+- [Bits and the form of a struct](bits.md)
+- [Tasks and interrupts on a chip](interrupts.md)
+- [Memory lent to the hardware](loans.md)
+- [What happens at a trap](traps.md)
 
 # While compiling
 

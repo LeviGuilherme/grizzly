@@ -6,7 +6,7 @@ version: v0.8.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-30T19:16:15'
-updated_at: '2026-12-30T20:28:49'
+updated_at: '2026-12-30T21:49:27'
 session_id: null
 tags: []
 supersedes: null
@@ -35,11 +35,17 @@ milestones:
   done_at: '2026-12-30'
   by: LeviGuilherme
 - name: Interrupts
-  done: false
+  done: true
+  done_at: '2026-12-30'
+  by: LeviGuilherme
 - name: Waits and lent memory
-  done: false
+  done: true
+  done_at: '2026-12-30'
+  by: LeviGuilherme
 - name: Traps
-  done: false
+  done: true
+  done_at: '2026-12-30'
+  by: LeviGuilherme
 - name: Docs and close
   done: false
 status_log:
@@ -60,6 +66,15 @@ status_log:
 - at: '2026-12-30T20:28:49'
   by: LeviGuilherme
   note: Milestone 'Tasks and time' completed
+- at: '2026-12-30T21:49:26'
+  by: LeviGuilherme
+  note: Milestone 'Interrupts' completed
+- at: '2026-12-30T21:49:26'
+  by: LeviGuilherme
+  note: Milestone 'Waits and lent memory' completed
+- at: '2026-12-30T21:49:27'
+  by: LeviGuilherme
+  note: Milestone 'Traps' completed
 ---
 
 The complete detail lives in `specs/039-chip-tasks/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
