@@ -102,11 +102,12 @@ jobs:
             *-windows) 7z x -y "$name" > /dev/null && 7z x -y "${name%.xz}" > /dev/null ;;
             *) tar -xJf "$name" ;;
           esac
+          # Where `grizzly toolchain` puts it.
+          mv qemu boards/esp32s3/qemu
           here=$PWD
           case ${{ matrix.target }} in *-windows) here=$(cygpath -m "$PWD") ;; esac
-          echo "QEMU=$here/qemu/bin/qemu-system-xtensa" >> "$GITHUB_ENV"
+          echo "QEMU=$here/boards/esp32s3/qemu/bin/qemu-system-xtensa" >> "$GITHUB_ENV"
           echo "GRIZZLY_BOARDS=$here/boards" >> "$GITHUB_ENV"
-          echo "$here/qemu/bin" >> "$GITHUB_PATH"
       - name: The Clang that Grizzly installs, which knows the Uno
         if: runner.os != 'Windows'
         env:

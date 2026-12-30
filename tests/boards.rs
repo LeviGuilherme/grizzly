@@ -77,7 +77,8 @@ fn every_unsafe_is_listed_in_json() {
     assert_eq!(code, 0);
     let lines: Vec<&str> = out.lines().filter(|l| l.contains("\"unsafe\"")).collect();
     assert_eq!(lines.len(), 3, "{out}");
-    assert!(lines[1].contains("wire/src/lib.grz"), "{out}");
+    let file = lines[1].replace("\\\\", "/");
+    assert!(file.contains("wire/src/lib.grz"), "{out}");
     assert!(lines[1].contains("\"line\":6"), "{out}");
 }
 
