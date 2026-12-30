@@ -70,6 +70,7 @@ static inline __attribute__((unused)) void grz_every_stack_grows(void) {}
 #define GRZ_THREADS 512               /* the most threads of a program */
 #define GRZ_SEARCH_NS 20000LL         /* how long a thread looks before it rests */
 #define GRZ_KEEP_NS 5000LL            /* how long a thread stays on one task before its only other one is taken */
+#define GRZ_CLOCK_LOOKS 16            /* looks at a time that has not come for each reading of the clock */
 #define GRZ_CALLS_LEFT 8              /* at most one call in two to this power, while calls find nothing */
 #define GRZ_SLICE_NS 10000000LL       /* how long before others get a thread */
 #define GRZ_KEPT 256                  /* stacks kept for the next tasks */
@@ -378,6 +379,9 @@ typedef struct grz_worker {
     atomic_ullong looked_turn;
     atomic_llong looked_at;
     unsigned picks, random;
+    /* The last time a `select` read here, and the looks at a time after it. */
+    int64_t read_time;
+    unsigned time_looks;
     bool searches; /* counted in `grz_searching` */
     /* While it rests: under `grz_rest`. */
     struct grz_worker *rest_next, *rest_prev;
@@ -2402,6 +2406,8 @@ int grz_select(grz_case_t *cases, int n, bool has_default, bool *ok, const char 
         *ok = true;
         grz_chans_lock(cases, n);
         int found = -1;
+        bool stale = false;
+        (void)stale;
         for (int j = 0; j < n && found < 0; j++) {
             int k = (int)((from + (unsigned)j) % (unsigned)n);
             grz_case_t *c = &cases[k];
@@ -2419,7 +2425,23 @@ int grz_select(grz_case_t *cases, int n, bool has_default, bool *ok, const char 
                 break;
             }
             case GRZ_WAIT_TIME:
+#if defined(GRZ_CHOSEN)
                 if (grz_now() >= c->when) found = k;
+#else
+                /* A time that is far away, beside a channel that has a value
+                 * at each pass, would have the clock read at each one. The
+                 * last reading says that the time has come; that it has not,
+                 * only a new one does, taken once in some looks and always
+                 * before the task waits. */
+                {
+                    grz_worker_t *w = grz_me();
+                    if (w->read_time < c->when) {
+                        if (w->time_looks++ % GRZ_CLOCK_LOOKS == 0) w->read_time = grz_now();
+                        else stale = true;
+                    }
+                    if (w->read_time >= c->when) found = k;
+                }
+#endif
                 break;
             case GRZ_WAIT_STOPPED:
                 if (grz_told_to_stop()) found = k;
@@ -2438,6 +2460,16 @@ int grz_select(grz_case_t *cases, int n, bool has_default, bool *ok, const char 
 #endif
             }
         }
+#if !defined(GRZ_CHOSEN)
+        if (found < 0 && stale) {
+            int64_t now = grz_now();
+            grz_me()->read_time = now;
+            for (int j = 0; j < n && found < 0; j++) {
+                int k = (int)((from + (unsigned)j) % (unsigned)n);
+                if (cases[k].kind == GRZ_WAIT_TIME && now >= cases[k].when) found = k;
+            }
+        }
+#endif
         if (found < 0 && !has_default && grz_told_to_stop()) {
             /* What would wait does not: a channel says that it is over, and a
              * time comes at once. */
@@ -2512,6 +2544,20 @@ int grz_select(grz_case_t *cases, int n, bool has_default, bool *ok, const char 
 }
 
 bool grz_chan_wait(grz_chan_t *c, void *value, bool send, const char *file, int line) {
+#if !defined(GRZ_CHOSEN)
+    /* Most times there is room or a value, or the other side is gone: that
+     * is answered here, and only what has to wait goes on as a `select` of
+     * one case. With chosen orders each step is one choice, made there. */
+    grz_lock(&c->lock);
+    if (grz_chan_move(c, value, send)) {
+        grz_chan_tell(c);
+        grz_unlock(&c->lock);
+        return true;
+    }
+    bool over = grz_no_more(c, send);
+    grz_unlock(&c->lock);
+    if (over) return false;
+#endif
     grz_case_t one = {.kind = send ? GRZ_WAIT_SEND : GRZ_WAIT_RECEIVE, .chan = c, .value = value};
     bool ok;
     grz_select(&one, 1, false, &ok, file, line);

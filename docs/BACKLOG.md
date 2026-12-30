@@ -2759,6 +2759,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Closed**: 2026-12-30, plan grizzly_the_two_boards
 - **Description**: u8, u16 and u32 convert to usize implicitly (IntTy::widens_to in src/types.rs), and Chapter 4 says the only implicit conversion is to a type that holds every value of the source. On the Arduino Uno usize has 16 bits (Chapter 30), so a u32 does not always fit there. Decide before the Uno target (FEAT-040 and IMP-008): the conversion is checked and traps on that target, or it must be written there. The book, the checker and the runtime then follow the decision.
 
+### IMP-109: A channel operation that does not wait takes a short path
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-30
+- **Plan**: grizzly_a_channel_operation_that_does_not_wait_takes_a_short_path
+- **Closed**: 2026-12-30, plan grizzly_a_channel_operation_that_does_not_wait_takes_a_short_path: grz_chan_wait answers under the lock, GRZ_CLOCK_LOOKS; tests/etapa-7 p47
+- **Description**: Measured on 2026-12-29, after IMP-108. On hosted runners Blood is ahead in counter_server (0.152 s against 0.169 s on an AMD EPYC 9V74, 0.227 s against 0.245 s on an Intel Xeon 8573C) and in task_workers on the Xeon (0.375 s against 0.395 s). Samples of counter_server on an Intel Xeon: 24% in grz_select, 6% reading the clock, 11% in the lock of the output. A send or a receive alone went through grz_select as a select of one case, about 220 instructions for an operation that most times finds room or a value at once; and a select with a case of time read the clock at each pass, half of the times before it looked at the channel, for a time a second or an hour away. Change, in src/rt/grz_sched.c: grz_chan_wait tries the operation under the lock of the channel and answers when it is done or the other side is gone, and only what has to wait goes on to grz_select (not with chosen orders, where each step is one choice); each thread keeps the last time a select read, a time after it has not come by that reading, and the clock is read again once in 16 such looks and always before the task waits, so a time is never taken early. Here, the best of 10: counter_server 0.312 s to 0.284 s, task_workers 0.548 s to 0.474 s, sensor_pipeline 0.583 s to 0.478 s. Not closed: the lock of the output at each line, which the C library takes at each write.
+
 ### ADJ-033: Chapter 12 explains when a line of a file is not text
 - **Priority**: medium
 - **Status**: done
