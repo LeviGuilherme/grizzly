@@ -2971,6 +2971,7 @@ impl Checker<'_> {
                     Builtin::SysGrow => ("system_grow", Vec::new()),
                     Builtin::SysFree => ("system_free", Vec::new()),
                     Builtin::ProgramFile => ("program_file", Vec::new()),
+                    Builtin::MemAt => ("at_address", Vec::new()),
                     Builtin::Task(TaskFn::Send | TaskFn::Receive) => {
                         ("channel", vec![ParamMode::Value, ParamMode::Ref])
                     }

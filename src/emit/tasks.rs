@@ -380,7 +380,13 @@ impl FnEmitter<'_> {
         if self.sites.tests {
             self.line("GRZ_STEP();");
         }
+        let register = || format!("*(volatile {} *)({at})", c_type(self.sigs, ty));
         match op {
+            AtomicOp::Read => Some(self.temp(ty, &register())),
+            AtomicOp::Write => {
+                self.line(&format!("{} = {};", register(), vals[1]));
+                None
+            }
             AtomicOp::Get => {
                 Some(self.temp(ty, &format!("__atomic_load_n({at}, __ATOMIC_SEQ_CST)")))
             }

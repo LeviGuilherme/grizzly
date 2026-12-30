@@ -274,6 +274,7 @@ mod tests {
                     span,
                     cell: false,
                     promise: None,
+                    at: None,
                 })
                 .collect(),
             value: 0,

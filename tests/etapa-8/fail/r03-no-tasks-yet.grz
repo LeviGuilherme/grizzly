@@ -1,0 +1,10 @@
+// target: esp32s3
+// expect-error: E0305 @ 5
+import std.sync: Atomic;
+
+Atomic<u32> ticks = {};
+
+void main() {
+    while (true) {
+    }
+}

@@ -799,6 +799,9 @@ impl FnEmitter<'_> {
                     }
                     Builtin::PoolPlace | Builtin::PoolHeld => unreachable!("written above"),
                     Builtin::RuneLen => format!("grz_rune_len({})", vals[0]),
+                    Builtin::MemAt => {
+                        format!("(({})(uintptr_t){})", c_type(self.sigs, &e.ty), vals[0])
+                    }
                     Builtin::MemPoolNumber => "grz_pool_number()".into(),
                     Builtin::MemPad => format!("grz_pad({}, {})", vals[0], vals[1]),
                     Builtin::SysAlloc => format!("grz_sys_alloc({}, {})", vals[0], vals[1]),

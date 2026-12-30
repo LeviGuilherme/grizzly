@@ -489,6 +489,7 @@ impl Checker<'_> {
                 Ty::Struct(s) if sigs.structs[s.0].kept.is_some() || sigs.structs[s.0].handle => {
                     return Some((None, ty.clone()))
                 }
+                Ty::Struct(_) if sigs.register(ty).is_some() => return Some((None, ty.clone())),
                 Ty::Array(t, _) => return inside(sigs, t, seen),
                 Ty::Struct(s) if !sigs.structs[s.0].zero => {
                     (&sigs.structs[s.0].name, &sigs.structs[s.0].fields)
@@ -646,7 +647,8 @@ impl Checker<'_> {
             Ty::Array(t, _) => self.zero_private_in(t, seen),
             Ty::Struct(sid) => {
                 let info = &self.sigs.structs[sid.0];
-                if info.zero || seen.contains(sid) {
+                // A register has no zero for its own module either (E0212).
+                if info.zero || seen.contains(sid) || self.sigs.register(ty).is_some() {
                     return None;
                 }
                 seen.push(*sid);

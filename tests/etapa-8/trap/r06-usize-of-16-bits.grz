@@ -1,0 +1,11 @@
+// What does not fit in the `usize` of the chip is a trap, told by its place.
+// target: atmega328p
+// expect-trap: convert @ 8
+
+void main() {
+    u32 at = 70_000;
+    while (at < 70_001) {
+        usize n = usize(at);
+        at += u32(n);
+    }
+}

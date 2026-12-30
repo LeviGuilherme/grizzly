@@ -3,26 +3,26 @@
 **Input**: `specs/037-boards/spec.md`, `plan.md` and `research.md`
 
 ## Phase 1: Toolchains (M1)
-- [ ] T001 Keep the C of every case of the suite, to compare (SC-004)
-- [ ] T002 `installer/toolchain/`: Espressif's Clang trimmed for the three systems, the AVR for Windows (R5), and the helpers of compiler-rt for both chips
+- [x] T001 Keep the C of every case of the suite, to compare (SC-004)
+- [x] T002 `installer/toolchain/`: Espressif's Clang trimmed for the three systems, the AVR for Windows (R5), and the helpers of compiler-rt for both chips
 - [ ] T003 The echo of R1 and R4 built and run by GitHub's runners on Linux, macOS and Windows, before anything is built on them
 - [ ] T004 `src/toolchain.rs`: `grizzly toolchain <target>` and the search of the emulators, with cases in `tests/toolchain.rs` (rule 22)
 
 ## Phase 2: The book (M2)
-- [ ] T005 `docs/src/ch29-uart-driver.md`: `unsafe = true`, where the target package comes from, `--port` (rules 1, 10, 20)
+- [x] T005 `docs/src/ch29-uart-driver.md`: `unsafe = true`, where the target package comes from, `--port` (rules 1, 10, 20)
 - [ ] T006 `docs/src/ch04-conceitos-comuns.md`, `ch30-baixo-nivel.md`, `ch34-comando.md` and Appendices A, C, D and E, where they differ from the rules (rules 2 to 22)
 
 ## Phase 3: Targets (M3)
-- [ ] T007 Cases of rules 1 to 6, seen failing; the directive `// target:` in `tests/suite.rs` and `tests/README.md`
-- [ ] T008 `src/target/`, `src/project.rs`, `src/driver.rs`, `src/modules.rs`: the target, and what exists in it (rules 1 to 4)
-- [ ] T009 `src/types.rs`, `src/check/`, `src/bounds.rs`, `src/emit/`: `usize` of the target (rules 5 and 6, IMP-008, ADJ-015)
-- [ ] T010 `src/rt/grz_rt.h` divided in checks and system; the comparison with T001 (SC-004)
-- [ ] T011 `src/cache.rs`: the files of each target apart
+- [x] T007 Cases of rules 1 to 6, seen failing; the directive `// target:` in `tests/suite.rs` and `tests/README.md`
+- [x] T008 `src/target/`, `src/project.rs`, `src/driver.rs`, `src/modules.rs`: the target, and what exists in it (rules 1 to 4)
+- [x] T009 `src/types.rs`, `src/check/`, `src/bounds.rs`, `src/emit/`: `usize` of the target (rules 5 and 6, IMP-008, ADJ-015)
+- [x] T010 `src/rt/grz_rt.h` divided in checks and system; the comparison with T001 (SC-004)
+- [x] T011 `src/cache.rs`: the files of each target apart
 
 ## Phase 4: Unsafe and registers (M4)
-- [ ] T012 Cases of rules 7 to 16, seen failing
-- [ ] T013 `src/lexer.rs`, `src/parser.rs`, `src/ast.rs`, `src/check/`, `src/project.rs`: `unsafe`, `unsafe = true`, `check --unsafe` (rules 7 to 11)
-- [ ] T014 `src/std/hardware.grz`, `src/sigs/`, `src/emit/`: registers, `@at` and `hardware.at` (rules 12 to 16)
+- [x] T012 Cases of rules 7 to 16, seen failing
+- [x] T013 `src/lexer.rs`, `src/parser.rs`, `src/ast.rs`, `src/check/`, `src/project.rs`: `unsafe`, `unsafe = true`, `check --unsafe` (rules 7 to 11)
+- [x] T014 `src/std/hardware.grz`, `src/sigs/`, `src/emit/`: registers, `@at` and `hardware.at` (rules 12 to 16)
 
 ## Phase 5: ESP32-S3 (M5)
 - [ ] T015 `src/rt/boards/esp32s3/`: the start, the memory map with flash, the trap by the serial port (R1, R3, rules 19 and 21)

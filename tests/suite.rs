@@ -29,6 +29,8 @@ struct Expect {
     /// `expect-errors: N`: the compiler reports exactly N errors in all.
     error_count: Option<usize>,
     only_on: Option<String>,
+    /// `target`: the chips the case is for, instead of the computer.
+    targets: Vec<String>,
     args: Vec<String>,
     /// `args`: what the program receives, one argument per word; `""` is an
     /// empty one.
@@ -65,6 +67,8 @@ fn parse_directives(src: &str) -> Expect {
                 .collect();
         } else if let Some(v) = rest.strip_prefix("only-on:") {
             e.only_on = Some(v.trim().to_string());
+        } else if let Some(v) = rest.strip_prefix("target:") {
+            e.targets = v.split(',').map(|t| t.trim().to_string()).collect();
         } else if let Some(v) = rest.strip_prefix("expect-trap:") {
             e.trap = Some(v.trim().to_string());
         } else if let Some((v, kept)) = rest
@@ -263,8 +267,11 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
             "`expect-check` and `expect-no-check` belong to `pass` and `trap` cases".into(),
         );
     }
+    if !exp.targets.is_empty() {
+        return run_for_boards(bin, case, &exp);
+    }
     if case.kind == "fail" {
-        return run_fail(bin, case, &exp);
+        return run_fail(bin, case, &exp, &[]);
     }
     if case.kind == "test" {
         return run_test(bin, case, &exp);
@@ -347,27 +354,8 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
             return Err(format!("[{label}] the detectors reported:\n{stderr}"));
         }
         if case.kind == "trap" {
-            // `kind @ line` also says where.
-            let trap = exp.trap.clone().unwrap_or_default();
-            let (kind, line) = match trap.split_once('@') {
-                Some((kind, line)) => (kind.trim(), Some(format!(":{}", line.trim()))),
-                None => (trap.as_str(), None),
-            };
-            // A false `assert` stops like a trap, with its own first words.
-            let said = if kind == "assert" {
-                "assert failed at ".to_string()
-            } else {
-                format!("trap: {kind}")
-            };
-            let told = stderr.lines().any(|l| {
-                let place = line.as_ref().is_none_or(|n| l.trim_end().ends_with(n));
-                l.contains(&said) && place
-            });
-            if code != 101 || !told {
-                return Err(format!(
-                    "[{label}] expected trap `{trap}` (exit 101), got exit {code}\nstderr: {stderr}"
-                ));
-            }
+            told_trap(exp.trap.as_deref().unwrap_or_default(), code, &stderr)
+                .map_err(|e| format!("[{label}] {e}"))?;
         } else if let Some(want) = exp.exit {
             if code != want {
                 return Err(format!(
@@ -376,27 +364,7 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
             }
         }
         if let Some(lines) = &exp.stdout {
-            let mut want = lines.join("\n");
-            want.push('\n');
-            let got = stdout.replace("\r\n", "\n");
-            // A program that ends at a prompt leaves it without a newline,
-            // and the book shows that last line as the prompt and the empty
-            // answer: spaces and newlines at the very end do not count.
-            // Nor do the spaces at the end of a line, which the book cannot
-            // show.
-            let plain = |s: &str| -> Vec<String> {
-                let lines = s.trim_end().lines();
-                let mut lines: Vec<String> = lines.map(|l| l.trim_end().to_string()).collect();
-                if exp.any_order {
-                    lines.sort();
-                }
-                lines
-            };
-            if plain(&got) != plain(&want) {
-                return Err(format!(
-                    "[{label}] standard output differs\n--- expected\n{want}--- got\n{got}"
-                ));
-            }
+            same_lines(lines, &stdout, exp.any_order).map_err(|e| format!("[{label}] {e}"))?;
         }
         if let Some(lines) = &exp.stderr {
             // The release build keeps no error path: only its first line.
@@ -419,6 +387,107 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
         let _ = std::fs::remove_file(&exe);
         if !exp.files.is_empty() {
             let _ = std::fs::remove_dir_all(&folder);
+        }
+    }
+    Ok(())
+}
+
+/// Exit code 101 and the trap of `expect-trap`, `kind` or `kind @ line`.
+fn told_trap(trap: &str, code: i32, stderr: &str) -> Result<(), String> {
+    let (kind, line) = match trap.split_once('@') {
+        Some((kind, line)) => (kind.trim(), Some(format!(":{}", line.trim()))),
+        None => (trap, None),
+    };
+    // A false `assert` stops like a trap, with its own first words.
+    let said = if kind == "assert" {
+        "assert failed at ".to_string()
+    } else {
+        format!("trap: {kind}")
+    };
+    let told = stderr.lines().any(|l| {
+        let place = line.as_ref().is_none_or(|n| l.trim_end().ends_with(n));
+        l.contains(&said) && place
+    });
+    if code != 101 || !told {
+        return Err(format!(
+            "expected trap `{trap}` (exit 101), got exit {code}\nstderr: {stderr}"
+        ));
+    }
+    Ok(())
+}
+
+/// A program that ends at a prompt leaves it without a newline, and the book
+/// shows that last line as the prompt and the empty answer: spaces and
+/// newlines at the very end do not count. Nor do the spaces at the end of a
+/// line, which the book cannot show.
+fn same_lines(lines: &[String], stdout: &str, any_order: bool) -> Result<(), String> {
+    let want = lines.join("\n") + "\n";
+    let got = stdout.replace("\r\n", "\n");
+    let plain = |s: &str| -> Vec<String> {
+        let lines = s.trim_end().lines();
+        let mut lines: Vec<String> = lines.map(|l| l.trim_end().to_string()).collect();
+        if any_order {
+            lines.sort();
+        }
+        lines
+    };
+    if plain(&got) != plain(&want) {
+        return Err(format!(
+            "standard output differs\n--- expected\n{want}--- got\n{got}"
+        ));
+    }
+    Ok(())
+}
+
+/// Whether the toolchain of a chip is here. The `Boards` workflow, which has
+/// them all, sets `GRIZZLY_BOARDS_REQUIRED=1`.
+fn has_board(target: &str) -> bool {
+    std::env::var_os("GRIZZLY_BOARDS_REQUIRED").is_some()
+        || std::env::var_os("GRIZZLY_BOARDS").is_some_and(|d| Path::new(&d).join(target).is_dir())
+}
+
+/// A case with `target`: a `fail/` one is refused for each chip, and the
+/// others run in its emulator, in both kinds of build. There `main` may end
+/// and `std.io` writes to the serial port (`GRIZZLY_BOARD_SUITE`). Without
+/// the toolchain of the chip the program is only checked.
+fn run_for_boards(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
+    for target in &exp.targets {
+        let options = ["--target", target.as_str()];
+        if case.kind == "fail" {
+            if !exp.only_build || has_board(target) {
+                run_fail(bin, case, exp, &options).map_err(|e| format!("[{target}] {e}"))?;
+            }
+            continue;
+        }
+        let ways: &[(&str, &[&str])] = match has_board(target) {
+            true => &[("run", &[]), ("run", &["--release"])],
+            false => &[("check", &[])],
+        };
+        for (command, more) in ways {
+            let label = format!("{target}, {command} {}", more.join(" "));
+            let out = Command::new(bin)
+                .arg(command)
+                .args(options)
+                .args(*more)
+                .arg(&case.path)
+                .env("GRIZZLY_BOARD_SUITE", "1")
+                .stdin(Stdio::null())
+                .output()
+                .map_err(|e| e.to_string())?;
+            let stdout = String::from_utf8_lossy(&out.stdout);
+            let stderr = String::from_utf8_lossy(&out.stderr);
+            let code = out.status.code().unwrap_or(-1);
+            let result = if *command == "run" && case.kind == "trap" {
+                told_trap(exp.trap.as_deref().unwrap_or_default(), code, &stderr)
+            } else if code != 0 {
+                Err(format!("exit {code}\n{stderr}"))
+            } else {
+                Ok(())
+            };
+            result.map_err(|e| format!("[{label}] {e}"))?;
+            if let (Some(lines), "run") = (&exp.stdout, *command) {
+                same_lines(lines, &stdout, false).map_err(|e| format!("[{label}] {e}"))?;
+            }
         }
     }
     Ok(())
@@ -698,14 +767,19 @@ fn run_test(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
 
 /// A program that `check` accepts and `build` refuses, with either kind of
 /// build: only the C compiler knows the size of a function.
-fn run_fail_in_build(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
+fn run_fail_in_build(
+    bin: &Path,
+    case: &Case,
+    exp: &Expect,
+    options: &[&str],
+) -> Result<(), String> {
     for (what, args, code) in [
         ("check", &[][..], 0),
         ("build", &[], 1),
         ("build", &["--release"], 1),
     ] {
         let mut cmd = Command::new(bin);
-        cmd.arg(what).args(args).arg(&case.path);
+        cmd.arg(what).args(options).args(args).arg(&case.path);
         if what == "build" {
             let name = format!("grizzly-suite-never-linked-{}", std::process::id());
             cmd.arg("-o").arg(std::env::temp_dir().join(name));
@@ -725,14 +799,15 @@ fn run_fail_in_build(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String
     Ok(())
 }
 
-fn run_fail(bin: &Path, case: &Case, exp: &Expect) -> Result<(), String> {
+fn run_fail(bin: &Path, case: &Case, exp: &Expect, options: &[&str]) -> Result<(), String> {
     if exp.only_build {
-        return run_fail_in_build(bin, case, exp);
+        return run_fail_in_build(bin, case, exp, options);
     }
     // A C compiler that does not exist: if it were called, the build would
     // fail with a different message.
     let out = Command::new(bin)
         .arg("build")
+        .args(options)
         .arg(&case.path)
         .arg("-o")
         .arg(std::env::temp_dir().join("grizzly-suite-never-built"))

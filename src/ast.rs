@@ -7,6 +7,19 @@ use crate::span::Span;
 pub struct Module {
     pub imports: Vec<Import>,
     pub items: Vec<Item>,
+    pub unsafes: Unsafes,
+}
+
+/// Every `unsafe` of a file (Chapter 30). The word changes nothing of the
+/// expression it signs, so it is not a part of the tree.
+#[derive(Debug, Clone, Default)]
+pub struct Unsafes {
+    /// The word, and the expression after it.
+    pub signed: Vec<(Span, Span)>,
+    /// The word before a function, and the name of the function.
+    pub fns: Vec<(Span, Span)>,
+    /// The closures: a signature outside one does not reach its body.
+    pub closures: Vec<Span>,
 }
 
 #[derive(Debug, Clone)]
@@ -132,6 +145,8 @@ pub struct VariantDecl {
 #[derive(Debug, Clone)]
 pub struct FnDecl {
     pub is_pub: bool,
+    /// `unsafe` before the result: who calls it signs the call (Chapter 30).
+    pub is_unsafe: bool,
     pub ret: TypeExpr,
     pub name: String,
     pub name_span: Span,
@@ -189,6 +204,8 @@ pub struct Attr {
     pub name: String,
     /// The argument when it is one name, as `bounds` in `@trap(bounds)`.
     pub arg: Option<(String, Span)>,
+    /// The argument when it is one number, as in `@at(0x14)`.
+    pub number: Option<(u128, Span)>,
     /// The arguments when they are names separated by commas, as
     /// `data, count` in `@sequence(data, count)`. A name of another module
     /// has its module, `sched.Tasks`.

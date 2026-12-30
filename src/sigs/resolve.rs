@@ -267,6 +267,12 @@ pub fn resolve_type(
                 diags.push(d);
                 return Ty::Error;
             }
+            if !crate::types::is_unknown_len(n) {
+                if let Some(d) = sigs.too_long(&t, n, te.span) {
+                    diags.push(d);
+                    return Ty::Error;
+                }
+            }
             Ty::Array(Box::new(t), n)
         }
         TypeKind::Named(None, name) => {
@@ -779,6 +785,7 @@ pub(super) fn resolve_generic(
         if let Some(d) = sigs
             .linear_arg(ty, at)
             .or_else(|| sigs.atomic_arg(t, ty, at))
+            .or_else(|| sigs.register_arg(t, ty, at))
         {
             diags.push(d);
             return Ty::Error;

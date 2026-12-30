@@ -1,0 +1,19 @@
+// target: esp32s3, atmega328p
+// expect-error: E0205 @ 11
+// expect-errors: 1
+import std.hardware: ReadReg;
+
+struct Port {
+    @at(0x00) ReadReg<u8> status;
+}
+
+void clear(ref Port port) {
+    port.status.write(0);
+}
+
+void main() {
+    ref Port port = unsafe hardware.at(0x100);
+    clear(&port);
+    while (true) {
+    }
+}

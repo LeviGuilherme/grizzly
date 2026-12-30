@@ -46,6 +46,7 @@ pub struct Program {
 /// compiler (R9 of `specs/015-generics-and-collections`): `std.<name>`.
 pub const STD_MODULES: &[(&str, &str)] = &[
     ("closure", include_str!("std/closure.grz")),
+    ("hardware", include_str!("std/hardware.grz")),
     ("iter", include_str!("std/iter.grz")),
     ("rune", include_str!("std/rune.grz")),
     ("list", include_str!("std/list.grz")),

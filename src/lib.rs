@@ -47,6 +47,7 @@ pub mod patterns;
 pub mod pools;
 pub mod project;
 pub mod sha256;
+pub mod signed;
 pub mod sigs;
 pub mod span;
 pub mod stacks;

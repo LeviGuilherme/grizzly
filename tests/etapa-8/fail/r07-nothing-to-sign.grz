@@ -1,0 +1,11 @@
+// expect-error: E0801 @ 9
+// expect-errors: 1
+
+u32 chosen() {
+    return 4;
+}
+
+void main() {
+    u32 n = unsafe chosen();
+    assert(n == 4);
+}

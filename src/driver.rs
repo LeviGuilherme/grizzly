@@ -21,10 +21,11 @@ use toolchain::{CCompiler, Origin};
 
 const USAGE: &str = "\
 usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
-                         [--format json] [--watch]
+                         [--format json] [--watch] [--target <name>]
        grizzly build [file.grz | folder] --stacks
        grizzly run [file.grz | folder] [argument]... [-- <argument>...]
-       grizzly check [file.grz | folder] --temps, traps
+       grizzly run [file.grz | folder] --port <name>
+       grizzly check [file.grz | folder] --traps | --unsafe
        grizzly check [file.grz | folder] --docs [--deny-warnings]
        grizzly fix [file.grz | folder] [--dry-run]
        grizzly doc [folder] [--list] [--open]
@@ -39,7 +40,7 @@ usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
        grizzly remove <name>
        grizzly update [name]...
        grizzly vendor
-       grizzly toolchain
+       grizzly toolchain [esp32s3 | atmega328p]
        grizzly help [command | error code]
 
 Without a file or a folder, a command acts on the package of the current
@@ -51,9 +52,11 @@ commands:
            stack calculated for each task and for main
   run      compile and run the program, with the arguments after the file or
            folder; every argument after -- goes to the program as it is, an
-           option too
+           option too; for a chip, in its emulator, or in the board at the
+           serial port that --port names
   check    check the program without generating C; --traps lists the places
-           where it can still stop with a trap; --docs warns about public
+           where it can still stop with a trap; --unsafe lists each unsafe
+           of the program and of its dependencies; --docs warns about public
            items without documentation (W0001), an error with
            --deny-warnings
   doc      write the pages of the package's documentation, from its ///
@@ -82,7 +85,8 @@ commands:
            needs neither the network nor git
   toolchain
            download the Clang of this version into the installation, when it
-           is not there
+           is not there, or what a chip needs: its C compiler and, for the
+           ESP32-S3, its emulator
   help     explain a command, or an error code with an example of the error
            and of its fix
 
@@ -95,6 +99,10 @@ apply.
 
 --watch runs check, run or test again each time a file of the package or of
 a folder dependency is written.
+
+--target names what the program is for, instead of the target of
+grizzly.toml: host, which is the computer, esp32s3 or atmega328p, the chip of
+the Arduino Uno. The tests always run on the computer.
 
 --release compiles the C with optimization; every check stays on. Without it,
 the C is not optimized, so a debugger stops on every Grizzly line.
@@ -362,6 +370,7 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     let mut filter = None;
     let mut list = false;
     let mut traps = false;
+    let mut signed = false;
     let mut dry_run = false;
     let mut docs = false;
     let mut open = false;
@@ -418,6 +427,7 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
             },
             "--list" => list = true,
             "--traps" => traps = true,
+            "--unsafe" => signed = true,
             "--dry-run" => dry_run = true,
             "--docs" => docs = true,
             "--open" => open = true,
@@ -481,6 +491,9 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     }
     if traps && command != "check" {
         return usage_error("`--traps` goes with `check`");
+    }
+    if signed && command != "check" {
+        return usage_error("`--unsafe` goes with `check`");
     }
     if dry_run && command != "fix" {
         return usage_error("`--dry-run` goes with `fix`");
@@ -571,6 +584,9 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
             warn_left_out(&graph, &sources);
         }
         return code;
+    }
+    if signed {
+        return list_unsafe(&entry, &graph, for_tests);
     }
     if command == "fix" {
         return fix_command(&entry, &graph, for_tests, dry_run);
@@ -1126,6 +1142,88 @@ fn list_traps(entry: &Path, graph: &Graph, sources: &mut SourceMap, for_tests: b
     0
 }
 
+/// `grizzly check --unsafe` (Chapter 30): every `unsafe` of the program and
+/// of its dependencies. The ones of the standard library are the language's.
+fn list_unsafe(entry: &Path, graph: &Graph, for_tests: bool) -> i32 {
+    let mut sources = SourceMap::default();
+    match compile(entry, graph, &mut sources, Mode::Check, for_tests) {
+        Ok(_) => {}
+        Err(Failure::Diagnostics(d)) => return report(&d, &sources, entry),
+        Err(Failure::Io(msg)) => {
+            error_line(&msg);
+            return 1;
+        }
+    }
+    let mut sources = SourceMap::default();
+    let prog = match modules::load_package(entry, graph, &mut sources, &mut Diags::default()) {
+        Ok(p) => p,
+        Err(msg) => {
+            error_line(&msg);
+            return 1;
+        }
+    };
+    let marks = crate::signed::marks(&prog, &sources);
+    let line = |m: &crate::signed::Mark| sources.line_col(m.at.file, m.at.lo).0;
+    let name = |m: &crate::signed::Mark| {
+        let package = graph.packages.get(m.package).unwrap_or(graph.root());
+        package.name.clone()
+    };
+    // The files of a package, from the folder of its program.
+    let file = |m: &crate::signed::Mark| {
+        let display = &sources.file(m.at.file).display;
+        let package = graph.packages.get(m.package).unwrap_or(graph.root());
+        Path::new(display)
+            .strip_prefix(&package.src)
+            .map_or(display.clone(), |p| {
+                p.display().to_string().replace('\\', "/")
+            })
+    };
+    let expressions = marks.iter().filter(|m| !m.is_fn).count();
+    let mut packages: Vec<String> = marks.iter().map(name).collect();
+    packages.dedup();
+    if json_mode() {
+        for m in &marks {
+            emit_json(&Json::obj([
+                ("kind", Json::str("unsafe")),
+                ("package", Json::str(name(m))),
+                ("file", Json::str(sources.file(m.at.file).display.clone())),
+                ("line", Json::int(line(m))),
+                ("text", Json::str(m.text.clone())),
+            ]));
+        }
+        emit_json(&Json::obj([
+            ("kind", Json::str("signed")),
+            ("expressions", Json::int(expressions)),
+            ("packages", Json::int(packages.len())),
+        ]));
+        return 0;
+    }
+    let place = |m: &crate::signed::Mark| format!("{}:{}", file(m), line(m));
+    let width = marks
+        .iter()
+        .map(|m| place(m).chars().count())
+        .max()
+        .unwrap_or(0);
+    for package in &packages {
+        // The program's own come first, with no name before them.
+        if *package != graph.root().name {
+            outln!("{package}");
+        }
+        for m in marks.iter().filter(|m| name(m) == *package) {
+            outln!("{:<width$}   {}", place(m), m.text);
+        }
+        outln!();
+    }
+    let s = |n: usize| if n == 1 { "" } else { "s" };
+    outln!(
+        "{expressions} unsafe expression{} in {} package{}",
+        s(expressions),
+        packages.len(),
+        s(packages.len())
+    );
+    0
+}
+
 /// `grizzly help <code>` and `grizzly help <command>` (Chapter 34).
 fn help(topic: &str) -> i32 {
     if let Some(text) = crate::explain::explain(topic) {
@@ -1452,6 +1550,16 @@ fn compile_saving(
     let mut all = load_diags;
     all.extend(diags);
     diags = all.dedup();
+    // What the program signs, before the instances that check a template on
+    // its own are left out.
+    let others = diags.list.iter().any(|d| d.code != "E0210");
+    let allows = |package: usize| {
+        let package = graph.packages.get(package).unwrap_or(graph.root());
+        package.project.as_ref().is_none_or(|p| p.is_unsafe)
+    };
+    diags.extend(crate::signed::check(
+        &table, &program, &fns, sources, &allows, others,
+    ));
     // A result nobody uses (`E0210`) leaves the types right, so the rules of
     // ownership still run and their errors come in the same report
     // (Chapter 15).

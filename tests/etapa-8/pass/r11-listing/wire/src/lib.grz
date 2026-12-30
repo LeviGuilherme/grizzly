@@ -1,0 +1,15 @@
+//! A package with an `unsafe` function, which a dependent signs.
+
+/// Half of a number.
+///
+/// Who calls it signs that the number is even.
+pub unsafe u32 half(u32 n) {
+    return n / 2;
+}
+
+/// A quarter of a number, for any number.
+pub u32 quarter(u32 n) {
+    return unsafe half(
+        n / 2
+    );
+}

@@ -1,0 +1,11 @@
+// expect-error: E0305 @ 6
+import std.hardware: Reg;
+import std.io;
+
+struct Port {
+    Reg<u32> data;
+}
+
+void main() {
+    io.println("hi");
+}

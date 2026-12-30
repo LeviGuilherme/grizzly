@@ -1,0 +1,15 @@
+// expect-error: E0205 @ 13
+// expect-errors: 1
+
+unsafe u32 chosen(u32 n) {
+    return n;
+}
+
+u32 run(u32 fn(u32) work) {
+    return work(4);
+}
+
+void main() {
+    u32 n = run(chosen);
+    assert(n == 4);
+}

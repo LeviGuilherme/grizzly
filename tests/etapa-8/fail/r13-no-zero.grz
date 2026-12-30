@@ -1,0 +1,15 @@
+// target: esp32s3, atmega328p
+// expect-error: E0212 @ 11
+// expect-errors: 1
+import std.hardware: Reg;
+
+struct Port {
+    @at(0x00) Reg<u8> data;
+}
+
+void main() {
+    Port fake = {};
+    fake.data.write(1);
+    while (true) {
+    }
+}

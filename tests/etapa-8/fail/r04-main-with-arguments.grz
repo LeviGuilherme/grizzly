@@ -1,0 +1,9 @@
+// target: esp32s3
+// expect-error: E0305 @ 4
+
+void main(const str[] args) {
+    while (args.len == 0) {
+    }
+    while (true) {
+    }
+}

@@ -26,6 +26,7 @@ pub(super) fn is_mem_builtin(name: &str) -> bool {
             | "system_grow"
             | "system_free"
             | "program_file"
+            | "at_address"
     ) || TaskFn::from_name(name).is_some()
 }
 
@@ -76,6 +77,7 @@ pub(super) fn builtin_name(b: Builtin) -> &'static str {
         Builtin::SysGrow => "mem.system_grow",
         Builtin::SysFree => "mem.system_free",
         Builtin::ProgramFile => "mem.program_file",
+        Builtin::MemAt => "mem.at_address",
         Builtin::Task(_) => "mem.task",
     }
 }
@@ -739,6 +741,13 @@ impl Checker<'_> {
                     Box::new(Ty::Enum(crate::sigs::FS_ERROR)),
                 ),
             ),
+            "at_address" => {
+                let to = self.want.clone().unwrap_or(Ty::Error);
+                let params = [param("address", usize_ty, ParamMode::Value)];
+                let ret = Ty::Ref(Box::new(to.clone()), true);
+                let at = self.builtin(Builtin::MemAt, "mem.at_address", &params, ret, args, span);
+                return texpr(TExprKind::Deref(Box::new(at)), to, span);
+            }
             "drop_each" | "clear_each" | "slide_down" | "slide_up" => {
                 let b = match args {
                     [a] => self.expr(a, None),

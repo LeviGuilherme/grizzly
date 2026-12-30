@@ -1,0 +1,11 @@
+// `unsafe` turns no check off: the type of the argument is still wrong.
+// expect-error: E0205 @ 9
+
+unsafe u32 chosen(u32 n) {
+    return n;
+}
+
+void main() {
+    u32 n = unsafe chosen("four");
+    assert(n == 4);
+}

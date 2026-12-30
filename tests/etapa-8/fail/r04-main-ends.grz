@@ -1,0 +1,8 @@
+// target: esp32s3, atmega328p
+// expect-error: E0206 @ 5
+// expect-errors: 1
+
+void main() {
+    u8 n = 1;
+    _ = n;
+}

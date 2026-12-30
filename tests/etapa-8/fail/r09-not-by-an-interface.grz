@@ -1,0 +1,17 @@
+// expect-error: E0801 @ 9
+// expect-errors: 1
+
+interface Reader {
+    u8 next(const ref Self reader);
+}
+
+struct Port : Reader {
+    unsafe u8 next(const ref Self port) {
+        return 1;
+    }
+}
+
+void main() {
+    Port port = {};
+    assert(unsafe port.next() == 1);
+}

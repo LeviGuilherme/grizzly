@@ -1,0 +1,16 @@
+// The word outside the closure does not reach the call inside it, which runs
+// later, and has nothing to sign itself.
+// expect-error: E0801 @ 14
+
+unsafe u32 chosen(u32 n) {
+    return n;
+}
+
+u32 run(u32 fn(u32) work) {
+    return work(4);
+}
+
+void main() {
+    u32 n = unsafe run(x => chosen(x));
+    assert(n == 4);
+}

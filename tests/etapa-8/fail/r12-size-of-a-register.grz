@@ -1,0 +1,12 @@
+// target: esp32s3
+// expect-error: E0205 @ 6
+import std.hardware: Reg;
+
+struct Port {
+    @at(0x00) Reg<u64> data;
+}
+
+void main() {
+    while (true) {
+    }
+}

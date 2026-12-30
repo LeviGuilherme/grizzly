@@ -351,6 +351,9 @@ pub enum Builtin {
     /// `mem.program_file()`: the path of the file of the program, as a
     /// `str!fs.Error` (`src/rt/grz_exe.c`).
     ProgramFile,
+    /// `mem.at_address(address)`: a reference to what is at a number
+    /// (`hardware.at`, Chapter 29).
+    MemAt,
     /// A function of the runtime of tasks, for the library alone.
     Task(TaskFn),
 }
@@ -422,6 +425,10 @@ pub enum AtomicOp {
     /// Gives the value before; trap `overflow` when the new one does not fit.
     Add,
     Sub,
+    /// `Reg.read` and `Reg.write`: one access to the register that the
+    /// compiler of C neither drops nor moves (Chapter 29).
+    Read,
+    Write,
 }
 
 impl TaskFn {
@@ -452,6 +459,8 @@ impl TaskFn {
             "atomic_compare" => TaskFn::Atomic(AtomicOp::Compare),
             "atomic_add" => TaskFn::Atomic(AtomicOp::Add),
             "atomic_sub" => TaskFn::Atomic(AtomicOp::Sub),
+            "register_read" => TaskFn::Atomic(AtomicOp::Read),
+            "register_write" => TaskFn::Atomic(AtomicOp::Write),
             _ => return None,
         })
     }

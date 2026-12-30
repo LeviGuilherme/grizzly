@@ -1,0 +1,5 @@
+import wire: quarter;
+
+pub u32 two() {
+    return quarter(8);
+}

@@ -1,0 +1,11 @@
+// The list of `grizzly check --unsafe`, in `tests/boards.rs`, is of this
+// program.
+// expect-stdout:
+// 4 2
+import std.io;
+import wire;
+import other;
+
+void main() {
+    io.println("{} {}", unsafe wire.half(8), other.two());
+}

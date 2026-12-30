@@ -108,7 +108,8 @@ pub fn run(target: Target, elf: &Path, dir: &Path, port: Option<&str>) -> Result
 
 /// What the number that the program left says.
 fn ended(target: Target, program: &Elf, number: u32) -> End {
-    if number & 0xFF00 == 0x100 && !is_small(target) {
+    // The end of a case of the suite: no trap has this number.
+    if number & 0xFF00 == 0x100 {
         return End::Code((number & 0xFF) as i32);
     }
     if !is_small(target) {

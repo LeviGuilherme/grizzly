@@ -1,0 +1,15 @@
+// target: esp32s3
+// expect-error: E0503 @ 11
+import std.hardware: Reg;
+
+struct Port {
+    @at(0x00) Reg<u8> data;
+}
+
+void main() {
+    ref Port port = unsafe hardware.at(0x6000_0000);
+    Port copy = port;
+    copy.data.write(1);
+    while (true) {
+    }
+}

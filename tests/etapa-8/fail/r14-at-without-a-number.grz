@@ -1,0 +1,11 @@
+// expect-error: E0217 @ 5
+// expect-errors: 1
+
+struct Header {
+    @at u8 kind;
+}
+
+void main() {
+    Header header = {};
+    assert(header.kind == 0);
+}

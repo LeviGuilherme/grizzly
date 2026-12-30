@@ -1,0 +1,10 @@
+// target: atmega328p
+// expect-error: E0703 @ 5
+
+void main() {
+    u8[70_000] bytes = {};
+    while (bytes[0] == 0) {
+    }
+    while (true) {
+    }
+}

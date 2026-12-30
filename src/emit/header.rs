@@ -220,8 +220,23 @@ pub(super) fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut
                 define(sigs, &f.ty, done, out);
             }
             let _ = writeln!(out, "struct {name} {{");
-            for f in &info.fields {
-                let _ = writeln!(out, "    {} {};", c_type(sigs, &f.ty), c_ident(&f.name));
+            let field = |f: &crate::sigs::FieldInfo| {
+                format!("    {} {};", c_type(sigs, &f.ty), c_ident(&f.name))
+            };
+            match sigs.placed(info) {
+                Some(places) => {
+                    for (i, gap) in places {
+                        if gap > 0 {
+                            let _ = writeln!(out, "    char grz_gap_{i}[{gap}];");
+                        }
+                        let _ = writeln!(out, "{}", field(&info.fields[i]));
+                    }
+                }
+                None => {
+                    for f in &info.fields {
+                        let _ = writeln!(out, "{}", field(f));
+                    }
+                }
             }
             // C has no empty struct.
             if info.fields.is_empty() {

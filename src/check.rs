@@ -103,6 +103,7 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> (Vec<T
     // The contracts first: a call is checked against the contract of a
     // function declared after it.
     let mut diags = Diags::default();
+    crate::sigs::check_layouts(sigs, sources, &mut diags);
     let mut contracts: Vec<Option<TExpr>> = vec![None; sigs.fns.len()];
     let no_env = Env::default();
     // The functions of the instances of templates have their own contract:

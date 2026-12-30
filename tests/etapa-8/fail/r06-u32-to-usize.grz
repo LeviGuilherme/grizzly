@@ -1,0 +1,11 @@
+// target: atmega328p
+// expect-error: E0202 @ 6
+
+void main() {
+    u32 count = 3;
+    usize n = count;
+    while (n > 0) {
+    }
+    while (true) {
+    }
+}
