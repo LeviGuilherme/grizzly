@@ -915,6 +915,15 @@ static void grz_wake(bool sure) {
     grz_mutex_unlock(&grz_rest);
 }
 
+static int grz_knob(const char *name, int *at) {
+    if (*at < 0) {
+        const char *v = getenv(name);
+        *at = v ? atoi(v) : name[6] == 'S' && name[7] == 'P' && name[8] == 'I' ? 2000 : 1;
+    }
+    return *at;
+}
+static int grz_k_spin = -1, grz_k_split = -1;
+
 /* Puts a task that is off its thread where a thread will take it. */
 static void grz_enqueue(grz_sched_t *t, bool next) {
 #if defined(GRZ_CHOSEN)
@@ -931,7 +940,7 @@ static void grz_enqueue(grz_sched_t *t, bool next) {
     } else {
         grz_push(&w->queue, t);
     }
-    grz_wake(false);
+    grz_wake(grz_knob("GRZ_X_SPLIT", &grz_k_split) != 0);
 #endif
 }
 
@@ -1088,9 +1097,10 @@ static grz_sched_t *grz_steal(grz_worker_t *w, bool all) {
         if (o == w) continue;
         bool lent = atomic_load(&o->lent);
         size_t len = atomic_load(&o->queue.len);
-        if (!all && !lent && len < 2 && (len == 0 || !grz_stays(o))) continue;
+        bool split = grz_knob("GRZ_X_SPLIT", &grz_k_split) != 0;
+        if (!split && !all && !lent && len < 2 && (len == 0 || !grz_stays(o))) continue;
         grz_sched_t *t = grz_pop(&o->queue);
-        if (!t && lent && atomic_load(&o->slot)) t = atomic_exchange(&o->slot, NULL);
+        if (!t && (lent || split) && atomic_load(&o->slot)) t = atomic_exchange(&o->slot, NULL);
         if (t) return t;
     }
     return NULL;
@@ -2486,6 +2496,23 @@ int grz_select(grz_case_t *cases, int n, bool has_default, bool *ok, const char 
             grz_chans_unlock(cases, n);
             return found;
         }
+#if !defined(GRZ_CHOSEN)
+        {
+            /* PROTOTYPE: with nothing else to run on this thread and another
+             * thread awake, look again for a while before the task leaves. */
+            static _Thread_local int spun;
+            int most = grz_knob("GRZ_X_SPIN", &grz_k_spin);
+            grz_worker_t *me = grz_me();
+            if (most > 0 && spun < most && atomic_load(&grz_active) > 1 && !atomic_load(&me->slot)
+                && atomic_load(&me->queue.len) == 0) {
+                spun++;
+                grz_chans_unlock(cases, n);
+                for (int k = 0; k < 16; k++) grz_relax();
+                continue;
+            }
+            spun = 0;
+        }
+#endif
         atomic_store(&t->stoppable, true);
         atomic_store(&t->called, false);
         for (int k = 0; k < n; k++) {
