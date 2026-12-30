@@ -285,6 +285,7 @@ struct grz_task {
     int priority;
     grz_group_t *group;                 /* none for `main` */
     grz_sched_t *group_next, *group_prev; /* under the lock of the group */
+    size_t spare_size;                    /* its size, when its record may be kept */
     grz_group_t *groups;                /* the ones this task made */
     unsigned char *stack;               /* none before it runs */
 #if defined(GRZ_PACKED)
@@ -1781,10 +1782,39 @@ grz_group_t *grz_group_new(const char *file, int line) {
     return g;
 }
 
+/* Records of tasks that ended, kept for the next ones of the same size. */
+#define GRZ_SPARE_BYTES ((size_t)1 << 20)
+static grz_sched_t *grz_spare;
+static size_t grz_spare_size, grz_spare_count;
+static grz_lock_t grz_spare_lock;
+static grz_sched_t *grz_spare_take(size_t size) {
+    grz_lock(&grz_spare_lock);
+    grz_sched_t *t = grz_spare_size == size ? grz_spare : NULL;
+    if (t) {
+        grz_spare = t->group_next;
+        grz_spare_count--;
+    }
+    grz_unlock(&grz_spare_lock);
+    if (t) memset(t, 0, size);
+    return t;
+}
 static void grz_free_all(grz_sched_t *t) {
     while (t) {
         grz_sched_t *next = t->group_next;
-        free(t);
+        size_t size = t->spare_size;
+        bool kept = false;
+        if (size) {
+            grz_lock(&grz_spare_lock);
+            if (grz_spare_size != size && !grz_spare) grz_spare_size = size;
+            if (grz_spare_size == size && (grz_spare_count + 1) * size <= GRZ_SPARE_BYTES) {
+                t->group_next = grz_spare;
+                grz_spare = t;
+                grz_spare_count++;
+                kept = true;
+            }
+            grz_unlock(&grz_spare_lock);
+        }
+        if (!kept) free(t);
         t = next;
     }
 }
@@ -1842,9 +1872,12 @@ void grz_group_start(grz_group_t *g, void (*run)(void *), const void *env, size_
                      size_t given) {
     /* Its own and what it receives stay beside it. The stack comes when it
      * runs: most tasks start on the stack of one that ended. */
-    grz_sched_t *t = calloc(1, grz_task_size(size, align, given));
+    size_t all = grz_task_size(size, align, given);
+    grz_sched_t *t = grz_spare_take(all);
+    if (!t) t = calloc(1, all);
     if (!t) grz_sched_trap("stack", file, line);
     grz_task_set(t, g, run, env, size, align, priority, name, file, line, ends, given);
+    t->spare_size = all;
     grz_task_go(g, t);
 }
 
