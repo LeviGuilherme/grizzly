@@ -189,7 +189,9 @@ impl ConstEval<'_, '_> {
     /// The whole value of the constant `of`: a function may give it, or
     /// something in it.
     fn whole(&mut self, sigs: &mut Sigs, e: &ast::Expr, ty: &Ty, of: usize) -> Option<ConstVal> {
-        if !matches!(ty, Ty::Fn(_)) && asks::runs(sigs, self.module, e) {
+        // The constants of the library, as its tables of letters, call nothing.
+        let own = !sigs.modules[self.module].key.starts_with("std.");
+        if own && !matches!(ty, Ty::Fn(_)) && asks::runs(sigs, self.module, e) {
             return self.ask(sigs, e, ty, of);
         }
         let got = self.eval(sigs, e, ty, ArithMode::Checked);

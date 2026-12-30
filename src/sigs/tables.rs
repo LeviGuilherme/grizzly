@@ -20,7 +20,7 @@ pub struct FieldInfo {
     pub at: Option<(u64, Span)>,
     /// `@named("text")` and `@skip`, for who goes through the fields
     /// (Chapter 32).
-    pub label: Option<String>,
+    pub label: Option<Box<str>>,
     pub skip: bool,
 }
 
@@ -706,6 +706,8 @@ pub struct ModSigs {
     pub c_prefix: String,
     pub items: HashMap<String, ItemRef>,
     pub imports: HashMap<String, Target>,
+    /// Whether one of them is `options`.
+    pub options: bool,
     /// The items imported by name, as `Queue` in `import queue: Queue;`, and
     /// the module that declares each (Chapter 13).
     pub named: HashMap<String, usize>,

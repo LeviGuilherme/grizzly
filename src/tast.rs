@@ -28,7 +28,7 @@ pub struct Local {
     pub global: bool,
     /// Not a variable: a field or a variant of a type, in a `for` that is
     /// written out (Chapter 32).
-    pub part: Option<Part>,
+    pub part: Option<Box<Part>>,
 }
 
 /// What the name of a `for` over `T.fields` or `T.variants` is, in each copy.

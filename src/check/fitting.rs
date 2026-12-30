@@ -34,7 +34,11 @@ pub fn wrap_value(v: i128, it: IntTy) -> i128 {
 
 impl Checker<'_> {
     /// `options.name`, unless a variable has the name of the module.
+    #[inline]
     pub(super) fn option(&self, e: &Expr) -> Option<Result<Expr, Box<Diagnostic>>> {
+        if !self.sigs.modules[self.module].options {
+            return None;
+        }
         let ExprKind::Field(base, ..) = &e.kind else {
             return None;
         };

@@ -42,7 +42,19 @@ impl Sigs {
     /// `options.name`, where `options` is the module of the options: the
     /// value written in its place, or the error of a name that is not of one
     /// (Chapter 32).
+    #[inline]
     pub fn option(
+        &self,
+        module: usize,
+        e: &ast::Expr,
+    ) -> Option<Result<ast::Expr, Box<Diagnostic>>> {
+        if !self.modules[module].options {
+            return None;
+        }
+        self.option_named(module, e)
+    }
+
+    fn option_named(
         &self,
         module: usize,
         e: &ast::Expr,

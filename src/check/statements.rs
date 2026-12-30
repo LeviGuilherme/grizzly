@@ -103,13 +103,10 @@ impl Checker<'_> {
             format!("{base}_{n}")
         };
         *n += 1;
-        crate::names::record(
-            span,
-            crate::names::Def::Local {
-                decl: span,
-                ty: ty.clone(),
-            },
-        );
+        if crate::names::is_on() {
+            let ty = ty.clone();
+            crate::names::record(span, crate::names::Def::Local { decl: span, ty });
+        }
         self.locals.push(Local {
             name: name.to_string(),
             ty,

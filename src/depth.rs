@@ -11,6 +11,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use crate::changes::Found;
 use crate::check::work_of;
 use crate::diag::{Diagnostic, Diags};
+use crate::modules::Target;
 use crate::sigs::{ConstVal, Sigs};
 use crate::span::{SourceMap, Span};
 use crate::tast::*;
@@ -160,10 +161,15 @@ pub fn packed(sigs: &Sigs, fns: &[TFn]) -> bool {
 pub fn supervised(sigs: &Sigs, fns: &[TFn]) -> bool {
     let makes = |g: usize| of_tasks(sigs, g) == Some("supervised");
     let mut found = false;
-    if !sigs.modules.iter().any(|m| m.key == "std.task") {
+    let Some(tasks) = sigs.modules.iter().position(|m| m.key == "std.task") else {
         return false;
-    }
-    for f in fns.iter().filter(|f| !makes(f.id)) {
+    };
+    // Only a module that imports the library of tasks can name it.
+    let names = |f: usize| {
+        let mut all = sigs.modules[sigs.fns[f].module].imports.values();
+        all.any(|t| *t == Target::Module(tasks))
+    };
+    for f in fns.iter().filter(|f| !makes(f.id) && names(f.id)) {
         each_expr(&f.body, &mut |e| {
             if let TExprKind::Call(g, _) = &e.kind {
                 found |= makes(*g);

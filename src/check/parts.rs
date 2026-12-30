@@ -347,7 +347,7 @@ impl Checker<'_> {
             crate::names::Def::Part(span, part.of.clone(), part.variant),
         );
         let id = self.declare(name, Ty::Bool, false, span);
-        self.locals[id].part = Some(part);
+        self.locals[id].part = Some(Box::new(part));
     }
 
     fn part_shown(&self, ty: &Ty, i: usize) -> String {
@@ -536,7 +536,7 @@ impl Checker<'_> {
     }
 
     /// The part that the only argument of a call names.
-    fn part_given(&self, args: &[Expr]) -> Option<Part> {
+    fn part_given(&self, args: &[Expr]) -> Option<Box<Part>> {
         let ExprKind::Name(n) = &args.first()?.kind else {
             return None;
         };

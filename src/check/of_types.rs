@@ -77,6 +77,13 @@ impl Checker<'_> {
         fspan: Span,
         span: Span,
     ) -> Option<TExpr> {
+        let generic = matches!(base.kind, ExprKind::Generic(..));
+        let list = matches!(field, "fields" | "variants");
+        let word = generic || list || matches!(field, "size" | "align" | "name" | "kind");
+        // The name of a `for` over fields has words of its own.
+        if !word && self.copies.is_empty() && !crate::names::is_on() {
+            return None;
+        }
         if let ExprKind::Name(n) = &base.kind {
             let part = self.find_local(n).map(|id| self.locals[id].part.clone());
             if let Some(Some(p)) = part {
@@ -84,9 +91,7 @@ impl Checker<'_> {
                 return Some(self.of_part(&p, field, fspan, span));
             }
         }
-        let generic = matches!(base.kind, ExprKind::Generic(..));
-        let list = matches!(field, "fields" | "variants");
-        if !matches!(field, "size" | "align" | "name" | "kind") && !generic && !list {
+        if !word {
             return None;
         }
         let ty = self.type_named(base)?;

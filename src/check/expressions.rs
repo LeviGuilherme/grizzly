@@ -365,13 +365,10 @@ impl Checker<'_> {
     pub(super) fn local_value(&mut self, id: LocalId, span: Span) -> TExpr {
         let l = &self.locals[id];
         let ty = l.ty.clone();
-        crate::names::record(
-            span,
-            crate::names::Def::Local {
-                decl: l.span,
-                ty: ty.clone(),
-            },
-        );
+        if crate::names::is_on() {
+            let (decl, ty) = (l.span, ty.clone());
+            crate::names::record(span, crate::names::Def::Local { decl, ty });
+        }
         if let Some(c) = &mut self.closure {
             if let Some(s) = c.seen.get_mut(id) {
                 if c.carries && !s.carried {

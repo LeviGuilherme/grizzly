@@ -960,7 +960,7 @@ pub(super) fn field_info(
         cell,
         promise: promised,
         at,
-        label,
+        label: label.map(String::into_boxed_str),
         skip,
     }
 }

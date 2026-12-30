@@ -573,6 +573,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
             package: m.package,
             c_prefix: m.c_prefix.clone(),
             items,
+            options: m.imports.iter().any(|(_, t, _)| *t == Target::Options),
             imports: m.imports.iter().map(|(a, t, _)| (a.clone(), *t)).collect(),
             named: m
                 .ast
