@@ -1,0 +1,104 @@
+// Rule 7: tasks that talk to each other through a channel, which leave one of
+// them ready behind another again and again, beside tasks that calculate for
+// long. Every value arrives, in the order of each sender, and every long
+// calculation ends with its result, whichever thread took each task.
+//
+// expect-stdout:
+// 60000 values, 20000 of each sender, in order
+// 6 calculations, of 1 to 6: 21
+// 60000 values again, 20000 of each sender, in order
+import std.io;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+
+struct Value {
+    u32 from;
+    u32 n;
+}
+
+struct Talker : task.Job {
+    u32 id;
+    u32 times;
+    Sender<Value> output;
+
+    void run(Self talker) {
+        for (i in 0..talker.times) {
+            Value value = { .from = talker.id, .n = i };
+            if (!talker.output.send(value)) {
+                return;
+            }
+        }
+    }
+}
+
+u64 long_count(u64 n) {
+    u64 x = n;
+    for (i in 0..20_000_000) {
+        x = (x ^ (x << 7)) & 0xffff_ffff;
+        x = (x ^ (x >> 9)) & 0xffff_ffff;
+    }
+    return x | (n << 32);
+}
+
+struct Count : task.Job {
+    u64 n;
+    Sender<u64> output;
+
+    void run(Self count) {
+        _ = count.output.send(long_count(count.n));
+    }
+}
+
+// Three talkers and what they send, received here.
+void talk(str again) {
+    Channel<Value, 4> values = {};
+    task.Group talkers = task.group();
+    for (id in 0..3) {
+        Talker talker = { .id = u32(id), .times = 20_000, .output = values.sender() };
+        talkers.start(talker);
+    }
+    Receiver<Value> input = values.receiver();
+    u32[3] next = {};
+    u32 seen = 0;
+    bool in_order = true;
+    while (input.receive() is some value) {
+        if (value.n != next[value.from]) {
+            in_order = false;
+        }
+        next[value.from] += 1;
+        seen += 1;
+    }
+    talkers.join();
+    u32 each = next[0];
+    if (next[1] != each || next[2] != each || !in_order) {
+        io.println("a value was lost or came out of order");
+        return;
+    }
+    io.println("{seen} values{again}, {each} of each sender, in order");
+}
+
+void main() {
+    Channel<u64, 2> results = {};
+    task.Group counters = task.group();
+    for (i in 1..7) {
+        Count count = { .n = u64(i), .output = results.sender() };
+        counters.start(count);
+    }
+
+    // While the calculations run, the talkers share what is left.
+    talk("");
+
+    Receiver<u64> done = results.receiver();
+    u64 sum = 0;
+    u32 calculations = 0;
+    while (done.receive() is some result) {
+        // The high half says which one it was.
+        sum += result >> 32;
+        calculations += 1;
+    }
+    counters.join();
+    io.println("{calculations} calculations, of 1 to 6: {sum}");
+
+    // And with every thread free again.
+    talk(" again");
+}
