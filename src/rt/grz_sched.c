@@ -355,6 +355,7 @@ struct grz_failed {
 };
 #endif
 
+#define GRZ_LINE _Alignas(64)
 typedef struct grz_queue {
     grz_lock_t lock;
     atomic_size_t len;
@@ -391,13 +392,15 @@ typedef struct grz_worker {
 
 static grz_worker_t *grz_workers[GRZ_THREADS];
 static atomic_int grz_threads; /* how many of them there are */
-static atomic_int grz_active;  /* the ones that look for or run a task, and did not lend their place */
+/* The next three change all the time and every thread reads them. Each starts a
+ * line of the cache, so what else is in the program changes nothing. */
+static GRZ_LINE atomic_int grz_active; /* the ones that look for or run a task, and did not lend their place */
 /* The ones of `grz_active` that look for something to do before they rest. */
-static atomic_int grz_searching;
+static GRZ_LINE atomic_int grz_searching;
 static int grz_procs;
-static grz_queue_t grz_shared[3]; /* Low, Normal and High */
+static GRZ_LINE grz_queue_t grz_shared[3]; /* Low, Normal and High */
 
-static grz_mutex_t grz_rest = GRZ_MUTEX; /* for what follows, until `grz_passing` */
+static GRZ_LINE grz_mutex_t grz_rest = GRZ_MUTEX; /* for what follows, until `grz_passing` */
 static grz_cond_t grz_watch = GRZ_COND;
 static grz_worker_t *grz_resting, *grz_keeper; /* the keeper waits for the next time */
 static int grz_idle;
