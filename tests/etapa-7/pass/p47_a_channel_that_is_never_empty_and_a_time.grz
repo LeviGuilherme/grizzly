@@ -1,0 +1,128 @@
+// Rules of Chapter 26: a `select` whose channel has a value at every pass
+// still takes its case of time, a time that has not come is never taken, and
+// a `send` or a `receive` whose other side is gone answers at once.
+//
+// expect-stdout:
+// 200000 values, the ticker was seen, the hour was not
+// the receiver is gone: the send says false
+// the senders are gone: 3 values left, then none
+// after the later time, the earlier time has come
+import std.io;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+import std.time;
+
+struct Source : task.Job {
+    u32 times;
+    Sender<u32> output;
+
+    void run(Self source) {
+        for (i in 0..source.times) {
+            if (!source.output.send(i)) {
+                return;
+            }
+        }
+    }
+}
+
+struct Leaves : task.Job {
+    Receiver<u32> input;
+
+    void run(Self leaves) {
+        _ = leaves.input.receive();
+    }
+}
+
+str either(bool first, str a, str b) {
+    if (first) {
+        return a;
+    }
+    return b;
+}
+
+void main() {
+    // The source keeps the channel full while `main` receives.
+    Channel<u32, 64> values = {};
+    Source source = { .times = 200_000, .output = values.sender() };
+    task.Group sources = task.group();
+    sources.start(source);
+
+    Receiver<u32> input = values.receiver();
+    time.Ticker often = time.ticker(time.us(200));
+    time.Timer hour = time.timer(time.min(60));
+    u32 seen = 0;
+    u32 ticks = 0;
+    u32 hours = 0;
+    u32 next = 0;
+    bool in_order = true;
+    bool open = true;
+    while (open) {
+        select {
+            case input.receive() is some value {
+                if (value != next) {
+                    in_order = false;
+                }
+                next += 1;
+                seen += 1;
+            } else {
+                open = false;
+            }
+            case often.tick() {
+                ticks += 1;
+            }
+            case hour.done() {
+                hours += 1;
+            }
+        }
+    }
+    sources.join();
+    str ticker = either(ticks > 0, "was seen", "was never seen");
+    str hour_text = either(hours == 0 && in_order, "was not", "came, or a value was lost");
+    io.println("{seen} values, the ticker {ticker}, the hour {hour_text}");
+
+    // A receiver that takes one value and ends.
+    Channel<u32, 1> short = {};
+    Leaves leaves = { .input = short.receiver() };
+    task.Group one = task.group();
+    one.start(leaves);
+    Sender<u32> output = short.sender();
+    bool sent = true;
+    u32 tries = 0;
+    while (sent && tries < 1_000_000) {
+        sent = output.send(tries);
+        tries += 1;
+    }
+    one.join();
+    io.println("the receiver is gone: the send says {sent}");
+
+    // Senders that leave three values and end.
+    Channel<u32, 4> few = {};
+    Source last = { .times = 3, .output = few.sender() };
+    task.Group ends = task.group();
+    ends.start(last);
+    ends.join();
+    Receiver<u32> rest = few.receiver();
+    u32 left = 0;
+    while (rest.receive() is some _) {
+        left += 1;
+    }
+    str after = "none";
+    if (rest.receive() is some _) {
+        after = "one more";
+    }
+    io.println("the senders are gone: {left} values left, then {after}");
+
+    // A wait for a time alone ends, and a time before it has come by then.
+    time.Timer early = time.timer(time.ms(1));
+    time.Timer late = time.timer(time.ms(3));
+    late.done();
+    str first = "the hour";
+    select {
+        case early.done() {
+            first = "the earlier time";
+        }
+        case hour.done() {
+        }
+    }
+    io.println("after the later time, {first} has come");
+}
