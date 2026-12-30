@@ -45,6 +45,7 @@ pub struct Program {
 /// The modules of the standard library written in Grizzly, embedded in the
 /// compiler (R9 of `specs/015-generics-and-collections`): `std.<name>`.
 pub const STD_MODULES: &[(&str, &str)] = &[
+    ("build", include_str!("std/build.grz")),
     ("closure", include_str!("std/closure.grz")),
     ("hardware", include_str!("std/hardware.grz")),
     ("iter", include_str!("std/iter.grz")),
@@ -58,6 +59,7 @@ pub const STD_MODULES: &[(&str, &str)] = &[
     ("process", include_str!("std/process.grz")),
     ("slice", include_str!("std/slice.grz")),
     ("sync", include_str!("std/sync.grz")),
+    ("target", include_str!("std/target.grz")),
     ("task", include_str!("std/task.grz")),
     ("time", include_str!("std/time.grz")),
 ];

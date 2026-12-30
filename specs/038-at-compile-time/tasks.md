@@ -7,10 +7,10 @@
 - [x] T002 `docs/src/ch12-erros.md`, `ch30-baixo-nivel.md`, `ch31-heartbeat.md`, `ch33-biblioteca.md`, `ch34-comando.md` and Appendices A, C, D and E, where they differ from the rules
 
 ## Phase 2: Conditions (M2)
-- [ ] T003 Keep the C and the time of every case of the suite, to compare (SC-003)
-- [ ] T004 Cases of rules 1 to 5, seen failing
-- [ ] T005 `src/std/target.grz`, `src/std/build.grz`, `src/target.rs`, `src/sigs/`: the constants of the target and of the command (rule 5)
-- [ ] T006 `src/check/statements.rs`, `src/absent.rs`: the side kept, the names of the other, and the modules that leave with it (rules 1 to 4)
+- [x] T003 Keep the C and the time of every case of the suite, to compare (SC-003)
+- [x] T004 Cases of rules 1 to 5, seen failing
+- [x] T005 `src/std/target.grz`, `src/std/build.grz`, `src/target.rs`, `src/sigs/`: the constants of the target and of the command (rule 5)
+- [x] T006 `src/check/statements.rs`, `src/absent.rs`: the side kept, the names of the other, and the modules that leave with it (rules 1 to 4)
 
 ## Phase 3: Targets and options (M3)
 - [ ] T007 Cases of rules 6 to 11, seen failing

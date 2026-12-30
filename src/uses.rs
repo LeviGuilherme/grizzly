@@ -109,16 +109,7 @@ impl Walker<'_> {
     }
 
     fn item_name(&self, at: Span, item: ItemRef) {
-        let def = match item {
-            ItemRef::Fn(f) => Def::Fn(f),
-            ItemRef::Struct(s) => Def::Struct(s),
-            ItemRef::Enum(e) => Def::Enum(e),
-            ItemRef::Const(c) => Def::Const(c),
-            ItemRef::Range(r) => Def::Range(r),
-            ItemRef::Template(t) => Def::Template(t),
-            ItemRef::Iface(i) => Def::Iface(i),
-        };
-        record(at, def);
+        record(at, item.def());
     }
 
     /// `T` or `m.T`: a parameter of a template, or an item. Gives the item.

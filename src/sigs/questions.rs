@@ -2,6 +2,22 @@
 
 use super::*;
 
+impl ItemRef {
+    /// What a name of the item refers to.
+    pub fn def(self) -> crate::names::Def {
+        use crate::names::Def;
+        match self {
+            ItemRef::Fn(f) => Def::Fn(f),
+            ItemRef::Struct(s) => Def::Struct(s),
+            ItemRef::Enum(e) => Def::Enum(e),
+            ItemRef::Const(c) => Def::Const(c),
+            ItemRef::Range(r) => Def::Range(r),
+            ItemRef::Template(t) => Def::Template(t),
+            ItemRef::Iface(i) => Def::Iface(i),
+        }
+    }
+}
+
 impl Sigs {
     pub fn lookup(&self, module: usize, name: &str) -> Option<ItemRef> {
         let m = &self.modules[module];
@@ -1005,7 +1021,9 @@ impl Sigs {
         self.fns
             .all()
             .filter(|(_, f)| {
-                f.test.is_some() && crate::modules::is_own(self.modules[f.module].package)
+                !self.left_out.contains(&f.module)
+                    && f.test.is_some()
+                    && crate::modules::is_own(self.modules[f.module].package)
             })
             .map(|(id, f)| {
                 let name = crate::docs::test_name(&f.name).unwrap_or_else(|| f.name.clone());

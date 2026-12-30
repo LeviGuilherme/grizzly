@@ -1,0 +1,95 @@
+// A condition known while compiling keeps one side of the `if`. The other is
+// only read: its types are not checked and it gives no code (Chapter 31).
+// expect-stdout:
+// one
+// debug or release: true
+// kept 3
+// closed
+// turn 0
+// turn 1
+// 21
+// the first side of `||` says it
+// the program asks here
+// 8
+import std.build;
+import std.io;
+import std.list: List;
+import std.target;
+
+const u32 LEVEL = 2;
+const bool LOUD = false;
+const bool QUIET = !LOUD;
+
+struct Door : Drop {
+    u32 n;
+
+    void drop(ref Self door) {
+        io.println("closed");
+    }
+}
+
+i32 side() {
+    if (LEVEL > 1) {
+        return 1;
+    } else {
+        return "a text is not a number";
+    }
+}
+
+// Only the side that stays counts for the paths of the function.
+u32 paths(u32 n) {
+    if (!QUIET) {
+        return "n";
+    } else if (LEVEL == 2) {
+        return n * 3;
+    }
+}
+
+void one_door() {
+    Door door = { .n = 3 };
+    if (LOUD) {
+        Door other = door;
+        other.n = "one";
+    }
+    // Not moved: the side that moves it is not in the program.
+    io.println("kept {door.n}");
+}
+
+void main() {
+    if (side() == 1) {
+        io.println("one");
+    }
+    io.println("debug or release: {}", build.debug != build.release);
+    one_door();
+    for (i in 0..2) {
+        if (LOUD) {
+            break;
+        }
+        if (QUIET) {
+            io.println("turn {i}");
+            continue;
+        }
+        return;
+    }
+    io.println("{}", paths(7));
+    if (LEVEL == 2 || no_text()) {
+        io.println("the first side of `||` says it");
+    }
+    if (no_text() || LEVEL == 2) {
+        io.println("the program asks here");
+    }
+    u32 fn(u32) twice = x => {
+        if (LOUD) {
+            return x == 2;
+        }
+        return x * 2;
+    };
+    io.println("{}", twice(4));
+    while (QUIET) {
+        break;
+    }
+}
+
+bool no_text() {
+    return false;
+}

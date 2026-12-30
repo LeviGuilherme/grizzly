@@ -1,0 +1,6 @@
+import std.hardware;
+
+pub void start() {
+    ref hardware.Reg<u8> data = unsafe hardware.at(0x100);
+    data.write(1);
+}

@@ -27,6 +27,20 @@ pub struct Autos {
 }
 
 impl Sigs {
+    /// The `eq` a struct declares, or an `extend` gives it, for `Eq`.
+    pub fn own_eq(&self, ty: &Ty) -> Option<usize> {
+        let eq = crate::ifaces::core_id(crate::ifaces::Core::Eq);
+        let declared = match ty {
+            Ty::Struct(s) => self.structs[s.0].ifaces.iter().any(|d| d.iface == eq),
+            _ => false,
+        } || self.extends.iter().any(|x| x.ty == *ty && x.iface == eq);
+        if !declared {
+            return None;
+        }
+        let f = self.method_of(ty, "eq")?;
+        (self.fns[f].params.len() == 2 && self.fns[f].unmet.is_none()).then_some(f)
+    }
+
     /// `Closure<F, N>` for the arguments of an instance of a template, when
     /// it is the one of `std.closure`.
     pub(super) fn kept_args(&self, t: usize, args: &[GenArg]) -> Option<Kept> {

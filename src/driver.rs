@@ -576,6 +576,10 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
         mode
     };
     let for_tests = command == "test" || library;
+    crate::target::set_build(crate::target::Build {
+        release,
+        test: mode == Mode::Test,
+    });
     modules::DOC_TESTS.store(command == "test", Ordering::Relaxed);
     modules::INTEGRATION_TESTS.store(command == "test", Ordering::Relaxed);
     if traps {
@@ -1461,17 +1465,17 @@ fn compile_saving(
     let mut load_diags = Diags::default();
     let program =
         modules::load_package(entry, graph, sources, &mut load_diags).map_err(Failure::Io)?;
-    let absent = crate::absent::may_use(&program, graph.target);
+    let mut absent = crate::absent::may_use(&program, graph.target);
     let served = crate::names::is_on();
     if absent && !served {
-        crate::names::start();
+        crate::names::start_for_checks();
     }
     // Rounds: each one finds the uses of templates the one before did not
     // make yet, until a round finds none (research.md R1).
     let mut known = sigs::Known::default();
     let mut rounds = 0;
     let (mut rising, mut last) = (0, 0);
-    let (table, mut fns, mut diags) = loop {
+    let (mut table, mut fns, mut diags) = loop {
         rounds += 1;
         // The names of the language server come from the last round.
         crate::names::clear();
@@ -1527,15 +1531,25 @@ fn compile_saving(
                     );
                 }
             }
+            if !absent && !served && crate::absent::may_leave(&table, &program) {
+                absent = true;
+                crate::names::start_for_checks();
+                continue;
+            }
             break (table, fns, diags);
         }
         table.found(&mut known);
     };
+    let mut left = crate::absent::Left::of(&table);
     if absent {
         crate::uses::note(&table, &program, sources);
         let names = crate::names::list();
-        let uses = crate::absent::uses(&table, &program, sources, &names, graph.target);
+        left = crate::absent::left_out(&table, &program, &names, &fns);
+        diags.list.retain(|d| left.keeps(&program, d));
+        fns.retain(|f| !left.modules.contains(&table.fns[f.id].module));
+        let uses = crate::absent::uses(&table, &program, sources, &names, graph.target, &left);
         diags.list.extend(uses);
+        table.left_out = left.modules.clone();
         if !served {
             let _ = crate::names::take();
         }
@@ -1558,7 +1572,7 @@ fn compile_saving(
         package.project.as_ref().is_none_or(|p| p.is_unsafe)
     };
     diags.extend(crate::signed::check(
-        &table, &program, &fns, sources, &allows, others,
+        &table, &program, &fns, sources, &allows, others, &left,
     ));
     // A result nobody uses (`E0210`) leaves the types right, so the rules of
     // ownership still run and their errors come in the same report

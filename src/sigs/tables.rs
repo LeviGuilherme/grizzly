@@ -481,10 +481,67 @@ pub enum ConstVal {
     /// The fields of a struct, in declaration order; `None` for zero.
     Struct(Vec<Option<ConstVal>>),
     Array(Vec<ConstVal>),
+    /// The elements a slice of no variable goes over.
+    Slice(Vec<ConstVal>),
+    /// A variant of an enum, by its place, and its data.
+    Enum(usize, Vec<ConstVal>),
+    None,
+    Some(Box<ConstVal>),
+    /// The value of an error union that succeeded, or none of a `void!E`.
+    Ok(Option<Box<ConstVal>>),
+    Err(Box<ConstVal>),
     /// A function, or a closure that captures nothing.
     Fn(usize),
     /// The value could not be computed; an error was reported.
     Error,
+}
+
+impl ConstVal {
+    /// Whether it is kept in the memory of the program, rather than written
+    /// where it is used.
+    pub fn in_memory(&self) -> bool {
+        !matches!(
+            self,
+            ConstVal::Int(_) | ConstVal::Float(_) | ConstVal::Bool(_) | ConstVal::Error
+        )
+    }
+
+    /// The values inside it.
+    pub fn each(&self, f: &mut dyn FnMut(&ConstVal)) {
+        match self {
+            ConstVal::Struct(items) => items.iter().flatten().for_each(f),
+            ConstVal::Array(items) | ConstVal::Slice(items) | ConstVal::Enum(_, items) => {
+                items.iter().for_each(f)
+            }
+            ConstVal::Some(v) | ConstVal::Ok(Some(v)) | ConstVal::Err(v) => f(v),
+            _ => {}
+        }
+    }
+
+    /// The values inside one of type `ty`, each with its type.
+    pub fn each_with(&self, sigs: &Sigs, ty: &Ty, f: &mut dyn FnMut(&Ty, &ConstVal)) {
+        match (self, ty) {
+            (ConstVal::Struct(items), Ty::Struct(s)) => {
+                for (field, v) in sigs.structs[s.0].fields.iter().zip(items) {
+                    if let Some(v) = v {
+                        f(&field.ty, v);
+                    }
+                }
+            }
+            (ConstVal::Enum(i, items), Ty::Enum(e)) => {
+                let fields = &sigs.enums[e.0].variants[*i].fields;
+                for (field, v) in fields.iter().zip(items) {
+                    f(&field.ty, v);
+                }
+            }
+            (ConstVal::Array(_), Ty::Array(t, _))
+            | (ConstVal::Slice(_), Ty::Slice(t, _))
+            | (ConstVal::Some(_), Ty::Opt(t))
+            | (ConstVal::Ok(_), Ty::Res(t, _))
+            | (ConstVal::Err(_), Ty::Res(_, t)) => self.each(&mut |v| f(t, v)),
+            _ => {}
+        }
+    }
 }
 
 #[derive(Debug, Clone)]

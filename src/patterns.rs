@@ -296,6 +296,8 @@ mod tests {
             closures: Default::default(),
             const_closures: Vec::new(),
             autos: Default::default(),
+            sides: Default::default(),
+            left_out: Default::default(),
             copies: Default::default(),
             modules: Vec::new(),
             ranges: Vec::new(),

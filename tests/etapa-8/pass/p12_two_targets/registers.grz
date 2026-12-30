@@ -1,0 +1,18 @@
+// Only the chips have this module: `std.hardware` does not exist on a
+// computer, and nothing there uses it.
+import output: Output;
+import std.hardware;
+
+const u16[2] ADDRESSES = { 0x100, 0x200 };
+
+pub struct Lamp : Zero, Output {
+    u32 lines;
+
+    pub void line(ref Self lamp, str text) {
+        ref hardware.Reg<u8> data = unsafe hardware.at(0x100);
+        data.write(u8.wrap(text.len()));
+        lamp.lines += u16.max;
+        // An array this large is of a chip with less memory than it asks.
+        assert(ADDRESSES[0] != 0);
+    }
+}

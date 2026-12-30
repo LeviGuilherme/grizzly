@@ -56,13 +56,27 @@ pub const CURSOR: &str = "grz_cursor__";
 
 thread_local! {
     static CURSOR_ON: Cell<bool> = const { Cell::new(false) };
+    static EDITOR: Cell<bool> = const { Cell::new(false) };
     static ON: Cell<bool> = const { Cell::new(false) };
     static LIST: RefCell<Vec<(Span, Def)>> = const { RefCell::new(Vec::new()) };
 }
 
-/// Starts recording, with an empty list.
+/// Starts recording for the checks that look at names, with no editor.
+pub fn start_for_checks() {
+    start();
+    EDITOR.with(|o| o.set(false));
+}
+
+/// Whether the names are for the editor, which shows every one, also in what
+/// a condition leaves out.
+pub fn for_the_editor() -> bool {
+    is_on() && EDITOR.with(Cell::get)
+}
+
+/// Starts recording for the editor, with an empty list.
 pub fn start() {
     ON.with(|o| o.set(true));
+    EDITOR.with(|o| o.set(true));
     CURSOR_ON.with(|o| o.set(false));
     clear();
 }

@@ -26,6 +26,7 @@ pub mod doc;
 pub mod docs;
 pub mod driver;
 pub mod emit;
+pub mod evaluate;
 pub mod explain;
 pub mod fields;
 pub mod fix;

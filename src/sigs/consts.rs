@@ -1,6 +1,7 @@
 //! The values of constants and the bounds of ranges.
 
 use super::*;
+use crate::target::Given;
 
 /// The base type and the bounds of `type Name = base in lo..hi;`. The bounds
 /// are integer literals, with `-` for a negative one.
@@ -134,7 +135,18 @@ pub(super) fn eval_const(
         .iter()
         .find(|(m, c)| *m == info.module && c.name_span == info.span)
         .map(|(_, c)| *c);
+    let given = crate::target::given(&sigs.modules[info.module].key, &info.name);
     let value = match decl {
+        Some(_) if given.is_some() && !info.ty.is_error() => match (given, &info.ty) {
+            (Some(Given::Bool(b)), _) => ConstVal::Bool(b),
+            (Some(Given::Int(n)), _) => ConstVal::Int(n),
+            (Some(Given::Text(s)), _) => ConstVal::Str(s.into()),
+            (Some(Given::Variant(n)), Ty::Enum(e)) => match sigs.enums[e.0].variant(n) {
+                Some(i) => ConstVal::Enum(i, Vec::new()),
+                None => ConstVal::Error,
+            },
+            _ => ConstVal::Error,
+        },
         Some(c) if !info.ty.is_error() => {
             let mut ev = ConstEval {
                 decls,

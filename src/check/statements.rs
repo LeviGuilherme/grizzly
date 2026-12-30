@@ -1,6 +1,7 @@
 //! The statements of a body: declarations, blocks, `if`, loops, `try` and `defer`.
 
 use super::*;
+use crate::evaluate::Value;
 
 /// Whether a list of statements returns on every path (FR-037).
 pub(super) fn returns(stmts: &[TStmt]) -> bool {
@@ -506,6 +507,34 @@ impl Checker<'_> {
             } => {
                 self.scopes.push(Vec::new());
                 let c = self.cond(cond);
+                match self.known(&c) {
+                    Some(Value::Bool(true)) => {
+                        self.keeps(then.span);
+                        let t = self.scoped_block(then);
+                        self.scopes.pop();
+                        els.iter().for_each(|s| self.leaves_out_else(s));
+                        return Some(TStmt::Block(t, *span));
+                    }
+                    Some(Value::Bool(false)) => {
+                        self.leaves_out(then, &[]);
+                        self.scopes.pop();
+                        let e = match els.as_deref() {
+                            None => Vec::new(),
+                            Some(Stmt::Block(b)) => {
+                                self.keeps(b.span);
+                                self.scoped_block(b)
+                            }
+                            Some(other) => {
+                                if let Stmt::If { span, .. } = other {
+                                    self.keeps(*span);
+                                }
+                                self.stmt(other).into_iter().collect()
+                            }
+                        };
+                        return Some(TStmt::Block(e, *span));
+                    }
+                    _ => {}
+                }
                 let t = self.scoped_block(then);
                 self.scopes.pop();
                 let e = match els {

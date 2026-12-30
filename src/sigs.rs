@@ -148,6 +148,22 @@ pub struct ConstClosure {
     pub id: usize,
 }
 
+/// The sides of each `if` and `switch` whose condition is known while
+/// compiling, by where they are written. A template may keep a side in one
+/// copy and leave it out in another.
+#[derive(Default)]
+pub struct Sides {
+    pub kept: std::collections::HashSet<Span>,
+    pub left: std::collections::HashSet<Span>,
+}
+
+impl Sides {
+    /// The ones that no part of the program keeps.
+    pub fn out(&self) -> Vec<Span> {
+        self.left.difference(&self.kept).copied().collect()
+    }
+}
+
 pub struct Sigs {
     /// The library interfaces first, in the order of `ifaces::CORE`.
     pub ifaces: Table<crate::ifaces::IfaceInfo>,
@@ -173,6 +189,11 @@ pub struct Sigs {
     pub const_closures: Vec<ConstClosure>,
     /// What was counted for the `Closure<F, auto>` of the results.
     pub autos: RefCell<Autos>,
+    /// The sides that a condition known while compiling chose from.
+    pub sides: RefCell<Sides>,
+    /// The modules that only sides left out use: nothing of them is in the
+    /// program.
+    pub left_out: std::collections::HashSet<usize>,
     /// The parameters of templates that are `Copy` in the function being
     /// checked, by its own `where` (see [`Sigs::enter`]).
     pub copies: RefCell<Vec<(usize, usize)>>,
@@ -212,6 +233,8 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
             counted: known.autos.clone(),
             missing: Vec::new(),
         }),
+        sides: RefCell::new(Sides::default()),
+        left_out: Default::default(),
         copies: RefCell::new(Vec::new()),
         modules: Vec::new(),
         structs: vec![io_writer()].into(),

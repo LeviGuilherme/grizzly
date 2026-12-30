@@ -120,12 +120,10 @@ pub(super) fn captures(sigs: &Sigs, id: usize, me: &str) -> Vec<String> {
 /// turns into a `fn`.
 pub(super) fn fn_thunks(sigs: &Sigs, fns: &[TFn]) -> String {
     fn constant(v: &ConstVal, out: &mut Vec<usize>) {
-        match v {
-            ConstVal::Fn(id) => out.push(*id),
-            ConstVal::Array(items) => items.iter().for_each(|x| constant(x, out)),
-            ConstVal::Struct(items) => items.iter().flatten().for_each(|x| constant(x, out)),
-            _ => {}
+        if let ConstVal::Fn(id) = v {
+            out.push(*id);
         }
+        v.each(&mut |x| constant(x, out));
     }
     let mut ids: Vec<usize> = Vec::new();
     for f in fns {

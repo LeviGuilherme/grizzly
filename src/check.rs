@@ -12,6 +12,7 @@ mod places;
 mod pools;
 mod select;
 mod sequences;
+mod sides;
 mod statements;
 mod tasks;
 pub use tasks::work_of;
@@ -440,6 +441,7 @@ struct InClosure {
 }
 
 /// A variable of the function around a closure.
+#[derive(Clone)]
 struct Seen {
     name: String,
     used: bool,

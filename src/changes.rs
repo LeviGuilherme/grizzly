@@ -727,12 +727,9 @@ fn in_const(sigs: &Sigs, made: &Made, ty: &Ty, value: &ConstVal, span: Span, dia
                 in_const(sigs, made, &field.ty, v, span, diags);
             }
         }
-        (Ty::Array(t, _), ConstVal::Array(items)) => {
-            for v in items {
-                in_const(sigs, made, t, v, span, diags);
-            }
-        }
-        _ => {}
+        _ => value.each_with(sigs, ty, &mut |t, v| {
+            in_const(sigs, made, t, v, span, diags);
+        }),
     }
 }
 

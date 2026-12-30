@@ -460,11 +460,7 @@ impl Checker<'_> {
             }
             ConstVal::Float(f) => texpr(TExprKind::Float(*f), info.ty.clone(), span),
             ConstVal::Bool(b) => texpr(TExprKind::Bool(*b), Ty::Bool, span),
-            ConstVal::Str(_)
-            | ConstVal::Zero
-            | ConstVal::Struct(_)
-            | ConstVal::Array(_)
-            | ConstVal::Fn(_) => texpr(TExprKind::Global(c), info.ty.clone(), span),
+            _ => texpr(TExprKind::Global(c), info.ty.clone(), span),
         }
     }
 

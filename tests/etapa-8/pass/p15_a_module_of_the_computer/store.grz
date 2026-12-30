@@ -1,0 +1,12 @@
+import std.fs;
+
+const u8[70_000] BLANK = {};
+
+pub u32 count(str path) {
+    u32 n = 3;
+    usize bytes = n;
+    fs.File file = try fs.open(path) else {
+        return u32.sat(BLANK[0..bytes].len());
+    }
+    return n;
+}

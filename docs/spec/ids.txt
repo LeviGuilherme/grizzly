@@ -31,6 +31,14 @@ global.every-task
 global.lasts
 global.start
 global.types
+known.build
+known.condition
+known.if
+known.module
+known.names
+known.switch
+known.target
+known.template
 lock.again
 lock.both
 lock.both.same

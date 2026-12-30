@@ -1,0 +1,48 @@
+// A `switch` over a value known while compiling keeps one case, and still
+// covers every value (Chapter 32).
+// expect-stdout:
+// two
+// other
+// text
+// computer
+// 5
+// a computer: 64 bits
+import std.io;
+import std.target;
+
+const u32 LEVEL = 2;
+const str NAME = "grizzly";
+
+u32 number() {
+    switch (LEVEL) {
+        case 1: return "one";
+        case 2: return 5;
+        default: return NAME;
+    }
+}
+
+void main() {
+    switch (LEVEL) {
+        case 1: io.println("one", 1);
+        case 2: io.println("two");
+        case 3: number() = NAME;
+        default: io.println("many");
+    }
+    switch (LEVEL + 7) {
+        case 1: io.println("one");
+        default: io.println("other");
+    }
+    switch (NAME) {
+        case "c": return 3;
+        case "grizzly": io.println("text");
+        default: io.println("?");
+    }
+    switch (target.os) {
+        case target.Os.None: io.println(3);
+        case target.Os.Linux, target.Os.Windows, target.Os.MacOs: io.println("computer");
+    }
+    io.println("{}", number());
+    switch (target.pointer_bits) {
+        case bits: io.println("a computer: {bits} bits");
+    }
+}

@@ -1,0 +1,29 @@
+// target: esp32s3, atmega328p
+// The sides and the values of a chip (Chapter 32).
+import std.fs;
+import std.target;
+
+void main() {
+    u8 sides = 0;
+    if (target.os != target.Os.None) {
+        fs.File file = try fs.open("a.txt");
+        sides = file;
+    } else {
+        sides += 1;
+    }
+    switch (target.arch) {
+        case target.Arch.Xtensa: {
+            assert(target.pointer_bits == 32);
+            assert(target.name == "esp32s3");
+        }
+        case target.Arch.Avr: {
+            assert(target.pointer_bits == 16);
+            assert(target.name == "atmega328p");
+        }
+        default: fs.open(1);
+    }
+    if (target.endian == target.Endian.Little) {
+        sides += 1;
+    }
+    assert(sides == 2);
+}

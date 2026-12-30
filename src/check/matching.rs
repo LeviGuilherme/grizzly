@@ -243,9 +243,13 @@ impl Checker<'_> {
     pub(super) fn switch(&mut self, scrutinee: &Expr, cases: &[ast::Case], span: Span) -> TStmt {
         let v = self.expr(scrutinee, None);
         let ty = v.ty.clone();
+        // The value, when it is known: the first case it matches is the one
+        // that stays.
+        let known = self.known(&v);
+        let mut kept = None;
         let mut out: Vec<TCase> = Vec::new();
         let mut moved = false;
-        for c in cases {
+        for (at, c) in cases.iter().enumerate() {
             self.scopes.push(Vec::new());
             let before = self.locals.len();
             let pats: Vec<TPat> = if c.patterns.is_empty() {
@@ -272,7 +276,19 @@ impl Checker<'_> {
             {
                 moved = true;
             }
-            let body = self.block(&c.body, false);
+            let body = match &known {
+                Some(v) if kept.is_some() || !self.serves(&pats, v) => {
+                    self.leaves_out(&c.body, &c.patterns);
+                    Vec::new()
+                }
+                _ => {
+                    if known.is_some() {
+                        self.keeps(c.body.span);
+                        kept = Some(at);
+                    }
+                    self.block(&c.body, false)
+                }
+            };
             self.scopes.pop();
             out.push(TCase {
                 pats,
@@ -383,6 +399,15 @@ impl Checker<'_> {
                 };
                 self.diags.push(d);
             }
+        }
+        if let Some(at) = kept {
+            let case = out.swap_remove(at);
+            let mut binds = Vec::new();
+            case.pats.iter().for_each(|p| p.binds(&mut binds));
+            if binds.is_empty() {
+                return TStmt::Block(case.body, span);
+            }
+            out = vec![case];
         }
         TStmt::Switch {
             scrutinee: v,

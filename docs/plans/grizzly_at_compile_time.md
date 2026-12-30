@@ -6,7 +6,7 @@ version: v0.8.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-30T04:13:49'
-updated_at: '2026-12-30T04:19:04'
+updated_at: '2026-12-30T04:52:35'
 session_id: null
 tags: []
 supersedes: null
@@ -17,9 +17,13 @@ backlog_items:
 spec_dir: specs/038-at-compile-time
 milestones:
 - name: Book
-  done: false
+  done: true
+  done_at: '2026-12-30'
+  by: LeviGuilherme
 - name: Conditions
-  done: false
+  done: true
+  done_at: '2026-12-30'
+  by: LeviGuilherme
 - name: Targets and options
   done: false
 - name: Evaluator
@@ -39,6 +43,12 @@ status_log:
   by: LeviGuilherme
   status: in_progress
   note: Approved by the owner on 2026-12-30
+- at: '2026-12-30T04:21:51'
+  by: LeviGuilherme
+  note: 'Milestone ''Book'' completed: Chapters 31, 32, 34 and appendices C, D, E'
+- at: '2026-12-30T04:52:35'
+  by: LeviGuilherme
+  note: 'Milestone ''Conditions'' completed: An if and a switch over a known value keep one side; std.target and std.build; a module only used in sides left out leaves the program'
 ---
 
 The complete detail lives in `specs/038-at-compile-time/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.

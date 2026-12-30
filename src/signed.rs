@@ -5,6 +5,7 @@
 
 use std::collections::BTreeSet;
 
+use crate::absent::Left;
 use crate::ast::Unsafes;
 use crate::diag::{Diagnostic, Diags};
 use crate::lexer::{self, Tok};
@@ -28,7 +29,8 @@ struct Signed {
 /// order of the build.
 pub type Allows<'a> = &'a dyn Fn(usize) -> bool;
 
-/// The errors of a program with no other error, except in `diags`.
+/// The errors of a program with no other error, except in `diags`. In what
+/// is left out of the program, a word that signs nothing is no error.
 pub fn check(
     sigs: &Sigs,
     program: &Program,
@@ -36,6 +38,7 @@ pub fn check(
     sources: &SourceMap,
     allows: Allows,
     others: bool,
+    left: &Left,
 ) -> Diags {
     let mut diags = Diags::default();
     if !others {
@@ -83,7 +86,7 @@ pub fn check(
     if !others && diags.is_empty() {
         for (mi, m) in program.modules.iter().enumerate().filter(|(i, _)| own(*i)) {
             for (k, (word, _)) in m.ast.unsafes.signed.iter().enumerate() {
-                if !used.contains(&(mi, k)) {
+                if !used.contains(&(mi, k)) && !left.modules.contains(&mi) && !left.has(*word) {
                     diags.push(
                         Diagnostic::new("E0801", *word, "there is nothing to sign here")
                             .label("the compiler checks all of this expression")

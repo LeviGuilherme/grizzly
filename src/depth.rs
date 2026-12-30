@@ -54,14 +54,10 @@ fn of_tasks(sigs: &Sigs, f: usize) -> Option<&str> {
 
 /// The functions of a constant that keeps some.
 fn kept(v: &ConstVal, out: &mut BTreeSet<usize>) {
-    match v {
-        ConstVal::Fn(id) => {
-            out.insert(*id);
-        }
-        ConstVal::Array(items) => items.iter().for_each(|x| kept(x, out)),
-        ConstVal::Struct(items) => items.iter().flatten().for_each(|x| kept(x, out)),
-        _ => {}
+    if let ConstVal::Fn(id) = v {
+        out.insert(*id);
     }
+    v.each(&mut |x| kept(x, out));
 }
 
 /// Every statement, also the ones inside the others.
