@@ -2790,3 +2790,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-30, tests/packages.rs a_build_after_a_release_build_makes_its_own_program
 - **Description**: In a package, grizzly build, then grizzly build --release, then grizzly build again left the optimized program in build/: each profile has its own cache, found its own objects up to date and did not look at whose program was in the place. grizzly run then ran the optimized one, and a debugger did not stop on every line. No check is lost, because every profile keeps them all. The cache now also keeps which build left its program there.
+
+### BUG-076: A constant takes a checked calculation as if it could not be none
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-30, the comparison of the two times, stage 8
+- **Plan**: -
+- **Closed**: 2026-12-30, tests/etapa-8/fail/f61_a_checked_constant.grz
+- **Description**: const u32 A = checked(1 + 2); was accepted, though checked gives a u32?, and the constant had the value or, when it did not fit, gave the error of a literal; const u32? A = checked(5); was refused. The value of a constant with checked is now checked as in a function: the first is E0602 and the second is right.

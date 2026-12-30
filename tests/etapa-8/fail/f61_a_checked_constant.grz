@@ -1,0 +1,8 @@
+// expect-error: E0602 @ 5
+// expect-errors: 1
+const u32? MAYBE = checked(1 + 2);
+const u8? NONE = checked(200 + 100);
+const u32 SURE = checked(1 + 2);
+
+void main() {
+}

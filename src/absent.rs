@@ -5,6 +5,7 @@
 
 use std::collections::{HashMap, HashSet};
 
+use crate::ast::{ConstDecl, Item};
 use crate::diag::Diagnostic;
 use crate::modules::{Program, Target as Module, STD};
 use crate::names::Def;
@@ -31,6 +32,41 @@ pub fn may_leave(sigs: &Sigs, program: &Program) -> bool {
     own().count() > 1 && sides.left.iter().any(|s| own().any(|m| m.file == s.file))
 }
 
+/// Whether an error is of the value of a constant, and not of how it is
+/// written.
+fn of_a_value(d: &Diagnostic) -> bool {
+    matches!(d.code, "E0214" | "E0901" | "E0902")
+}
+
+/// Whether the names must be recorded after all: a constant has no value,
+/// and only a side left out may use it.
+pub fn may_drop(sigs: &Sigs, program: &Program, diags: &[Diagnostic]) -> bool {
+    let sides = sigs.sides.borrow();
+    let of = |d: &Diagnostic| constants(program).any(|(_, c)| inside(d.span, c.value.span));
+    !sides.left.is_empty() && diags.iter().any(|d| of_a_value(d) && of(d))
+}
+
+/// The constants of the modules of the program.
+fn constants(program: &Program) -> impl Iterator<Item = (usize, &ConstDecl)> {
+    let modules = program.modules.iter().enumerate();
+    modules.flat_map(|(i, m)| {
+        m.ast.items.iter().filter_map(move |item| match item {
+            Item::Const(c) => Some((i, c)),
+            _ => None,
+        })
+    })
+}
+
+fn inside(at: Span, whole: Span) -> bool {
+    whole.file == at.file && whole.lo <= at.lo && at.hi <= whole.hi
+}
+
+/// Whether a place is in an `import`, which uses nothing by itself.
+fn imported(program: &Program, module: usize, at: Span) -> bool {
+    let mut imports = program.modules[module].ast.imports.iter();
+    imports.any(|i| i.span.lo <= at.lo && at.hi <= i.span.hi)
+}
+
 /// What the conditions known while compiling leave out of the program.
 #[derive(Default)]
 pub struct Left {
@@ -38,6 +74,8 @@ pub struct Left {
     sides: Vec<Span>,
     /// The modules that only those sides use.
     pub modules: HashSet<usize>,
+    /// The constants that only those sides use, which are not computed.
+    constants: Vec<Span>,
 }
 
 impl Left {
@@ -45,19 +83,21 @@ impl Left {
     pub fn of(sigs: &Sigs) -> Left {
         Left {
             sides: sigs.sides.borrow().out(),
-            modules: HashSet::new(),
+            ..Left::default()
         }
     }
 
     /// Whether a place is in one of the sides.
     pub fn has(&self, at: Span) -> bool {
-        let inside = |s: &Span| s.file == at.file && s.lo <= at.lo && at.hi <= s.hi;
-        self.sides.iter().any(inside)
+        self.sides.iter().any(|s| inside(at, *s))
     }
 
     /// Whether an error stays: the ones of a module that leaves do, when they
     /// are of its text or of its names.
     pub fn keeps(&self, program: &Program, d: &Diagnostic) -> bool {
+        if of_a_value(d) && self.constants.iter().any(|c| inside(d.span, *c)) {
+            return false;
+        }
         let of = |m: &usize| program.modules[*m].file == d.span.file;
         d.code.starts_with("E00") || d.code.starts_with("E01") || !self.modules.iter().any(of)
     }
@@ -82,11 +122,7 @@ pub fn left_out(sigs: &Sigs, program: &Program, names: &[(Span, Def)], fns: &[TF
         let Some(&from) = files.get(&at.file) else {
             continue;
         };
-        let imports = &program.modules[from].ast.imports;
-        if imports
-            .iter()
-            .any(|i| i.span.lo <= at.lo && at.hi <= i.span.hi)
-        {
+        if imported(program, from, *at) {
             continue;
         }
         let to = match def {
@@ -135,10 +171,43 @@ pub fn left_out(sigs: &Sigs, program: &Program, names: &[(Span, Def)], fns: &[TF
             });
         }
     }
+    left.constants = unused(sigs, program, names, &left);
     let own = |m: &usize| program.modules[*m].package != STD;
     let all = 0..program.modules.len();
     left.modules = all.filter(|m| !stays.contains(m) && own(m)).collect();
     left
+}
+
+/// The constants with every use in a side left out, or in another of them.
+fn unused(sigs: &Sigs, program: &Program, names: &[(Span, Def)], left: &Left) -> Vec<Span> {
+    let mut uses: HashMap<Span, Vec<Span>> = HashMap::new();
+    for (at, def) in names {
+        let Def::Const(c) = def else {
+            continue;
+        };
+        let info = &sigs.consts[*c];
+        let mut from = program.modules.iter().enumerate();
+        let Some((from, _)) = from.find(|(_, m)| m.file == at.file) else {
+            continue;
+        };
+        if *at != info.span && !imported(program, from, *at) {
+            uses.entry(info.span).or_default().push(*at);
+        }
+    }
+    let mut out: Vec<Span> = Vec::new();
+    loop {
+        let before = out.len();
+        for (_, c) in constants(program) {
+            let gone = |at: &Span| left.has(*at) || out.iter().any(|o| inside(*at, *o));
+            let all = uses.get(&c.name_span).is_some_and(|u| u.iter().all(gone));
+            if all && !out.contains(&c.value.span) {
+                out.push(c.value.span);
+            }
+        }
+        if out.len() == before {
+            return out;
+        }
+    }
 }
 
 /// Why a module of the library does not exist for a target.
@@ -180,11 +249,7 @@ pub fn uses(
         if left.modules.contains(&m) || left.has(*at) {
             continue;
         }
-        let imports = &program.modules[m].ast.imports;
-        if imports
-            .iter()
-            .any(|i| i.span.lo <= at.lo && at.hi <= i.span.hi)
-        {
+        if imported(program, m, *at) {
             continue;
         }
         let text = &sources.file(at.file).text;

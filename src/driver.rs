@@ -122,6 +122,8 @@ to it.
 
 /// `--format json` (research.md R1 of `specs/020-diagnostics-and-tools`).
 static JSON: AtomicBool = AtomicBool::new(false);
+/// Whether the first line of the JSON was written.
+static STARTED: AtomicBool = AtomicBool::new(false);
 static ERRORS: AtomicUsize = AtomicUsize::new(0);
 static WARNINGS: AtomicUsize = AtomicUsize::new(0);
 /// Off only to count, for `check --traps`, the checks the proofs remove.
@@ -241,11 +243,32 @@ fn run_program(exe: &Path, args: &[OsString]) -> i32 {
 /// The whole command: reads the arguments of the process, runs what they
 /// say and gives the exit code.
 pub fn main() -> i32 {
-    let code = match Args::split(std::env::args_os().skip(1).collect()) {
-        Ok(a) => run(&a),
-        Err(msg) => usage_error(&msg),
+    let args = match Args::split(std::env::args_os().skip(1).collect()) {
+        Ok(a) => a,
+        Err(msg) => {
+            let code = usage_error(&msg);
+            return crate::out::finish(code);
+        }
     };
-    crate::out::finish(code)
+    // A thread of its own makes every request of memory slower on Linux, so
+    // only a program with calls deep inside one another pays for it. The ones
+    // that go on for long, or change files, do not start again, and Windows
+    // gives the first thread a small stack.
+    let first = args.own.first().map(String::as_str);
+    let long = matches!(first, Some("lsp" | "fix")) || args.own.iter().any(|a| a == "--watch");
+    let code = match cfg!(windows) || long {
+        true => None,
+        false => crate::evaluate::unless_deep(|| run(&args)),
+    };
+    crate::out::finish(code.unwrap_or_else(|| {
+        match crate::evaluate::with_room(move || run(&args)) {
+            Ok(code) => code,
+            Err(why) => {
+                errln!("error: {why}");
+                101
+            }
+        }
+    }))
 }
 
 /// The arguments of the command, apart from those of the program that
@@ -334,10 +357,13 @@ fn run(all: &Args) -> i32 {
     if !json_mode() {
         return run_command(&args, &all.program);
     }
-    emit_json(&Json::obj([
-        ("kind", Json::str("start")),
-        ("version", Json::int(1)),
-    ]));
+    // The command may have started before, on a small stack.
+    if !STARTED.swap(true, Ordering::Relaxed) {
+        emit_json(&Json::obj([
+            ("kind", Json::str("start")),
+            ("version", Json::int(1)),
+        ]));
+    }
     let code = run_command(&args, &all.program);
     emit_json(&Json::obj([
         ("kind", Json::str("end")),
@@ -1673,16 +1699,23 @@ fn compile_saving(
     // make yet, until a round finds none (research.md R1).
     let mut known = sigs::Known::default();
     let mut rounds = 0;
+    let const_steps = graph
+        .root()
+        .project
+        .as_ref()
+        .map_or(project::CONST_STEPS, |p| p.const_steps);
     let (mut rising, mut last) = (0, 0);
     let (mut table, mut fns, mut diags) = loop {
-        rounds += 1;
         // The names of the language server come from the last round.
         crate::names::clear();
         crate::cursor::clear();
         let mut diags = Diags::default();
         let table = sigs::collect(&program, &known, &mut diags, for_tests);
-        let (fns, body_diags) = check::check_program(&table, &program, sources);
-        diags.extend(body_diags);
+        let checked = check::check_program(&table, &program, sources);
+        let fns = checked.fns;
+        diags.extend(checked.diags);
+        let answers =
+            crate::evaluate::answer(&table, &fns, &checked.questions, const_steps, sources);
         let new: Vec<(sigs::InstKey, crate::span::Span)> = table
             .requests
             .borrow()
@@ -1690,7 +1723,9 @@ fn compile_saving(
             .filter(|(k, _)| !known.instances.contains(k))
             .cloned()
             .collect();
-        let more = !new.is_empty() || table.counted_more(&known);
+        // A round that only gives values never comes back.
+        rounds += usize::from(!answers.news);
+        let more = !new.is_empty() || table.counted_more(&known) || answers.news;
         // A template that uses itself twice, each time with something new,
         // doubles what is made at each level: it stops long before the last.
         rising = if new.len() > last { rising + 1 } else { 0 };
@@ -1715,6 +1750,9 @@ fn compile_saving(
                     ),
                 ));
             }
+            if diags.is_empty() {
+                diags.list.extend(answers.open);
+            }
             // A `Closure<F, auto>` with nothing to count, as in two functions
             // that give what the other one does.
             if diags.is_empty() {
@@ -1730,7 +1768,11 @@ fn compile_saving(
                     );
                 }
             }
-            if !absent && !served && crate::absent::may_leave(&table, &program) {
+            if !absent
+                && !served
+                && (crate::absent::may_leave(&table, &program)
+                    || crate::absent::may_drop(&table, &program, &diags.list))
+            {
                 absent = true;
                 crate::names::start_for_checks();
                 continue;
@@ -1738,6 +1780,7 @@ fn compile_saving(
             break (table, fns, diags);
         }
         table.found(&mut known);
+        std::rc::Rc::make_mut(&mut known.answers).extend(answers.list);
     };
     let mut left = crate::absent::Left::of(&table);
     if absent {

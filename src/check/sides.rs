@@ -27,21 +27,83 @@ fn may_be_known(e: &TExpr) -> bool {
         | TExprKind::Is(a, _)
         | TExprKind::EnumNumber(a) => may_be_known(a),
         TExprKind::Index { base, idx, .. } => may_be_known(base) && may_be_known(idx),
+        TExprKind::Call(_, args) => args.iter().all(may_be_known),
+        TExprKind::InitStruct(_, fields) => fields.iter().all(|(_, x)| may_be_known(x)),
+        TExprKind::InitArray(items) => items.iter().all(may_be_known),
+        TExprKind::Borrow(x)
+        | TExprKind::Deref(x)
+        | TExprKind::Widen(x)
+        | TExprKind::Convert(_, x)
+        | TExprKind::WrapSome(x) => may_be_known(x),
+        TExprKind::Zero | TExprKind::NoneValue => true,
         _ => false,
     }
 }
 
+/// Whether a condition gives a name to a part of what it looks at.
+pub(super) fn binds(e: &TExpr) -> bool {
+    let mut names = Vec::new();
+    each_part(e, &mut |x| {
+        if let TExprKind::Is(_, p) = &x.kind {
+            p.binds(&mut names);
+        }
+    });
+    !names.is_empty()
+}
+
 impl Checker<'_> {
     /// The value of an expression, when it is known while compiling.
-    pub(super) fn known(&self, e: &TExpr) -> Option<Value> {
+    /// One that calls functions is a question for the next round.
+    pub(super) fn known(&mut self, e: &TExpr) -> Option<Value> {
         // The editor shows what goes at the cursor in any side.
         if crate::names::has_cursor() || !may_be_known(e) {
             return None;
+        }
+        if evaluate::calls(e) {
+            // Its variables have no value: what reads one is not known.
+            let v = self.asked(e.span, |c| {
+                TFn::giving(e.clone(), c.locals.clone(), Vec::new())
+            })?;
+            return evaluate::from_const(self.sigs, &e.ty, &v);
         }
         let bodies = Bodies::default();
         evaluate::run(self.sigs, &bodies, (e, &self.locals), STEPS)
             .0
             .ok()
+    }
+
+    /// The answer to a question that the program can do without, asked now if
+    /// it was not.
+    fn asked(&mut self, at: Span, body: impl FnOnce(&Self) -> TFn) -> Option<ConstVal> {
+        if self.sigs.abstract_inst(self.fn_id) {
+            return None;
+        }
+        let key = (at, self.env.args.clone());
+        if let Some(got) = self.sigs.answers.get(&key) {
+            return got.as_ref().ok().cloned();
+        }
+        let body = body(self);
+        self.questions.push(Question {
+            key,
+            of: None,
+            condition: true,
+            body,
+        });
+        None
+    }
+
+    /// Whether the arguments of a call are known and break a contract that
+    /// calls functions.
+    pub(super) fn known_broken(&mut self, c: &Clause, args: &[TExpr], call: Span) -> bool {
+        if !evaluate::calls(&c.cond) || !args.iter().all(may_be_known) {
+            return false;
+        }
+        // The call may be a question of its own, at its place.
+        let at = Span {
+            lo: call.hi,
+            ..call
+        };
+        self.asked(at, |_| c.with(args)) == Some(ConstVal::Bool(false))
     }
 
     /// Whether one of the patterns takes the value.

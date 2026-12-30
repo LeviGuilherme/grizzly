@@ -1,0 +1,15 @@
+// expect-error: E0902 @ 8
+// expect-error: E0901 @ 9
+// expect-error: E0205 @ 10
+// expect-errors: 3
+import std.io;
+
+void main() {
+    u8[scale(30)] trap = {};
+    u8[noisy(3)] screen = {};
+    u8[half(9)] wrong = {};
+}
+
+u8 scale(u8 n) { return n * 10; }
+usize noisy(usize n) { io.println("{n}"); return n; }
+f64 half(f64 n) { return n / 2.0; }

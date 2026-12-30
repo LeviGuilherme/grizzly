@@ -1,0 +1,51 @@
+// A contract may call a function that could run while compiling (Chapters 12
+// and 32).
+// expect-stdout:
+// 2 15 50 1
+// 7
+
+import std.io;
+
+const u8 TOP = highest(3);
+
+u8 highest(u8 n) {
+    u8 most = 0;
+    for (i in 0..n) { most += i * 10; }
+    return most;
+}
+
+bool sorted(const u32[] xs) {
+    for (i in 1..xs.len()) {
+        if (xs[i - 1] > xs[i]) { return false; }
+    }
+    return true;
+}
+
+usize find(const u32[] xs, u32 x) where sorted(xs) {
+    for (i in 0..xs.len()) { if (xs[i] == x) { return i; } }
+    return xs.len();
+}
+
+u8 half(u8 n) where n <= highest(5) && n > 1 { return n / 2; }
+
+T larger<T>(T a, T b) where same(a) {
+    return a;
+}
+
+bool same<T>(T a) { return true; }
+
+const u8 HALF = half(100);
+
+void main() {
+    const u32[3] xs = { 1, 2, 5 };
+    io.println("{} {} {} {}", find(xs, 5), half(TOP), HALF, larger<u8>(1, 2));
+    const u32[2] low = { 7, 1 };
+    io.println("{}", big(low));
+}
+
+bool over(const u32[] xs, bool fn(u32) test) {
+    for (x in xs) { if (test(x)) { return true; } }
+    return false;
+}
+
+u32 big(const u32[] xs) where over(xs, x => x > 2) { return xs[0]; }

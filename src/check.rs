@@ -3,6 +3,7 @@
 
 mod calls;
 mod closures;
+mod contracts;
 mod expressions;
 mod fitting;
 mod generic;
@@ -25,6 +26,7 @@ use crate::ast::{
 };
 use crate::cursor::Place;
 use crate::diag::{closest, Diagnostic, Diags};
+use crate::evaluate::Question;
 use crate::modules::{Program, Target};
 use crate::sigs::{
     closure_struct, fn_sig, ClosureKey, ClosureOf, ConstVal, Env, FieldInfo, FnInfo, GenArg,
@@ -35,16 +37,33 @@ use crate::tast::*;
 use crate::types::{EnumId, FloatTy, FnTy, IntTy, RangeId, StructId, Ty, View};
 
 use calls::*;
+use contracts::*;
 use expressions::*;
 pub use fitting::*;
 use generic::*;
 use given::*;
 use places::*;
 use sequences::*;
+use sides::*;
 use statements::*;
 
 /// Checks every function of the program. Each body is checked independently.
-pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> (Vec<TFn>, Diags) {
+/// The bodies of a program, checked.
+pub struct Checked {
+    pub fns: Vec<TFn>,
+    /// What to run now, for the next round.
+    pub questions: Vec<Question>,
+    pub diags: Diags,
+}
+
+/// What the checks of the bodies find besides them.
+#[derive(Default)]
+struct Found {
+    closures: HashMap<usize, TFn>,
+    questions: Vec<Question>,
+}
+
+pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> Checked {
     let mut decls: Vec<(usize, usize, &ast::FnDecl)> = Vec::new();
     for (mi, m) in prog.modules.iter().enumerate() {
         for item in &m.ast.items {
@@ -105,7 +124,7 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> (Vec<T
     // function declared after it.
     let mut diags = Diags::default();
     crate::sigs::check_layouts(sigs, sources, &mut diags);
-    let mut contracts: Vec<Option<TExpr>> = vec![None; sigs.fns.len()];
+    let mut contracts: Vec<Option<Clause>> = (0..sigs.fns.len()).map(|_| None).collect();
     let no_env = Env::default();
     // The functions of the instances of templates have their own contract:
     // the template's, with its parameters replaced (Chapters 12 and 18).
@@ -126,72 +145,21 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> (Vec<T
         .map(|(mi, id, f)| (*mi, *id, *f, &no_env))
         .chain(instances)
         .collect();
+    let mut found = Found::default();
     for (mi, id, f, env) in &all {
-        if f.contract.is_empty() {
-            continue;
+        if !f.contract.is_empty() {
+            let c = clause(sigs, sources, (*mi, *id), f, env, &mut found, &mut diags);
+            contracts[*id] = c;
         }
-        let empty: Vec<Option<TExpr>> = Vec::new();
-        let mut c = Checker::new(sigs, sources, &empty, *mi, *id);
-        c.env = (*env).clone();
-        c.declare_params();
-        let mut joined: Option<TExpr> = None;
-        for cond in &f.contract {
-            let t = c.expr(cond, Some(&Ty::Bool));
-            if t.ty != Ty::Bool && !t.ty.is_error() {
-                c.diags.push(
-                    Diagnostic::new(
-                        "E0201",
-                        cond.span,
-                        format!(
-                            "a contract is a condition, and this is `{}`",
-                            c.tyname(&t.ty)
-                        ),
-                    )
-                    .label("not a `bool`"),
-                );
-                joined = None;
-                break;
-            }
-            if let Some(at) = call_in(&t) {
-                c.diags.push(
-                    Diagnostic::new("E0201", at, "a contract cannot call this function")
-                        .label("called in a contract")
-                        .help("a contract uses the parameters, constants and operators"),
-                );
-                joined = None;
-                break;
-            }
-            joined = Some(match joined {
-                None => t,
-                Some(prev) => {
-                    let span = prev.span.to(t.span);
-                    texpr(
-                        TExprKind::Binary(
-                            BinOp::And,
-                            Box::new(prev),
-                            Box::new(t),
-                            ArithMode::Checked,
-                        ),
-                        Ty::Bool,
-                        span,
-                    )
-                }
-            });
-        }
-        if c.diags.is_empty() {
-            contracts[*id] = joined;
-        }
-        diags.extend(c.diags);
     }
     let mut fns = Vec::new();
-    let mut closures = HashMap::new();
     for c in &sigs.const_closures {
         let mut k = Checker::bare(sigs, sources, &contracts, c.module, c.id);
         if let ExprKind::Closure(e) = &c.e.kind {
             let params: Vec<_> = c.sig.params.clone();
             k.closure_as(c.id, None, e, &params, Some(c.sig.ret.clone()), c.e.span);
         }
-        closures.extend(k.closures);
+        found.closures.extend(k.closures);
         diags.extend(k.diags);
     }
     for (mi, id, f) in &decls {
@@ -202,9 +170,9 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> (Vec<T
             (*mi, *id),
             f,
             &Env::default(),
-            &mut closures,
+            &mut found,
         );
-        tfn.contract = contracts[*id].clone();
+        tfn.contract = contracts[*id].as_ref().map(|c| c.cond.clone());
         fns.push(tfn);
         diags.extend(d);
     }
@@ -229,10 +197,10 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> (Vec<T
             (inst.module, inst.fn_id),
             f,
             &inst.env,
-            &mut closures,
+            &mut found,
         );
         let mut tfn = tfn;
-        tfn.contract = contracts[inst.fn_id].clone();
+        tfn.contract = contracts[inst.fn_id].as_ref().map(|c| c.cond.clone());
         fns.push(tfn);
         // `sift_down<T>`, called by the body of `sort<T>`, does not know the
         // `where` of `sort`. Its template was checked on its own, and the
@@ -250,10 +218,39 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> (Vec<T
             diags.push(e);
         }
     }
-    let mut closures: Vec<TFn> = closures.into_values().collect();
+    // After the bodies, whose types ask too, as these may.
+    let mut done = 0;
+    loop {
+        let ask = sigs.asks.borrow().get(done).cloned();
+        let Some(ask) = ask else {
+            break;
+        };
+        done += 1;
+        let mut k = Checker::bare(sigs, sources, &contracts, ask.module, crate::sigs::OUTSIDE);
+        k.env = ask.env.clone();
+        let q = k.question(&ask);
+        found.closures.extend(k.closures);
+        diags.extend(k.diags);
+        if !sigs.answers.contains_key(&ask.key) {
+            found.questions.push(q);
+        }
+    }
+    let mut closures: Vec<TFn> = found.closures.into_values().collect();
     closures.sort_by_key(|f| f.id);
     fns.extend(closures);
-    (fns, diags)
+    let mut shown = Vec::new();
+    for d in crate::evaluate::contracts(sigs, &fns, sources) {
+        // The instances of a template repeat what it says.
+        if !shown.contains(&d.span) {
+            shown.push(d.span);
+            diags.push(d);
+        }
+    }
+    Checked {
+        fns,
+        questions: found.questions,
+        diags,
+    }
 }
 
 /// Words that cannot be C identifiers, or that would clash with the C the
@@ -299,20 +296,24 @@ pub fn c_ident(name: &str) -> String {
 fn check_fn(
     sigs: &Sigs,
     sources: &SourceMap,
-    contracts: &[Option<TExpr>],
+    contracts: &[Option<Clause>],
     (module, id): (usize, usize),
     f: &ast::FnDecl,
     env: &Env,
-    closures: &mut HashMap<usize, TFn>,
+    found: &mut Found,
 ) -> (TFn, Diags) {
     let info = &sigs.fns[id];
     let mut c = Checker::new(sigs, sources, contracts, module, id);
     c.env = env.clone();
     let params = c.declare_params();
+    if let Some(clause) = contracts.get(id).and_then(Option::as_ref) {
+        clause.goes_with(&mut c);
+    }
     c.counts = c.what_counts(&f.ret);
     let body = c.block(&f.body, false);
     c.report_literal_cuts();
-    closures.extend(std::mem::take(&mut c.closures));
+    found.closures.extend(std::mem::take(&mut c.closures));
+    found.questions.append(&mut c.questions);
     let ends_ok = matches!(&info.ret, Ty::Res(t, _) if **t == Ty::Void);
     if info.ret != Ty::Void && !ends_ok && !info.ret.is_error() && !returns(&body) {
         c.diags.push(
@@ -363,6 +364,8 @@ fn check_fn(
 }
 
 struct Checker<'a> {
+    /// The conditions with calls that may be known while compiling.
+    questions: Vec<Question>,
     /// The variable that stands for each pool the function uses
     /// (`check/pools.rs`).
     pools: HashMap<StructId, LocalId>,
@@ -391,7 +394,7 @@ struct Checker<'a> {
     shared: std::cell::Cell<u32>,
     sigs: &'a Sigs,
     /// The contract of each function, by its number (Chapter 12).
-    contracts: &'a [Option<TExpr>],
+    contracts: &'a [Option<Clause>],
     /// For the lines that notes name.
     sources: &'a SourceMap,
     module: usize,
@@ -491,7 +494,7 @@ impl<'a> Checker<'a> {
     fn new(
         sigs: &'a Sigs,
         sources: &'a SourceMap,
-        contracts: &'a [Option<TExpr>],
+        contracts: &'a [Option<Clause>],
         module: usize,
         id: usize,
     ) -> Checker<'a> {
@@ -506,11 +509,12 @@ impl<'a> Checker<'a> {
     fn bare(
         sigs: &'a Sigs,
         sources: &'a SourceMap,
-        contracts: &'a [Option<TExpr>],
+        contracts: &'a [Option<Clause>],
         module: usize,
         id: usize,
     ) -> Checker<'a> {
         Checker {
+            questions: Vec::new(),
             const_refs: Vec::new(),
             dyn_uses: Vec::new(),
             fn_uses: Vec::new(),
@@ -543,6 +547,28 @@ impl<'a> Checker<'a> {
             arg_notes: Vec::new(),
             literals: HashMap::new(),
             literal_cuts: Vec::new(),
+        }
+    }
+
+    /// An expression outside the functions as one with no parameters, which
+    /// gives it.
+    fn question(&mut self, ask: &crate::sigs::Ask) -> Question {
+        let v = self.expr(&ask.e, ask.ty.as_ref());
+        let v = match &ask.ty {
+            Some(t) => self.coerce(v, t, ask.e.span),
+            None => v,
+        };
+        let v = self.consume(v);
+        self.report_literal_cuts();
+        Question {
+            key: ask.key.clone(),
+            of: ask.of,
+            condition: false,
+            body: TFn::giving(
+                v,
+                std::mem::take(&mut self.locals),
+                std::mem::take(&mut self.held),
+            ),
         }
     }
 

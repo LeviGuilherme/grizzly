@@ -1,0 +1,142 @@
+// A constant holds what a function gives: collections with their capacity in
+// the type, texts, optionals, errors and enums with data (Chapter 32).
+// expect-stdout:
+// 8 8
+// 2
+// 3
+// 5
+// 7
+// 11
+// 13
+// 17
+// 19
+// sensor 7 one
+// 45 31
+// 4 99 4 97 56.5486
+// running 6
+// eight
+
+import std.io;
+import std.list: List;
+import std.text: Text;
+import std.map: Map;
+
+enum Mode {
+    Idle,
+    Running(u32 speed),
+}
+
+struct Table<T, usize N> {
+    T[round_up(N)] items;
+}
+
+usize round_up(usize n) {
+    usize size = 1;
+    while (size < n) {
+        size *= 2;
+    }
+    return size;
+}
+
+List<u32, 8> primes() {
+    List<u32, 8> list = {};
+    u32 n = 2;
+    while (list.len() < 8) {
+        bool prime = true;
+        for (p in list) {
+            if (n % p == 0) {
+                prime = false;
+            }
+        }
+        if (prime) {
+            _ = list.push(n);
+        }
+        n += 1;
+    }
+    return list;
+}
+
+Text<16> name(u32 n) {
+    Text<16> text = {};
+    _ = text.format("sensor {}", n);
+    return text;
+}
+
+Map<str, u32, 8> ages() {
+    Map<str, u32, 8> map = {};
+    _ = map.put("ana", 31);
+    _ = map.put("rui", 45);
+    return map;
+}
+
+u32 six() {
+    return 6;
+}
+
+u32? half(u32 n) {
+    if (n % 2 == 1) {
+        return none;
+    }
+    return n / 2;
+}
+
+enum BadError { Zero }
+
+u32!BadError checked_half(u32 n) {
+    if (n == 0) {
+        return BadError.Zero;
+    }
+    return n / 2;
+}
+
+str pick(u32 n) {
+    return switch_name(n);
+}
+
+str switch_name(u32 n) {
+    if (n == 1) {
+        return "one";
+    }
+    return "many";
+}
+
+const List<u32, 8> PRIMES = primes();
+const Text<16> NAME = name(7);
+const Map<str, u32, 8> AGES = ages();
+const u32? HALF = half(8);
+const u32? NONE = half(7);
+const Mode MODE = Mode.Running(six());
+const u32!BadError OK = checked_half(9);
+const u32!BadError BAD = checked_half(0);
+const str PICK = pick(1);
+const f64 ROOT = 2.0 * area(3.0);
+
+f64 area(f64 r) {
+    return 3.14159 * r * r;
+}
+
+void main() {
+    Table<u8, 5> t = {};
+    io.println("{} {}", t.items.len(), PRIMES.len());
+    for (p in PRIMES) {
+        io.println("{p}");
+    }
+    io.println("{} {}", NAME, PICK);
+    u32 rui = AGES.get("rui") else 0;
+    u32 ana = AGES.get("ana") else 0;
+    io.println("{rui} {ana}");
+    u32 h = HALF else 99;
+    u32 no = NONE else 99;
+    u32 ok = try OK else 98;
+    u32 bad = try BAD else 97;
+    io.println("{h} {no} {ok} {bad} {}", ROOT);
+    switch (MODE) {
+        case Mode.Idle: io.println("idle");
+        case Mode.Running(n): io.println("running {n}");
+    }
+    if (round_up(5) == 8) {
+        io.println("eight");
+    } else {
+        i32 x = "no";
+    }
+}

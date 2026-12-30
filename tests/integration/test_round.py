@@ -89,12 +89,15 @@ class Report(unittest.TestCase):
             "seconds": seconds, "elapsed": seconds, "seed": seed, "programs": 3, "lines": 400,
             "findings": [{"oracle": "order", "kind": "order", "seed": "5-1", "program": "void main() {}", "detail": "ORDER 1 2"}],
         }
-        sys.modules.update(fuzz=fake, owners=mixed)
+        both = types.ModuleType("both_times")
+        both.fuzz = lambda functions, seed, grizzly: {"functions": functions, "traps": 2, "findings": ["seed 9, run1: 1 and 2"]}
+        both.suite = lambda grizzly: {"functions": 13, "findings": []}
+        sys.modules.update(fuzz=fake, owners=mixed, both_times=both)
         try:
             with mock.patch.object(round_, "DROPS", 50):
                 rows = round_.front_fuzzing(30, seed=5)
         finally:
-            del sys.modules["fuzz"], sys.modules["owners"]
+            del sys.modules["fuzz"], sys.modules["owners"], sys.modules["both_times"]
         self.assertEqual(rows[0]["result"], "fail")
         self.assertIn("budget 30 s, seed 5", rows[0]["evidence"])
         self.assertEqual(rows[1]["result"], "fail")
@@ -103,6 +106,9 @@ class Report(unittest.TestCase):
         self.assertIn("3 programs, 400 lines", rows[2]["evidence"])
         self.assertIn("`order` oracle", rows[3]["check"])
         self.assertIn("seed 5-1", rows[3]["evidence"])
+        self.assertEqual([r["result"] for r in rows[4:6]], ["fail", "pass"])
+        self.assertIn("seed 9, run1", rows[4]["evidence"])
+        self.assertIn("13 functions", rows[5]["evidence"])
 
 
 if __name__ == "__main__":

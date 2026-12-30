@@ -1,0 +1,19 @@
+// expect-trap: contract @ 18
+bool sorted(const u32[] values) {
+    for (i in 1..values.len()) {
+        if (values[i - 1] > values[i]) {
+            return false;
+        }
+    }
+    return true;
+}
+
+u32 smallest(const u32[] values) where sorted(values) {
+    return values[0];
+}
+
+void main() {
+    u32[3] values = { 1, 2, 3 };
+    values[0] = 9;
+    u32 first = smallest(values);
+}

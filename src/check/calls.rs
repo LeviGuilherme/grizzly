@@ -1009,11 +1009,12 @@ impl Checker<'_> {
     /// A call whose arguments are known at compile time and break the
     /// contract of the function is an error here, not a trap (Chapter 12).
     pub(super) fn contract_known(&mut self, f: usize, args: &[TExpr], span: Span) {
-        let Some(c) = self.contracts.get(f).and_then(Option::as_ref) else {
+        let Some(clause) = self.contracts.get(f).and_then(Option::as_ref) else {
             return;
         };
         let env: Vec<Option<i128>> = args.iter().map(|a| a.cval).collect();
-        if eval_known(c, &env) != Some(0) {
+        let c = &clause.cond;
+        if eval_known(c, &env) != Some(0) && !self.known_broken(clause, args, span) {
             return;
         }
         let info = &self.sigs.fns[f];

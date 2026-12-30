@@ -64,7 +64,13 @@ impl<'a> Evaluator<'a> {
             TExprKind::Global(c) => {
                 if !self.globals.contains_key(c) {
                     let info = &self.sigs.consts[*c];
-                    match from_const(self.sigs, &info.ty, &info.value) {
+                    let given = match self.bodies.waiting(self.sigs, *c) {
+                        Some(Ok(v)) => Some(v),
+                        Some(Err(why)) => return self.stop(why, span, ""),
+                        None => None,
+                    };
+                    let value = given.as_ref().unwrap_or(&info.value);
+                    match from_const(self.sigs, &info.ty, value) {
                         Some(v) if !info.global => {
                             self.work(count(&v), span)?;
                             self.globals.insert(*c, Rc::new(v));
@@ -176,7 +182,7 @@ impl<'a> Evaluator<'a> {
     }
 
     /// The elements of a slice, where they are.
-    fn elements<'s>(&'s self, s: &'s Slice, span: Span) -> Eval<&'s [Value]> {
+    pub(super) fn elements<'s>(&'s self, s: &'s Slice, span: Span) -> Eval<&'s [Value]> {
         let Some(at) = &s.of else {
             return Ok(&[]);
         };
@@ -455,30 +461,11 @@ impl<'a> Evaluator<'a> {
 
     pub(super) fn builtin(&mut self, b: Builtin, args: &'a [TExpr], e: &TExpr) -> Eval<Value> {
         let span = e.span;
-        let why = match b {
-            Builtin::ReadLine
-            | Builtin::AskStr
-            | Builtin::FsOpen
-            | Builtin::FsCreate
-            | Builtin::FsWrite
-            | Builtin::FsReadLine
-            | Builtin::FsRead
-            | Builtin::ProgramFile => "reaches outside the program",
-            Builtin::MemPad
-            | Builtin::MemRenew
-            | Builtin::MemDiscard
-            | Builtin::SysAlloc
-            | Builtin::SysGrow
-            | Builtin::SysFree => "asks an allocator for memory",
-            Builtin::MemPoolNumber | Builtin::PoolPlace | Builtin::PoolHeld => "uses a pool",
-            Builtin::MemAt => "reaches the hardware",
-            Builtin::Task(TaskFn::Now | TaskFn::Sleep | TaskFn::Tick) => "depends on time",
-            Builtin::Task(_) => "is about tasks",
-            Builtin::Hash if !self.in_a_map() => "gives a number that changes at each run",
-            _ => "",
-        };
-        if !why.is_empty() {
+        if let Some(why) = super::allowed::outside(b) {
             return self.cannot(span, why);
+        }
+        if b == Builtin::Hash && !self.in_a_map() {
+            return self.cannot(span, "gives a number that changes at each run");
         }
         let vals = self.all(args)?;
         let run = |ev: &Self, i: usize| match vals.get(i) {

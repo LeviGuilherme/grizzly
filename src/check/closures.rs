@@ -40,6 +40,11 @@ impl Checker<'_> {
         }
     }
 
+    /// The function around what is checked, if it is in one.
+    pub(super) fn around(&self) -> Option<usize> {
+        (self.fn_id != crate::sigs::OUTSIDE).then_some(self.fn_id)
+    }
+
     /// A closure of a known shape: the struct with what it captures. `None`
     /// after an error, or when its body needs an instance not made yet.
     pub(super) fn closure_value(
@@ -50,7 +55,7 @@ impl Checker<'_> {
     ) -> Option<TExpr> {
         let id = self
             .sigs
-            .closure_id(ClosureKey::Written(span, Some(self.fn_id)));
+            .closure_id(ClosureKey::Written(span, self.around()));
         let carries = c.carried.is_some();
         let mut seen = Vec::new();
         let mut inner = Checker::bare(
@@ -137,6 +142,7 @@ impl Checker<'_> {
         let ok = inner.closure_as(id, Some(self), c, &shape.params, shape.ret, span);
         self.diags.extend(std::mem::take(&mut inner.diags));
         self.closures.extend(std::mem::take(&mut inner.closures));
+        self.questions.append(&mut inner.questions);
         if !ok {
             return None;
         }
@@ -310,7 +316,8 @@ impl Checker<'_> {
             params: params.to_vec(),
             ret: self.ret.clone(),
         };
-        let around = home.map(|h| &self.sigs.fns[h.fn_id]);
+        let home = home.and_then(Checker::around);
+        let around = home.map(|f| &self.sigs.fns[f]);
         let base = match around {
             Some(f) => f.c_name.clone(),
             None => format!("{}_const", self.sigs.modules[self.module].c_prefix),
@@ -339,7 +346,7 @@ impl Checker<'_> {
         let of = ClosureOf {
             f: id,
             sig: sig.clone(),
-            home: home.map(|h| h.fn_id),
+            home,
         };
         let st = closure_struct(self.module, self.sigs, of, fields, &name, span);
         self.sigs.keep_closure(id, st, Some(info));

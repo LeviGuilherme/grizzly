@@ -513,7 +513,11 @@ impl Checker<'_> {
                         let t = self.scoped_block(then);
                         self.scopes.pop();
                         els.iter().for_each(|s| self.leaves_out_else(s));
-                        return Some(TStmt::Block(t, *span));
+                        // `is some x` gives `x` its value where it runs.
+                        return Some(match binds(&c) {
+                            true => TStmt::If(c, t, Vec::new(), *span),
+                            false => TStmt::Block(t, *span),
+                        });
                     }
                     Some(Value::Bool(false)) => {
                         self.leaves_out(then, &[]);
@@ -934,7 +938,10 @@ impl Checker<'_> {
         let (returns, kw, reported) = (ctx.returns, ctx.kw, ctx.reported);
         let mut wrap = None;
         if returns {
-            let fname = self.sigs.fns[self.fn_id].name.clone();
+            let fname = match self.around() {
+                Some(f) => self.sigs.fns[f].name.clone(),
+                None => "a constant".into(),
+            };
             match self.ret.clone() {
                 Ty::Res(_, mine) if mine == err => {}
                 Ty::Res(_, mine) => {

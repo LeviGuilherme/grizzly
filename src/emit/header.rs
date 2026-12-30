@@ -101,7 +101,10 @@ pub(super) fn header(
             let _ = writeln!(
                 out,
                 "extern {}{} {};",
-                kept(info.global, flash.contains(&c)),
+                kept(
+                    info.global || super::maps::written(sigs, c),
+                    flash.contains(&c)
+                ),
                 c_type(sigs, &info.ty),
                 const_c_name(sigs, c)
             );
@@ -123,6 +126,7 @@ pub(super) fn header(
         }
     }
     out += &hash_fns(sigs, fns);
+    out += &super::maps::start(sigs);
     out += &vtables(sigs, fns);
     out += &fn_thunks(sigs, fns);
     out += &run_fns(sigs, fns);

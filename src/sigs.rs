@@ -2,6 +2,7 @@
 //! of every module with their types. It is the only global phase; the table
 //! is immutable afterwards and is all that checking a function body sees.
 
+mod asks;
 mod consts;
 mod declarations;
 mod given;
@@ -21,6 +22,7 @@ use crate::modules::{is_std, plain_name, Program, Target};
 use crate::span::{FileId, Span};
 use crate::types::{EnumId, FnTy, IntTy, RangeId, StructId, Ty, View};
 
+pub use asks::{Answer, Ask, AskKey, OUTSIDE};
 use consts::*;
 use declarations::*;
 pub use given::{named_iface, Named};
@@ -138,6 +140,8 @@ pub struct Known {
     /// The interfaces with arguments, in the order of their numbers, which
     /// the types of the instances may name.
     ifaces: Vec<(usize, Vec<GenArg>)>,
+    /// The values that functions gave.
+    pub answers: std::rc::Rc<HashMap<AskKey, Answer>>,
 }
 
 /// A closure in the value of a module constant, checked with the bodies.
@@ -187,6 +191,10 @@ pub struct Sigs {
     /// The numbers of the closures, by what each one is.
     pub closures: RefCell<HashMap<ClosureKey, usize>>,
     pub const_closures: Vec<ConstClosure>,
+    /// The values that functions give while compiling, and what the rounds
+    /// before found of them.
+    pub asks: RefCell<Vec<Ask>>,
+    pub answers: std::rc::Rc<HashMap<AskKey, Answer>>,
     /// What was counted for the `Closure<F, auto>` of the results.
     pub autos: RefCell<Autos>,
     /// The sides that a condition known while compiling chose from.
@@ -231,6 +239,8 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
         missed: Cell::new(0),
         closures: RefCell::new(HashMap::new()),
         const_closures: Vec::new(),
+        asks: RefCell::new(Vec::new()),
+        answers: known.answers.clone(),
         autos: RefCell::new(Autos {
             counted: known.autos.clone(),
             missing: Vec::new(),
@@ -523,6 +533,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                         span: c.name_span,
                         ty: Ty::Error,
                         value: ConstVal::Error,
+                        waits: false,
                         global: c.global,
                     });
                     ItemRef::Const(sigs.consts.len() - 1)

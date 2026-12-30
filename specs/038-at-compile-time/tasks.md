@@ -19,12 +19,12 @@
 - [x] T010 `src/cache.rs`: the files of each target, mode and set of options apart
 
 ## Phase 4: Evaluator (M4)
-- [ ] T011 Cases of rules 12 to 17, seen failing
-- [ ] T012 `src/evaluate.rs`: values, places, numbers, texts, structs, enums, control, `defer`, errors, functions and interfaces
-- [ ] T013 `src/evaluate.rs`: the functions of `std.mem` that the collections use (R4)
-- [ ] T014 `src/sigs/consts.rs`, `src/driver.rs`: constants, lengths and arguments of templates in the rounds (R3, rules 12 and 16)
-- [ ] T015 `E0901`, `E0902`, `const_steps` (rules 13 and 14); contracts (rule 17)
-- [ ] T016 The comparison of the two times, over the suite and the fuzzer (SC-002)
+- [x] T011 Cases of rules 12 to 17, seen failing
+- [x] T012 `src/evaluate.rs`: values, places, numbers, texts, structs, enums, control, `defer`, errors, functions and interfaces
+- [x] T013 `src/evaluate.rs`: the functions of `std.mem` that the collections use (R4)
+- [x] T014 `src/sigs/consts.rs`, `src/driver.rs`: constants, lengths and arguments of templates in the rounds (R3, rules 12 and 16)
+- [x] T015 `E0901`, `E0902`, `const_steps` (rules 13 and 14); contracts (rule 17)
+- [x] T016 The comparison of the two times, over the suite and the fuzzer (SC-002)
 
 ## Phase 5: Assertions and sizes (M5)
 - [ ] T017 Cases of rules 18 and 19, seen failing

@@ -1,0 +1,53 @@
+// The value of a constant, a length and an argument of a template may call
+// functions, which run in the compiler (Chapter 32).
+// expect-stdout:
+// 1996959894 755167117 9 4
+// 8 6 2 true
+
+import std.io;
+
+u32[256] make_table() {
+    u32[256] table = {};
+    for (i in 0..256) {
+        u32 value = u32(i);
+        for (bit in 0..8) {
+            if (value.bit(0)) {
+                value = (value >> 1) ^ 0xEDB8_8320;
+            } else {
+                value = value >> 1;
+            }
+        }
+        table[i] = value;
+    }
+    return table;
+}
+
+const u32[256] CRC_TABLE = make_table();
+const u32 LAST = CRC_TABLE[255];
+const u32 TWICE = twice(DEPTH) + 1;
+const u32 DEPTH = twice(2);
+const usize LEN = usize(twice(3));
+
+u32 twice(u32 n) {
+    return n * 2;
+}
+
+struct Point {
+    i32 x;
+    i32 y;
+}
+
+Point mirror(Point p) {
+    return { .x = p.y, .y = p.x };
+}
+
+const Point P = mirror({ .x = 1, .y = 2 });
+const i32 PX = P.x;
+const bool BIG = LAST > 5 && P.x == 2;
+
+void main() {
+    u8[twice(4)] a = {};
+    u8[LEN] b = {};
+    io.println("{} {} {} {}", CRC_TABLE[1], LAST, TWICE, DEPTH);
+    io.println("{} {} {} {}", a.len(), b.len(), PX, BIG);
+}

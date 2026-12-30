@@ -23,6 +23,7 @@
 # While compiling
 
 - [Known at compile time](known.md)
+- [Functions that run while compiling](evaluation.md)
 - [Options of a package](options.md)
 
 # Lists

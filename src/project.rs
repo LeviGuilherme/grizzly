@@ -198,11 +198,17 @@ pub struct Project {
     /// `targets`: every one it is made for (Chapter 31); empty when the file
     /// does not say.
     pub targets: Vec<Target>,
+    /// `const_steps`, in `[build]`: how many steps the value of a constant
+    /// may take (Chapter 32).
+    pub const_steps: u64,
     /// `[options]`, with the default values (Chapter 32).
     pub options: Vec<PackageOption>,
     /// `unsafe = true`: the package may have the word (Chapter 30).
     pub is_unsafe: bool,
 }
+
+/// How many steps a constant takes at most, unless the project file says it.
+pub const CONST_STEPS: u64 = 10_000_000;
 
 impl Project {
     fn empty(root: &Path, file: FileId) -> Project {
@@ -219,6 +225,7 @@ impl Project {
             mirror: None,
             target: Target::Host,
             targets: Vec::new(),
+            const_steps: CONST_STEPS,
             options: Vec::new(),
             is_unsafe: false,
         }
@@ -477,6 +484,17 @@ fn build(p: &mut Project, t: &crate::toml::Table, diags: &mut Diags) {
                     p.target = t;
                 }
             }
+            "const_steps" => match &e.value.kind {
+                Kind::Int(n) if *n > 0 => p.const_steps = n.unsigned_abs(),
+                k => err(
+                    diags,
+                    e.value.span,
+                    format!(
+                        "`const_steps` is a number of steps above 0, not {}",
+                        k.what()
+                    ),
+                ),
+            },
             "targets" => {
                 let Kind::Array(list) = &e.value.kind else {
                     let msg = format!(

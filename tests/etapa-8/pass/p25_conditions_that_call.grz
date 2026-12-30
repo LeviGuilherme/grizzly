@@ -1,0 +1,46 @@
+// A condition may call a function: when it is known, one side stays. What
+// cannot run while compiling stays in the program as it is (Chapter 32).
+// expect-stdout:
+// even
+// asked
+// yes
+// found 12
+// far
+import std.io;
+
+bool even(u32 n) { return n % 2 == 0; }
+
+bool asks() {
+    io.println("asked");
+    return true;
+}
+
+u32? half(u32 n) {
+    if (n % 2 == 1) { return none; }
+    return n / 2;
+}
+
+u64 far() {
+    u64 n = 0;
+    while (n < 1_000_000) { n += 1; }
+    return n;
+}
+
+void main() {
+    if (even(4)) {
+        io.println("even");
+    } else {
+        u32 wrong = "no";
+    }
+    if (asks()) {
+        io.println("yes");
+    }
+    if (half(24) is some n) {
+        io.println("found {n}");
+    } else {
+        u32 wrong = "no";
+    }
+    if (far() > 0) {
+        io.println("far");
+    }
+}

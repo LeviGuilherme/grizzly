@@ -1,0 +1,11 @@
+import std.io;
+
+const u8 LIMIT = scale(40);
+
+u8 scale(u8 percent) {
+    return percent * 10;
+}
+
+void main() {
+    io.println("{LIMIT}");
+}

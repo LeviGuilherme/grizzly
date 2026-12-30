@@ -23,4 +23,5 @@ stages = ["etapa-7", "etapa-8"]
 "etapa-7/pass/p43" = "references in one line, Chapter 6 (BUG-071)"
 "etapa-7/pass/p44" = "references in one line, Chapter 6 (BUG-072)"
 "etapa-7/test/t01" = "the tests of the program of Chapter 27"
+"etapa-8/fail/f61" = "`checked` in a constant, Chapter 11 (BUG-076)"
 "etapa-8/build/b01" = "the whole program of Chapter 29"

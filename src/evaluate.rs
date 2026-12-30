@@ -8,11 +8,15 @@
 //! outside the program: an operation that would is a reason to stop, as a
 //! trap is, and so is too much work.
 
+mod allowed;
+mod answers;
 mod numbers;
 mod places;
+mod room;
 mod text;
 mod value;
 
+use std::cell::{Cell, OnceCell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 
@@ -20,10 +24,13 @@ use crate::ast::{ArithMode, BinOp, ParamMode, UnOp};
 use crate::sigs::Sigs;
 use crate::span::Span;
 use crate::tast::*;
-use crate::types::{FloatTy, IntTy, Ty};
+use crate::types::{FloatTy, IntTy, Ty, View};
 
-pub use value::Value;
+pub use allowed::contracts;
+pub use answers::{answer, Answers, Question};
+pub use room::{unless_deep, with_room};
 use value::*;
+pub use value::{from_const, Value};
 
 /// How many calls may be inside one another.
 const MAX_DEPTH: usize = 1000;
@@ -35,6 +42,10 @@ pub enum Why {
     Trap(&'static str),
     /// Something that cannot run in the compiler.
     Cannot,
+    /// A value that a constant cannot hold.
+    Holds,
+    /// A constant that needs its own value.
+    Cycle,
     /// More steps than the limit.
     Steps,
     /// Too many calls inside one another.
@@ -55,13 +66,45 @@ pub struct Stop {
 /// The bodies of the functions that may be called, by their numbers.
 #[derive(Default)]
 pub struct Bodies<'a> {
-    fns: HashMap<usize, &'a TFn>,
+    fns: HashMap<usize, Body<'a>>,
+    questions: Vec<Body<'a>>,
+    /// The question that gives each constant with no value yet.
+    waiting: HashMap<usize, usize>,
+    limits: Vec<u64>,
+    done: RefCell<HashMap<usize, answers::State>>,
+    /// How many expressions are being computed, each inside another.
+    inside: Cell<usize>,
+}
+
+/// A body, and the one that keeps in hidden variables what it only lends
+/// (`temps.rs`), made when it is first called.
+struct Body<'a> {
+    checked: &'a TFn,
+    kept: OnceCell<Box<TFn>>,
+}
+
+impl<'a> Body<'a> {
+    fn new(checked: &'a TFn) -> Body<'a> {
+        Body {
+            checked,
+            kept: OnceCell::new(),
+        }
+    }
+
+    fn get(&'a self, sigs: &Sigs) -> &'a TFn {
+        self.kept.get_or_init(|| {
+            let mut f = Box::new(self.checked.clone());
+            crate::temps::keep(sigs, std::slice::from_mut(&mut *f));
+            f
+        })
+    }
 }
 
 impl<'a> Bodies<'a> {
     pub fn new(fns: &'a [TFn]) -> Bodies<'a> {
         Bodies {
-            fns: fns.iter().map(|f| (f.id, f)).collect(),
+            fns: fns.iter().map(|f| (f.id, Body::new(f))).collect(),
+            ..Bodies::default()
         }
     }
 }
@@ -572,6 +615,18 @@ impl<'a> Evaluator<'a> {
     }
 
     fn expr(&mut self, e: &'a TExpr) -> Eval<Value> {
+        let inside = self.bodies.inside.get();
+        if !room::fits(inside) {
+            let what = format!("{inside} expressions were waiting for another");
+            return self.stop(Why::Deep, e.span, what);
+        }
+        self.bodies.inside.set(inside + 1);
+        let v = self.value(e);
+        self.bodies.inside.set(inside);
+        v
+    }
+
+    fn value(&mut self, e: &'a TExpr) -> Eval<Value> {
         self.work(1, e.span)?;
         if let (Some(v), Ty::Int(_) | Ty::Ranged(_)) = (e.cval, &e.ty) {
             return Ok(Value::Int(v));
@@ -1117,14 +1172,15 @@ impl<'a> Evaluator<'a> {
     fn call(&mut self, f: usize, args: Vec<Value>, span: Span) -> Eval<Value> {
         self.work(1, span)?;
         let info = &self.sigs.fns[f];
-        let Some(body) = self.bodies.fns.get(&f).copied() else {
+        let Some(body) = self.bodies.fns.get(&f) else {
             return self.unknown(span);
         };
+        let body = body.get(self.sigs);
         if info.is_unsafe {
             return self.cannot(span, "is `unsafe`");
         }
         if self.frames.len() >= MAX_DEPTH {
-            return self.stop(Why::Deep, span, "");
+            return self.stop(Why::Deep, span, format!("{MAX_DEPTH} calls were running"));
         }
         self.enter(Some(f), &body.locals, span);
         for ((id, p), v) in body.params.iter().zip(&info.params).zip(args) {

@@ -6,7 +6,7 @@ version: v0.8.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-30T04:13:49'
-updated_at: '2026-12-30T05:13:32'
+updated_at: '2026-12-30T05:51:27'
 session_id: null
 tags: []
 supersedes: null
@@ -29,7 +29,9 @@ milestones:
   done_at: '2026-12-30'
   by: LeviGuilherme
 - name: Evaluator
-  done: false
+  done: true
+  done_at: '2026-12-30'
+  by: LeviGuilherme
 - name: Assertions and sizes
   done: false
 - name: Reflection
@@ -54,6 +56,9 @@ status_log:
 - at: '2026-12-30T05:13:32'
   by: LeviGuilherme
   note: 'Milestone ''Targets and options'' completed: Rules 6 to 11 with cases p16 to p18 and f38 to f49; BUG-075 fixed on the way'
+- at: '2026-12-30T05:51:27'
+  by: LeviGuilherme
+  note: 'Milestone ''Evaluator'' completed: Constants, lengths, arguments of templates, conditions and contracts call functions; E0901, E0902, const_steps; 10,089 generated functions give the same in the compiler and in the program; the time of compilation is the one of dev'
 ---
 
 The complete detail lives in `specs/038-at-compile-time/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.

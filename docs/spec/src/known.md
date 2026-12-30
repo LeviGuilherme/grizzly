@@ -3,7 +3,7 @@
 A value is **known** when the compiler has it: a literal, a constant, or an operation over known values. What is known decides what enters the program, and the rest of the program never pays for it.
 
 r[known.condition]
-A condition is known when it is made of literals, constants, the constants of `std.target` and `std.build`, the options of the package, and values of the template it is in, with operators. `a && b` is known when `a` is known and false, and `a || b` when `a` is known and true.
+A condition is known when it is made of literals, constants, the constants of `std.target` and `std.build`, the options of the package, and values of the template it is in, with operators and with calls (`eval.condition`). `a && b` is known when `a` is known and false, and `a || b` when `a` is known and true.
 @ 31, 32: etapa-8/pass/p10
 
 r[known.if]

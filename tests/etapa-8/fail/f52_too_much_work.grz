@@ -1,0 +1,19 @@
+// expect-error: E0902 @ 4
+// expect-error: E0902 @ 5
+// expect-errors: 2
+const u32 NEVER = forever();
+const u32 DEEP = deep(0);
+
+u32 forever() {
+    u32 n = 0;
+    while (true) {
+        n = (n + 1) % 7;
+    }
+}
+
+u32 deep(u32 n) {
+    return deep(n + 1);
+}
+
+void main() {
+}

@@ -54,32 +54,6 @@ pub(super) fn eval_known(e: &TExpr, env: &[Option<i128>]) -> Option<i128> {
     }
 }
 
-/// A call inside a contract. Only functions that can run at compile time
-/// may be called there (Chapter 12), and none can yet (Chapter 32).
-pub(super) fn call_in(e: &TExpr) -> Option<Span> {
-    match &e.kind {
-        TExprKind::Call(..)
-        | TExprKind::FormatInto(..)
-        | TExprKind::CallSwap(..)
-        | TExprKind::DynCall(..)
-        | TExprKind::Builtin(..)
-        | TExprKind::Print { .. } => Some(e.span),
-        TExprKind::Widen(x)
-        | TExprKind::Unary(_, x, _)
-        | TExprKind::Convert(_, x)
-        | TExprKind::Field(x, _)
-        | TExprKind::Shared(_, x)
-        | TExprKind::ParseNum(x, _)
-        | TExprKind::ParseRange(_, x, _)
-        | TExprKind::Len(x) => call_in(x),
-        TExprKind::Binary(_, a, b, _) | TExprKind::Within(a, b, _) => {
-            call_in(a).or_else(|| call_in(b))
-        }
-        TExprKind::Index { base, idx, .. } => call_in(base).or_else(|| call_in(idx)),
-        _ => None,
-    }
-}
-
 pub(super) fn private_diag(name: &str, module: &str, span: Span) -> Diagnostic {
     Diagnostic::new(
         "E0302",
@@ -426,6 +400,10 @@ impl Checker<'_> {
     pub(super) fn const_value(&mut self, c: usize, span: Span) -> TExpr {
         let info = &self.sigs.consts[c];
         match &info.value {
+            // Its value comes in a later round, and its type is known.
+            ConstVal::Error if info.waits && !info.global => {
+                texpr(TExprKind::Global(c), info.ty.clone(), span)
+            }
             ConstVal::Error => error_expr(span),
             _ if info.global => self.global_local(c, span),
             ConstVal::Int(v) => {

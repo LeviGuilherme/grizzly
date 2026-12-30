@@ -1,0 +1,40 @@
+// target: esp32s3, atmega328p
+// A function that runs while compiling has the types of the chip (Chapter 32).
+import std.target;
+
+const usize WIDTH = widest();
+const u32 SUM = add_up(100);
+const u8[4] TABLE = squares();
+
+void main() {
+    if (target.arch == target.Arch.Avr) {
+        assert(WIDTH == 65535);
+    } else {
+        assert(WIDTH == 4294967295);
+    }
+    u8[usize(add_up(3))] room = {};
+    assert(room.len() == 3 && SUM == 4950);
+    assert(TABLE[3] == 9);
+    usize last = widest();
+    assert(last == WIDTH);
+}
+
+usize widest() {
+    return wrap(usize(0) - 1);
+}
+
+u32 add_up(u32 n) {
+    u32 sum = 0;
+    for (i in 0..n) {
+        sum += i;
+    }
+    return sum;
+}
+
+u8[4] squares() {
+    u8[4] out = {};
+    for (i in 0..4) {
+        out[i] = u8(i * i);
+    }
+    return out;
+}

@@ -1,0 +1,10 @@
+// expect-error: E0214 @ 9
+// expect-errors: 1
+u8 highest(u8 n) { return n * 2; }
+u8 half(u8 n) where n <= highest(5) { return n / 2; }
+
+const u8 GOOD = half(10);
+
+void main() {
+    u8 bad = half(11);
+}

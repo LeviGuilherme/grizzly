@@ -153,11 +153,14 @@ pub(super) fn eval_const(
                 state,
                 diags,
                 module: info.module,
+                waits: false,
             };
             let value = match c.global {
                 true => ev.global(sigs, &c.value, &info.ty),
-                false => ev.eval(sigs, &c.value, &info.ty, ArithMode::Checked),
+                false => ev.whole(sigs, &c.value, &info.ty, id),
             };
+            let waits = ev.waits;
+            sigs.consts[id].waits = waits;
             value.unwrap_or(ConstVal::Error)
         }
         _ => {
@@ -178,9 +181,44 @@ pub(super) struct ConstEval<'a, 'b> {
     state: &'a mut [u8],
     diags: &'a mut Diags,
     module: usize,
+    /// Something in it is a question of this round.
+    waits: bool,
 }
 
 impl ConstEval<'_, '_> {
+    /// The whole value of the constant `of`: a function may give it, or
+    /// something in it.
+    fn whole(&mut self, sigs: &mut Sigs, e: &ast::Expr, ty: &Ty, of: usize) -> Option<ConstVal> {
+        if !matches!(ty, Ty::Fn(_)) && asks::runs(sigs, self.module, e) {
+            return self.ask(sigs, e, ty, of);
+        }
+        let got = self.eval(sigs, e, ty, ArithMode::Checked);
+        match got {
+            // Made of a constant that waits.
+            None if self.waits => self.ask(sigs, e, ty, of),
+            got => got,
+        }
+    }
+
+    fn ask(&mut self, sigs: &Sigs, e: &ast::Expr, ty: &Ty, of: usize) -> Option<ConstVal> {
+        let answer = sigs.ask(Ask {
+            key: (e.span, Vec::new()),
+            module: self.module,
+            env: Env::default(),
+            e: e.clone(),
+            ty: Some(ty.clone()),
+            of: Some(of),
+        });
+        self.waits = answer.is_none();
+        match answer? {
+            Ok(v) => Some(v),
+            Err(d) => {
+                self.diags.push(*d);
+                None
+            }
+        }
+    }
+
     /// The value a variable of a module starts with: `{}`, or `sync.atomic`
     /// or `sync.mutex` of a constant.
     fn global(&mut self, sigs: &mut Sigs, e: &ast::Expr, ty: &Ty) -> Option<ConstVal> {
@@ -614,7 +652,10 @@ impl ConstEval<'_, '_> {
             return self.mismatch(sigs, span, ty, &format!("`{found}`"));
         }
         match eval_const(sigs, self.decls, c, self.state, self.diags) {
-            ConstVal::Error => None,
+            ConstVal::Error => {
+                self.waits |= sigs.waits(c);
+                None
+            }
             v => Some(v),
         }
     }

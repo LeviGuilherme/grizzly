@@ -1,0 +1,16 @@
+// expect-error: E0901 @ 9
+// expect-error: E0201 @ 11
+// expect-error: E0901 @ 13
+// expect-errors: 3
+import std.io;
+
+u8 noisy(u8 n) { io.println("{n}"); return n; }
+u8 deep(u8 n) { return noisy(n); }
+u8 loud(u8 n) where n <= deep(5) { return n; }
+bool bump(ref u8 n) { n += 1; return true; }
+u8 grown(u8 n) where bump(&n) { return n; }
+
+bool ask(u8 n, bool fn(u8) f) where f(n) { return true; }
+
+void main() {
+}

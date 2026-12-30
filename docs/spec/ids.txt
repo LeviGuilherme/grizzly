@@ -25,6 +25,16 @@ effect.closure
 effect.notes
 effect.pure
 effect.unknown
+eval.allowed
+eval.condition
+eval.contract
+eval.cycle
+eval.holds
+eval.limit
+eval.same
+eval.trap
+eval.unused
+eval.where
 global.change
 global.const
 global.every-task

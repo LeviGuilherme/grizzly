@@ -38,7 +38,9 @@ The fronts:
                 the report writes with the seed, and the programs of
                 tests/fuzz/drops.py against the model of when values end,
                 and the ones of tests/fuzz/owners.py, which mix owners and
-                references, for the same budget;
+                references, for the same budget; and the functions of
+                tests/fuzz/both_times.py, each run in the compiler and in
+                the program;
   service       a long-running service under load (tests/integration/
                 service, driven by tests/integration/load.py): tasks that
                 answer requests, some of which trap, for the budget of
@@ -96,6 +98,10 @@ TRAP_MARKER = "// trap: convert"
 
 # How many programs of tests/fuzz/drops.py the fuzzing front runs.
 DROPS = 10000
+
+# How many functions run in the compiler and in the program (SC-002 of
+# specs/038-at-compile-time).
+BOTH_TIMES = 10000
 
 # The bytes test of the library that the packages front fuzzes, and for how
 # long; Clang only (ADR-0036).
@@ -602,6 +608,7 @@ def front_fuzzing(seconds, seed=None):
         rows.append(row("fuzzing", f"finding of the `{f['oracle']}` oracle: {fuzz.kind_of(f['oracle'], f['detail'])}", False, evidence))
     code, out = sh([sys.executable, os.path.join(ROOT, "tests", "fuzz", "drops.py"), "--programs", str(DROPS), "--seed", str(seed)], cwd=ROOT)
     rows += front_owners(seconds, seed)
+    rows += front_both_times(seed)
     rows.append(row("fuzzing", f"{DROPS} programs of moves, `take` and early exits end each value once, in the order of the model", code == 0, out))
     return rows
 
@@ -618,6 +625,22 @@ def front_owners(seconds, seed):
     for f in result["findings"]:
         evidence = f"seed {f['seed']} (tests/fuzz/owners.py)\n{f['program']}\n--- what went wrong\n{f['detail']}"
         rows.append(row("fuzzing", f"finding of the `{f['oracle']}` oracle: {f['kind']}", False, evidence))
+    return rows
+
+
+def front_both_times(seed):
+    """What a function gives in the compiler is what it gives in the program."""
+    import both_times
+
+    rows = []
+    for what, result in [
+        (f"{BOTH_TIMES} functions", both_times.fuzz(BOTH_TIMES, seed, grizzly())),
+        ("the functions of the suite with no parameters", both_times.suite(grizzly())),
+    ]:
+        findings = result.pop("findings")
+        summary = ", ".join(f"{v} {k}" for k, v in result.items()) + f" (seed {seed})"
+        check = f"{what} give the same in the compiler and in the program, or end in the same trap"
+        rows.append(row("fuzzing", check, not findings, "\n\n".join([summary] + findings)))
     return rows
 
 

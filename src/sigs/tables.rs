@@ -552,6 +552,8 @@ pub struct ConstInfo {
     pub span: Span,
     pub ty: Ty,
     pub value: ConstVal,
+    /// Its value is a question of this round (`sigs/asks.rs`).
+    pub waits: bool,
     /// A variable of the module, of a type made to be shared (Chapter 26).
     pub global: bool,
 }

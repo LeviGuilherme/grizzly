@@ -59,7 +59,7 @@ O compilador descobre sozinho de que lado cada função está, e avisa quando um
 import std.fs;
 
 u32 read_limit() {
-    fs.File file = fs.open("limit.txt") else {
+    fs.File file = try fs.open("limit.txt") else {
         return 0;
     }
     return 10;

@@ -599,6 +599,29 @@ pub struct TFn {
     pub hashed: Vec<Ty>,
 }
 
+impl TFn {
+    /// A function with no parameters that gives an expression outside the
+    /// functions. `held` are the variables that wait for a value in it.
+    pub fn giving(e: TExpr, locals: Vec<Local>, held: Vec<LocalId>) -> TFn {
+        let span = e.span;
+        let mut body = Vec::new();
+        if !held.is_empty() {
+            body.push(TStmt::Hold(held, span));
+        }
+        body.push(TStmt::Return(Some(e), span));
+        TFn {
+            id: usize::MAX,
+            locals,
+            params: Vec::new(),
+            body,
+            contract: None,
+            dyn_uses: Vec::new(),
+            fn_uses: Vec::new(),
+            hashed: Vec::new(),
+        }
+    }
+}
+
 /// An expression and every one inside it, each before its parts.
 pub fn each_part(e: &TExpr, out: &mut dyn FnMut(&TExpr)) {
     out(e);

@@ -1,0 +1,31 @@
+E0902: Uma constante cuja conta termina em trap, ou passa do limite de passos
+
+The Grizzly Language, Chapter 32, and Appendix C.
+
+An example of the error:
+
+    import std.io;
+
+    const u8 LIMIT = scale(40);
+
+    u8 scale(u8 percent) {
+        return percent * 10;
+    }
+
+    void main() {
+        io.println("{LIMIT}");
+    }
+
+The same program, fixed:
+
+    import std.io;
+
+    const u8 LIMIT = scale(20);
+
+    u8 scale(u8 percent) {
+        return percent * 10;
+    }
+
+    void main() {
+        io.println("{LIMIT}");
+    }

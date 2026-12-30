@@ -295,6 +295,8 @@ mod tests {
             missed: Default::default(),
             closures: Default::default(),
             const_closures: Vec::new(),
+            asks: Default::default(),
+            answers: Default::default(),
             autos: Default::default(),
             options: Vec::new(),
             sides: Default::default(),

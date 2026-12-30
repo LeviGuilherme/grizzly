@@ -438,8 +438,8 @@ impl Sigs {
     /// its template does not show on its own, and `borrow` does not run on
     /// it, because its template was checked on its own.
     pub fn concrete_inst(&self, f: usize) -> bool {
-        self.fns[f]
-            .inst
+        let info = (f != OUTSIDE).then(|| &self.fns[f]);
+        info.and_then(|f| f.inst)
             .is_some_and(|i| !self.instances[i].is_abstract)
     }
 
@@ -447,6 +447,9 @@ impl Sigs {
     /// the one that checks a template on its own, or one that depends on the
     /// parameters of another template.
     pub fn abstract_inst(&self, f: usize) -> bool {
+        if f == OUTSIDE {
+            return false;
+        }
         // A closure has its number before its body is checked, and what it is
         // only after.
         self.fns
@@ -637,6 +640,13 @@ impl Sigs {
         self.any_part(ty, &mut Vec::new(), &|t| {
             matches!(t, Ty::Slice(..) | Ty::Dyn(..) | Ty::Ref(..) | Ty::Fn(_))
                 || self.is_task_group(t)
+        })
+    }
+
+    /// Whether a value of the type has a function or a `dyn` in it.
+    pub fn holds_calls(&self, ty: &Ty) -> bool {
+        self.any_part(ty, &mut Vec::new(), &|t| {
+            matches!(t, Ty::Dyn(..) | Ty::Fn(_))
         })
     }
 

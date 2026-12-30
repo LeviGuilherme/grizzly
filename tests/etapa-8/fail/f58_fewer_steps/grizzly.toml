@@ -1,0 +1,6 @@
+[package]
+name = "table"
+version = "0.1.0"
+
+[build]
+const_steps = 1000
