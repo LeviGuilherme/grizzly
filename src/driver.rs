@@ -1434,7 +1434,16 @@ fn compile_saving(
         cache::save_summaries(dir, &program, sources, &table, &notes, release)
             .map_err(Failure::Io)?;
     }
-    let (files, stacks) = emit::emit_program(&table, &fns, &ranges, sources, mode == Mode::Test);
+    let (mut files, stacks) = emit::emit_program(&table, &fns, &ranges, sources, mode == Mode::Test);
+    // PROTOTYPE, never to be merged: measures what `push` costs when the
+    // store after `grow` needs no check, as a guarantee declared by `grow`
+    // would prove. It takes the check away by hand, which no release does.
+    for f in &mut files {
+        f.text = f.text.replace(
+            "size_t grz_t7 = grz_index_u((uint64_t)(*list).count, (uint64_t)grz_t6.len, grz_here.file, grz_here.line);",
+            "size_t grz_t7 = (*list).count;",
+        );
+    }
     Ok((Emitted { files, stacks }, tests))
 }
 
