@@ -46,7 +46,7 @@ pub(super) const PACKED: &str = "#define GRZ_PACKED 1\n";
 
 /// The constant with the size calculated for a task, in the file that is
 /// compiled last.
-const ROOM: &str = "grz_room_";
+pub const ROOM: &str = "grz_room_";
 
 /// The name of the constant with the room a function asks for, when it may
 /// reach itself.
@@ -54,6 +54,23 @@ pub const NEED: &str = "grz_need_";
 
 /// The file with the sizes.
 pub const SIZES: &str = "grz_stacks.c";
+
+/// The declaration of a size that the driver gives later. In a chip it is a
+/// number for the linker, so it takes nothing of the memory.
+pub(super) fn size_of_stack(name: &str) -> String {
+    match crate::target::current().is_board() {
+        true => format!("extern const char {name}[] __attribute__((weak));"),
+        false => format!("extern const size_t {name};"),
+    }
+}
+
+/// And its use.
+pub(super) fn stack_size(name: &str) -> String {
+    match crate::target::current().is_board() {
+        true => format!("(size_t)(uintptr_t){name}"),
+        false => name.to_string(),
+    }
+}
 
 /// What the driver needs to know of the tasks of a program with a stack that
 /// does not grow, or to show their sizes.
@@ -130,11 +147,15 @@ fn allocator_fns(sigs: &Sigs) -> String {
     );
     let ask = sigs.table_fns(i).iter().find(|f| f.name == "allocate");
     let given = c_type(sigs, &ask.expect("`mem.Allocator` has `allocate`").ret);
+    let align = match super::board::is_small(crate::target::current()) {
+        true => 1,
+        false => 16,
+    };
     format!(
         "static inline void *grz_stack_take(const void *self, const void *table, size_t size) {{\n    \
          {me}\n    \
-         {given} grz_t1 = grz_a.vt->allocate(grz_a.self, size, 16);\n    \
-         bool good = !grz_t1.is_err && grz_t1.as.ok.len >= size && (uintptr_t)grz_t1.as.ok.ptr % 16 == 0;\n    \
+         {given} grz_t1 = grz_a.vt->allocate(grz_a.self, size, {align});\n    \
+         bool good = !grz_t1.is_err && grz_t1.as.ok.len >= size && (uintptr_t)grz_t1.as.ok.ptr % {align} == 0;\n    \
          return good ? grz_t1.as.ok.ptr : NULL;\n}}\n\
          static inline void grz_stack_give(const void *self, const void *table, void *block, size_t size) {{\n    \
          {me}\n    \
@@ -146,7 +167,8 @@ fn allocator_fns(sigs: &Sigs) -> String {
 pub(super) fn packed_fns(sigs: &Sigs, fns: &[TFn]) -> String {
     let mut out = String::new();
     for ty in works(fns) {
-        let _ = writeln!(out, "extern const size_t {ROOM}{};", run_name(sigs, &ty));
+        let room = format!("{ROOM}{}", run_name(sigs, &ty));
+        let _ = writeln!(out, "{}", size_of_stack(&room));
     }
     let new_in = |f: &TFn| {
         let mut found = false;
@@ -162,6 +184,16 @@ pub(super) fn packed_fns(sigs: &Sigs, fns: &[TFn]) -> String {
         out += &allocator_fns(sigs);
     }
     out
+}
+
+/// The same, on a chip.
+pub(super) fn board_main_task(sources: &SourceMap, at: Span) -> String {
+    let file = match super::board::is_small(crate::target::current()) {
+        true => "0".to_string(),
+        false => c_string(sources.file(at.file).display.as_bytes()),
+    };
+    let line = sources.line_col(at.file, at.lo).0;
+    format!("    static grz_own_t own;\n    grz_sched_main(&own, {file}, {line});\n")
 }
 
 /// The start of the C `main`: it becomes a task, and the one that waits when
@@ -386,6 +418,7 @@ impl FnEmitter<'_> {
         };
         let size = number.map_or_else(|| c_type(self.sigs, ty), |n| int_c(n).to_string());
         let register = || format!("*(volatile {size} *)({at})");
+        let board = crate::target::current().is_board();
         match op {
             // One access of the size of the number that the struct is.
             AtomicOp::Read if number.is_some() => {
@@ -401,6 +434,19 @@ impl FnEmitter<'_> {
             AtomicOp::Write => {
                 self.line(&format!("{} = {};", register(), vals[1]));
                 None
+            }
+            AtomicOp::Get if board => Some(self.temp(ty, &format!("grz_atomic_get({at})"))),
+            AtomicOp::Set if board => {
+                self.line(&format!("(void)grz_atomic_swap({at}, {});", vals[1]));
+                None
+            }
+            AtomicOp::Swap if board => {
+                Some(self.temp(ty, &format!("grz_atomic_swap({at}, {})", vals[1])))
+            }
+            AtomicOp::Compare if board => {
+                let expected = self.temp(ty, &vals[1]);
+                let how = format!("grz_atomic_compare({at}, {expected}, {})", vals[2]);
+                Some(self.temp(&Ty::Bool, &how))
             }
             AtomicOp::Get => {
                 Some(self.temp(ty, &format!("__atomic_load_n({at}, __ATOMIC_SEQ_CST)")))
@@ -429,10 +475,12 @@ impl FnEmitter<'_> {
             AtomicOp::Add | AtomicOp::Sub => {
                 let name = if op == AtomicOp::Add { "add" } else { "sub" };
                 let n = self.temp(ty, &vals[1]);
-                let old = self.temp(
-                    ty,
-                    &format!("__atomic_fetch_{name}({at}, {n}, __ATOMIC_SEQ_CST)"),
-                );
+                let sign = if op == AtomicOp::Add { "+" } else { "-" };
+                let change = match board {
+                    true => format!("grz_atomic_change({at}, {sign}, {n})"),
+                    false => format!("__atomic_fetch_{name}({at}, {n}, __ATOMIC_SEQ_CST)"),
+                };
+                let old = self.temp(ty, &change);
                 // The value that did not fit is there until the trap ends the
                 // program.
                 let new = self.fresh("new");
@@ -490,7 +538,8 @@ impl FnEmitter<'_> {
                 let (how, more) = match self.sites.packed {
                     true => {
                         let declared = vals.get(3).map_or("0", String::as_str);
-                        ("_in", format!(", {ROOM}{run}, {declared}"))
+                        let room = stack_size(&format!("{ROOM}{run}"));
+                        ("_in", format!(", {room}, {declared}"))
                     }
                     false => ("", String::new()),
                 };

@@ -489,7 +489,9 @@ fn run_for_boards(bin: &Path, case: &Case, exp: &Expect, scratch: &Path) -> Resu
             let stderr = String::from_utf8_lossy(&out.stderr);
             let code = out.status.code().unwrap_or(-1);
             let result = if *command == "run" && case.kind == "trap" {
-                told_trap(exp.trap.as_deref().unwrap_or_default(), code, &stderr)
+                // The ESP32-S3 has one way out, the serial port.
+                let trap = exp.trap.as_deref().unwrap_or_default();
+                told_trap(trap, code, &format!("{stdout}{stderr}"))
             } else if code != 0 {
                 Err(format!("exit {code}\n{stderr}"))
             } else {
@@ -507,6 +509,19 @@ fn run_for_boards(bin: &Path, case: &Case, exp: &Expect, scratch: &Path) -> Resu
 /// The text of these cases has the largest `usize` of a computer.
 const OF_64_BITS: [&str; 1] = ["p34_parse_every_type_at_its_limits.grz"];
 
+/// The cases of a chip that need what only a computer has: a stack that grows,
+/// the memory of thousands of tasks, or the search for a group that is stuck
+/// while others run (`docs/architecture/runtime.md`).
+const OF_A_COMPUTER: [&str; 7] = [
+    "p04_ten_thousand_tasks.grz",
+    "p09_a_stack_grows_on_demand.grz",
+    "p30_groups_inside_groups_stop.grz",
+    "t03_main_calls_itself_with_no_end.grz",
+    "t17_two_tasks_wait_while_another_works.grz",
+    "t18_the_line_that_made_the_group.grz",
+    "t19_a_group_inside_a_task.grz",
+];
+
 /// Whether a build stopped because the chip does not have the memory.
 fn too_large(said: &str) -> bool {
     said.contains("does not fit") || said.contains("error[E0512]")
@@ -520,7 +535,8 @@ fn too_large(said: &str) -> bool {
 fn run_on(bin: &Path, case: &Case, target: &str, scratch: &Path) -> Result<bool, String> {
     let src = std::fs::read_to_string(&case.entry).map_err(|e| e.to_string())?;
     let exp = parse_directives(&src);
-    let wide = OF_64_BITS.iter().any(|n| case.path.ends_with(n));
+    let of = |list: &[&str]| list.iter().any(|n| case.path.ends_with(n));
+    let wide = of(&OF_64_BITS) || of(&OF_A_COMPUTER);
     if wide
         || exp.only_host
         || !exp.targets.is_empty()

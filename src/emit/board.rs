@@ -19,9 +19,9 @@ pub const BOARD_MAIN: &str = "grz_board_main";
 pub const TRAPS: &str = ".grz.traps";
 
 /// The kinds of trap, in the order of the numbers of `grz_board.h`, from 1.
-pub const KINDS: [&str; 11] = [
+pub const KINDS: [&str; 13] = [
     "overflow", "bounds", "convert", "div", "shift", "contract", "panic", "assert", "utf8",
-    "empty", "handle",
+    "empty", "handle", "deadlock", "stack",
 ];
 
 /// The last place a trap that is a number may name: the ones after it have
@@ -42,28 +42,42 @@ pub(super) fn macros(target: Target) -> &'static str {
     }
 }
 
-pub(super) fn files(target: Target) -> Vec<CFile> {
-    let (start, memory) = match target {
+/// The files of a chip. `tasks` when the program has some, or waits: then the
+/// start has the vectors of the interrupts, and the scheduler is there.
+pub(super) fn files(target: Target, tasks: bool) -> Vec<CFile> {
+    let (start, memory, chip) = match target {
         Target::Host => return Vec::new(),
         Target::Esp32s3 => (
             include_str!("../rt/boards/esp32s3.c"),
             include_str!("../rt/boards/esp32s3.ld"),
+            include_str!("../rt/boards/esp32s3_tasks.h"),
         ),
         Target::Atmega328p => (
             include_str!("../rt/boards/atmega328p.c"),
             include_str!("../rt/boards/atmega328p.ld"),
+            include_str!("../rt/boards/atmega328p_tasks.h"),
         ),
     };
     let file = |name: &str, text: &str| CFile {
         name: name.into(),
         text: text.into(),
     };
-    vec![
+    let with = if tasks { "#define GRZ_TASKS 1\n" } else { "" };
+    let mut out = vec![
         file("grz_board.h", include_str!("../rt/grz_board.h")),
         file("grz_decimal.h", include_str!("../rt/grz_decimal.h")),
-        file(BOARD, &format!("{}{start}", macros(target))),
+        file(BOARD, &format!("{with}{}{start}", macros(target))),
         file(BOARD_MEMORY, memory),
-    ]
+    ];
+    if tasks {
+        let scheduler = include_str!("../rt/grz_sched_board.c");
+        out.extend([
+            file("grz_sched.h", include_str!("../rt/grz_sched_board.h")),
+            file("grz_chip.h", chip),
+            file("grz_sched_board.c", scheduler),
+        ]);
+    }
+    out
 }
 
 /// The places of the traps that are numbers.

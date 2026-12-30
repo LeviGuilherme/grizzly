@@ -1,0 +1,111 @@
+// What else waits on a chip: `Mutex`, `select` with a time, `Ticker`, and a
+// task of a higher priority, which runs first (Chapter 26).
+// target: esp32s3, atmega328p
+import std.mem;
+import std.sync: Channel, Mutex, Receiver, Sender;
+import std.target;
+import std.task;
+import std.time;
+
+/// The room for the stacks: less on the Uno, which has 2 KB in all.
+const usize ROOM = room();
+
+usize room() {
+    if (target.pointer_bits == 16) {
+        return 700;
+    }
+    return 4000;
+}
+
+struct Pair {
+    u16 a;
+    u16 b;
+}
+
+Mutex<Pair> pair = {};
+
+/// Changes the two halves with some work in between, which another task that
+/// the timer brings must not see.
+void change(u16 rounds) {
+    for (_ in 0..rounds) {
+        pair.lock((pair) => {
+            assert(pair.a == pair.b);
+            pair.a += 1;
+            for (_ in 0..200) {
+                pair.b = pair.b.rotl(4);
+            }
+            pair.b += 1;
+        });
+    }
+}
+
+struct Say : task.Job {
+    Sender<u8> out;
+    u8 name;
+
+    void run(Self job) {
+        _ = job.out.send(job.name);
+    }
+}
+
+void main() {
+    u8[ROOM] memory = {};
+    locks(&memory);
+    priorities(&memory);
+    times();
+}
+
+void locks(ref u8[] memory) {
+    mem.Arena arena = mem.arena(&memory);
+    task.Group group = task.group_in(arena);
+    group.spawn(() => change(150));
+    group.spawn(() => change(100));
+    group.join();
+    u16 rounds = pair.lock((pair) => { return pair.a; });
+    assert(rounds == 250);
+}
+
+void priorities(ref u8[] memory) {
+    mem.Arena arena = mem.arena(&memory);
+    Channel<u8, 2> said = {};
+    task.Group group = task.group_in(arena);
+    group.start_at<Say>(task.Priority.Low, { .out = said.sender(), .name = 1 });
+    group.start_at<Say>(task.Priority.High, { .out = said.sender(), .name = 2 });
+    Receiver<u8> input = said.receiver();
+    assert(input.receive() is some first && first == 2);
+    assert(input.receive() is some last && last == 1);
+    group.join();
+}
+
+void times() {
+    Channel<u8, 1> nothing = {};
+    Sender<u8> output = nothing.sender();
+    Receiver<u8> input = nothing.receiver();
+    time.Ticker ticker = time.ticker(time.ms(2));
+    u8 ticks = 0;
+    for (_ in 0..3) {
+        ticker.tick();
+        ticks += 1;
+    }
+    time.Timer late = time.timer(time.ms(3));
+    bool passed = false;
+    select {
+        case input.receive() is some _ {
+            assert(false);
+        } else {
+            assert(false);
+        }
+        case late.done() {
+            passed = true;
+        }
+    }
+    assert(passed && ticks == 3);
+    assert(output.try_send(4) is none);
+    select {
+        case input.receive() is some value {
+            assert(value == 4);
+        } else {
+            assert(false);
+        }
+    }
+}

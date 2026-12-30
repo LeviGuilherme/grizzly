@@ -88,7 +88,7 @@ typedef int8_t grz_i8;
 #include "grz_sched.h"
 #endif
 /* And one with tasks whose stack has the calculated size. */
-#if defined(GRZ_PACKED)
+#if defined(GRZ_PACKED) && !defined(GRZ_BOARD)
 #include "grz_out.h"
 #endif
 /* A `ref` is the only way to its value while a function runs, and the C
@@ -542,7 +542,13 @@ static inline size_t grz_pool_place_of(const uint64_t *uses, uint64_t pool, uint
 
 /* The number of a pool of a struct, never the same twice in a program. */
 static inline uint64_t grz_pool_number(void) {
-#if defined(GRZ_TASKS)
+#if defined(GRZ_TASKS) && defined(GRZ_BOARD)
+    static uint64_t last;
+    grz_irqs_t was = grz_off();
+    uint64_t number = ++last;
+    grz_on(was);
+    return number;
+#elif defined(GRZ_TASKS)
     static atomic_ullong last;
     return atomic_fetch_add(&last, 1) + 1;
 #else
@@ -652,16 +658,23 @@ static _Noreturn GRZ_COLD inline void grz_panic(grz_sl_u8 text, const char *file
     grz_trap("panic", file, line);
 }
 #else
+/* What a trap says goes to the serial port, and nothing comes between. */
+#if defined(GRZ_TASKS)
+static void grz_alone(void);
+#else
+extern struct grz_sink *grz_sink;
+static inline void grz_alone(void) { grz_sink = NULL; }
+#endif
 static _Noreturn GRZ_COLD void grz_panic(grz_sl_u8 text, const char *file, int line) {
+    grz_alone();
     grz_board_place("trap: panic at ", file, line);
     grz_board_text(": ");
     grz_board_write(text.ptr, text.len);
     grz_board_text("\n");
     grz_board_stop(1);
 }
-extern struct grz_sink *grz_sink;
 static GRZ_COLD void grz_assert_begin(const char *cond, const char *file, int line) {
-    grz_sink = NULL;
+    grz_alone();
     grz_board_place("assert failed at ", file, line);
     grz_board_text(": ");
     grz_board_text(cond);
@@ -992,9 +1005,9 @@ static inline void grz_cut_check(const uint8_t *p, uint64_t at, uint64_t n, cons
  * `grz_out_pending` says something was written since the last flush, so
  * reading a line flushes only when there is a question or an answer to show
  * first (IMP-011). It is defined once, next to the C `main`. */
-#if defined(GRZ_TASKS)
+#if defined(GRZ_TASKS) && !defined(GRZ_BOARD)
 extern atomic_bool grz_out_pending;
-#else
+#elif !defined(GRZ_TASKS)
 extern bool grz_out_pending;
 #endif
 /* Where the writers write: standard output, or the bytes of a `Text` while
@@ -1126,6 +1139,36 @@ extern grz_site_t grz_site;
 /* What one `print` writes, between the two. */
 #define GRZ_LINE_BEGIN() ((void)0)
 #define GRZ_LINE_END() ((void)0)
+#elif defined(GRZ_BOARD)
+/* A chip has no output of its own: only a case of the suite writes to the
+ * serial port, and a task that writes a line keeps the processor until its
+ * end. */
+typedef struct grz_own {
+    grz_site_t site;
+    grz_sink_t *sink;
+#if defined(GRZ_SUITE)
+    unsigned printing;
+#endif
+} grz_own_t;
+#define GRZ_OWN ((grz_own_t *)grz_sched_own())
+#define grz_site (GRZ_OWN->site)
+#define grz_sink (GRZ_OWN->sink)
+#if defined(GRZ_SUITE)
+#define GRZ_LINE_BEGIN() ((void)GRZ_OWN->printing++)
+#define GRZ_LINE_END() ((void)GRZ_OWN->printing--)
+#else
+#define GRZ_LINE_BEGIN() ((void)0)
+#define GRZ_LINE_END() ((void)0)
+#endif
+static __attribute__((unused)) void grz_alone(void) {
+    (void)grz_off();
+    grz_sink = NULL;
+}
+static inline void grz_print_nl(void);
+static inline void grz_line_end_nl(void) {
+    grz_print_nl();
+    GRZ_LINE_END();
+}
 #else
 /* With tasks, each of these is of the task that runs, which may go on in
  * another thread after it waits. What one call prints is joined first, and
@@ -1252,7 +1295,7 @@ static inline void grz_into(grz_sink_t *k, const void *p, size_t n) {
     k->len += n;
 }
 static inline void grz_out(const void *p, size_t n) {
-#if defined(GRZ_TASKS)
+#if defined(GRZ_TASKS) && !defined(GRZ_BOARD)
     /* Asked for once: each time is a call. */
     grz_own_t *own = GRZ_OWN;
     grz_sink_t *sink = own->sink;
@@ -1263,7 +1306,9 @@ static inline void grz_out(const void *p, size_t n) {
         grz_into(sink, p, n);
         return;
     }
-#if defined(GRZ_TASKS)
+#if defined(GRZ_BOARD)
+    grz_board_write(p, n);
+#elif defined(GRZ_TASKS)
     if (own->printing > 0) {
         if (n > 0) grz_line_add(own, p, n);
         return;
@@ -1271,11 +1316,7 @@ static inline void grz_out(const void *p, size_t n) {
     if (n > 0) grz_out_write(p, n);
 #else
     grz_out_pending = true;
-#if defined(GRZ_BOARD)
-    grz_board_write(p, n);
-#else
     if (n > 0) fwrite(p, 1, n, stdout);
-#endif
 #endif
 }
 /* The decimal digits of a number, two at a time, ending before `e`, and

@@ -476,6 +476,40 @@ impl Sigs {
             .is_some_and(|i| !self.instances[i].emitted())
     }
 
+    /// Leaves modules out of the program, and with them the instances made
+    /// with their types: only the code of those modules asked for them.
+    pub fn leave_out(&mut self, modules: std::collections::HashSet<usize>) {
+        self.left_out = modules;
+        if self.left_out.is_empty() {
+            return;
+        }
+        for i in 0..self.instances.len() {
+            let mut args = self.instances[i].args.iter();
+            if args.any(|a| matches!(a, GenArg::Ty(t) if self.of_left_out(t))) {
+                self.instances[i].dependent = true;
+            }
+        }
+    }
+
+    /// Whether a type names one of a module left out of the program.
+    pub fn of_left_out(&self, ty: &Ty) -> bool {
+        let of = |t: &Ty| self.of_left_out(t);
+        let any = |args: &[GenArg]| args.iter().any(|a| matches!(a, GenArg::Ty(t) if of(t)));
+        let left = |m: usize| self.left_out.contains(&m);
+        match ty {
+            Ty::Array(x, _) | Ty::Slice(x, _) | Ty::Opt(x) | Ty::Ref(x, _) => of(x),
+            Ty::Res(a, b) => of(a) || of(b),
+            Ty::Fn(f) => of(&f.ret) || f.params.iter().any(|p| of(&p.1)),
+            Ty::Enum(e) => left(self.enums[e.0].module),
+            Ty::Dyn(i, _) => any(self.iface_parts(*i).1),
+            Ty::Struct(s) => {
+                let s = &self.structs[s.0];
+                left(s.module) || s.inst.is_some_and(|i| any(&self.instances[i].args))
+            }
+            _ => false,
+        }
+    }
+
     /// Says which function the next checks are of. A method of a template may
     /// have a `where` of its own, as `T? get(...) where T: Copy`, and there
     /// the parameter is what it says (Chapter 18).

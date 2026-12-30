@@ -112,6 +112,9 @@ void grz_board_place(const char *what, const char *file, int line) {
     grz_board_write(d + at, sizeof d - at);
 }
 _Noreturn void grz_board_stop(unsigned n) {
+#if defined(GRZ_TASKS)
+    __asm__ volatile("rsil a15, 15" : : : "a15", "memory");
+#endif
     while (UART_WAITING != 0) {
     }
     grz_board_state = n;
@@ -119,6 +122,9 @@ _Noreturn void grz_board_stop(unsigned n) {
     }
 }
 _Noreturn void grz_board_trap(const char *kind, const char *file, int line) {
+#if defined(GRZ_TASKS)
+    __asm__ volatile("rsil a15, 15" : : : "a15", "memory");
+#endif
     grz_board_text("trap: ");
     grz_board_text(kind);
     grz_board_place(" at ", file, line);

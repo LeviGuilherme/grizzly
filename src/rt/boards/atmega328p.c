@@ -17,7 +17,11 @@ __asm__(".section .vectors,\"ax\",@progbits\n"
         "grz_start:\n"
         "    jmp 1f\n"
         "    .rept 25\n"
+#if defined(GRZ_TASKS)
+        "    call grz_vector\n"
+#else
         "    jmp 2f\n"
+#endif
         "    .endr\n"
         "1:  clr r1\n"
         "    out 0x3f, r1\n"

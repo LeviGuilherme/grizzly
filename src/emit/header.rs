@@ -70,7 +70,7 @@ pub(super) fn header(
                 .left_out
                 .iter()
                 .any(|m| sigs.modules[*m].file == at.file);
-            if !left && !all.contains(t) {
+            if !left && !sigs.of_left_out(t) && !all.contains(t) {
                 all.push(t.clone());
             }
         }
@@ -97,6 +97,9 @@ pub(super) fn header(
     out += "#ifndef GRZ_PROGRAM_H\n#define GRZ_PROGRAM_H\n";
     if uses_tasks(sigs) {
         out += "#define GRZ_TASKS 1\n";
+        if crate::target::in_the_suite() {
+            out += "#define GRZ_SUITE 1\n";
+        }
     }
     if packed {
         out += PACKED;

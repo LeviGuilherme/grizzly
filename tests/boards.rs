@@ -146,8 +146,9 @@ fn talks(args: &[&str], sent: &str, want: &str) {
         }
     });
     let mut got = Vec::new();
+    let text = |got: &[u8]| String::from_utf8_lossy(got).replace('\r', "");
     let end = Instant::now() + Duration::from_secs(120);
-    while !String::from_utf8_lossy(&got).contains(want) {
+    while !text(&got).contains(want) {
         match told.recv_timeout(end.saturating_duration_since(Instant::now())) {
             Ok(more) => got.extend(more),
             Err(_) => break,
@@ -165,7 +166,7 @@ fn talks(args: &[&str], sent: &str, want: &str) {
     let _ = child.wait();
     drop(told);
     let _ = reader.join();
-    let got = String::from_utf8_lossy(&got).replace('\r', "");
+    let got = text(&got);
     assert!(got.contains(want), "{args:?} sent {got:?}");
 }
 
@@ -208,6 +209,72 @@ fn the_driver_is_the_one_of_the_book() {
         inside.contains("pub void write") && uart.contains(inside)
     });
     assert_eq!(steps.count(), 2);
+}
+
+const HEARTBEAT: &str = "tests/etapa-8/build/b02_heartbeat";
+
+/// SC-001 of `specs/039-chip-tasks`: the program of Chapter 31 is one for the
+/// computer and for the chip, where the clock of `task.sleep` is a timer.
+#[test]
+fn the_heartbeat_of_chapter_31_beats_on_both() {
+    let beats = |n: u32| (0..n).fold(String::new(), |s, i| s + &format!("ligado h\u{e1} {i} s\n"));
+    let start = Instant::now();
+    assert_eq!(
+        grizzly(&["run", HEARTBEAT]),
+        (0, beats(5), String::new()),
+        "the computer"
+    );
+    assert!(start.elapsed() >= Duration::from_secs(4));
+    let (code, _, said) = grizzly(&["check", "--all-targets", HEARTBEAT]);
+    assert_eq!(code, 0, "{said}");
+    if !has_board("esp32s3") {
+        return;
+    }
+    let start = Instant::now();
+    talks(&["--target", "esp32s3", HEARTBEAT], "", &beats(4));
+    assert!(start.elapsed() >= Duration::from_secs(3));
+    talks(
+        &["--target", "esp32s3", "--release", HEARTBEAT],
+        "",
+        &beats(2),
+    );
+}
+
+/// Its files are the ones that the chapter builds, over the driver of
+/// Chapter 29.
+#[test]
+fn the_heartbeat_is_the_one_of_the_book() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let read = |p: &str| {
+        std::fs::read_to_string(root.join(p))
+            .unwrap()
+            .replace("\r\n", "\n")
+    };
+    let book = read("docs/src/ch31-heartbeat.md");
+    let mine = |file: &str| read(&format!("{HEARTBEAT}/{file}"));
+    let main = mine("src/main.grz");
+    let main = main.lines().skip(2).collect::<Vec<_>>().join("\n") + "\n";
+    for text in [
+        main,
+        mine("src/uptime.grz"),
+        mine("src/output.grz"),
+        mine("src/screen.grz"),
+    ] {
+        assert!(book.contains(&format!("```c,grizzly\n{text}```")), "{text}");
+    }
+    assert!(book.contains(&format!("```toml\n{}```", mine("grizzly.toml"))));
+    assert_eq!(
+        mine("src/board.grz"),
+        read(&format!("{DRIVER}/src/board.grz"))
+    );
+    let uart = mine("src/uart.grz");
+    let line = uart.find("\n    pub void line").expect("the method");
+    assert!(book.contains(&uart[line..]));
+    let driver = read(&format!("{DRIVER}/src/uart.grz"));
+    let same = uart[..line]
+        .replace("import output: Output;\n", "")
+        .replace("Uart : Output {", "Uart {");
+    assert_eq!(same + "}\n", driver);
 }
 
 /// Rule 19: on the Uno, only the constants read by position alone stay in

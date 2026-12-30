@@ -6,7 +6,7 @@ version: v0.8.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-30T19:16:15'
-updated_at: '2026-12-30T19:46:22'
+updated_at: '2026-12-30T20:28:49'
 session_id: null
 tags: []
 supersedes: null
@@ -28,7 +28,9 @@ milestones:
   done_at: '2026-12-30'
   by: LeviGuilherme
 - name: Tasks and time
-  done: false
+  done: true
+  done_at: '2026-12-30'
+  by: LeviGuilherme
 - name: Interrupts
   done: false
 - name: Waits and lent memory
@@ -52,6 +54,9 @@ status_log:
 - at: '2026-12-30T19:46:22'
   by: LeviGuilherme
   note: Milestone 'Bits and layout' completed
+- at: '2026-12-30T20:28:49'
+  by: LeviGuilherme
+  note: Milestone 'Tasks and time' completed
 ---
 
 The complete detail lives in `specs/039-chip-tasks/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.

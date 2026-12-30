@@ -1,0 +1,8 @@
+import std.io;
+import output: Output;
+
+pub struct Screen : Zero, Output {
+    pub void line(ref Self screen, str text) {
+        io.println("{text}");
+    }
+}

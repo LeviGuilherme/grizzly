@@ -12,7 +12,7 @@ use std::process::{Command, Output};
 
 use crate::diag::Diagnostic;
 use crate::emit::{self, CFile, Stacks, BOARD, BOARD_MAIN, BOARD_MEMORY};
-use crate::stacks::{Program, Sizes};
+use crate::stacks::{Measured, Program, Sizes, Stop};
 use crate::target::Target;
 
 pub use emulator::{run, End};
@@ -139,12 +139,25 @@ pub fn build(
         let report = std::fs::read_to_string(object(name).with_extension("su"));
         program.report(&report.unwrap_or_default())?;
     }
+    // The size of the stack of each task is a number for the linker.
+    let mut numbers = Vec::new();
+    if program.measured() {
+        let sizes = Measured::of(&program, stacks, release).map_err(|stop| match stop {
+            Stop::Errors(mut all) => Failure::Diagnostic(Box::new(all.list.remove(0))),
+            Stop::Other(msg) => Failure::Io(msg),
+        })?;
+        let rooms = sizes.rooms.iter().map(|(run, n)| (emit::ROOM, run, *n));
+        let needs = sizes.needs.iter().map(|(f, n)| (emit::NEED, f, *n));
+        let all = rooms.chain(needs);
+        numbers.extend(all.map(|(what, f, n)| format!("--defsym={what}{f}={n}")));
+    }
     // Through a file of the way: a program that is refused leaves the one of
     // before as it was.
     let elf_file = dir.join("program.elf");
     let mut link = Command::new(&tools.linker);
     link.args(["--gc-sections", "-T"]).arg(c.join(BOARD_MEMORY));
     link.args(sources.map(object)).arg(&tools.builtins);
+    link.args(&numbers);
     let linked = link.arg("-o").arg(&elf_file).output();
     if let Some(msg) = linked.as_ref().ok().and_then(|o| too_large(target, o)) {
         return Err(Failure::Io(msg));

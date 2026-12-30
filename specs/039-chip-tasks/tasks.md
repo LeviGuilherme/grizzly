@@ -16,12 +16,12 @@
 - [x] T009 The order of bytes, and the conversion of BUG-079 at both times (rules 8, 29)
 
 ## Phase 3: Tasks and time (M3)
-- [ ] T010 Cases of rules 11 to 15, seen failing
-- [ ] T011 `src/rt/boards/`: the vectors, what an interrupt saves, the change of task, the timer and the sleep of each chip
-- [ ] T012 `src/rt/grz_sched_board.c`: groups, channels, `select`, times, locks, priorities, `deadlock`
-- [ ] T013 `src/absent.rs`, `src/emit/board.rs`, `src/boards.rs`: what exists, and what enters the build (rules 11, 15)
-- [ ] T014 `src/stacks.rs`: the room for an interrupt in each stack (rule 14, R6)
-- [ ] T015 `heartbeat`, and the cases of stage 7 on the ESP32-S3 (SC-001, SC-002)
+- [x] T010 Cases of rules 11 to 15, seen failing
+- [x] T011 `src/rt/boards/`: the vectors, what an interrupt saves, the change of task, the timer and the sleep of each chip
+- [x] T012 `src/rt/grz_sched_board.c`: groups, channels, `select`, times, locks, priorities, `deadlock`
+- [x] T013 `src/absent.rs`, `src/emit/board.rs`, `src/boards.rs`: what exists, and what enters the build (rules 11, 15)
+- [x] T014 `src/stacks.rs`: the room for an interrupt in each stack (rule 14, R6)
+- [x] T015 `heartbeat`, and the cases of stage 7 on the ESP32-S3 (SC-001, SC-002)
 
 ## Phase 4: Interrupts (M4)
 - [ ] T016 Cases of rules 9, 10 and 16 to 21, seen failing

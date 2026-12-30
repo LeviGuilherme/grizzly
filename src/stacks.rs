@@ -7,12 +7,29 @@
 //! The C library is not: a task whose stack has this size calls it on the
 //! stack of its thread (`src/rt/grz_out.h`).
 
+mod measured;
+
+pub use measured::{Measured, Stop};
+
 use crate::emit::NEED;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// Below the deepest function: 128 bytes that one that calls nobody may use,
 /// and less than that for what copies and clears memory.
 const BELOW: u64 = 128;
+
+/// What is of a chip: what a call puts on the stack, what stays free below the
+/// deepest function, and what its functions in assembly use
+/// (`src/rt/boards/*_tasks.h`).
+struct Chip {
+    call: u64,
+    below: u64,
+    switch: u64,
+    /// The first place of a task, before its first function.
+    start: u64,
+    /// What an interrupt keeps in the stack of who was running.
+    interrupt: u64,
+}
 
 /// What the change of stacks, and the call on another one, put on the stack.
 /// They are written in assembly (`src/rt/grz_sched.c`).
@@ -119,9 +136,7 @@ pub struct Program {
     thunks: BTreeMap<String, Vec<Token>>,
     /// The ones of the field `call` of a type.
     types: HashMap<String, Vec<Token>>,
-    /// What a call puts on the stack of a chip, and what stays free below
-    /// its deepest function.
-    board: Option<(u64, u64)>,
+    chip: Option<Chip>,
 }
 
 /// The type of what a function gives and receives: `int f(void *env, int a0)`
@@ -147,7 +162,22 @@ impl Program {
     /// them, the quotient of two `u64` or `f64`, is what stays free below.
     pub fn for_a_board(small: bool) -> Self {
         Program {
-            board: Some(if small { (2, 96) } else { (0, 256) }),
+            chip: Some(match small {
+                true => Chip {
+                    call: 2,
+                    below: 96,
+                    switch: 20,
+                    start: 0,
+                    interrupt: 19,
+                },
+                false => Chip {
+                    call: 0,
+                    below: 256,
+                    switch: 32,
+                    start: 64,
+                    interrupt: 256,
+                },
+            }),
             ..Program::default()
         }
     }
@@ -311,9 +341,13 @@ impl Program {
     }
 
     /// Whether the C compiler gave its report: every program with tasks has
-    /// this function.
+    /// one of these functions.
     pub fn measured(&self) -> bool {
-        self.size.contains_key("grz_begin")
+        let first = match self.chip {
+            Some(_) => "grz_task_begin",
+            None => "grz_begin",
+        };
+        self.size.contains_key(first)
     }
 
     /// The functions that a call may run.
@@ -349,7 +383,7 @@ impl Program {
     /// What a function puts on the stack, with the address it returns to.
     /// One with no size is inside the ones that call it.
     fn own(&self, f: &str) -> u64 {
-        let back = self.board.map_or(8, |(back, _)| back);
+        let back = self.chip.as_ref().map_or(8, |c| c.call);
         self.size.get(f).map_or(0, |s| s + back)
     }
 }
@@ -382,7 +416,7 @@ impl<'a> Sizes<'a> {
         let own = self.program.own(f);
         let below = if known.asks {
             // What it runs before it knows whether there is room.
-            self.of_all(&["grz_sched_short", "grz_sched_trap"])
+            self.of_all(&["grz_sched_short", "grz_sched_trap", "grz_board_trap"])
         } else {
             self.on.push(f);
             let r = self.called(f);
@@ -412,7 +446,11 @@ impl<'a> Sizes<'a> {
             if call.starts_with(UNKNOWN) {
                 return Err(f.to_string());
             }
-            most = most.max(assembly(call).unwrap_or(0));
+            most = most.max(match &program.chip {
+                Some(c) if call == "grz_switch" => c.switch,
+                Some(_) => 0,
+                None => assembly(call).unwrap_or(0),
+            });
             for g in program.runs(call) {
                 most = most.max(self.deep(g)?);
             }
@@ -422,8 +460,15 @@ impl<'a> Sizes<'a> {
 
     /// The stack of a task that runs `f`, a name in C.
     pub fn task(&mut self, f: &str) -> Result<u64, Endless> {
-        let runs = self.of_all(&[f, "grz_go"])?;
-        Ok(self.program.own("grz_begin") + runs + BELOW)
+        let Some(chip) = &self.program.chip else {
+            let begin = self.program.own("grz_begin");
+            return Ok(begin + self.of_all(&[f, "grz_go"])? + BELOW);
+        };
+        let begin = self.program.own("grz_task_begin");
+        // The end of the task is in its first function.
+        let ends = self.called("grz_task_begin")?;
+        let runs = self.of_all(&[f])?.max(ends);
+        Ok(chip.start + begin + runs + self.free()?)
     }
 
     /// The stack of `main`.
@@ -433,8 +478,21 @@ impl<'a> Sizes<'a> {
 
     /// The stack of the program of a chip, from what its start calls.
     pub fn board(&mut self, main: &str) -> Result<u64, Endless> {
-        let below = self.program.board.map_or(BELOW, |(_, below)| below);
-        Ok(self.of_all(&[main])? + below)
+        Ok(self.of_all(&[main])? + self.free()?)
+    }
+
+    /// What stays free below the deepest function: for the ones with no
+    /// report and, on a chip, for the largest interrupt, which runs on the
+    /// stack of who it stops.
+    fn free(&mut self) -> Result<u64, Endless> {
+        let Some(chip) = &self.program.chip else {
+            return Ok(BELOW);
+        };
+        let keeps = match self.program.fns.contains_key("grz_interrupt") {
+            true => chip.interrupt + self.of_all(&["grz_interrupt"])?,
+            false => 0,
+        };
+        Ok(chip.below + keeps)
     }
 
     /// The room that each function that may reach itself asks for: its own
@@ -442,8 +500,9 @@ impl<'a> Sizes<'a> {
     pub fn needs(&mut self) -> Result<BTreeMap<String, u64>, Endless> {
         let program = self.program;
         let mut out = BTreeMap::new();
+        let free = self.free()?;
         for (name, _) in program.fns.iter().filter(|(_, f)| f.asks) {
-            let n = program.own(name) + self.called(name)? + BELOW;
+            let n = program.own(name) + self.called(name)? + free;
             let name = name.strip_suffix("_at").unwrap_or(name);
             let old = out.entry(name.to_string()).or_insert(0);
             *old = n.max(*old);

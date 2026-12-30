@@ -42,7 +42,7 @@ use indirect::*;
 pub use names::*;
 use statements::*;
 use tasks::*;
-pub use tasks::{sizes_file, Stacks, Task, NEED, SIZES, TASK_RUNTIME};
+pub use tasks::{sizes_file, Stacks, Task, NEED, ROOM, SIZES, TASK_RUNTIME};
 use values::*;
 
 pub const RUNTIME: &str = include_str!("rt/grz_rt.h");
@@ -97,7 +97,10 @@ pub fn emit_program(
     sources: &SourceMap,
     tests: bool,
 ) -> (Vec<CFile>, Stacks) {
-    let packed = crate::depth::packed(sigs, fns);
+    let packed = match crate::target::current().is_board() {
+        true => uses_tasks(sigs),
+        false => crate::depth::packed(sigs, fns),
+    };
     let live = crate::depth::supervised(sigs, fns);
     let depth = match uses_tasks(sigs) {
         true => Depth::find(sigs, fns),
@@ -108,8 +111,8 @@ pub fn emit_program(
         text: RUNTIME.to_string(),
     }];
     let target = crate::target::current();
-    files.extend(board::files(target));
-    if uses_tasks(sigs) {
+    files.extend(board::files(target, uses_tasks(sigs)));
+    if uses_tasks(sigs) && !target.is_board() {
         files.extend(runtime_files(packed, live));
     }
     if uses_process(sigs) {
@@ -202,7 +205,9 @@ pub fn emit_program(
         // in the generated file and not on a line of the Grizzly source.
         if mi == sigs.entry && (tests || sigs.main_fn.is_some()) {
             // With tasks, the others belong to each task.
-            let own = if uses_tasks(sigs) {
+            let own = if uses_tasks(sigs) && target.is_board() {
+                ""
+            } else if uses_tasks(sigs) {
                 "atomic_bool grz_out_pending = false;\n"
             } else {
                 "bool grz_out_pending = false;\ngrz_sink_t *grz_sink = NULL;\ngrz_site_t grz_site;\n#ifdef GRZ_ERROR_PATH\ngrz_err_place grz_err_ring[GRZ_ERR_RING];\nunsigned grz_err_count;\n#endif\n"
@@ -212,7 +217,7 @@ pub fn emit_program(
                 "\n{own}uint64_t grz_key[2] = GRZ_KEY;\n#ifdef GRZ_CONSOLE\ngrz_console_t grz_console;\n#endif\n"
             );
             if target.is_board() {
-                text += &board_main(sigs, &ends);
+                text += &board_main(sigs, sources, &ends);
             } else {
                 text += &gdb_script();
             }
@@ -308,7 +313,7 @@ pub fn emit_program(
 /// What the start of a chip calls. A `main` with no operating system never
 /// returns; the one of a case of the acceptance suite does
 /// (`tests/README.md`), and ends with a code as in a computer.
-fn board_main(sigs: &Sigs, ends: &str) -> String {
+fn board_main(sigs: &Sigs, sources: &SourceMap, ends: &str) -> String {
     let Some(main) = sigs.main_fn else {
         return String::new();
     };
@@ -325,7 +330,11 @@ fn board_main(sigs: &Sigs, ends: &str) -> String {
         ),
         _ => format!("    {call}();\n{ends}    grz_board_stop(0x100);\n"),
     };
-    format!("\nvoid {BOARD_MAIN}(void);\nvoid {BOARD_MAIN}(void) {{\n{body}}}\n")
+    let task = match uses_tasks(sigs) {
+        true => tasks::board_main_task(sources, info.span),
+        false => String::new(),
+    };
+    format!("\nvoid {BOARD_MAIN}(void);\nvoid {BOARD_MAIN}(void) {{\n{task}{body}}}\n")
 }
 
 /// The end of the values still in the pools, when `main` ends: the pools of a
@@ -758,8 +767,9 @@ fn function(
         let name = &info.c_name;
         let need = NEED;
         let loc = e.loc(info.span);
-        e.line(&format!("extern const size_t {need}{name};"));
-        e.line(&format!("GRZ_ROOM({need}{name}, {loc});"));
+        e.line(&tasks::size_of_stack(&format!("{need}{name}")));
+        let of = tasks::stack_size(&format!("{need}{name}"));
+        e.line(&format!("GRZ_ROOM({of}, {loc});"));
         kind = "__attribute__((noinline)) ";
     }
     if e.here {

@@ -17,11 +17,16 @@ use crate::tast::{TExprKind, TFn};
 /// Whether the names must be recorded: the program may use what its target
 /// does not have, or leave out a module.
 pub fn may_use(program: &Program, target: Target) -> bool {
-    let chooses = |m: &crate::modules::LoadedModule| {
-        matches!(m.key.as_str(), "std.hardware" | "std.target" | "std.build")
-            || m.imports.iter().any(|(_, t, _)| *t == Module::Options)
+    let chooses = |t: &Module| match t {
+        Module::Module(k) => matches!(
+            program.modules[*k].key.as_str(),
+            "std.hardware" | "std.target" | "std.build"
+        ),
+        t => *t == Module::Options,
     };
-    target.is_board() || program.modules.iter().any(chooses)
+    // What the library asks of the target leaves nothing out.
+    let mut own = program.modules.iter().filter(|m| m.package != STD);
+    target.is_board() || own.any(|m| m.imports.iter().any(|(_, t, _)| chooses(t)))
 }
 
 /// Whether the names must be recorded after all: a condition known while
@@ -215,9 +220,6 @@ fn why(target: Target, module: &str) -> Option<&'static str> {
     match (target.is_board(), module) {
         (true, "std.io") if crate::target::in_the_suite() => None,
         (true, "std.io" | "std.fs" | "std.process") => Some("this target has no operating system"),
-        (true, "std.task" | "std.sync" | "std.time") => {
-            Some("tasks and time on a chip come in a later version of Grizzly")
-        }
         (false, "std.hardware") => {
             Some("the operating system does not let a program reach the hardware")
         }
@@ -281,6 +283,17 @@ pub fn uses(
                     ));
                     continue;
                 }
+                let grows = match name {
+                    "group" => !crate::target::in_the_suite(),
+                    name => name == "supervised",
+                };
+                if key == "std.task" && target.is_board() && grows {
+                    let what = format!("task.{name}");
+                    out.push(error(target, &what, *at, "this target has no operating system").help(
+                        "use `task.group_in`, with an arena over an array: each stack has the size its task needs",
+                    ));
+                    continue;
+                }
                 // Brought by its name; after a dot, the module is the use.
                 if text[..at.lo as usize].ends_with('.')
                     || !sigs.modules[m].named.contains_key(name)
@@ -291,7 +304,11 @@ pub fn uses(
             }
         };
         if let Some(why) = why(target, &key) {
-            out.push(error(target, &key, *at, why));
+            let mut d = error(target, &key, *at, why);
+            if key == "std.io" {
+                d = d.help("move the call into an `if (target.os != target.Os.None)` block");
+            }
+            out.push(d);
         }
     }
     out

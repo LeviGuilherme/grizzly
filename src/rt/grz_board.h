@@ -24,7 +24,7 @@ _Noreturn __attribute__((cold, noinline)) void grz_board_stop(unsigned n);
 /* The kinds, in the order of `src/boards.rs`. */
 #define GRZ_KIND(k)                                                                    \
     ((k)[0] == 'o' ? 1u : (k)[0] == 'b' ? 2u : (k)[0] == 'c' ? ((k)[3] == 'v' ? 3u : 6u) \
-     : (k)[0] == 'd' ? 4u : (k)[0] == 's' ? 5u : (k)[0] == 'p' ? 7u : (k)[0] == 'a' ? 8u \
+     : (k)[0] == 'd' ? ((k)[1] == 'i' ? 4u : 12u) : (k)[0] == 's' ? ((k)[1] == 'h' ? 5u : 13u) : (k)[0] == 'p' ? 7u : (k)[0] == 'a' ? 8u \
      : (k)[0] == 'u' ? 9u : (k)[0] == 'e' ? 10u : 11u)
 #define grz_trap(kind, file, line) \
     ((void)(file), grz_board_stop(GRZ_KIND(kind) << 12 | (unsigned)(line)))

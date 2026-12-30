@@ -26,12 +26,13 @@ $ grizzly new heartbeat
 [package]
 name = "heartbeat"
 version = "0.1.0"
+unsafe = true
 
 [build]
 targets = ["host", "esp32s3"]
 ```
 
-`host` é o computador em que você está. O primeiro alvo da lista é o padrão de `grizzly run` e `grizzly build`, e os outros são escolhidos com `--target`.
+`host` é o computador em que você está. O primeiro alvo da lista é o padrão de `grizzly run` e `grizzly build`, e os outros são escolhidos com `--target`. O `unsafe = true` é o do Capítulo 29: a porta serial vem com ele.
 
 ## A parte que não depende de nada
 
@@ -74,10 +75,9 @@ O módulo recebe um número e monta um texto. Não sabe onde o texto vai parar, 
 ```console
 $ grizzly test heartbeat
 running 3 tests
-test uptime.under_a_minute ... ok
-test uptime.over_a_minute ... ok
-test uptime.the_longest_line_fits ... ok
-
+  uptime.under_a_minute ... ok
+  uptime.over_a_minute ... ok
+  uptime.the_longest_line_fits ... ok
 3 passed, 0 failed
 ```
 
@@ -142,7 +142,7 @@ void main() {
         board.init();
         ref Uart serial = unsafe hardware.at(board.UART0);
         serial.init(board.CLOCK_HZ, 115_200);
-        beat(serial, u32.max);
+        beat(&serial, u32.max);
         while (true) {
         }
     } else {
@@ -220,12 +220,12 @@ $ grizzly check --all-targets
 host ... ok
 esp32s3 ...
 error[E0305]: `std.io` does not exist for the target `esp32s3`
- --> main.grz:20:9
+ --> main.grz:34:9
    |
-20 |         io.println("batida {seconds}");
-   |         ^^ used here, in code that is kept for this target
+34 |         io.println("batida {seconds}");
+   |         ^^ used here
   note: this target has no operating system
-  help: move the call into an `if (target.os != target.Os.None)` block, or write through `out`
+  help: move the call into an `if (target.os != target.Os.None)` block
 ```
 
 O programa para o computador está certo. O do chip não, e a mensagem diz para qual alvo o erro vale. Importar `std.io` não é o problema: um `import` cujos usos ficaram todos de fora é descartado junto. O problema é usar o módulo em código que aquele alvo mantém. Só o `io.Writer`, que um `show` recebe (Capítulo 18), existe em todo alvo, porque um `show` também escreve num texto.
