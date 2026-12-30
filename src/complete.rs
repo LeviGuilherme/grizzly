@@ -790,8 +790,8 @@ pub fn of_file(sigs: &Sigs, m: usize) -> Vec<Item> {
 /// What closes the brackets still open on the line of the cursor, the word
 /// `i`, where the next line is not a part of them: it goes on with a chain
 /// (`.filter(x => x|` before `.map(...)`), it closes the block the line is
-/// in (`add({ .id|` before the `}` of an `if`), or it is outside the block
-/// the line opens (`void f() { g(|` before another function).
+/// in (`add({ .id|` before the `}` of an `if`), or it is another declaration
+/// (`void f() { g(|` before `u8 h()`).
 pub fn closers(toks: &[Token], i: usize, text: &str) -> String {
     let next = &toks[i + 1];
     let between = &text[toks[i].span.hi as usize..next.span.lo as usize];
@@ -823,8 +823,12 @@ pub fn closers(toks: &[Token], i: usize, text: &str) -> String {
             _ => {}
         }
     }
-    let first = toks.iter().find(|t| t.span.lo >= start).unwrap_or(next);
-    let outside = next.span.lo - start_of(next.span.lo) <= first.span.lo - start;
+    let before: i32 = toks[..i]
+        .iter()
+        .filter(|t| t.span.lo < start)
+        .map(|t| step(&t.tok))
+        .sum();
+    let outside = before == 0 && next.span.lo == start_of(next.span.lo);
     if next.tok != other && !(open.contains(&'}') && outside) {
         return String::new();
     }
@@ -1046,7 +1050,7 @@ mod tests {
             closers(&toks, i, &text)
         };
         assert_eq!(closed("void f() { g(|\n\nu8 h() { return 1; }\n"), ")}");
-        assert_eq!(closed("void f() {\n    if (a) { g(|\n    b();\n}\n"), ")}");
+        assert_eq!(closed("void f() {\n    if (a) { g(|\n    b();\n}\n"), "");
         assert_eq!(closed("void f() { g(|\n    a);\n}\n"), "");
         assert_eq!(closed("void f() {\n    g(|\n    b();\n}\n"), "");
         assert_eq!(closed("void f() { g(|); }\nu8 h() { return 1; }\n"), "");
