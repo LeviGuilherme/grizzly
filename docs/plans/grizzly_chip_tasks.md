@@ -1,0 +1,53 @@
+---
+plan_id: grizzly_chip_tasks
+project: grizzly
+title: Interrupts and tasks on the chip
+version: v0.8.0
+status: active
+author: LeviGuilherme
+created_at: '2026-12-30T19:16:15'
+updated_at: '2026-12-30T19:16:15'
+session_id: null
+tags: []
+supersedes: null
+superseded_by: null
+parent_plan_id: null
+backlog_items:
+- FEAT-041
+- FEAT-060
+- IMP-045
+- BUG-079
+spec_dir: specs/039-chip-tasks
+milestones:
+- name: Book
+  done: false
+- name: Bits and layout
+  done: false
+- name: Tasks and time
+  done: false
+- name: Interrupts
+  done: false
+- name: Waits and lent memory
+  done: false
+- name: Traps
+  done: false
+- name: Docs and close
+  done: false
+status_log:
+- at: '2026-12-30T19:16:15'
+  by: LeviGuilherme
+  status: active
+  note: Plan created
+---
+
+The complete detail lives in `specs/039-chip-tasks/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
+
+## Goal and decisions
+
+The third of the six plans of stage 8 (v0.8.0): the tasks, channels and times of the library work on the ESP32-S3 and on the Arduino Uno; interrupts reach the program through handlers that never wait; registers have bits with names; buffers are lent to the hardware; and a program says what happens at a trap.
+
+To be confirmed by the owner with the approval: target packages written by others move to plan 4; the program runs in one processor of the ESP32-S3; the Uno has tasks too; `on_trap` receives the number of the trap on the Uno; deep sleep stays for later.
+
+## Detail
+
+Seven milestones: the book, bits and layout, tasks and time, interrupts, waits and lent memory, traps, and the documents.
