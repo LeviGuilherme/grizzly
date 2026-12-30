@@ -23,6 +23,7 @@ use crate::span::{FileId, Span};
 use crate::types::{EnumId, FnTy, IntTy, RangeId, StructId, Ty, View};
 
 pub use asks::{Answer, Ask, AskKey, OUTSIDE};
+pub use consts::depends;
 use consts::*;
 use declarations::*;
 pub use given::{named_iface, Named};
@@ -62,6 +63,8 @@ fn io_writer() -> StructInfo {
             cell: false,
             promise: None,
             at: None,
+            label: None,
+            skip: false,
         }],
         c_name: "grz_io_Writer".into(),
         fns: HashMap::new(),
@@ -120,7 +123,9 @@ pub type InstKey = (usize, Vec<GenArg>);
 /// the value of a constant.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum ClosureKey {
-    Written(Span, Option<usize>),
+    /// The numbers are the copies of the `for`s written out around it
+    /// (Chapter 32).
+    Written(Span, Option<usize>, Vec<u32>),
     /// A function given by its name to a template.
     Named(usize),
 }
@@ -724,6 +729,10 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
     for (t, args) in &known.instances {
         if !sigs.inst_index.contains_key(&(*t, args.clone())) && *t < sigs.templates.len() {
             make_instance(&mut sigs, prog, *t, args.clone(), false);
+            let asked = known.asked.get(&(*t, args.clone())).copied();
+            if let Some(i) = sigs.instances.last_mut() {
+                i.asked = asked;
+            }
         }
     }
     // The interfaces: the functions each requires, the bounds of the

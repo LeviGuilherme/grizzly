@@ -26,6 +26,16 @@ pub struct Local {
     /// Stands for a variable of a module (Chapter 26), as one for a pool
     /// does. `pool` is also `true`.
     pub global: bool,
+    /// Not a variable: a field or a variant of a type, in a `for` that is
+    /// written out (Chapter 32).
+    pub part: Option<Part>,
+}
+
+/// What the name of a `for` over `T.fields` or `T.variants` is, in each copy.
+#[derive(Debug, Clone)]
+pub struct Part {
+    pub of: Ty,
+    pub at: usize,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

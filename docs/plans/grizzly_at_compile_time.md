@@ -6,7 +6,7 @@ version: v0.8.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-30T04:13:49'
-updated_at: '2026-12-30T06:06:41'
+updated_at: '2026-12-30T06:18:27'
 session_id: null
 tags: []
 supersedes: null
@@ -37,7 +37,9 @@ milestones:
   done_at: '2026-12-30'
   by: LeviGuilherme
 - name: Reflection
-  done: false
+  done: true
+  done_at: '2026-12-30'
+  by: LeviGuilherme
 - name: Docs and close
   done: false
 status_log:
@@ -64,6 +66,9 @@ status_log:
 - at: '2026-12-30T06:06:41'
   by: LeviGuilherme
   note: 'Milestone ''Assertions and sizes'' completed: assert outside functions with E0903, the size and the alignment of every type held by the C compiler, BUG-077 and BUG-078 fixed; suite 1356 of 1356'
+- at: '2026-12-30T06:18:27'
+  by: LeviGuilherme
+  note: 'Milestone ''Reflection'' completed: T.name, T.kind, T.fields, T.variants, T is Interface, get and set, @named and @skip; suite 1367 of 1367, board cases 110 of 110'
 ---
 
 The complete detail lives in `specs/038-at-compile-time/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.

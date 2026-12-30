@@ -1,0 +1,38 @@
+// expect-error: E0201 @ 24
+// expect-error: E0207 @ 25
+// expect-error: E0201 @ 26
+// expect-error: E0201 @ 27
+// expect-error: E0201 @ 28
+// expect-error: E0201 @ 31
+// expect-error: E0201 @ 32
+// expect-error: E0103 @ 33
+// expect-error: E0201 @ 34
+// expect-error: E0201 @ 36
+// expect-errors: 10
+import std.io;
+
+struct Point { u8 x; u8 y; }
+struct Other { u8 x; u8 y; }
+enum Message { Empty, Number(u64 n) }
+
+void main() {
+    Point p = {};
+    Other o = {};
+    u8 total = 0;
+    for (f in Point.fields) {
+        if (f.name == "x") {
+            io.println("{f}");
+            io.println("{f.size}");
+            total += o.get(f);
+            total += p.set(f, 1);
+            Point.fields.get(f);
+        }
+    }
+    usize list = Point.fields;
+    for (f in u8.fields) {}
+    bool a = Point is Missing;
+    bool b = Point is some;
+    for (v in Message.variants) {
+        if (v.name == "Empty") { Message m = v.value; }
+    }
+}

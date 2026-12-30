@@ -161,6 +161,14 @@ task.stop.waits
 task.task
 task.trap
 task.yield
+types.constants
+types.field
+types.for
+types.get
+types.is
+types.lists
+types.named
+types.visible
 unsafe.checks
 unsafe.function
 unsafe.function.where

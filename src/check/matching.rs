@@ -5,6 +5,9 @@ use super::*;
 impl Checker<'_> {
     /// `x is pattern`. `allow` says whether the pattern may declare names.
     pub(super) fn is_expr(&mut self, x: &Expr, p: &Pattern, allow: bool, span: Span) -> TExpr {
+        if let Some(t) = self.type_is(x, p, span) {
+            return t;
+        }
         let v = self.expr(x, None);
         let before = self.locals.len();
         let pat = self.pattern(p, &v.ty);
@@ -241,7 +244,7 @@ impl Checker<'_> {
     /// `switch` (FR-006 to FR-008): checks every case, then which cases are
     /// never reached (`E0603`) and which value no case handles (`E0601`).
     pub(super) fn switch(&mut self, scrutinee: &Expr, cases: &[ast::Case], span: Span) -> TStmt {
-        let v = self.expr(scrutinee, None);
+        let (v, late) = self.asking(|c| c.expr(scrutinee, None));
         let ty = v.ty.clone();
         // The value, when it is known: the first case it matches is the one
         // that stays.
@@ -281,12 +284,16 @@ impl Checker<'_> {
                     self.leaves_out(&c.body, &c.patterns);
                     Vec::new()
                 }
+                None if late && self.waits() => {
+                    self.waits_for_copy(&c.body, &c.patterns);
+                    Vec::new()
+                }
                 _ => {
                     if known.is_some() {
                         self.keeps(c.body.span);
                         kept = Some(at);
                     }
-                    self.block(&c.body, false)
+                    self.late(late, |s| s.block(&c.body, false))
                 }
             };
             self.scopes.pop();

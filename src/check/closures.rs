@@ -53,9 +53,11 @@ impl Checker<'_> {
         shape: Shape,
         span: Span,
     ) -> Option<TExpr> {
-        let id = self
-            .sigs
-            .closure_id(ClosureKey::Written(span, self.around()));
+        let id = self.sigs.closure_id(ClosureKey::Written(
+            span,
+            self.around(),
+            self.copies.clone(),
+        ));
         let carries = c.carried.is_some();
         let mut seen = Vec::new();
         let mut inner = Checker::bare(
@@ -133,6 +135,7 @@ impl Checker<'_> {
         }
         inner.owner = self.owner.clone();
         inner.env = self.env.clone();
+        inner.copies = self.copies.clone();
         inner.closure = Some(InClosure {
             seen,
             carries,
@@ -292,6 +295,8 @@ impl Checker<'_> {
                 cell: false,
                 promise: None,
                 at: None,
+                label: None,
+                skip: false,
             });
             captured.push(ParamInfo {
                 name: format!("c{}", captured.len()),
@@ -742,6 +747,7 @@ impl Checker<'_> {
                 span,
                 pool: false,
                 global: false,
+                part: None,
             });
             self.held.push(k);
             texpr(TExprKind::Stored(k, Box::new(t)), ty, span)

@@ -1,4 +1,5 @@
-//! The constants that every type has, `T.size` and `T.align` (Chapter 32).
+//! The constants that every type has: `T.name`, `T.kind`, `T.size` and
+//! `T.align` (Chapter 32).
 
 use super::*;
 
@@ -61,8 +62,8 @@ impl Checker<'_> {
         }
     }
 
-    /// `T.size` and `T.align`, when `field` is one of them and `base` names a
-    /// type.
+    /// `T.size` and the others, when `field` is one of them and `base` names a
+    /// type, or a field of one (`check/parts.rs`).
     pub(super) fn of_type(
         &mut self,
         base: &Expr,
@@ -70,11 +71,19 @@ impl Checker<'_> {
         fspan: Span,
         span: Span,
     ) -> Option<TExpr> {
+        if let ExprKind::Name(n) = &base.kind {
+            let part = self.find_local(n).map(|id| self.locals[id].part.clone());
+            if let Some(Some(p)) = part {
+                return Some(self.of_part(&p, field, fspan, span));
+            }
+        }
         let generic = matches!(base.kind, ExprKind::Generic(..));
-        if !matches!(field, "size" | "align") && !generic {
+        let list = matches!(field, "fields" | "variants");
+        if !matches!(field, "size" | "align" | "name" | "kind") && !generic && !list {
             return None;
         }
         let ty = self.type_named(base)?;
+        self.of_param |= self.is_of_param(base);
         if ty.is_error() {
             return Some(error_expr(span));
         }
@@ -87,6 +96,31 @@ impl Checker<'_> {
         }
         let member = crate::names::Def::Member(ty.clone(), false, field.into());
         crate::names::record(fspan, member);
+        if list {
+            let msg = format!("`{field}` is a list for a `for` to go through");
+            self.diags.push(
+                Diagnostic::new("E0201", span, msg)
+                    .label("not a value")
+                    .help(format!(
+                        "write `for (x in T.{field})`, or `T.{field}.len()`"
+                    )),
+            );
+            return Some(error_expr(span));
+        }
+        let waits = crate::sigs::depends(self.sigs, &ty);
+        let unknown = |ty: Ty| texpr(TExprKind::ValueParam(usize::MAX), ty, span);
+        match field {
+            "name" if waits => return Some(unknown(Ty::str())),
+            "name" => {
+                let name = self.tyname(&ty).into_bytes();
+                return Some(texpr(TExprKind::Str(name), Ty::str(), span));
+            }
+            "kind" => {
+                let t = self.kind_of(&ty, span);
+                return Some(if waits { unknown(t.ty) } else { t });
+            }
+            _ => {}
+        }
         if !matches!(field, "size" | "align") {
             let msg = format!("`{}` has no `{field}`", self.tyname(&ty));
             self.diags.error("E0207", fspan, msg);

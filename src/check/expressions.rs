@@ -306,6 +306,9 @@ impl Checker<'_> {
             return self.at_cursor(Place::Names(names), span);
         }
         if let Some(id) = self.find_local(n) {
+            if let Some(p) = self.locals[id].part.clone() {
+                return self.part_alone(n, &p, span);
+            }
             return self.local_value(id, span);
         }
         // A value parameter of the template: a constant of the instance, or

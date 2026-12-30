@@ -1,0 +1,35 @@
+// expect-error: E0702 @ 29
+// expect-error: E0702 @ 30
+// expect-error: E0702 @ 31
+// expect-error: E0702 @ 32
+// expect-error: E0702 @ 33
+// expect-error: E0702 @ 34
+// expect-errors: 6
+import std.io;
+
+struct Probe { str place; bool fn(u8) test; }
+struct Size { u8 a; u8 b; }
+enum Message { Empty, Number(u64 n) }
+
+void dump<T>(const ref T value) { for (f in T.fields) { io.println("{}", value.get(f)); } }
+
+usize count<T>() { return T.fields.len(); }
+
+T first<T>() { for (v in T.variants) { return v.value; } panic("none"); }
+
+u32 big<T>(const ref T value) { if (T.size > 1) { return value.length; } return 0; }
+
+void other<T>(const ref T value) { for (f in T.fields) { Size s = {}; io.println("{}", s.get(f)); } }
+
+void clear<T>(const ref T value) { for (f in T.fields) { value.set(f, 0); } }
+
+void main() {
+    Size size = {};
+    Probe probe = { .place = "rua", .test = b => b > 0 };
+    dump(probe);
+    io.println("{}", count<u8>());
+    Message m = first<Message>();
+    io.println("{}", big(size));
+    other(probe);
+    clear(size);
+}

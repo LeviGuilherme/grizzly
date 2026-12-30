@@ -275,6 +275,8 @@ mod tests {
                     cell: false,
                     promise: None,
                     at: None,
+                    label: None,
+                    skip: false,
                 })
                 .collect(),
             value: 0,

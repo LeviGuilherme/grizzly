@@ -120,6 +120,7 @@ impl Checker<'_> {
             span,
             pool: false,
             global: false,
+            part: None,
         });
         let id = self.locals.len() - 1;
         self.scopes
@@ -209,6 +210,13 @@ impl Checker<'_> {
     }
 
     pub(super) fn stmt(&mut self, s: &Stmt) -> Option<TStmt> {
+        let before = self.diags.list.len();
+        let t = self.stmt_of(s);
+        self.told_at_use(s, before);
+        t
+    }
+
+    fn stmt_of(&mut self, s: &Stmt) -> Option<TStmt> {
         Some(match s {
             Stmt::Let {
                 ty,
@@ -346,6 +354,9 @@ impl Checker<'_> {
                 TStmt::Assign(place, op.map(|o| (o, ArithMode::Checked)), v, *span)
             }
             Stmt::Expr(e) => {
+                if let Some(set) = self.set_part(e) {
+                    return self.stmt_of(&set);
+                }
                 let t = self.expr(e, None);
                 if t.ty != Ty::Void && !t.ty.is_error() {
                     self.unused(&t, e.span);
@@ -376,6 +387,9 @@ impl Checker<'_> {
                 body,
                 span,
             } => {
+                if let Some(all) = self.parts(iter, (var, *var_span), body, *span) {
+                    return Some(all);
+                }
                 let it = self.expr(iter, None);
                 if let Some(elem) = self.item_of(&it.ty) {
                     return self.for_items((var, *var_span), it, elem, body, *span);
@@ -506,11 +520,11 @@ impl Checker<'_> {
                 span,
             } => {
                 self.scopes.push(Vec::new());
-                let c = self.cond(cond);
+                let (c, late) = self.asking(|s| s.cond(cond));
                 match self.known(&c) {
                     Some(Value::Bool(true)) => {
                         self.keeps(then.span);
-                        let t = self.scoped_block(then);
+                        let t = self.late(late, |s| s.scoped_block(then));
                         self.scopes.pop();
                         els.iter().for_each(|s| self.leaves_out_else(s));
                         // `is some x` gives `x` its value where it runs.
@@ -526,26 +540,36 @@ impl Checker<'_> {
                             None => Vec::new(),
                             Some(Stmt::Block(b)) => {
                                 self.keeps(b.span);
-                                self.scoped_block(b)
+                                self.late(late, |s| s.scoped_block(b))
                             }
                             Some(other) => {
                                 if let Stmt::If { span, .. } = other {
                                     self.keeps(*span);
                                 }
-                                self.stmt(other).into_iter().collect()
+                                let e = self.late(late, |s| s.stmt(other));
+                                e.into_iter().collect()
                             }
                         };
                         return Some(TStmt::Block(e, *span));
                     }
+                    None if late && self.waits() => {
+                        self.waits_for_copy(then, &[]);
+                        self.scopes.pop();
+                        els.iter().for_each(|s| self.waits_for_copy_else(s));
+                        return Some(TStmt::Block(Vec::new(), *span));
+                    }
                     _ => {}
                 }
-                let t = self.scoped_block(then);
+                let t = self.late(late, |s| s.scoped_block(then));
                 self.scopes.pop();
                 let e = match els {
                     None => Vec::new(),
                     Some(s) => match s.as_ref() {
-                        Stmt::Block(b) => self.scoped_block(b),
-                        other => self.stmt(other).into_iter().collect(),
+                        Stmt::Block(b) => self.late(late, |s| s.scoped_block(b)),
+                        other => {
+                            let e = self.late(late, |s| s.stmt(other));
+                            e.into_iter().collect()
+                        }
                     },
                 };
                 TStmt::If(c, t, e, *span)

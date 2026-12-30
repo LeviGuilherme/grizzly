@@ -141,6 +141,7 @@ impl Checker<'_> {
                 span: info.span,
                 pool: true,
                 global: false,
+                part: None,
             });
             self.locals.len() - 1
         });
@@ -161,6 +162,7 @@ impl Checker<'_> {
                 span: info.span,
                 pool: true,
                 global: true,
+                part: None,
             });
             self.locals.len() - 1
         });

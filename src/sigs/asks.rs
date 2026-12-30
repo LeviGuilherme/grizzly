@@ -75,7 +75,8 @@ pub(super) fn runs(sigs: &Sigs, module: usize, e: &ast::Expr) -> bool {
         }
         ExprKind::Field(base, name, _) => match &base.kind {
             ExprKind::Name(b) => {
-                (Ty::from_primitive(b).is_none() || matches!(&**name, "size" | "align"))
+                (Ty::from_primitive(b).is_none()
+                    || matches!(&**name, "size" | "align" | "name" | "kind"))
                     && !sigs.modules[module].imports.contains_key(b)
                     && sigs.lookup(module, b).is_some()
             }

@@ -1,0 +1,28 @@
+// `@named` and `@skip` say to who goes through a struct what a field is
+// called outside and which one stays (Chapter 32).
+// expect-stdout:
+// temp_c = 21
+// place = sala
+// temp_c temperature false, checks checks true, place place false, end
+import std.io;
+
+struct Sample {
+    @named("temp_c") i32 temperature;
+    @skip u32 checks;
+    str place;
+}
+
+void write<T>(const ref T value) {
+    for (field in T.fields) {
+        if (!field.skip) {
+            io.println("{field.label} = {}", value.get(field));
+        }
+    }
+}
+
+void main() {
+    Sample sample = { .temperature = 21, .checks = 3, .place = "sala" };
+    write(sample);
+    for (f in Sample.fields) { io.print("{f.label} {f.name} {f.skip}, "); }
+    io.println("end");
+}

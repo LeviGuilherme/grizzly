@@ -78,7 +78,9 @@ impl Checker<'_> {
         if self.sigs.abstract_inst(self.fn_id) {
             return None;
         }
-        let key = (at, self.env.args.clone());
+        let mut key = (at, self.env.args.clone());
+        let copies = self.copies.iter().map(|c| GenArg::Val(Some((*c).into())));
+        key.1.extend(copies);
         if let Some(got) = self.sigs.answers.get(&key) {
             return got.as_ref().ok().cloned();
         }
@@ -189,14 +191,14 @@ impl Checker<'_> {
 }
 
 /// Looks up the names of a side left out.
-struct Names<'c, 'a> {
-    c: &'c mut Checker<'a>,
+pub(super) struct Names<'c, 'a> {
+    pub(super) c: &'c mut Checker<'a>,
     /// The variables declared inside it.
-    own: Vec<String>,
+    pub(super) own: Vec<String>,
 }
 
 impl Names<'_, '_> {
-    fn block(&mut self, b: &ast::Block, first: impl FnOnce(&mut Self)) {
+    pub(super) fn block(&mut self, b: &ast::Block, first: impl FnOnce(&mut Self)) {
         let before = self.own.len();
         first(self);
         b.stmts.iter().for_each(|s| self.stmt(s));
@@ -215,7 +217,7 @@ impl Names<'_, '_> {
         }
     }
 
-    fn stmt(&mut self, s: &Stmt) {
+    pub(super) fn stmt(&mut self, s: &Stmt) {
         match s {
             Stmt::Let {
                 ty,
@@ -289,7 +291,7 @@ impl Names<'_, '_> {
         }
     }
 
-    fn pattern(&mut self, p: &ast::Pattern) {
+    pub(super) fn pattern(&mut self, p: &ast::Pattern) {
         match &p.kind {
             PatKind::Bind(n) => self.own.push(n.clone()),
             PatKind::Variant(path, data) => {

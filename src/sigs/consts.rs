@@ -324,7 +324,7 @@ impl ConstEval<'_, '_> {
         let module = &sigs.modules[self.module];
         let found = match &e.kind {
             ExprKind::Closure(_) => {
-                let id = sigs.closure_id(ClosureKey::Written(e.span, None));
+                let id = sigs.closure_id(ClosureKey::Written(e.span, None, Vec::new()));
                 sigs.const_closures.push(ConstClosure {
                     module: self.module,
                     e: e.clone(),
@@ -675,7 +675,7 @@ impl ConstEval<'_, '_> {
 /// `instance_signatures`.
 /// Whether a type depends on the parameters of a template, as `Box<T>` in
 /// the body of a generic function: its instance is checked but never emitted.
-pub(super) fn depends(sigs: &Sigs, ty: &Ty) -> bool {
+pub fn depends(sigs: &Sigs, ty: &Ty) -> bool {
     match ty {
         Ty::Param(..) => true,
         Ty::Array(t, n) => crate::types::is_unknown_len(*n) || depends(sigs, t),

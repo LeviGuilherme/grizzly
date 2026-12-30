@@ -1,0 +1,22 @@
+pub interface Marked {}
+
+pub struct Hidden : Marked {
+    pub u8 a;
+    u8 b;
+}
+
+pub Hidden make() {
+    return { .a = 5, .b = 6 };
+}
+
+pub usize seven() {
+    return 7;
+}
+
+pub usize own() {
+    return Hidden.fields.len();
+}
+
+pub usize count<T>() {
+    return T.fields.len();
+}

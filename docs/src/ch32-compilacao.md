@@ -261,7 +261,7 @@ import std.io;
 
 void main() {
     Reading reading = { .place = "sala", .value = 21, .valid = true };
-    dump(&reading);
+    dump(reading);
 }
 
 struct Reading {
@@ -329,7 +329,7 @@ T? named<T: Copy>(str name) {
 void main() {
     Mode mode = named<Mode>("Reading") else Mode.Idle;
     bool unknown = named<Mode>("Flying") is none;
-    io.println("{mode == Mode.Reading} {unknown}");
+    io.println("{} {unknown}", mode == Mode.Reading);
 }
 ```
 
@@ -362,7 +362,7 @@ void write<T>(const ref T value) {
 
 void main() {
     Sample sample = { .temperature = 21, .checks = 3 };
-    write(&sample);
+    write(sample);
 }
 ```
 
@@ -382,7 +382,7 @@ Cada uso é conferido com o tipo de verdade. Se um campo não serve para o que a
 ```c,grizzly
 void main() {
     Probe probe = { .place = "rua", .test = b => b > 0 };
-    dump(&probe);
+    dump(probe);
 }
 
 struct Probe {
@@ -395,9 +395,9 @@ struct Probe {
 error[E0702]: `dump` cannot be used with `Probe`
  --> exemplo.grz:3:5
   |
-3 |     dump(&probe);
-  |     ^^^^ the field `test` is a `bool fn(u8)`, which cannot be written with `{}`
-  note: required by `io.println("  {field.name} = {}", value.get(field))` in `dump`
+3 |     dump(probe);
+  |     ^^^^^^^^^^^ the field `test` is a `bool fn(u8)`, which cannot be written with `{}`
+  note: required by `io.println("  {field.name} = {}", value.get(field))` in `dump`, on line 14
 ```
 
 Duas regras mantêm a ferramenta sob controle.

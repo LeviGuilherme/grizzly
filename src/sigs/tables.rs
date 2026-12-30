@@ -18,6 +18,17 @@ pub struct FieldInfo {
     /// `@at(offset)`: where the field is, from the start of the struct, and
     /// the number in the program (Chapter 29).
     pub at: Option<(u64, Span)>,
+    /// `@named("text")` and `@skip`, for who goes through the fields
+    /// (Chapter 32).
+    pub label: Option<String>,
+    pub skip: bool,
+}
+
+impl FieldInfo {
+    /// The name for the outside: the one of `@named`, or its own.
+    pub fn shown(&self) -> &str {
+        self.label.as_deref().unwrap_or(&self.name)
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -660,6 +671,8 @@ pub struct Instance {
     /// The instance that checks the template on its own, with its parameters
     /// as unknowns: its errors are reported, and it is never emitted.
     pub is_abstract: bool,
+    /// Where it was asked for first.
+    pub asked: Option<Span>,
     /// Its arguments depend on the parameters of another template, as
     /// `Box<T>` in the body of `open_box<T>`: checked, never emitted.
     pub dependent: bool,

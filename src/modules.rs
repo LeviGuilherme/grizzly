@@ -66,6 +66,7 @@ pub const STD_MODULES: &[(&str, &str)] = &[
     ("target", include_str!("std/target.grz")),
     ("task", include_str!("std/task.grz")),
     ("time", include_str!("std/time.grz")),
+    ("types", include_str!("std/types.grz")),
 ];
 
 /// What a function of `LETTERS_FNS` is called on.
@@ -168,6 +169,44 @@ pub fn plain_name(name: &str) -> &str {
 /// interface that is a template of its own: `count#Iterator`.
 pub fn owned_name(name: &str, owner: &str) -> String {
     format!("{name}#{owner}")
+}
+
+/// What `kind` is asked of, as `T` in `T.kind`: `>` for `Pair<u8, u8>.kind`,
+/// and the type itself in a file that goes through `T.fields`.
+fn asks_kind(toks: &[crate::lexer::Token]) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut after = |word: &str| {
+        for w in toks.windows(3) {
+            match (&w[0].tok, &w[1].tok, &w[2].tok) {
+                (Tok::Ident(t), Tok::Dot, Tok::Ident(n)) if n == word => out.push(t.clone()),
+                (Tok::Gt, Tok::Dot, Tok::Ident(n)) if n == word => out.push(">".into()),
+                _ => {}
+            }
+        }
+    };
+    let asked = |w: &[crate::lexer::Token]| matches!((&w[0].tok, &w[1].tok), (Tok::Dot, Tok::Ident(n)) if n == "kind");
+    if toks.windows(2).any(asked) {
+        after("kind");
+        after("fields");
+    }
+    out
+}
+
+/// Whether a name before a dot may be the one of a type.
+fn names_type(ast: &ast::Module, name: &str) -> bool {
+    let generic = |g: &[ast::GenericParam]| g.iter().any(|g| g.name == name);
+    let of_fns = |f: &[ast::FnDecl]| f.iter().any(|f| generic(&f.generics));
+    matches!(name, ">" | "Self")
+        || crate::types::Ty::from_primitive(name).is_some()
+        || ast.items.iter().any(|i| match i {
+            ast::Item::Struct(s) => s.name == name || generic(&s.generics) || of_fns(&s.fns),
+            ast::Item::Enum(e) => e.name == name || of_fns(&e.fns),
+            ast::Item::Fn(f) => generic(&f.generics),
+            ast::Item::Range(r) => r.name == name,
+            ast::Item::Interface(i) => generic(&i.generics) || of_fns(&i.fns),
+            ast::Item::Extend(x) => of_fns(&x.fns),
+            _ => false,
+        })
 }
 
 /// Makes a template of each function with a body in an interface, whose
@@ -355,6 +394,7 @@ pub fn load_package(
         parse_on: Default::default(),
         text_used: false,
         iter_used: false,
+        kind_used: false,
         letters_used: Default::default(),
         pool: None,
     };
@@ -378,6 +418,8 @@ pub fn load_package(
             "iter"
         } else if loader.wants_text() && missing(&loader, "text") {
             "text"
+        } else if loader.kind_used && missing(&loader, "types") {
+            "types"
         } else {
             let letters = loader.letters_used.iter();
             match letters.copied().find(|m| missing(&loader, m)) {
@@ -466,6 +508,8 @@ struct Loader<'a> {
     /// Whether a module names `Iterator` or asks for one with `iter()`, both
     /// of `std.iter`, imported or not.
     iter_used: bool,
+    /// Whether a module asks the kind of a type, an enum of `std.types`.
+    kind_used: bool,
     /// The modules behind the functions of `LETTERS_FNS` that are called.
     letters_used: std::collections::BTreeSet<&'static str>,
     /// The file and the text of the types of a pool, once a module has one.
@@ -531,7 +575,9 @@ impl Loader<'_> {
                 || matches!((&w[0].tok, &w[1].tok, &w[2].tok),
                     (Tok::Dot, Tok::Ident(n), Tok::LParen) if n == "iter")
         });
+        let kinds = asks_kind(&toks);
         let mut ast = parse(toks, self.diags);
+        self.kind_used |= kinds.iter().any(|n| names_type(&ast, n));
         if key.starts_with("std.") {
             second_forms(&mut ast);
         }

@@ -32,10 +32,10 @@
 - [x] T019 `src/parser.rs`, `src/sigs/`: `assert` outside functions and `E0903` (rule 18)
 
 ## Phase 6: Reflection (M6)
-- [ ] T020 Cases of rules 20 to 25, seen failing
-- [ ] T021 `src/std/types.grz`, `src/check/`: the constants of a type and `T is Interface` (rules 1, 20 and 21)
-- [ ] T022 `src/check/`, `src/sigs/`: the `for` written out, `get` and `set`, `pub`, and `E0702` with the field (rules 22 to 24)
-- [ ] T023 `src/parser.rs`, `src/sigs/`: `@named` and `@skip` (rule 25)
+- [x] T020 Cases of rules 20 to 25, seen failing
+- [x] T021 `src/std/types.grz`, `src/check/`: the constants of a type and `T is Interface` (rules 1, 20 and 21)
+- [x] T022 `src/check/`, `src/sigs/`: the `for` written out, `get` and `set`, `pub`, and `E0702` with the field (rules 22 to 24)
+- [x] T023 `src/parser.rs`, `src/sigs/`: `@named` and `@skip` (rule 25)
 
 ## Phase 7: Docs and close (M7)
 - [ ] T024 `src/fmt.rs`, `src/complete.rs`, `src/lsp.rs`, `src/explain.rs`, `tests/explain/`, `editors/`: what is new

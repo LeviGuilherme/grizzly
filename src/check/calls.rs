@@ -44,6 +44,9 @@ impl Checker<'_> {
     }
 
     pub(super) fn call_of(&mut self, callee: &Expr, args: &[Expr], span: Span) -> TExpr {
+        if let Some(t) = self.part_call(callee, args, span) {
+            return t;
+        }
         if let ExprKind::Generic(inner, targs) = &callee.kind {
             let word = match &inner.kind {
                 ExprKind::Name(n) | ExprKind::Field(_, n, _) => crate::names::is_cursor(n),

@@ -23,8 +23,8 @@ A module whose uses were all left out does not enter the program: it gives no co
 @ 31: etapa-8/pass/p12 etapa-8/pass/p15 etapa-8/fail/f37
 
 r[known.template]
-Inside a template, what depends on a parameter is known in each copy, and each copy keeps a side of its own.
-@ 32: etapa-8/pass/p14
+Inside a template, what depends on a parameter is known in each copy, and each copy keeps a side of its own. A side that depends on a type is checked in each copy: in the template on its own, only its names are looked up. What does not serve there is an error at the use of the template (`E0702`).
+@ 32: etapa-8/pass/p14 etapa-8/pass/p32 etapa-8/pass/p33 etapa-8/fail/f67 etapa-8/fail/f70
 
 r[known.target]
 `std.target` has `os`, `arch`, `endian`, `pointer_bits` and `name` of the target.

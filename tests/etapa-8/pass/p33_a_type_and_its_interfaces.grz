@@ -1,0 +1,44 @@
+// `T is Interface` says whether a type is one, and each copy keeps its side:
+// what the other types do not have is not asked of them (Chapter 32).
+// expect-stdout:
+// 6 0 9
+// copied moved
+// true false true
+import std.io;
+import std.list: List;
+
+interface Shape { u32 area(const ref Self s); }
+
+struct Round : Shape {
+    u32 r;
+
+    u32 area(const ref Self s) { return s.r * 3; }
+}
+
+struct Tile { u32 side; }
+
+extend Tile : Shape {
+    u32 area(const ref Self s) { return s.side * s.side; }
+}
+
+const bool ROUND = Round is Shape;
+
+u32 area_of<T>(const ref T value) {
+    if (T is Shape) {
+        return value.area();
+    }
+    return 0;
+}
+
+str how<T>() {
+    if (T is Copy) { return "copied"; } else { return "moved"; }
+}
+
+void main() {
+    Round round = { .r = 2 };
+    Tile tile = { .side = 3 };
+    u32 three = 3;
+    io.println("{} {} {}", area_of(round), area_of(three), area_of(tile));
+    io.println("{} {}", how<u8>(), how<List<u8>>());
+    io.println("{} {} {ROUND}", str is Ord, List<u8> is Copy);
+}

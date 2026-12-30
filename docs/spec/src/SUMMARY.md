@@ -24,6 +24,7 @@
 
 - [Known at compile time](known.md)
 - [Functions that run while compiling](evaluation.md)
+- [Looking at a type](types.md)
 - [Options of a package](options.md)
 
 # Lists

@@ -10,6 +10,7 @@ mod generic;
 mod given;
 mod matching;
 mod of_types;
+mod parts;
 mod places;
 mod pools;
 mod select;
@@ -43,6 +44,7 @@ use expressions::*;
 pub use fitting::*;
 use generic::*;
 use given::*;
+use parts::Late;
 use places::*;
 use sequences::*;
 use sides::*;
@@ -246,8 +248,12 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> Checke
         // An error only a concrete instance shows names the instance; one
         // the template shows too is reported once, without the note.
         let shown = sigs.fns[inst.fn_id].inst.map(|i| sigs.instance_name(i));
+        let asked = sigs.fns[inst.fn_id]
+            .inst
+            .and_then(|i| sigs.instances[i].asked);
         for mut e in d.list {
-            if let (false, Some(name)) = (inst.is_abstract, &shown) {
+            let told = e.code == "E0702" && asked == Some(e.span);
+            if let (false, false, Some(name)) = (told, inst.is_abstract, &shown) {
                 e = e.note(format!("in the instance `{name}`"));
             }
             diags.push(e);
@@ -365,7 +371,9 @@ fn check_fn(
     found.closures.extend(std::mem::take(&mut c.closures));
     found.questions.append(&mut c.questions);
     let ends_ok = matches!(&info.ret, Ty::Res(t, _) if **t == Ty::Void);
-    if info.ret != Ty::Void && !ends_ok && !info.ret.is_error() && !returns(&body) {
+    // A side that only a copy knows may return.
+    let known = !c.unsure || c.late_here();
+    if known && info.ret != Ty::Void && !ends_ok && !info.ret.is_error() && !returns(&body) {
         c.diags.push(
             Diagnostic::new(
                 "E0206",
@@ -482,6 +490,14 @@ struct Checker<'a> {
     /// The `E0402` of cuts of those variables, reported at the end of the
     /// function for the ones it never changes.
     literal_cuts: Vec<(LocalId, Span, Diagnostic)>,
+    /// The copy that is checked of each `for` written out around, and what
+    /// each serves for the messages (`check/parts.rs`).
+    copies: Vec<u32>,
+    late: Vec<Late>,
+    /// A constant of a parameter of the template was asked for.
+    of_param: bool,
+    /// A side of the template was not checked, as only a copy knows it.
+    unsure: bool,
 }
 
 /// The closure whose body is checked. The variables of the function around it
@@ -567,6 +583,10 @@ impl<'a> Checker<'a> {
         Checker {
             questions: Vec::new(),
             const_refs: Vec::new(),
+            copies: Vec::new(),
+            late: Vec::new(),
+            of_param: false,
+            unsure: false,
             dyn_uses: Vec::new(),
             fn_uses: Vec::new(),
             held: Vec::new(),

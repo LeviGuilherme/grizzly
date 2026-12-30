@@ -1376,6 +1376,7 @@ impl Parser<'_> {
             let mut end = name_span;
             let mut arg = None;
             let mut number = None;
+            let mut text = None;
             let mut names = Vec::new();
             let mut has_args = false;
             let mut cond = None;
@@ -1405,6 +1406,7 @@ impl Parser<'_> {
                     match &self.toks[first].tok {
                         Tok::Ident(n) => arg = Some((n.clone(), at)),
                         Tok::Int(n) => number = Some((*n, at)),
+                        Tok::Str(s) => text = String::from_utf8(s.clone()).ok(),
                         _ => {}
                     }
                 }
@@ -1414,6 +1416,7 @@ impl Parser<'_> {
                 name,
                 arg,
                 number,
+                text,
                 names,
                 has_args,
                 cond,
@@ -2598,7 +2601,7 @@ impl Parser<'_> {
                 Tok::Lt
                     if matches!(e.kind, ExprKind::Name(_) | ExprKind::Field(..))
                         && self.angle_args_end(0).is_some_and(|end| {
-                            matches!(self.peek_at(end), Tok::LParen | Tok::Dot)
+                            matches!(self.peek_at(end), Tok::LParen | Tok::Dot | Tok::Is)
                         }) =>
                 {
                     let args = self.generic_args()?;
