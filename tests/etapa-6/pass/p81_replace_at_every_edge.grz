@@ -1,0 +1,112 @@
+// `replace` and `replace_first` on a text of a fixed size and on one with an
+// allocator: the word absent, once, many times, at both ends, with what
+// takes its place shorter, equal and longer, a result of the exact capacity
+// and one byte over it, which changes nothing; and the bytes after the
+// content stay zero, read when the text grows again (IMP-112).
+// expect-stdout:
+// [the bear walks]
+// [the grizzly walks]
+// [a-a-a]
+// [bear, bear, bear]
+// [b, b, b]
+// [xx, xx, xx]
+// [grizzly eats grizzly]
+// [bear eats grizzly]
+// [0123012301230123]
+// full [aaaaaaaa]
+// [abab]
+// []
+// 0
+// [cd]
+// 2
+// [one, one, one, one, one, one, one, one]
+// [the grizzly walks, the grizzly sleeps]
+// [walks]
+import std.io;
+import std.mem;
+import std.text: Text;
+
+void show(str s) {
+    io.println("[{s}]");
+}
+
+void!text.Error fixed() {
+    Text<32> t = {};
+    try t.set("the bear walks");
+    try t.replace("wolf", "grizzly");
+    show(t);
+    try t.replace("bear", "grizzly");
+    show(t);
+
+    try t.set("a a a");
+    try t.replace(" ", "-");
+    show(t);
+    try t.set("a, a, a");
+    try t.replace("a", "bear");
+    show(t);
+    try t.replace("bear", "b");
+    show(t);
+    try t.replace("b", "xx");
+    show(t);
+
+    try t.set("bear eats bear");
+    try t.replace("bear", "grizzly");
+    show(t);
+    try t.replace_first("grizzly", "bear");
+    show(t);
+}
+
+void edges() {
+    // The exact capacity: 8 of `a` become 16 bytes.
+    Text<16> t = {};
+    try t.set("abababab") else {}
+    try t.replace("ab", "0123") else {
+        io.println("full");
+    }
+    show(t);
+    // One byte over it: nothing changes.
+    Text<8> u = {};
+    try u.set("aaaaaaaa") else {}
+    try u.replace("a", "aa") else {
+        io.println("full [{u}]");
+    }
+    // The bound does not fit and the count does.
+    Text<4> v = {};
+    try v.set("ab") else {}
+    try v.replace("b", "bab") else {
+        io.println("full");
+    }
+    show(v);
+    // After a shorter result the bytes past it are zero: the text grows
+    // again over them.
+    try v.replace("ab", "") else {}
+    show(v);
+    io.println("{}", v.len());
+    try v.append("cd") else {}
+    show(v);
+    io.println("{}", v.len());
+}
+
+void!mem.Error heap() {
+    Text t = text.new(mem.heap);
+    try t.set("1, 1, 1, 1, 1, 1, 1, 1");
+    try t.replace("1", "one");
+    show(t);
+    try t.set("the bear walks, the bear sleeps");
+    try t.replace("wolf", "grizzly");
+    try t.replace("bear", "grizzly");
+    show(t);
+    try t.replace_first("the grizzly ", "");
+    try t.replace(", the grizzly sleeps", "");
+    show(t);
+}
+
+void main() {
+    try fixed() else {
+        io.println("full");
+    }
+    edges();
+    try heap() else {
+        io.println("out of memory");
+    }
+}
