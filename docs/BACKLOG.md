@@ -2863,3 +2863,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: IMP-121
 - **Closed**: 2026-12-30, plan grizzly_the_record_of_a_task_that_ended_serves_the_next_one
 - **Description**: task_start (a thousand tasks that do almost nothing, started and joined, a thousand times) has a peak of memory of 4256 to 4766 KiB on hosted runners where Blood has 2372 KiB, the one loss to Blood that repeats on every machine of the suite of 2026-12-30. The record of a task (536 bytes here) comes from calloc when the task starts and goes back with free when its group is joined, both done by the task that owns the group, on whichever thread runs it; the C library keeps a reserve of memory for each thread, so the reserve of every thread grows until a whole batch of records fits in it (six reserves of about 540 KiB in the running program, where one is in use). The stacks are not the cause: four to seven are mapped in all. Proposal: the records of the tasks of a group that was joined go to a pile of the program with a limit, and a task that starts takes one of its size from it; off under the detectors of memory. A scratch runtime with one size takes the peak to 2210 KiB on two AMD processors, below Blood, with 4 KiB more in the executable and the same time and memory in task_ping, task_workers and task_idle.
+
+### BUG-080: The editor gives is the color of a symbol
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-30
+- **Plan**: -
+- **Closed**: 2026-12-30, this pull request
+- **Description**: Found by the owner on 2026-12-30: in VS Code, the is of while (bytes.pop() is some value) was almost white, like + and ==, next to a blue some. The TextMate grammar gave it the scope keyword.operator.word, which the themes of VS Code color as a symbol. It now has keyword.operator.expression.is, of the family C# uses for its is, which Dark+ and Light+ color blue, as the book already did.

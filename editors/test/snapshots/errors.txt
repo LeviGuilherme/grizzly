@@ -81,7 +81,7 @@ none	constant.language.grizzly
 if	keyword.control.grizzly
 (	-
 level	variable.other.readwrite.grizzly
-is	keyword.operator.word.grizzly
+is	keyword.operator.expression.is.grizzly
 some	keyword.other.constructor.grizzly
 l	variable.other.readwrite.grizzly
 ) {	-
