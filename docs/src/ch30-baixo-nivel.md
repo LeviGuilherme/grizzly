@@ -111,19 +111,30 @@ struct Interrupts {
 pub struct Uart {
     @at(0x00) Reg<u32> data;
     @at(0x0C) Reg<Interrupts> interrupt_enable;
+    @at(0x10) Reg<Interrupts> interrupt_clear;
     @at(0x14) Reg<u32> divider;
     @at(0x1C) ReadReg<Status> status;
+    @at(0x24) Reg<u32> control;
     @at(0x78) Reg<u32> clock;
 }
 ```
 
-`@as(u32)` diz que a struct inteira é guardada como um `u32`. `@bits(start, width)` põe um campo numa faixa de bits, com a mesma ordem de argumentos do método `field` do Capítulo 4: `@bits(8, 1)` é um `bool` no bit 8, e `@bits(16, 10) u16 tx_count` são dez bits a partir do bit 16. Os bits não citados ficam em zero. Por isso o registrador do relógio continua um `u32` alterado com `with_field`: os outros bits dele precisam ser mantidos.
+`@as(u32)` diz que a struct inteira é guardada como um `u32`. `@bits(start, width)` põe um campo numa faixa de bits, com a mesma ordem de argumentos do método `field` do Capítulo 4: `@bits(8, 1)` é um `bool` no bit 8, e `@bits(16, 10) u16 tx_count` são dez bits a partir do bit 16. Os bits não citados ficam em zero. Por isso o registrador do relógio e o de controle continuam um `u32` alterado com `with_field`: os outros bits deles precisam ser mantidos.
+
+Uma struct `@as` pode ser guardada num `u8`, `u16`, `u32` ou `u64`, e todo campo dela tem `@bits`. Um campo é um inteiro, um `bool`, um tipo com faixa ou um enum sem dados.
 
 Com isso o driver deixa de ter números soltos:
 
 ```c,grizzly
     pub void enable_rx_interrupt(ref Self uart) {
+        u32 control = uart.control.read();
+        control = control.with_field(0, 10, 1);
+        uart.control.write(control);
         uart.interrupt_enable.write({ .rx_full = true, .rx_timeout = true });
+    }
+
+    pub void clear_interrupts(ref Self uart) {
+        uart.interrupt_clear.write({ .rx_full = true, .rx_timeout = true });
     }
 
     pub void write_byte(ref Self uart, u8 byte) {
@@ -132,6 +143,8 @@ Com isso o driver deixa de ter números soltos:
         uart.data.write(byte);
     }
 ```
+
+Os dez bits de baixo do registrador de controle dizem quantos bytes precisam chegar para que a porta avise, e o driver pede um aviso a cada byte. `clear_interrupts` diz ao chip que o aviso foi atendido. Os dois métodos servem à seção das interrupções, mais adiante.
 
 O compilador confere que os campos cabem e não se sobrepõem:
 
@@ -201,7 +214,7 @@ struct Mode {
 
 Agora a conversão tem como ser escrita. `mode.speed = Speed(n);` converte conferindo, e um valor fora da faixa é um trap `convert`. `Speed.sat(n)` para no limite.
 
-O compilador confere que a faixa do tipo cabe nos bits do campo:
+O mesmo vale para um enum: o número de cada variante precisa caber no campo. O compilador confere que a faixa do tipo cabe nos bits do campo:
 
 **Não compila**
 
@@ -223,6 +236,8 @@ error[E0804]: `Percent` holds 0 to 100, and 4 bits hold 0 to 15
   help: give the field 7 bits, or use a type with a smaller range
 ```
 
+Um campo de bits não tem endereço próprio, porque divide os bytes com os vizinhos. Por isso não existe referência para ele: `&mode.speed` é o erro `E0802`. Leia o campo numa variável e entregue a variável.
+
 Em C existem campos de bits, e os programadores de hardware os evitam, porque a ordem dos bits depende do compilador. Aqui cada campo diz a sua posição, e ela é a mesma em todo lugar.
 
 ## O formato de uma struct
@@ -234,7 +249,7 @@ Por padrão, uma struct tem o formato que o C daria à mesma declaração: os ca
 | Atributo | O que faz |
 | --- | --- |
 | `@packed` na struct | Tira os espaços entre os campos |
-| `@align(n)` na struct ou num campo | Exige um alinhamento maior |
+| `@align(n)` na struct ou num campo | Exige um alinhamento maior. O `n` é uma potência de dois |
 | `@at(offset)` num campo | Põe o campo numa posição exata, que precisa respeitar o alinhamento dele. Um campo sem `@at` vem logo depois do anterior |
 | `@as(T)` na struct | Guarda a struct num inteiro |
 | `@bits(start, width)` num campo | Põe o campo numa faixa de bits de uma struct `@as` |
@@ -251,7 +266,9 @@ struct Header {
 const usize HEADER_BYTES = Header.size;     // 5, e não 8
 ```
 
-Um formato vindo de fora tem também uma ordem de bytes. Os inteiros têm métodos para as duas: `value.to_be()` e `value.to_le()` convertem para a ordem de rede e para a contrária, e `u32.from_be(value)` e `u32.from_le(value)` fazem o caminho de volta. No processador em que a ordem já é a pedida, não geram código.
+Um campo de uma struct `@packed` pode ficar num endereço que o tipo dele não aceita, como o `length` acima. Ler e gravar o campo continua funcionando, em todo processador. Uma referência para ele seria um endereço que o resto do programa não espera, e é o erro `E0802`.
+
+Um formato vindo de fora tem também uma ordem de bytes. Os inteiros têm métodos para as duas: `value.to_be()` e `value.to_le()` convertem para a ordem de rede e para a contrária, e `u32.from_be(value)` e `u32.from_le(value)` fazem o caminho de volta. No processador em que a ordem já é a pedida, não geram código. Existem em todo inteiro de 16 bits ou mais.
 
 ## Interrupções
 
@@ -271,6 +288,7 @@ struct SerialHandler : task.Handler {
             handler.uart.write_byte(byte);
             _ = handler.received.try_send(byte);
         }
+        handler.uart.clear_interrupts();
     }
 }
 ```
@@ -300,9 +318,13 @@ void main() {
 }
 ```
 
-O programa faz o eco de cada byte dentro do tratador, e a `main` inverte um LED a cada linha recebida. O LED é um comum, ligado a um pino livre da placa, que `board.LED_PIN` indica. O tipo `Gpio` vem do pacote de alvo, com `import esp32s3: Gpio;`.
+O programa faz o eco de cada byte dentro do tratador, e a `main` inverte um LED a cada linha recebida. O LED é um comum, ligado a um pino livre da placa, que `board.LED_PIN` indica. O tipo `Gpio` vem do pacote de alvo, com `import esp32s3: Gpio;`, e o endereço dele, `esp32s3.GPIO`, também: `board.grz` ganha a linha `pub const usize GPIO = esp32s3.GPIO;`.
+
+O tratador termina com `clear_interrupts`. O chip mantém o aviso de pé até o programa dizer que o atendeu. Sem essa linha, o tratador seria chamado de novo assim que retornasse, para sempre.
 
 `workers.interrupt` é da biblioteca padrão, e funciona igual em todo alvo. O que muda de um chip para outro é o primeiro argumento. `esp32s3.Irq.Uart0` vem do pacote de alvo, que sabe como aquele chip leva a interrupção até o tratador. Um número de interrupção que o chip não tem não pode ser escrito.
+
+Um grupo com um tratador não termina sozinho, porque a interrupção pode vir a qualquer hora. `workers.stop()` desliga a interrupção, e o `join` devolve o tratador ao fim. Cada interrupção tem um tratador só: entregar um segundo enquanto o primeiro está lá é o trap `contract`.
 
 Acompanhe quem é dono de quê, como no Capítulo 28. A referência `serial` foi entregue ao tratador, e a `main` não pode mais usá-la: a porta serial tem um dono só. O LED fica com a `main`. Entre os dois há um canal. É o desenho do `counter-server`, e o compilador o confere do mesmo jeito.
 
@@ -312,11 +334,15 @@ Acompanhe quem é dono de quê, como no Capítulo 28. A referência `serial` foi
 
 O sono do processador não precisa ser pedido. O escalonador sabe quando todas as tarefas estão esperando, por um canal, por um temporizador ou por uma interrupção. Nesse momento ele chama a função de espera do pacote de alvo, que para o processador até a próxima interrupção. Um programa escrito com tarefas e canais já gasta o mínimo, sem uma linha a mais.
 
-O que a biblioteca padrão não decide é o sono profundo, que desliga relógios e periféricos e demora a acordar. Cada chip tem os seus modos, com custos diferentes, e é o pacote de alvo que os oferece. A escolha de quando usá-los é do programa, porque só ele sabe quanto tempo pode demorar para responder.
+Para contar o tempo, a biblioteca ocupa um temporizador do chip: o `SYSTIMER` no ESP32-S3 e o temporizador 1 no Arduino Uno. Um programa que não usa tarefas nem tempo fica com ele livre.
+
+Se todas as tarefas esperam, nenhuma delas espera por um tempo e nenhum tratador está ligado, nada mais pode acontecer. É o trap `deadlock` do Capítulo 26, também no chip.
+
+O que a biblioteca padrão não decide é o sono profundo, que desliga relógios e periféricos e demora a acordar. Cada chip tem os seus modos, com custos diferentes, e é o pacote de alvo que os oferece. A escolha de quando usá-los é do programa, porque só ele sabe quanto tempo pode demorar para responder. Os dois pacotes que vêm com o Grizzly ainda não trazem o sono profundo.
 
 ### Um tratador nunca espera
 
-Enquanto o tratador roda, o resto do programa está parado. Se ele esperasse por algo que só o resto do programa pode fazer, o equipamento travaria. O compilador sabe quais funções podem esperar, da mesma forma que sabe quais alteram cada pool, e recusa:
+Enquanto o tratador roda, o resto do programa está parado. Se ele esperasse por algo que só o resto do programa pode fazer, o equipamento travaria. O compilador sabe quais funções podem esperar, da mesma forma que sabe quais alteram cada pool, e recusa a chamada, mesmo quando a espera está várias funções adiante:
 
 **Não compila**
 
@@ -357,7 +383,29 @@ O canal resolve a maior parte dos casos. Para o resto valem as ferramentas do Ca
 | `Mutex<T>` | Não: `lock` pode esperar |
 | `Critical<T>` | Sim |
 
-`Critical<T>`, de `std.sync`, é a trava para dados divididos com um tratador. O método `lock` desliga as interrupções, roda a closure e as religa. Fora de um tratador isso impede que ele rode no meio da alteração, e dentro de um tratador não há o que desligar. Mantenha a closure curta: enquanto ela roda, o equipamento não responde a nada.
+`Critical<T>`, de `std.sync`, é a trava para dados divididos com um tratador. O método `lock` desliga as interrupções, roda a closure e as religa. Fora de um tratador isso impede que ele rode no meio da alteração, e dentro de um tratador não há o que desligar:
+
+```c,grizzly
+import std.sync: Critical;
+
+struct Totals : Zero {
+    u32 bytes;
+    u32 lines;
+}
+
+Critical<Totals> totals = {};
+
+void count(u8 byte) {
+    totals.lock(now => {
+        now.bytes += 1;
+        if (byte == '\n') {
+            now.lines += 1;
+        }
+    });
+}
+```
+
+`count` pode ser chamada pelo tratador e pela `main`, e ninguém vê um total sem o outro. Mantenha a closure curta: enquanto ela roda, o equipamento não responde a nada. Uma closure que pode esperar é o mesmo erro `E0803`. `Critical` só existe num chip. Num computador não há interrupções a desligar, e a trava é o `Mutex`.
 
 ## Esperas com limite
 
@@ -381,9 +429,20 @@ Se o chip nunca responder, por um fio solto ou um relógio que não foi ligado, 
     }
 ```
 
-A falha do chip virou um erro como qualquer outro, que quem chama é obrigado a tratar.
+A falha do chip virou um erro como qualquer outro, que quem chama é obrigado a tratar. Enquanto a condição não acontece, as outras tarefas rodam. Por isso `wait_until` é uma espera, e um tratador não pode chamar esta versão de `write_byte`.
 
-A última defesa é o **cão de guarda**, um temporizador do chip que reinicia o equipamento se o programa parar de dar sinal de vida. Os pacotes de alvo o oferecem, e todo equipamento que funciona sem alguém por perto deveria usá-lo.
+A última defesa é o **cão de guarda**, um temporizador do chip que reinicia o equipamento se o programa parar de dar sinal de vida. Os pacotes de alvo o oferecem, e todo equipamento que funciona sem alguém por perto deveria usá-lo:
+
+```c,grizzly
+    ref Watchdog dog = unsafe hardware.at(esp32s3.WATCHDOG);
+    dog.start(time.s(5));
+    while (true) {
+        work();
+        dog.feed();
+    }
+```
+
+Se `work` demorar mais de cinco segundos, o chip reinicia. O limite é arredondado para o próximo valor que o chip consegue contar. No Arduino Uno o maior é de 8 segundos, e pedir mais é o trap `contract`.
 
 ## Memória entregue ao hardware
 
@@ -422,6 +481,27 @@ error[E0501]: `buffer` is read while a reference to it is still in use
 Nas duas, quando o empréstimo acaba o chip já não toca na memória, e o buffer volta a ser seu. A leitura de `buffer[0]` é aceita depois do `wait`.
 
 O tipo `Loan` é da biblioteca padrão e serve a qualquer chip. A função que inicia a transferência, como `dma.receive`, vem do pacote de alvo, que conhece o controlador.
+
+### Escrevendo o driver de um controlador
+
+Quem escreve essa função entrega à biblioteca duas coisas: o buffer, e um valor que sabe conversar com o controlador. Esse valor declara `hardware.Transfer`:
+
+| Função de `hardware.Transfer` | O que responde |
+| --- | --- |
+| `bool done(ref Self transfer)` | A transferência terminou? |
+| `usize count(ref Self transfer)` | Quantos bytes chegaram à memória |
+| `void stop(ref Self transfer)` | Manda parar, e só retorna quando o controlador parou |
+
+```c,grizzly
+    pub hardware.Loan receive(ref Self dma, ref u8[] buffer) {
+        ...
+        return unsafe hardware.lend(buffer, dma);
+    }
+```
+
+`hardware.lend` é `unsafe` porque só o manual diz que `stop` para mesmo o controlador. O empréstimo guarda também a referência para o `dma`, e por isso uma segunda transferência não começa antes de a primeira terminar.
+
+O pacote `esp32s3` traz um `Dma` com a operação mais simples, a cópia de um lugar da memória para outro: `dma.copy(from, &to)`.
 
 ## Contas em vetores
 
@@ -517,7 +597,7 @@ run = "tools/flash"
 | `memory.ld` | O mapa de memória do chip: onde fica o código, e onde ficam os dados |
 | `run` | O programa que `grizzly run` chama para gravar na placa ou para emular |
 | `irq.grz` | A lista das interrupções do chip |
-| `uart.grz` e os outros | As structs de registradores dos periféricos, como a do Capítulo 29 |
+| `uart.grz` e os outros | As structs de registradores dos periféricos, como a do Capítulo 29, e o endereço de cada um |
 
 Os pinos de uso geral têm o mesmo tratamento. O pacote traz o tipo `Gpio`, que a seção das interrupções usou para inverter um LED:
 
@@ -528,6 +608,8 @@ Os pinos de uso geral têm o mesmo tratamento. O pacote traz o tipo `Gpio`, que 
 | `pins.set(pin, value)` | Põe a saída em nível alto, com `true`, ou baixo, com `false` |
 | `pins.get(pin)` | Lê o pino, e devolve um `bool` |
 | `pins.toggle(pin)` | Inverte a saída |
+
+O chip do Arduino Uno só tem o resistor que liga o pino ao nível alto, e no pacote dele `Pull.Down` não existe.
 
 Um número de pino que o chip não tem é um trap `bounds`, e não uma escrita num registrador vizinho.
 
@@ -553,7 +635,7 @@ Falta o contrato com a biblioteca padrão. As tarefas, o tempo e as esperas são
 
 Com essas três, tudo o que este livro mostrou sobre tarefas, canais e travas funciona no chip novo, sem mudar a biblioteca. Como Grizzly gera C, o único requisito do chip é ter um compilador C.
 
-Um chip com mais de um processador, como o ESP32-S3, que tem dois, pede uma quarta função: a que acorda os outros processadores. Sem ela, o programa roda num só, e os demais ficam parados. Com ela, as tarefas de um grupo se dividem entre todos, e as regras do Capítulo 26 já valiam para esse caso.
+Um chip com mais de um processador, como o ESP32-S3, que tem dois, pede uma quarta função: a que acorda os outros processadores. Sem ela, o programa roda num só, e os demais ficam parados. Com ela, as tarefas de um grupo se dividem entre todos, e as regras do Capítulo 26 já valiam para esse caso. O pacote `esp32s3` que vem com o Grizzly ainda não a tem.
 
 ### Chips pequenos
 
@@ -561,8 +643,9 @@ Um chip de 8 bits como o do Arduino Uno tem 2 KB de memória de trabalho e 32 KB
 
 | O que ocuparia espaço | O que um alvo pequeno faz |
 | --- | --- |
-| O texto das mensagens de trap | O trap para o chip e guarda só um número na memória. No emulador, o `grizzly run` lê o número e mostra o tipo, o arquivo e a linha |
+| O texto das mensagens de trap | O trap para o chip e guarda só um número na memória. No emulador, o `grizzly run` lê o número e mostra o tipo, o arquivo e a linha. A função `on_trap` recebe o tipo e esse número |
 | O escalonador e as pilhas das tarefas | Só entra no programa o que é usado. Sem tarefas, não há escalonador, e os tratadores de interrupção rodam na pilha da `main` |
+| As pilhas | Cada uma tem o tamanho exato, com o lugar para o maior tratador, que roda na pilha de quem foi interrompido. Em 2 KB cabem a `main` e duas ou três tarefas |
 | Constantes e tabelas | Ficam na memória de programa, e não na de trabalho. Uma constante que o programa entrega como slice ou como texto, e não só lê por posição, ocupa também a de trabalho |
 | Endereços e tamanhos | `usize` tem 16 bits, e `target.pointer_bits` informa isso |
 | Contas em tipos grandes | Nada. Os tipos têm o tamanho no nome, e num chip desses você escolhe `u8` e `u16` |

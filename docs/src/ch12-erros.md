@@ -81,9 +81,39 @@ void on_trap(trap.Info info) {
 }
 ```
 
-O tratador é a função `on_trap` do módulo principal. O nome é uma convenção, como `main`: assim como o programa começa pela `main`, um trap chama a `on_trap`, se ela existir. Ela recebe o tipo do trap, o arquivo e a linha, e decide o que fazer: acender um LED, gravar a causa numa memória que sobrevive ao reinício, reiniciar o equipamento ou levá-lo a um estado seguro. A única coisa que ela não pode fazer é retornar.
+O tratador é a função `on_trap` do módulo principal. O nome é uma convenção, como `main`: assim como o programa começa pela `main`, um trap chama a `on_trap`, se ela existir. Ela recebe o tipo do trap, o arquivo e a linha, e decide o que fazer: acender um LED, gravar a causa numa memória que sobrevive ao reinício, reiniciar o equipamento ou levá-lo a um estado seguro.
 
-Guardar o nome de cada arquivo ocupa espaço, e num microcontrolador pequeno esse espaço faz falta. Nesse caso o compilador pode trocar o arquivo e a linha por um número, e gerar à parte a tabela que traduz cada número de volta. O Capítulo 30 mostra como.
+| Campo de `trap.Info` | O que tem |
+| --- | --- |
+| `info.kind` | O tipo do trap, um `trap.Kind`, com uma variante para cada linha da tabela do começo deste capítulo: `Overflow`, `Bounds`, `Convert` e assim por diante |
+| `info.file` | O nome do arquivo |
+| `info.line` | O número da linha |
+
+A única coisa que a `on_trap` não pode fazer é retornar. Uma que pode chegar ao fim não compila, com o erro `E0206`. Ela termina num laço sem fim, como a de cima, ou chama `trap.end()`, que encerra o programa como ele se encerraria sem o tratador.
+
+Ela também existe num computador, onde é chamada depois de a mensagem ser escrita. Serve para gravar a falha num arquivo, por exemplo:
+
+```c,grizzly
+import std.io;
+import std.trap;
+
+void on_trap(trap.Info info) {
+    if (info.kind == trap.Kind.Bounds) {
+        io.println("uma posição errada, na linha {info.line}");
+    }
+    trap.end();
+}
+
+void main() {
+    u8[4] data = {};
+    usize i = data.len();
+    data[i] = 1;
+}
+```
+
+O resto do programa está parado enquanto ela roda, e por isso ela não pode esperar por uma tarefa, um canal ou uma trava: é o erro `E0803`. Se houver um trap dentro dela, o programa termina ali. Num grupo de `task.supervised`, do Capítulo 26, a falha de uma tarefa não para o programa, e não chama a `on_trap`.
+
+Guardar o nome de cada arquivo ocupa espaço, e num microcontrolador pequeno esse espaço faz falta. Nesse caso o compilador pode trocar o arquivo e a linha por um número, e gerar à parte a tabela que traduz cada número de volta. No lugar de `info.file` e `info.line`, a `trap.Info` desse chip tem `info.number`. O Capítulo 30 mostra como.
 
 ### Onde um programa ainda pode parar
 

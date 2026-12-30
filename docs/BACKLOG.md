@@ -9,7 +9,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### BUG-079: i64(-9223372036854775808.0) ends in the trap convert
 - **Severity**: low
 - **Epic**: EPIC-008
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-30, review of plan 038
 - **Plan**: grizzly_chip_tasks
 - **Description**: The number is the smallest an i64 holds, and it is exact in an f64, so the conversion should give it. The test in src/rt/grz_rt.h is v > MIN - 1.0, and for 64 bits MIN - 1.0 is MIN again. The same for isize, and for i32 from an f32 to check. src/evaluate/numbers.rs (from_float) follows the runtime and changes with it.
@@ -19,7 +19,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-041: unsafe and std.hardware
 - **Priority**: medium
 - **Epic**: EPIC-008
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-10
 - **Plan**: grizzly_chip_tasks
 - **Description**: unsafe and std.hardware.
@@ -96,7 +96,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### FEAT-060: Trap handler: on_trap and std.trap
 - **Priority**: medium
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-14, Plan 2 of stage 3 (FR-023)
 - **Plan**: grizzly_chip_tasks
 - **Description**: A program installs a handler that runs before a trap ends it (on_trap, std.trap), and grizzly check --traps lists where a program can trap; Chapter 12 describes both and its examples are extracted from this release on The listing of check --traps is brought forward by FEAT-091 (v0.5.0).
@@ -537,7 +537,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-045: The ESP32-S3 and the Arduino Uno run in QEMU in the integration round
 - **Priority**: medium
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-19, ADR-0030
 - **Plan**: grizzly_chip_tasks
 - **Description**: The programs of the hardware stage (uart-driver, heartbeat) run on simulated boards in a workflow, so the round needs no real board: QEMU's Arduino Uno machine and Espressif's QEMU for the ESP32-S3, after checking what each one simulates. A real board is used only when the owner offers it. ADR-0030.

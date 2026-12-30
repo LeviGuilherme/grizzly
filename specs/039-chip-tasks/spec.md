@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-30
 
-**Status**: Waiting for the owner's approval
+**Status**: Approved
 
 **Input**: The third of the six plans of stage 8 (`specs/037-boards/spec.md`), release v0.8.0:
 
@@ -32,7 +32,7 @@ Not in this plan: `Ptr`, `import c`, `@export` (plan 4); `forbid` and `std.vecto
 
 ### Questions for the owner
 
-Each has the answer the plan follows if it is approved as it is.
+Confirmed by the owner with the approval of the plan, on 2026-12-30.
 
 - Q: Do target packages written by others come in this plan, as the table of plan 1 says? → A: no, in plan 4. They call C and assembly, which `import c` and `c_sources` bring there (R7). This plan writes the two packages that come with `grizzly` in the shape of `hardware.Chip`.
 - Q: Does the program use the two processors of the ESP32-S3? → A: not in v0.8.0. It runs in one, as Chapter 30 says of a package without the fourth function (R8). It becomes a backlog item.

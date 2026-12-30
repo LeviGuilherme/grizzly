@@ -3,10 +3,10 @@ plan_id: grizzly_chip_tasks
 project: grizzly
 title: Interrupts and tasks on the chip
 version: v0.8.0
-status: active
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-30T19:16:15'
-updated_at: '2026-12-30T19:16:15'
+updated_at: '2026-12-30T19:20:16'
 session_id: null
 tags: []
 supersedes: null
@@ -38,6 +38,10 @@ status_log:
   by: LeviGuilherme
   status: active
   note: Plan created
+- at: '2026-12-30T19:20:16'
+  by: LeviGuilherme
+  status: in_progress
+  note: Approved by the owner on 2026-12-30
 ---
 
 The complete detail lives in `specs/039-chip-tasks/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
@@ -46,7 +50,7 @@ The complete detail lives in `specs/039-chip-tasks/`: the rules in `spec.md`, th
 
 The third of the six plans of stage 8 (v0.8.0): the tasks, channels and times of the library work on the ESP32-S3 and on the Arduino Uno; interrupts reach the program through handlers that never wait; registers have bits with names; buffers are lent to the hardware; and a program says what happens at a trap.
 
-To be confirmed by the owner with the approval: target packages written by others move to plan 4; the program runs in one processor of the ESP32-S3; the Uno has tasks too; `on_trap` receives the number of the trap on the Uno; deep sleep stays for later.
+Confirmed by the owner with the approval on 2026-12-30: target packages written by others move to plan 4; the program runs in one processor of the ESP32-S3; the Uno has tasks too; `on_trap` receives the number of the trap on the Uno; deep sleep stays for later.
 
 ## Detail
 
