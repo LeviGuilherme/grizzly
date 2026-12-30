@@ -1,5 +1,6 @@
 // A `switch` over a value known while compiling keeps one case, and still
 // covers every value (Chapter 32).
+// target: host
 // expect-stdout:
 // two
 // other

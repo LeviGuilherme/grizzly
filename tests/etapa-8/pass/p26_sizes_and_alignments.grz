@@ -1,5 +1,6 @@
 // The size and the alignment of a type are constants of it, of the target
 // (Chapter 32). The C compiler checks each one the program uses.
+// target: host
 // expect-stdout:
 // 1 1, 8 8, 4 4, 1 1, 4 4, 1 1
 // 16 8, 16 8, 16 8, 16 8

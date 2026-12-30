@@ -32,6 +32,7 @@ Each case is a `.grz` file, or a directory with `main.grz` when the case uses se
 | `// test-args: ...` | In a `test/` case, the arguments after the file: a filter, `--list` |
 | `// only-on: os` | The case runs only on that system (`linux`, `macos`, `windows`), for behavior that needs something of that system, such as `/dev/full` |
 | `// target: esp32s3, atmega328p` | The case is for these chips, and not for the computer. In `fail/` the errors are the ones of `--target`. In `pass/` and `trap/` it runs in the emulator of each, in both kinds of build, when `GRIZZLY_BOARDS` names the folder with their toolchains (`GRIZZLY_BOARDS_REQUIRED=1` makes a missing one a failure), and is only checked otherwise |
+| `// target: host` | What the case shows is of the computer, as the side that an `if` on `std.target` keeps there: it runs as any other, and `GRIZZLY_SUITE_TARGET` leaves it out |
 | `// expect-error: E0000 @ L` | The compiler exits with code 1 and reports `E0000` on line `L` of the file |
 | `// expect-build-error: CODE @ LINE` | In a `fail/` case, an error that only the build finds, as the stack of a task past the size it declares: `check` accepts the program, and `build` refuses it with and without `--release` |
 | `// expect-errors: N` | In a `fail/` case, the compiler reports exactly `N` errors in all, so a refusal does not bring other errors in cascade |

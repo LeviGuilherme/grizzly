@@ -1,5 +1,6 @@
 // One program for the computer and for the chips: each has the side and the
 // module of its own (Chapter 31).
+// target: host
 // expect-stdout:
 // screen: host
 // true 64

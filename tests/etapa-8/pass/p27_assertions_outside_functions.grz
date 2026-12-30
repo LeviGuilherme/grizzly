@@ -1,5 +1,6 @@
 // `assert(condition);` outside the functions is checked while compiling, and
 // leaves nothing in the program (Chapter 32).
+// target: host
 // expect-stdout:
 // ready
 import std.io;
