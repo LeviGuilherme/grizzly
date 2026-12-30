@@ -27,6 +27,7 @@ Each row reports the median time and its interquartile range, the ratio to C, th
 | --- | --- |
 | `c` | `$CC -std=c11 -O2`, the reference of every ratio |
 | `grizzly` | `grizzly build --release` (every check on), with the same `$CC` |
+| `grizzly-exact` | the same, for the second Grizzly source of a program (`<name>.exact.grz`): only `task_idle` has one |
 | `cpp` | `$CXX -std=c++20 -O2` (`clang++`, else `g++`) |
 | `rust` | `rustc -C opt-level=3 -C overflow-checks=off`, Rust's default release mode |
 | `rust-checked` | the same with `overflow-checks=on`, the closest to Grizzly's guarantees |
@@ -64,7 +65,7 @@ Each row reports the median time and its interquartile range, the ratio to C, th
 | `task_start` | starting short tasks and waiting for their results |
 | `task_ping` | two tasks that pass a value back and forth through channels |
 | `task_workers` | work shared by a few tasks through one channel |
-| `task_idle` | many tasks asleep at the same time: the memory of each |
+| `task_idle` | many tasks asleep at the same time: the memory of each. Two Grizzly rows: `grizzly` with `task.group()`, where each task has a stack that grows and so a page at least, and `grizzly-exact` with `task.group_in(mem.heap)`, where each stack has the size the compiler added up (Chapter 26). The second is a choice the program makes, not what a group does by itself |
 | `sensor_pipeline` | the pipeline of sensors of the book, without its pauses |
 | `counter_server` | the counter server of the book: a task reads the commands, another holds the values |
 

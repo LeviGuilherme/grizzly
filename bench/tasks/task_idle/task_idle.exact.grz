@@ -1,0 +1,24 @@
+// task_idle.grz with the stacks of the tasks in the exact size the compiler
+// added up, taken from the heap (`task.group_in`), where `task.group()` gives
+// each task a stack that grows, a page at least: the row `grizzly-exact`.
+// Many tasks asleep at once: what counts is the memory. All of them sleep for
+// half a second, so the time says little.
+import std.io;
+import std.mem;
+import std.sync: Atomic;
+import std.task;
+import std.time;
+
+void main() {
+    u32 times = io.ask_u32("");
+    Atomic<u32> awake = {};
+    task.Group group = task.group_in(mem.heap);
+    for (_ in 0..times) {
+        group.spawn(() => {
+            task.sleep(time.ms(500));
+            _ = awake.add(1);
+        });
+    }
+    group.join();
+    io.println("{}", awake.get());
+}
