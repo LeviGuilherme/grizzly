@@ -12,6 +12,7 @@ mod expressions;
 mod flash;
 mod header;
 mod indirect;
+mod maps;
 mod names;
 mod statements;
 mod tasks;
@@ -169,6 +170,7 @@ pub fn emit_program(
         .filter(|f| !used.contains(&f.id))
         .map(|f| sigs.fns[f.id].c_name.as_str())
         .collect();
+    let maps_start = head.contains(maps::START);
     let mut head: String = head
         .split_inclusive('\n')
         .filter(|l| {
@@ -186,6 +188,9 @@ pub fn emit_program(
         text: head,
     });
     for (mi, m) in sigs.modules.iter().enumerate() {
+        if sigs.left_out.contains(&mi) {
+            continue;
+        }
         let mut text = String::new();
         let _ = writeln!(
             text,
@@ -255,12 +260,19 @@ pub fn emit_program(
                 }
             }
         }
+        if maps_start {
+            let start = "    grz_start();\n";
+            text = text.replace(start, &format!("{start}    {}();\n", maps::START));
+        }
         for (c, info) in sigs.consts.iter().enumerate() {
             if info.module == mi && const_in_memory(sigs, c) {
                 let _ = writeln!(
                     text,
                     "\n{}{} {} = {};",
-                    kept(info.global, sites.flash.contains(&c)),
+                    kept(
+                        info.global || maps::written(sigs, c),
+                        sites.flash.contains(&c)
+                    ),
                     c_type(sigs, &info.ty),
                     const_c_name(sigs, c),
                     const_init(sigs, &info.ty, &info.value)
@@ -340,7 +352,11 @@ fn pool_ends(sigs: &Sigs) -> String {
     let mut out = String::new();
     for m in order.into_iter().rev() {
         let pools: Vec<_> = sigs.structs.iter().collect();
-        for s in pools.into_iter().rev().filter(|s| s.pool && s.module == m) {
+        for s in pools
+            .into_iter()
+            .rev()
+            .filter(|s| s.pool && s.module == m && !sigs.left_out.contains(&m))
+        {
             let values = s.fields.iter().find(|f| f.name == crate::pools::VALUES);
             if values.is_some_and(|f| sigs.is_resource(s.held(f))) {
                 if let Some(f) = s.fns.get(crate::pools::CLEAR) {

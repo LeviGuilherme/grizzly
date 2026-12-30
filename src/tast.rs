@@ -26,6 +26,18 @@ pub struct Local {
     /// Stands for a variable of a module (Chapter 26), as one for a pool
     /// does. `pool` is also `true`.
     pub global: bool,
+    /// Not a variable: a field or a variant of a type, in a `for` that is
+    /// written out (Chapter 32).
+    pub part: Option<Box<Part>>,
+}
+
+/// What the name of a `for` over `T.fields` or `T.variants` is, in each copy.
+#[derive(Debug, Clone)]
+pub struct Part {
+    pub of: Ty,
+    /// Whether it is a variant, and not a field.
+    pub variant: bool,
+    pub at: usize,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -601,6 +613,30 @@ pub struct TFn {
     pub fn_uses: Vec<Ty>,
     /// The types whose `hash` the language gives that this function asks.
     pub hashed: Vec<Ty>,
+}
+
+impl TFn {
+    /// A function with no parameters that gives an expression outside the
+    /// functions. `held` are the variables that wait for a value in it.
+    pub fn giving(e: TExpr, locals: Vec<Local>, held: Vec<LocalId>) -> TFn {
+        let span = e.span;
+        let mut body = Vec::new();
+        if !held.is_empty() {
+            body.push(TStmt::Hold(held, span));
+        }
+        body.push(TStmt::Return(Some(e), span));
+        TFn {
+            id: usize::MAX,
+            locals,
+            params: Vec::new(),
+            body,
+            contract: None,
+            after: None,
+            dyn_uses: Vec::new(),
+            fn_uses: Vec::new(),
+            hashed: Vec::new(),
+        }
+    }
 }
 
 /// An expression and every one inside it, each before its parts.

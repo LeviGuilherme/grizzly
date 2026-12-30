@@ -1,0 +1,13 @@
+// target: atmega328p
+// The module that only the computer uses is not checked for the chip, where a
+// `u32` does not fit a `usize` and there is no file (Chapter 31).
+import std.target;
+import store;
+
+void main() {
+    u32 leds = 2;
+    if (target.os != target.Os.None) {
+        leds = store.count("leds.txt");
+    }
+    assert(leds == 2);
+}

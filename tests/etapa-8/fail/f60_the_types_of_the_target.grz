@@ -1,0 +1,13 @@
+// target: atmega328p
+// expect-error: E0902 @ 4
+// expect-errors: 1
+const usize AREA = area(300);
+
+usize area(usize side) {
+    return side * side;
+}
+
+void main() {
+    while (true) {
+    }
+}

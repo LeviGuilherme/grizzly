@@ -18,6 +18,17 @@ pub struct FieldInfo {
     /// `@at(offset)`: where the field is, from the start of the struct, and
     /// the number in the program (Chapter 29).
     pub at: Option<(u64, Span)>,
+    /// `@named("text")` and `@skip`, for who goes through the fields
+    /// (Chapter 32).
+    pub label: Option<Box<str>>,
+    pub skip: bool,
+}
+
+impl FieldInfo {
+    /// The name for the outside: the one of `@named`, or its own.
+    pub fn shown(&self) -> &str {
+        self.label.as_deref().unwrap_or(&self.name)
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -481,10 +492,67 @@ pub enum ConstVal {
     /// The fields of a struct, in declaration order; `None` for zero.
     Struct(Vec<Option<ConstVal>>),
     Array(Vec<ConstVal>),
+    /// The elements a slice of no variable goes over.
+    Slice(Vec<ConstVal>),
+    /// A variant of an enum, by its place, and its data.
+    Enum(usize, Vec<ConstVal>),
+    None,
+    Some(Box<ConstVal>),
+    /// The value of an error union that succeeded, or none of a `void!E`.
+    Ok(Option<Box<ConstVal>>),
+    Err(Box<ConstVal>),
     /// A function, or a closure that captures nothing.
     Fn(usize),
     /// The value could not be computed; an error was reported.
     Error,
+}
+
+impl ConstVal {
+    /// Whether it is kept in the memory of the program, rather than written
+    /// where it is used.
+    pub fn in_memory(&self) -> bool {
+        !matches!(
+            self,
+            ConstVal::Int(_) | ConstVal::Float(_) | ConstVal::Bool(_) | ConstVal::Error
+        )
+    }
+
+    /// The values inside it.
+    pub fn each(&self, f: &mut dyn FnMut(&ConstVal)) {
+        match self {
+            ConstVal::Struct(items) => items.iter().flatten().for_each(f),
+            ConstVal::Array(items) | ConstVal::Slice(items) | ConstVal::Enum(_, items) => {
+                items.iter().for_each(f)
+            }
+            ConstVal::Some(v) | ConstVal::Ok(Some(v)) | ConstVal::Err(v) => f(v),
+            _ => {}
+        }
+    }
+
+    /// The values inside one of type `ty`, each with its type.
+    pub fn each_with(&self, sigs: &Sigs, ty: &Ty, f: &mut dyn FnMut(&Ty, &ConstVal)) {
+        match (self, ty) {
+            (ConstVal::Struct(items), Ty::Struct(s)) => {
+                for (field, v) in sigs.structs[s.0].fields.iter().zip(items) {
+                    if let Some(v) = v {
+                        f(&field.ty, v);
+                    }
+                }
+            }
+            (ConstVal::Enum(i, items), Ty::Enum(e)) => {
+                let fields = &sigs.enums[e.0].variants[*i].fields;
+                for (field, v) in fields.iter().zip(items) {
+                    f(&field.ty, v);
+                }
+            }
+            (ConstVal::Array(_), Ty::Array(t, _))
+            | (ConstVal::Slice(_), Ty::Slice(t, _))
+            | (ConstVal::Some(_), Ty::Opt(t))
+            | (ConstVal::Ok(_), Ty::Res(t, _))
+            | (ConstVal::Err(_), Ty::Res(_, t)) => self.each(&mut |v| f(t, v)),
+            _ => {}
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -495,6 +563,8 @@ pub struct ConstInfo {
     pub span: Span,
     pub ty: Ty,
     pub value: ConstVal,
+    /// Its value is a question of this round (`sigs/asks.rs`).
+    pub waits: bool,
     /// A variable of the module, of a type made to be shared (Chapter 26).
     pub global: bool,
 }
@@ -601,6 +671,8 @@ pub struct Instance {
     /// The instance that checks the template on its own, with its parameters
     /// as unknowns: its errors are reported, and it is never emitted.
     pub is_abstract: bool,
+    /// Where it was asked for first.
+    pub asked: Option<Span>,
     /// Its arguments depend on the parameters of another template, as
     /// `Box<T>` in the body of `open_box<T>`: checked, never emitted.
     pub dependent: bool,
@@ -634,6 +706,8 @@ pub struct ModSigs {
     pub c_prefix: String,
     pub items: HashMap<String, ItemRef>,
     pub imports: HashMap<String, Target>,
+    /// Whether one of them is `options`.
+    pub options: bool,
     /// The items imported by name, as `Queue` in `import queue: Queue;`, and
     /// the module that declares each (Chapter 13).
     pub named: HashMap<String, usize>,

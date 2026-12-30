@@ -82,6 +82,33 @@ pub fn language() -> Vec<Item> {
     list
 }
 
+/// What the name of a `for` over fields, or over variants, has.
+pub fn of_part(variant: bool) -> Vec<Item> {
+    let all: &[(&str, &str)] = match variant {
+        true => &[("name", "str"), ("value", "the value")],
+        false => &[
+            ("name", "str"),
+            ("label", "str"),
+            ("skip", "bool"),
+            ("kind", "types.Kind"),
+        ],
+    };
+    let all = all.iter().map(|(n, d)| item(*n, kind::FIELD, *d));
+    all.collect()
+}
+
+/// What `T.fields` and `T.variants` have.
+pub fn of_list() -> Vec<Item> {
+    vec![item("len", kind::FUNCTION, "usize len()")]
+}
+
+/// What a value has inside such a `for`.
+pub fn with_parts() -> Vec<Item> {
+    let all = [("get", "get(field)"), ("set", "set(field, value)")];
+    let all = all.iter().map(|(n, d)| item(*n, kind::FUNCTION, *d));
+    all.collect()
+}
+
 /// The attributes a program writes before a function or a field (Appendix D).
 pub fn attributes() -> Vec<Item> {
     let all = [
@@ -90,6 +117,8 @@ pub fn attributes() -> Vec<Item> {
         ("pure", "@pure"),
         ("changes", "@changes(Pool)"),
         ("at", "@at(offset)"),
+        ("named", "@named(\"text\")"),
+        ("skip", "@skip"),
     ];
     all.iter()
         .map(|(n, d)| item(*n, kind::KEYWORD, *d))
@@ -275,6 +304,15 @@ fn fns(sigs: &Sigs, module: usize, ty: &Ty, env: &Env, methods: bool) -> Vec<Ite
             item(f.name.clone(), k, fn_sig(sigs, f))
         })
         .collect();
+    // What `if (T is Interface)` says that a parameter is, for its side.
+    if let Ty::Param(_, i) = ty {
+        let known = env.bounds.get(*i).into_iter().flatten();
+        for f in known.flat_map(|b| sigs.iface_fns(*b)) {
+            if methods && !list.iter().any(|x| x.label == f.name) {
+                list.push(item(f.name.clone(), kind::METHOD, iface_fn_sig(sigs, f)));
+            }
+        }
+    }
     list.sort_by(|a, b| a.label.cmp(&b.label));
     list
 }
@@ -523,6 +561,22 @@ pub fn of_type(sigs: &Sigs, module: usize, ty: &Ty) -> Vec<Item> {
     let name = sigs.type_name(ty);
     let mut list = fields(sigs, module, ty);
     list.retain(|i| is_pool(sigs, ty, i));
+    if !matches!(ty, Ty::Error) {
+        for (n, detail) in [
+            ("name", "str"),
+            ("kind", "types.Kind"),
+            ("size", "usize"),
+            ("align", "usize"),
+        ] {
+            list.push(item(n, kind::CONSTANT, detail));
+        }
+        if matches!(ty, Ty::Struct(_) | Ty::Param(..)) {
+            list.push(item("fields", kind::CONSTANT, "the fields"));
+        }
+        if matches!(ty, Ty::Enum(_) | Ty::Param(..)) {
+            list.push(item("variants", kind::CONSTANT, "the variants"));
+        }
+    }
     if matches!(ty, Ty::Int(_) | Ty::Float(_)) {
         list.push(item("min", kind::CONSTANT, name.clone()));
         list.push(item("max", kind::CONSTANT, name.clone()));
@@ -641,11 +695,18 @@ fn std_fs() -> Vec<Item> {
     .collect()
 }
 
-/// What goes after the `.` of a module.
-pub fn of_module(sigs: &Sigs, target: Target) -> Vec<Item> {
+/// What goes after the `.` of a module that the module `from` imports.
+pub fn of_module(sigs: &Sigs, from: usize, target: Target) -> Vec<Item> {
     match target {
         Target::StdIo => std_io(),
         Target::StdFs => std_fs(),
+        Target::Options => {
+            let options = sigs.options_of(from).1.iter();
+            let detail = |o: &crate::project::PackageOption| format!("= {}", o.value);
+            options
+                .map(|o| item(o.name.clone(), kind::CONSTANT, detail(o)))
+                .collect()
+        }
         Target::Module(m) => declared(sigs, m, true),
     }
 }
@@ -702,6 +763,7 @@ pub fn of_file(sigs: &Sigs, m: usize) -> Vec<Item> {
             Target::Module(t) => sigs.modules[*t].key.clone(),
             Target::StdIo => "std.io".into(),
             Target::StdFs => "std.fs".into(),
+            Target::Options => "options".into(),
         };
         list.push(item(alias.clone(), kind::MODULE, detail));
     }
@@ -769,6 +831,13 @@ pub fn at(sigs: &Sigs, cursor: &Cursor) -> Option<Vec<Item>> {
     let m = cursor.module;
     let mut list = match &cursor.place {
         Place::Value(ty) => of_value(sigs, m, ty, &cursor.env),
+        Place::Walked(ty) => {
+            let mut list = of_value(sigs, m, ty, &cursor.env);
+            list.extend(with_parts());
+            list
+        }
+        Place::List => of_list(),
+        Place::Part(variant) => of_part(*variant),
         Place::Type(ty) => of_type(sigs, m, ty),
         // `Point.closer`, a method held as a function (Chapter 22).
         Place::Held(ty) => {
@@ -776,7 +845,7 @@ pub fn at(sigs: &Sigs, cursor: &Cursor) -> Option<Vec<Item>> {
             list.extend(fns(sigs, m, ty, &cursor.env, true));
             list
         }
-        Place::Module(t) => of_module(sigs, *t),
+        Place::Module(t) => of_module(sigs, m, *t),
         Place::Names(names) => {
             let mut list = variables(sigs, names);
             let params = cursor.env.names.iter();
@@ -887,7 +956,10 @@ pub fn of_import(path: &[String], graph: &crate::deps::Graph, in_tests: bool) ->
     };
     let root = graph.root();
     let Some(first) = path.first() else {
-        let mut list = vec![item("std", kind::MODULE, "the standard library")];
+        let mut list = vec![
+            item("std", kind::MODULE, "the standard library"),
+            item("options", kind::MODULE, "the options of the package"),
+        ];
         if in_tests {
             list.push(item(root.module(), kind::MODULE, ""));
         } else {

@@ -1,0 +1,10 @@
+# Written by grizzly. Do not edit.
+version = 1
+
+[lock.plain]
+source = "path:../plain"
+version = "0.1.0"
+
+[lock.store]
+source = "path:../store"
+version = "0.1.0"

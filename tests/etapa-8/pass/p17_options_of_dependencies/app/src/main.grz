@@ -1,0 +1,13 @@
+// expect-exit: 0
+
+import left;
+import right;
+import store;
+
+// `left` and `right` ask for two sizes; the program gives its own.
+void main() {
+    assert(store.size() == 8);
+    assert(store.name() == "left");
+    assert(left.size() == 8);
+    assert(right.size() == 8);
+}

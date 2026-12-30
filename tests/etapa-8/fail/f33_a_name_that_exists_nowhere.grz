@@ -1,0 +1,25 @@
+// expect-error: E0101 @ 9
+// expect-error: E0101 @ 11
+// expect-error: E0101 @ 13
+// expect-error: E0103 @ 14
+// expect-error: E0101 @ 20
+// expect-errors: 5
+void main() {
+    if (target.os == target.Os.None) {
+        start_the_clock();
+        u32 speed = 3;
+        speed = sped + 1;
+        speed.nothing();
+        target.no_such_name = speed;
+        Unknown other = {};
+        for (i in 0..3) {
+            other.add(i);
+        }
+        switch (speed) {
+            case 1: speed = 2;
+            case n: speed = n + m;
+        }
+    }
+}
+
+import std.target;

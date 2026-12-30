@@ -1,0 +1,17 @@
+// target: esp32s3, atmega328p
+// expect-error: E0305 @ 12
+// expect-error: E0201 @ 14
+// expect-errors: 2
+import std.io;
+import std.target;
+
+void main() {
+    if (target.os != target.Os.None) {
+        io.println("only on a computer");
+    } else {
+        io.println("a chip has no screen");
+        while (true) {
+            u8 n = "a text";
+        }
+    }
+}

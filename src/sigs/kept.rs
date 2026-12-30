@@ -3,7 +3,6 @@
 //! leaves the counting to the compiler.
 
 use super::*;
-use crate::types::FloatTy;
 
 /// What a `Closure<F, N>` is.
 #[derive(Debug, Clone)]
@@ -27,6 +26,20 @@ pub struct Autos {
 }
 
 impl Sigs {
+    /// The `eq` a struct declares, or an `extend` gives it, for `Eq`.
+    pub fn own_eq(&self, ty: &Ty) -> Option<usize> {
+        let eq = crate::ifaces::core_id(crate::ifaces::Core::Eq);
+        let declared = match ty {
+            Ty::Struct(s) => self.structs[s.0].ifaces.iter().any(|d| d.iface == eq),
+            _ => false,
+        } || self.extends.iter().any(|x| x.ty == *ty && x.iface == eq);
+        if !declared {
+            return None;
+        }
+        let f = self.method_of(ty, "eq")?;
+        (self.fns[f].params.len() == 2 && self.fns[f].unmet.is_none()).then_some(f)
+    }
+
     /// `Closure<F, N>` for the arguments of an instance of a template, when
     /// it is the one of `std.closure`.
     pub(super) fn kept_args(&self, t: usize, args: &[GenArg]) -> Option<Kept> {
@@ -70,74 +83,6 @@ impl Sigs {
                 }
             }
             _ => None,
-        }
-    }
-
-    /// The bytes a value takes in the program, and the multiple it starts
-    /// at, as C lays it out where an address has 64 bits. None when a
-    /// parameter of a template decides it.
-    pub fn layout(&self, ty: &Ty) -> Option<(u64, u64)> {
-        let bytes = |n: u64| Some((n, n));
-        // The fields one after the other, each where its type may start.
-        let run = |parts: &mut dyn Iterator<Item = Option<(u64, u64)>>| {
-            let (mut size, mut align) = (0u64, 1u64);
-            for p in parts {
-                let (s, a) = p?;
-                size = size.next_multiple_of(a).saturating_add(s);
-                align = align.max(a);
-            }
-            Some((size.next_multiple_of(align), align))
-        };
-        match ty {
-            Ty::Int(i) => bytes(u64::from(i.bits()) / 8),
-            Ty::Float(FloatTy::F32) => bytes(4),
-            Ty::Float(FloatTy::F64) => bytes(8),
-            Ty::Ranged(r) => self.layout(&Ty::Int(self.ranges[r.0].base)),
-            Ty::Bool => bytes(1),
-            Ty::Rune => bytes(4),
-            Ty::File | Ty::Ref(..) => bytes(8),
-            Ty::Slice(..) | Ty::Dyn(..) | Ty::Fn(_) => Some((16, 8)),
-            Ty::Array(t, n) => {
-                let (s, a) = self.layout(t)?;
-                (!crate::types::is_unknown_len(*n)).then(|| (s.saturating_mul(*n), a))
-            }
-            Ty::Struct(s) => {
-                let info = &self.structs[s.0];
-                if let Some(k) = &info.kept {
-                    return Some((k.room?.max(1).next_multiple_of(8).saturating_add(16), 8));
-                }
-                // C has no empty struct.
-                if info.fields.is_empty() {
-                    return bytes(1);
-                }
-                run(&mut info.fields.iter().map(|f| self.layout(&f.ty)))
-            }
-            Ty::Enum(e) => {
-                let info = &self.enums[e.0];
-                let tag = self.layout(&Ty::Int(info.tag_ty()))?;
-                if !info.has_data() {
-                    return Some(tag);
-                }
-                let (mut size, mut align) = (0, 1);
-                for v in &info.variants {
-                    let (s, a) = run(&mut v.fields.iter().map(|f| self.layout(&f.ty)))?;
-                    (size, align) = (size.max(s), align.max(a));
-                }
-                let data = (size.next_multiple_of(align), align);
-                run(&mut [Some(tag), Some(data)].into_iter())
-            }
-            Ty::Opt(t) if t.is_slice() || matches!(**t, Ty::Ref(..)) => self.layout(t),
-            Ty::Opt(t) => run(&mut [bytes(1), self.layout(t)].into_iter()),
-            Ty::Res(t, e) => {
-                let (mut size, mut align) = self.layout(e)?;
-                if **t != Ty::Void {
-                    let (s, a) = self.layout(t)?;
-                    (size, align) = (size.max(s), align.max(a));
-                }
-                let data = (size.next_multiple_of(align), align);
-                run(&mut [bytes(1), Some(data)].into_iter())
-            }
-            Ty::Void | Ty::Param(..) | Ty::Error => None,
         }
     }
 

@@ -1,0 +1,21 @@
+// expect-error: E0215 @ 15
+// expect-errors: 1
+// What a struct with `drop` takes has the mark that it is still there
+// (Chapters 22 and 24).
+import std.closure: Closure;
+import std.io;
+
+struct Guard : Drop {
+    u32 n;
+
+    void drop(ref Self g) { io.println("end {g.n}"); }
+}
+
+Closure<void fn(), 4> made(Guard g) {
+    return [g] () => { io.println("in {g.n}"); };
+}
+
+void main() {
+    Closure<void fn(), 4> f = made({ .n = 7 });
+    f();
+}

@@ -1,0 +1,47 @@
+E0904: A package option that doesn't exist
+
+The Grizzly Language, Chapter 32, and Appendix C.
+
+An example of the error:
+
+  app/grizzly.toml:
+
+    [package]
+    name = "logger"
+    version = "0.1.0"
+
+    [options]
+    buffer_size = 256
+
+  app/src/main.grz:
+
+    import options;
+
+    const usize BUFFER = options.buffer;
+
+    void main() {
+        u8[BUFFER] bytes = {};
+        assert(bytes.len() == 256);
+    }
+
+The same program, fixed:
+
+  app/grizzly.toml:
+
+    [package]
+    name = "logger"
+    version = "0.1.0"
+
+    [options]
+    buffer_size = 256
+
+  app/src/main.grz:
+
+    import options;
+
+    const usize BUFFER = options.buffer_size;
+
+    void main() {
+        u8[BUFFER] bytes = {};
+        assert(bytes.len() == 256);
+    }

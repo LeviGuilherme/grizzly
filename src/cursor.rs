@@ -14,6 +14,12 @@ use crate::types::Ty;
 pub enum Place {
     /// After the `.` of a value of this type.
     Value(Ty),
+    /// The same, inside a `for` over the fields of the type.
+    Walked(Ty),
+    /// After the `.` of `T.fields` or `T.variants`.
+    List,
+    /// After the `.` of the name of a `for` over fields, or over variants.
+    Part(bool),
     /// After the `.` of the name of this type.
     Type(Ty),
     /// After the `.` of the name of this type, where a function is expected:

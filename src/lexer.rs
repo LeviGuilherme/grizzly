@@ -107,6 +107,11 @@ pub struct Token {
     pub span: Span,
 }
 
+/// Whether a word is one of the language, and so cannot be a name.
+pub fn is_keyword(s: &str) -> bool {
+    keyword(s).is_some()
+}
+
 fn keyword(s: &str) -> Option<Tok> {
     Some(match s {
         "import" => Tok::Import,

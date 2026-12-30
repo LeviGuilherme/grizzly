@@ -1,0 +1,15 @@
+// expect-error: E0902 @ 4
+// expect-errors: 1
+const u32 FEW = count(100);
+const u32 MANY = count(1000);
+
+u32 count(u32 n) {
+    u32 sum = 0;
+    for (i in 0..n) {
+        sum += i;
+    }
+    return sum;
+}
+
+void main() {
+}

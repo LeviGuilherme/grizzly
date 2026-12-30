@@ -47,7 +47,7 @@ Estas opções valem para `check`, `build`, `run` e `test`:
 | --- | --- |
 | `--target nome` | Escolhe o alvo, no lugar do primeiro da lista do arquivo de projeto: `host`, que é o computador, `esp32s3` ou `atmega328p`, o chip do Arduino Uno. `test` roda sempre no computador |
 | `--release` | Compila com otimização. As conferências continuam ligadas |
-| `--option nome=valor` | Dá valor a uma opção do pacote |
+| `--option nome=valor` | Dá valor a uma opção do pacote. Pode aparecer várias vezes |
 
 ### `grizzly new`
 
@@ -67,7 +67,7 @@ Confere o programa e para. É o comando mais rápido, porque não chama o compil
 | Opção | O que faz |
 | --- | --- |
 | `--all-targets` | Confere uma vez para cada alvo do arquivo de projeto |
-| `--all-options` | Confere cada opção booleana ligada e desligada |
+| `--all-options` | Confere com os valores padrão, e depois com cada opção booleana do pacote trocada, uma de cada vez |
 | `--traps` | Lista os lugares em que o programa ainda pode parar com um trap; numa pasta, avisa dos arquivos que o programa não importa e que por isso ficaram de fora |
 | `--unsafe` | Lista cada `unsafe` do programa e das dependências, e cada linha dos arquivos `.bind.toml` |
 | `--docs` | Aponta os itens públicos sem documentação |
@@ -266,9 +266,9 @@ O `grizzly.toml` fica na raiz do pacote. Um nome de campo que o comando não con
 | `target` | O alvo do pacote, quando é um só |
 | `targets` | A lista de alvos. O primeiro é o padrão |
 | `c_sources` | Arquivos C compilados junto com o pacote |
-| `const_steps` | O limite de trabalho para calcular cada constante |
+| `const_steps` | O limite de passos para calcular cada constante. O padrão é 10 milhões |
 
-Sem `target` nem `targets`, o alvo é `host`, o computador em que o comando roda.
+Sem `target` nem `targets`, o alvo é `host`, o computador em que o comando roda. Os dois juntos, uma lista vazia ou um alvo repetido são erros. `--target` aceita só um alvo do pacote.
 
 ### `[dependencies]`
 
@@ -291,7 +291,7 @@ O campo `url` dá um segundo lugar de onde baixar as dependências: a dependênc
 
 ### `[options]`
 
-As opções do próprio pacote, cada uma com o valor padrão, que também define o tipo. Os tipos aceitos são `bool`, inteiro e texto.
+As opções do próprio pacote, cada uma com o valor padrão, que também define o tipo. Os tipos aceitos são `bool`, inteiro e texto. Dois valores diferentes para a mesma dependência são um erro, a não ser que o próprio programa dê o seu.
 
 ### Os outros arquivos
 

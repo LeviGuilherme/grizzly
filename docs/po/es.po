@@ -2698,7 +2698,7 @@ msgstr "La misma forma funciona donde el tipo ya se conoce, como en el `return` 
 
 #: src/ch08-structs.md
 msgid "A função recebe uma quantidade de minutos contada desde a meia-noite e devolve o horário correspondente. `make_time(750)` é 12:30."
-msgstr "La función recibe una cantidad de minutos contados a partir de la medianoche y devuelve la hora correspondiente. `make_time(750)` son ​​las 12:30."
+msgstr "La función recibe una cantidad de minutos contados a partir de la medianoche y devuelve la hora correspondiente. `make_time(750)` son las 12:30."
 
 #: src/ch08-structs.md
 msgid "Lendo e alterando campos"
@@ -2838,7 +2838,7 @@ msgstr "Se puede tomar prestado un campo solo, sin tomar prestada la estructura 
 
 #: src/ch08-structs.md
 msgid "A regra de que quem escreve fica sozinho continua valendo, e ela é respeitada: `t.hour` e `t.minute` são lugares diferentes. Já `swap(&t.hour, &t.hour)` não compila, com o erro `E0501` que você conhece."
-msgstr "La regla de que quien escribe está solo sigue vigente, y se respeta: `t.hour` y `t.minute` son ​​lugares diferentes. Ahora `swap(&t.hour, &t.hour)` no compila, con el error `E0501` que ya conoces."
+msgstr "La regla de que quien escribe está solo sigue vigente, y se respeta: `t.hour` y `t.minute` son lugares diferentes. Ahora `swap(&t.hour, &t.hour)` no compila, con el error `E0501` que ya conoces."
 
 #: src/ch07-ring-buffer.md src/ch08-structs.md
 msgid "Métodos"
@@ -4114,7 +4114,7 @@ msgstr "`try` con `else` y `panic`: esto no falla"
 
 #: src/ch12-erros.md
 msgid "O texto está escrito no programa, e se ele não for um número o defeito é do programa. A combinação de `try`, `else` e `panic` diz isso com todas as letras. Ela é melhor do que inventar um valor para um caso que não existe."
-msgstr "El texto está escrito en el programa, y ​​si no es un número, el programa está defectuoso. La combinación de `try`, `else` y `panic` lo dice en letras completas. Es mejor que inventar un valor para un caso que no existe."
+msgstr "El texto está escrito en el programa, y si no es un número, el programa está defectuoso. La combinación de `try`, `else` y `panic` lo dice en letras completas. Es mejor que inventar un valor para un caso que no existe."
 
 #: src/ch12-erros.md
 msgid "Quando não há uma variante assim, o `try` não compila, e você converte à mão com `try ... else` ou `switch`."
@@ -4170,7 +4170,7 @@ msgstr "Crea `command.grz` y mueve allí el `enum Command` y las tres funciones 
 
 #: src/ch13-modulos-pratica.md
 msgid "O corpo das funções é o mesmo do Capítulo 9. O que mudou é quem pode chamá-las. De fora, o módulo `command` oferece duas coisas: o tipo `Command` e a função `parse`. As funções `word_end` e `parse_percent` são detalhes de como `parse` trabalha, e ficaram privadas."
-msgstr "El cuerpo de funciones es el mismo que en el Capítulo 9. Lo que ha cambiado es quién puede llamarlas. Desde fuera, el módulo `command` ofrece dos cosas: el tipo `Command` y la función `parse`. Las funciones `word_end` y `parse_percent` son ​​detalles de cómo funciona `parse` y se han dejado privadas."
+msgstr "El cuerpo de funciones es el mismo que en el Capítulo 9. Lo que ha cambiado es quién puede llamarlas. Desde fuera, el módulo `command` ofrece dos cosas: el tipo `Command` y la función `parse`. Las funciones `word_end` y `parse_percent` son detalles de cómo funciona `parse` y se han dejado privadas."
 
 #: src/ch13-modulos-pratica.md
 msgid "Essa escolha tem consequência prática. Enquanto uma função é privada, você pode mudá-la, trocar o nome dela ou apagá-la sabendo que nenhum outro arquivo depende dela. O que é público é uma promessa feita ao resto do programa."
@@ -4968,7 +4968,7 @@ msgstr "`const T[]`"
 
 #: src/ch16-colecoes.md
 msgid "Os tipos de retorno contam o que pode acontecer. `push` pode não ter lugar, e devolve um erro. `pop` pode não ter o que retirar, e devolve um opcional. `remove` de uma posição que não existe é um defeito do programa, e é um trap."
-msgstr "Los tipos de devolución indican lo que puede suceder. `push` puede no realizarse y devuelve un error. Es posible que `pop` no tenga nada que eliminar y devuelve un valor opcional. `remove` de una posición que no existe es un defecto del programa, y ​​es un trap."
+msgstr "Los tipos de devolución indican lo que puede suceder. `push` puede no realizarse y devuelve un error. Es posible que `pop` no tenga nada que eliminar y devuelve un valor opcional. `remove` de una posición que no existe es un defecto del programa, y es un trap."
 
 #: src/ch16-colecoes.md
 msgid "Uma lista é aceita onde se espera um slice, como você viu com `find`. É a forma recomendada de escrever funções que só leem: elas servem para arrays, para listas de qualquer capacidade e para as duas formas de lista."
@@ -7060,7 +7060,7 @@ msgstr "\"noche\""
 
 #: src/ch08-structs.md
 msgid "A tabela é montada na compilação. Ela não custa nenhuma instrução quando o programa começa, e num microcontrolador fica na memória só de leitura, sem ocupar RAM."
-msgstr "La tabla se ensambla en el momento de la compilación. No cuesta ninguna instrucción cuando se inicia el programa, y ​​en un microcontrolador permanece en la memoria de sólo lectura, sin ocupar RAM."
+msgstr "La tabla se ensambla en el momento de la compilación. No cuesta ninguna instrucción cuando se inicia el programa, y en un microcontrolador permanece en la memoria de sólo lectura, sin ocupar RAM."
 
 #: src/ch08-structs.md
 msgid "O compilador confere a tabela inteira. O tipo declara três linhas, e escrever duas ou quatro é um erro. Um campo com o nome errado também é. Quem vem do C reconhece o `static const` com os campos dados pelo nome, que lá é opcional e aqui é a única forma."
@@ -7380,7 +7380,7 @@ msgstr "Una función como argumento"
 
 #: src/ch21-hex-dump.md
 msgid "Para terminar, o programa vai dizer quantos bytes do arquivo são texto. É uma contagem com uma condição, e a condição já existe: é a função `printable`. Escreva uma função que conta os bytes aprovados por outra função:"
-msgstr "Finalmente, el programa te dirá cuántos bytes del archivo son texto. Es un conteo con una condición, y la condición ya existe: es la función `printable`. Escribe una función que cuente los bytes pasados ​​por otra función:"
+msgstr "Finalmente, el programa te dirá cuántos bytes del archivo son texto. Es un conteo con una condición, y la condición ya existe: es la función `printable`. Escribe una función que cuente los bytes pasados por otra función:"
 
 #: src/ch21-hex-dump.md
 msgid "Na chamada, o argumento é o nome de uma função com esse formato, sem parênteses:"
@@ -8048,7 +8048,7 @@ msgstr "Handle perteneciente a pool es lo que cierra la primera puerta de la lis
 
 #: src/ch23-task-graph.md
 msgid "Os dois pools guardam o mesmo tipo de valor, e mesmo assim os handles não se misturam. `Tasks.Id` e `Later.Id` são tipos diferentes, e trocar um pelo outro é um erro de compilação, não uma tarefa errada alterada em silêncio."
-msgstr "Los dos pools tienen el mismo tipo de valor y, sin embargo, los handles no se mezclan. `Tasks.Id` y `Later.Id` son ​​tipos diferentes, y cambiar uno por otro es un error de compilación, no una tarea incorrecta modificada silenciosamente."
+msgstr "Los dos pools tienen el mismo tipo de valor y, sin embargo, los handles no se mezclan. `Tasks.Id` y `Later.Id` son tipos diferentes, y cambiar uno por otro es un error de compilación, no una tarea incorrecta modificada silenciosamente."
 
 #: src/ch23-task-graph.md
 msgid "Acrescente dezessete tarefas. Qual erro chega à `main`?"
@@ -8316,7 +8316,7 @@ msgstr "El iterador está atravesando pool y eliminarlo lo cambiaría a mitad de
 
 #: src/ch24-pools.md
 msgid "Há uma restrição no outro sentido. Um pool vive o programa inteiro, e por isso um valor guardado nele não pode conter uma referência para algo que dura menos:"
-msgstr "Hay una restricción en la otra dirección. Un pool vive todo el programa, y ​​por lo tanto un valor almacenado en él no puede contener una referencia a algo que dure menos:"
+msgstr "Hay una restricción en la otra dirección. Un pool vive todo el programa, y por lo tanto un valor almacenado en él no puede contener una referencia a algo que dure menos:"
 
 #: src/ch24-pools.md
 msgid "\"tarefa: \""
@@ -8784,7 +8784,7 @@ msgstr "La señal no pasa de una función a otra. Él pertenece al grupo y todas
 
 #: src/ch25-sensor-pipeline.md
 msgid "O programa roda por pouco menos de um segundo. O sensor da sala mede a cada 200 milissegundos e o da rua a cada 300. As variáveis `count` e `high` são comuns, sem proteção nenhuma, porque só a `main` mexe nelas."
-msgstr "El programa se ejecuta durante poco menos de un segundo. El sensor de la habitación mide cada 200 milisegundos y el de la calle cada 300. Las variables `count` y `high` son ​​comunes, sin ninguna protección, porque solo `main` las cambia."
+msgstr "El programa se ejecuta durante poco menos de un segundo. El sensor de la habitación mide cada 200 milisegundos y el de la calle cada 300. Las variables `count` y `high` son comunes, sin ninguna protección, porque solo `main` las cambia."
 
 #: src/ch25-sensor-pipeline.md
 msgid "Troque a capacidade do canal de 4 para 1. O resultado muda?"
@@ -10024,7 +10024,7 @@ msgstr "Existe un límite razonable y conocido."
 
 #: src/ch28-desenho.md
 msgid "Muitos valores usados juntos e descartados juntos"
-msgstr "Muchos valores usados ​​juntos y descartados juntos"
+msgstr "Muchos valores usados juntos y descartados juntos"
 
 #: src/ch28-desenho.md
 msgid "Uma arena, esvaziada a cada volta do trabalho"
@@ -10288,7 +10288,7 @@ msgstr "\"Grizzly listo\\n\""
 
 #: src/ch29-uart-driver.md
 msgid "O laço pergunta sem parar se chegou algo. Funciona, e tem dois problemas: o processador nunca descansa, e um byte que chegue enquanto o programa está ocupado com outra coisa pode se perder. A solução são as interrupções, em que o chip avisa o programa, e elas estão no Capítulo 30."
-msgstr "El lazo pregunta continuamente si ha llegado algo. Funciona y tiene dos problemas: el procesador nunca descansa y un byte que llega mientras el programa está ocupado con otra cosa se puede perder. La solución son las interrupciones, en las que el chip avisa al programa, y ​​están en el Capítulo 30."
+msgstr "El lazo pregunta continuamente si ha llegado algo. Funciona y tiene dos problemas: el procesador nunca descansa y un byte que llega mientras el programa está ocupado con otra cosa se puede perder. La solución son las interrupciones, en las que el chip avisa al programa, y están en el Capítulo 30."
 
 #: src/ch29-uart-driver.md
 msgid "O registrador de estado foi declarado como `ReadReg`. Tente escrever nele:"
@@ -11311,10 +11311,6 @@ msgid "Não há sintaxe nova. É o mesmo `if`, com as mesmas chaves, lido pelo m
 msgstr "No hay ninguna sintaxis nueva. Es el mismo `if`, con las mismas claves, leído por el mismo editor y formateado de la misma manera. La regla se aplica a cualquier condición constante, y no sólo a las de `std.target`."
 
 #: src/ch31-heartbeat.md
-msgid "O lado descartado continua sendo lido. Ele precisa ser código bem formado, com chaves fechadas e nomes que existem em algum alvo. Só a conferência completa fica para a compilação em que ele vale."
-msgstr "Se sigue leyendo el lado descartado. Debe ser un código bien formado, con llaves cerradas y nombres que existan en algún destino. Sólo queda la conferencia completa para la recopilación en la que tenga validez."
-
-#: src/ch31-heartbeat.md
 msgid "Conferir todos os alvos de uma vez"
 msgstr "Verifique todos los objetivos a la vez"
 
@@ -11431,10 +11427,6 @@ msgid "Não pode"
 msgstr "No puede"
 
 #: src/ch32-compilacao.md
-msgid "Contas, laços, `if`, `switch`"
-msgstr "Abalorios, corbatas, `if`, `switch`"
-
-#: src/ch32-compilacao.md
 msgid "Ler ou escrever arquivos, tela, rede"
 msgstr "Leer o escribir archivos, pantalla, red."
 
@@ -11453,10 +11445,6 @@ msgstr "Llame a otras funciones que también pueden"
 #: src/ch32-compilacao.md
 msgid "`List<T, N>`, `Text<N>`, `Map<K, V, N>`"
 msgstr "`List<T, N>`, `Text<N>`, `Map<K, V, N>`"
-
-#: src/ch32-compilacao.md
-msgid "Tarefas, canais, tempo"
-msgstr "Tareas, canales, tiempo."
 
 #: src/ch32-compilacao.md
 msgid "O compilador descobre sozinho de que lado cada função está, e avisa quando uma constante pede o que não pode ter:"
@@ -11483,10 +11471,6 @@ msgid "O defeito que derrubaria o programa em uso foi encontrado antes de o prog
 msgstr "El defecto que haría caer el programa en uso se encontró antes de que existiera el programa. Cuantos más valores calcules en constantes, más defectos corren este destino."
 
 #: src/ch32-compilacao.md
-msgid "O compilador limita o trabalho de cada constante, para que um laço sem fim não trave a compilação. O limite é generoso, e a mensagem diz como aumentá-lo no `grizzly.toml` quando uma tabela grande precisar."
-msgstr "El compilador limita el trabajo de cada constante para que un bucle sin fin no bloquee la compilación. El límite es generoso y el mensaje dice cómo aumentarlo en `grizzly.toml` cuando una mesa grande lo necesita."
-
-#: src/ch32-compilacao.md
 msgid "Afirmações na compilação"
 msgstr "Afirmaciones en compilación"
 
@@ -11500,15 +11484,11 @@ msgstr "Úselo para escribir en el código las suposiciones que actualmente se d
 
 #: src/ch32-compilacao.md
 msgid "Nos moldes, a mesma ideia já apareceu no Capítulo 18, com `where N > 0`. O `where` é a afirmação que faz parte da assinatura, e quem usa o molde a vê. O `assert` de módulo é para o que é assunto interno."
-msgstr "En la misma línea, la misma idea ya apareció en el Capítulo 18, con `where N > 0`. El `where` es la declaración que forma parte de la firma, y ​​quien usa la plantilla la ve. El módulo `assert` es para lo que es materia interna."
+msgstr "En la misma línea, la misma idea ya apareció en el Capítulo 18, con `where N > 0`. El `where` es la declaración que forma parte de la firma, y quien usa la plantilla la ve. El módulo `assert` es para lo que es materia interna."
 
 #: src/ch32-compilacao.md src/ap-f-vindo-do-c.md
 msgid "`if` com condição constante"
 msgstr "`if` con condición constante"
-
-#: src/ch32-compilacao.md
-msgid "A regra do Capítulo 31 vale para qualquer condição que o compilador conheça: ele fica com um lado e deixa o outro de fora. São três fontes de condições assim."
-msgstr "La regla del Capítulo 31 se aplica a cualquier condición que el compilador conozca: mantiene un lado y omite el otro. Hay tres fuentes de condiciones como esta."
 
 #: src/ch32-compilacao.md
 msgid "O alvo"
@@ -11671,10 +11651,6 @@ msgid "**Opções que mudam valores são melhores que opções que mudam código
 msgstr "**Las opciones que cambian los valores son mejores que las opciones que cambian el código.** `buffer_size` no crea nuevas rutas para probar. `log` crea uno. Diez opciones booleanas crean mil combinaciones."
 
 #: src/ch32-compilacao.md
-msgid "**`grizzly check --all-targets`**, do Capítulo 31, confere todos os alvos. Com `--all-options` ele também confere cada opção booleana ligada e desligada."
-msgstr "**`grizzly check --all-targets`**, del Capítulo 31, verifica todos los objetivos. Con `--all-options` también activa y desactiva cada opción booleana."
-
-#: src/ch32-compilacao.md
 msgid "O que Grizzly não tem, e por quê"
 msgstr "Lo que Grizzly no tiene y por qué"
 
@@ -11712,7 +11688,7 @@ msgstr "`static_assert`"
 
 #: src/ch32-compilacao.md
 msgid "`assert` fora das funções"
-msgstr "`assert` funciones externas"
+msgstr "`assert` fuera de las funciones"
 
 #: src/ch32-compilacao.md
 msgid "Macros que criam código novo"
@@ -11737,10 +11713,6 @@ msgstr "Una función común puede calcular una constante, si depende sólo de su
 #: src/ch32-compilacao.md
 msgid "Um `assert` fora das funções é conferido na compilação."
 msgstr "Un `assert` fuera de las funciones se verifica en la compilación."
-
-#: src/ch32-compilacao.md
-msgid "Um `if` com condição constante fica com um lado só. As condições vêm de `std.target`, de `std.build`, das opções do pacote e, num molde, do tipo."
-msgstr "Un `if` con una condición constante tiene un solo lado. Las condiciones provienen de `std.target`, de `std.build`, de las opciones del paquete y, en definitiva, del tipo."
 
 #: src/ch32-compilacao.md
 msgid "Nenhum modo de compilação desliga conferências."
@@ -11923,20 +11895,12 @@ msgid "`T.fields`"
 msgstr "`T.fields`"
 
 #: src/ch32-compilacao.md
-msgid "Os campos, cada um com `name` e `kind`"
-msgstr "Los campos, cada uno con `name` y `kind`"
-
-#: src/ch32-compilacao.md
 msgid "Structs"
 msgstr "Estructuras"
 
 #: src/ch32-compilacao.md
 msgid "`T.variants`"
 msgstr "`T.variants`"
-
-#: src/ch32-compilacao.md
-msgid "As variantes, cada uma com `name`"
-msgstr "Las variantes, cada una con `name`"
 
 #: src/ch32-compilacao.md src/ap-a-palavras.md
 msgid "`T.size`, `T.align`"
@@ -11945,10 +11909,6 @@ msgstr "`T.size`, `T.align`"
 #: src/ch32-compilacao.md src/ap-a-palavras.md
 msgid "O tamanho e o alinhamento, em bytes"
 msgstr "El tamaño y la alineación, en bytes."
-
-#: src/ch32-compilacao.md
-msgid "Com `T.kind` num `switch`, uma função trata números de um jeito, textos de outro, e chama a si mesma para os campos que são structs. É assim que o módulo `std.json` converte qualquer struct sem que você escreva nada por tipo:"
-msgstr "Con `T.kind` num `switch`, una función trata los números de una manera, envía mensajes de texto de otra y se llama a sí misma para campos que son estructuras. Así es como el módulo `std.json` convierte cualquier estructura sin que tengas que escribir nada por tipo:"
 
 #: src/ch32-compilacao.md
 msgid "Cada uso é conferido com o tipo de verdade. Se um campo não serve para o que a função faz com ele, o erro aparece na compilação, e diz qual campo:"
@@ -11973,10 +11933,6 @@ msgstr "Macros que escriben el mismo código para cada estructura."
 #: src/ch32-compilacao.md
 msgid "Percorrer `T.fields` num molde"
 msgstr "Pasar por `T.fields` en una plantilla"
-
-#: src/ch32-compilacao.md
-msgid "Num molde, `T.fields` e `T.variants` permitem percorrer um tipo na compilação. Só se olha, e o `pub` é respeitado."
-msgstr "En una plantilla, `T.fields` y `T.variants` le permiten recorrer un tipo en la compilación. Sólo miras y `pub` es respetado."
 
 #: src/SUMMARY.md src/ch33-biblioteca.md
 msgid "Publicando uma biblioteca"
@@ -12418,15 +12374,11 @@ msgstr "`--release`"
 
 #: src/ch34-comando.md
 msgid "Compila com otimização. As conferências continuam ligadas"
-msgstr "Se compila con optimización. Las conferencias continúan"
+msgstr "Compila con optimización. Las verificaciones siguen activas"
 
 #: src/ch34-comando.md
 msgid "`--option nome=valor`"
 msgstr "`--option nome=valor`"
-
-#: src/ch34-comando.md
-msgid "Dá valor a uma opção do pacote"
-msgstr "Da valor a una opción de paquete"
 
 #: src/ch34-comando.md
 msgid "`grizzly new`"
@@ -12463,10 +12415,6 @@ msgstr "Verifique una vez para cada objetivo en el archivo del proyecto."
 #: src/ch34-comando.md
 msgid "`--all-options`"
 msgstr "`--all-options`"
-
-#: src/ch34-comando.md
-msgid "Confere cada opção booleana ligada e desligada"
-msgstr "Activa y desactiva cada opción booleana"
 
 #: src/ch34-comando.md
 msgid "`--unsafe`"
@@ -12674,7 +12622,7 @@ msgstr "`targets`"
 
 #: src/ch34-comando.md
 msgid "A lista de alvos. O primeiro é o padrão"
-msgstr "La lista de objetivos. El primero es el predeterminado."
+msgstr "La lista de objetivos. El primero es el predeterminado"
 
 #: src/ch34-comando.md
 msgid "`c_sources`"
@@ -12687,14 +12635,6 @@ msgstr "Archivos C compilados junto con el paquete."
 #: src/ch34-comando.md
 msgid "`const_steps`"
 msgstr "`const_steps`"
-
-#: src/ch34-comando.md
-msgid "O limite de trabalho para calcular cada constante"
-msgstr "El límite de trabajo para calcular cada constante."
-
-#: src/ch34-comando.md
-msgid "Sem `target` nem `targets`, o alvo é `host`, o computador em que o comando roda."
-msgstr "Sin `target` ni `targets`, el objetivo es `host`, la computadora en la que se ejecuta el comando."
 
 #: src/ch34-comando.md
 msgid "`[dependencies]`"
@@ -12731,10 +12671,6 @@ msgstr "Valores para opciones de dependencia"
 #: src/ch34-comando.md
 msgid "`[options]`"
 msgstr "`[options]`"
-
-#: src/ch34-comando.md
-msgid "As opções do próprio pacote, cada uma com o valor padrão, que também define o tipo. Os tipos aceitos são `bool`, inteiro e texto."
-msgstr "Las opciones en el propio paquete, cada una con el valor predeterminado, que también define el tipo. Los tipos aceptados son `bool`, entero y texto."
 
 #: src/ch34-comando.md
 msgid "Os outros arquivos"
@@ -12814,7 +12750,7 @@ msgstr "`check` verifica, `build` compila, `run` ejecuta, `test` prueba, `fmt` f
 
 #: src/ch34-comando.md
 msgid "`--target`, `--release` e `--option` valem para os quatro primeiros."
-msgstr "`--target`, `--release` y `--option` son ​​válidos para los primeros cuatro."
+msgstr "`--target`, `--release` y `--option` son válidos para los primeros cuatro."
 
 #: src/ch34-comando.md
 msgid "Nenhuma opção desliga conferências."
@@ -13484,7 +13420,7 @@ msgstr "`T.name`, `T.kind`"
 msgid "O nome e a espécie do tipo"
 msgstr "El nombre y especie del tipo."
 
-#: src/ap-a-palavras.md src/ap-c-erros.md src/ap-f-vindo-do-c.md
+#: src/ap-a-palavras.md src/ap-c-erros.md src/ap-d-atributos.md src/ap-f-vindo-do-c.md
 msgid "32"
 msgstr "32"
 
@@ -14145,16 +14081,12 @@ msgid "`E0902`"
 msgstr "`E0902`"
 
 #: src/ap-c-erros.md
-msgid "Uma constante cuja conta termina em trap"
-msgstr "Una constante cuyo conteo termina en trap"
-
-#: src/ap-c-erros.md
 msgid "`E0903`"
 msgstr "`E0903`"
 
 #: src/ap-c-erros.md
 msgid "Um `assert` de módulo que é falso"
-msgstr "Un `assert` de módulo que es falso"
+msgstr "Un `assert` fuera de las funciones que es falso"
 
 #: src/ap-c-erros.md
 msgid "`E0904`"
@@ -15362,7 +15294,7 @@ msgstr "Los procesadores actuales hacen los mismos cálculos con varios números
 
 #: src/ch30-baixo-nivel.md
 msgid "Um `Vector<T, N>` são `N` números do tipo `T`, e as contas entre dois vetores são feitas posição a posição. Num processador com instruções de vetor, cada conta é uma instrução. Num que não as tem, é um laço comum. O resultado é o mesmo nos dois."
-msgstr "Un `Vector<T, N>` son ​​`N` números de tipo `T`, y los cálculos entre dos vectores se realizan posición por posición. En un procesador con instrucciones vectoriales, cada conteo es una instrucción. En quien no los tiene, es un vínculo común. El resultado es el mismo para ambos."
+msgstr "Un `Vector<T, N>` son `N` números de tipo `T`, y los cálculos entre dos vectores se realizan posición por posición. En un procesador con instrucciones vectoriales, cada conteo es una instrucción. En quien no los tiene, es un vínculo común. El resultado es el mismo para ambos."
 
 #: src/ch30-baixo-nivel.md
 msgid "As conferências continuam valendo dentro dos vetores, e `wrap` e `sat` servem a eles como servem aos números."
@@ -17130,7 +17062,7 @@ msgstr "En el Capítulo 29, las posiciones de los bits eran constantes flexibles
 
 #: src/ch30-baixo-nivel.md
 msgid "`@as(u32)` diz que a struct inteira é guardada como um `u32`. `@bits(start, width)` põe um campo numa faixa de bits, com a mesma ordem de argumentos do método `field` do Capítulo 4: `@bits(8, 1)` é um `bool` no bit 8, e `@bits(16, 10) u16 tx_count` são dez bits a partir do bit 16. Os bits não citados ficam em zero. Por isso o registrador do relógio continua um `u32` alterado com `with_field`: os outros bits dele precisam ser mantidos."
-msgstr "`@as(u32)` dice que toda la estructura se guarda como `u32`. `@bits(start, width)` coloca un campo en un rango de bits, con el mismo orden de argumentos que el método `field` del Capítulo 4: `@bits(8, 1)` es un `bool` en el bit 8, y `@bits(16, 10) u16 tx_count` son ​​diez bits del bit 16. Los bits sin comillas se establecen en cero. Es por eso que el registro de reloj sigue siendo un `u32` cambiado por `with_field`: sus otros bits deben mantenerse."
+msgstr "`@as(u32)` dice que toda la estructura se guarda como `u32`. `@bits(start, width)` coloca un campo en un rango de bits, con el mismo orden de argumentos que el método `field` del Capítulo 4: `@bits(8, 1)` es un `bool` en el bit 8, y `@bits(16, 10) u16 tx_count` son diez bits del bit 16. Los bits sin comillas se establecen en cero. Es por eso que el registro de reloj sigue siendo un `u32` cambiado por `with_field`: sus otros bits deben mantenerse."
 
 #: src/ch30-baixo-nivel.md
 msgid "`workers.interrupt` é da biblioteca padrão, e funciona igual em todo alvo. O que muda de um chip para outro é o primeiro argumento. `esp32s3.Irq.Uart0` vem do pacote de alvo, que sabe como aquele chip leva a interrupção até o tratador. Um número de interrupção que o chip não tem não pode ser escrito."
@@ -17560,7 +17492,7 @@ msgstr "Tres selecciones de este módulo provienen de defectos conocidos."
 
 #: src/ch26-concorrencia.md
 msgid "**O comando é uma lista, e nunca um texto.** `{ \"git\", \"status\", \"--short\" }` são três argumentos, entregues ao programa como estão. Não há um interpretador de comandos no meio, e um nome de arquivo com espaço, aspas ou ponto e vírgula não vira um segundo comando. Quando o que roda vem de fora, de um usuário ou de um modelo de linguagem, essa é a diferença entre um argumento estranho e um comando injetado."
-msgstr "**El comando es una lista, nunca texto.** `{ \"git\", \"status\", \"--short\" }` son ​​tres argumentos, dados al programa tal cual. No hay ningún intérprete de comandos en el medio y un nombre de archivo con un espacio, comillas o punto y coma no se convierte en un segundo comando. Cuando lo que se ejecuta proviene del exterior, de un usuario o de un modelo de lenguaje, ésta es la diferencia entre un argumento externo y un comando inyectado."
+msgstr "**El comando es una lista, nunca texto.** `{ \"git\", \"status\", \"--short\" }` son tres argumentos, dados al programa tal cual. No hay ningún intérprete de comandos en el medio y un nombre de archivo con un espacio, comillas o punto y coma no se convierte en un segundo comando. Cuando lo que se ejecuta proviene del exterior, de un usuario o de un modelo de lenguaje, ésta es la diferencia entre un argumento externo y un comando inyectado."
 
 #: src/ch26-concorrencia.md
 msgid "**Nenhum processo fica para trás.** `Child` tem `Drop`. Se o valor sai de escopo sem um `wait`, por um `try` que devolveu um erro ou por uma tarefa que foi parada, o processo é encerrado e aguardado. Um programa que fica dias no ar não acumula processos esquecidos."
@@ -18068,7 +18000,7 @@ msgstr "Aviso `output.apply(cmd)`. `main` no importó nada llamado `apply` y la 
 
 #: src/ch13-modulos-pratica.md
 msgid "O comportamento é idêntico ao do Capítulo 9. O que mudou é a forma. Cada arquivo trata de um assunto, e a primeira linha de cada um diz de quem ele depende: a `main` conhece os comandos e a saída, a saída conhece os comandos, os comandos conhecem o módulo de texto, e o módulo de texto não conhece ninguém."
-msgstr "El comportamiento es idéntico al del Capítulo 9. Lo que ha cambiado es la forma. Cada archivo trata sobre un tema, y ​​la primera línea de cada uno dice de quién depende: el `main` conoce los comandos y la salida, la salida conoce los comandos, los comandos conocen el módulo de texto y el módulo de texto no conoce a nadie."
+msgstr "El comportamiento es idéntico al del Capítulo 9. Lo que ha cambiado es la forma. Cada archivo trata sobre un tema, y la primera línea de cada uno dice de quién depende: el `main` conoce los comandos y la salida, la salida conoce los comandos, los comandos conocen el módulo de texto y el módulo de texto no conoce a nadie."
 
 #: src/ch13-modulos-pratica.md
 msgid "Na `main`, troque `import wave: Wave;` por `import wave;`. O que mais precisa mudar no arquivo?"
@@ -18332,7 +18264,7 @@ msgstr "La cola circular del Capítulo 7 contenía bytes, y exactamente ocho. El
 
 #: src/ch17-generic-queue.md
 msgid "A `List` do Capítulo 15 mostrou que há outro caminho: `List<Entry, 32>` e `List<u32, 8>` são o mesmo código, escrito uma vez. Nesta prática você vai fazer o mesmo com a fila. O resultado é o primeiro módulo do `wire`, o protocolo que o instrumento e o condutor têm em comum. É um módulo que você vai testar no Capítulo 19 e publicar como biblioteca no Capítulo 33. O Capítulo 18 explica as regras em detalhe."
-msgstr "El `List` del Capítulo 15 mostró que hay otra manera: `List<Entry, 32>` y `List<u32, 8>` son ​​el mismo código, escrito una vez. En esta práctica harás lo mismo con la cola. El resultado es el primer módulo de `wire`, el protocolo que el instrumento y el conductor tienen en común. Es un módulo que probará en el Capítulo 19 y publicará como biblioteca en el Capítulo 33. El Capítulo 18 explica las reglas en detalle."
+msgstr "El `List` del Capítulo 15 mostró que hay otra manera: `List<Entry, 32>` y `List<u32, 8>` son el mismo código, escrito una vez. En esta práctica harás lo mismo con la cola. El resultado es el primer módulo de `wire`, el protocolo que el instrumento y el conductor tienen en común. Es un módulo que probará en el Capítulo 19 y publicará como biblioteca en el Capítulo 33. El Capítulo 18 explica las reglas en detalle."
 
 #: src/ch17-generic-queue.md
 msgid "Crie a pasta `wire`, com um `main.grz` vazio por enquanto e um módulo `queue.grz`. Comece pela fila do Capítulo 7, com três melhorias que os capítulos seguintes ensinaram: `push` devolve um erro, `pop` devolve um opcional, e os campos da struct são privados, para que só o módulo mexa neles."
@@ -19304,26 +19236,6 @@ msgstr "El resto, en el orden en que aparece por primera vez: las funciones que 
 msgid "Quem abre o arquivo lê primeiro o que o programa faz, e só desce aos detalhes se precisar, como numa notícia de jornal. Num módulo sem `main`, como os que você vai escrever a partir do Capítulo 13, vale a mesma ideia: primeiro o que outros módulos usam, depois os detalhes internos. O `grizzly fmt` cuida dos espaços, mas não muda a ordem das declarações: ela é parte do que você escreve."
 msgstr "Quien abre el archivo lee primero lo que hace el programa, y solo baja a los detalles si lo necesita, como en una noticia de periódico. En un módulo sin `main`, como los que escribirás a partir del Capítulo 13, vale la misma idea: primero lo que usan otros módulos, después los detalles internos. `grizzly fmt` se ocupa de los espacios, pero no cambia el orden de las declaraciones: el orden es parte de lo que escribes."
 
-#: src/ch32-compilacao.md
-msgid ""
-"```console\n"
-"error[E0702]: `dump` cannot be used with `Probe`\n"
-" --> exemplo.grz:3:5\n"
-"  |\n"
-"3 |     dump(&probe);\n"
-"  |     ^^^^ the field `test` is a `bool fn(u8)`, which cannot be written with `{}`\n"
-"  note: required by `io.println(\"  {field.name} = {}\", value.get(field))` in `dump`\n"
-"```"
-msgstr ""
-"```console\n"
-"error[E0702]: `dump` cannot be used with `Probe`\n"
-" --> exemplo.grz:3:5\n"
-"  |\n"
-"3 |     dump(&probe);\n"
-"  |     ^^^^ the field `test` is a `bool fn(u8)`, which cannot be written with `{}`\n"
-"  note: required by `io.println(\"  {field.name} = {}\", value.get(field))` in `dump`\n"
-"```"
-
 #: src/ap-f-vindo-do-c.md
 msgid "Funções declaradas antes de usar, com `main` no fim"
 msgstr "Funciones declaradas antes de usarse, con `main` al final"
@@ -19621,10 +19533,6 @@ msgstr "Esta prueba pasa si se detiene con un trap `bounds`, y falla si llega al
 #: src/ap-c-erros.md
 msgid "`E0217`"
 msgstr "`E0217`"
-
-#: src/ap-c-erros.md
-msgid "Um atributo fora do lugar, ou um teste com parâmetros ou resultado que um teste não tem"
-msgstr "Un atributo fuera de lugar, o una prueba con parámetros o resultado que una prueba no tiene"
 
 #: src/ch15-registry.md
 msgid ""
@@ -21942,294 +21850,6 @@ msgstr "El planificador se da cuenta de que todas las tareas de un grupo, y quie
 msgid "Um laço longo não impede as outras tarefas de rodar, e uma tarefa pode ter prioridade."
 msgstr "Un bucle largo no impide que se ejecuten otras tareas y una tarea puede tener prioridad."
 
-#: src/ap-e-gramatica.md
-msgid ""
-"```text\n"
-"// ---- a file\n"
-"module: item*\n"
-"item: attr* PUB? (decl | var_decl)\n"
-"decl: import_decl | struct_decl | enum_decl | interface_decl | extend_decl\n"
-"    | type_decl | pool_decl | func_decl\n"
-"\n"
-"attr: ATTR (\"(\" [value (\",\" value)*] \")\")?\n"
-"\n"
-"import_decl: \"import\" (NAME STRING \"as\" NAME | path (\"as\" NAME)?) (\":\" NAME (\",\" NAME)*)? \";\"\n"
-"type_decl: \"type\" NAME \"=\" type \"in\" range \";\"\n"
-"pool_decl: \"pool\" NAME \":\" type_name \"[\" (expr \"]\" | \"]\" \"in\" NAME (\".\" NAME)*) \";\"\n"
-"\n"
-"struct_decl: REF? \"struct\" NAME generic_params? implements? where? \"{\" member* \"}\"\n"
-"implements: \":\" type_name (\",\" type_name)* (\"if\" constraint)?\n"
-"member: attr* PUB? (var_decl | func_decl | pool_decl)\n"
-"\n"
-"enum_decl: \"enum\" NAME generic_params? (\":\" type_name)? \"{\" (variant \",\")* variant? enum_member* \"}\"\n"
-"variant: NAME (\"(\" variant_field (\",\" variant_field)* \")\")? (\"=\" expr)?\n"
-"variant_field: type NAME?\n"
-"enum_member: attr* PUB? func_decl\n"
-"\n"
-"interface_decl: \"interface\" NAME generic_params? \"{\" (attr* signature \";\" | attr* func_decl)* \"}\"\n"
-"extend_decl: \"extend\" type \":\" type_name (\",\" type_name)* \"{\" func_decl* \"}\"\n"
-"\n"
-"func_decl: signature block\n"
-"signature: UNSAFE? type NAME generic_params? \"(\" params? \")\" from? where?\n"
-"\n"
-"params: param (\",\" param)*\n"
-"param: attr* type NAME\n"
-"generic_params: \"<\" generic_param (\",\" generic_param)* \">\"\n"
-"generic_param: NAME (\":\" bounds)? | type NAME\n"
-"from: \"from\" \"(\" from_item (\",\" from_item)* \")\"\n"
-"from_item: from_path (\":\" from_path)?\n"
-"from_path: NAME (\".\" NAME)*\n"
-"where: \"where\" constraint (\",\" constraint)*\n"
-"constraint: NAME \":\" bounds | expr\n"
-"bounds: type (\"+\" type)*\n"
-"\n"
-"// ---- types\n"
-"// `const` and `ref` are written once, at the front, and apply to the whole type;\n"
-"// `ref?` is a reference that may be missing (`const ref? T`).\n"
-"type: CONST? (REF \"?\"? DYN?)? plain_type\n"
-"plain_type: plain_type \"[\" expr? \"]\"\n"
-"    | plain_type \"?\"\n"
-"    | plain_type \"!\" type_name\n"
-"    | plain_type \"fn\" \"(\" [type (\",\" type)*] \")\"\n"
-"    | type_name\n"
-"type_name: path generic_args?\n"
-"generic_args: \"<\" generic_arg (\",\" generic_arg)* \">\"\n"
-"generic_arg: type | NUMBER | AUTO\n"
-"\n"
-"// ---- statements\n"
-"block: \"{\" stmt* \"}\"\n"
-"stmt: var_decl | simple_stmt\n"
-"simple_stmt: assign | expr_stmt | if_stmt | while_stmt | for_stmt | switch_stmt\n"
-"    | select_stmt | return_stmt | break_stmt | continue_stmt | defer_stmt | block\n"
-"\n"
-"var_decl: (AUTO | type) NAME (\"=\" value or_else?)? \";\"\n"
-"    | (AUTO | type) NAME \"=\" value \"else\" block\n"
-"assign: target ASSIGN_OP value or_else? \";\"\n"
-"    | target ASSIGN_OP value \"else\" block\n"
-"target: postfix | \"_\"\n"
-"expr_stmt: expr or_else? \";\" | expr \"else\" block\n"
-"or_else: \"else\" value\n"
-"\n"
-"if_stmt: \"if\" \"(\" expr \")\" block (\"else\" (if_stmt | block))?\n"
-"while_stmt: \"while\" \"(\" expr \")\" block\n"
-"for_stmt: \"for\" \"(\" (NAME | \"_\") \"in\" REV? expr (\"by\" expr)? \")\" block\n"
-"switch_stmt: \"switch\" \"(\" expr \")\" \"{\" switch_case* \"}\"\n"
-"switch_case: (\"case\" pattern (\",\" pattern)* | \"default\") (\":\" stmt | block)\n"
-"select_stmt: \"select\" \"{\" select_case* \"}\"\n"
-"select_case: \"case\" expr block (\"else\" block)? | \"default\" block\n"
-"return_stmt: \"return\" value? \";\"\n"
-"break_stmt: \"break\" \";\"\n"
-"continue_stmt: \"continue\" \";\"\n"
-"defer_stmt: \"defer\" stmt\n"
-"\n"
-"// ---- patterns\n"
-"pattern: \"some\" pattern? | \"none\" | \"ok\" pattern? | \"err\" pattern?\n"
-"    | path (\"(\" pattern (\",\" pattern)* \")\")?\n"
-"    | NUMBER | STRING | CHAR | \"_\"\n"
-"\n"
-"// ---- values\n"
-"// A closure and a value in braces are whole values: they are never the\n"
-"// operand of an operator. A closure's body goes as far to the right as it can.\n"
-"value: expr | braces | closure\n"
-"braces: \"{\" \"}\" | \"{\" field_init (\",\" field_init)* \",\"? \"}\" | \"{\" value (\",\" value)* \",\"? \"}\"\n"
-"field_init: \".\" NAME \"=\" value\n"
-"closure: capture? (NAME | \"(\" [NAME (\",\" NAME)*] \")\") \"=>\" (expr | block)\n"
-"capture: \"[\" NAME (\",\" NAME)* \"]\"\n"
-"\n"
-"// ---- expressions, from the loosest to the tightest\n"
-"expr: range\n"
-"range: or_expr (\"..\" or_expr)?\n"
-"or_expr: and_expr (\"||\" and_expr)*\n"
-"and_expr: compare (\"&&\" compare)*\n"
-"// Comparisons do not chain: `a < b < c` is not an expression.\n"
-"compare: bits (COMPARE_OP bits | \"is\" pattern | \"in\" range)?\n"
-"bits: sum (BIT_OP sum)*\n"
-"sum: product (SUM_OP product)*\n"
-"product: unary (PRODUCT_OP unary)*\n"
-"unary: UNARY_OP unary | \"try\" unary | UNSAFE unary | postfix\n"
-"postfix: primary\n"
-"    | postfix \"(\" [argument (\",\" argument)*] \")\"\n"
-"    | postfix \"[\" expr \"]\"\n"
-"    | postfix \".\" NAME\n"
-"    | postfix generic_args \"(\" [argument (\",\" argument)*] \")\"\n"
-"    | postfix generic_args \".\" NAME\n"
-"argument: \".\" NAME \"=\" value | value\n"
-"primary: NUMBER | STRING | CHAR | TRUE | FALSE | NONE | NAME | SELF | \"(\" expr \")\"\n"
-"path: (NAME | SELF) (\".\" NAME)*\n"
-"\n"
-"// ---- tokens\n"
-"PUB: \"pub\"\n"
-"REF: \"ref\"\n"
-"DYN: \"dyn\"\n"
-"REV: \"rev\"\n"
-"AUTO: \"auto\"\n"
-"CONST: \"const\"\n"
-"UNSAFE: \"unsafe\"\n"
-"TRUE: \"true\"\n"
-"FALSE: \"false\"\n"
-"NONE: \"none\"\n"
-"SELF: \"Self\"\n"
-"ATTR: /@[a-z_]+/\n"
-"ASSIGN_OP: \"=\" | \"+=\" | \"-=\" | \"*=\" | \"/=\" | \"%=\" | \"&=\" | \"|=\" | \"^=\" | \"<<=\" | \">>=\"\n"
-"COMPARE_OP: \"==\" | \"!=\" | \"<=\" | \">=\" | \"<\" | \">\"\n"
-"BIT_OP: \"<<\" | \">>\" | /&(?!&)/ | \"^\" | /\\|(?!\\|)/\n"
-"SUM_OP: \"+\" | \"-\"\n"
-"PRODUCT_OP: \"*\" | \"/\" | \"%\"\n"
-"UNARY_OP: \"-\" | /!(?!=)/ | \"~\" | /&(?!&)/\n"
-"NAME: /(?!(import|as|pub|const|struct|enum|type|interface|extend|pool|fn|ref|dyn|where|from|unsafe|if|else|while|for|in|by|rev|break|continue|return|switch|case|default|select|try|defer|true|false|none|some|ok|err|is|Self|void|auto|_)\\b)[A-Za-z_][A-Za-z0-9_]*/\n"
-"    | \"void\"\n"
-"NUMBER: /0x[0-9A-Fa-f_]+|0b[01_]+|[0-9][0-9_]*(\\.[0-9][0-9_]*)?/\n"
-"STRING: /\"(\\\\.|[^\"\\n])*\"/\n"
-"CHAR: /'(\\\\.|[^'\\n])'/\n"
-"COMMENT: /\\/\\/[^\\n]*/ | /\\/\\*(.|\\n)*?\\*\\//\n"
-"%import common.WS\n"
-"%ignore WS\n"
-"%ignore COMMENT\n"
-"```"
-msgstr ""
-"```text\n"
-"// ---- a file\n"
-"module: item*\n"
-"item: attr* PUB? (decl | var_decl)\n"
-"decl: import_decl | struct_decl | enum_decl | interface_decl | extend_decl\n"
-"    | type_decl | pool_decl | func_decl\n"
-"\n"
-"attr: ATTR (\"(\" [value (\",\" value)*] \")\")?\n"
-"\n"
-"import_decl: \"import\" (NAME STRING \"as\" NAME | path (\"as\" NAME)?) (\":\" NAME (\",\" NAME)*)? \";\"\n"
-"type_decl: \"type\" NAME \"=\" type \"in\" range \";\"\n"
-"pool_decl: \"pool\" NAME \":\" type_name \"[\" (expr \"]\" | \"]\" \"in\" NAME (\".\" NAME)*) \";\"\n"
-"\n"
-"struct_decl: REF? \"struct\" NAME generic_params? implements? where? \"{\" member* \"}\"\n"
-"implements: \":\" type_name (\",\" type_name)* (\"if\" constraint)?\n"
-"member: attr* PUB? (var_decl | func_decl | pool_decl)\n"
-"\n"
-"enum_decl: \"enum\" NAME generic_params? (\":\" type_name)? \"{\" (variant \",\")* variant? enum_member* \"}\"\n"
-"variant: NAME (\"(\" variant_field (\",\" variant_field)* \")\")? (\"=\" expr)?\n"
-"variant_field: type NAME?\n"
-"enum_member: attr* PUB? func_decl\n"
-"\n"
-"interface_decl: \"interface\" NAME generic_params? \"{\" (attr* signature \";\" | attr* func_decl)* \"}\"\n"
-"extend_decl: \"extend\" type \":\" type_name (\",\" type_name)* \"{\" func_decl* \"}\"\n"
-"\n"
-"func_decl: signature block\n"
-"signature: UNSAFE? type NAME generic_params? \"(\" params? \")\" from? where?\n"
-"\n"
-"params: param (\",\" param)*\n"
-"param: attr* type NAME\n"
-"generic_params: \"<\" generic_param (\",\" generic_param)* \">\"\n"
-"generic_param: NAME (\":\" bounds)? | type NAME\n"
-"from: \"from\" \"(\" from_item (\",\" from_item)* \")\"\n"
-"from_item: from_path (\":\" from_path)?\n"
-"from_path: NAME (\".\" NAME)*\n"
-"where: \"where\" constraint (\",\" constraint)*\n"
-"constraint: NAME \":\" bounds | expr\n"
-"bounds: type (\"+\" type)*\n"
-"\n"
-"// ---- types\n"
-"// `const` and `ref` are written once, at the front, and apply to the whole type;\n"
-"// `ref?` is a reference that may be missing (`const ref? T`).\n"
-"type: CONST? (REF \"?\"? DYN?)? plain_type\n"
-"plain_type: plain_type \"[\" expr? \"]\"\n"
-"    | plain_type \"?\"\n"
-"    | plain_type \"!\" type_name\n"
-"    | plain_type \"fn\" \"(\" [type (\",\" type)*] \")\"\n"
-"    | type_name\n"
-"type_name: path generic_args?\n"
-"generic_args: \"<\" generic_arg (\",\" generic_arg)* \">\"\n"
-"generic_arg: type | NUMBER | AUTO\n"
-"\n"
-"// ---- statements\n"
-"block: \"{\" stmt* \"}\"\n"
-"stmt: var_decl | simple_stmt\n"
-"simple_stmt: assign | expr_stmt | if_stmt | while_stmt | for_stmt | switch_stmt\n"
-"    | select_stmt | return_stmt | break_stmt | continue_stmt | defer_stmt | block\n"
-"\n"
-"var_decl: (AUTO | type) NAME (\"=\" value or_else?)? \";\"\n"
-"    | (AUTO | type) NAME \"=\" value \"else\" block\n"
-"assign: target ASSIGN_OP value or_else? \";\"\n"
-"    | target ASSIGN_OP value \"else\" block\n"
-"target: postfix | \"_\"\n"
-"expr_stmt: expr or_else? \";\" | expr \"else\" block\n"
-"or_else: \"else\" value\n"
-"\n"
-"if_stmt: \"if\" \"(\" expr \")\" block (\"else\" (if_stmt | block))?\n"
-"while_stmt: \"while\" \"(\" expr \")\" block\n"
-"for_stmt: \"for\" \"(\" (NAME | \"_\") \"in\" REV? expr (\"by\" expr)? \")\" block\n"
-"switch_stmt: \"switch\" \"(\" expr \")\" \"{\" switch_case* \"}\"\n"
-"switch_case: (\"case\" pattern (\",\" pattern)* | \"default\") (\":\" stmt | block)\n"
-"select_stmt: \"select\" \"{\" select_case* \"}\"\n"
-"select_case: \"case\" expr block (\"else\" block)? | \"default\" block\n"
-"return_stmt: \"return\" value? \";\"\n"
-"break_stmt: \"break\" \";\"\n"
-"continue_stmt: \"continue\" \";\"\n"
-"defer_stmt: \"defer\" stmt\n"
-"\n"
-"// ---- patterns\n"
-"pattern: \"some\" pattern? | \"none\" | \"ok\" pattern? | \"err\" pattern?\n"
-"    | path (\"(\" pattern (\",\" pattern)* \")\")?\n"
-"    | NUMBER | STRING | CHAR | \"_\"\n"
-"\n"
-"// ---- values\n"
-"// A closure and a value in braces are whole values: they are never the\n"
-"// operand of an operator. A closure's body goes as far to the right as it can.\n"
-"value: expr | braces | closure\n"
-"braces: \"{\" \"}\" | \"{\" field_init (\",\" field_init)* \",\"? \"}\" | \"{\" value (\",\" value)* \",\"? \"}\"\n"
-"field_init: \".\" NAME \"=\" value\n"
-"closure: capture? (NAME | \"(\" [NAME (\",\" NAME)*] \")\") \"=>\" (expr | block)\n"
-"capture: \"[\" NAME (\",\" NAME)* \"]\"\n"
-"\n"
-"// ---- expressions, from the loosest to the tightest\n"
-"expr: range\n"
-"range: or_expr (\"..\" or_expr)?\n"
-"or_expr: and_expr (\"||\" and_expr)*\n"
-"and_expr: compare (\"&&\" compare)*\n"
-"// Comparisons do not chain: `a < b < c` is not an expression.\n"
-"compare: bits (COMPARE_OP bits | \"is\" pattern | \"in\" range)?\n"
-"bits: sum (BIT_OP sum)*\n"
-"sum: product (SUM_OP product)*\n"
-"product: unary (PRODUCT_OP unary)*\n"
-"unary: UNARY_OP unary | \"try\" unary | UNSAFE unary | postfix\n"
-"postfix: primary\n"
-"    | postfix \"(\" [argument (\",\" argument)*] \")\"\n"
-"    | postfix \"[\" expr \"]\"\n"
-"    | postfix \".\" NAME\n"
-"    | postfix generic_args \"(\" [argument (\",\" argument)*] \")\"\n"
-"    | postfix generic_args \".\" NAME\n"
-"argument: \".\" NAME \"=\" value | value\n"
-"primary: NUMBER | STRING | CHAR | TRUE | FALSE | NONE | NAME | SELF | \"(\" expr \")\"\n"
-"path: (NAME | SELF) (\".\" NAME)*\n"
-"\n"
-"// ---- tokens\n"
-"PUB: \"pub\"\n"
-"REF: \"ref\"\n"
-"DYN: \"dyn\"\n"
-"REV: \"rev\"\n"
-"AUTO: \"auto\"\n"
-"CONST: \"const\"\n"
-"UNSAFE: \"unsafe\"\n"
-"TRUE: \"true\"\n"
-"FALSE: \"false\"\n"
-"NONE: \"none\"\n"
-"SELF: \"Self\"\n"
-"ATTR: /@[a-z_]+/\n"
-"ASSIGN_OP: \"=\" | \"+=\" | \"-=\" | \"*=\" | \"/=\" | \"%=\" | \"&=\" | \"|=\" | \"^=\" | \"<<=\" | \">>=\"\n"
-"COMPARE_OP: \"==\" | \"!=\" | \"<=\" | \">=\" | \"<\" | \">\"\n"
-"BIT_OP: \"<<\" | \">>\" | /&(?!&)/ | \"^\" | /\\|(?!\\|)/\n"
-"SUM_OP: \"+\" | \"-\"\n"
-"PRODUCT_OP: \"*\" | \"/\" | \"%\"\n"
-"UNARY_OP: \"-\" | /!(?!=)/ | \"~\" | /&(?!&)/\n"
-"NAME: /(?!(import|as|pub|const|struct|enum|type|interface|extend|pool|fn|ref|dyn|where|from|unsafe|if|else|while|for|in|by|rev|break|continue|return|switch|case|default|select|try|defer|true|false|none|some|ok|err|is|Self|void|auto|_)\\b)[A-Za-z_][A-Za-z0-9_]*/\n"
-"    | \"void\"\n"
-"NUMBER: /0x[0-9A-Fa-f_]+|0b[01_]+|[0-9][0-9_]*(\\.[0-9][0-9_]*)?/\n"
-"STRING: /\"(\\\\.|[^\"\\n])*\"/\n"
-"CHAR: /'(\\\\.|[^'\\n])'/\n"
-"COMMENT: /\\/\\/[^\\n]*/ | /\\/\\*(.|\\n)*?\\*\\//\n"
-"%import common.WS\n"
-"%ignore WS\n"
-"%ignore COMMENT\n"
-"```"
-
 #: src/ch14-modulos.md
 msgid "Uma dependência é uma biblioteca: uma pasta com o seu próprio `grizzly.toml` e um `src/lib.grz`. O nome com que você a declara é o nome que ela dá a si mesma em `[package]`. Quando ele tem mais de uma palavra, elas são separadas por hífen, e o `import` usa sublinhado, como no nome de um arquivo: o pacote `wire-format` é importado com `import wire_format;`. `import ansi;` traz o `lib.grz` dela, e `import ansi.color;` traz o `src/color.grz`. Dentro da dependência, os caminhos de `import` são contados a partir do `src` dela, e não do seu: cada pacote só conhece os próprios módulos e as próprias dependências. As dependências de uma dependência entram no programa sem que você as declare, mas só ela as enxerga."
 msgstr "Una dependencia es una biblioteca: una carpeta con su propio `grizzly.toml` y un `src/lib.grz`. El nombre con el que la declaras es el nombre que ella misma se da en `[package]`. Cuando tiene más de una palabra, se separan con un guión, y `import` usa un guión bajo, como en el nombre de un archivo: el paquete `wire-format` se importa con `import wire_format;`. `import ansi;` la trae a `lib.grz`, y `import ansi.color;` la trae a `src/color.grz`. Dentro de la dependencia, las rutas de `import` se cuentan desde su `src`, no desde el suyo: cada paquete sólo conoce sus propios módulos y sus propias dependencias. Las dependencias de una dependencia entran al programa sin que tú las declares, pero sólo el programa las ve."
@@ -23049,3 +22669,455 @@ msgstr "**Solo se ocupa de lo que está escrito dentro de los paréntesis, y sol
 #: src/ch12-erros.md
 msgid "`checked(conta)` devolve um opcional, que é `none` quando o resultado não cabe no tipo."
 msgstr "`checked(cuenta)` devuelve un opcional, que es `none` cuando el resultado no cabe en el tipo."
+
+#: src/ch31-heartbeat.md
+msgid "O lado descartado continua sendo lido. Ele precisa ser código bem formado, com chaves fechadas e nomes que existem. Só a conferência completa fica para a compilação em que ele vale."
+msgstr "El lado descartado se sigue leyendo. Debe ser código bien formado, con llaves cerradas y nombres que existen. Solo la verificación completa queda para la compilación en la que cuenta."
+
+#: src/ch32-compilacao.md
+msgid "Contas, também com `f32` e `f64`, laços, `if`, `switch`"
+msgstr "Cálculos, también con `f32` y `f64`, bucles, `if`, `switch`"
+
+#: src/ch32-compilacao.md
+msgid "Tarefas, canais, tempo, o alocador"
+msgstr "Tareas, canales, tiempo, el asignador"
+
+#: src/ch32-compilacao.md
+msgid "O compilador limita o trabalho de cada constante, para que um laço sem fim não trave a compilação. O limite é de 10 milhões de passos, centenas de vezes o que `make_table` gasta. Uma constante que passa dele também é um `E0902`, e a mensagem diz como aumentá-lo, no campo `const_steps` do `grizzly.toml`, quando uma tabela grande precisar."
+msgstr "El compilador limita el trabajo de cada constante, para que un bucle sin fin no bloquee la compilación. El límite es de 10 millones de pasos, cientos de veces lo que gasta `make_table`. Una constante que lo supera también es un `E0902`, y el mensaje dice cómo aumentar el límite, en el campo `const_steps` de `grizzly.toml`, cuando una tabla grande lo necesite."
+
+#: src/ch32-compilacao.md
+msgid "A regra do Capítulo 31 vale para qualquer condição que o compilador conheça: ele fica com um lado e deixa o outro de fora. Um `switch` sobre um valor conhecido faz o mesmo, e fica com um caso só. São três fontes de condições assim."
+msgstr "La regla del Capítulo 31 se aplica a cualquier condición que el compilador conozca: se queda con un lado y deja fuera el otro. Un `switch` sobre un valor conocido hace lo mismo, y se queda con un solo caso. Hay tres fuentes de condiciones así."
+
+#: src/ch32-compilacao.md
+msgid "Um programa tem uma cópia só de cada pacote. Se duas dependências pedem valores diferentes para a mesma opção de um terceiro pacote, é um erro, o `E0306`. O seu programa resolve o conflito pondo esse pacote nas suas próprias dependências, com o valor que escolher."
+msgstr "Un programa tiene sólo una copia de cada paquete. Si dos dependencias piden valores diferentes para una misma opción de un tercer paquete, es un error, el `E0306`. Tu programa resuelve el conflicto colocando ese paquete en sus propias dependencias, con el valor que elijas."
+
+#: src/ch32-compilacao.md
+msgid "Os campos, cada um com `name`, `kind`, `label` e `skip`"
+msgstr "Los campos, cada uno con `name`, `kind`, `label` y `skip`"
+
+#: src/ch32-compilacao.md
+msgid "As variantes, cada uma com `name` e, se nenhuma guarda dados, `value`"
+msgstr "Las variantes, cada una con `name` y, si ninguna almacena datos, `value`"
+
+#: src/ch32-compilacao.md
+msgid "`Kind` é um enum do módulo `std.types`. Com `T.kind` num `switch`, uma função trata números de um jeito, textos de outro, e chama a si mesma para os campos que são structs. É assim que o módulo `std.json` converte qualquer struct sem que você escreva nada por tipo:"
+msgstr "`Kind` es una enumeración del módulo `std.types`. Con `T.kind` en un `switch`, una función trata los números de una manera, los textos de otra, y se llama a sí misma para los campos que son estructuras. Así es como el módulo `std.json` convierte cualquier estructura sin que escribas nada para cada tipo:"
+
+#: src/ch32-compilacao.md
+msgid "Do nome para o valor"
+msgstr "Del nombre al valor"
+
+#: src/ch32-compilacao.md
+msgid "`T.variants` serve ao caminho entre um enum e o seu nome, nos dois sentidos. Esta função encontra a variante que tem um nome lido de um arquivo ou de uma linha de comando:"
+msgstr "`T.variants` sirve para el camino entre una enumeración y su nombre, en ambos sentidos. Esta función encuentra la variante cuyo nombre se leyó de un archivo o de una línea de comandos:"
+
+#: src/ch32-compilacao.md
+msgid "\"Reading\""
+msgstr "\"Reading\""
+
+#: src/ch32-compilacao.md
+msgid "\"Flying\""
+msgstr "\"Flying\""
+
+#: src/ch32-compilacao.md
+msgid "\"{} {unknown}\""
+msgstr "\"{} {unknown}\""
+
+#: src/ch32-compilacao.md
+msgid "Uma variante nova passa a ser reconhecida sem que ninguém mude `named`."
+msgstr "Se reconoce una nueva variante sin que nadie cambie `named`."
+
+#: src/ch32-compilacao.md
+msgid "O nome de fora e os campos que ficam"
+msgstr "El nombre de fuera y los campos que se quedan"
+
+#: src/ch32-compilacao.md
+msgid "O nome de um campo no código nem sempre é o nome que ele tem num arquivo, e nem todo campo deve sair do programa. Dois atributos dizem isso a quem percorre a struct:"
+msgstr "El nombre de un campo en el código no siempre es el nombre que tiene en un archivo, y no todos los campos deben salir del programa. Dos atributos se lo dicen a quien recorre la estructura:"
+
+#: src/ch32-compilacao.md
+msgid "\"temp_c\""
+msgstr "\"temp_c\""
+
+#: src/ch32-compilacao.md
+msgid "\"{field.label} = {}\""
+msgstr "\"{field.label} = {}\""
+
+#: src/ch32-compilacao.md
+msgid "`field.label` é o texto de `@named`, ou o próprio nome do campo quando ele não tem o atributo. `field.skip` é verdadeiro num campo marcado com `@skip`. Os atributos não mudam a struct: quem decide o que fazer com eles é a função que a percorre. A lista é fechada, como a de todos os atributos, e por isso um atributo digitado errado é um erro, e não um campo gravado com o nome errado."
+msgstr "`field.label` es el texto de `@named`, o el propio nombre del campo cuando no tiene el atributo. `field.skip` es verdadero en un campo marcado con `@skip`. Los atributos no cambian la estructura: quien decide qué hacer con ellos es la función que la recorre. La lista es cerrada, como la de todos los atributos, y por eso un atributo mal escrito es un error, y no un campo guardado con el nombre equivocado."
+
+#: src/ch32-compilacao.md
+msgid "Quando um campo não serve"
+msgstr "Cuando un campo no sirve"
+
+#: src/ch32-compilacao.md
+msgid ""
+"```console\n"
+"error[E0702]: `dump` cannot be used with `Probe`\n"
+" --> exemplo.grz:3:5\n"
+"  |\n"
+"3 |     dump(probe);\n"
+"  |     ^^^^^^^^^^^ the field `test` is a `bool fn(u8)`, which cannot be written with `{}`\n"
+"  note: required by `io.println(\"  {field.name} = {}\", value.get(field))` in `dump`, on line 14\n"
+"```"
+msgstr ""
+"```console\n"
+"error[E0702]: `dump` cannot be used with `Probe`\n"
+" --> exemplo.grz:3:5\n"
+"  |\n"
+"3 |     dump(probe);\n"
+"  |     ^^^^^^^^^^^ the field `test` is a `bool fn(u8)`, which cannot be written with `{}`\n"
+"  note: required by `io.println(\"  {field.name} = {}\", value.get(field))` in `dump`, on line 14\n"
+"```"
+
+#: src/ch32-compilacao.md
+msgid "**`grizzly check --all-targets`**, do Capítulo 31, confere todos os alvos. Com `--all-options` ele também confere o pacote com cada opção booleana trocada, uma de cada vez, e não todas as combinações."
+msgstr "**`grizzly check --all-targets`**, del Capítulo 31, verifica todos los objetivos. Con `--all-options` también verifica el paquete con cada opción booleana invertida, una a la vez, y no todas las combinaciones."
+
+#: src/ch32-compilacao.md
+msgid "Um `if` com condição constante fica com um lado só, e um `switch` sobre uma constante, com um caso só. As condições vêm de `std.target`, de `std.build`, das opções do pacote e, num molde, do tipo."
+msgstr "Un `if` con una condición constante se queda con un solo lado, y un `switch` sobre una constante, con un solo caso. Las condiciones vienen de `std.target`, de `std.build`, de las opciones del paquete y, en una plantilla, del tipo."
+
+#: src/ch32-compilacao.md
+msgid "Num molde, `T.fields` e `T.variants` permitem percorrer um tipo na compilação. Só se olha, e o `pub` é respeitado. `@named` e `@skip` dizem a quem percorre o nome de fora de um campo e quais ficam."
+msgstr "En una plantilla, `T.fields` y `T.variants` permiten recorrer un tipo en la compilación. Solo se mira, y `pub` se respeta. `@named` y `@skip` le dicen a quien lo recorre el nombre de fuera de un campo y cuáles se quedan."
+
+#: src/ch34-comando.md
+msgid "Dá valor a uma opção do pacote. Pode aparecer várias vezes"
+msgstr "Da valor a una opción del paquete. Puede aparecer varias veces"
+
+#: src/ch34-comando.md
+msgid "Confere com os valores padrão, e depois com cada opção booleana do pacote trocada, uma de cada vez"
+msgstr "Verifica con los valores predeterminados, y luego con cada opción booleana del paquete invertida, una a la vez"
+
+#: src/ch34-comando.md
+msgid "O limite de passos para calcular cada constante. O padrão é 10 milhões"
+msgstr "El límite de pasos para calcular cada constante. El valor predeterminado es 10 millones"
+
+#: src/ch34-comando.md
+msgid "Sem `target` nem `targets`, o alvo é `host`, o computador em que o comando roda. Os dois juntos, uma lista vazia ou um alvo repetido são erros. `--target` aceita só um alvo do pacote."
+msgstr "Sin `target` ni `targets`, el objetivo es `host`, la computadora en la que se ejecuta el comando. Los dos juntos, una lista vacía o un objetivo repetido son errores. `--target` acepta solo un objetivo del paquete."
+
+#: src/ch34-comando.md
+msgid "As opções do próprio pacote, cada uma com o valor padrão, que também define o tipo. Os tipos aceitos são `bool`, inteiro e texto. Dois valores diferentes para a mesma dependência são um erro, a não ser que o próprio programa dê o seu."
+msgstr "Las opciones del propio paquete, cada una con el valor predeterminado, que también define el tipo. Los tipos aceptados son `bool`, entero y texto. Dos valores diferentes para la misma dependencia son un error, a menos que el propio programa dé el suyo."
+
+#: src/ap-c-erros.md
+msgid "Um atributo fora do lugar, dois campos com o mesmo nome em `@named`, ou um teste com parâmetros ou resultado que um teste não tem"
+msgstr "Un atributo mal colocado, dos campos con el mismo nombre en `@named`, o una prueba con parámetros o resultado que una prueba no tiene"
+
+#: src/ap-c-erros.md
+msgid "Uma constante cuja conta termina em trap, ou passa do limite de passos"
+msgstr "Una constante cuyo cálculo termina en un trap, o supera el límite de pasos"
+
+#: src/ap-d-atributos.md
+msgid "`@named(\"texto\")`"
+msgstr "`@named(\"texto\")`"
+
+#: src/ap-d-atributos.md
+msgid "O nome que `field.label` dá a quem percorre a struct"
+msgstr "El nombre que `field.label` da a quien recorre la estructura"
+
+#: src/ap-d-atributos.md
+msgid "`@skip`"
+msgstr "`@skip`"
+
+#: src/ap-d-atributos.md
+msgid "Diz a quem percorre a struct, com `field.skip`, que o campo fica de fora"
+msgstr "Le dice a quien recorre la estructura, con `field.skip`, que el campo queda fuera"
+
+#: src/ap-e-gramatica.md
+msgid ""
+"```text\n"
+"// ---- a file\n"
+"module: item*\n"
+"item: attr* PUB? (decl | var_decl) | assert_decl\n"
+"decl: import_decl | struct_decl | enum_decl | interface_decl | extend_decl\n"
+"    | type_decl | pool_decl | func_decl\n"
+"\n"
+"attr: ATTR (\"(\" [value (\",\" value)*] \")\")?\n"
+"\n"
+"import_decl: \"import\" (NAME STRING \"as\" NAME | path (\"as\" NAME)?) (\":\" NAME (\",\" NAME)*)? \";\"\n"
+"assert_decl: \"assert\" \"(\" expr \")\" \";\"\n"
+"type_decl: \"type\" NAME \"=\" type \"in\" range \";\"\n"
+"pool_decl: \"pool\" NAME \":\" type_name \"[\" (expr \"]\" | \"]\" \"in\" NAME (\".\" NAME)*) \";\"\n"
+"\n"
+"struct_decl: REF? \"struct\" NAME generic_params? implements? where? \"{\" member* \"}\"\n"
+"implements: \":\" type_name (\",\" type_name)* (\"if\" constraint)?\n"
+"member: attr* PUB? (var_decl | func_decl | pool_decl)\n"
+"\n"
+"enum_decl: \"enum\" NAME generic_params? (\":\" type_name)? \"{\" (variant \",\")* variant? enum_member* \"}\"\n"
+"variant: NAME (\"(\" variant_field (\",\" variant_field)* \")\")? (\"=\" expr)?\n"
+"variant_field: type NAME?\n"
+"enum_member: attr* PUB? func_decl\n"
+"\n"
+"interface_decl: \"interface\" NAME generic_params? \"{\" (attr* signature \";\" | attr* func_decl)* \"}\"\n"
+"extend_decl: \"extend\" type \":\" type_name (\",\" type_name)* \"{\" func_decl* \"}\"\n"
+"\n"
+"func_decl: signature block\n"
+"signature: UNSAFE? type NAME generic_params? \"(\" params? \")\" from? where?\n"
+"\n"
+"params: param (\",\" param)*\n"
+"param: attr* type NAME\n"
+"generic_params: \"<\" generic_param (\",\" generic_param)* \">\"\n"
+"generic_param: NAME (\":\" bounds)? | type NAME\n"
+"from: \"from\" \"(\" from_item (\",\" from_item)* \")\"\n"
+"from_item: from_path (\":\" from_path)?\n"
+"from_path: NAME (\".\" NAME)*\n"
+"where: \"where\" constraint (\",\" constraint)*\n"
+"constraint: NAME \":\" bounds | expr\n"
+"bounds: type (\"+\" type)*\n"
+"\n"
+"// ---- types\n"
+"// `const` and `ref` are written once, at the front, and apply to the whole type;\n"
+"// `ref?` is a reference that may be missing (`const ref? T`).\n"
+"type: CONST? (REF \"?\"? DYN?)? plain_type\n"
+"plain_type: plain_type \"[\" expr? \"]\"\n"
+"    | plain_type \"?\"\n"
+"    | plain_type \"!\" type_name\n"
+"    | plain_type \"fn\" \"(\" [type (\",\" type)*] \")\"\n"
+"    | type_name\n"
+"type_name: path generic_args?\n"
+"generic_args: \"<\" generic_arg (\",\" generic_arg)* \">\"\n"
+"generic_arg: type | NUMBER | AUTO\n"
+"\n"
+"// ---- statements\n"
+"block: \"{\" stmt* \"}\"\n"
+"stmt: var_decl | simple_stmt\n"
+"simple_stmt: assign | expr_stmt | if_stmt | while_stmt | for_stmt | switch_stmt\n"
+"    | select_stmt | return_stmt | break_stmt | continue_stmt | defer_stmt | block\n"
+"\n"
+"var_decl: (AUTO | type) NAME (\"=\" value or_else?)? \";\"\n"
+"    | (AUTO | type) NAME \"=\" value \"else\" block\n"
+"assign: target ASSIGN_OP value or_else? \";\"\n"
+"    | target ASSIGN_OP value \"else\" block\n"
+"target: postfix | \"_\"\n"
+"expr_stmt: expr or_else? \";\" | expr \"else\" block\n"
+"or_else: \"else\" value\n"
+"\n"
+"if_stmt: \"if\" \"(\" expr \")\" block (\"else\" (if_stmt | block))?\n"
+"while_stmt: \"while\" \"(\" expr \")\" block\n"
+"for_stmt: \"for\" \"(\" (NAME | \"_\") \"in\" REV? expr (\"by\" expr)? \")\" block\n"
+"switch_stmt: \"switch\" \"(\" expr \")\" \"{\" switch_case* \"}\"\n"
+"switch_case: (\"case\" pattern (\",\" pattern)* | \"default\") (\":\" stmt | block)\n"
+"select_stmt: \"select\" \"{\" select_case* \"}\"\n"
+"select_case: \"case\" expr block (\"else\" block)? | \"default\" block\n"
+"return_stmt: \"return\" value? \";\"\n"
+"break_stmt: \"break\" \";\"\n"
+"continue_stmt: \"continue\" \";\"\n"
+"defer_stmt: \"defer\" stmt\n"
+"\n"
+"// ---- patterns\n"
+"pattern: \"some\" pattern? | \"none\" | \"ok\" pattern? | \"err\" pattern?\n"
+"    | path (\"(\" pattern (\",\" pattern)* \")\")?\n"
+"    | NUMBER | STRING | CHAR | \"_\"\n"
+"\n"
+"// ---- values\n"
+"// A closure and a value in braces are whole values: they are never the\n"
+"// operand of an operator. A closure's body goes as far to the right as it can.\n"
+"value: expr | braces | closure\n"
+"braces: \"{\" \"}\" | \"{\" field_init (\",\" field_init)* \",\"? \"}\" | \"{\" value (\",\" value)* \",\"? \"}\"\n"
+"field_init: \".\" NAME \"=\" value\n"
+"closure: capture? (NAME | \"(\" [NAME (\",\" NAME)*] \")\") \"=>\" (expr | block)\n"
+"capture: \"[\" NAME (\",\" NAME)* \"]\"\n"
+"\n"
+"// ---- expressions, from the loosest to the tightest\n"
+"expr: range\n"
+"range: or_expr (\"..\" or_expr)?\n"
+"or_expr: and_expr (\"||\" and_expr)*\n"
+"and_expr: compare (\"&&\" compare)*\n"
+"// Comparisons do not chain: `a < b < c` is not an expression.\n"
+"compare: bits (COMPARE_OP bits | \"is\" pattern | \"in\" range)?\n"
+"    | path generic_args \"is\" pattern\n"
+"bits: sum (BIT_OP sum)*\n"
+"sum: product (SUM_OP product)*\n"
+"product: unary (PRODUCT_OP unary)*\n"
+"unary: UNARY_OP unary | \"try\" unary | UNSAFE unary | postfix\n"
+"postfix: primary\n"
+"    | postfix \"(\" [argument (\",\" argument)*] \")\"\n"
+"    | postfix \"[\" expr \"]\"\n"
+"    | postfix \".\" NAME\n"
+"    | postfix generic_args \"(\" [argument (\",\" argument)*] \")\"\n"
+"    | postfix generic_args \".\" NAME\n"
+"argument: \".\" NAME \"=\" value | value\n"
+"primary: NUMBER | STRING | CHAR | TRUE | FALSE | NONE | NAME | SELF | \"(\" expr \")\"\n"
+"path: (NAME | SELF) (\".\" NAME)*\n"
+"\n"
+"// ---- tokens\n"
+"PUB: \"pub\"\n"
+"REF: \"ref\"\n"
+"DYN: \"dyn\"\n"
+"REV: \"rev\"\n"
+"AUTO: \"auto\"\n"
+"CONST: \"const\"\n"
+"UNSAFE: \"unsafe\"\n"
+"TRUE: \"true\"\n"
+"FALSE: \"false\"\n"
+"NONE: \"none\"\n"
+"SELF: \"Self\"\n"
+"ATTR: /@[a-z_]+/\n"
+"ASSIGN_OP: \"=\" | \"+=\" | \"-=\" | \"*=\" | \"/=\" | \"%=\" | \"&=\" | \"|=\" | \"^=\" | \"<<=\" | \">>=\"\n"
+"COMPARE_OP: \"==\" | \"!=\" | \"<=\" | \">=\" | \"<\" | \">\"\n"
+"BIT_OP: \"<<\" | \">>\" | /&(?!&)/ | \"^\" | /\\|(?!\\|)/\n"
+"SUM_OP: \"+\" | \"-\"\n"
+"PRODUCT_OP: \"*\" | \"/\" | \"%\"\n"
+"UNARY_OP: \"-\" | /!(?!=)/ | \"~\" | /&(?!&)/\n"
+"NAME: /(?!(import|as|pub|const|struct|enum|type|interface|extend|pool|fn|ref|dyn|where|from|unsafe|if|else|while|for|in|by|rev|break|continue|return|switch|case|default|select|try|defer|true|false|none|some|ok|err|is|Self|void|auto|_)\\b)[A-Za-z_][A-Za-z0-9_]*/\n"
+"    | \"void\"\n"
+"NUMBER: /0x[0-9A-Fa-f_]+|0b[01_]+|[0-9][0-9_]*(\\.[0-9][0-9_]*)?/\n"
+"STRING: /\"(\\\\.|[^\"\\n])*\"/\n"
+"CHAR: /'(\\\\.|[^'\\n])'/\n"
+"COMMENT: /\\/\\/[^\\n]*/ | /\\/\\*(.|\\n)*?\\*\\//\n"
+"%import common.WS\n"
+"%ignore WS\n"
+"%ignore COMMENT\n"
+"```"
+msgstr ""
+"```text\n"
+"// ---- a file\n"
+"module: item*\n"
+"item: attr* PUB? (decl | var_decl) | assert_decl\n"
+"decl: import_decl | struct_decl | enum_decl | interface_decl | extend_decl\n"
+"    | type_decl | pool_decl | func_decl\n"
+"\n"
+"attr: ATTR (\"(\" [value (\",\" value)*] \")\")?\n"
+"\n"
+"import_decl: \"import\" (NAME STRING \"as\" NAME | path (\"as\" NAME)?) (\":\" NAME (\",\" NAME)*)? \";\"\n"
+"assert_decl: \"assert\" \"(\" expr \")\" \";\"\n"
+"type_decl: \"type\" NAME \"=\" type \"in\" range \";\"\n"
+"pool_decl: \"pool\" NAME \":\" type_name \"[\" (expr \"]\" | \"]\" \"in\" NAME (\".\" NAME)*) \";\"\n"
+"\n"
+"struct_decl: REF? \"struct\" NAME generic_params? implements? where? \"{\" member* \"}\"\n"
+"implements: \":\" type_name (\",\" type_name)* (\"if\" constraint)?\n"
+"member: attr* PUB? (var_decl | func_decl | pool_decl)\n"
+"\n"
+"enum_decl: \"enum\" NAME generic_params? (\":\" type_name)? \"{\" (variant \",\")* variant? enum_member* \"}\"\n"
+"variant: NAME (\"(\" variant_field (\",\" variant_field)* \")\")? (\"=\" expr)?\n"
+"variant_field: type NAME?\n"
+"enum_member: attr* PUB? func_decl\n"
+"\n"
+"interface_decl: \"interface\" NAME generic_params? \"{\" (attr* signature \";\" | attr* func_decl)* \"}\"\n"
+"extend_decl: \"extend\" type \":\" type_name (\",\" type_name)* \"{\" func_decl* \"}\"\n"
+"\n"
+"func_decl: signature block\n"
+"signature: UNSAFE? type NAME generic_params? \"(\" params? \")\" from? where?\n"
+"\n"
+"params: param (\",\" param)*\n"
+"param: attr* type NAME\n"
+"generic_params: \"<\" generic_param (\",\" generic_param)* \">\"\n"
+"generic_param: NAME (\":\" bounds)? | type NAME\n"
+"from: \"from\" \"(\" from_item (\",\" from_item)* \")\"\n"
+"from_item: from_path (\":\" from_path)?\n"
+"from_path: NAME (\".\" NAME)*\n"
+"where: \"where\" constraint (\",\" constraint)*\n"
+"constraint: NAME \":\" bounds | expr\n"
+"bounds: type (\"+\" type)*\n"
+"\n"
+"// ---- types\n"
+"// `const` and `ref` are written once, at the front, and apply to the whole type;\n"
+"// `ref?` is a reference that may be missing (`const ref? T`).\n"
+"type: CONST? (REF \"?\"? DYN?)? plain_type\n"
+"plain_type: plain_type \"[\" expr? \"]\"\n"
+"    | plain_type \"?\"\n"
+"    | plain_type \"!\" type_name\n"
+"    | plain_type \"fn\" \"(\" [type (\",\" type)*] \")\"\n"
+"    | type_name\n"
+"type_name: path generic_args?\n"
+"generic_args: \"<\" generic_arg (\",\" generic_arg)* \">\"\n"
+"generic_arg: type | NUMBER | AUTO\n"
+"\n"
+"// ---- statements\n"
+"block: \"{\" stmt* \"}\"\n"
+"stmt: var_decl | simple_stmt\n"
+"simple_stmt: assign | expr_stmt | if_stmt | while_stmt | for_stmt | switch_stmt\n"
+"    | select_stmt | return_stmt | break_stmt | continue_stmt | defer_stmt | block\n"
+"\n"
+"var_decl: (AUTO | type) NAME (\"=\" value or_else?)? \";\"\n"
+"    | (AUTO | type) NAME \"=\" value \"else\" block\n"
+"assign: target ASSIGN_OP value or_else? \";\"\n"
+"    | target ASSIGN_OP value \"else\" block\n"
+"target: postfix | \"_\"\n"
+"expr_stmt: expr or_else? \";\" | expr \"else\" block\n"
+"or_else: \"else\" value\n"
+"\n"
+"if_stmt: \"if\" \"(\" expr \")\" block (\"else\" (if_stmt | block))?\n"
+"while_stmt: \"while\" \"(\" expr \")\" block\n"
+"for_stmt: \"for\" \"(\" (NAME | \"_\") \"in\" REV? expr (\"by\" expr)? \")\" block\n"
+"switch_stmt: \"switch\" \"(\" expr \")\" \"{\" switch_case* \"}\"\n"
+"switch_case: (\"case\" pattern (\",\" pattern)* | \"default\") (\":\" stmt | block)\n"
+"select_stmt: \"select\" \"{\" select_case* \"}\"\n"
+"select_case: \"case\" expr block (\"else\" block)? | \"default\" block\n"
+"return_stmt: \"return\" value? \";\"\n"
+"break_stmt: \"break\" \";\"\n"
+"continue_stmt: \"continue\" \";\"\n"
+"defer_stmt: \"defer\" stmt\n"
+"\n"
+"// ---- patterns\n"
+"pattern: \"some\" pattern? | \"none\" | \"ok\" pattern? | \"err\" pattern?\n"
+"    | path (\"(\" pattern (\",\" pattern)* \")\")?\n"
+"    | NUMBER | STRING | CHAR | \"_\"\n"
+"\n"
+"// ---- values\n"
+"// A closure and a value in braces are whole values: they are never the\n"
+"// operand of an operator. A closure's body goes as far to the right as it can.\n"
+"value: expr | braces | closure\n"
+"braces: \"{\" \"}\" | \"{\" field_init (\",\" field_init)* \",\"? \"}\" | \"{\" value (\",\" value)* \",\"? \"}\"\n"
+"field_init: \".\" NAME \"=\" value\n"
+"closure: capture? (NAME | \"(\" [NAME (\",\" NAME)*] \")\") \"=>\" (expr | block)\n"
+"capture: \"[\" NAME (\",\" NAME)* \"]\"\n"
+"\n"
+"// ---- expressions, from the loosest to the tightest\n"
+"expr: range\n"
+"range: or_expr (\"..\" or_expr)?\n"
+"or_expr: and_expr (\"||\" and_expr)*\n"
+"and_expr: compare (\"&&\" compare)*\n"
+"// Comparisons do not chain: `a < b < c` is not an expression.\n"
+"compare: bits (COMPARE_OP bits | \"is\" pattern | \"in\" range)?\n"
+"    | path generic_args \"is\" pattern\n"
+"bits: sum (BIT_OP sum)*\n"
+"sum: product (SUM_OP product)*\n"
+"product: unary (PRODUCT_OP unary)*\n"
+"unary: UNARY_OP unary | \"try\" unary | UNSAFE unary | postfix\n"
+"postfix: primary\n"
+"    | postfix \"(\" [argument (\",\" argument)*] \")\"\n"
+"    | postfix \"[\" expr \"]\"\n"
+"    | postfix \".\" NAME\n"
+"    | postfix generic_args \"(\" [argument (\",\" argument)*] \")\"\n"
+"    | postfix generic_args \".\" NAME\n"
+"argument: \".\" NAME \"=\" value | value\n"
+"primary: NUMBER | STRING | CHAR | TRUE | FALSE | NONE | NAME | SELF | \"(\" expr \")\"\n"
+"path: (NAME | SELF) (\".\" NAME)*\n"
+"\n"
+"// ---- tokens\n"
+"PUB: \"pub\"\n"
+"REF: \"ref\"\n"
+"DYN: \"dyn\"\n"
+"REV: \"rev\"\n"
+"AUTO: \"auto\"\n"
+"CONST: \"const\"\n"
+"UNSAFE: \"unsafe\"\n"
+"TRUE: \"true\"\n"
+"FALSE: \"false\"\n"
+"NONE: \"none\"\n"
+"SELF: \"Self\"\n"
+"ATTR: /@[a-z_]+/\n"
+"ASSIGN_OP: \"=\" | \"+=\" | \"-=\" | \"*=\" | \"/=\" | \"%=\" | \"&=\" | \"|=\" | \"^=\" | \"<<=\" | \">>=\"\n"
+"COMPARE_OP: \"==\" | \"!=\" | \"<=\" | \">=\" | \"<\" | \">\"\n"
+"BIT_OP: \"<<\" | \">>\" | /&(?!&)/ | \"^\" | /\\|(?!\\|)/\n"
+"SUM_OP: \"+\" | \"-\"\n"
+"PRODUCT_OP: \"*\" | \"/\" | \"%\"\n"
+"UNARY_OP: \"-\" | /!(?!=)/ | \"~\" | /&(?!&)/\n"
+"NAME: /(?!(import|as|pub|const|struct|enum|type|interface|extend|pool|fn|ref|dyn|where|from|unsafe|if|else|while|for|in|by|rev|break|continue|return|switch|case|default|select|try|defer|true|false|none|some|ok|err|is|Self|void|auto|_)\\b)[A-Za-z_][A-Za-z0-9_]*/\n"
+"    | \"void\"\n"
+"NUMBER: /0x[0-9A-Fa-f_]+|0b[01_]+|[0-9][0-9_]*(\\.[0-9][0-9_]*)?/\n"
+"STRING: /\"(\\\\.|[^\"\\n])*\"/\n"
+"CHAR: /'(\\\\.|[^'\\n])'/\n"
+"COMMENT: /\\/\\/[^\\n]*/ | /\\/\\*(.|\\n)*?\\*\\//\n"
+"%import common.WS\n"
+"%ignore WS\n"
+"%ignore COMMENT\n"
+"```"

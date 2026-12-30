@@ -1,0 +1,14 @@
+import options as o;
+
+struct Queue<T, usize N> {
+    T[N] items;
+}
+
+usize room<T, usize N>(Queue<T, N> queue) {
+    return queue.items.len();
+}
+
+pub usize of_the_queue() {
+    Queue<u32, o.buffer_size> queue = {};
+    return room(queue);
+}

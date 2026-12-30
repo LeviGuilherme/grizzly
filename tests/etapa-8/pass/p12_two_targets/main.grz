@@ -1,0 +1,27 @@
+// One program for the computer and for the chips: each has the side and the
+// module of its own (Chapter 31).
+// target: host
+// expect-stdout:
+// screen: host
+// true 64
+import output: Output;
+import registers;
+import screen: Screen;
+import std.io;
+import std.target;
+
+void main() {
+    if (target.os == target.Os.None) {
+        registers.Lamp lamp = {};
+        beat(&lamp);
+        lamp.line(3);
+    } else {
+        Screen screen = {};
+        beat(&screen);
+        io.println("{} {}", target.endian == target.Endian.Little, target.pointer_bits);
+    }
+}
+
+void beat<O: Output>(ref O out) {
+    out.line(target.name);
+}

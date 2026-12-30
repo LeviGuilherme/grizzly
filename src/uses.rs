@@ -109,16 +109,7 @@ impl Walker<'_> {
     }
 
     fn item_name(&self, at: Span, item: ItemRef) {
-        let def = match item {
-            ItemRef::Fn(f) => Def::Fn(f),
-            ItemRef::Struct(s) => Def::Struct(s),
-            ItemRef::Enum(e) => Def::Enum(e),
-            ItemRef::Const(c) => Def::Const(c),
-            ItemRef::Range(r) => Def::Range(r),
-            ItemRef::Template(t) => Def::Template(t),
-            ItemRef::Iface(i) => Def::Iface(i),
-        };
-        record(at, def);
+        record(at, item.def());
     }
 
     /// `T` or `m.T`: a parameter of a template, or an item. Gives the item.
@@ -166,6 +157,13 @@ impl Walker<'_> {
         };
         self.module_name(m, alias);
         let Some(target) = self.target(alias) else {
+            let (package, options) = self.sigs.options_of(self.module);
+            let of_options =
+                self.sigs.modules[self.module].imports.get(alias) == Some(&Target::Options);
+            if let Some(k) = options.iter().position(|o| of_options && o.name == name) {
+                record(at, Def::Option(package, k));
+                return None;
+            }
             record(at, Def::InModule(self.module, alias.into(), name.into()));
             return None;
         };
@@ -369,6 +367,15 @@ impl Walker<'_> {
                         }
                     }
                 }
+            }
+            Item::Assert(e) => {
+                let before = self.toks.partition_point(|t| t.span.lo < e.span.lo);
+                let mut before = self.toks[..before].iter().rev();
+                let is = |t: &&Token| matches!(&t.tok, Tok::Ident(n) if n == "assert");
+                if let Some(word) = before.find(is) {
+                    record(word.span, Def::Language("assert".into()));
+                }
+                self.expr(e);
             }
             Item::Pool(p) => {
                 if let Some(i) = here(&p.name) {
@@ -590,6 +597,15 @@ impl Walker<'_> {
             ExprKind::Name(n) => {
                 self.named(None, n, 0, e.span);
             }
+            // `T.` with the cursor after it, in the length of a field.
+            ExprKind::Field(base, name, _) if crate::names::is_cursor(name) => {
+                let ExprKind::Name(n) = &base.kind else {
+                    return;
+                };
+                if let Some(k) = self.generics.iter().rposition(|(g, _)| g == n) {
+                    self.found(crate::cursor::Place::Type(Ty::Param(0, k)));
+                }
+            }
             ExprKind::Field(base, name, at) => {
                 let owner = match &base.kind {
                     ExprKind::Name(n) if self.target(n).is_some() => {
@@ -658,6 +674,12 @@ impl Walker<'_> {
                     self.constant(a, inner.as_ref());
                 }
             }
+            ExprKind::Generic(f, args) => {
+                self.constant(f, None);
+                for t in args {
+                    self.ty(t);
+                }
+            }
             _ => {}
         }
     }
@@ -668,13 +690,17 @@ impl Walker<'_> {
             InitItem::Named(n, ..) => Some(n.clone()),
             InitItem::Positional(_) => None,
         });
+        self.found(crate::cursor::Place::Field(ty.clone(), given.collect()));
+    }
+
+    fn found(&self, place: crate::cursor::Place) {
         crate::cursor::found(
             true,
             crate::cursor::Cursor {
                 module: self.module,
                 owner: None,
                 env: crate::sigs::Env::default(),
-                place: crate::cursor::Place::Field(ty.clone(), given.collect()),
+                place,
             },
         );
     }

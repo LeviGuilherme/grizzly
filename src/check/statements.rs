@@ -1,6 +1,7 @@
 //! The statements of a body: declarations, blocks, `if`, loops, `try` and `defer`.
 
 use super::*;
+use crate::evaluate::Value;
 
 /// Whether a list of statements returns on every path (FR-037).
 pub(super) fn returns(stmts: &[TStmt]) -> bool {
@@ -102,13 +103,10 @@ impl Checker<'_> {
             format!("{base}_{n}")
         };
         *n += 1;
-        crate::names::record(
-            span,
-            crate::names::Def::Local {
-                decl: span,
-                ty: ty.clone(),
-            },
-        );
+        if crate::names::is_on() {
+            let ty = ty.clone();
+            crate::names::record(span, crate::names::Def::Local { decl: span, ty });
+        }
         self.locals.push(Local {
             name: name.to_string(),
             ty,
@@ -119,6 +117,7 @@ impl Checker<'_> {
             span,
             pool: false,
             global: false,
+            part: None,
         });
         let id = self.locals.len() - 1;
         self.scopes
@@ -208,6 +207,13 @@ impl Checker<'_> {
     }
 
     pub(super) fn stmt(&mut self, s: &Stmt) -> Option<TStmt> {
+        let before = self.diags.list.len();
+        let t = self.stmt_of(s);
+        self.told_at_use(s, before);
+        t
+    }
+
+    fn stmt_of(&mut self, s: &Stmt) -> Option<TStmt> {
         Some(match s {
             Stmt::Let {
                 ty,
@@ -345,6 +351,9 @@ impl Checker<'_> {
                 TStmt::Assign(place, op.map(|o| (o, ArithMode::Checked)), v, *span)
             }
             Stmt::Expr(e) => {
+                if let Some(set) = self.set_part(e) {
+                    return self.stmt_of(&set);
+                }
                 let t = self.expr(e, None);
                 if t.ty != Ty::Void && !t.ty.is_error() {
                     self.unused(&t, e.span);
@@ -375,6 +384,9 @@ impl Checker<'_> {
                 body,
                 span,
             } => {
+                if let Some(all) = self.parts(iter, (var, *var_span), body, *span) {
+                    return Some(all);
+                }
                 let it = self.expr(iter, None);
                 if let Some(elem) = self.item_of(&it.ty) {
                     return self.for_items((var, *var_span), it, elem, body, *span);
@@ -505,14 +517,56 @@ impl Checker<'_> {
                 span,
             } => {
                 self.scopes.push(Vec::new());
-                let c = self.cond(cond);
-                let t = self.scoped_block(then);
+                let (c, late) = self.asking(|s| s.cond(cond));
+                match self.known(&c) {
+                    Some(Value::Bool(true)) => {
+                        self.keeps(then.span);
+                        let t = self.late(late, |s| s.scoped_block(then));
+                        self.scopes.pop();
+                        els.iter().for_each(|s| self.leaves_out_else(s));
+                        // `is some x` gives `x` its value where it runs.
+                        return Some(match binds(&c) {
+                            true => TStmt::If(c, t, Vec::new(), *span),
+                            false => TStmt::Block(t, *span),
+                        });
+                    }
+                    Some(Value::Bool(false)) => {
+                        self.leaves_out(then, &[]);
+                        self.scopes.pop();
+                        let e = match els.as_deref() {
+                            None => Vec::new(),
+                            Some(Stmt::Block(b)) => {
+                                self.keeps(b.span);
+                                self.late(late, |s| s.scoped_block(b))
+                            }
+                            Some(other) => {
+                                if let Stmt::If { span, .. } = other {
+                                    self.keeps(*span);
+                                }
+                                let e = self.late(late, |s| s.stmt(other));
+                                e.into_iter().collect()
+                            }
+                        };
+                        return Some(TStmt::Block(e, *span));
+                    }
+                    None if late && self.waits() => {
+                        self.where_it_is(cond, |s| s.waits_for_copy(then, &[]));
+                        self.scopes.pop();
+                        els.iter().for_each(|s| self.waits_for_copy_else(s));
+                        return Some(TStmt::Block(Vec::new(), *span));
+                    }
+                    _ => {}
+                }
+                let t = self.late(late, |s| s.scoped_block(then));
                 self.scopes.pop();
                 let e = match els {
                     None => Vec::new(),
                     Some(s) => match s.as_ref() {
-                        Stmt::Block(b) => self.scoped_block(b),
-                        other => self.stmt(other).into_iter().collect(),
+                        Stmt::Block(b) => self.late(late, |s| s.scoped_block(b)),
+                        other => {
+                            let e = self.late(late, |s| s.stmt(other));
+                            e.into_iter().collect()
+                        }
                     },
                 };
                 TStmt::If(c, t, e, *span)
@@ -905,7 +959,10 @@ impl Checker<'_> {
         let (returns, kw, reported) = (ctx.returns, ctx.kw, ctx.reported);
         let mut wrap = None;
         if returns {
-            let fname = self.sigs.fns[self.fn_id].name.clone();
+            let fname = match self.around() {
+                Some(f) => self.sigs.fns[f].name.clone(),
+                None => "a constant".into(),
+            };
             match self.ret.clone() {
                 Ty::Res(_, mine) if mine == err => {}
                 Ty::Res(_, mine) => {

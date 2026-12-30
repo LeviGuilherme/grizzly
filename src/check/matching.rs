@@ -5,6 +5,9 @@ use super::*;
 impl Checker<'_> {
     /// `x is pattern`. `allow` says whether the pattern may declare names.
     pub(super) fn is_expr(&mut self, x: &Expr, p: &Pattern, allow: bool, span: Span) -> TExpr {
+        if let Some(t) = self.type_is(x, p, span) {
+            return t;
+        }
         let v = self.expr(x, None);
         let before = self.locals.len();
         let pat = self.pattern(p, &v.ty);
@@ -241,11 +244,15 @@ impl Checker<'_> {
     /// `switch` (FR-006 to FR-008): checks every case, then which cases are
     /// never reached (`E0603`) and which value no case handles (`E0601`).
     pub(super) fn switch(&mut self, scrutinee: &Expr, cases: &[ast::Case], span: Span) -> TStmt {
-        let v = self.expr(scrutinee, None);
+        let (v, late) = self.asking(|c| c.expr(scrutinee, None));
         let ty = v.ty.clone();
+        // The value, when it is known: the first case it matches is the one
+        // that stays.
+        let known = self.known(&v);
+        let mut kept = None;
         let mut out: Vec<TCase> = Vec::new();
         let mut moved = false;
-        for c in cases {
+        for (at, c) in cases.iter().enumerate() {
             self.scopes.push(Vec::new());
             let before = self.locals.len();
             let pats: Vec<TPat> = if c.patterns.is_empty() {
@@ -272,7 +279,23 @@ impl Checker<'_> {
             {
                 moved = true;
             }
-            let body = self.block(&c.body, false);
+            let body = match &known {
+                Some(v) if kept.is_some() || !self.serves(&pats, v) => {
+                    self.leaves_out(&c.body, &c.patterns);
+                    Vec::new()
+                }
+                None if late && self.waits() => {
+                    self.waits_for_copy(&c.body, &c.patterns);
+                    Vec::new()
+                }
+                _ => {
+                    if known.is_some() {
+                        self.keeps(c.body.span);
+                        kept = Some(at);
+                    }
+                    self.late(late, |s| s.block(&c.body, false))
+                }
+            };
             self.scopes.pop();
             out.push(TCase {
                 pats,
@@ -383,6 +406,15 @@ impl Checker<'_> {
                 };
                 self.diags.push(d);
             }
+        }
+        if let Some(at) = kept {
+            let case = out.swap_remove(at);
+            let mut binds = Vec::new();
+            case.pats.iter().for_each(|p| p.binds(&mut binds));
+            if binds.is_empty() {
+                return TStmt::Block(case.body, span);
+            }
+            out = vec![case];
         }
         TStmt::Switch {
             scrutinee: v,

@@ -3,20 +3,211 @@
 //! and 31). The modules are read and checked as in any target; the uses are
 //! the names the checks recorded, so an import alone is no error.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
+use crate::ast::{ConstDecl, Item};
 use crate::diag::Diagnostic;
 use crate::modules::{Program, Target as Module, STD};
 use crate::names::Def;
 use crate::sigs::Sigs;
 use crate::span::{SourceMap, Span};
 use crate::target::Target;
+use crate::tast::{TExprKind, TFn};
 
 /// Whether the names must be recorded: the program may use what its target
-/// does not have.
+/// does not have, or leave out a module.
 pub fn may_use(program: &Program, target: Target) -> bool {
-    let hardware = |m: &crate::modules::LoadedModule| m.key == "std.hardware";
-    target.is_board() || program.modules.iter().any(hardware)
+    let chooses = |m: &crate::modules::LoadedModule| {
+        matches!(m.key.as_str(), "std.hardware" | "std.target" | "std.build")
+            || m.imports.iter().any(|(_, t, _)| *t == Module::Options)
+    };
+    target.is_board() || program.modules.iter().any(chooses)
+}
+
+/// Whether the names must be recorded after all: a condition known while
+/// compiling left out a side of one of several modules.
+pub fn may_leave(sigs: &Sigs, program: &Program) -> bool {
+    let own = || program.modules.iter().filter(|m| m.package != STD);
+    let sides = sigs.sides.borrow();
+    own().count() > 1 && sides.left.iter().any(|s| own().any(|m| m.file == s.file))
+}
+
+/// Whether an error is of the value of a constant, and not of how it is
+/// written.
+fn of_a_value(d: &Diagnostic) -> bool {
+    matches!(d.code, "E0214" | "E0901" | "E0902")
+}
+
+/// Whether the names must be recorded after all: a constant has no value,
+/// and only a side left out may use it.
+pub fn may_drop(sigs: &Sigs, program: &Program, diags: &[Diagnostic]) -> bool {
+    let sides = sigs.sides.borrow();
+    let of = |d: &Diagnostic| constants(program).any(|(_, c)| inside(d.span, c.value.span));
+    !sides.left.is_empty() && diags.iter().any(|d| of_a_value(d) && of(d))
+}
+
+/// The constants of the modules of the program.
+fn constants(program: &Program) -> impl Iterator<Item = (usize, &ConstDecl)> {
+    let modules = program.modules.iter().enumerate();
+    modules.flat_map(|(i, m)| {
+        m.ast.items.iter().filter_map(move |item| match item {
+            Item::Const(c) => Some((i, c)),
+            _ => None,
+        })
+    })
+}
+
+fn inside(at: Span, whole: Span) -> bool {
+    whole.file == at.file && whole.lo <= at.lo && at.hi <= whole.hi
+}
+
+/// Whether a place is in an `import`, which uses nothing by itself.
+fn imported(program: &Program, module: usize, at: Span) -> bool {
+    let mut imports = program.modules[module].ast.imports.iter();
+    imports.any(|i| i.span.lo <= at.lo && at.hi <= i.span.hi)
+}
+
+/// What the conditions known while compiling leave out of the program.
+#[derive(Default)]
+pub struct Left {
+    /// The sides that nothing keeps.
+    sides: Vec<Span>,
+    /// The modules that only those sides use.
+    pub modules: HashSet<usize>,
+    /// The constants that only those sides use, which are not computed.
+    constants: Vec<Span>,
+}
+
+impl Left {
+    /// The sides alone.
+    pub fn of(sigs: &Sigs) -> Left {
+        Left {
+            sides: sigs.sides.borrow().out(),
+            ..Left::default()
+        }
+    }
+
+    /// Whether a place is in one of the sides.
+    pub fn has(&self, at: Span) -> bool {
+        self.sides.iter().any(|s| inside(at, *s))
+    }
+
+    /// Whether an error stays: the ones of a module that leaves do, when they
+    /// are of its text or of its names.
+    pub fn keeps(&self, program: &Program, d: &Diagnostic) -> bool {
+        if of_a_value(d) && self.constants.iter().any(|c| inside(d.span, *c)) {
+            return false;
+        }
+        let of = |m: &usize| program.modules[*m].file == d.span.file;
+        d.code.starts_with("E00") || d.code.starts_with("E01") || !self.modules.iter().any(of)
+    }
+}
+
+/// Finds what is left out: the sides, and each module that they name and that
+/// no module of the program names out of them.
+pub fn left_out(sigs: &Sigs, program: &Program, names: &[(Span, Def)], fns: &[TFn]) -> Left {
+    let mut left = Left::of(sigs);
+    if left.sides.is_empty() {
+        return left;
+    }
+    let files: HashMap<_, _> = program
+        .modules
+        .iter()
+        .enumerate()
+        .map(|(i, m)| (m.file, i))
+        .collect();
+    // Which modules each one names, and whether out of the sides.
+    let mut uses: HashMap<(usize, usize), bool> = HashMap::new();
+    for (at, def) in names {
+        let Some(&from) = files.get(&at.file) else {
+            continue;
+        };
+        if imported(program, from, *at) {
+            continue;
+        }
+        let to = match def {
+            Def::Module(m, alias) => match sigs.modules[*m].imports.get(alias) {
+                Some(Module::Module(k)) => Some(*k),
+                _ => None,
+            },
+            def => owner(sigs, def),
+        };
+        if let Some(to) = to {
+            *uses.entry((from, to)).or_default() |= !left.has(*at);
+        }
+    }
+    // The entry, and what no module brings, as a file of tests.
+    let brought: HashSet<usize> = program
+        .modules
+        .iter()
+        .flat_map(|m| m.imports.iter())
+        .filter_map(|(_, to, _)| match to {
+            Module::Module(k) => Some(*k),
+            _ => None,
+        })
+        .collect();
+    let mut stays = HashSet::new();
+    let mut next: Vec<usize> = (0..program.modules.len())
+        .filter(|m| *m == program.entry || !brought.contains(m))
+        .collect();
+    while let Some(m) = next.pop() {
+        if !stays.insert(m) {
+            continue;
+        }
+        for (_, to, _) in &program.modules[m].imports {
+            if let Module::Module(k) = to {
+                if uses.get(&(m, *k)) != Some(&false) {
+                    next.push(*k);
+                }
+            }
+        }
+        // What the code reaches without a name, as a function given by an
+        // `extend`.
+        for f in fns.iter().filter(|f| sigs.fns[f.id].module == m) {
+            crate::tast::each_expr(&f.body, &mut |e| {
+                if let TExprKind::Call(to, _) | TExprKind::CallSwap(to, _) = &e.kind {
+                    next.push(sigs.fns[*to].module);
+                }
+            });
+        }
+    }
+    left.constants = unused(sigs, program, names, &left);
+    let own = |m: &usize| program.modules[*m].package != STD;
+    let all = 0..program.modules.len();
+    left.modules = all.filter(|m| !stays.contains(m) && own(m)).collect();
+    left
+}
+
+/// The constants with every use in a side left out, or in another of them.
+fn unused(sigs: &Sigs, program: &Program, names: &[(Span, Def)], left: &Left) -> Vec<Span> {
+    let mut uses: HashMap<Span, Vec<Span>> = HashMap::new();
+    for (at, def) in names {
+        let Def::Const(c) = def else {
+            continue;
+        };
+        let info = &sigs.consts[*c];
+        let mut from = program.modules.iter().enumerate();
+        let Some((from, _)) = from.find(|(_, m)| m.file == at.file) else {
+            continue;
+        };
+        if *at != info.span && !imported(program, from, *at) {
+            uses.entry(info.span).or_default().push(*at);
+        }
+    }
+    let mut out: Vec<Span> = Vec::new();
+    loop {
+        let before = out.len();
+        for (_, c) in constants(program) {
+            let gone = |at: &Span| left.has(*at) || out.iter().any(|o| inside(*at, *o));
+            let all = uses.get(&c.name_span).is_some_and(|u| u.iter().all(gone));
+            if all && !out.contains(&c.value.span) {
+                out.push(c.value.span);
+            }
+        }
+        if out.len() == before {
+            return out;
+        }
+    }
 }
 
 /// Why a module of the library does not exist for a target.
@@ -41,6 +232,7 @@ pub fn uses(
     sources: &SourceMap,
     names: &[(Span, Def)],
     target: Target,
+    left: &Left,
 ) -> Vec<Diagnostic> {
     let modules: HashMap<_, _> = program
         .modules
@@ -54,11 +246,10 @@ pub fn uses(
         let Some(&m) = modules.get(&at.file) else {
             continue;
         };
-        let imports = &program.modules[m].ast.imports;
-        if imports
-            .iter()
-            .any(|i| i.span.lo <= at.lo && at.hi <= i.span.hi)
-        {
+        if left.modules.contains(&m) || left.has(*at) {
+            continue;
+        }
+        if imported(program, m, *at) {
             continue;
         }
         let text = &sources.file(at.file).text;
@@ -76,7 +267,7 @@ pub fn uses(
                 Some(Module::StdIo) => "std.io".to_string(),
                 Some(Module::StdFs) => "std.fs".to_string(),
                 Some(Module::Module(k)) => sigs.modules[*k].key.clone(),
-                None => continue,
+                Some(Module::Options) | None => continue,
             },
             _ => {
                 let Some(owner) = owner(sigs, def) else {

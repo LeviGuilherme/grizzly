@@ -1,0 +1,36 @@
+// expect-error: E0901 @ 11
+// expect-error: E0901 @ 17
+// expect-error: E0901 @ 23
+// expect-error: E0901 @ 29
+// expect-error: E0901 @ 31
+// expect-errors: 5
+import std.fs;
+import std.io;
+import std.sync: Atomic;
+
+const u32 FROM_A_FILE = read_limit();
+u32 read_limit() {
+    fs.File file = try fs.open("limit.txt") else { return 0; }
+    return 10;
+}
+
+const u32 ON_THE_SCREEN = noisy(3);
+u32 noisy(u32 n) {
+    io.println("{n}");
+    return n;
+}
+
+const u32 FROM_THE_MODULE = count();
+Atomic<u32> hits = {};
+u32 count() {
+    return hits.get();
+}
+
+const u32 WITH_UNSAFE = outside();
+unsafe u32 raw() { return 1; }
+const u32 DEEP_INSIDE = noisy_twice(1);
+u32 noisy_twice(u32 n) { return noisy(n) + noisy(n); }
+u32 outside() { return unsafe raw(); }
+
+void main() {
+}

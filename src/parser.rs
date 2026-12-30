@@ -435,11 +435,14 @@ impl Parser<'_> {
         if is_ref {
             self.bump();
         }
+        let asserts = matches!(self.peek(), Tok::Ident(n) if n == "assert")
+            && self.peek_at(1) == &Tok::LParen;
         if !attrs.is_empty()
-            && !matches!(
-                self.peek(),
-                Tok::Void | Tok::Ident(_) | Tok::Struct | Tok::Ref
-            )
+            && (asserts
+                || !matches!(
+                    self.peek(),
+                    Tok::Void | Tok::Ident(_) | Tok::Struct | Tok::Ref
+                ))
         {
             for a in &attrs {
                 self.diags.push(
@@ -453,6 +456,19 @@ impl Parser<'_> {
             }
         }
         match self.peek() {
+            _ if asserts => {
+                let word = self.bump().span;
+                if is_pub {
+                    let msg = "an `assert` has no name for another module to use";
+                    self.diags
+                        .push(Diagnostic::new("E0002", word, msg).label("without `pub`"));
+                }
+                self.bump();
+                let condition = self.expr()?;
+                self.expect(Tok::RParen)?;
+                self.expect(Tok::Semi)?;
+                Ok(Item::Assert(condition))
+            }
             Tok::Struct => {
                 self.bump();
                 let (name, name_span) = self.ident("a struct name")?;
@@ -683,7 +699,12 @@ impl Parser<'_> {
         let mstart = self.span();
         let optional = mode != ParamMode::Value && self.eat(&Tok::Question);
         let ty = self.type_expr()?;
-        let (fname, span) = self.ident("a field name")?;
+        // With the cursor in the type, the name may not be written yet.
+        let named = matches!(self.peek(), Tok::Ident(_)) || !self.forgive;
+        let (fname, span) = match named {
+            true => self.ident("a field name")?,
+            false => (String::new(), self.prev_span()),
+        };
         // `ref T name(...)`: a function that returns a reference.
         let is_fn = matches!(self.peek(), Tok::LParen | Tok::Lt);
         if is_fn && mode != ParamMode::Value {
@@ -1028,10 +1049,15 @@ impl Parser<'_> {
             };
             return Ok((f, false));
         }
-        if self.peek() != &Tok::LBrace {
-            return Err(self.syntax_error("`{`"));
-        }
-        let body = self.block();
+        let body = match self.peek() {
+            Tok::LBrace => self.block(),
+            // With the cursor before it, the body may not be written yet.
+            _ if self.forgive => Block {
+                stmts: Vec::new(),
+                span: self.prev_span(),
+            },
+            _ => return Err(self.syntax_error("`{`")),
+        };
         Ok((
             FnDecl {
                 owner: None,
@@ -1360,6 +1386,7 @@ impl Parser<'_> {
             let mut end = name_span;
             let mut arg = None;
             let mut number = None;
+            let mut text = None;
             let mut names = Vec::new();
             let mut has_args = false;
             let mut cond = None;
@@ -1389,6 +1416,7 @@ impl Parser<'_> {
                     match &self.toks[first].tok {
                         Tok::Ident(n) => arg = Some((n.clone(), at)),
                         Tok::Int(n) => number = Some((*n, at)),
+                        Tok::Str(s) => text = String::from_utf8(s.clone()).ok(),
                         _ => {}
                     }
                 }
@@ -1398,6 +1426,7 @@ impl Parser<'_> {
                 name,
                 arg,
                 number,
+                text,
                 names,
                 has_args,
                 cond,
@@ -2581,9 +2610,9 @@ impl Parser<'_> {
             match self.peek() {
                 Tok::Lt
                     if matches!(e.kind, ExprKind::Name(_) | ExprKind::Field(..))
-                        && self
-                            .angle_args_end(0)
-                            .is_some_and(|end| self.peek_at(end) == &Tok::LParen) =>
+                        && self.angle_args_end(0).is_some_and(|end| {
+                            matches!(self.peek_at(end), Tok::LParen | Tok::Dot | Tok::Is)
+                        }) =>
                 {
                     let args = self.generic_args()?;
                     let span = e.span.to(self.prev_span());

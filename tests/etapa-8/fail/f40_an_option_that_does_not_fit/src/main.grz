@@ -1,0 +1,8 @@
+// expect-error: E0214 @ 7
+// expect-errors: 1
+
+import options;
+
+void main() {
+    u8 small = options.buffer_size;
+}

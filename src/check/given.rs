@@ -918,20 +918,32 @@ impl Checker<'_> {
                     },
                     None => (inside, Form::Plain),
                 };
+                i += close + 1;
+                let mut literal = false;
+                let v = if inside.is_empty() {
+                    holes += 1;
+                    let given = args.get(holes).map(|a| &a.kind);
+                    literal = matches!(given, Some(ExprKind::Str(_)));
+                    match positional.pop() {
+                        Some(v) => v,
+                        None => {
+                            bad = true;
+                            continue;
+                        }
+                    }
+                } else {
+                    self.format_path(&inside, hole, fspan)
+                };
+                // A text that the compiler gives, as `{T.name}`, is a part of
+                // the format.
+                if let (TExprKind::Str(s), false, Form::Plain) = (&v.kind, literal, form) {
+                    text.extend(s);
+                    continue;
+                }
                 if !text.is_empty() {
                     parts.push(FmtPart::Text(std::mem::take(&mut text)));
                 }
-                if inside.is_empty() {
-                    holes += 1;
-                    match positional.pop() {
-                        Some(v) => parts.push(FmtPart::Value(v, form)),
-                        None => bad = true,
-                    }
-                } else {
-                    let v = self.format_path(&inside, hole, fspan);
-                    parts.push(FmtPart::Value(v, form));
-                }
-                i += close + 1;
+                parts.push(FmtPart::Value(v, form));
                 continue;
             }
             text.push(c);
@@ -1123,6 +1135,18 @@ impl Checker<'_> {
         {
             let place = match before.strip_suffix('.') {
                 Some(base) => {
+                    let part = self.find_local(base).map(|id| &self.locals[id].part);
+                    if let Some(Some(p)) = part {
+                        return self.at_cursor(Place::Part(p.variant), hole);
+                    }
+                    let name = Expr {
+                        kind: ExprKind::Name(base.into()),
+                        span: hole,
+                        paren: false,
+                    };
+                    if let Some(ty) = self.type_named(&name).filter(|t| !t.is_error()) {
+                        return self.at_cursor(Place::Type(ty), hole);
+                    }
                     let b = self.format_path(base, hole, hole);
                     if b.ty.is_error() {
                         return b;
@@ -1133,10 +1157,31 @@ impl Checker<'_> {
             };
             return self.at_cursor(place, hole);
         }
-        let mut segs = path.split('.');
+        let mut segs = path.split('.').peekable();
         let first = segs.next().unwrap_or("");
         let mut end = first.len();
+        // `{T.name}` and `{field.name}`.
+        let of_type = segs.peek().and_then(|seg| {
+            let base = Expr {
+                kind: ExprKind::Name(first.into()),
+                span: at(0, end),
+                paren: false,
+            };
+            let own = at(end + 1, end + 1 + seg.len());
+            self.of_type(&base, seg, own, at(0, end + 1 + seg.len()))
+        });
+        if of_type.is_some() {
+            end += 1 + segs.next().map_or(0, str::len);
+        }
         let mut cur = match self.find_local(first) {
+            _ if of_type.is_some() => of_type.unwrap_or_else(|| error_expr(hole)),
+            Some(id) if self.locals[id].part.is_some() => {
+                let part = self.locals[id].part.clone();
+                return part.map_or_else(
+                    || error_expr(hole),
+                    |p| self.part_alone(first, &p, at(0, end)),
+                );
+            }
             Some(id) if exact => self.local_value(id, at(0, end)),
             Some(id) => {
                 let t = self.local_value(id, at(0, end));

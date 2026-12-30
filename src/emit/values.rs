@@ -219,14 +219,7 @@ pub(super) fn pat_binds(sigs: &Sigs, ty: &Ty, p: &TPat, v: &str, out: &mut Vec<(
 /// Whether a module constant is kept in memory (a struct, an array or a
 /// `str`) rather than written where it is used.
 pub(super) fn const_in_memory(sigs: &Sigs, c: usize) -> bool {
-    matches!(
-        sigs.consts[c].value,
-        ConstVal::Str(_)
-            | ConstVal::Zero
-            | ConstVal::Struct(_)
-            | ConstVal::Array(_)
-            | ConstVal::Fn(_)
-    )
+    sigs.consts[c].value.in_memory()
 }
 
 /// What goes before the C type of a module constant: in which memory it is.
@@ -275,6 +268,52 @@ pub(super) fn const_init(sigs: &Sigs, ty: &Ty, v: &ConstVal) -> String {
             let parts: Vec<String> = items.iter().map(|v| const_init(sigs, elem, v)).collect();
             format!("{{ {{ {} }} }}", parts.join(", "))
         }
+        (ConstVal::Slice(items), Ty::Slice(elem, _)) => {
+            let mut parts: Vec<String> = items.iter().map(|v| const_init(sigs, elem, v)).collect();
+            // The address of a slice that is there is never null.
+            if parts.is_empty() {
+                parts.push(zero_const(sigs, elem).unwrap_or_else(|| "{0}".into()));
+            }
+            let (t, n) = (c_type(sigs, elem), items.len());
+            format!("{{ ({t}[]){{ {} }}, {n} }}", parts.join(", "))
+        }
+        (ConstVal::Enum(i, data), Ty::Enum(e)) => {
+            let info = &sigs.enums[e.0];
+            let of = &info.variants[*i];
+            let tag = int_lit(info.tag_ty(), of.value);
+            if !info.has_data() {
+                return tag;
+            }
+            let parts: Vec<String> = of
+                .fields
+                .iter()
+                .zip(data)
+                .map(|(f, v)| format!(".{} = {}", c_ident(&f.name), const_init(sigs, &f.ty, v)))
+                .collect();
+            match parts.is_empty() {
+                true => format!("{{ .tag = {tag} }}"),
+                false => format!(
+                    "{{ .tag = {tag}, .as.{} = {{ {} }} }}",
+                    variant_c(&of.name),
+                    parts.join(", ")
+                ),
+            }
+        }
+        (ConstVal::Some(v), Ty::Opt(t)) => {
+            let value = const_init(sigs, t, v);
+            match t.is_slice() {
+                true => value,
+                false if is_handle(sigs, t) => format!("{{ .value = {value} }}"),
+                false => format!("{{ .some = true, .value = {value} }}"),
+            }
+        }
+        (ConstVal::Ok(Some(v)), Ty::Res(t, _)) => {
+            format!("{{ .as.ok = {} }}", const_init(sigs, t, v))
+        }
+        (ConstVal::Err(v), Ty::Res(_, e)) => {
+            format!("{{ .is_err = true, .as.err = {} }}", const_init(sigs, e, v))
+        }
+        (ConstVal::Ok(None) | ConstVal::None, _) => "{0}".into(),
         _ => zero_const(sigs, ty).unwrap_or_else(|| zero_init(ty)),
     }
 }
@@ -350,14 +389,14 @@ pub(super) fn has_c_eq(sigs: &Sigs, ty: &Ty) -> bool {
             return false;
         }
         match ty {
-            Ty::Fn(_) => false,
+            Ty::Fn(_) | Ty::Res(..) => false,
             Ty::Slice(t, _) | Ty::Array(t, _) | Ty::Opt(t) => walk(sigs, t, seen),
             // A type inside itself, through a slice, is looked at once.
             Ty::Struct(_) | Ty::Enum(_) if seen.contains(ty) => true,
             Ty::Struct(s) => {
                 seen.push(ty.clone());
                 let mut fields = sigs.structs[s.0].fields.iter();
-                own_eq(sigs, ty).is_some() || fields.all(|f| walk(sigs, &f.ty, seen))
+                sigs.own_eq(ty).is_some() || fields.all(|f| walk(sigs, &f.ty, seen))
             }
             Ty::Enum(e) => {
                 seen.push(ty.clone());
@@ -382,20 +421,6 @@ pub(super) fn text_parts(sigs: &Sigs, ty: &Ty, v: &str) -> Option<(String, Strin
     };
     let (d, c) = (c_ident(&info.fields[d].name), c_ident(&info.fields[c].name));
     Some((format!("{v}.{d}.{bytes}"), format!("{v}.{c}")))
-}
-
-/// The `eq` a struct declares, or an `extend` gives it, for `Eq`.
-pub(super) fn own_eq(sigs: &Sigs, ty: &Ty) -> Option<usize> {
-    let eq = crate::ifaces::core_id(crate::ifaces::Core::Eq);
-    let declared = match ty {
-        Ty::Struct(s) => sigs.structs[s.0].ifaces.iter().any(|d| d.iface == eq),
-        _ => false,
-    } || sigs.extends.iter().any(|x| x.ty == *ty && x.iface == eq);
-    if !declared {
-        return None;
-    }
-    let f = sigs.method_of(ty, "eq")?;
-    (sigs.fns[f].params.len() == 2 && sigs.fns[f].unmet.is_none()).then_some(f)
 }
 
 /// The hash of the value `v` of type `ty`, as a C expression.

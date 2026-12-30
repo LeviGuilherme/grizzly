@@ -22,11 +22,13 @@ use toolchain::{CCompiler, Origin};
 const USAGE: &str = "\
 usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
                          [--format json] [--watch] [--target <name>]
+                         [--option <name>=<value>]
        grizzly build [file.grz | folder] --stacks
        grizzly run [file.grz | folder] [argument]... [-- <argument>...]
        grizzly run [file.grz | folder] --port <name>
        grizzly check [file.grz | folder] --traps | --unsafe
        grizzly check [file.grz | folder] --docs [--deny-warnings]
+       grizzly check [folder] [--all-targets] [--all-options]
        grizzly fix [file.grz | folder] [--dry-run]
        grizzly doc [folder] [--list] [--open]
        grizzly test [file.grz | folder] [text] [--list] [--release]
@@ -58,7 +60,9 @@ commands:
            where it can still stop with a trap; --unsafe lists each unsafe
            of the program and of its dependencies; --docs warns about public
            items without documentation (W0001), an error with
-           --deny-warnings
+           --deny-warnings; --all-targets checks once for each target of
+           grizzly.toml, and --all-options with the options as they are and
+           then with each boolean one changed alone
   doc      write the pages of the package's documentation, from its ///
            comments, into build/doc; --list prints the public interface
            instead, --open opens the pages
@@ -104,6 +108,9 @@ a folder dependency is written.
 grizzly.toml: host, which is the computer, esp32s3 or atmega328p, the chip of
 the Arduino Uno. The tests always run on the computer.
 
+--option gives a value to an option of the package, declared under [options]
+in grizzly.toml; it may be written many times, and goes with test too.
+
 --release compiles the C with optimization; every check stays on. Without it,
 the C is not optimized, so a debugger stops on every Grizzly line.
 
@@ -115,6 +122,8 @@ to it.
 
 /// `--format json` (research.md R1 of `specs/020-diagnostics-and-tools`).
 static JSON: AtomicBool = AtomicBool::new(false);
+/// Whether the first line of the JSON was written.
+static STARTED: AtomicBool = AtomicBool::new(false);
 static ERRORS: AtomicUsize = AtomicUsize::new(0);
 static WARNINGS: AtomicUsize = AtomicUsize::new(0);
 /// Off only to count, for `check --traps`, the checks the proofs remove.
@@ -234,11 +243,32 @@ fn run_program(exe: &Path, args: &[OsString]) -> i32 {
 /// The whole command: reads the arguments of the process, runs what they
 /// say and gives the exit code.
 pub fn main() -> i32 {
-    let code = match Args::split(std::env::args_os().skip(1).collect()) {
-        Ok(a) => run(&a),
-        Err(msg) => usage_error(&msg),
+    let args = match Args::split(std::env::args_os().skip(1).collect()) {
+        Ok(a) => a,
+        Err(msg) => {
+            let code = usage_error(&msg);
+            return crate::out::finish(code);
+        }
     };
-    crate::out::finish(code)
+    // A thread of its own makes every request of memory slower on Linux, so
+    // only a program with calls deep inside one another pays for it. The ones
+    // that go on for long, or change files, do not start again, and Windows
+    // gives the first thread a small stack.
+    let first = args.own.first().map(String::as_str);
+    let long = matches!(first, Some("lsp" | "fix")) || args.own.iter().any(|a| a == "--watch");
+    let code = match cfg!(windows) || long {
+        true => None,
+        false => crate::evaluate::unless_deep(|| run(&args)),
+    };
+    crate::out::finish(code.unwrap_or_else(|| {
+        match crate::evaluate::with_room(move || run(&args)) {
+            Ok(code) => code,
+            Err(why) => {
+                errln!("error: {why}");
+                101
+            }
+        }
+    }))
 }
 
 /// The arguments of the command, apart from those of the program that
@@ -294,8 +324,9 @@ impl Args {
 }
 
 /// The options followed by a value.
-const VALUED: [&str; 9] = [
+const VALUED: [&str; 10] = [
     "-o",
+    "--option",
     "--target",
     "--port",
     "--format",
@@ -326,10 +357,13 @@ fn run(all: &Args) -> i32 {
     if !json_mode() {
         return run_command(&args, &all.program);
     }
-    emit_json(&Json::obj([
-        ("kind", Json::str("start")),
-        ("version", Json::int(1)),
-    ]));
+    // The command may have started before, on a small stack.
+    if !STARTED.swap(true, Ordering::Relaxed) {
+        emit_json(&Json::obj([
+            ("kind", Json::str("start")),
+            ("version", Json::int(1)),
+        ]));
+    }
     let code = run_command(&args, &all.program);
     emit_json(&Json::obj([
         ("kind", Json::str("end")),
@@ -381,6 +415,8 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     let mut orders: Option<Orders> = None;
     let mut target: Option<Target> = None;
     let mut port: Option<String> = None;
+    let mut options: Vec<(&str, &str)> = Vec::new();
+    let mut every = Every::default();
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
@@ -396,6 +432,12 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
                 }
                 None => return usage_error("`--target` needs the name of a target"),
             },
+            "--option" => match it.next().and_then(|o| o.split_once('=')) {
+                Some(o) => options.push(o),
+                None => return usage_error("`--option` needs a name and a value, as `log=true`"),
+            },
+            "--all-targets" => every.target = true,
+            "--all-options" => every.option = true,
             "--port" => match it.next() {
                 Some(p) => port = Some(p.clone()),
                 None => return usage_error("`--port` needs the serial port of the board"),
@@ -463,6 +505,20 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     if target.is_some() && !matches!(command.as_str(), "build" | "run" | "check" | "emit-c") {
         return usage_error("`--target` goes with build, run, check and emit-c");
     }
+    if !options.is_empty()
+        && !matches!(
+            command.as_str(),
+            "build" | "run" | "check" | "emit-c" | "test"
+        )
+    {
+        return usage_error("`--option` goes with build, run, check, emit-c and test");
+    }
+    if (every.target || every.option) && command != "check" {
+        return usage_error("`--all-targets` and `--all-options` go with `check`");
+    }
+    if every.target && target.is_some() {
+        return usage_error("`--all-targets` and `--target` are used one at a time");
+    }
     if port.is_some() && command != "run" {
         return usage_error("`--port` goes with `run`");
     }
@@ -529,11 +585,46 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     } else {
         Graph::plain(input.parent().unwrap_or(Path::new("")))
     };
+    for (name, value) in options {
+        if let Err(msg) = graph.set_option(name, value) {
+            return usage_error(&msg);
+        }
+    }
+    let targets = graph
+        .root()
+        .project
+        .as_ref()
+        .map_or(&[][..], |p| &p.targets);
+    if let Some(t) = target.filter(|t| !targets.is_empty() && !targets.contains(t)) {
+        let names: Vec<String> = targets.iter().map(|t| format!("`{}`", t.name())).collect();
+        return usage_error(&format!(
+            "`{}` is not in the `targets` of this package: they are {}",
+            t.name(),
+            names.join(", ")
+        ));
+    }
+    if every.target || every.option {
+        return check_every(args, &graph, target, every);
+    }
+    // The tests of a package that is only for a chip run on this computer
+    // with what the chip uses.
+    let tests_of_a_chip = command == "test"
+        && match targets {
+            [] => graph.target.is_board(),
+            all => !all.contains(&Target::Host),
+        };
     // The tests run on this computer (rule 2 of `specs/037-boards`).
     graph.target = match command.as_str() {
         "test" => Target::Host,
         _ => target.unwrap_or(graph.target),
     };
+    if !tests_of_a_chip {
+        let mut diags = Diags::default();
+        graph.check_targets(&mut diags);
+        if !diags.is_empty() {
+            return report(&diags, &sources, &input);
+        }
+    }
     if graph.target.is_board() && command == "run" && !program.is_empty() {
         let name = graph.target.name();
         return usage_error(&format!(
@@ -576,6 +667,10 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
         mode
     };
     let for_tests = command == "test" || library;
+    crate::target::set_build(crate::target::Build {
+        release,
+        test: mode == Mode::Test,
+    });
     modules::DOC_TESTS.store(command == "test", Ordering::Relaxed);
     modules::INTEGRATION_TESTS.store(command == "test", Ordering::Relaxed);
     if traps {
@@ -720,6 +815,140 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     }
 }
 
+/// What `grizzly check` goes over: each target of the package, each of its
+/// boolean options, or both.
+#[derive(Clone, Copy, Default)]
+struct Every {
+    target: bool,
+    option: bool,
+}
+
+/// `check --all-targets` and `--all-options` (Chapters 31 and 32): the same
+/// command once for each target, with the options as they are and then with
+/// each boolean one changed alone. Each check is a process of its own, as
+/// many at a time as the machine has threads, and what they say comes in
+/// order.
+fn check_every(args: &[String], graph: &Graph, target: Option<Target>, every: Every) -> i32 {
+    let rest: Vec<&String> = args
+        .iter()
+        .filter(|a| *a != "--all-targets" && *a != "--all-options")
+        .collect();
+    let project = graph.root().project.as_ref();
+    let mut targets = project.map_or(Vec::new(), |p| p.targets.clone());
+    if !every.target || targets.is_empty() {
+        targets = vec![target.unwrap_or(graph.target)];
+    }
+    let mut changes = vec![None];
+    if every.option {
+        for o in &graph.root().options {
+            if let project::OptionValue::Bool(b) = o.value {
+                changes.push(Some(format!("{}={}", o.name, !b)));
+            }
+        }
+    }
+    let mut checks = Vec::new();
+    for t in &targets {
+        for change in &changes {
+            checks.push((*t, change.as_deref()));
+        }
+    }
+    let exe = match std::env::current_exe() {
+        Ok(e) => e,
+        Err(e) => {
+            error_line(&format!("cannot run a check: {e}"));
+            return 1;
+        }
+    };
+    let check = |(t, change): &(Target, Option<&str>)| {
+        let mut c = Command::new(&exe);
+        c.args(&rest);
+        if target.is_none() {
+            c.args(["--target", t.name()]);
+        }
+        if let Some(o) = change {
+            c.args(["--option", o]);
+        }
+        if json_mode() {
+            c.args(["--format", "json"]);
+        }
+        c.output()
+    };
+    let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
+    let mut code = 0;
+    for some in checks.chunks(threads) {
+        let done: Vec<_> = std::thread::scope(|s| {
+            let running: Vec<_> = some.iter().map(|c| s.spawn(|| check(c))).collect();
+            running.into_iter().map(|r| r.join()).collect()
+        });
+        for ((t, change), out) in some.iter().zip(done) {
+            let out = match out {
+                Ok(Ok(out)) => out,
+                Ok(Err(e)) => {
+                    error_line(&format!("cannot run a check: {e}"));
+                    return 1;
+                }
+                Err(_) => return 1,
+            };
+            let passed = out.status.success();
+            if !passed {
+                code = 1;
+            }
+            told_of_one(*t, *change, passed, every, &out);
+        }
+    }
+    code
+}
+
+/// What one check of `check_every` said, after a line with its target and
+/// the option that it changed.
+fn told_of_one(
+    target: Target,
+    change: Option<&str>,
+    passed: bool,
+    every: Every,
+    out: &std::process::Output,
+) {
+    let said = String::from_utf8_lossy(&out.stderr);
+    if json_mode() {
+        out!("{}", String::from_utf8_lossy(&out.stdout));
+        for line in said.lines() {
+            // The whole output has one start and one end.
+            if line.starts_with(r#"{"kind":"start""#) || line.starts_with(r#"{"kind":"end""#) {
+                continue;
+            }
+            if line.contains(r#""severity":"error""#) {
+                ERRORS.fetch_add(1, Ordering::Relaxed);
+            } else if line.contains(r#""severity":"warning""#) {
+                WARNINGS.fetch_add(1, Ordering::Relaxed);
+            }
+            errln!("{line}");
+        }
+        let mut members = vec![
+            ("kind".to_string(), Json::str("checked")),
+            ("target".to_string(), Json::str(target.name())),
+            ("ok".to_string(), Json::Bool(passed)),
+        ];
+        if let Some(o) = change {
+            members.push(("option".to_string(), Json::str(o)));
+        }
+        emit_json(&Json::Obj(members));
+        return;
+    }
+    let mut name = Vec::new();
+    if every.target {
+        name.push(target.name());
+    }
+    match change {
+        Some(o) => name.push(o),
+        None if !every.target => name.push("the default options"),
+        None => {}
+    }
+    let end = if passed { " ok" } else { "" };
+    outln!("{} ...{end}", name.join(", "));
+    out!("{}", String::from_utf8_lossy(&out.stdout));
+    err!("{said}");
+}
+
 /// The arguments that are not options, nor the values of options.
 fn positional(args: &[String]) -> Vec<String> {
     let mut out = Vec::new();
@@ -776,7 +1005,7 @@ fn fix_command(entry: &Path, graph: &Graph, for_tests: bool, dry_run: bool) -> i
     let mut fixes = 0;
     let mut dropped = Vec::new();
     for _ in 0..10 {
-        let mut sources = SourceMap::default();
+        let mut sources = graph.files.clone();
         let diags = match compile(entry, graph, &mut sources, Mode::Check, for_tests) {
             Ok(_) => break,
             Err(Failure::Diagnostics(d)) => d,
@@ -853,7 +1082,7 @@ fn fix_command(entry: &Path, graph: &Graph, for_tests: bool, dry_run: bool) -> i
 /// names of the program recorded for the server (an empty list when it
 /// checks).
 pub(crate) fn check_for_server(entry: &Path, graph: &Graph) -> (SourceMap, Diags) {
-    let mut sources = SourceMap::default();
+    let mut sources = graph.files.clone();
     crate::names::start();
     // The tests are checked too, as `grizzly test` checks them.
     let diags = match compile(entry, graph, &mut sources, Mode::Check, true) {
@@ -867,7 +1096,7 @@ pub(crate) fn check_for_server(entry: &Path, graph: &Graph) -> (SourceMap, Diags
 /// The check of a completion: one of the files has [`crate::names::CURSOR`]
 /// where the person writes.
 pub(crate) fn check_at_cursor(entry: &Path, graph: &Graph) -> crate::lsp::Index {
-    let mut sources = SourceMap::default();
+    let mut sources = graph.files.clone();
     crate::names::start_at_cursor();
     // Its errors are of a text the person did not write.
     let _ = compile(entry, graph, &mut sources, Mode::Check, true);
@@ -888,7 +1117,7 @@ enum DocWhat {
 /// `grizzly doc` and `grizzly check --docs` (Chapters 33 and 34): the program
 /// is checked first, then its modules are read again for their comments.
 fn doc_command(entry: &Path, graph: &Graph, for_tests: bool, what: DocWhat) -> i32 {
-    let mut sources = SourceMap::default();
+    let mut sources = graph.files.clone();
     match compile(entry, graph, &mut sources, Mode::Check, for_tests) {
         Ok(_) => {}
         Err(Failure::Diagnostics(d)) => return report(&d, &sources, entry),
@@ -897,7 +1126,7 @@ fn doc_command(entry: &Path, graph: &Graph, for_tests: bool, what: DocWhat) -> i
             return 1;
         }
     }
-    let mut sources = SourceMap::default();
+    let mut sources = graph.files.clone();
     let mut diags = Diags::default();
     let prog = match modules::load_package(entry, graph, &mut sources, &mut diags) {
         Ok(p) => p,
@@ -1095,7 +1324,7 @@ fn list_traps(entry: &Path, graph: &Graph, sources: &mut SourceMap, for_tests: b
             return 1;
         }
     };
-    let mut unproven = SourceMap::default();
+    let mut unproven = graph.files.clone();
     let all = places(false, &mut unproven).map_or(left.len(), |s| s.len());
     let proven = all.saturating_sub(left.len());
     let text_of = |s: &crate::traps::Site| {
@@ -1145,7 +1374,7 @@ fn list_traps(entry: &Path, graph: &Graph, sources: &mut SourceMap, for_tests: b
 /// `grizzly check --unsafe` (Chapter 30): every `unsafe` of the program and
 /// of its dependencies. The ones of the standard library are the language's.
 fn list_unsafe(entry: &Path, graph: &Graph, for_tests: bool) -> i32 {
-    let mut sources = SourceMap::default();
+    let mut sources = graph.files.clone();
     match compile(entry, graph, &mut sources, Mode::Check, for_tests) {
         Ok(_) => {}
         Err(Failure::Diagnostics(d)) => return report(&d, &sources, entry),
@@ -1154,7 +1383,7 @@ fn list_unsafe(entry: &Path, graph: &Graph, for_tests: bool) -> i32 {
             return 1;
         }
     }
-    let mut sources = SourceMap::default();
+    let mut sources = graph.files.clone();
     let prog = match modules::load_package(entry, graph, &mut sources, &mut Diags::default()) {
         Ok(p) => p,
         Err(msg) => {
@@ -1461,25 +1690,32 @@ fn compile_saving(
     let mut load_diags = Diags::default();
     let program =
         modules::load_package(entry, graph, sources, &mut load_diags).map_err(Failure::Io)?;
-    let absent = crate::absent::may_use(&program, graph.target);
+    let mut absent = crate::absent::may_use(&program, graph.target);
     let served = crate::names::is_on();
     if absent && !served {
-        crate::names::start();
+        crate::names::start_for_checks();
     }
     // Rounds: each one finds the uses of templates the one before did not
     // make yet, until a round finds none (research.md R1).
     let mut known = sigs::Known::default();
     let mut rounds = 0;
+    let const_steps = graph
+        .root()
+        .project
+        .as_ref()
+        .map_or(project::CONST_STEPS, |p| p.const_steps);
     let (mut rising, mut last) = (0, 0);
-    let (table, mut fns, mut diags) = loop {
-        rounds += 1;
+    let (mut table, mut fns, mut diags) = loop {
         // The names of the language server come from the last round.
         crate::names::clear();
         crate::cursor::clear();
         let mut diags = Diags::default();
         let table = sigs::collect(&program, &known, &mut diags, for_tests);
-        let (fns, body_diags) = check::check_program(&table, &program, sources);
-        diags.extend(body_diags);
+        let checked = check::check_program(&table, &program, sources);
+        let fns = checked.fns;
+        diags.extend(checked.diags);
+        let answers =
+            crate::evaluate::answer(&table, &fns, &checked.questions, const_steps, sources);
         let new: Vec<(sigs::InstKey, crate::span::Span)> = table
             .requests
             .borrow()
@@ -1487,7 +1723,15 @@ fn compile_saving(
             .filter(|(k, _)| !known.instances.contains(k))
             .cloned()
             .collect();
-        let more = !new.is_empty() || table.counted_more(&known);
+        // The format of a `T!E` is another in a program with a supervised
+        // group, and a closure whose bytes are counted may have grown.
+        let supervised = crate::depth::supervised(&table, &fns);
+        let other = supervised != known.supervised;
+        // A round that only gives values never comes back.
+        rounds += usize::from(!answers.news);
+        let other = other || table.counted_more(&known);
+        rounds += usize::from(answers.news && other);
+        let more = !new.is_empty() || answers.news || other;
         // A template that uses itself twice, each time with something new,
         // doubles what is made at each level: it stops long before the last.
         rising = if new.len() > last { rising + 1 } else { 0 };
@@ -1512,6 +1756,16 @@ fn compile_saving(
                     ),
                 ));
             }
+            if diags.is_empty() {
+                diags.list.extend(answers.open);
+            }
+            diags.list.extend(crate::evaluate::asserts(
+                &table,
+                &fns,
+                &checked.asserts,
+                const_steps,
+                sources,
+            ));
             // A `Closure<F, auto>` with nothing to count, as in two functions
             // that give what the other one does.
             if diags.is_empty() {
@@ -1527,15 +1781,35 @@ fn compile_saving(
                     );
                 }
             }
+            if !absent
+                && !served
+                && (crate::absent::may_leave(&table, &program)
+                    || crate::absent::may_drop(&table, &program, &diags.list))
+            {
+                absent = true;
+                crate::names::start_for_checks();
+                continue;
+            }
             break (table, fns, diags);
         }
         table.found(&mut known);
+        let kept = std::rc::Rc::make_mut(&mut known.answers);
+        kept.extend(answers.list);
+        if other {
+            known.supervised = supervised;
+            kept.clear();
+        }
     };
+    let mut left = crate::absent::Left::of(&table);
     if absent {
         crate::uses::note(&table, &program, sources);
         let names = crate::names::list();
-        let uses = crate::absent::uses(&table, &program, sources, &names, graph.target);
+        left = crate::absent::left_out(&table, &program, &names, &fns);
+        diags.list.retain(|d| left.keeps(&program, d));
+        fns.retain(|f| !left.modules.contains(&table.fns[f.id].module));
+        let uses = crate::absent::uses(&table, &program, sources, &names, graph.target, &left);
         diags.list.extend(uses);
+        table.left_out = left.modules.clone();
         if !served {
             let _ = crate::names::take();
         }
@@ -1558,7 +1832,7 @@ fn compile_saving(
         package.project.as_ref().is_none_or(|p| p.is_unsafe)
     };
     diags.extend(crate::signed::check(
-        &table, &program, &fns, sources, &allows, others,
+        &table, &program, &fns, sources, &allows, others, &left,
     ));
     // A result nobody uses (`E0210`) leaves the types right, so the rules of
     // ownership still run and their errors come in the same report
@@ -2356,9 +2630,10 @@ fn build_package(
     // Another C compiler builds again.
     let cc = toolchain::find().map_or(String::new(), |cc| cc.cmd.join(" "));
     let how = format!(
-        "release={release} cflags={} cc={cc} target={}",
+        "release={release} cflags={} cc={cc} target={} options={}",
         std::env::var("GRIZZLY_CFLAGS").unwrap_or_default(),
         target.name(),
+        graph.options_text(),
     );
     let print = cache::fingerprint(graph, &how);
     let whole = !target.is_board() || boards::for_the_board(target, &out).is_file();
@@ -2411,7 +2686,7 @@ fn build_cached(
         // what follows refuses them.
         let _ = std::fs::remove_file(out);
     }
-    let done = built.fresh && out.is_file();
+    let done = built.fresh && out.is_file() && cache::own_program(dir);
     let mut sizes = None;
     if show || made.stacks.packed {
         let measured = measured(&cc, made, release, dir, &built.units)?;

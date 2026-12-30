@@ -1,0 +1,26 @@
+//! What a type is, for a function that serves every type (`import std.types;`,
+//! Chapter 32).
+
+/// What `T.kind` and `field.kind` give.
+pub enum Kind {
+    Bool,
+    /// Every integer, and a type with a range.
+    Int,
+    /// `f32` and `f64`.
+    Float,
+    Rune,
+    /// `str`, and `Text` of `std.text`.
+    Text,
+    Struct,
+    Enum,
+    Array,
+    Slice,
+    /// `T?`.
+    Optional,
+    /// `T!E`.
+    Result,
+    /// A function, a closure or a `Closure` of `std.closure`.
+    Fn,
+    /// What the list does not name, as a reference to an interface.
+    Other,
+}

@@ -1,0 +1,25 @@
+// expect-error: E0903 @ 18
+// expect-error: E0903 @ 19
+// expect-error: E0903 @ 20
+// expect-error: E0903 @ 21
+// expect-error: E0903 @ 22
+// expect-error: E0903 @ 23
+// expect-errors: 6
+struct Header { u8 kind; u32 length; }
+struct Pair<A, B> { A a; B b; }
+
+enum Mode { Off, On }
+
+const Mode START = Mode.On;
+const u32[3] PRESETS = {};
+
+u32 half(u32 n) { return n / 2; }
+
+assert(Header.size == 5);
+assert(START == Mode.Off);
+assert(PRESETS.len() == 4 || PRESETS.len() == 5);
+assert(true && half(7) == PRESETS.len() + 1);
+assert(Pair<u8, u16>.align > 2);
+assert(!(Header.align == 4));
+
+void main() {}

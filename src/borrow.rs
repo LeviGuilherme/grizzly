@@ -137,6 +137,7 @@ fn with_pools(sigs: &Sigs, fns: &[TFn], changes: &Changes) -> Option<Vec<TFn>> {
                     span: sigs.structs[s.0].span,
                     pool: true,
                     global: false,
+                    part: None,
                 });
             }
         }

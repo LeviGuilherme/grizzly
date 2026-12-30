@@ -1,0 +1,51 @@
+// `assert(condition);` outside the functions is checked while compiling, and
+// leaves nothing in the program (Chapter 32).
+// target: host
+// expect-stdout:
+// ready
+import std.io;
+
+struct Header { u8 kind; u32 length; }
+
+enum Mode { Off, Slow, Fast }
+
+const usize MAX_PAYLOAD = 56;
+const usize BUFFER_SIZE = 64;
+const u32[3] PRESETS = { 1, 20, 300 };
+const str NAME = "grizzly";
+
+assert(PRESETS.len() == 3);
+assert(BUFFER_SIZE >= Header.size + MAX_PAYLOAD);
+assert(Header.size == 8 && Header.align == u32.align);
+assert(rising(PRESETS));
+assert(NAME.len() < 8 && next(Mode.Off) == Mode.Slow);
+assert(find(20) is some && find(4) is none);
+
+bool rising(const u32[] values) {
+    for (i in 1..values.len()) {
+        if (values[i - 1] >= values[i]) {
+            return false;
+        }
+    }
+    return true;
+}
+
+Mode next(Mode m) {
+    if (m == Mode.Off) {
+        return Mode.Slow;
+    }
+    return Mode.Fast;
+}
+
+usize? find(u32 value) {
+    for (i in 0..PRESETS.len()) {
+        if (PRESETS[i] == value) {
+            return i;
+        }
+    }
+    return none;
+}
+
+void main() {
+    io.println("ready");
+}

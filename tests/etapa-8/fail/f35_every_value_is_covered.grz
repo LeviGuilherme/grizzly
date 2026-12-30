@@ -1,0 +1,11 @@
+// expect-error: E0601 @ 6
+// expect-errors: 1
+import std.target;
+
+void main() {
+    switch (target.os) {
+        case target.Os.Linux: return;
+        case target.Os.Windows: return;
+        case target.Os.MacOs: return;
+    }
+}

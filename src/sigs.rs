@@ -2,6 +2,7 @@
 //! of every module with their types. It is the only global phase; the table
 //! is immutable afterwards and is all that checking a function body sees.
 
+mod asks;
 mod consts;
 mod declarations;
 mod given;
@@ -21,6 +22,8 @@ use crate::modules::{is_std, plain_name, Program, Target};
 use crate::span::{FileId, Span};
 use crate::types::{EnumId, FnTy, IntTy, RangeId, StructId, Ty, View};
 
+pub use asks::{Answer, Ask, AskKey, OUTSIDE};
+pub use consts::depends;
 use consts::*;
 use declarations::*;
 pub use given::{named_iface, Named};
@@ -60,6 +63,8 @@ fn io_writer() -> StructInfo {
             cell: false,
             promise: None,
             at: None,
+            label: None,
+            skip: false,
         }],
         c_name: "grz_io_Writer".into(),
         fns: HashMap::new(),
@@ -118,7 +123,9 @@ pub type InstKey = (usize, Vec<GenArg>);
 /// the value of a constant.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum ClosureKey {
-    Written(Span, Option<usize>),
+    /// The numbers are the copies of the `for`s written out around it
+    /// (Chapter 32).
+    Written(Span, Option<usize>, Vec<u32>),
     /// A function given by its name to a template.
     Named(usize),
 }
@@ -138,6 +145,11 @@ pub struct Known {
     /// The interfaces with arguments, in the order of their numbers, which
     /// the types of the instances may name.
     ifaces: Vec<(usize, Vec<GenArg>)>,
+    /// The values that functions gave.
+    pub answers: std::rc::Rc<HashMap<AskKey, Answer>>,
+    /// Whether the program makes a supervised group, which the format of a
+    /// `T!E` depends on.
+    pub supervised: bool,
 }
 
 /// A closure in the value of a module constant, checked with the bodies.
@@ -146,6 +158,22 @@ pub struct ConstClosure {
     pub e: ast::Expr,
     pub sig: FnTy,
     pub id: usize,
+}
+
+/// The sides of each `if` and `switch` whose condition is known while
+/// compiling, by where they are written. A template may keep a side in one
+/// copy and leave it out in another.
+#[derive(Default)]
+pub struct Sides {
+    pub kept: std::collections::HashSet<Span>,
+    pub left: std::collections::HashSet<Span>,
+}
+
+impl Sides {
+    /// The ones that no part of the program keeps.
+    pub fn out(&self) -> Vec<Span> {
+        self.left.difference(&self.kept).copied().collect()
+    }
 }
 
 pub struct Sigs {
@@ -171,8 +199,21 @@ pub struct Sigs {
     /// The numbers of the closures, by what each one is.
     pub closures: RefCell<HashMap<ClosureKey, usize>>,
     pub const_closures: Vec<ConstClosure>,
+    /// The values that functions give while compiling, and what the rounds
+    /// before found of them.
+    pub asks: RefCell<Vec<Ask>>,
+    pub answers: std::rc::Rc<HashMap<AskKey, Answer>>,
+    /// Whether the program makes a supervised group.
+    pub supervised: bool,
+    /// The types whose size or alignment the program uses, and where.
+    pub measured: RefCell<Vec<(Ty, Span)>>,
     /// What was counted for the `Closure<F, auto>` of the results.
     pub autos: RefCell<Autos>,
+    /// The sides that a condition known while compiling chose from.
+    pub sides: RefCell<Sides>,
+    /// The modules that only sides left out use: nothing of them is in the
+    /// program.
+    pub left_out: std::collections::HashSet<usize>,
     /// The parameters of templates that are `Copy` in the function being
     /// checked, by its own `where` (see [`Sigs::enter`]).
     pub copies: RefCell<Vec<(usize, usize)>>,
@@ -183,6 +224,8 @@ pub struct Sigs {
     pub fns: Table<FnInfo>,
     pub consts: Vec<ConstInfo>,
     pub entry: usize,
+    /// The options of each package.
+    pub options: Vec<Vec<crate::project::PackageOption>>,
     /// The file the types of the pools come from ([`crate::pools`]).
     pub pool_file: Option<crate::span::FileId>,
     /// The type of the values of each pool, where the program wrote it.
@@ -208,10 +251,16 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
         missed: Cell::new(0),
         closures: RefCell::new(HashMap::new()),
         const_closures: Vec::new(),
+        asks: RefCell::new(Vec::new()),
+        answers: known.answers.clone(),
+        supervised: known.supervised,
+        measured: RefCell::new(Vec::new()),
         autos: RefCell::new(Autos {
             counted: known.autos.clone(),
             missing: Vec::new(),
         }),
+        sides: RefCell::new(Sides::default()),
+        left_out: Default::default(),
         copies: RefCell::new(Vec::new()),
         modules: Vec::new(),
         structs: vec![io_writer()].into(),
@@ -220,6 +269,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
         fns: Table::default(),
         consts: Vec::new(),
         entry: prog.entry,
+        options: prog.options.clone(),
         pool_file: prog.pool_file,
         pool_values: crate::pools::values(prog.modules.iter().map(|m| &m.ast)),
         main_fn: None,
@@ -243,7 +293,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                 ast::Item::Const(c) => (&c.name, c.name_span),
                 ast::Item::Range(r) => (&r.name, r.name_span),
                 ast::Item::Interface(i) => (&i.name, i.name_span),
-                ast::Item::Extend(_) | ast::Item::Pool(_) => continue,
+                ast::Item::Extend(_) | ast::Item::Pool(_) | ast::Item::Assert(_) => continue,
             };
             // A method with parameters of its own shares its name with none
             // of the others.
@@ -488,7 +538,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                     });
                     ItemRef::Iface(sigs.ifaces.len() - 1)
                 }
-                ast::Item::Extend(_) | ast::Item::Pool(_) => continue,
+                ast::Item::Extend(_) | ast::Item::Pool(_) | ast::Item::Assert(_) => continue,
                 ast::Item::Const(c) => {
                     sigs.consts.push(ConstInfo {
                         module: mi,
@@ -497,6 +547,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                         span: c.name_span,
                         ty: Ty::Error,
                         value: ConstVal::Error,
+                        waits: false,
                         global: c.global,
                     });
                     ItemRef::Const(sigs.consts.len() - 1)
@@ -522,6 +573,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
             package: m.package,
             c_prefix: m.c_prefix.clone(),
             items,
+            options: m.imports.iter().any(|(_, t, _)| *t == Target::Options),
             imports: m.imports.iter().map(|(a, t, _)| (a.clone(), *t)).collect(),
             named: m
                 .ast
@@ -678,6 +730,10 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
     for (t, args) in &known.instances {
         if !sigs.inst_index.contains_key(&(*t, args.clone())) && *t < sigs.templates.len() {
             make_instance(&mut sigs, prog, *t, args.clone(), false);
+            let asked = known.asked.get(&(*t, args.clone())).copied();
+            if let Some(i) = sigs.instances.last_mut() {
+                i.asked = asked;
+            }
         }
     }
     // The interfaces: the functions each requires, the bounds of the
@@ -836,7 +892,8 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                 ast::Item::Range(_)
                 | ast::Item::Interface(_)
                 | ast::Item::Extend(_)
-                | ast::Item::Pool(_) => {}
+                | ast::Item::Pool(_)
+                | ast::Item::Assert(_) => {}
 
                 ast::Item::Const(c) => {
                     let Some(ItemRef::Const(id)) = sigs.lookup(mi, &c.name) else {

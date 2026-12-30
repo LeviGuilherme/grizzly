@@ -1,0 +1,25 @@
+// `dump` of Chapter 32: a `for` over the fields of a type is written out.
+// expect-stdout:
+// Reading
+//   place = sala
+//   value = 21
+//   valid = true
+import std.io;
+
+void main() {
+    Reading reading = { .place = "sala", .value = 21, .valid = true };
+    dump(reading);
+}
+
+struct Reading {
+    str place;
+    i32 value;
+    bool valid;
+}
+
+void dump<T>(const ref T value) {
+    io.println("{T.name}");
+    for (field in T.fields) {
+        io.println("  {field.name} = {}", value.get(field));
+    }
+}

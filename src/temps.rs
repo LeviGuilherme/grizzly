@@ -152,6 +152,7 @@ impl Keeper<'_> {
             span: e.span,
             pool: false,
             global: false,
+            part: None,
         });
         self.held.push(id);
         let value = std::mem::replace(

@@ -1,0 +1,7 @@
+// expect-error: E0102 @ 4
+// expect-errors: 1
+
+import options;
+
+void main() {
+}

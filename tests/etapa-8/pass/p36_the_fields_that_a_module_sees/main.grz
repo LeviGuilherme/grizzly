@@ -1,0 +1,34 @@
+// Outside the module of a type, `T.fields` has only its public fields, and
+// the place that counts is where it is written (Chapter 32).
+// expect-stdout:
+// 1 2 1 2
+// a 5
+// 7 0
+import inner;
+import std.io;
+
+usize count<T>() {
+    return T.fields.len();
+}
+
+usize marked<T>() {
+    if (T is inner.Marked) {
+        return inner.seven();
+    }
+    return 0;
+}
+
+void main() {
+    io.println(
+        "{} {} {} {}",
+        count<inner.Hidden>(),
+        inner.count<inner.Hidden>(),
+        inner.Hidden.fields.len(),
+        inner.own()
+    );
+    inner.Hidden hidden = inner.make();
+    for (field in inner.Hidden.fields) {
+        io.println("{field.name} {}", hidden.get(field));
+    }
+    io.println("{} {}", marked<inner.Hidden>(), marked<u8>());
+}

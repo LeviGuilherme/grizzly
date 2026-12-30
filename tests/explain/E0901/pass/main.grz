@@ -1,0 +1,11 @@
+import std.io;
+
+const u32 LIMIT = limit();
+
+u32 limit() {
+    return 100;
+}
+
+void main() {
+    io.println("{LIMIT}");
+}

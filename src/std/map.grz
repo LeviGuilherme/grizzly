@@ -125,6 +125,16 @@ pub struct Map<K, V, usize N> : Zero where N > 0, K: Eq + Hash {
         map.slots[hole] = 0;
     }
 
+    // Finds the place of every key again. A constant has the places that the
+    // compiler found, with a secret that is not the one of the program.
+    void rehash(ref Self map) {
+        map.slots = {};
+        for (i in 0..map.count) {
+            usize at = map.slot(map.entries[i].key);
+            map.slots[at] = u32(i + 1);
+        }
+    }
+
     pub usize len(const ref Self map) {
         return map.count;
     }

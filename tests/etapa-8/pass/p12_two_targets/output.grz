@@ -1,0 +1,3 @@
+pub interface Output {
+    void line(ref Self out, str text);
+}

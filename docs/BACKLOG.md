@@ -6,6 +6,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
+### BUG-079: i64(-9223372036854775808.0) ends in the trap convert
+- **Severity**: low
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-30, review of plan 038
+- **Plan**: -
+- **Description**: The number is the smallest an i64 holds, and it is exact in an f64, so the conversion should give it. The test in src/rt/grz_rt.h is v > MIN - 1.0, and for 64 bits MIN - 1.0 is MIN again. The same for isize, and for i32 from an f32 to check. src/evaluate/numbers.rs (from_float) follows the runtime and changes with it.
+
 ## Features
 
 ### FEAT-041: unsafe and std.hardware
@@ -23,14 +31,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-10
 - **Plan**: -
 - **Description**: import c, .bind.toml and @export.
-
-### FEAT-043: Compile-time functions and type reflection
-- **Priority**: medium
-- **Epic**: EPIC-008
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: Compile-time functions and type reflection. To design in Chapter 32: attributes on fields that reflection can read, such as the name a field takes in JSON or a field to leave out.
 
 ### FEAT-044: Build options, forbid and check --traps
 - **Priority**: medium
@@ -834,6 +834,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-30, writing the section on checked of Chapter 12 (ADJ-034)
 - **Plan**: -
 - **Description**: i32.min / -1 does not fit in an i32, and it is trap div everywhere, also inside checked, wrap and sat (seen running the three). specs/001-nucleo decided it for wrap and sat, before checked was specified; tests/etapa-1/trap/t03_div_overflow keeps the plain case. The book says otherwise: Chapter 4 says that a calculation that does not fit is a trap except inside wrap or sat, Chapter 12 that checked gives none when the result does not fit, and the tables of Chapter 12 and Appendix C say that trap div is a division by zero. The owner decides between two ways. (a) The operation follows its word: checked gives none, wrap gives the smallest value and sat the largest, only a zero divisor stays trap div inside them, and outside them the case stays a trap, div or overflow, to be chosen too. (b) The behaviour stays, and the book states the exception in Chapters 4 and 12 and Appendix C. Recommended: (a), because the result exists and only does not fit, which is what the three words are for; it changes the language, so it starts in the book, with cases in pass/ and trap/.
+
+### ADJ-036: The translations say conference where the book says check
+- **Priority**: low
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-30, v0.8.0, plan 2 of stage 8
+- **Plan**: -
+- **Description**: The machine translation gives conference, conférence and conferencia for conferência, which in the book is a check of the compiler or of the program. It is in about 30 paragraphs of each language. Correct them, and add the word to docs/po/fixes.toml so that new text comes right.
 
 ## Epics
 
@@ -2790,6 +2798,22 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Closed**: 2026-12-30, Chapter 12 rewritten in Portuguese, English, French and Spanish
 - **Description**: The section on defer showed one example and put its rules in a sentence, and checked had no explanation in the chapter that Chapter 27 sends the reader to. defer gets a first program with its output, the three ways out of the example, and its rules: the block and not the function, only when reached, last scheduled first, the whole statement at the end, the value of a return before it, and no way out of the block. checked gets its own section: a program, a table beside wrap and sat, and what it does and does not cover. The behaviour of the language does not change.
 
+### BUG-075: A build without --release keeps the program that --release built
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-30, review of the build's cache while making the options, 2026-12-30
+- **Plan**: -
+- **Closed**: 2026-12-30, tests/packages.rs a_build_after_a_release_build_makes_its_own_program
+- **Description**: In a package, grizzly build, then grizzly build --release, then grizzly build again left the optimized program in build/: each profile has its own cache, found its own objects up to date and did not look at whose program was in the place. grizzly run then ran the optimized one, and a debugger did not stop on every line. No check is lost, because every profile keeps them all. The cache now also keeps which build left its program there.
+
+### BUG-076: A constant takes a checked calculation as if it could not be none
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-30, the comparison of the two times, stage 8
+- **Plan**: -
+- **Closed**: 2026-12-30, tests/etapa-8/fail/f61_a_checked_constant.grz
+- **Description**: const u32 A = checked(1 + 2); was accepted, though checked gives a u32?, and the constant had the value or, when it did not fit, gave the error of a literal; const u32? A = checked(5); was refused. The value of a constant with checked is now checked as in a function: the first is E0602 and the second is right.
+
 ### IMP-110: push checks that a position fits after grow made room for it
 - **Priority**: medium
 - **Status**: done
@@ -2797,6 +2821,31 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_a_function_of_the_library_says_what_holds_when_it_returns
 - **Closed**: 2026-12-30, perf/library-guarantee: @after in the library, Fact::Room in bounds, ADR-0068
 - **Description**: Measured on 2026-12-29 on list_ops, which takes 1.21 to 1.26 times the C version on every hosted processor (0.157 s against 0.129 s on an AMD EPYC 9V74, 0.138 s against 0.111 s on an Intel Xeon 8573C) and is ahead of Rust (0.183 s and 0.165 s). By parts, on an Intel Xeon, the best of 15: the loop that fills the list takes 0.14 s against 0.08 s in C; reading every position and taking ten values from the middle cost the same or less than in C. In List.push, after grow the store to data[count] checks that count is inside data, since nothing tells the compiler that grow leaves room: two comparisons for each value where C has one, and the loop takes two cycles for each value instead of one. Three ways of writing push in the library were tried, with no change to the language: the common path first with its own return (the fill goes to 0.12 s and the read that follows loses its unrolling, 0.19 s against 0.15 s for fill and read); a second test after grow that returns OutOfMemory, with which the compiler proves the position and emits no check (0.205 s, the C compiler lays the loop out worse); grow called on a copy of the list in the generated C (no change, the list is in registers already). Each depends on how the C compiler arranges the loop. A way that does not: a function says what holds when it returns (after grow(need), data.len() >= need), and the compiler takes it as a proven fact at the call. That is a change to the language, which starts in the book and is the owner's to decide. Not started.
+
+### BUG-077: The number of a Closure with a value that ends does not count the mark of the value
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-30, the calculation of sizes, stage 8
+- **Plan**: -
+- **Closed**: 2026-12-30, tests/etapa-8/fail/f66_a_closure_with_what_ends.grz
+- **Description**: A struct with drop has a mark that says whether it is still there, and the bytes that a closure carries were counted without it: Closure<void fn(), 4> with a Guard of one u32 was accepted by the compiler and stopped in the C compiler, by an assertion about the size. The size of every type is now calculated in one place, with the mark, and it is E0215 with the number to write.
+
+### BUG-078: A struct with a field T!E does not compile
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-30, the cases of T.size, stage 8
+- **Plan**: -
+- **Closed**: 2026-12-30, tests/etapa-8/pass/p29_the_size_of_a_result.grz
+- **Description**: struct Reading { u32!Fault value; } passed every check and stopped in the C compiler: the function that compares two values was written for it, with == between two C structs. No program could compare them, so the function is not written.
+
+### FEAT-043: Compile-time functions and type reflection
+- **Priority**: medium
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_at_compile_time
+- **Closed**: 2026-12-30, plan grizzly_at_compile_time
+- **Description**: Compile-time functions and type reflection. To design in Chapter 32: attributes on fields that reflection can read, such as the name a field takes in JSON or a field to leave out.
 
 ### IMP-112: replace searches the text once
 - **Priority**: medium

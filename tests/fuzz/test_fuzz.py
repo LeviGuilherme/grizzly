@@ -15,6 +15,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import both_times  # noqa: E402
 import drops  # noqa: E402
 import owners  # noqa: E402
 import fuzz  # noqa: E402
@@ -232,6 +233,49 @@ class Owners(unittest.TestCase):
         result = owners.fuzz(10, 1, reduce_seconds=0)
         self.assertGreater(result["lines"], 100)
         self.assertEqual(result["findings"], [])
+
+
+
+# The compiler, with another program in the place of the one to build.
+OTHER = r"""#!/usr/bin/env python3
+import subprocess, sys
+exe, change = {exe!r}, {change!r}
+if sys.argv[1] == "build":
+    text = open(sys.argv[2]).read()
+    open(sys.argv[2], "w").write(text.replace(*change))
+sys.exit(subprocess.run([exe] + sys.argv[1:]).returncode)
+"""
+
+
+class BothTimes(unittest.TestCase):
+    """The functions that run in the compiler and in the program."""
+
+    def other(self, *change):
+        work = tempfile.mkdtemp(prefix="grizzly-both-test-")
+        self.addCleanup(shutil.rmtree, work, ignore_errors=True)
+        exe = os.path.join(work, "grizzly")
+        with open(exe, "w", encoding="utf-8") as f:
+            f.write(OTHER.format(exe=fuzz.grizzly_path(), change=change))
+        os.chmod(exe, os.stat(exe).st_mode | stat.S_IXUSR)
+        return exe
+
+    @unittest.skipUnless(os.path.exists(fuzz.grizzly_path()), "needs cargo build")
+    def test_both_give_the_same(self):
+        result = both_times.fuzz(200, 1)
+        self.assertGreater(result["traps"], 5)
+        self.assertEqual(result["findings"], [])
+
+    @unittest.skipUnless(os.path.exists(fuzz.grizzly_path()) and os.name != "nt", "needs cargo build")
+    def test_another_value_is_found(self):
+        # The constants keep what the compiler gave, as they are written.
+        exe = self.other("main(const str[] args) {\n", "main(const str[] args) {\n    io.println(\"run0 1 2\");\n")
+        self.assertIn("1 in the compiler and 2 in the program", "\n".join(both_times.batch(1, exe, 20)[3]))
+
+    @unittest.skipUnless(os.path.exists(fuzz.grizzly_path()) and os.name != "nt", "needs cargo build")
+    def test_another_trap_is_found(self):
+        exe = self.other("struct Point {", "\n\nstruct Point {")
+        found = "\n".join(both_times.batch(1, exe, 60)[3])
+        self.assertRegex(found, r"at line \d+ in the compiler, and \(")
 
 
 if __name__ == "__main__":

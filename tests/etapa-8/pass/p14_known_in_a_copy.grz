@@ -1,0 +1,40 @@
+// What a copy of a template knows of its arguments chooses a side for that
+// copy alone (Chapter 32).
+// expect-stdout:
+// nothing
+// 3 of 4
+// first
+// no first
+import std.io;
+
+struct Ring<T, usize N> {
+    T[N + 1] items;
+    usize used;
+
+    void show(const ref Self ring) {
+        if (N == 0) {
+            io.println("nothing");
+            return;
+        }
+        if (N > 0) {
+            io.println("{} of {}", ring.used, N);
+        }
+    }
+}
+
+void choose<bool FIRST>() {
+    if (FIRST) {
+        io.println("first");
+    } else {
+        io.println("no first");
+    }
+}
+
+void main() {
+    Ring<u8, 0> none_of_it = {};
+    Ring<u8, 4> some_of_it = { .used = 3 };
+    none_of_it.show();
+    some_of_it.show();
+    choose<true>();
+    choose<false>();
+}

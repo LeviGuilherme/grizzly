@@ -123,6 +123,16 @@ pub(super) fn test_info(
                     .label("this stage accepts only `@test` and `@trap`"),
                 );
             }
+            "named" | "skip" => {
+                diags.push(
+                    Diagnostic::new(
+                        "E0217",
+                        a.span,
+                        format!("`@{}` is not allowed here", a.name),
+                    )
+                    .label("it goes before a field of a struct"),
+                );
+            }
             other => {
                 diags.push(
                     Diagnostic::new("E0217", a.span, format!("`@{other}` is not an attribute"))
@@ -644,6 +654,8 @@ pub(super) fn enum_variants(
                 cell: false,
                 promise: None,
                 at: None,
+                label: None,
+                skip: false,
             });
         }
         let mut value = next;
@@ -861,7 +873,39 @@ pub(super) fn field_info(
     let mut cell = false;
     let mut promised = None;
     let mut at = None;
+    let mut label = None;
+    let mut skip = false;
     for a in &f.attrs {
+        if a.name == "named" {
+            match &a.text {
+                Some(text) if label.is_none() => label = Some(text.clone()),
+                Some(_) => diags.push(
+                    Diagnostic::new("E0217", a.span, "a field has one name for the outside")
+                        .label("a second `@named`"),
+                ),
+                None => diags.push(
+                    Diagnostic::new("E0217", a.span, "`@named` takes a text")
+                        .label("no text here")
+                        .help("write the name, as in `@named(\"temp_c\")`"),
+                ),
+            }
+            continue;
+        }
+        if a.name == "skip" {
+            if skip || a.has_args {
+                diags.push(
+                    Diagnostic::new("E0217", a.span, "`@skip` is written once, by itself").label(
+                        if skip {
+                            "a second `@skip`"
+                        } else {
+                            "takes nothing"
+                        },
+                    ),
+                );
+            }
+            skip = true;
+            continue;
+        }
         if a.name == "at" {
             match a.number {
                 Some((n, span)) if at.is_none() && f.mode == ParamMode::Value => {
@@ -905,7 +949,7 @@ pub(super) fn field_info(
                 a.span,
                 format!("`@{}` is not allowed here", a.name),
             )
-            .label("a field takes only `@at`, `@pure` and `@changes`"),
+            .label("a field takes only `@at`, `@named`, `@skip`, `@pure` and `@changes`"),
         );
     }
     FieldInfo {
@@ -916,6 +960,24 @@ pub(super) fn field_info(
         cell,
         promise: promised,
         at,
+        label: label.map(String::into_boxed_str),
+        skip,
+    }
+}
+
+/// `E0217` for two fields with the same name for the outside.
+pub(super) fn check_labels(fields: &[FieldInfo], diags: &mut Diags) {
+    for (i, f) in fields.iter().enumerate() {
+        let own = f.shown();
+        let same = fields[..i].iter().find(|o| o.shown() == own);
+        // The same name twice is an error of its own.
+        if let Some(o) = same.filter(|o| o.name != f.name) {
+            let msg = format!(
+                "`{}` and `{}` have the same name for the outside",
+                o.name, f.name
+            );
+            diags.push(Diagnostic::new("E0217", f.span, msg).label(format!("`{own}` too")));
+        }
     }
 }
 
@@ -1092,6 +1154,7 @@ pub(super) fn struct_attrs(
     diags: &mut Diags,
 ) -> StructAttrs {
     let mut out = StructAttrs::default();
+    check_labels(fields, diags);
     let std = crate::modules::is_std(&sigs.modules[module].key);
     for a in &sd.attrs {
         let found = |n: &str| fields.iter().position(|f| f.name == n);

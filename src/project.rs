@@ -115,7 +115,72 @@ pub struct Dep {
     /// The key in `[dependencies]`.
     pub span: Span,
     pub source: Source,
+    /// `options = { ... }`: the values it asks for (Chapter 32).
+    pub options: Vec<PackageOption>,
 }
+
+/// The value of an option of a package, which is also its type.
+#[derive(Debug, Clone, PartialEq)]
+pub enum OptionValue {
+    Bool(bool),
+    Int(i64),
+    Text(String),
+}
+
+impl OptionValue {
+    fn of(kind: &Kind) -> Option<OptionValue> {
+        Some(match kind {
+            Kind::Bool(b) => OptionValue::Bool(*b),
+            Kind::Int(n) => OptionValue::Int(*n),
+            Kind::Str(s) => OptionValue::Text(s.clone()),
+            Kind::Array(_) | Kind::Table(_) => return None,
+        })
+    }
+
+    /// The value written in a command, for an option whose default is this.
+    pub fn read(&self, text: &str) -> Option<OptionValue> {
+        Some(match self {
+            OptionValue::Bool(_) => OptionValue::Bool(text.parse().ok()?),
+            OptionValue::Int(_) => OptionValue::Int(text.replace('_', "").parse().ok()?),
+            OptionValue::Text(_) => OptionValue::Text(text.into()),
+        })
+    }
+
+    /// The name of its type, for messages.
+    pub fn what(&self) -> &'static str {
+        match self {
+            OptionValue::Bool(_) => "`true` or `false`",
+            OptionValue::Int(_) => "an integer",
+            OptionValue::Text(_) => "a text",
+        }
+    }
+
+    pub fn same_type(&self, other: &OptionValue) -> bool {
+        std::mem::discriminant(self) == std::mem::discriminant(other)
+    }
+}
+
+impl std::fmt::Display for OptionValue {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            OptionValue::Bool(b) => write!(f, "{b}"),
+            OptionValue::Int(n) => write!(f, "{n}"),
+            OptionValue::Text(s) => write!(f, "{}", toml::quote(s)),
+        }
+    }
+}
+
+/// An option of a package, with where its name and its value are written.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PackageOption {
+    pub name: String,
+    pub span: Span,
+    pub value: OptionValue,
+    pub value_span: Span,
+}
+
+/// The names that `import` already gives something else.
+pub const RESERVED: [&str; 2] = ["std", "options"];
 
 /// A project file, read and checked.
 #[derive(Debug)]
@@ -127,11 +192,23 @@ pub struct Project {
     pub version: Version,
     pub deps: Vec<Dep>,
     pub mirror: Option<String>,
-    /// `target` in `[build]`: what it is compiled for (Chapter 29).
+    /// `target`, or the first of `targets`, in `[build]`: what it is compiled
+    /// for (Chapter 29).
     pub target: Target,
+    /// `targets`: every one it is made for (Chapter 31); empty when the file
+    /// does not say.
+    pub targets: Vec<Target>,
+    /// `const_steps`, in `[build]`: how many steps the value of a constant
+    /// may take (Chapter 32).
+    pub const_steps: u64,
+    /// `[options]`, with the default values (Chapter 32).
+    pub options: Vec<PackageOption>,
     /// `unsafe = true`: the package may have the word (Chapter 30).
     pub is_unsafe: bool,
 }
+
+/// How many steps a constant takes at most, unless the project file says it.
+pub const CONST_STEPS: u64 = 10_000_000;
 
 impl Project {
     fn empty(root: &Path, file: FileId) -> Project {
@@ -147,6 +224,9 @@ impl Project {
             deps: Vec::new(),
             mirror: None,
             target: Target::Host,
+            targets: Vec::new(),
+            const_steps: CONST_STEPS,
+            options: Vec::new(),
             is_unsafe: false,
         }
     }
@@ -182,7 +262,7 @@ pub fn read(
     if !path.is_file() {
         return Ok(None);
     }
-    let text = std::fs::read_to_string(&path)
+    let text = crate::span::read_source(&path)
         .map_err(|e| format!("cannot read `{}`: {e}", path.display()))?;
     let file = sources.add(display, text.clone());
     let before = diags.list.len();
@@ -299,8 +379,8 @@ fn check_tables(root: &Path, file: FileId, doc: &Doc, diags: &mut Diags) -> Proj
                 }
                 p.mirror = url;
             }
-            "build" => p.target = build(t, diags),
-            "options" => later(diags, t.span, "`[options]`"),
+            "build" => build(&mut p, t, diags),
+            "options" => p.options = options(&t.entries, diags),
             name => err(
                 diags,
                 t.span,
@@ -318,7 +398,7 @@ fn check_tables(root: &Path, file: FileId, doc: &Doc, diags: &mut Diags) -> Proj
             "name" => {
                 name = true;
                 if let Some(s) = string(diags, e) {
-                    if !valid_name(s) || s == "std" {
+                    if !valid_name(s) || RESERVED.contains(&s) {
                         err(
                             diags,
                             e.value.span,
@@ -379,25 +459,71 @@ fn check_tables(root: &Path, file: FileId, doc: &Doc, diags: &mut Diags) -> Proj
 }
 
 /// `[build]`: what the program is compiled for (Chapter 29).
-fn build(t: &crate::toml::Table, diags: &mut Diags) -> Target {
-    let mut target = Target::Host;
+fn build(p: &mut Project, t: &crate::toml::Table, diags: &mut Diags) {
+    fn target(name: &str, span: Span, diags: &mut Diags) -> Option<Target> {
+        let found = Target::from_name(name);
+        if found.is_none() {
+            let names = Target::names();
+            err(
+                diags,
+                span,
+                format!("`{name}` is not a target: it is {names}"),
+            );
+        }
+        found
+    }
+    let mut one = None;
     for e in &t.entries {
         match e.key.as_str() {
             "target" => {
                 let Some(name) = string(diags, e) else {
                     continue;
                 };
-                match Target::from_name(name) {
-                    Some(t) => target = t,
-                    None => err(
-                        diags,
-                        e.value.span,
-                        format!("`{name}` is not a target: it is {}", Target::names()),
+                one = Some(e.key_span);
+                if let Some(t) = target(name, e.value.span, diags) {
+                    p.target = t;
+                }
+            }
+            "const_steps" => match &e.value.kind {
+                Kind::Int(n) if *n > 0 => p.const_steps = n.unsigned_abs(),
+                k => err(
+                    diags,
+                    e.value.span,
+                    format!(
+                        "`const_steps` is a number of steps above 0, not {}",
+                        k.what()
                     ),
+                ),
+            },
+            "targets" => {
+                let Kind::Array(list) = &e.value.kind else {
+                    let msg = format!(
+                        "`targets` is a list of names, as `[\"host\", \"esp32s3\"]`, not {}",
+                        e.value.kind.what()
+                    );
+                    err(diags, e.value.span, msg);
+                    continue;
+                };
+                if list.is_empty() {
+                    err(diags, e.value.span, "`targets` names at least one target");
+                }
+                for v in list {
+                    let Kind::Str(name) = &v.kind else {
+                        let msg = format!("a target is a string, not {}", v.kind.what());
+                        err(diags, v.span, msg);
+                        continue;
+                    };
+                    match target(name, v.span, diags) {
+                        Some(t) if p.targets.contains(&t) => {
+                            err(diags, v.span, format!("`{name}` is in the list twice"));
+                        }
+                        Some(t) => p.targets.push(t),
+                        None => {}
+                    }
                 }
             }
             // At the table, as when none of its fields was read.
-            "targets" | "c_sources" => later(diags, t.span, &format!("`{}`", e.key)),
+            "c_sources" => later(diags, t.span, &format!("`{}`", e.key)),
             k => err(
                 diags,
                 e.key_span,
@@ -405,12 +531,57 @@ fn build(t: &crate::toml::Table, diags: &mut Diags) -> Target {
             ),
         }
     }
-    target
+    if let (Some(at), Some(first)) = (one, p.targets.first()) {
+        let msg = "a package has `target` or `targets`, and not both";
+        diags.push(Diagnostic::new("E0306", at, msg).help(format!(
+            "the first of `targets`, `{}`, is the one a command uses on its own",
+            first.name()
+        )));
+    }
+    if let Some(first) = p.targets.first() {
+        p.target = *first;
+    }
+}
+
+/// The names and the values of `[options]`, or of the `options` of a
+/// dependency.
+fn options(entries: &[Entry], diags: &mut Diags) -> Vec<PackageOption> {
+    let mut out: Vec<PackageOption> = Vec::new();
+    for e in entries {
+        let word = |c: char| c.is_ascii_alphanumeric() || c == '_';
+        let name = !e.key.is_empty()
+            && !e.key.starts_with(|c: char| c.is_ascii_digit())
+            && e.key.chars().all(word);
+        if !name {
+            let msg = format!(
+                "`{}` cannot be the name of an option: the program writes it after `options.`",
+                e.key
+            );
+            err(diags, e.key_span, msg);
+            continue;
+        }
+        match OptionValue::of(&e.value.kind) {
+            Some(value) => out.push(PackageOption {
+                name: e.key.clone(),
+                span: e.key_span,
+                value,
+                value_span: e.value.span,
+            }),
+            None => {
+                let msg = format!(
+                    "an option is a boolean, an integer or a string, not {}",
+                    e.value.kind.what()
+                );
+                err(diags, e.value.span, msg);
+            }
+        }
+    }
+    out
 }
 
 fn dependencies(p: &mut Project, entries: &[Entry], diags: &mut Diags) {
     for e in entries {
-        if !valid_name(&e.key) || e.key == "std" {
+        if !valid_name(&e.key) || RESERVED.contains(&e.key.as_str()) {
             err(
                 diags,
                 e.key_span,
@@ -431,16 +602,24 @@ fn dependencies(p: &mut Project, entries: &[Entry], diags: &mut Diags) {
         };
         let (mut path, mut git, mut req): (Option<&Value>, Option<&Value>, Option<&Value>) =
             (None, None, None);
+        let mut asked = Vec::new();
         let mut ok = true;
         for f in fields {
             match f.key.as_str() {
                 "path" => path = Some(&f.value),
                 "git" => git = Some(&f.value),
                 "version" => req = Some(&f.value),
-                "options" => {
-                    later(diags, f.key_span, "`options` of a dependency");
-                    ok = false;
-                }
+                "options" => match &f.value.kind {
+                    Kind::Table(entries) => asked = options(entries, diags),
+                    k => {
+                        let msg = format!(
+                            "`options` is a table, as `{{ log = true }}`, not {}",
+                            k.what()
+                        );
+                        err(diags, f.value.span, msg);
+                        ok = false;
+                    }
+                },
                 k => {
                     err(
                         diags,
@@ -519,6 +698,7 @@ fn dependencies(p: &mut Project, entries: &[Entry], diags: &mut Diags) {
                 name: e.key.clone(),
                 span: e.key_span,
                 source,
+                options: asked,
             });
         }
     }
@@ -652,19 +832,35 @@ mod tests {
             "version = \"1.0\"\n",  // 4
             "forbid = []\n",        // 5: later
             "authors = [\"me\"]\n", // 6
-            "[build]\n",            // 7: later
-            "targets = [\"host\"]\n",
+            "[build]\n",
+            "targets = [\"mars\"]\n", // 8
             "[dependencies]\n",
             "a = { path = \"../a\", git = \"g\" }\n",   // 10
             "b = \"1.2\"\n",                            // 11
             "c = { git = \"g\", version = \"two\" }\n", // 12
-            "d = { path = \"../d\", options = { x = 1 } }\n", // 13: later
+            "d = { path = \"../d\", options = { x = 1 } }\n", // 13: `d` may have it
             "std = { path = \"../std\" }\n",            // 14
             "e = { path = \"../e\", version = \"1.0\" }\n", // 15
             "f = { }\n",                                // 16
             "[profile]\n",                              // 17
         ));
-        assert_eq!(errs, vec![1, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 16, 17]);
+        assert_eq!(errs, vec![1, 4, 5, 6, 8, 10, 11, 12, 14, 15, 16, 17]);
+    }
+
+    #[test]
+    fn an_option_has_a_name_that_a_program_can_write() {
+        let (p, errs) = checked(concat!(
+            "[package]\n",
+            "name = \"x\"\n",
+            "version = \"1.0.0\"\n",
+            "[options]\n",
+            "size = 1\n",
+            "\"\" = 1\n",   // 6
+            "2nd = 1\n",    // 7
+            "a-b = true\n", // 8
+        ));
+        let names: Vec<&str> = p.options.iter().map(|o| o.name.as_str()).collect();
+        assert_eq!((names, errs), (vec!["size"], vec![6, 7, 8]));
     }
 
     #[test]

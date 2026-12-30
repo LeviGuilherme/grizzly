@@ -1,0 +1,8 @@
+[package]
+name = "app"
+version = "0.1.0"
+
+[dependencies]
+store = { path = "../store", options = { size = 8 } }
+left = { path = "../left" }
+right = { path = "../right" }

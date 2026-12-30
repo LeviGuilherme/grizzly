@@ -1,0 +1,18 @@
+// expect-error: E0904 @ 9
+// expect-error: E0904 @ 12
+// expect-error: E0904 @ 13
+// expect-error: E0904 @ 16
+// expect-errors: 4
+
+import options;
+
+const usize BUFFER = options.buffer;
+
+void main() {
+    u8[options.size] bytes = { 0 };
+    if (options.logs) {
+        // Its names are looked up in the side left out too.
+    } else if (options.log) {
+        assert(options.missing);
+    }
+}

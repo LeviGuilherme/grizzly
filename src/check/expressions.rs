@@ -54,65 +54,6 @@ pub(super) fn eval_known(e: &TExpr, env: &[Option<i128>]) -> Option<i128> {
     }
 }
 
-/// A call inside a contract. Only functions that can run at compile time
-/// may be called there (Chapter 12), and none can yet (Chapter 32).
-pub(super) fn call_in(e: &TExpr) -> Option<Span> {
-    match &e.kind {
-        TExprKind::Call(..)
-        | TExprKind::FormatInto(..)
-        | TExprKind::CallSwap(..)
-        | TExprKind::DynCall(..)
-        | TExprKind::Builtin(..)
-        | TExprKind::Print { .. } => Some(e.span),
-        TExprKind::Widen(x)
-        | TExprKind::Unary(_, x, _)
-        | TExprKind::Convert(_, x)
-        | TExprKind::Field(x, _)
-        | TExprKind::Shared(_, x)
-        | TExprKind::ParseNum(x, _)
-        | TExprKind::ParseRange(_, x, _)
-        | TExprKind::Len(x) => call_in(x),
-        TExprKind::Binary(_, a, b, _) | TExprKind::Within(a, b, _) => {
-            call_in(a).or_else(|| call_in(b))
-        }
-        TExprKind::Index { base, idx, .. } => call_in(base).or_else(|| call_in(idx)),
-        _ => None,
-    }
-}
-
-/// The name among `names` closest to `name`, when it is close enough to be
-/// a likely typo.
-pub(super) fn closest<'n>(name: &str, names: impl Iterator<Item = &'n str>) -> Option<&'n str> {
-    let mut best: Option<(usize, &str)> = None;
-    for n in names {
-        let d = distance(name, n);
-        if d <= name.len().max(n.len()) / 3 + 1 && best.is_none_or(|(b, _)| d < b) {
-            best = Some((d, n));
-        }
-    }
-    best.map(|(_, n)| n)
-}
-
-/// Edit distance between two names.
-pub(super) fn distance(a: &str, b: &str) -> usize {
-    let b: Vec<char> = b.chars().collect();
-    let mut row: Vec<usize> = (0..=b.len()).collect();
-    for (i, ca) in a.chars().enumerate() {
-        let mut prev = row[0];
-        row[0] = i + 1;
-        for (j, cb) in b.iter().enumerate() {
-            let cur = row[j + 1];
-            row[j + 1] = if ca == *cb {
-                prev
-            } else {
-                1 + prev.min(row[j]).min(cur)
-            };
-            prev = cur;
-        }
-    }
-    row[b.len()]
-}
-
 pub(super) fn private_diag(name: &str, module: &str, span: Span) -> Diagnostic {
     Diagnostic::new(
         "E0302",
@@ -203,6 +144,14 @@ impl Checker<'_> {
             }
             _ => expected,
         };
+        match self.option(e) {
+            Some(Ok(value)) => return self.expr(&value, expected),
+            Some(Err(d)) => {
+                self.diags.push(*d);
+                return error_expr(e.span);
+            }
+            None => {}
+        }
         if let ExprKind::Name(_) | ExprKind::Field(..) | ExprKind::Generic(..) = &e.kind {
             if let Some(t) = self.fn_named(e, expected) {
                 return t;
@@ -357,6 +306,9 @@ impl Checker<'_> {
             return self.at_cursor(Place::Names(names), span);
         }
         if let Some(id) = self.find_local(n) {
+            if let Some(p) = self.locals[id].part.clone() {
+                return self.part_alone(n, &p, span);
+            }
             return self.local_value(id, span);
         }
         // A value parameter of the template: a constant of the instance, or
@@ -413,13 +365,10 @@ impl Checker<'_> {
     pub(super) fn local_value(&mut self, id: LocalId, span: Span) -> TExpr {
         let l = &self.locals[id];
         let ty = l.ty.clone();
-        crate::names::record(
-            span,
-            crate::names::Def::Local {
-                decl: l.span,
-                ty: ty.clone(),
-            },
-        );
+        if crate::names::is_on() {
+            let (decl, ty) = (l.span, ty.clone());
+            crate::names::record(span, crate::names::Def::Local { decl, ty });
+        }
         if let Some(c) = &mut self.closure {
             if let Some(s) = c.seen.get_mut(id) {
                 if c.carries && !s.carried {
@@ -451,6 +400,10 @@ impl Checker<'_> {
     pub(super) fn const_value(&mut self, c: usize, span: Span) -> TExpr {
         let info = &self.sigs.consts[c];
         match &info.value {
+            // Its value comes in a later round, and its type is known.
+            ConstVal::Error if info.waits && !info.global => {
+                texpr(TExprKind::Global(c), info.ty.clone(), span)
+            }
             ConstVal::Error => error_expr(span),
             _ if info.global => self.global_local(c, span),
             ConstVal::Int(v) => {
@@ -460,11 +413,7 @@ impl Checker<'_> {
             }
             ConstVal::Float(f) => texpr(TExprKind::Float(*f), info.ty.clone(), span),
             ConstVal::Bool(b) => texpr(TExprKind::Bool(*b), Ty::Bool, span),
-            ConstVal::Str(_)
-            | ConstVal::Zero
-            | ConstVal::Struct(_)
-            | ConstVal::Array(_)
-            | ConstVal::Fn(_) => texpr(TExprKind::Global(c), info.ty.clone(), span),
+            _ => texpr(TExprKind::Global(c), info.ty.clone(), span),
         }
     }
 
@@ -490,7 +439,7 @@ impl Checker<'_> {
                 }
             };
         }
-        let hint = if flexible(inner) { expected } else { None };
+        let hint = if self.flexible(inner) { expected } else { None };
         let t = self.expr(inner, hint);
         if t.ty.is_error() {
             return t;
@@ -594,7 +543,7 @@ impl Checker<'_> {
             );
         }
         if op.is_shift() {
-            let hint = if flexible(l) { expected } else { None };
+            let hint = if self.flexible(l) { expected } else { None };
             let a = self.expr(l, hint.filter(|t| matches!(t, Ty::Int(_))));
             let b = self.expr(r, None);
             if a.ty.is_error() || b.ty.is_error() {
@@ -769,6 +718,9 @@ impl Checker<'_> {
     }
 
     pub(super) fn field_of(&mut self, base: &Expr, field: &str, fspan: Span, span: Span) -> TExpr {
+        if let Some(t) = self.of_type(base, field, fspan, span) {
+            return t;
+        }
         if let Some(e) = self.enum_path(base) {
             return self.enum_value(e, field, fspan, span);
         }

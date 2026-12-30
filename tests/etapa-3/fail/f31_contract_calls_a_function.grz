@@ -1,9 +1,12 @@
-// expect-error: E0201 @ 2
+// expect-error: E0901 @ 4
+import std.io;
+
 u8 double(u8 percent) where percent <= limit() {
     return percent * 2;
 }
 
 u8 limit() {
+    io.println("limit");
     return 100;
 }
 

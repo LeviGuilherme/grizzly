@@ -1,0 +1,25 @@
+// A constant that only a side left out uses is not computed (Chapter 32).
+// target: host
+// expect-stdout:
+// here
+
+import std.io;
+import std.target;
+
+const u32 BAD = noisy(3);
+const u32 WORSE = BAD + 1;
+const u8 BIG = 200 + 100;
+const u32 USED = noisy(4);
+
+u32 noisy(u32 n) { io.println("x"); return n; }
+
+void main() {
+    if (target.name == "esp32s3") {
+        io.println("{} {}", WORSE, BIG);
+    } else {
+        io.println("here");
+    }
+    if (SHOW) { io.println("{}", USED); }
+}
+
+const bool SHOW = false;

@@ -35,13 +35,14 @@ As cinco primeiras estão na própria gramática. A sexta é a única que fica f
 ```text
 // ---- a file
 module: item*
-item: attr* PUB? (decl | var_decl)
+item: attr* PUB? (decl | var_decl) | assert_decl
 decl: import_decl | struct_decl | enum_decl | interface_decl | extend_decl
     | type_decl | pool_decl | func_decl
 
 attr: ATTR ("(" [value ("," value)*] ")")?
 
 import_decl: "import" (NAME STRING "as" NAME | path ("as" NAME)?) (":" NAME ("," NAME)*)? ";"
+assert_decl: "assert" "(" expr ")" ";"
 type_decl: "type" NAME "=" type "in" range ";"
 pool_decl: "pool" NAME ":" type_name "[" (expr "]" | "]" "in" NAME ("." NAME)*) ";"
 
@@ -131,6 +132,7 @@ or_expr: and_expr ("||" and_expr)*
 and_expr: compare ("&&" compare)*
 // Comparisons do not chain: `a < b < c` is not an expression.
 compare: bits (COMPARE_OP bits | "is" pattern | "in" range)?
+    | path generic_args "is" pattern
 bits: sum (BIT_OP sum)*
 sum: product (SUM_OP product)*
 product: unary (PRODUCT_OP unary)*

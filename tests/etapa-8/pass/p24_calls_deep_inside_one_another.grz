@@ -1,0 +1,13 @@
+// Up to 1000 calls inside one another run while compiling (Chapter 32).
+const u32 SUM = down(900);
+
+u32 down(u32 n) {
+    if (n == 0) {
+        return 0;
+    }
+    return n + down(n - 1);
+}
+
+void main() {
+    assert(SUM == 405450);
+}

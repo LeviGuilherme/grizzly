@@ -3,8 +3,20 @@
 A **target** is what a program is compiled for: the computer (`host`), or a chip with no operating system, `esp32s3` or `atmega328p` (the chip of the Arduino Uno). A **board** here is either of the two chips.
 
 r[target.name]
-The target is the one of `--target`, or the first of `target` or `targets` in the project file, or `host`. A project file shall name only targets that exist (`E0306`).
-@ 34: none, a project file and an option of the command are not a program: `tests/boards.rs` and the tests of `src/project.rs` hold it
+The target is the one of `--target`, or `target` or the first of `targets` in the project file, or `host`. A project file shall name only targets that exist, and have `target` or `targets` and not both (`E0306`).
+@ 31, 34: etapa-8/fail/f41 etapa-8/pass/p18
+
+r[target.list]
+`targets` is the list of what a package is made for. It shall name at least one target, and none twice (`E0306`). A `--target` outside the list is refused by the command.
+@ 31: etapa-8/fail/f42 etapa-8/fail/f43 etapa-8/pass/p18
+
+r[target.list.dependency]
+A dependency that has a list shall have in it the target of the program (`E0307`). One without a list says nothing. The tests of a package that is only for a chip run on the computer with whatever it uses.
+@ 31, 33: etapa-8/fail/f49 etapa-8/pass/p18
+
+r[target.list.check]
+`grizzly check --all-targets` checks the program once for each target of the list, and fails when one of the checks does.
+@ 31: none, it is an option of the command: `tests/packages.rs` holds it
 
 r[target.modules]
 A program for a board shall not use `std.io`, `std.fs`, `std.process` or `mem.heap`, nor, in this version, `std.task`, `std.sync` or `std.time`, and a program for the computer shall not use `std.hardware` (`E0305`). An `import` alone is not a use, and neither is the name `io.Writer`.

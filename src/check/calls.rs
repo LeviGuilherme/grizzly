@@ -44,6 +44,9 @@ impl Checker<'_> {
     }
 
     pub(super) fn call_of(&mut self, callee: &Expr, args: &[Expr], span: Span) -> TExpr {
+        if let Some(t) = self.part_call(callee, args, span) {
+            return t;
+        }
         if let ExprKind::Generic(inner, targs) = &callee.kind {
             let word = match &inner.kind {
                 ExprKind::Name(n) | ExprKind::Field(_, n, _) => crate::names::is_cursor(n),
@@ -276,6 +279,11 @@ impl Checker<'_> {
                     return match target {
                         Target::StdIo => self.io_call(method, *mspan, args, span),
                         Target::StdFs => self.fs_call(method, *mspan, args, span),
+                        Target::Options => {
+                            self.args_only(args);
+                            self.expr(callee, None);
+                            error_expr(span)
+                        }
                         Target::Module(m) => match self.sigs.lookup(m, method) {
                             None if Some(m) == self.mem_module()
                                 && is_mem_builtin(method)
@@ -370,7 +378,9 @@ impl Checker<'_> {
                     return self.read_block(base, args, *mspan, span);
                 }
                 let has = self.sigs.has_method(&b.ty, method, &self.env);
-                if !has && !matches!(b.ty, Ty::Dyn(..)) {
+                // Each copy says what a type not known yet has.
+                let waits = b.ty.is_error() || crate::sigs::depends(self.sigs, &b.ty);
+                if !has && !waits && !matches!(b.ty, Ty::Dyn(..)) {
                     let word = crate::names::Def::Member(b.ty.clone(), true, method.clone());
                     crate::names::record(*mspan, word);
                 }
@@ -551,10 +561,10 @@ impl Checker<'_> {
                 ret => ret.clone(),
             };
             let mut order: Vec<usize> = (0..args.len().min(aparams.len()))
-                .filter(|&i| !flexible(&args[i]))
+                .filter(|&i| !self.flexible(&args[i]))
                 .collect();
             order.push(usize::MAX);
-            order.extend((0..args.len().min(aparams.len())).filter(|&i| flexible(&args[i])));
+            order.extend((0..args.len().min(aparams.len())).filter(|&i| self.flexible(&args[i])));
             // A function given for a parameter bound by a `fn` type comes last:
             // the types of a closure's parameters come from the others.
             order.sort_by_key(|&i| i != usize::MAX && self.fn_bound(t, &aparams[i].ty).is_some());
@@ -942,8 +952,12 @@ impl Checker<'_> {
         // In an instance, what the interface of a `T` requires is called on
         // the type that has it: the template says what it may call.
         // So is the `next` a `for` calls.
-        let instance = self.sigs.concrete_inst(self.fn_id)
-            || matches!(recv.kind, TExprKind::Local(id) if self.locals[id].name == "#for");
+        let by_for = matches!(recv.kind, TExprKind::Local(id) if self.locals[id].name == "#for");
+        let instance = self.sigs.concrete_inst(self.fn_id) || by_for;
+        // Also where an argument is wrong.
+        if !by_for {
+            crate::names::record(nspan, crate::names::Def::Fn(f));
+        }
         if module != self.module && !self.sigs.fns[f].is_pub && !instance {
             self.private_fn(f, name, &sname, span);
         }
@@ -1004,11 +1018,12 @@ impl Checker<'_> {
     /// A call whose arguments are known at compile time and break the
     /// contract of the function is an error here, not a trap (Chapter 12).
     pub(super) fn contract_known(&mut self, f: usize, args: &[TExpr], span: Span) {
-        let Some(c) = self.contracts.get(f).and_then(Option::as_ref) else {
+        let Some(clause) = self.contracts.get(f).and_then(Option::as_ref) else {
             return;
         };
         let env: Vec<Option<i128>> = args.iter().map(|a| a.cval).collect();
-        if eval_known(c, &env) != Some(0) {
+        let c = &clause.cond;
+        if eval_known(c, &env) != Some(0) && !self.known_broken(clause, args, span) {
             return;
         }
         let info = &self.sigs.fns[f];

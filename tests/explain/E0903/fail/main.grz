@@ -1,0 +1,5 @@
+const u32[2] PRESETS = { 100, 500 };
+
+assert(PRESETS.len() == 3);
+
+void main() { }

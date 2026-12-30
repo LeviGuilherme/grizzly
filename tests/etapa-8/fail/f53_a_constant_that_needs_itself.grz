@@ -1,0 +1,12 @@
+// expect-error: E0201 @ 3
+// expect-errors: 1
+const u32 FIRST = next(SECOND);
+
+const u32 SECOND = next(FIRST);
+
+u32 next(u32 n) {
+    return n + 1;
+}
+
+void main() {
+}

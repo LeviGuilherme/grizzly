@@ -52,13 +52,68 @@ impl Target {
     }
 }
 
+/// How the command compiles the program (`std.build`, Chapter 32).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Build {
+    /// With `--release`.
+    pub release: bool,
+    /// For `grizzly test`.
+    pub test: bool,
+}
+
+/// What `std.target` and `std.build` have, by module and name: a value of an
+/// enum by the name of its variant.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Given {
+    Bool(bool),
+    Int(i128),
+    Text(&'static str),
+    Variant(&'static str),
+}
+
+/// The value the compiler gives a constant of the library.
+pub fn given(module: &str, name: &str) -> Option<Given> {
+    let (target, build) = (current(), BUILD.with(Cell::get));
+    Some(match (module, name) {
+        ("std.target", "os") => Given::Variant(match target {
+            Target::Host if cfg!(windows) => "Windows",
+            Target::Host if cfg!(target_os = "macos") => "MacOs",
+            Target::Host => "Linux",
+            _ => "None",
+        }),
+        ("std.target", "arch") => Given::Variant(match target {
+            Target::Esp32s3 => "Xtensa",
+            Target::Atmega328p => "Avr",
+            Target::Host if cfg!(target_arch = "aarch64") => "Arm64",
+            Target::Host if cfg!(target_arch = "riscv64") => "RiscV64",
+            Target::Host => "X64",
+        }),
+        ("std.target", "endian") => Given::Variant(match target {
+            Target::Host if cfg!(target_endian = "big") => "Big",
+            _ => "Little",
+        }),
+        ("std.target", "pointer_bits") => Given::Int(i128::from(target.usize_bits())),
+        ("std.target", "name") => Given::Text(target.name()),
+        ("std.build", "debug") => Given::Bool(!build.release),
+        ("std.build", "release") => Given::Bool(build.release),
+        ("std.build", "test") => Given::Bool(build.test),
+        _ => return None,
+    })
+}
+
 thread_local! {
+    static BUILD: Cell<Build> = const { Cell::new(Build { release: false, test: false }) };
     static CURRENT: Cell<Target> = const { Cell::new(Target::Host) };
 }
 
 /// Sets the target of the compilation that begins in this thread.
 pub fn set(target: Target) {
     CURRENT.with(|c| c.set(target));
+}
+
+/// Sets how the program is compiled in this thread.
+pub fn set_build(build: Build) {
+    BUILD.with(|b| b.set(build));
 }
 
 /// The target of the compilation of this thread.

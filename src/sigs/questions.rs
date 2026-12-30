@@ -2,6 +2,22 @@
 
 use super::*;
 
+impl ItemRef {
+    /// What a name of the item refers to.
+    pub fn def(self) -> crate::names::Def {
+        use crate::names::Def;
+        match self {
+            ItemRef::Fn(f) => Def::Fn(f),
+            ItemRef::Struct(s) => Def::Struct(s),
+            ItemRef::Enum(e) => Def::Enum(e),
+            ItemRef::Const(c) => Def::Const(c),
+            ItemRef::Range(r) => Def::Range(r),
+            ItemRef::Template(t) => Def::Template(t),
+            ItemRef::Iface(i) => Def::Iface(i),
+        }
+    }
+}
+
 impl Sigs {
     pub fn lookup(&self, module: usize, name: &str) -> Option<ItemRef> {
         let m = &self.modules[module];
@@ -11,6 +27,76 @@ impl Sigs {
             let other = *m.named.get(first)?;
             self.modules.get(other)?.items.get(name).copied()
         })
+    }
+
+    /// The options that a module reads, and their package. The files of
+    /// `tests/` are of the package being built.
+    pub fn options_of(&self, module: usize) -> (usize, &[crate::project::PackageOption]) {
+        let package = self.modules[module].package;
+        match self.options.get(package) {
+            Some(all) => (package, all),
+            None => (0, self.options.first().map_or(&[], |o| o)),
+        }
+    }
+
+    /// `options.name`, where `options` is the module of the options: the
+    /// value written in its place, or the error of a name that is not of one
+    /// (Chapter 32).
+    #[inline]
+    pub fn option(
+        &self,
+        module: usize,
+        e: &ast::Expr,
+    ) -> Option<Result<ast::Expr, Box<Diagnostic>>> {
+        if !self.modules[module].options {
+            return None;
+        }
+        self.option_named(module, e)
+    }
+
+    fn option_named(
+        &self,
+        module: usize,
+        e: &ast::Expr,
+    ) -> Option<Result<ast::Expr, Box<Diagnostic>>> {
+        use crate::project::OptionValue;
+        let ExprKind::Field(base, name, at) = &e.kind else {
+            return None;
+        };
+        let ExprKind::Name(alias) = &base.kind else {
+            return None;
+        };
+        let m = &self.modules[module];
+        if m.imports.get(alias) != Some(&Target::Options) || crate::names::is_cursor(name) {
+            return None;
+        }
+        if *at != e.span {
+            crate::names::record(base.span, crate::names::Def::Module(module, alias.clone()));
+        }
+        let (package, options) = self.options_of(module);
+        let Some(k) = options.iter().position(|o| o.name == *name) else {
+            return Some(Err(Box::new(crate::deps::no_option(options, name, *at))));
+        };
+        // One written among types is recorded there, apart from its module.
+        if *at != e.span {
+            crate::names::record(*at, crate::names::Def::Option(package, k));
+        }
+        let kind = match &options[k].value {
+            OptionValue::Bool(b) => ExprKind::Bool(*b),
+            OptionValue::Text(s) => ExprKind::Str(s.as_bytes().to_vec()),
+            OptionValue::Int(n) => {
+                let size = ExprKind::Int(u128::from(n.unsigned_abs()));
+                let size = ast::Expr {
+                    kind: size,
+                    ..e.clone()
+                };
+                match n < &0 {
+                    true => ExprKind::Unary(UnOp::Neg, Box::new(size)),
+                    false => size.kind,
+                }
+            }
+        };
+        Some(Ok(ast::Expr { kind, ..e.clone() }))
     }
 
     /// `lookup` of a type written with `arity` arguments: when the name has
@@ -364,8 +450,8 @@ impl Sigs {
     /// its template does not show on its own, and `borrow` does not run on
     /// it, because its template was checked on its own.
     pub fn concrete_inst(&self, f: usize) -> bool {
-        self.fns[f]
-            .inst
+        let info = (f != OUTSIDE).then(|| &self.fns[f]);
+        info.and_then(|f| f.inst)
             .is_some_and(|i| !self.instances[i].is_abstract)
     }
 
@@ -373,6 +459,9 @@ impl Sigs {
     /// the one that checks a template on its own, or one that depends on the
     /// parameters of another template.
     pub fn abstract_inst(&self, f: usize) -> bool {
+        if f == OUTSIDE {
+            return false;
+        }
         // A closure has its number before its body is checked, and what it is
         // only after.
         self.fns
@@ -563,6 +652,13 @@ impl Sigs {
         self.any_part(ty, &mut Vec::new(), &|t| {
             matches!(t, Ty::Slice(..) | Ty::Dyn(..) | Ty::Ref(..) | Ty::Fn(_))
                 || self.is_task_group(t)
+        })
+    }
+
+    /// Whether a value of the type has a function or a `dyn` in it.
+    pub fn holds_calls(&self, ty: &Ty) -> bool {
+        self.any_part(ty, &mut Vec::new(), &|t| {
+            matches!(t, Ty::Dyn(..) | Ty::Fn(_))
         })
     }
 
@@ -1005,7 +1101,9 @@ impl Sigs {
         self.fns
             .all()
             .filter(|(_, f)| {
-                f.test.is_some() && crate::modules::is_own(self.modules[f.module].package)
+                !self.left_out.contains(&f.module)
+                    && f.test.is_some()
+                    && crate::modules::is_own(self.modules[f.module].package)
             })
             .map(|(id, f)| {
                 let name = crate::docs::test_name(&f.name).unwrap_or_else(|| f.name.clone());

@@ -46,10 +46,10 @@ A tabela de 256 números usada para calcular o CRC-32 de um arquivo é montada e
 
 | Pode | Não pode |
 | --- | --- |
-| Contas, laços, `if`, `switch` | Ler ou escrever arquivos, tela, rede |
+| Contas, também com `f32` e `f64`, laços, `if`, `switch` | Ler ou escrever arquivos, tela, rede |
 | Structs, arrays, enums, opcionais, erros | Alterar um pool ou uma global |
 | Chamar outras funções que também podem | `unsafe` |
-| `List<T, N>`, `Text<N>`, `Map<K, V, N>` | Tarefas, canais, tempo |
+| `List<T, N>`, `Text<N>`, `Map<K, V, N>` | Tarefas, canais, tempo, o alocador |
 
 O compilador descobre sozinho de que lado cada função está, e avisa quando uma constante pede o que não pode ter:
 
@@ -59,7 +59,7 @@ O compilador descobre sozinho de que lado cada função está, e avisa quando um
 import std.fs;
 
 u32 read_limit() {
-    fs.File file = fs.open("limit.txt") else {
+    fs.File file = try fs.open("limit.txt") else {
         return 0;
     }
     return 10;
@@ -105,7 +105,7 @@ error[E0902]: this constant cannot be computed: `scale(40)` ends in a trap
 
 O defeito que derrubaria o programa em uso foi encontrado antes de o programa existir. Quanto mais valores você calcula em constantes, mais defeitos têm esse destino.
 
-O compilador limita o trabalho de cada constante, para que um laço sem fim não trave a compilação. O limite é generoso, e a mensagem diz como aumentá-lo no `grizzly.toml` quando uma tabela grande precisar.
+O compilador limita o trabalho de cada constante, para que um laço sem fim não trave a compilação. O limite é de 10 milhões de passos, centenas de vezes o que `make_table` gasta. Uma constante que passa dele também é um `E0902`, e a mensagem diz como aumentá-lo, no campo `const_steps` do `grizzly.toml`, quando uma tabela grande precisar.
 
 ## Afirmações na compilação
 
@@ -143,7 +143,7 @@ Nos moldes, a mesma ideia já apareceu no Capítulo 18, com `where N > 0`. O `wh
 
 ## `if` com condição constante
 
-A regra do Capítulo 31 vale para qualquer condição que o compilador conheça: ele fica com um lado e deixa o outro de fora. São três fontes de condições assim.
+A regra do Capítulo 31 vale para qualquer condição que o compilador conheça: ele fica com um lado e deixa o outro de fora. Um `switch` sobre um valor conhecido faz o mesmo, e fica com um caso só. São três fontes de condições assim.
 
 ### O alvo
 
@@ -212,6 +212,8 @@ $ grizzly build --option log=true
 queue = { version = "1.2", options = { buffer_size = 1024 } }
 ```
 
+Um programa tem uma cópia só de cada pacote. Se duas dependências pedem valores diferentes para a mesma opção de um terceiro pacote, é um erro, o `E0306`. O seu programa resolve o conflito pondo esse pacote nas suas próprias dependências, com o valor que escolher.
+
 As opções têm tipo, e os nomes são conferidos:
 
 **Não compila**
@@ -259,7 +261,7 @@ import std.io;
 
 void main() {
     Reading reading = { .place = "sala", .value = 21, .valid = true };
-    dump(&reading);
+    dump(reading);
 }
 
 struct Reading {
@@ -290,17 +292,88 @@ Reading
 | --- | --- | --- |
 | `T.name` | O nome do tipo, como texto | Todo tipo |
 | `T.kind` | O que o tipo é: `Kind.Int`, `Kind.Struct`, `Kind.Enum`, e os demais | Todo tipo |
-| `T.fields` | Os campos, cada um com `name` e `kind` | Structs |
-| `T.variants` | As variantes, cada uma com `name` | Enums |
+| `T.fields` | Os campos, cada um com `name`, `kind`, `label` e `skip` | Structs |
+| `T.variants` | As variantes, cada uma com `name` e, se nenhuma guarda dados, `value` | Enums |
 | `T.size`, `T.align` | O tamanho e o alinhamento, em bytes | Todo tipo |
 
-Com `T.kind` num `switch`, uma função trata números de um jeito, textos de outro, e chama a si mesma para os campos que são structs. É assim que o módulo `std.json` converte qualquer struct sem que você escreva nada por tipo:
+`Kind` é um enum do módulo `std.types`. Com `T.kind` num `switch`, uma função trata números de um jeito, textos de outro, e chama a si mesma para os campos que são structs. É assim que o módulo `std.json` converte qualquer struct sem que você escreva nada por tipo:
 
 ```c,grizzly
     try json.write(&out, reading);
 ```
 
 O caminho de volta é `json.read(&reading, text)`, que preenche a struct a partir do texto e devolve um erro se faltar um campo ou se um valor não couber no tipo. Para um JSON cujo formato não é conhecido na compilação, existe o `json.Document`, do Capítulo 24.
+
+### Do nome para o valor
+
+`T.variants` serve ao caminho entre um enum e o seu nome, nos dois sentidos. Esta função encontra a variante que tem um nome lido de um arquivo ou de uma linha de comando:
+
+```c,grizzly
+import std.io;
+
+enum Mode {
+    Idle,
+    Reading,
+    Sleeping,
+}
+
+T? named<T: Copy>(str name) {
+    for (variant in T.variants) {
+        if (variant.name == name) {
+            return variant.value;
+        }
+    }
+    return none;
+}
+
+void main() {
+    Mode mode = named<Mode>("Reading") else Mode.Idle;
+    bool unknown = named<Mode>("Flying") is none;
+    io.println("{} {unknown}", mode == Mode.Reading);
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+true true
+```
+
+Uma variante nova passa a ser reconhecida sem que ninguém mude `named`.
+
+### O nome de fora e os campos que ficam
+
+O nome de um campo no código nem sempre é o nome que ele tem num arquivo, e nem todo campo deve sair do programa. Dois atributos dizem isso a quem percorre a struct:
+
+```c,grizzly
+import std.io;
+
+struct Sample {
+    @named("temp_c") i32 temperature;
+    @skip u32 checks;
+}
+
+void write<T>(const ref T value) {
+    for (field in T.fields) {
+        if (!field.skip) {
+            io.println("{field.label} = {}", value.get(field));
+        }
+    }
+}
+
+void main() {
+    Sample sample = { .temperature = 21, .checks = 3 };
+    write(sample);
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+temp_c = 21
+```
+
+`field.label` é o texto de `@named`, ou o próprio nome do campo quando ele não tem o atributo. `field.skip` é verdadeiro num campo marcado com `@skip`. Os atributos não mudam a struct: quem decide o que fazer com eles é a função que a percorre. A lista é fechada, como a de todos os atributos, e por isso um atributo digitado errado é um erro, e não um campo gravado com o nome errado.
+
+### Quando um campo não serve
 
 Cada uso é conferido com o tipo de verdade. Se um campo não serve para o que a função faz com ele, o erro aparece na compilação, e diz qual campo:
 
@@ -309,7 +382,7 @@ Cada uso é conferido com o tipo de verdade. Se um campo não serve para o que a
 ```c,grizzly
 void main() {
     Probe probe = { .place = "rua", .test = b => b > 0 };
-    dump(&probe);
+    dump(probe);
 }
 
 struct Probe {
@@ -322,9 +395,9 @@ struct Probe {
 error[E0702]: `dump` cannot be used with `Probe`
  --> exemplo.grz:3:5
   |
-3 |     dump(&probe);
-  |     ^^^^ the field `test` is a `bool fn(u8)`, which cannot be written with `{}`
-  note: required by `io.println("  {field.name} = {}", value.get(field))` in `dump`
+3 |     dump(probe);
+  |     ^^^^^^^^^^^ the field `test` is a `bool fn(u8)`, which cannot be written with `{}`
+  note: required by `io.println("  {field.name} = {}", value.get(field))` in `dump`, on line 14
 ```
 
 Duas regras mantêm a ferramenta sob controle.
@@ -339,7 +412,7 @@ O `if` constante resolve o problema técnico do `#ifdef`, e o problema de legibi
 
 - **Poucas condições, perto da partida.** O desenho do Capítulo 31 é o recomendado: uma interface, uma implementação por alvo em módulos separados, e a escolha feita uma vez.
 - **Opções que mudam valores são melhores que opções que mudam código.** `buffer_size` não cria caminhos novos para testar. `log` cria um. Dez opções booleanas criam mil combinações.
-- **`grizzly check --all-targets`**, do Capítulo 31, confere todos os alvos. Com `--all-options` ele também confere cada opção booleana ligada e desligada.
+- **`grizzly check --all-targets`**, do Capítulo 31, confere todos os alvos. Com `--all-options` ele também confere o pacote com cada opção booleana trocada, uma de cada vez, e não todas as combinações.
 
 ## O que Grizzly não tem, e por quê
 
@@ -360,10 +433,10 @@ A última linha é uma escolha. Macros que geram código são poderosas, e cobra
 - Uma constante é conhecida na compilação e mora na memória só de leitura.
 - Uma função comum pode calcular uma constante, se depender só dos seus argumentos. Um trap nessa conta é um erro de compilação.
 - Um `assert` fora das funções é conferido na compilação.
-- Um `if` com condição constante fica com um lado só. As condições vêm de `std.target`, de `std.build`, das opções do pacote e, num molde, do tipo.
+- Um `if` com condição constante fica com um lado só, e um `switch` sobre uma constante, com um caso só. As condições vêm de `std.target`, de `std.build`, das opções do pacote e, num molde, do tipo.
 - Nenhum modo de compilação desliga conferências.
 - As opções de um pacote são declaradas no `grizzly.toml`, têm tipo, e são lidas pelo módulo `options`.
-- Num molde, `T.fields` e `T.variants` permitem percorrer um tipo na compilação. Só se olha, e o `pub` é respeitado.
+- Num molde, `T.fields` e `T.variants` permitem percorrer um tipo na compilação. Só se olha, e o `pub` é respeitado. `@named` e `@skip` dizem a quem percorre o nome de fora de um campo e quais ficam.
 - Não há pré-processador nem macros.
 
 O Capítulo 33 volta à prática pela última vez: você vai transformar a fila do Capítulo 17 numa biblioteca, com documentação, versão e opções, e publicá-la para que outros a usem.

@@ -41,7 +41,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0214` | Um valor que não cumpre um contrato ou uma faixa | 12 |
 | `E0215` | Uma closure que carrega mais do que o seu `Closure<F, N>` guarda | 22 |
 | `E0216` | `auto` no lugar de um tamanho, num item público ou num campo | 22 |
-| `E0217` | Um atributo fora do lugar, ou um teste com parâmetros ou resultado que um teste não tem | 20 |
+| `E0217` | Um atributo fora do lugar, dois campos com o mesmo nome em `@named`, ou um teste com parâmetros ou resultado que um teste não tem | 20 |
 
 ### E03: módulos e visibilidade
 
@@ -119,7 +119,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | Código | O que aponta | Capítulo |
 | --- | --- | --- |
 | `E0901` | Uma função que não pode rodar na compilação | 32 |
-| `E0902` | Uma constante cuja conta termina em trap | 32 |
+| `E0902` | Uma constante cuja conta termina em trap, ou passa do limite de passos | 32 |
 | `E0903` | Um `assert` de módulo que é falso | 32 |
 | `E0904` | Uma opção de pacote que não existe | 32 |
 | `E0905` | Algo que o pacote proibiu a si mesmo com `forbid` | 30 |

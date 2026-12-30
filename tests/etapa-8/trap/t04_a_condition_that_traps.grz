@@ -1,0 +1,12 @@
+// A condition that ends in a trap is not known: the trap is of the program.
+// expect-trap: div @ 5
+u32 share(u32 n) {
+    u32 parts = n - 3;
+    return 10 / parts;
+}
+
+void main() {
+    if (share(3) > 1) {
+        assert(false);
+    }
+}

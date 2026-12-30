@@ -522,6 +522,14 @@ pub fn value_arg(
     e: &ast::Expr,
     diags: &mut Diags,
 ) -> Option<Option<i128>> {
+    match sigs.option(module, e) {
+        Some(Ok(value)) => return value_arg(sigs, module, env, &value, diags),
+        Some(Err(d)) => {
+            diags.push(*d);
+            return None;
+        }
+        None => {}
+    }
     match &e.kind {
         ExprKind::Int(v) => Some(Some(*v as i128)),
         ExprKind::Bool(b) => Some(Some(*b as i128)),
@@ -554,6 +562,11 @@ pub fn value_arg(
                 unreachable!()
             };
             let Some(Target::Module(other)) = sigs.modules[module].imports.get(m).copied() else {
+                let size = matches!(&**n, "size" | "align");
+                let ty = env.get(m).is_some() || Ty::from_primitive(m).is_some();
+                if size && ty || !ty && sigs.lookup(module, m).is_some() {
+                    return called(sigs, module, env, e, diags);
+                }
                 diags.push(
                     Diagnostic::new("E0201", e.span, "this is not a value known at compile time")
                         .label("a number, a value parameter or a constant"),
@@ -615,11 +628,47 @@ pub fn value_arg(
                 }
             }
         }
-        _ => {
+        _ => called(sigs, module, env, e, diags),
+    }
+}
+
+/// A value that a function gives, or something in a constant: a question for
+/// the check of the bodies. `None` also while it has no answer, as the round
+/// that asks it is not the last.
+fn called(
+    sigs: &Sigs,
+    module: usize,
+    env: &Env,
+    e: &ast::Expr,
+    diags: &mut Diags,
+) -> Option<Option<i128>> {
+    let unknown = |a: &GenArg| match a {
+        GenArg::Val(v) => v.is_none(),
+        GenArg::Ty(t) => depends(sigs, t),
+    };
+    if env.args.iter().any(unknown) {
+        return Some(None);
+    }
+    let answer = sigs.ask(Ask {
+        key: (e.span, env.args.clone()),
+        module,
+        env: env.clone(),
+        e: e.clone(),
+        ty: None,
+        of: None,
+    });
+    match answer? {
+        Ok(ConstVal::Int(v)) => Some(Some(v)),
+        Ok(ConstVal::Bool(b)) => Some(Some(i128::from(b))),
+        Ok(_) => {
             diags.push(
-                Diagnostic::new("E0201", e.span, "this is not a value known at compile time")
-                    .label("a number, a value parameter or a constant"),
+                Diagnostic::new("E0205", e.span, "this value is not a number")
+                    .label("a number or a `bool` is expected here"),
             );
+            None
+        }
+        Err(d) => {
+            diags.push(*d);
             None
         }
     }

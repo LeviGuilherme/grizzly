@@ -1,0 +1,19 @@
+E0903: An `assert` outside functions that is false
+
+The Grizzly Language, Chapter 32, and Appendix C.
+
+An example of the error:
+
+    const u32[2] PRESETS = { 100, 500 };
+
+    assert(PRESETS.len() == 3);
+
+    void main() { }
+
+The same program, fixed:
+
+    const u32[3] PRESETS = { 100, 500, 900 };
+
+    assert(PRESETS.len() == 3);
+
+    void main() { }

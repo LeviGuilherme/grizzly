@@ -557,6 +557,7 @@ pub(super) fn make_instance(
         sid: None,
         fid: None,
         is_abstract,
+        asked: None,
         dependent: args.iter().any(|a| match a {
             GenArg::Ty(t) => depends(sigs, t),
             GenArg::Val(v) => v.is_none(),

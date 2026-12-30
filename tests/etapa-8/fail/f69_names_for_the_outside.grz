@@ -1,0 +1,21 @@
+// expect-error: E0217 @ 12
+// expect-error: E0217 @ 13
+// expect-error: E0217 @ 14
+// expect-error: E0217 @ 15
+// expect-error: E0217 @ 16
+// expect-error: E0217 @ 17
+// expect-error: E0217 @ 20
+// expect-errors: 7
+struct Sample {
+    @named("a") u8 first;
+    u8 b;
+    @named("a") u8 second;
+    @named("b") u8 third;
+    @named u8 fourth;
+    @named("x") @named("y") u8 fifth;
+    @skip @skip u8 sixth;
+    @skip(1) u8 seventh;
+}
+
+@named("start")
+void main() {}

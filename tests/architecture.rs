@@ -18,15 +18,12 @@ const PHASES: &[(&str, &[&str])] = &[
         "reading",
         &["lexer", "parser", "ast", "pools", "modules", "fmt", "docs"],
     ),
-    (
-        "signatures",
-        &["sigs", "ifaces", "cursor", "uses", "absent"],
-    ),
+    ("signatures", &["sigs", "ifaces", "cursor", "uses"]),
     (
         "bodies",
         &[
-            "tast", "chain", "check", "patterns", "temps", "changes", "locks", "depth", "borrow",
-            "fields", "bounds", "signed",
+            "tast", "absent", "chain", "evaluate", "check", "patterns", "temps", "changes",
+            "locks", "depth", "borrow", "fields", "bounds", "signed",
         ],
     ),
     ("emission", &["emit"]),

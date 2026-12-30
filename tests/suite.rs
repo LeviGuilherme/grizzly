@@ -31,6 +31,8 @@ struct Expect {
     only_on: Option<String>,
     /// `target`: the chips the case is for, instead of the computer.
     targets: Vec<String>,
+    /// `target: host`: what the case shows is of the computer alone.
+    only_host: bool,
     args: Vec<String>,
     /// `args`: what the program receives, one argument per word; `""` is an
     /// empty one.
@@ -68,7 +70,10 @@ fn parse_directives(src: &str) -> Expect {
         } else if let Some(v) = rest.strip_prefix("only-on:") {
             e.only_on = Some(v.trim().to_string());
         } else if let Some(v) = rest.strip_prefix("target:") {
-            e.targets = v.split(',').map(|t| t.trim().to_string()).collect();
+            e.only_host = v.trim() == "host";
+            if !e.only_host {
+                e.targets = v.split(',').map(|t| t.trim().to_string()).collect();
+            }
         } else if let Some(v) = rest.strip_prefix("expect-trap:") {
             e.trap = Some(v.trim().to_string());
         } else if let Some((v, kept)) = rest
@@ -516,7 +521,12 @@ fn run_on(bin: &Path, case: &Case, target: &str, scratch: &Path) -> Result<bool,
     let src = std::fs::read_to_string(&case.entry).map_err(|e| e.to_string())?;
     let exp = parse_directives(&src);
     let wide = OF_64_BITS.iter().any(|n| case.path.ends_with(n));
-    if wide || !exp.targets.is_empty() || !exp.files.is_empty() || !exp.program_args.is_empty() {
+    if wide
+        || exp.only_host
+        || !exp.targets.is_empty()
+        || !exp.files.is_empty()
+        || !exp.program_args.is_empty()
+    {
         return Ok(true);
     }
     let start = |command: &str| {

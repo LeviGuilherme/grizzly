@@ -1,0 +1,11 @@
+// expect-error: E0305 @ registers.grz:4
+import registers;
+import std.target;
+
+void main() {
+    if (target.os == target.Os.None) {
+        registers.start();
+    }
+    // Another use, which stays.
+    registers.start();
+}

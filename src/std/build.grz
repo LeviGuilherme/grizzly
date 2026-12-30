@@ -1,0 +1,13 @@
+//! How the program is being compiled (`import std.build;`, Chapter 32).
+//!
+//! No check of the language depends on it: overflow, positions of arrays and
+//! the others are checked in every mode.
+
+/// Whether this is the build of every day, without `--release`.
+pub const bool debug = given;
+
+/// Whether this is the optimized build, of `--release`.
+pub const bool release = given;
+
+/// Whether the code runs under `grizzly test`.
+pub const bool test = given;

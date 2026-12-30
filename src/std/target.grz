@@ -1,0 +1,44 @@
+//! What the program is compiled for (`import std.target;`, Chapter 32).
+//!
+//! The values are of the target of each compilation, and the compiler gives
+//! them: an `if` over one keeps one side and leaves the other out.
+
+/// The operating system, or `None` on a chip that has none.
+pub enum Os {
+    None,
+    Linux,
+    Windows,
+    MacOs,
+}
+
+/// The kind of processor.
+pub enum Arch {
+    X64,
+    Arm64,
+    Arm32,
+    RiscV64,
+    RiscV32,
+    Xtensa,
+    Avr,
+}
+
+/// Which byte of a number comes first in memory.
+pub enum Endian {
+    Little,
+    Big,
+}
+
+/// The operating system of the target.
+pub const Os os = given;
+
+/// The processor of the target.
+pub const Arch arch = given;
+
+/// The order of the bytes of the target.
+pub const Endian endian = given;
+
+/// How many bits an address has: 16, 32 or 64.
+pub const u32 pointer_bits = given;
+
+/// The name of the target, as in `--target`.
+pub const str name = given;

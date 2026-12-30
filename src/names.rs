@@ -40,9 +40,17 @@ pub enum Def {
     /// A name of a module the compiler has no text of, as `io.println`: the
     /// module that imports it, its name there, and the name.
     InModule(usize, String, String),
+    /// An option, by its package and its place in `[options]`.
+    Option(usize, usize),
     /// What the language gives a value of this type (`true`) or the type
     /// itself, as `len` of a slice and `parse` of `u32`.
     Member(Ty, bool, String),
+    /// The name of a `for` over `T.fields` or `T.variants`: where it is
+    /// declared, the type, and whether it is a variant.
+    Part(Span, Ty, bool),
+    /// What such a name has, as `label` in `field.label`, and `get` and `set`
+    /// of a value: whether the `for` is over variants, and the word.
+    PartMember(bool, String),
     /// The kind of a trap, as `bounds` in `@trap(bounds)`.
     Trap(String),
     /// A function or an attribute of the language, as `panic` and `test`.
@@ -56,13 +64,27 @@ pub const CURSOR: &str = "grz_cursor__";
 
 thread_local! {
     static CURSOR_ON: Cell<bool> = const { Cell::new(false) };
+    static EDITOR: Cell<bool> = const { Cell::new(false) };
     static ON: Cell<bool> = const { Cell::new(false) };
     static LIST: RefCell<Vec<(Span, Def)>> = const { RefCell::new(Vec::new()) };
 }
 
-/// Starts recording, with an empty list.
+/// Starts recording for the checks that look at names, with no editor.
+pub fn start_for_checks() {
+    start();
+    EDITOR.with(|o| o.set(false));
+}
+
+/// Whether the names are for the editor, which shows every one, also in what
+/// a condition leaves out.
+pub fn for_the_editor() -> bool {
+    is_on() && EDITOR.with(Cell::get)
+}
+
+/// Starts recording for the editor, with an empty list.
 pub fn start() {
     ON.with(|o| o.set(true));
+    EDITOR.with(|o| o.set(true));
     CURSOR_ON.with(|o| o.set(false));
     clear();
 }

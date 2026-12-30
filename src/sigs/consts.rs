@@ -1,6 +1,7 @@
 //! The values of constants and the bounds of ranges.
 
 use super::*;
+use crate::target::Given;
 
 /// The base type and the bounds of `type Name = base in lo..hi;`. The bounds
 /// are integer literals, with `-` for a negative one.
@@ -134,18 +135,32 @@ pub(super) fn eval_const(
         .iter()
         .find(|(m, c)| *m == info.module && c.name_span == info.span)
         .map(|(_, c)| *c);
+    let given = crate::target::given(&sigs.modules[info.module].key, &info.name);
     let value = match decl {
+        Some(_) if given.is_some() && !info.ty.is_error() => match (given, &info.ty) {
+            (Some(Given::Bool(b)), _) => ConstVal::Bool(b),
+            (Some(Given::Int(n)), _) => ConstVal::Int(n),
+            (Some(Given::Text(s)), _) => ConstVal::Str(s.into()),
+            (Some(Given::Variant(n)), Ty::Enum(e)) => match sigs.enums[e.0].variant(n) {
+                Some(i) => ConstVal::Enum(i, Vec::new()),
+                None => ConstVal::Error,
+            },
+            _ => ConstVal::Error,
+        },
         Some(c) if !info.ty.is_error() => {
             let mut ev = ConstEval {
                 decls,
                 state,
                 diags,
                 module: info.module,
+                waits: false,
             };
             let value = match c.global {
                 true => ev.global(sigs, &c.value, &info.ty),
-                false => ev.eval(sigs, &c.value, &info.ty, ArithMode::Checked),
+                false => ev.whole(sigs, &c.value, &info.ty, id),
             };
+            let waits = ev.waits;
+            sigs.consts[id].waits = waits;
             value.unwrap_or(ConstVal::Error)
         }
         _ => {
@@ -166,9 +181,46 @@ pub(super) struct ConstEval<'a, 'b> {
     state: &'a mut [u8],
     diags: &'a mut Diags,
     module: usize,
+    /// Something in it is a question of this round.
+    waits: bool,
 }
 
 impl ConstEval<'_, '_> {
+    /// The whole value of the constant `of`: a function may give it, or
+    /// something in it.
+    fn whole(&mut self, sigs: &mut Sigs, e: &ast::Expr, ty: &Ty, of: usize) -> Option<ConstVal> {
+        // The constants of the library, as its tables of letters, call nothing.
+        let own = !sigs.modules[self.module].key.starts_with("std.");
+        if own && !matches!(ty, Ty::Fn(_)) && asks::runs(sigs, self.module, e) {
+            return self.ask(sigs, e, ty, of);
+        }
+        let got = self.eval(sigs, e, ty, ArithMode::Checked);
+        match got {
+            // Made of a constant that waits.
+            None if self.waits => self.ask(sigs, e, ty, of),
+            got => got,
+        }
+    }
+
+    fn ask(&mut self, sigs: &Sigs, e: &ast::Expr, ty: &Ty, of: usize) -> Option<ConstVal> {
+        let answer = sigs.ask(Ask {
+            key: (e.span, Vec::new()),
+            module: self.module,
+            env: Env::default(),
+            e: e.clone(),
+            ty: Some(ty.clone()),
+            of: Some(of),
+        });
+        self.waits = answer.is_none();
+        match answer? {
+            Ok(v) => Some(v),
+            Err(d) => {
+                self.diags.push(*d);
+                None
+            }
+        }
+    }
+
     /// The value a variable of a module starts with: `{}`, or `sync.atomic`
     /// or `sync.mutex` of a constant.
     fn global(&mut self, sigs: &mut Sigs, e: &ast::Expr, ty: &Ty) -> Option<ConstVal> {
@@ -274,7 +326,7 @@ impl ConstEval<'_, '_> {
         let module = &sigs.modules[self.module];
         let found = match &e.kind {
             ExprKind::Closure(_) => {
-                let id = sigs.closure_id(ClosureKey::Written(e.span, None));
+                let id = sigs.closure_id(ClosureKey::Written(e.span, None, Vec::new()));
                 sigs.const_closures.push(ConstClosure {
                     module: self.module,
                     e: e.clone(),
@@ -340,6 +392,14 @@ impl ConstEval<'_, '_> {
     ) -> Option<ConstVal> {
         if let Ty::Fn(sig) = ty {
             return self.function(sigs, e, sig);
+        }
+        match sigs.option(self.module, e) {
+            Some(Ok(value)) => return self.eval(sigs, &value, ty, mode),
+            Some(Err(d)) => {
+                self.diags.push(*d);
+                return None;
+            }
+            None => {}
         }
         // A type with a range: a value of its base type, inside the range.
         if let Ty::Ranged(r) = ty {
@@ -594,7 +654,10 @@ impl ConstEval<'_, '_> {
             return self.mismatch(sigs, span, ty, &format!("`{found}`"));
         }
         match eval_const(sigs, self.decls, c, self.state, self.diags) {
-            ConstVal::Error => None,
+            ConstVal::Error => {
+                self.waits |= sigs.waits(c);
+                None
+            }
             v => Some(v),
         }
     }
@@ -614,7 +677,7 @@ impl ConstEval<'_, '_> {
 /// `instance_signatures`.
 /// Whether a type depends on the parameters of a template, as `Box<T>` in
 /// the body of a generic function: its instance is checked but never emitted.
-pub(super) fn depends(sigs: &Sigs, ty: &Ty) -> bool {
+pub fn depends(sigs: &Sigs, ty: &Ty) -> bool {
     match ty {
         Ty::Param(..) => true,
         Ty::Array(t, n) => crate::types::is_unknown_len(*n) || depends(sigs, t),

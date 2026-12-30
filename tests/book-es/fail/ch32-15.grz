@@ -1,0 +1,21 @@
+// Extracted from the es book, docs/src/ch32-compilacao.md. Do not edit: run docs/tools/book.py cases.
+// expect-error: E0702 @ 8
+
+import std.io;
+
+void main() {
+    Probe probe = { .place = "calle", .test = b => b > 0 };
+    dump(probe);
+}
+
+struct Probe {
+    str place;
+    bool fn(u8) test;
+}
+
+void dump<T>(const ref T value) {
+    io.println("{T.name}");
+    for (field in T.fields) {
+        io.println("  {field.name} = {}", value.get(field));
+    }
+}

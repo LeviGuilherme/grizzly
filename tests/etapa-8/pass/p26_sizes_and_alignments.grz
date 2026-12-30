@@ -1,0 +1,94 @@
+// The size and the alignment of a type are constants of it, of the target
+// (Chapter 32). The C compiler checks each one the program uses.
+// target: host
+// expect-stdout:
+// 1 1, 8 8, 4 4, 1 1, 4 4, 1 1
+// 16 8, 16 8, 16 8, 16 8
+// 8 4, 1 1, 8 4, 24 8, 3 1
+// 16 8, 2 1, 2 1
+// 2 1, 12 4, 6 2, 24 8, 16 8
+// 512 4096 0 2
+// 4 8 8 1
+import std.closure: Closure;
+import std.io;
+
+struct Header { u8 kind; u32 length; }
+struct Empty {}
+struct Tail { u32 a; u8 b; }
+struct Pair<A, B> { A a; B b; }
+struct Bytes { u8[3] all; }
+enum Mode : u8 { Off, On }
+enum Message { None, Number(u64 n), Two(u8 a, u16 b) }
+type Percent = u8 in 0..101;
+
+struct Guard : Drop {
+    u8 n;
+
+    void drop(ref Self g) { g.n = 0; }
+}
+
+struct Nothing : Drop {
+    void drop(ref Self n) {}
+}
+
+const usize HEADER = Header.size;
+const u8[Header.size + 1] BUFFER = {};
+
+struct Raw<T> { u8[T.size * 2] room; }
+
+struct Cell<T> {
+    T value;
+
+    usize bytes(const ref Self c) { return Self.size + T.size; }
+}
+
+usize per_block<T>() {
+    if (T.size == 1) {
+        return 4096;
+    }
+    return 4096 / T.size;
+}
+
+usize length_of<T>() {
+    u8[T.size] room = {};
+    return room.len();
+}
+
+u32 more<T, usize N>() where N > T.size { return 1; }
+
+void show<T>(str end) { io.print("{} {}{end}", T.size, T.align); }
+
+void main() {
+    show<u8>(", ");
+    show<i64>(", ");
+    show<f32>(", ");
+    show<bool>(", ");
+    show<rune>(", ");
+    show<Percent>("\n");
+
+    show<str>(", ");
+    show<const u8[]>(", ");
+    show<u32 fn(u8)>(", ");
+    show<str?>("\n");
+
+    show<Header>(", ");
+    show<Empty>(", ");
+    show<Tail>(", ");
+    show<Pair<u8, Pair<u8, u64>>>(", ");
+    show<Bytes>("\n");
+
+    show<Message>(", ");
+    show<Guard>(", ");
+    show<Nothing>("\n");
+
+    show<u8?>(", ");
+    show<Header?>(", ");
+    show<u16[3]>(", ");
+    show<Closure<void fn(), 5>>(", ");
+    show<f64?>("\n");
+
+    io.println("{} {} {} {}", per_block<Header>(), per_block<u8>(), Mode.size - 1, Raw<u8>.size);
+    Cell<u16> cell = { .value = 1 };
+    io.println("{} {} {} {}", cell.bytes(), length_of<u64>(), HEADER, more<u16, 3>());
+    assert(BUFFER.len() == 9);
+}

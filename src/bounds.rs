@@ -127,12 +127,9 @@ fn const_fields(
                 }
             }
         }
-        (Ty::Array(t, _), ConstVal::Array(items)) => {
-            for v in items {
-                const_fields(sigs, t, v, ranges, failed);
-            }
-        }
-        _ => {}
+        _ => value.each_with(sigs, ty, &mut |t, v| {
+            const_fields(sigs, t, v, ranges, failed);
+        }),
     }
 }
 

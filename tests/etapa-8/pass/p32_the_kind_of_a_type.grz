@@ -1,0 +1,78 @@
+// `T.kind` in a `switch`: each copy keeps the case of its type, and a
+// function calls itself for the fields that are structs (Chapter 32).
+// expect-stdout:
+// a: x: 1. y: 2. ;
+// b: x: 3. y: 4. ;
+// name: l;
+// weight: 1.5;
+// tag: other;
+// color: Color.Green;
+// Kind.Bool Kind.Int Kind.Int Kind.Float Kind.Rune Kind.Text Kind.Text
+// Kind.Struct Kind.Enum Kind.Array Kind.Slice Kind.Optional Kind.Result
+// Kind.Fn Kind.Fn Kind.Struct
+import std.closure: Closure;
+import std.io;
+import std.list: List;
+import std.text: Text;
+import std.types;
+
+struct Point { i32 x; i32 y; }
+
+struct Line {
+    Point a;
+    Point b;
+    str name;
+    f32 weight;
+    u8? tag;
+    Color color;
+}
+
+enum Color { Red, Green }
+type Percent = u8 in 0..101;
+
+void show<T>(const ref T value) {
+    switch (T.kind) {
+        case types.Kind.Struct: {
+            for (field in T.fields) {
+                io.print("{field.name}: ");
+                show(value.get(field));
+                if (field.kind != types.Kind.Int) { io.println(";"); }
+            }
+        }
+        case types.Kind.Int: io.print("{}. ", value);
+        case types.Kind.Float, types.Kind.Text, types.Kind.Enum: io.print("{}", value);
+        default: io.print("other");
+    }
+}
+
+void kind<T>(str end) {
+    io.print("{}{end}", T.kind);
+}
+
+void main() {
+    Line line = {
+        .a = { .x = 1, .y = 2 },
+        .b = { .x = 3, .y = 4 },
+        .name = "l",
+        .weight = 1.5,
+        .tag = none,
+        .color = Color.Green,
+    };
+    show(line);
+    kind<bool>(" ");
+    kind<u8>(" ");
+    kind<Percent>(" ");
+    kind<f64>(" ");
+    kind<rune>(" ");
+    kind<str>(" ");
+    kind<Text<8>>("\n");
+    kind<Point>(" ");
+    kind<Color>(" ");
+    kind<u8[2]>(" ");
+    kind<const u8[]>(" ");
+    kind<str?>(" ");
+    kind<u8!Color>("\n");
+    kind<void fn()>(" ");
+    kind<Closure<void fn(), 4>>(" ");
+    kind<List<u8>>("\n");
+}

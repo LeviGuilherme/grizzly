@@ -73,3 +73,7 @@
 # Texts of examples that count or cut the bytes of the letters
 "ação"
 "Olá, 世界! Até amanhã."
+
+# Names of variants that a program looks for
+"Reading"
+"Flying"

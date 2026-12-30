@@ -1,0 +1,33 @@
+// Extracted from the es book, docs/src/ch32-compilacao.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// temp_c = 21
+
+import std.io;
+
+struct Sample {
+    @named("temp_c") i32 temperature;
+    @skip u32 checks;
+}
+
+void write<T>(const ref T value) {
+    for (field in T.fields) {
+        if (!field.skip) {
+            io.println("{field.label} = {}", value.get(field));
+        }
+    }
+}
+
+void main() {
+    Sample sample = { .temperature = 21, .checks = 3 };
+    write(sample);
+}
+
+T? named<T: Copy>(str name) {
+    for (variant in T.variants) {
+        if (variant.name == name) {
+            return variant.value;
+        }
+    }
+    return none;
+}

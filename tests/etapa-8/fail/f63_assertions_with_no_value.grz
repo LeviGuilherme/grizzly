@@ -1,0 +1,24 @@
+// expect-error: E0201 @ 14
+// expect-error: E0901 @ 15
+// expect-error: E0902 @ 16
+// expect-error: E0101 @ 17
+// expect-error: E0207 @ 18
+// expect-error: E0201 @ 19
+// expect-errors: 6
+import std.io;
+
+u32 half(u32 n) { return n / 2; }
+u8 scaled(u8 n) { return n * 100; }
+bool told(u32 n) { io.println("{n}"); return true; }
+
+assert(half(7));
+assert(told(1));
+assert(scaled(3) == 44);
+assert(missing == 1);
+assert(Pair<u8, u8>.length == 2);
+assert(Header.length == 4);
+
+struct Pair<A, B> { A a; B b; }
+struct Header { u8 kind; u32 length; }
+
+void main() {}

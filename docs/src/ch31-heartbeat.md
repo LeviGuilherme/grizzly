@@ -190,7 +190,7 @@ ligado há 2 s
 
 Não há sintaxe nova. É o mesmo `if`, com as mesmas chaves, lido pelo mesmo editor e formatado do mesmo jeito. A regra vale para qualquer condição constante, e não só para as de `std.target`.
 
-O lado descartado continua sendo lido. Ele precisa ser código bem formado, com chaves fechadas e nomes que existem em algum alvo. Só a conferência completa fica para a compilação em que ele vale.
+O lado descartado continua sendo lido. Ele precisa ser código bem formado, com chaves fechadas e nomes que existem. Só a conferência completa fica para a compilação em que ele vale.
 
 ### Conferir todos os alvos de uma vez
 

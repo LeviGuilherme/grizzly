@@ -1,0 +1,109 @@
+// `value.get(field)` is the field in place and `value.set(field, x)` changes
+// it; `break` and `continue` are as in any `for` (Chapter 32).
+// expect-stdout:
+// 24
+// 3 41 7 81
+// a 3, b 41, c 7, d 81, end
+// 18 18
+// a c d some
+// 2 empty
+// 5 end
+// first x
+// Pair<u8, u16> 1 2
+import std.io;
+import std.list: List;
+
+struct Counts { u32 a; u32 b; u32 c; u32 d; }
+struct Nothing {}
+struct Pair<A, B> { A first; B second; }
+struct Lists { List<u8, 4> x; List<u8, 4> y; }
+
+const usize WHILE_COMPILING = letters<Counts>();
+
+u32 sum<T>(const ref T value) {
+    u32 all = 0;
+    for (field in T.fields) {
+        if (field.name == "c") { continue; }
+        if (value.get(field) == 40) { break; }
+        all += value.get(field) + 1;
+    }
+    return all + 1;
+}
+
+void change<T>(ref T value) {
+    for (field in T.fields) {
+        value.set(field, value.get(field) * 2);
+        add(&value.get(field));
+    }
+}
+
+void add(ref u32 n) { n += 1; }
+
+usize letters<T>() {
+    usize n = 0;
+    for (a in T.fields) {
+        for (b in T.fields) {
+            if (a.name == b.name) { continue; }
+            n += a.name.len();
+            if (b.name == "c") { break; }
+        }
+        u32 fn(u32) next = x => x + 1;
+        n += usize(next(1));
+    }
+    return n;
+}
+
+void some_of<T>(const ref T value) {
+    for (field in T.fields) {
+        switch (value.get(field) % 10) {
+            case 1: { if (field.name == "b") { continue; } }
+            case 9: break;
+            default: {}
+        }
+        for (i in 0..3) {
+            if (i == 1) { break; }
+            io.print("{field.name} ");
+        }
+    }
+    io.println("some");
+}
+
+u32 count<T>() {
+    u32 n = 0;
+    for (field in T.fields) { n += 1; }
+    return n;
+}
+
+usize lengths<T>(const ref T value) {
+    usize n = 0;
+    for (field in T.fields) {
+        defer n += 1;
+        n += value.get(field).len();
+    }
+    return n;
+}
+
+str first<T>() {
+    for (field in T.fields) { return field.name; }
+    return "none";
+}
+
+void main() {
+    Counts c = { .a = 1, .b = 20, .c = 3, .d = 40 };
+    io.println("{}", sum(c));
+    change(&c);
+    io.println("{} {} {} {}", c.a, c.b, c.c, c.d);
+    for (field in Counts.fields) { io.print("{field.name} {}, ", c.get(field)); }
+    io.println("end");
+    io.println("{} {WHILE_COMPILING}", letters<Counts>());
+    some_of(c);
+    io.println("{} empty", count<Pair<u8, u8>>() + count<Nothing>());
+    Lists lists = {};
+    _ = lists.x.push(1);
+    _ = lists.y.push(1);
+    _ = lists.y.push(2);
+    io.println("{} end", lengths(lists));
+    io.println("first {}", first<Lists>());
+    Pair<u8, u16> p = { .first = 1, .second = 2 };
+    io.println("{} {} {}", Pair<u8, u16>.name, p.first, p.second);
+}

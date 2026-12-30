@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: b70ae08dfc906dcbbaeee6f0a4b640e6d7d4523d74126d7d6445bd5ae45fd3af
-content-sha256: dbc684e888e7bf8a7a3209fb1a79828633fb611a358490a61a882d8182e5d419
+sources-sha256: a6f3a7f96ac969354a87082379b2150642b92d5ec02574b4ca4987f5d6cbae46
+content-sha256: ae03de2603665ad4cf8a274c8fd0061e385a1316be66735e402d403646d4235b
 -->
 # grizzly Constitution
 
@@ -238,6 +238,8 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0066: A program for a chip is one unit of C with a start of its own, from an official Clang and no SDK (`docs/adr/0066-a-program-for-a-chip-is-one-unit-of-c-with-a-start-of-its-ow.md`)
 - ADR-0067: The word unsafe signs calls and turns no check off, and a register is a type the program cannot make (`docs/adr/0067-the-word-unsafe-signs-calls-and-turns-no-check-off-and-a-reg.md`)
 - ADR-0068: A function of the library says what holds when it returns (`docs/adr/0068-a-function-of-the-library-says-what-holds-when-it-returns.md`)
+- ADR-0069: A constant is computed by walking the typed tree, and the C compiler holds the sizes (`docs/adr/0069-a-constant-is-computed-by-walking-the-typed-tree-and-the-c.md`)
+- ADR-0070: A side that is not kept is not in the program, and a template that looks at its type is written out for each use (`docs/adr/0070-a-side-that-is-not-kept-is-not-in-the-program-and-a-template.md`)
 
 ## Governance
 
@@ -245,4 +247,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.41.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-30
+**Version**: 1.42.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-30

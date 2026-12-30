@@ -134,15 +134,23 @@ impl Index {
             false => &path,
         };
         let text = &self.texts[file];
-        let value = self
-            .names
-            .iter()
-            .filter(|n| n.file == file && text.get(n.lo..n.hi) == Some(base.as_str()))
+        let named = || {
+            let names = self.names.iter().filter(|n| n.file == file);
+            names.filter(|n| text.get(n.lo..n.hi) == Some(base.as_str()))
+        };
+        // A module, where the nearest use of the name is one: a variable
+        // elsewhere in the file may have it too.
+        if let Some(of_module) = self.members.get(&format!("m{module}:{base}")) {
+            let near = named().min_by_key(|n| n.lo.abs_diff(at));
+            if near.is_none_or(|n| n.members.is_none()) {
+                return Some(of_module.clone());
+            }
+        }
+        let value = named()
             .filter_map(|n| Some((n.lo.abs_diff(at), n.members.as_ref()?)))
             .min_by_key(|(far, _)| *far)
             .and_then(|(_, key)| self.members.get(key));
         value
-            .or_else(|| self.members.get(&format!("m{module}:{base}")))
             .or_else(|| self.members.get(&format!("t{module}:{base}")))
             .cloned()
     }
@@ -350,22 +358,29 @@ fn tell(sigs: &Sigs, prog: &Program, sources: &SourceMap, def: &Def) -> Option<T
                 Target::Module(t) => Some(sigs.modules[t].file),
                 _ => None,
             };
+            // The options are declared in the project file.
+            let first = match target {
+                Target::Options => sigs.options_of(*m).1.first(),
+                _ => None,
+            };
             let doc = file.map(|f| crate::docs::module_doc(&sources.file(f).text));
             Told {
-                decl: imp
-                    .alias
-                    .as_ref()
-                    .map(|(_, at)| *at)
-                    .or(file.map(|f| Span::new(f, 0, 0))),
+                decl: imp.alias.as_ref().map(|(_, at)| *at).or(file
+                    .or(first.map(|o| o.span.file))
+                    .map(|f| Span::new(f, 0, 0))),
                 given: given_module(target).map(|f| (f, String::new(), false)),
                 text: format!("module {}", imp.path.join(".")),
                 value: None,
                 doc: doc.filter(|d| !d.is_empty()),
             }
         }
+        Def::Option(package, k) => {
+            let o = sigs.options.get(*package)?.get(*k)?;
+            told(o.span, format!("option {} = {}", o.name, o.value))
+        }
         Def::InModule(m, alias, name) => {
             let target = *sigs.modules[*m].imports.get(alias)?;
-            let list = complete::of_module(sigs, target);
+            let list = complete::of_module(sigs, *m, target);
             listed(list, name, given_module(target)?, false)?
         }
         Def::Member(ty, value, name) => {
@@ -381,6 +396,17 @@ fn tell(sigs: &Sigs, prog: &Program, sources: &SourceMap, def: &Def) -> Option<T
                 _ => "language",
             };
             listed(list, name, file, true)?
+        }
+        Def::Part(decl, ty, variant) => {
+            let word = if *variant { "variant" } else { "field" };
+            let text = format!("{} : {word} of {}", text_of(*decl), sigs.type_name(ty));
+            told(*decl, text)
+        }
+        Def::PartMember(variant, name) => {
+            let mut list = complete::of_part(*variant);
+            list.extend(complete::with_parts());
+            list.extend(complete::of_list());
+            listed(list, name, "language", true)?
         }
         Def::Trap(kind) => Told {
             decl: None,
@@ -402,7 +428,7 @@ fn given_module(target: Target) -> Option<&'static str> {
     match target {
         Target::StdIo => Some("io"),
         Target::StdFs => Some("fs"),
-        Target::Module(_) => None,
+        Target::Module(_) | Target::Options => None,
     }
 }
 
@@ -627,8 +653,10 @@ pub fn keep(
             );
         }
         for (alias, target) in &m.imports {
-            ix.members
-                .insert(format!("m{i}:{alias}"), complete::of_module(sigs, *target));
+            ix.members.insert(
+                format!("m{i}:{alias}"),
+                complete::of_module(sigs, i, *target),
+            );
             let Target::Module(t) = target else {
                 continue;
             };
@@ -920,7 +948,7 @@ impl Server {
     /// Checks every package with an open file, and publishes what it found.
     fn check(&mut self) {
         self.dirty = false;
-        crate::modules::set_open_files(self.texts());
+        crate::span::set_open_files(self.texts());
         type Target = (PathBuf, PathBuf, crate::deps::Graph);
         let mut targets: Vec<(Target, Vec<PathBuf>)> = Vec::new();
         let mut open: Vec<PathBuf> = self.open.keys().cloned().collect();
@@ -1133,10 +1161,24 @@ impl Server {
         let uri = params.get("textDocument").and_then(|d| d.get("uri"));
         let here = uri
             .and_then(|u| target_of(&canonical(&uri_to_path(u.as_str()?)?)))
-            .map(|(_, _, graph)| (graph.root().src.clone(), graph.root().root.join("tests")));
+            .map(|(root, _, graph)| (root, graph));
+        let options = here.iter().flat_map(|(_, graph)| &graph.root().options);
+        if ix.paths[df]
+            .as_ref()
+            .is_some_and(|p| p.ends_with(crate::project::PROJECT_FILE))
+            && options.clone().any(|o| o.name == new)
+        {
+            return Err(format!("the package has an option named `{new}`"));
+        }
         let own = here
+            .as_ref()
             .zip(ix.paths[df].as_ref())
-            .is_none_or(|((src, tests), p)| p.starts_with(src) || p.starts_with(tests));
+            .is_none_or(|((_, graph), p)| {
+                let root = graph.root();
+                p.starts_with(&root.src)
+                    || p.starts_with(root.root.join("tests"))
+                    || *p == canonical(&root.root.join(crate::project::PROJECT_FILE))
+            });
         if !own {
             return Err("this name is declared in a dependency: rename it in its package".into());
         }
@@ -1205,20 +1247,21 @@ impl Server {
     fn breaks(&self, params: &Json, files: HashMap<PathBuf, String>) -> Option<String> {
         let uri = params.get("textDocument")?.get("uri")?.as_str()?;
         let path = canonical(&uri_to_path(uri)?);
-        let (_, entry, graph) = target_of(&path)?;
-        let errors = |files: HashMap<PathBuf, String>| -> Vec<String> {
-            crate::modules::set_open_files(files);
+        let errors = |files: HashMap<PathBuf, String>| -> Option<Vec<String>> {
+            crate::span::set_open_files(files);
             crate::modules::set_also(vec![path.clone()]);
+            // The project file may be one of them.
+            let (_, entry, graph) = target_of(&path)?;
             let (_, diags) = crate::driver::check_for_server(&entry, &graph);
             let _ = take_kept();
             let list = diags.sorted().into_iter().filter(|d| !d.is_warning());
-            list.map(|d| d.message.clone()).collect()
+            Some(list.map(|d| d.message.clone()).collect())
         };
-        let then = errors(files);
+        let then = errors(files)?;
         if then.is_empty() {
             return None;
         }
-        let now = errors(self.texts());
+        let now = errors(self.texts())?;
         let more = then.len() > now.len();
         more.then(|| {
             let new = then.iter().find(|m| !now.contains(m));
@@ -1319,7 +1362,7 @@ impl Server {
         }
         let mut files = self.texts();
         files.insert(path.clone(), text);
-        crate::modules::set_open_files(files);
+        crate::span::set_open_files(files);
         crate::modules::set_also(vec![path.clone()]);
         let mut now = crate::driver::check_at_cursor(&entry, &graph);
         // The checks see the allocator of a pool only where it is used.

@@ -11,6 +11,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use crate::changes::Found;
 use crate::check::work_of;
 use crate::diag::{Diagnostic, Diags};
+use crate::modules::Target;
 use crate::sigs::{ConstVal, Sigs};
 use crate::span::{SourceMap, Span};
 use crate::tast::*;
@@ -54,14 +55,10 @@ fn of_tasks(sigs: &Sigs, f: usize) -> Option<&str> {
 
 /// The functions of a constant that keeps some.
 fn kept(v: &ConstVal, out: &mut BTreeSet<usize>) {
-    match v {
-        ConstVal::Fn(id) => {
-            out.insert(*id);
-        }
-        ConstVal::Array(items) => items.iter().for_each(|x| kept(x, out)),
-        ConstVal::Struct(items) => items.iter().flatten().for_each(|x| kept(x, out)),
-        _ => {}
+    if let ConstVal::Fn(id) = v {
+        out.insert(*id);
     }
+    v.each(&mut |x| kept(x, out));
 }
 
 /// Every statement, also the ones inside the others.
@@ -164,7 +161,15 @@ pub fn packed(sigs: &Sigs, fns: &[TFn]) -> bool {
 pub fn supervised(sigs: &Sigs, fns: &[TFn]) -> bool {
     let makes = |g: usize| of_tasks(sigs, g) == Some("supervised");
     let mut found = false;
-    for f in fns.iter().filter(|f| !makes(f.id)) {
+    let Some(tasks) = sigs.modules.iter().position(|m| m.key == "std.task") else {
+        return false;
+    };
+    // Only a module that imports the library of tasks can name it.
+    let names = |f: usize| {
+        let mut all = sigs.modules[sigs.fns[f].module].imports.values();
+        all.any(|t| *t == Target::Module(tasks))
+    };
+    for f in fns.iter().filter(|f| !makes(f.id) && names(f.id)) {
         each_expr(&f.body, &mut |e| {
             if let TExprKind::Call(g, _) = &e.kind {
                 found |= makes(*g);

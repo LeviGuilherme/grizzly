@@ -14,8 +14,10 @@ pub(super) fn header(
     let mut types: Vec<Ty> = Vec::new();
     // An instance that checks a template on its own, or that depends on the
     // parameters of another template, is never emitted.
+    let stays = |module: usize| !sigs.left_out.contains(&module);
     let abstract_struct = |s: &crate::sigs::StructInfo| {
-        s.inst.is_some_and(|i| !sigs.instances[i].emitted())
+        !stays(s.module)
+            || s.inst.is_some_and(|i| !sigs.instances[i].emitted())
             || s.closure
                 .as_ref()
                 .and_then(|c| c.home)
@@ -30,6 +32,9 @@ pub(super) fn header(
         }
     }
     for (i, e) in sigs.enums.iter().enumerate() {
+        if !stays(e.module) {
+            continue;
+        }
         for v in &e.variants {
             types.extend(v.fields.iter().map(|f| f.ty.clone()));
         }
@@ -37,7 +42,8 @@ pub(super) fn header(
     }
     // A test that the build left out leaves no trace in the program (FR-004).
     let left_out = |id: usize| {
-        (sigs.fns[id].test.is_some() && !fns.iter().any(|f| f.id == id))
+        sigs.left_out.contains(&sigs.fns[id].module)
+            || (sigs.fns[id].test.is_some() && !fns.iter().any(|f| f.id == id))
             || sigs.abstract_inst(id)
             || sigs.fns[id].iface.is_some()
             || sigs.fns[id].unmet.is_some()
@@ -53,8 +59,28 @@ pub(super) fn header(
         types.extend(f.locals.iter().map(|l| l.ty.clone()));
         collect_types(&f.body, &mut types);
     }
-    for c in &sigs.consts {
+    for c in sigs.consts.iter().filter(|c| stays(c.module)) {
         types.push(c.ty.clone());
+    }
+    // Those whose size the program uses, out of what is left out.
+    let mut measured: Vec<Ty> = {
+        let mut all: Vec<Ty> = Vec::new();
+        for (t, at) in sigs.measured.borrow().iter() {
+            let left = sigs
+                .left_out
+                .iter()
+                .any(|m| sigs.modules[*m].file == at.file);
+            if !left && !all.contains(t) {
+                all.push(t.clone());
+            }
+        }
+        all
+    };
+    types.extend(measured.iter().cloned());
+    // The compiler that the acceptance suite runs checks every type of every
+    // program, and not only the ones that ask.
+    if cfg!(debug_assertions) {
+        measured.clone_from(&types);
     }
     let mut done: HashSet<String> = HashSet::new();
     let mut defs = Defs {
@@ -87,22 +113,36 @@ pub(super) fn header(
         let _ = writeln!(out, "typedef struct {0} {0};", s.c_name);
     }
     out += &defs.types;
+    // The compiler of C has the last word on what the program was told.
+    let mut checked = HashSet::new();
+    for t in measured.iter().filter(|t| checked.insert(c_type(sigs, t))) {
+        if let Some((size, align)) = sigs.layout(t) {
+            let c = c_type(sigs, t);
+            let _ = writeln!(
+                out,
+                "_Static_assert(sizeof({c}) == {size} && _Alignof({c}) == {align}, \"the size of {c}\");"
+            );
+        }
+    }
     out += &defs.prototypes;
     out += &defs.functions;
     out.push('\n');
     for (c, info) in sigs.consts.iter().enumerate() {
-        if const_in_memory(sigs, c) {
+        if const_in_memory(sigs, c) && stays(info.module) {
             let _ = writeln!(
                 out,
                 "extern {}{} {};",
-                kept(info.global, flash.contains(&c)),
+                kept(
+                    info.global || super::maps::written(sigs, c),
+                    flash.contains(&c)
+                ),
                 c_type(sigs, &info.ty),
                 const_c_name(sigs, c)
             );
         }
     }
     for (s, info) in sigs.structs.iter().enumerate() {
-        if info.pool {
+        if info.pool && stays(info.module) {
             let name = sigs.pool_c_name(StructId(s));
             let _ = writeln!(out, "extern {} {name};", info.c_name);
         }
@@ -117,6 +157,7 @@ pub(super) fn header(
         }
     }
     out += &hash_fns(sigs, fns);
+    out += &super::maps::start(sigs);
     out += &vtables(sigs, fns);
     out += &fn_thunks(sigs, fns);
     out += &run_fns(sigs, fns);
@@ -280,7 +321,7 @@ pub(super) fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut
                 };
                 // A struct that declares `Eq` compares with its own `eq`,
                 // also as a field of another (Chapter 18).
-                if let Some(f) = own_eq(sigs, ty) {
+                if let Some(f) = sigs.own_eq(ty) {
                     out.prototype(&prototype(sigs, &sigs.fns[f]));
                     body = format!("{}(&a, &b)", sigs.fns[f].c_name);
                 } else if let (Some((p, n)), Some((q, m))) =

@@ -1,0 +1,26 @@
+// A side that only a copy knows has its names looked up at once, used or not
+// (Chapters 31 and 32).
+// expect-error: E0101 @ 13
+// expect-error: E0101 @ 16
+// expect-error: E0101 @ 19
+// expect-error: E0103 @ 20
+// expect-errors: 4
+import std.io;
+
+struct Point { u8 x; }
+
+u32 never<T>(const ref T value) {
+    for (field in T.fields) { missing(value.get(field)); }
+    if (T is Copy) {
+        return value.whatever;
+    } else if (value.some_field) { return absent; }
+    switch (T.kind) {
+        default: {
+            io.println("{}", nowhere);
+            Unknown x = {};
+        }
+    }
+    return 0;
+}
+
+void main() {}
