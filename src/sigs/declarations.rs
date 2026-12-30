@@ -16,11 +16,15 @@ pub(super) fn only_the_library_marks(prog: &Program, diags: &mut Diags) {
                 _ => continue,
             };
             for a in fns.iter().flat_map(|f| &f.attrs) {
-                if a.name == "inline" {
+                if a.name == "inline" || a.name == "after" {
                     diags.push(
-                        Diagnostic::new("E0217", a.span, "`@inline` is not an attribute")
-                            .label("unknown attribute")
-                            .help("the attributes are listed in Appendix D"),
+                        Diagnostic::new(
+                            "E0217",
+                            a.span,
+                            format!("`@{}` is not an attribute", a.name),
+                        )
+                        .label("unknown attribute")
+                        .help("the attributes are listed in Appendix D"),
                     );
                 }
             }
@@ -44,6 +48,9 @@ pub(super) fn test_info(
         match a.name.as_str() {
             // The mark of the library for a function placed in its caller.
             "inline" if std && !a.has_args => {}
+            // What the library says holds when the function returns: it is
+            // typed and judged with the body (`check`).
+            "after" if std && a.cond.is_some() => {}
             "test" if a.has_args => {
                 diags.push(
                     Diagnostic::new("E0217", a.span, "`@test` takes no arguments")

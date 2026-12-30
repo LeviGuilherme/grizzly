@@ -589,6 +589,10 @@ pub struct TFn {
     /// The `where` conditions joined with `&&`, over the parameters
     /// (Chapter 12).
     pub contract: Option<TExpr>,
+    /// What the library says holds when the function returns without an
+    /// error (`@after`): tested once at each such return, and a fact for
+    /// who called it.
+    pub after: Option<TExpr>,
     /// The types this function turns into a `dyn` of an interface: each
     /// pair has a table of functions in the program.
     pub dyn_uses: Vec<(Ty, usize)>,
@@ -615,6 +619,7 @@ impl TFn {
             params: Vec::new(),
             body,
             contract: None,
+            after: None,
             dyn_uses: Vec::new(),
             fn_uses: Vec::new(),
             hashed: Vec::new(),

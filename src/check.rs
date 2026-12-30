@@ -146,6 +146,36 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> Checke
         .chain(instances)
         .collect();
     let mut found = Found::default();
+    // What a function of the library says holds when it returns (`@after`):
+    // a condition over its parameters, on a function that returns nothing.
+    let mut afters: Vec<Option<TExpr>> = vec![None; sigs.fns.len()];
+    for (mi, id, f, env) in &all {
+        let Some((a, cond)) = f.attrs.iter().find_map(|a| a.cond.as_ref().map(|c| (a, c))) else {
+            continue;
+        };
+        if !crate::modules::is_std(&sigs.modules[*mi].key) {
+            continue;
+        }
+        let mut c = Checker::new(sigs, sources, &[], *mi, *id);
+        c.env = (*env).clone();
+        c.declare_params();
+        let t = c.expr(cond, Some(&Ty::Bool));
+        let nothing = match &sigs.fns[*id].ret {
+            Ty::Void => true,
+            Ty::Res(ok, _) => **ok == Ty::Void,
+            _ => false,
+        };
+        if !nothing || (t.ty != Ty::Bool && !t.ty.is_error()) {
+            c.diags.push(
+                Diagnostic::new("E0217", a.span, "`@after` does not fit this function")
+                    .label("a condition, on a function that returns nothing"),
+            );
+        }
+        if c.diags.is_empty() {
+            afters[*id] = Some(t);
+        }
+        diags.extend(c.diags);
+    }
     for (mi, id, f, env) in &all {
         if !f.contract.is_empty() {
             let c = clause(sigs, sources, (*mi, *id), f, env, &mut found, &mut diags);
@@ -173,6 +203,7 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> Checke
             &mut found,
         );
         tfn.contract = contracts[*id].as_ref().map(|c| c.cond.clone());
+        tfn.after = afters[*id].clone();
         fns.push(tfn);
         diags.extend(d);
     }
@@ -201,6 +232,7 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> Checke
         );
         let mut tfn = tfn;
         tfn.contract = contracts[inst.fn_id].as_ref().map(|c| c.cond.clone());
+        tfn.after = afters[inst.fn_id].clone();
         fns.push(tfn);
         // `sift_down<T>`, called by the body of `sort<T>`, does not know the
         // `where` of `sort`. Its template was checked on its own, and the
@@ -355,6 +387,7 @@ fn check_fn(
             params,
             body,
             contract: None,
+            after: None,
             dyn_uses: c.dyn_uses,
             fn_uses: c.fn_uses,
             hashed: c.hashed,

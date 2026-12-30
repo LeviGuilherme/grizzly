@@ -37,6 +37,13 @@
 //! gives that range to `a[i]`. A position read from such an array, as in
 //! `values[order[i]]`, then needs no check.
 //!
+//! A position has room in a slice that is a field (`list.data[list.count]`)
+//! after a guard, `if (list.count < list.data.len())`, and after a call of a
+//! function of the library that says so when it returns (`@after`, IMP-110):
+//! `try list.grow(list.count + 1)` leaves `list.count + 1 <= list.data.len()`
+//! when `grow` cannot change `list.count`. The room both ways of an `if`
+//! leave is there after it.
+//!
 //! A handle that came from `ids()` in this turn of the loop, or that `has`
 //! found good, is good while the variable and who is in the pool do not
 //! change (Chapter 24): `Tasks[id]` then compares nothing. What a call does
@@ -145,6 +152,7 @@ fn run(
     pools: &Pools,
     audit: Option<&RefCell<Audit>>,
 ) {
+    let promises = promises(sigs, pools, fns);
     for f in fns {
         let mut known: Vec<Option<(i128, i128)>> = vec![None; f.locals.len()];
         if let Some(c) = &f.contract {
@@ -173,6 +181,8 @@ fn run(
             audit,
             elems: Default::default(),
             stores: None,
+            promises: &promises,
+            joined: RefCell::new(Vec::new()),
         };
         let arrays = local_arrays(sigs, pools, f);
         if !arrays.is_empty() {
@@ -424,6 +434,71 @@ enum Fact {
     BelowCount(Subject, Subject),
     /// The handle is of a value that is in the pool.
     Holds(Subject, StructId),
+    /// `x + c <= s.len()` for a slice that is a field: from a guard, or
+    /// from a call of a function of the library that says so (`@after`).
+    Room(Subject, Subject, i128),
+}
+
+/// What a function of the library says holds when it returns (`@after`), in
+/// the one shape a caller uses: `need <= root.path.len()`, for two of its
+/// parameters.
+struct Promise {
+    need: usize,
+    root: usize,
+    path: Vec<usize>,
+    /// The fields of `root` the function may change, when all it does with
+    /// the parameter is read and assign fields; `None` when it lends it,
+    /// passes it on or assigns it whole, and anything may have changed.
+    written: Option<Vec<Vec<usize>>>,
+}
+
+type Promises = std::collections::HashMap<usize, Promise>;
+
+/// The promises of the functions that have one a caller can use.
+fn promises(sigs: &Sigs, pools: &Pools, fns: &[TFn]) -> Promises {
+    let mut out = Promises::new();
+    for f in fns {
+        let Some(TExprKind::Binary(BinOp::Le, a, b, _)) = f.after.as_ref().map(|c| &c.kind) else {
+            continue;
+        };
+        let (TExprKind::Local(n), TExprKind::Len(s)) = (&strip(a).kind, &strip(b).kind) else {
+            continue;
+        };
+        let Some(slice) = subject_of(s).filter(|s| !s.path.is_empty()) else {
+            continue;
+        };
+        let at = |l: LocalId| f.params.iter().position(|p| *p == l);
+        let (Some(need), Some(root)) = (at(*n), at(slice.root)) else {
+            continue;
+        };
+        let changed = Changes::of(sigs, pools, &f.body);
+        // The value tested at the return is the one the caller gave.
+        if changed.places.iter().any(|p| p.root == *n) {
+            continue;
+        }
+        // Every use of the parameter is the start of a path of fields.
+        let (mut uses, mut paths) = (0, 0);
+        each_expr(&f.body, &mut |e| match &e.kind {
+            TExprKind::Local(l) if *l == slice.root => uses += 1,
+            TExprKind::Field(b, _) if matches!(strip(b).kind, TExprKind::Local(l) if l == slice.root) => {
+                paths += 1
+            }
+            _ => {}
+        });
+        let mine = || changed.places.iter().filter(|p| p.root == slice.root);
+        let whole = mine().any(|p| p.path.is_empty());
+        let written = (uses == paths && !whole).then(|| mine().map(|p| p.path.clone()).collect());
+        out.insert(
+            f.id,
+            Promise {
+                need,
+                root,
+                path: slice.path,
+                written,
+            },
+        );
+    }
+    out
 }
 
 /// What a list of statements may change.
@@ -473,6 +548,7 @@ impl<'a> Changes<'a> {
             // count, which is never a `@cell`.
             Fact::BelowCount(s, n) => self.hits(s) || self.places.iter().any(|p| p.overlaps(n)),
             Fact::Holds(s, pool) => self.hits(s) || self.moved.contains(pool),
+            Fact::Room(s, x, _) => self.hits(s) || self.hits(x),
         }
     }
 
@@ -862,9 +938,11 @@ fn find_adds(
 /// The variable a fact is about.
 fn fact_root(f: &Fact) -> LocalId {
     match f {
-        Fact::Range(s, ..) | Fact::BelowLen(s, _) | Fact::BelowCount(s, _) | Fact::Holds(s, _) => {
-            s.root
-        }
+        Fact::Range(s, ..)
+        | Fact::BelowLen(s, _)
+        | Fact::BelowCount(s, _)
+        | Fact::Holds(s, _)
+        | Fact::Room(s, ..) => s.root,
     }
 }
 
@@ -898,10 +976,14 @@ struct Prover<'a> {
     elems: std::collections::HashMap<LocalId, (i128, i128)>,
     /// Set in the walk that finds what is stored into the local arrays.
     stores: Option<&'a RefCell<Stores>>,
+    /// What the functions of the library say holds when they return.
+    promises: &'a Promises,
+    /// The room both branches of the last `if` leave, for what follows it.
+    joined: RefCell<Vec<Fact>>,
 }
 
 impl Prover<'_> {
-    fn stmts(&self, list: &mut [TStmt], facts: &[Fact]) {
+    fn stmts(&self, list: &mut [TStmt], facts: &[Fact]) -> Vec<Fact> {
         let mut facts = facts.to_vec();
         for s in list {
             // The parts of a statement run before it changes anything, except
@@ -919,7 +1001,10 @@ impl Prover<'_> {
                 TStmt::Assign(p, op, v, _) => self.subject(p).zip(self.assigned(p, *op, v, &pre)),
                 _ => None,
             };
+            let promised = self.promised(s);
             facts = self.kept(std::slice::from_ref(s), &facts);
+            facts.extend(promised);
+            facts.extend(self.joined.take());
             if let Some((x, (lo, hi))) = given {
                 facts.push(Fact::Range(x, lo, hi));
             }
@@ -943,6 +1028,65 @@ impl Prover<'_> {
                 facts.extend(more);
             }
         }
+        facts
+    }
+
+    /// The room a call leaves: `try list.grow(x + c)` of a function that
+    /// says `need <= list.data.len()` when it returns gives
+    /// `x + c <= list.data.len()`, when the function cannot change `x`.
+    fn promised(&self, s: &TStmt) -> Option<Fact> {
+        let (TStmt::Expr(e, _) | TStmt::Discard(e, _)) = s else {
+            return None;
+        };
+        // A `try` goes on only when the call returned without an error.
+        let mut call = e;
+        while let TExprKind::Try(c) | TExprKind::Unwrap(c, _) = &call.kind {
+            call = c;
+        }
+        let TExprKind::Call(f, args) = &call.kind else {
+            return None;
+        };
+        let p = self.promises.get(f)?;
+        let root = match &args.get(p.root)?.kind {
+            TExprKind::Borrow(b) => b,
+            _ => &args[p.root],
+        };
+        let root = self.subject(root)?;
+        let need = strip(args.get(p.need)?);
+        let (x, c) = match &need.kind {
+            TExprKind::Binary(BinOp::Add, a, b, ArithMode::Checked) => match (a.cval, b.cval) {
+                (None, Some(c)) => (self.subject(a)?, c),
+                (Some(c), None) => (self.subject(b)?, c),
+                _ => return None,
+            },
+            _ => (self.subject(need)?, 0),
+        };
+        if c < 0 {
+            return None;
+        }
+        // What the function may have done to `x`: a field of the same value
+        // is safe when the function never assigns it, and anything else when
+        // no other argument reaches it.
+        let inside = x.root == root.root && x.path.starts_with(&root.path);
+        let safe = if inside {
+            let rest = &x.path[root.path.len()..];
+            p.written.as_ref().is_some_and(|w| {
+                !w.iter().any(|path| {
+                    let n = path.len().min(rest.len());
+                    path[..n] == rest[..n]
+                })
+            })
+        } else {
+            let others = args.iter().enumerate().filter(|(i, _)| *i != p.need);
+            let mut reached = false;
+            for (_, a) in others {
+                locals_in(a, &mut |id| reached |= id == x.root);
+            }
+            !reached
+        };
+        let mut slice = root;
+        slice.path.extend(&p.path);
+        safe.then_some(Fact::Room(slice, x, c))
     }
 
     /// Facts that still hold inside `body`: the ones about subjects the body
@@ -1124,11 +1268,27 @@ impl Prover<'_> {
                 let mut inner = facts.to_vec();
                 inner.extend(self.guards(c, facts));
                 let inner = self.kept(t, &inner);
-                self.stmts(t, &inner);
+                let then = self.stmts(t, &inner);
                 let mut outer = facts.to_vec();
                 outer.extend(self.negated(c, facts));
                 let outer = self.kept(e, &outer);
-                self.stmts(e, &outer);
+                let other = self.stmts(e, &outer);
+                // The room both ways leave is there after the `if`: the
+                // weaker of the two, for the same slice and position.
+                let mut both = Vec::new();
+                if !exits(t) && !exits(e) {
+                    for f in &then {
+                        let Fact::Room(s, x, c) = f else { continue };
+                        let least = other.iter().filter_map(|o| match o {
+                            Fact::Room(s2, x2, c2) if s2 == s && x2 == x => Some(*c2),
+                            _ => None,
+                        });
+                        if let Some(c2) = least.max() {
+                            both.push(Fact::Room(s.clone(), x.clone(), (*c).min(c2)));
+                        }
+                    }
+                }
+                self.joined.replace(both);
             }
             TStmt::While(c, b, _) => {
                 // The condition runs again before each turn, so what it says
@@ -1280,6 +1440,12 @@ impl Prover<'_> {
             out.push(Fact::BelowLen(x, s));
         } else if let (Some(n), BinOp::Lt) = (self.count_of(other), op) {
             out.push(Fact::BelowCount(x, n));
+        } else if let Some(s) = self.len_field(other) {
+            match op {
+                BinOp::Lt => out.push(Fact::Room(s, x, 1)),
+                BinOp::Le => out.push(Fact::Room(s, x, 0)),
+                _ => {}
+            }
         }
     }
 
@@ -1316,7 +1482,19 @@ impl Prover<'_> {
 
     /// Whether `x < e` says something: a constant or a length.
     fn is_limit(&self, e: &TExpr) -> bool {
-        e.cval.is_some() || self.len_of(e).is_some() || self.count_of(e).is_some()
+        e.cval.is_some()
+            || self.len_of(e).is_some()
+            || self.count_of(e).is_some()
+            || self.len_field(e).is_some()
+    }
+
+    /// The slice whose length `e` reads, when it is a field: `list.data` in
+    /// `list.data.len()`.
+    fn len_field(&self, e: &TExpr) -> Option<Subject> {
+        match &strip(e).kind {
+            TExprKind::Len(s) => self.subject(s).filter(|s| !s.path.is_empty()),
+            _ => None,
+        }
     }
 
     /// The field whose value `xs.len()` gives, for a collection of the
@@ -1627,6 +1805,16 @@ impl Prover<'_> {
             let mask = a.cval.or(b.cval);
             let unsigned = matches!(idx.ty, Ty::Int(i) if !i.signed());
             if n.is_power_of_two() && mask == Some(n as i128 - 1) && unsigned {
+                return true;
+            }
+        }
+        // A position with room after it in a slice that is a field.
+        let unsigned = matches!(idx.ty, Ty::Int(i) if !i.signed());
+        if let (None, true, Some(s), Some(x)) = (len, unsigned, self.subject(base), subject_of(idx))
+        {
+            let room =
+                |f: &Fact| matches!(f, Fact::Room(s2, x2, c) if *s2 == s && *x2 == x && *c >= 1);
+            if !s.path.is_empty() && facts.iter().any(room) {
                 return true;
             }
         }

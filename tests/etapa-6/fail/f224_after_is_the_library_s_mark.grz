@@ -1,0 +1,24 @@
+// expect-error: E0217 @ 8
+// expect-error: E0217 @ 14
+
+struct Bag {
+    u32[] data;
+    usize n;
+
+    @after(need <= b.data.len())
+    void room(ref Bag b, usize need) {
+        b.n = need;
+    }
+}
+
+@after(x <= 2)
+void twice(u32 x) {
+    _ = x * 2;
+}
+
+void main() {
+    u32[4] room = {};
+    Bag b = { .data = &room[0..4], .n = 0 };
+    b.room(1);
+    twice(1);
+}

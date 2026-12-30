@@ -173,6 +173,7 @@ pub ref struct List<T> {
     }
 
     // A block with room for at least `need` elements: twice the one there is.
+    @after(need <= list.data.len())
     void!mem.Error grow(ref Self list, usize need) {
         usize cap = list.data.len() * 2;
         if (cap < 4) {
