@@ -111,7 +111,7 @@ void main() {
 }
 
 // A method called on the result of a function changes the value it refers
-// to, and not a copy (BUG-080).
+// to, and not a copy (BUG-086).
 u32 on_a_result() {
     Counter counter = {};
     same(&counter).add(3);

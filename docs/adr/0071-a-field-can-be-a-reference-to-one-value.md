@@ -33,4 +33,4 @@ amended_by: []
 
 ## Consequences
 
-The handler of Chapter 30 is written as the book shows. The same analysis exposed a defect of references that are a result: a method called on one (`same(&c).add(3)`) changed a copy (BUG-080). A program that never writes a reference field has the same C as before.
+The handler of Chapter 30 is written as the book shows. The same analysis exposed a defect of references that are a result: a method called on one (`same(&c).add(3)`) changed a copy (BUG-086). A program that never writes a reference field has the same C as before.

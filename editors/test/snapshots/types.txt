@@ -192,7 +192,7 @@ unreachable	string.quoted.double.grizzly
 if	keyword.control.grizzly
 (	-
 value	variable.other.readwrite.grizzly
-is	keyword.operator.word.grizzly
+is	keyword.operator.expression.is.grizzly
 ok	keyword.other.constructor.grizzly
 (	-
 v	variable.other.readwrite.grizzly

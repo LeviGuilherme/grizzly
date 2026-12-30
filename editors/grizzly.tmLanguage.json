@@ -579,7 +579,7 @@
           "match": "\\b(?:some|ok|err)\\b"
         },
         {
-          "name": "keyword.operator.word.grizzly",
+          "name": "keyword.operator.expression.is.grizzly",
           "match": "\\b(?:is)\\b"
         },
         {

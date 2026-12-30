@@ -17,7 +17,7 @@ backlog_items:
 - FEAT-060
 - IMP-045
 - BUG-079
-- BUG-080
+- BUG-086
 - BUG-081
 - BUG-082
 spec_dir: specs/039-chip-tasks
