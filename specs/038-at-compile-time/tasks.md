@@ -38,9 +38,9 @@
 - [x] T023 `src/parser.rs`, `src/sigs/`: `@named` and `@skip` (rule 25)
 
 ## Phase 7: Docs and close (M7)
-- [ ] T024 `src/fmt.rs`, `src/complete.rs`, `src/lsp.rs`, `src/explain.rs`, `tests/explain/`, `editors/`: what is new
-- [ ] T025 The three translations and the paragraphs of `docs/spec/` (SC-006)
-- [ ] T026 The two ADRs, `docs/architecture/`, README
+- [x] T024 `src/fmt.rs`, `src/complete.rs`, `src/lsp.rs`, `src/explain.rs`, `tests/explain/`, `editors/`: what is new
+- [x] T025 The three translations and the paragraphs of `docs/spec/` (SC-006)
+- [x] T026 The two ADRs, `docs/architecture/`, README
 - [ ] T027 The integration round, the checks of the protocol, the performance table against `dev`, the pull request
 
 ## Order
