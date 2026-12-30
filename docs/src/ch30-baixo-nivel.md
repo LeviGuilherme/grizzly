@@ -32,7 +32,7 @@ A palavra vai antes de uma expressão, como o `try`:
     ref Uart serial = unsafe hardware.at(0x6000_0000);
 ```
 
-Ela permite exatamente três coisas:
+Um `unsafe` na frente de uma expressão que não precisa dele é um erro, para que a palavra só apareça onde há algo a conferir. Ela permite exatamente três coisas:
 
 | Com `unsafe` você pode | Exemplo |
 | --- | --- |
@@ -64,7 +64,7 @@ main.grz:7     unsafe hardware.at(board.UART0)
 3 unsafe expressions in 1 package
 ```
 
-A lista inclui as dependências. Um pacote só pode conter `unsafe` se declarar isso no seu `grizzly.toml`, com `unsafe = true` na seção `[package]`, e a lista mostra quais pacotes do seu programa fizeram essa declaração. Uma biblioteca de formatação de texto que passe a ter `unsafe` numa versão nova aparece ali.
+A lista inclui as dependências. Um pacote só pode conter `unsafe` se declarar isso no seu `grizzly.toml`, com `unsafe = true` na seção `[package]`. Sem a declaração, o primeiro `unsafe` é o erro `E0801`. Um programa de um arquivo só não tem onde declarar, e não precisa. A lista mostra quais pacotes do seu programa fizeram essa declaração. Uma biblioteca de formatação de texto que passe a ter `unsafe` numa versão nova aparece ali.
 
 Os testes têm um modo que acompanha cada ponteiro cru e acusa o uso errado no momento em que acontece:
 
@@ -235,7 +235,7 @@ Por padrão, uma struct tem o formato que o C daria à mesma declaração: os ca
 | --- | --- |
 | `@packed` na struct | Tira os espaços entre os campos |
 | `@align(n)` na struct ou num campo | Exige um alinhamento maior |
-| `@at(offset)` num campo | Põe o campo numa posição exata |
+| `@at(offset)` num campo | Põe o campo numa posição exata, que precisa respeitar o alinhamento dele. Um campo sem `@at` vem logo depois do anterior |
 | `@as(T)` na struct | Guarda a struct num inteiro |
 | `@bits(start, width)` num campo | Põe o campo numa faixa de bits de uma struct `@as` |
 
@@ -561,9 +561,9 @@ Um chip de 8 bits como o do Arduino Uno tem 2 KB de memória de trabalho e 32 KB
 
 | O que ocuparia espaço | O que um alvo pequeno faz |
 | --- | --- |
-| O texto das mensagens de trap | O trap guarda só um número e a linha. O comando `grizzly` os traduz no computador |
+| O texto das mensagens de trap | O trap para o chip e guarda só um número na memória. No emulador, o `grizzly run` lê o número e mostra o tipo, o arquivo e a linha |
 | O escalonador e as pilhas das tarefas | Só entra no programa o que é usado. Sem tarefas, não há escalonador, e os tratadores de interrupção rodam na pilha da `main` |
-| Constantes e tabelas | Ficam na memória de programa, e não na de trabalho |
+| Constantes e tabelas | Ficam na memória de programa, e não na de trabalho. Uma constante que o programa entrega como slice ou como texto, e não só lê por posição, ocupa também a de trabalho |
 | Endereços e tamanhos | `usize` tem 16 bits, e `target.pointer_bits` informa isso |
 | Contas em tipos grandes | Nada. Os tipos têm o tamanho no nome, e num chip desses você escolhe `u8` e `u16` |
 

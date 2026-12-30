@@ -51,7 +51,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0302` | Um item privado de outro módulo | 13 |
 | `E0303` | Um campo privado de outro módulo | 14 |
 | `E0304` | Uma struct de campos privados criada fora do módulo, sem `Zero` | 14 |
-| `E0305` | Um módulo que não existe para o alvo | 31 |
+| `E0305` | Um módulo, ou uma parte dele, que não existe para o alvo | 31 |
 | `E0306` | Um campo ou um valor do `grizzly.toml` ou do `grizzly.lock` que não vale | 14 e 34 |
 | `E0307` | Uma dependência que não pode ser usada: a pasta não existe, não é uma biblioteca, tem outro nome, os pacotes dependem um do outro, ou não há como baixá-la | 14 |
 | `E0308` | Pedidos de versão que nenhuma tag atende | 14 |
@@ -109,8 +109,8 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 
 | Código | O que aponta | Capítulo |
 | --- | --- | --- |
-| `E0801` | Uma operação insegura sem a marca `unsafe` | 29 |
-| `E0802` | Campos de registrador ou de bits que se sobrepõem | 29 |
+| `E0801` | Uma operação insegura sem a marca `unsafe`, uma marca sem nada a marcar, ou um pacote que não declara as que tem | 29 |
+| `E0802` | Campos de registrador ou de bits que se sobrepõem, ou fora do alinhamento | 29 |
 | `E0803` | Uma espera dentro de um tratador de interrupção | 30 |
 | `E0804` | Um campo de bits cujo tipo não cabe na largura | 30 |
 
@@ -134,7 +134,7 @@ Um código que começa com `W` é um aviso: ele aponta algo que vale corrigir, m
 
 ## Traps
 
-Um trap interrompe o programa no ponto em que um defeito foi detectado. Num computador, ele escreve o tipo, o arquivo e a linha, e encerra o programa com o código de saída 101.
+Um trap interrompe o programa no ponto em que um defeito foi detectado. Num computador, ele escreve o tipo, o arquivo e a linha, e encerra o programa com o código de saída 101. Num microcontrolador, ele para o chip (Capítulos 29 e 30).
 
 | Trap | Quando acontece | Capítulo |
 | --- | --- | --- |

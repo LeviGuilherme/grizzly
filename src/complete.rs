@@ -49,7 +49,8 @@ fn item(label: impl Into<String>, kind: u32, detail: impl Into<String>) -> Item 
 const KEYWORDS: &[&str] = &[
     "auto", "break", "by", "case", "const", "continue", "default", "defer", "dyn", "else", "enum", "fn",
     "extend", "false", "for", "if", "import", "in", "interface", "is", "none", "pub", "ref",
-    "return", "rev", "select", "struct", "switch", "true", "try", "type", "void", "where", "while",
+    "return", "rev", "select", "struct", "switch", "true", "try", "type", "unsafe", "void", "where",
+    "while",
 ];
 
 /// The functions of the language that need no import.
@@ -81,13 +82,14 @@ pub fn language() -> Vec<Item> {
     list
 }
 
-/// The attributes a program writes before a function (Appendix D).
+/// The attributes a program writes before a function or a field (Appendix D).
 pub fn attributes() -> Vec<Item> {
     let all = [
         ("test", "@test"),
         ("trap", "@trap(kind)"),
         ("pure", "@pure"),
         ("changes", "@changes(Pool)"),
+        ("at", "@at(offset)"),
     ];
     all.iter()
         .map(|(n, d)| item(*n, kind::KEYWORD, *d))

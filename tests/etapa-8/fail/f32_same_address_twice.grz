@@ -1,0 +1,19 @@
+// target: esp32s3, atmega328p
+// expect-error: E0501 @ 14
+// expect-errors: 1
+import std.hardware: Reg;
+
+struct Port {
+    @at(0x00) Reg<u8> data;
+}
+
+const usize PORT = 0x100;
+
+void main() {
+    ref Port first = unsafe hardware.at(0x100);
+    ref Port second = unsafe hardware.at(PORT);
+    first.data.write(1);
+    second.data.write(1);
+    while (true) {
+    }
+}

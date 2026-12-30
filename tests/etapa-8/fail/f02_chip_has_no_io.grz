@@ -1,0 +1,9 @@
+// target: esp32s3, atmega328p
+// expect-error: E0305 @ 6
+import std.io;
+
+void main() {
+    io.println("hi");
+    while (true) {
+    }
+}

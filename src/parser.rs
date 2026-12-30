@@ -24,13 +24,20 @@ pub fn parse_with_angles(tokens: Vec<Token>, diags: &mut Diags) -> (Module, Vec<
         passed: false,
         no_fn_type: false,
         inner: None,
+        marks: Unsafes::default(),
+        word: None,
     };
-    let m = p.module();
+    let mut m = p.module();
+    m.unsafes = std::mem::take(&mut p.marks);
     (m, p.angles)
 }
 
 struct Parser<'d> {
     toks: Vec<Token>,
+    /// The `unsafe` of the file read so far.
+    marks: Unsafes,
+    /// The `unsafe` before the function being read.
+    word: Option<Span>,
     pos: usize,
     diags: &'d mut Diags,
     angles: Vec<u32>,
@@ -137,6 +144,7 @@ fn token_text(t: &Tok) -> &'static str {
         Tok::Default => "default",
         Tok::Is => "is",
         Tok::Try => "try",
+        Tok::Unsafe => "unsafe",
         Tok::Defer => "defer",
         Tok::Type => "type",
         Tok::Interface => "interface",
@@ -346,6 +354,7 @@ impl Parser<'_> {
 
     fn module(&mut self) -> Module {
         let mut m = Module {
+            unsafes: Unsafes::default(),
             imports: Vec::new(),
             items: Vec::new(),
         };
@@ -397,8 +406,31 @@ impl Parser<'_> {
     }
 
     fn item(&mut self) -> PResult<Item> {
+        let item = self.item_inside();
+        self.unsafe_left();
+        item
+    }
+
+    /// `unsafe` before a function, for `fn_rest_or_decl`.
+    fn unsafe_word(&mut self) {
+        self.unsafe_left();
+        self.word = (self.peek() == &Tok::Unsafe).then(|| self.bump().span);
+    }
+
+    /// `E0801`: the word was before what is not a function.
+    fn unsafe_left(&mut self) {
+        if let Some(word) = self.word.take() {
+            self.diags.push(
+                Diagnostic::new("E0801", word, "`unsafe` signs a function or an expression")
+                    .label("not before a function"),
+            );
+        }
+    }
+
+    fn item_inside(&mut self) -> PResult<Item> {
         let attrs = self.attrs()?;
         let is_pub = self.eat(&Tok::Pub);
+        self.unsafe_word();
         let is_ref = self.peek() == &Tok::Ref && self.peek_at(1) == &Tok::Struct;
         if is_ref {
             self.bump();
@@ -566,7 +598,7 @@ impl Parser<'_> {
             Tok::Ref | Tok::Const if self.peek_at(1) == &Tok::Ref || self.peek() == &Tok::Ref => {
                 let ret = self.type_expr()?;
                 let (name, name_span) = self.ident("a function name")?;
-                if self.peek() != &Tok::LParen {
+                if !matches!(self.peek(), Tok::LParen | Tok::Lt) {
                     self.diags.push(
                         Diagnostic::new("E0201", ret.span, "a constant is not a reference")
                             .label("a reference to one value is only a result or a local"),
@@ -631,6 +663,7 @@ impl Parser<'_> {
     fn struct_member(&mut self, fields: &mut Vec<FieldDecl>, fns: &mut Vec<FnDecl>) -> PResult<()> {
         let fattrs = self.attrs()?;
         let fpub = self.eat(&Tok::Pub);
+        self.unsafe_word();
         // `const ref dyn I name;` or `ref dyn I name;`: a field
         // that is a reference to a value of any type that is an
         // `I` (Chapter 16).
@@ -681,6 +714,7 @@ impl Parser<'_> {
             return Ok(());
         }
         self.expect(Tok::Semi)?;
+        self.unsafe_left();
         fields.push(FieldDecl {
             is_pub: fpub,
             ty,
@@ -695,6 +729,7 @@ impl Parser<'_> {
     /// A function written inside an enum or an `extend`.
     fn member_fn(&mut self) -> PResult<FnDecl> {
         let is_pub = self.eat(&Tok::Pub);
+        self.unsafe_word();
         let ret = self.type_expr()?;
         let (name, span) = self.ident("a function name")?;
         self.fn_rest(is_pub, ret, name, span)
@@ -949,6 +984,10 @@ impl Parser<'_> {
         name_span: Span,
         decl_only: bool,
     ) -> PResult<(FnDecl, bool)> {
+        let word = self.word.take();
+        if let Some(word) = word {
+            self.marks.fns.push((word, name_span));
+        }
         let generics = if self.peek() == &Tok::Lt {
             self.generic_params()?
         } else {
@@ -972,6 +1011,7 @@ impl Parser<'_> {
             let f = FnDecl {
                 owner: None,
                 is_pub,
+                is_unsafe: word.is_some(),
                 ret,
                 name,
                 name_span,
@@ -996,6 +1036,7 @@ impl Parser<'_> {
             FnDecl {
                 owner: None,
                 is_pub,
+                is_unsafe: word.is_some(),
                 ret,
                 name,
                 name_span,
@@ -1318,6 +1359,7 @@ impl Parser<'_> {
             let (name, name_span) = self.ident("an attribute name")?;
             let mut end = name_span;
             let mut arg = None;
+            let mut number = None;
             let mut names = Vec::new();
             let mut has_args = false;
             if self.eat(&Tok::LParen) {
@@ -1336,8 +1378,11 @@ impl Parser<'_> {
                     return Err(self.syntax_error("`)`"));
                 }
                 if self.pos == first + 2 {
-                    if let Tok::Ident(n) = &self.toks[first].tok {
-                        arg = Some((n.clone(), self.toks[first].span));
+                    let at = self.toks[first].span;
+                    match &self.toks[first].tok {
+                        Tok::Ident(n) => arg = Some((n.clone(), at)),
+                        Tok::Int(n) => number = Some((*n, at)),
+                        _ => {}
                     }
                 }
                 names = attr_names(&self.toks[first..self.pos - 1]);
@@ -1345,6 +1390,7 @@ impl Parser<'_> {
             attrs.push(Attr {
                 name,
                 arg,
+                number,
                 names,
                 has_args,
                 span: start.to(end),
@@ -2384,6 +2430,7 @@ impl Parser<'_> {
             let end = e.span;
             (ClosureBody::Expr(e), end)
         };
+        self.marks.closures.push(start.to(end));
         Ok(Expr {
             kind: ExprKind::Closure(Box::new(Closure {
                 carried,
@@ -2473,6 +2520,14 @@ impl Parser<'_> {
 
     fn unary(&mut self) -> PResult<Expr> {
         let start = self.span();
+        // `unsafe` signs the expression after it, which is what it was: the
+        // word is kept apart, for `signed` (Chapter 30).
+        if self.peek() == &Tok::Unsafe {
+            let word = self.bump().span;
+            let e = self.unary()?;
+            self.marks.signed.push((word, e.span));
+            return Ok(e);
+        }
         if self.peek() == &Tok::Try {
             self.bump();
             let e = self.unary()?;

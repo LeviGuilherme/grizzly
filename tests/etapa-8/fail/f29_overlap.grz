@@ -1,0 +1,13 @@
+// expect-error: E0802 @ 7
+// expect-errors: 1
+
+struct Header {
+    @at(0x00) u32 length;
+    @at(0x04) u16 kind;
+    @at(0x04) u8 flags;
+}
+
+void main() {
+    Header header = {};
+    assert(header.kind == 0);
+}

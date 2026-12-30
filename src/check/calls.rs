@@ -546,7 +546,10 @@ impl Checker<'_> {
             // against the parameters, left to right.
             // The arguments that have a type of their own first, then the
             // type the call's value is expected to have, then the literals.
-            let ret = self.sigs.fns[afid].ret.clone();
+            let ret = match &self.sigs.fns[afid].ret {
+                Ty::Ref(t, _) => (**t).clone(),
+                ret => ret.clone(),
+            };
             let mut order: Vec<usize> = (0..args.len().min(aparams.len()))
                 .filter(|&i| !flexible(&args[i]))
                 .collect();
@@ -799,6 +802,27 @@ impl Checker<'_> {
 
     /// `value.name(...)`: a method of the value's struct (FR-030). The value
     /// is the first argument, and the dot supplies its `&`.
+    /// `E0205` for a `write` on a `ReadReg`, with the field it is.
+    fn read_only_register(&self, recv: &TExpr, ty: &str, at: Span) -> Diagnostic {
+        let field = match &recv.kind {
+            TExprKind::Field(base, i) => match &base.ty {
+                Ty::Struct(s) => Some(&self.sigs.structs[s.0].fields[*i]),
+                _ => None,
+            },
+            _ => None,
+        };
+        let what = field.map_or("this".into(), |f| format!("`{}`", f.name));
+        let msg = format!("{what} is a `{ty}`, which can only be read");
+        let d = Diagnostic::new("E0205", at, msg).label("no `write` on a read-only register");
+        match field {
+            Some(f) => {
+                let line = self.sources.line_col(f.span.file, f.span.lo).0;
+                d.note(format!("declared as `{ty} {}` on line {line}", f.name))
+            }
+            None => d,
+        }
+    }
+
     pub(super) fn method_call(
         &mut self,
         recv: TExpr,
@@ -841,6 +865,12 @@ impl Checker<'_> {
                     .label(format!("`{sname}` may not have `{name}`"))
                     .help(format!("bound `{sname}` by an interface that requires `{name}`")),
                 );
+                self.args_only(args);
+                return error_expr(span);
+            }
+            if name == "write" && self.sigs.register(&owner) == Some(false) {
+                self.diags
+                    .push(self.read_only_register(&recv, &sname, nspan));
                 self.args_only(args);
                 return error_expr(span);
             }

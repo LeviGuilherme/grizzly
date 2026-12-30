@@ -285,6 +285,7 @@ impl Checker<'_> {
                 span: s.at,
                 cell: false,
                 promise: None,
+                at: None,
             });
             captured.push(ParamInfo {
                 name: format!("c{}", captured.len()),
@@ -328,6 +329,7 @@ impl Checker<'_> {
             contract: Vec::new(),
             test: None,
             inline: false,
+            is_unsafe: false,
             inst: around.and_then(|f| f.inst),
             iface: None,
             unmet: None,

@@ -96,6 +96,41 @@ impl Sigs {
         matches!(name, "Atomic" | "Mutex" | "Channel").then_some((name, &inst.args))
     }
 
+    /// Whether the type is a register of the hardware, and whether it is
+    /// also written (Chapter 29).
+    pub fn register(&self, ty: &Ty) -> Option<bool> {
+        let Ty::Struct(s) = ty else { return None };
+        let info = &self.structs[s.0];
+        if self.modules.get(info.module)?.key != "std.hardware" {
+            return None;
+        }
+        let inst = &self.instances[info.inst?];
+        match crate::modules::plain_name(&self.templates[inst.template].name) {
+            "Reg" => Some(true),
+            "ReadReg" => Some(false),
+            _ => None,
+        }
+    }
+
+    /// `E0205`: a register has the size of one access to the hardware.
+    pub fn register_arg(&self, t: usize, ty: &Ty, at: Span) -> Option<Diagnostic> {
+        let info = &self.templates[t];
+        if self.modules[info.module].key != "std.hardware"
+            || !matches!(info.name.as_str(), "Reg" | "ReadReg")
+        {
+            return None;
+        }
+        let fits = matches!(
+            ty,
+            Ty::Int(IntTy::U8 | IntTy::U16 | IntTy::U32) | Ty::Param(..) | Ty::Error
+        );
+        (!fits).then(|| {
+            let (name, tn) = (&info.name, self.type_name(ty));
+            Diagnostic::new("E0205", at, format!("a `{name}` cannot hold a `{tn}`"))
+                .label("`u8`, `u16` or `u32` is expected")
+        })
+    }
+
     /// `E0205`: an `Atomic` holds what the processor changes at once.
     pub fn atomic_arg(&self, t: usize, ty: &Ty, at: Span) -> Option<Diagnostic> {
         let info = &self.templates[t];

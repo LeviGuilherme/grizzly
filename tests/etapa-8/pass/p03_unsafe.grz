@@ -1,0 +1,46 @@
+// The word signs the whole expression after it, and nothing of what the
+// expression does changes: a method, a call inside another, a failure that
+// `try` hands over, and a closure that signs its own call.
+// expect-stdout:
+// 5 9 3 6
+import std.io;
+
+enum Error {
+    Empty,
+}
+
+struct Cell {
+    u32 value;
+
+    unsafe u32 get(const ref Self cell, u32 more) {
+        return cell.value + more;
+    }
+}
+
+unsafe u32 double(u32 n) {
+    return n * 2;
+}
+
+unsafe u32!Error first(u32 n) {
+    if (n == 0) {
+        return Error.Empty;
+    }
+    return n;
+}
+
+u32!Error third() {
+    return try unsafe first(3);
+}
+
+u32 run(u32 fn(u32) work) {
+    return work(3);
+}
+
+void main() {
+    Cell cell = { .value = 1 };
+    u32 a = unsafe cell.get(double(2));
+    u32 b = unsafe cell.get(unsafe double(4));
+    u32 c = try third() else 0;
+    u32 d = run(x => unsafe double(x));
+    io.println("{} {} {} {}", a, b, c, d);
+}

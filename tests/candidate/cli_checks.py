@@ -3,9 +3,11 @@ not make: the trap's exit code from a fresh file, `grizzly fmt` and `--check`,
 the C that `grizzly emit-c` writes for the queue of Chapter 17, a package
 made with `grizzly new` that depends on a library made the same way, and the
 tools of Chapter 34 as installed: JSON, help, fix, doc and the debugger's
-scripts next to the program.
+scripts next to the program; and a chip: `grizzly toolchain`, the driver of
+Chapter 29 in the emulator, typed to as a reader does, and a program for the
+Arduino Uno.
 
-    python tests/candidate/cli_checks.py <trap|fmt|emit-c|package|tools> [--grizzly <path>]
+    python tests/candidate/cli_checks.py <trap|fmt|emit-c|package|tools|board> [--grizzly <path>]
 
 Exits 0 when the check holds and 1 with what differed. The compiler is
 $GRIZZLY_BIN, or `grizzly` on the PATH.
@@ -16,9 +18,12 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BOOK = os.path.join(ROOT, "tests", "book")
@@ -196,7 +201,61 @@ def check_tools(grizzly, work):
         expect(os.path.isfile(os.path.join(share, name)), f"the installation has no share/grizzly/debug/{name}")
 
 
-CHECKS = {"trap": check_trap, "fmt": check_fmt, "emit-c": check_emit_c, "package": check_package, "tools": check_tools}
+def talk(cmd, says, limit=120):
+    """Runs a program that never ends and types each text once the one before
+    it was read. The emulator ends with the command."""
+    print("$ " + " ".join(cmd), flush=True)
+    own = {} if os.name == "nt" else {"start_new_session": True}
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, **own)
+    got = bytearray()
+
+    def read():
+        while b := p.stdout.read1(256):
+            got.extend(b)
+
+    reader = threading.Thread(target=read, daemon=True)
+    reader.start()
+    end = time.time() + limit
+    missing = None
+    for wait_for, write in says:
+        while wait_for not in got and time.time() < end and reader.is_alive():
+            time.sleep(0.05)
+        if wait_for not in got:
+            missing = wait_for
+            break
+        p.stdin.write(write)
+        p.stdin.flush()
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
+    else:
+        os.killpg(p.pid, signal.SIGKILL)
+    p.wait()
+    print(got.decode("utf-8", "replace").rstrip())
+    expect(missing is None, f"the serial port never sent {missing}")
+
+
+def check_board(grizzly, work):
+    for chip in ("esp32s3", "atmega328p"):
+        for _ in range(2):  # the second time there is nothing to do
+            p = run([grizzly, "toolchain", chip], cwd=work)
+            expect(p.returncode == 0, f"grizzly toolchain {chip} exited with {p.returncode}")
+    driver = os.path.join(work, "uart-driver")
+    shutil.copytree(os.path.join(ROOT, "tests", "etapa-8", "build", "b01_uart_driver"), driver, ignore=shutil.ignore_patterns("build"))
+    p = run([grizzly, "build", driver], cwd=work)
+    expect(p.returncode == 0 and "program memory: " in p.stdout, f"grizzly build exited with {p.returncode}")
+    for name in ("uart-driver.elf", "uart-driver.bin"):
+        expect(os.path.isfile(os.path.join(driver, "build", "esp32s3", name)), f"the build wrote no {name}")
+    hello = "olá\n".encode()
+    talk([grizzly, "run", driver], [(b"Grizzly pronto", hello), (hello.rstrip(), b"")])
+    p = run([grizzly, "check", "--unsafe", driver], cwd=work)
+    expect("3 unsafe expressions in 1 package" in p.stdout, "check --unsafe did not list the three lines of Chapter 30")
+    blink = os.path.join(ROOT, "tests", "boards", "uno", "blink.grz")
+    p = run([grizzly, "build", "--release", "--target", "atmega328p", blink, "-o", os.path.join(work, "blink.elf")], cwd=work)
+    expect(p.returncode == 0, f"grizzly build for the Uno exited with {p.returncode}")
+    expect(os.path.isfile(os.path.join(work, "blink.hex")), "the build wrote no blink.hex")
+
+
+CHECKS = {"trap": check_trap, "fmt": check_fmt, "emit-c": check_emit_c, "package": check_package, "tools": check_tools, "board": check_board}
 
 
 def main(argv=None):

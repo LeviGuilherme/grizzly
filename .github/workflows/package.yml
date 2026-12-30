@@ -1,7 +1,8 @@
 # Builds every asset of a release without publishing it: the compiler's
 # archives for Linux, macOS and Windows, the Windows setup.exe, the trimmed
-# Clang toolchains, the VS Code extension, the skill, install.sh and
-# SHA256SUMS, all in the artifact `release-assets`. release.yml publishes them for a tag;
+# Clang toolchains, the ones of the boards, the VS Code extension, the skill,
+# install.sh and SHA256SUMS, all in the artifact `release-assets`. release.yml
+# publishes them for a tag;
 # candidate.yml tests them for a commit before a candidate exists
 # (docs/architecture/distribution.md).
 name: Package
@@ -137,6 +138,12 @@ jobs:
           name: toolchain-${{ matrix.target }}
           path: dist/*
 
+  boards:
+    # What `grizzly toolchain <chip>` downloads (specs/037-boards).
+    uses: ./.github/workflows/board-toolchains.yml
+    with:
+      ref: ${{ inputs.ref }}
+
   vscode-extension:
     name: VS Code extension
     runs-on: ubuntu-latest
@@ -179,7 +186,7 @@ jobs:
 
   assemble:
     # Every asset in one folder, as the release page holds them.
-    needs: [build, toolchain, vscode-extension]
+    needs: [build, toolchain, boards, vscode-extension]
     runs-on: ubuntu-latest
     env:
       TAG: ${{ inputs.tag }}

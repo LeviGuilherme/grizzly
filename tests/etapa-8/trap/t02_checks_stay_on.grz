@@ -1,0 +1,12 @@
+// `unsafe` turns no check off.
+// expect-trap: bounds @ 5
+
+unsafe u8 pick(const u8[] bytes, usize n) {
+    return bytes[n];
+}
+
+void main() {
+    u8[2] bytes = { 1, 2 };
+    usize n = 2;
+    assert(unsafe pick(bytes, n) == 1);
+}

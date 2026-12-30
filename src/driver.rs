@@ -12,18 +12,20 @@ use crate::deps::{self, Graph};
 use crate::diag::Diags;
 use crate::emit::{self, CFile, Stacks, SIZES, TASK_RUNTIME};
 use crate::span::SourceMap;
+use crate::target::Target;
 use crate::{
-    borrow, bounds, cache, check, doc, fields, fix, manage, modules, project, sigs, stacks, temps,
-    toolchain, watch,
+    boards, borrow, bounds, cache, check, doc, fields, fix, manage, modules, project, sigs, stacks,
+    temps, toolchain, watch,
 };
 use toolchain::{CCompiler, Origin};
 
 const USAGE: &str = "\
 usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
-                         [--format json] [--watch]
+                         [--format json] [--watch] [--target <name>]
        grizzly build [file.grz | folder] --stacks
        grizzly run [file.grz | folder] [argument]... [-- <argument>...]
-       grizzly check [file.grz | folder] --temps, traps
+       grizzly run [file.grz | folder] --port <name>
+       grizzly check [file.grz | folder] --traps | --unsafe
        grizzly check [file.grz | folder] --docs [--deny-warnings]
        grizzly fix [file.grz | folder] [--dry-run]
        grizzly doc [folder] [--list] [--open]
@@ -38,7 +40,7 @@ usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
        grizzly remove <name>
        grizzly update [name]...
        grizzly vendor
-       grizzly toolchain
+       grizzly toolchain [esp32s3 | atmega328p]
        grizzly help [command | error code]
 
 Without a file or a folder, a command acts on the package of the current
@@ -50,9 +52,11 @@ commands:
            stack calculated for each task and for main
   run      compile and run the program, with the arguments after the file or
            folder; every argument after -- goes to the program as it is, an
-           option too
+           option too; for a chip, in its emulator, or in the board at the
+           serial port that --port names
   check    check the program without generating C; --traps lists the places
-           where it can still stop with a trap; --docs warns about public
+           where it can still stop with a trap; --unsafe lists each unsafe
+           of the program and of its dependencies; --docs warns about public
            items without documentation (W0001), an error with
            --deny-warnings
   doc      write the pages of the package's documentation, from its ///
@@ -81,7 +85,8 @@ commands:
            needs neither the network nor git
   toolchain
            download the Clang of this version into the installation, when it
-           is not there
+           is not there, or what a chip needs: its C compiler and, for the
+           ESP32-S3, its emulator
   help     explain a command, or an error code with an example of the error
            and of its fix
 
@@ -94,6 +99,10 @@ apply.
 
 --watch runs check, run or test again each time a file of the package or of
 a folder dependency is written.
+
+--target names what the program is for, instead of the target of
+grizzly.toml: host, which is the computer, esp32s3 or atmega328p, the chip of
+the Arduino Uno. The tests always run on the computer.
 
 --release compiles the C with optimization; every check stays on. Without it,
 the C is not optimized, so a debugger stops on every Grizzly line.
@@ -285,8 +294,10 @@ impl Args {
 }
 
 /// The options followed by a value.
-const VALUED: [&str; 7] = [
+const VALUED: [&str; 9] = [
     "-o",
+    "--target",
+    "--port",
     "--format",
     "--fuzz",
     "--seconds",
@@ -359,6 +370,7 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     let mut filter = None;
     let mut list = false;
     let mut traps = false;
+    let mut signed = false;
     let mut dry_run = false;
     let mut docs = false;
     let mut open = false;
@@ -367,12 +379,26 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     let mut seconds: Option<u64> = None;
     let mut max_len: Option<usize> = None;
     let mut orders: Option<Orders> = None;
+    let mut target: Option<Target> = None;
+    let mut port: Option<String> = None;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
             "-o" => match it.next() {
                 Some(o) => output = Some(PathBuf::from(o)),
                 None => return usage_error("`-o` needs a path"),
+            },
+            "--target" => match it.next().map(|t| (t, Target::from_name(t))) {
+                Some((_, Some(t))) => target = Some(t),
+                Some((t, None)) => {
+                    let names = Target::names();
+                    return usage_error(&format!("`{t}` is not a target: it is {names}"));
+                }
+                None => return usage_error("`--target` needs the name of a target"),
+            },
+            "--port" => match it.next() {
+                Some(p) => port = Some(p.clone()),
+                None => return usage_error("`--port` needs the serial port of the board"),
             },
             "--release" => release = true,
             "--stacks" => show = true,
@@ -401,6 +427,7 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
             },
             "--list" => list = true,
             "--traps" => traps = true,
+            "--unsafe" => signed = true,
             "--dry-run" => dry_run = true,
             "--docs" => docs = true,
             "--open" => open = true,
@@ -433,6 +460,12 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     ) {
         return usage_error(&format!("unknown command `{command}`"));
     }
+    if target.is_some() && !matches!(command.as_str(), "build" | "run" | "check" | "emit-c") {
+        return usage_error("`--target` goes with build, run, check and emit-c");
+    }
+    if port.is_some() && command != "run" {
+        return usage_error("`--port` goes with `run`");
+    }
     if list && command != "test" && command != "doc" {
         return usage_error("`--list` goes with `test` or `doc`");
     }
@@ -459,6 +492,9 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     if traps && command != "check" {
         return usage_error("`--traps` goes with `check`");
     }
+    if signed && command != "check" {
+        return usage_error("`--unsafe` goes with `check`");
+    }
     if dry_run && command != "fix" {
         return usage_error("`--dry-run` goes with `fix`");
     }
@@ -473,7 +509,7 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
             },
         };
     let mut sources = SourceMap::default();
-    let graph = if input.is_dir() {
+    let mut graph = if input.is_dir() {
         let mut diags = Diags::default();
         let graph = deps::resolve(&input, &deps::Options::default(), &mut sources, &mut diags)
             .and_then(|g| {
@@ -493,6 +529,23 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     } else {
         Graph::plain(input.parent().unwrap_or(Path::new("")))
     };
+    // The tests run on this computer (rule 2 of `specs/037-boards`).
+    graph.target = match command.as_str() {
+        "test" => Target::Host,
+        _ => target.unwrap_or(graph.target),
+    };
+    if graph.target.is_board() && command == "run" && !program.is_empty() {
+        let name = graph.target.name();
+        return usage_error(&format!(
+            "the target `{name}` gives no arguments to a program"
+        ));
+    }
+    if show && graph.target.is_board() {
+        return usage_error("`--stacks` is for the target `host`: a board has only the stack of `main`, which every build shows");
+    }
+    if port.is_some() && !graph.target.is_board() {
+        return usage_error("`--port` is for a board; the target is `host`");
+    }
     let (entry, library) = if input.is_dir() {
         graph.entry()
     } else {
@@ -532,6 +585,9 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
         }
         return code;
     }
+    if signed {
+        return list_unsafe(&entry, &graph, for_tests);
+    }
     if command == "fix" {
         return fix_command(&entry, &graph, for_tests, dry_run);
     }
@@ -560,7 +616,7 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
             &mut sources,
             mode,
             release,
-            (command == "run").then_some(program),
+            (command == "run").then_some((program, port.as_deref())),
             show,
         );
     }
@@ -608,6 +664,12 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
         }
         "build" if library => 0,
         "build" => {
+            let board = graph.target.is_board();
+            let suffix = if board {
+                ".elf"
+            } else {
+                std::env::consts::EXE_SUFFIX
+            };
             let out = match output {
                 Some(o) => o,
                 None if graph.root().project.is_some() => {
@@ -617,18 +679,33 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
                         errln!("error: cannot create `{}`: {e}", dir.display());
                         return 1;
                     }
-                    dir.join(format!(
-                        "{}{}",
-                        graph.root().name,
-                        std::env::consts::EXE_SUFFIX
-                    ))
+                    dir.join(format!("{}{suffix}", graph.root().name))
                 }
+                None if board => default_output(&input).with_extension("elf"),
                 None => default_output(&input),
             };
-            match build(&made, &out, release, show) {
+            let built = if board {
+                let dir = scratch_dir();
+                let built = build_for_a_board(graph.target, &made, &out, release, &dir, true);
+                let _ = std::fs::remove_dir_all(&dir);
+                built
+            } else {
+                build(&made, &out, release, show)
+            };
+            match built {
                 Ok(()) => 0,
                 Err(e) => told(e),
             }
+        }
+        _ if graph.target.is_board() => {
+            let dir = scratch_dir();
+            let elf = dir.join("program.board.elf");
+            let code = match build_for_a_board(graph.target, &made, &elf, release, &dir, false) {
+                Ok(()) => run_on_a_board(graph.target, &elf, port.as_deref()),
+                Err(e) => told(e),
+            };
+            let _ = std::fs::remove_dir_all(&dir);
+            code
         }
         _ => {
             let dir = scratch_dir();
@@ -1065,6 +1142,88 @@ fn list_traps(entry: &Path, graph: &Graph, sources: &mut SourceMap, for_tests: b
     0
 }
 
+/// `grizzly check --unsafe` (Chapter 30): every `unsafe` of the program and
+/// of its dependencies. The ones of the standard library are the language's.
+fn list_unsafe(entry: &Path, graph: &Graph, for_tests: bool) -> i32 {
+    let mut sources = SourceMap::default();
+    match compile(entry, graph, &mut sources, Mode::Check, for_tests) {
+        Ok(_) => {}
+        Err(Failure::Diagnostics(d)) => return report(&d, &sources, entry),
+        Err(Failure::Io(msg)) => {
+            error_line(&msg);
+            return 1;
+        }
+    }
+    let mut sources = SourceMap::default();
+    let prog = match modules::load_package(entry, graph, &mut sources, &mut Diags::default()) {
+        Ok(p) => p,
+        Err(msg) => {
+            error_line(&msg);
+            return 1;
+        }
+    };
+    let marks = crate::signed::marks(&prog, &sources);
+    let line = |m: &crate::signed::Mark| sources.line_col(m.at.file, m.at.lo).0;
+    let name = |m: &crate::signed::Mark| {
+        let package = graph.packages.get(m.package).unwrap_or(graph.root());
+        package.name.clone()
+    };
+    // The files of a package, from the folder of its program.
+    let file = |m: &crate::signed::Mark| {
+        let display = &sources.file(m.at.file).display;
+        let package = graph.packages.get(m.package).unwrap_or(graph.root());
+        Path::new(display)
+            .strip_prefix(&package.src)
+            .map_or(display.clone(), |p| {
+                p.display().to_string().replace('\\', "/")
+            })
+    };
+    let expressions = marks.iter().filter(|m| !m.is_fn).count();
+    let mut packages: Vec<String> = marks.iter().map(name).collect();
+    packages.dedup();
+    if json_mode() {
+        for m in &marks {
+            emit_json(&Json::obj([
+                ("kind", Json::str("unsafe")),
+                ("package", Json::str(name(m))),
+                ("file", Json::str(sources.file(m.at.file).display.clone())),
+                ("line", Json::int(line(m))),
+                ("text", Json::str(m.text.clone())),
+            ]));
+        }
+        emit_json(&Json::obj([
+            ("kind", Json::str("signed")),
+            ("expressions", Json::int(expressions)),
+            ("packages", Json::int(packages.len())),
+        ]));
+        return 0;
+    }
+    let place = |m: &crate::signed::Mark| format!("{}:{}", file(m), line(m));
+    let width = marks
+        .iter()
+        .map(|m| place(m).chars().count())
+        .max()
+        .unwrap_or(0);
+    for package in &packages {
+        // The program's own come first, with no name before them.
+        if *package != graph.root().name {
+            outln!("{package}");
+        }
+        for m in marks.iter().filter(|m| name(m) == *package) {
+            outln!("{:<width$}   {}", place(m), m.text);
+        }
+        outln!();
+    }
+    let s = |n: usize| if n == 1 { "" } else { "s" };
+    outln!(
+        "{expressions} unsafe expression{} in {} package{}",
+        s(expressions),
+        packages.len(),
+        s(packages.len())
+    );
+    0
+}
+
 /// `grizzly help <code>` and `grizzly help <command>` (Chapter 34).
 fn help(topic: &str) -> i32 {
     if let Some(text) = crate::explain::explain(topic) {
@@ -1298,9 +1457,15 @@ fn compile_saving(
     for_tests: bool,
     summaries: Option<(&Path, bool)>,
 ) -> Result<(Emitted, Vec<TestCase>), Failure> {
+    crate::target::set(graph.target);
     let mut load_diags = Diags::default();
     let program =
         modules::load_package(entry, graph, sources, &mut load_diags).map_err(Failure::Io)?;
+    let absent = crate::absent::may_use(&program, graph.target);
+    let served = crate::names::is_on();
+    if absent && !served {
+        crate::names::start();
+    }
     // Rounds: each one finds the uses of templates the one before did not
     // make yet, until a round finds none (research.md R1).
     let mut known = sigs::Known::default();
@@ -1366,14 +1531,35 @@ fn compile_saving(
         }
         table.found(&mut known);
     };
-    if crate::names::is_on() {
+    if absent {
         crate::uses::note(&table, &program, sources);
+        let names = crate::names::list();
+        let uses = crate::absent::uses(&table, &program, sources, &names, graph.target);
+        diags.list.extend(uses);
+        if !served {
+            let _ = crate::names::take();
+        }
+    }
+    if served {
+        if !absent {
+            crate::uses::note(&table, &program, sources);
+        }
         let notes = crate::changes::notes(&table, &fns);
         crate::lsp::keep(&table, &program, sources, &notes, crate::names::take());
     }
     let mut all = load_diags;
     all.extend(diags);
     diags = all.dedup();
+    // What the program signs, before the instances that check a template on
+    // its own are left out.
+    let others = diags.list.iter().any(|d| d.code != "E0210");
+    let allows = |package: usize| {
+        let package = graph.packages.get(package).unwrap_or(graph.root());
+        package.project.as_ref().is_none_or(|p| p.is_unsafe)
+    };
+    diags.extend(crate::signed::check(
+        &table, &program, &fns, sources, &allows, others,
+    ));
     // A result nobody uses (`E0210`) leaves the types right, so the rules of
     // ownership still run and their errors come in the same report
     // (Chapter 15).
@@ -1408,6 +1594,7 @@ fn compile_saving(
         let stacks = Stacks {
             packed: false,
             tasks: Vec::new(),
+            main: None,
         };
         let files = Vec::new();
         return Ok((Emitted { files, stacks }, tests));
@@ -1821,6 +2008,52 @@ pub fn system_flags(origin: &Origin) -> Vec<String> {
         .unwrap_or_default()
 }
 
+/// A program for a chip (`specs/037-boards`), with what it takes of the
+/// memory, which the person sees after a build and not after a run.
+fn build_for_a_board(
+    target: Target,
+    made: &Emitted,
+    out: &Path,
+    release: bool,
+    dir: &Path,
+    say: bool,
+) -> Result<(), Failure> {
+    let said = boards::build(target, &made.files, &made.stacks, out, release, dir);
+    let said = said.map_err(|e| match e {
+        boards::Failure::Io(msg) => Failure::Io(msg),
+        boards::Failure::Diagnostic(d) => {
+            let mut diags = Diags::default();
+            diags.push(*d);
+            Failure::Diagnostics(diags)
+        }
+    })?;
+    if say && !json_mode() {
+        outln!("{said}");
+    }
+    Ok(())
+}
+
+/// Runs a program in the emulator of its chip, or in the board at `port`.
+fn run_on_a_board(target: Target, elf: &Path, port: Option<&str>) -> i32 {
+    let dir = scratch_dir();
+    let end = boards::run(target, elf, &dir, port);
+    let _ = std::fs::remove_dir_all(&dir);
+    match end {
+        Ok(boards::End::Code(n)) => n,
+        Ok(boards::End::Trap(line)) => {
+            match trap_json(&line).filter(|_| json_mode()) {
+                Some(v) => emit_json(&v),
+                None => errln!("{line}"),
+            }
+            101
+        }
+        Err(msg) => {
+            error_line(&msg);
+            1
+        }
+    }
+}
+
 /// A program of one file, or into the place `-o` names. `show` lists the
 /// stacks of the tasks.
 fn build(made: &Emitted, out: &Path, release: bool, show: bool) -> Result<(), Failure> {
@@ -1862,7 +2095,7 @@ fn build_with(made: &Emitted, out: &Path, release: bool, extra: &[&str]) -> Resu
             }
         }
         if release {
-            let unit = single_unit(&made.files);
+            let unit = emit::single_unit(&made.files);
             let p = dir.join(&unit.name);
             cache::write(&p, &unit.text)?;
             sources.retain(|p| {
@@ -1882,20 +2115,6 @@ fn build_with(made: &Emitted, out: &Path, release: bool, extra: &[&str]) -> Resu
     let result = write();
     let _ = std::fs::remove_dir_all(&dir);
     result.map_err(Failure::Io)
-}
-
-/// One unit that includes every module, with the program's functions
-/// internal, so the C compiler can inline across modules.
-fn single_unit(files: &[CFile]) -> CFile {
-    let mut text = String::from("#define GRZ_SINGLE_UNIT 1\n");
-    let modules = files.iter().filter(|f| f.name.ends_with(".c"));
-    for f in modules.filter(|f| !emit::of_the_runtime(&f.name)) {
-        text += &format!("#include \"{}\"\n", f.name);
-    }
-    CFile {
-        name: "grz_unit.c".into(),
-        text,
-    }
 }
 
 /// The C library is found when the program starts, and not at the first call
@@ -2121,23 +2340,29 @@ fn build_package(
     sources: &mut SourceMap,
     mode: Mode,
     release: bool,
-    run: Option<&[OsString]>,
+    run: Option<(&[OsString], Option<&str>)>,
     show: bool,
 ) -> i32 {
-    let out = graph.root().root.join("build").join(format!(
-        "{}{}",
-        graph.root().name,
-        std::env::consts::EXE_SUFFIX
-    ));
+    let target = graph.target;
+    let name = &graph.root().name;
+    let out = graph.root().root.join("build");
+    // The programs of a chip have their own folder, so the ones of two
+    // targets do not take the place of each other.
+    let out = match target.is_board() {
+        true => out.join(target.name()).join(format!("{name}.elf")),
+        false => out.join(format!("{name}{}", std::env::consts::EXE_SUFFIX)),
+    };
     let dir = cache::dir(graph, release);
     // Another C compiler builds again.
     let cc = toolchain::find().map_or(String::new(), |cc| cc.cmd.join(" "));
     let how = format!(
-        "release={release} cflags={} cc={cc}",
+        "release={release} cflags={} cc={cc} target={}",
         std::env::var("GRIZZLY_CFLAGS").unwrap_or_default(),
+        target.name(),
     );
     let print = cache::fingerprint(graph, &how);
-    if show || !cache::up_to_date(&dir, &print, &out) {
+    let whole = !target.is_board() || boards::for_the_board(target, &out).is_file();
+    if show || !whole || !cache::up_to_date(&dir, &print, &out) {
         let made = match compile_saving(entry, graph, sources, mode, false, Some((&dir, release))) {
             Ok((f, _)) => f,
             Err(Failure::Diagnostics(d)) => return report(&d, sources, entry),
@@ -2146,14 +2371,20 @@ fn build_package(
                 return 1;
             }
         };
-        let built = build_cached(&made, &out, release, &dir, show)
-            .and_then(|()| cache::save_fingerprint(&dir, &print, &out).map_err(Failure::Io));
+        let built = if target.is_board() {
+            build_for_a_board(target, &made, &out, release, &dir, run.is_none())
+        } else {
+            build_cached(&made, &out, release, &dir, show)
+        };
+        let built =
+            built.and_then(|()| cache::save_fingerprint(&dir, &print, &out).map_err(Failure::Io));
         if let Err(e) = built {
             return failed(e, sources, entry);
         }
     }
     match run {
-        Some(args) => run_program(&out, args),
+        Some((_, port)) if target.is_board() => run_on_a_board(target, &out, port),
+        Some((args, _)) => run_program(&out, args),
         None => 0,
     }
 }
@@ -2252,7 +2483,7 @@ fn objects(cc: &CCompiler, files: &[CFile], release: bool, dir: &Path) -> Result
     };
     let units: Vec<cache::Unit> = if release {
         let all: String = files.iter().map(|f| f.text.as_str()).collect();
-        cache::write_changed(&c_dir, &[single_unit(files)])?;
+        cache::write_changed(&c_dir, &[emit::single_unit(files)])?;
         let mut units = vec![cache::Unit {
             source: c_dir.join("grz_unit.c"),
             object: obj_dir.join("grz_unit.o"),
@@ -2348,7 +2579,8 @@ mod tests {
             ("run -- p.grz", "run", "p.grz"),
             ("run p.grz -- -- --watch", "run p.grz", "-- --watch"),
             ("run p.grz -o -- a", "run p.grz -o", "a"),
-            ("run p.grz --port a", "run p.grz --port", "a"),
+            ("run p.grz --port a b", "run p.grz --port a", "b"),
+            ("run p.grz --ports a", "run p.grz --ports", "a"),
             ("build p.grz a", "build p.grz a", ""),
         ] {
             assert_eq!(split(line), Ok((own.into(), program.into())), "{line}");

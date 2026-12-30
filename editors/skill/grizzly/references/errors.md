@@ -51,7 +51,7 @@ Each error message has a code. The first two digits tell the family. `grizzly he
 | `E0302` | A private item from another module | 13 |
 | `E0303` | A private field from another module | 14 |
 | `E0304` | A private fields struct created outside the module, without `Zero` | 14 |
-| `E0305` | A module that does not exist for the target | 31 |
+| `E0305` | A module, or a part of it, that does not exist for the target | 31 |
 | `E0306` | A field or a value of `grizzly.toml` or of `grizzly.lock` that is not valid | 14 and 34 |
 | `E0307` | A dependency that cannot be used: its folder does not exist, it is not a library, it has another name, the packages depend on each other, or there is no way to download it | 14 |
 | `E0308` | Version requests that no tag meets | 14 |
@@ -109,8 +109,8 @@ Each error message has a code. The first two digits tell the family. `grizzly he
 
 | Code | What points | Chapter |
 | --- | --- | --- |
-| `E0801` | An unsafe operation without the `unsafe` mark | 29 |
-| `E0802` | Overlapping register or bit fields | 29 |
+| `E0801` | An unsafe operation without the `unsafe` mark, a mark with nothing to mark, or a package that does not declare the ones it has | 29 |
+| `E0802` | Register or bit fields that overlap, or out of alignment | 29 |
 | `E0803` | A wait inside an interrupt handler | 30 |
 | `E0804` | A bit field whose type does not fit in width | 30 |
 
@@ -134,7 +134,7 @@ A code that starts with `W` is a warning: it points at something worth fixing, b
 
 ## Traps
 
-A trap stops the program at the point where a defect was detected. On a computer, it writes the type, file and line, and ends the program with exit code 101.
+A trap stops the program at the point where a defect was detected. On a computer, it writes the kind, the file and the line, and ends the program with exit code 101. On a microcontroller, it stops the chip (Chapters 29 and 30).
 
 | Trap | When it happens | Chapter |
 | --- | --- | --- |

@@ -55,14 +55,16 @@ impl IntTy {
         matches!(self, IntTy::I8 | IntTy::I16 | IntTy::I32 | IntTy::I64)
     }
 
-    /// Width in bits. `usize` is checked at compile time as if it had 64 bits;
-    /// the runtime checks it against the real `SIZE_MAX`.
+    /// Width in bits. `usize` has the one of the target; on a computer it is
+    /// checked at compile time as if it had 64 bits, and the runtime checks it
+    /// against the real `SIZE_MAX`.
     pub fn bits(self) -> u32 {
         match self {
             IntTy::I8 | IntTy::U8 => 8,
             IntTy::I16 | IntTy::U16 => 16,
             IntTy::I32 | IntTy::U32 => 32,
-            IntTy::I64 | IntTy::U64 | IntTy::Usize => 64,
+            IntTy::I64 | IntTy::U64 => 64,
+            IntTy::Usize => crate::target::current().usize_bits(),
         }
     }
 
@@ -87,7 +89,8 @@ impl IntTy {
     }
 
     /// Whether every value of `self` fits in `to`, so the widening is implicit
-    /// (FR-024). `usize` only takes the unsigned types of at most 32 bits.
+    /// (FR-024). `usize` only takes the unsigned types of at most 32 bits
+    /// that fit in the one of the target.
     pub fn widens_to(self, to: IntTy) -> bool {
         if self == to {
             return true;
@@ -96,7 +99,7 @@ impl IntTy {
             return false;
         }
         if to == IntTy::Usize {
-            return !self.signed() && self.bits() <= 32;
+            return !self.signed() && self.bits() <= to.bits().min(32);
         }
         match (self.signed(), to.signed()) {
             (true, true) | (false, false) => self.bits() <= to.bits(),

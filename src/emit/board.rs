@@ -1,0 +1,98 @@
+//! What a program for a chip has besides the C of its modules: the start of
+//! the chip, its memory and, where a trap is a number, the table of its
+//! places (`specs/037-boards`).
+
+use std::cell::RefCell;
+use std::fmt::Write;
+
+use super::CFile;
+use crate::target::Target;
+
+/// The start of the chip, its trap and its serial port.
+pub const BOARD: &str = "grz_board.c";
+/// Its memory, for the linker.
+pub const BOARD_MEMORY: &str = "grz_board.ld";
+/// What the start calls.
+pub const BOARD_MAIN: &str = "grz_board_main";
+/// The part of the program with the places of the traps, a line for each. It
+/// does not go to the chip.
+pub const TRAPS: &str = ".grz.traps";
+
+/// The kinds of trap, in the order of the numbers of `grz_board.h`, from 1.
+pub const KINDS: [&str; 11] = [
+    "overflow", "bounds", "convert", "div", "shift", "contract", "panic", "assert", "utf8",
+    "empty", "handle",
+];
+
+/// The last place a trap that is a number may name: the ones after it have
+/// no line.
+const LAST: usize = 0xFFE;
+
+/// Whether a trap of the target is a number.
+pub fn is_small(target: Target) -> bool {
+    target.usize_bits() == 16
+}
+
+/// The macros of the target, for the headers of the runtime.
+pub(super) fn macros(target: Target) -> &'static str {
+    match target {
+        Target::Host => "",
+        _ if is_small(target) => "#define GRZ_BOARD 1\n#define GRZ_SMALL 1\n",
+        _ => "#define GRZ_BOARD 1\n",
+    }
+}
+
+pub(super) fn files(target: Target) -> Vec<CFile> {
+    let (start, memory) = match target {
+        Target::Host => return Vec::new(),
+        Target::Esp32s3 => (
+            include_str!("../rt/boards/esp32s3.c"),
+            include_str!("../rt/boards/esp32s3.ld"),
+        ),
+        Target::Atmega328p => (
+            include_str!("../rt/boards/atmega328p.c"),
+            include_str!("../rt/boards/atmega328p.ld"),
+        ),
+    };
+    let file = |name: &str, text: &str| CFile {
+        name: name.into(),
+        text: text.into(),
+    };
+    vec![
+        file("grz_board.h", include_str!("../rt/grz_board.h")),
+        file("grz_decimal.h", include_str!("../rt/grz_decimal.h")),
+        file(BOARD, &format!("{}{start}", macros(target))),
+        file(BOARD_MEMORY, memory),
+    ]
+}
+
+/// The places of the traps that are numbers.
+#[derive(Default)]
+pub(super) struct Places(RefCell<Vec<(String, usize)>>);
+
+impl Places {
+    /// The number of a place, from 1.
+    pub fn number(&self, file: &str, line: usize) -> usize {
+        let mut all = self.0.borrow_mut();
+        let known = all.iter().position(|(f, l)| f == file && *l == line);
+        let at = known.unwrap_or_else(|| {
+            all.push((file.to_string(), line));
+            all.len() - 1
+        });
+        (at + 1).min(LAST + 1)
+    }
+
+    /// The table, in the program and not in the chip.
+    pub fn table(&self) -> String {
+        let all = self.0.borrow();
+        let mut out = format!("\n__asm__(\".pushsection {TRAPS},\\\"\\\",@progbits\\n\"\n");
+        for (file, line) in all.iter().take(LAST) {
+            // Twice: a string of the assembler inside a string of C.
+            let file = file.replace('\\', "\\\\").replace('"', "\\\"");
+            let file = file.replace('\\', "\\\\").replace('"', "\\\"");
+            let _ = writeln!(out, "    \".ascii \\\"{file}:{line}\\\\n\\\"\\n\"");
+        }
+        out += "    \".popsection\\n\");\n";
+        out
+    }
+}

@@ -1,0 +1,10 @@
+// target: atmega328p
+// expect-error: E0214 @ 5
+
+void main() {
+    usize far = 70_000;
+    while (far > 0) {
+    }
+    while (true) {
+    }
+}

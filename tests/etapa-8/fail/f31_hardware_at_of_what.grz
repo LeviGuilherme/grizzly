@@ -1,0 +1,9 @@
+// target: esp32s3
+// expect-error: E0205 @ 6
+import std.hardware;
+
+void main() {
+    _ = unsafe hardware.at(0x100);
+    while (true) {
+    }
+}

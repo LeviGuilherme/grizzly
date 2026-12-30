@@ -104,7 +104,7 @@ impl Checker<'_> {
                 .map(|n| param(n, ty.clone(), ParamMode::Value)),
         );
         let ret = match op {
-            AtomicOp::Set => Ty::Void,
+            AtomicOp::Set | AtomicOp::Write => Ty::Void,
             AtomicOp::Compare => Ty::Bool,
             _ => ty,
         };

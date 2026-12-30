@@ -799,6 +799,9 @@ impl FnEmitter<'_> {
                     }
                     Builtin::PoolPlace | Builtin::PoolHeld => unreachable!("written above"),
                     Builtin::RuneLen => format!("grz_rune_len({})", vals[0]),
+                    Builtin::MemAt => {
+                        format!("(({})(uintptr_t){})", c_type(self.sigs, &e.ty), vals[0])
+                    }
                     Builtin::MemPoolNumber => "grz_pool_number()".into(),
                     Builtin::MemPad => format!("grz_pad({}, {})", vals[0], vals[1]),
                     Builtin::SysAlloc => format!("grz_sys_alloc({}, {})", vals[0], vals[1]),
@@ -1338,8 +1341,15 @@ impl FnEmitter<'_> {
                 self.line(&format!("if (!({c})) {{"));
                 self.indent += 1;
                 let lit = c_string(text);
-                self.line(&format!("grz_assert_begin({lit}, {});", self.loc(e.span)));
-                if !msg.is_empty() {
+                let target = crate::target::current();
+                // Where a trap is a number, the texts stay out of the chip.
+                let small = is_small(target);
+                if small {
+                    self.line(&format!("grz_trap(\"assert\", {});", self.loc(e.span)));
+                } else {
+                    self.line(&format!("grz_assert_begin({lit}, {});", self.loc(e.span)));
+                }
+                if !msg.is_empty() && !small {
                     self.line("grz_eprint_text(\"  \", 2);");
                     for p in msg {
                         match p {
@@ -1354,9 +1364,14 @@ impl FnEmitter<'_> {
                             }
                         }
                     }
-                    self.line("fputc('\\n', stderr);");
+                    self.line(match target.is_board() {
+                        true => "grz_eprint_text(\"\\n\", 1);",
+                        false => "fputc('\\n', stderr);",
+                    });
                 }
-                self.line("grz_assert_end();");
+                if !small {
+                    self.line("grz_assert_end();");
+                }
                 self.indent -= 1;
                 self.line("}");
                 self.indent -= 1;

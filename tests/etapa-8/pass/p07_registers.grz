@@ -1,0 +1,37 @@
+// A reference to a place of the memory that the program does not use, which
+// keeps what is written as a register would.
+// target: esp32s3
+// expect-stdout:
+// 41 beef 7 7 beef0041
+import std.hardware: ReadReg, Reg;
+import std.io;
+
+struct Port {
+    @at(0x10) Reg<u32>[2] pair;
+    @at(0x00) Reg<u8> small;
+    @at(0x02) Reg<u16> half;
+}
+
+struct Seen {
+    @at(0x00) ReadReg<u32> both;
+}
+
+void main() {
+    ref Port port = unsafe hardware.at(0x3FCD_0000);
+    port.small.write(0x41);
+    port.half.write(0xBEEF);
+    port.pair[1].write(7);
+    ref Seen seen = unsafe hardware.at(0x3FCD_0000 + usize(io_zero()));
+    u32 both = seen.both.read() & 0xFFFF_00FF;
+    u32 pair = port.pair[1].read();
+    io.println("{:x} {:x} {} {} {:x}", port.small.read(), port.half.read(), pair, pair, both);
+}
+
+// What the compiler does not know: the address is not a constant.
+u32 io_zero() {
+    u32 n = 1;
+    while (n > 0) {
+        n -= 1;
+    }
+    return n;
+}

@@ -19,14 +19,14 @@ use crate::span::{SourceMap, Span};
 /// The version of the summary format; a summary of another is not read.
 pub const SUMMARY_FORMAT: u32 = 1;
 
-/// The folder of one profile: `development` or `release`.
+/// The folder of one profile: `development` or `release`, inside the one of
+/// the target when it is a chip.
 pub fn dir(graph: &Graph, release: bool) -> PathBuf {
-    graph
-        .root()
-        .root
-        .join("build")
-        .join("cache")
-        .join(if release { "release" } else { "development" })
+    let mut dir = graph.root().root.join("build").join("cache");
+    if graph.target.is_board() {
+        dir.push(graph.target.name());
+    }
+    dir.join(if release { "release" } else { "development" })
 }
 
 /// Every file of the packages' `src` folders, by path, in order.

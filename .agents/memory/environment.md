@@ -1,7 +1,7 @@
 ---
 name: environment
 description: Machines, cloud and CI: versions, blocked hosts, setup quirks. Read when a command, install or network call fails or behaves differently between machines.
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 - 2026-12-13: The GitHub GraphQL API is blocked in cloud sessions; use the REST API. Actions logs download from blob hosts that are blocked; read job logs through the API's job log call.
@@ -14,3 +14,4 @@ updated: 2026-12-29
 - 2026-12-25: A cloud session cannot push a tag (HTTP 403): the owner pushes the tag of a release candidate from their machine, with the three `git` commands and the commit's full hash. The final tag comes from `tag-on-merge.yml`.
 - 2026-12-25: `code-server`, for MT-EDIT-002 in a cloud session, needs Node 24 (from nodejs.org) and `npm install -g --allow-scripts=code-server,argon2`; start it with `--disable-workspace-trust`, or the extension does not run.
 - 2026-12-29: `release_status verify` needs GitHub's GraphQL, which a cloud session refuses: check the release with `gh api repos/LeviGuilherme/grizzly/releases/tags/<tag>` (pre-release, assets) and the run of the Release workflow. Run `code-server` for MT-EDIT-002 as an ordinary user: root ignores that the library's files are read-only.
+- 2026-12-30: To run the tests of the two chips in a cloud session: open the artifacts `board-*-x86_64-linux` of a Boards run as `esp32s3/` and `atmega328p/` in one folder named by `GRIZZLY_BOARDS`, put Espressif's QEMU in `esp32s3/qemu`, put the `bin` of the Clang of the latest release first on the `PATH`, and install `qemu-system-misc`. That Clang has no sanitizers, so the `test/` cases of the suite run with the system's Clang.

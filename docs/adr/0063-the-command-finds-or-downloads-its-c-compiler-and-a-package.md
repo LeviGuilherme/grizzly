@@ -8,7 +8,7 @@ subsystems: [compiler, runtime, distribution, acceptance]
 supersedes: []
 superseded_by: []
 amends: [9, 21, 31]
-amended_by: []
+amended_by: [66]
 ---
 
 # ADR-0063: The command finds or downloads its C compiler, and a package names the Grizzly it needs

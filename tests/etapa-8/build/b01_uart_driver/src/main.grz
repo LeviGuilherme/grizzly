@@ -1,0 +1,18 @@
+// The driver of Chapter 29, which `tests/boards.rs` runs in the emulator.
+// target: esp32s3
+import std.hardware;
+import board;
+import uart: Uart;
+
+void main() {
+    board.init();
+    ref Uart serial = unsafe hardware.at(board.UART0);
+    serial.init(board.CLOCK_HZ, 115_200);
+    serial.write("Grizzly pronto\n");
+
+    while (true) {
+        if (serial.read_byte() is some byte) {
+            serial.write_byte(byte);
+        }
+    }
+}

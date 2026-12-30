@@ -39,6 +39,18 @@ pub(super) fn breaks(stmts: &[TStmt]) -> bool {
     })
 }
 
+/// The first `return` of a body.
+pub(super) fn returned(stmts: &[TStmt]) -> Option<Span> {
+    stmts.iter().find_map(|s| match s {
+        TStmt::Return(_, at) => Some(*at),
+        TStmt::Block(b, _) | TStmt::While(_, b, _) => returned(b),
+        TStmt::For { body, .. } | TStmt::ForEach { body, .. } => returned(body),
+        TStmt::If(_, t, e, _) => returned(t).or_else(|| returned(e)),
+        TStmt::Switch { cases, .. } => cases.iter().find_map(|c| returned(&c.body)),
+        _ => None,
+    })
+}
+
 /// `Text<auto> t = "abc";` and `List<u32, auto> xs = { 1, 2 };`: the type
 /// with `auto` replaced by the size of the initial value, a byte string's
 /// length or the number of elements of `{ ... }`. Anything else is left as

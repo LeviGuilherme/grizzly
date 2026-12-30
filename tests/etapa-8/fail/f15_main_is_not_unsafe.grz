@@ -1,0 +1,5 @@
+// expect-error: E0801 @ 4
+// expect-errors: 1
+
+unsafe void main() {
+}

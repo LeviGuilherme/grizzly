@@ -423,7 +423,11 @@ impl FnEmitter<'_> {
                 let v = self.expr(value);
                 let l = self.local(*id).clone();
                 let t = self.local_type(&l);
-                self.line(&format!("{t} {} = {v};", l.c_name));
+                if self.is_in_flash(value, &value.ty) {
+                    self.copy_flash(&t, &l.c_name, &v);
+                } else {
+                    self.line(&format!("{t} {} = {v};", l.c_name));
+                }
                 self.line(&format!("(void){};", l.c_name));
                 if !l.by_ref && self.sigs.is_resource(&l.ty) {
                     self.own(l.c_name.clone(), &l.ty);
@@ -550,6 +554,7 @@ impl FnEmitter<'_> {
                         (format!("{b}.ptr"), format!("{b}.len"))
                     }
                 };
+                let flash = self.is_in_flash(iter, &l.ty);
                 let holes = holes.map(|h| self.local_name(h));
                 let few =
                     matches!(&iter.ty, Ty::Array(_, n) if i128::from(*n) <= crate::bounds::FEW);
@@ -558,7 +563,11 @@ impl FnEmitter<'_> {
                         let gone = format!("{h}.ptr[{k} / 32] >> ({k} % 32) & 1");
                         me.line(&format!("if ({gone}) continue;"));
                     }
-                    me.line(&format!("const {t} {} = {ptr}[{k}];", l.c_name));
+                    if flash {
+                        me.copy_flash(&t, &l.c_name, &format!("{ptr}[{k}]"));
+                    } else {
+                        me.line(&format!("const {t} {} = {ptr}[{k}];", l.c_name));
+                    }
                     me.line(&format!("(void){};", l.c_name));
                 });
                 self.indent -= 1;

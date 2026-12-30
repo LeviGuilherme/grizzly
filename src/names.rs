@@ -100,14 +100,24 @@ pub fn record(span: Span, def: Def) {
     }
 }
 
+/// What was recorded so far, one entry per place.
+pub fn list() -> Vec<(Span, Def)> {
+    let mut seen = std::collections::HashSet::new();
+    LIST.with(|l| {
+        let list = l.borrow();
+        let once = list.iter().filter(|(s, _)| seen.insert(*s));
+        once.cloned().collect()
+    })
+}
+
 /// Stops recording and gives what was recorded, one entry per place (the
 /// first when a template's body is checked more than once).
 pub fn take() -> Vec<(Span, Def)> {
     ON.with(|o| o.set(false));
     CURSOR_ON.with(|o| o.set(false));
-    let list = LIST.with(|l| std::mem::take(&mut *l.borrow_mut()));
-    let mut seen = std::collections::HashSet::new();
-    list.into_iter().filter(|(s, _)| seen.insert(*s)).collect()
+    let out = list();
+    clear();
+    out
 }
 
 #[cfg(test)]

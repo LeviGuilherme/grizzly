@@ -14,6 +14,12 @@
 - [What is known of a function](effects.md)
 - [Supervised groups](supervised.md)
 
+# Programs for a chip
+
+- [Targets](targets.md)
+- [`unsafe`](unsafe.md)
+- [Registers](registers.md)
+
 # Lists
 
 - [What is not specified](unspecified.md)

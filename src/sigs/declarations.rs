@@ -636,6 +636,7 @@ pub(super) fn enum_variants(
                 span: f.span,
                 cell: false,
                 promise: None,
+                at: None,
             });
         }
         let mut value = next;
@@ -852,7 +853,25 @@ pub(super) fn field_info(
     let std = crate::modules::is_std(&sigs.modules[module].key);
     let mut cell = false;
     let mut promised = None;
+    let mut at = None;
     for a in &f.attrs {
+        if a.name == "at" {
+            match a.number {
+                Some((n, span)) if at.is_none() && f.mode == ParamMode::Value => {
+                    at = Some((n as u64, span));
+                }
+                Some(_) => diags.push(
+                    Diagnostic::new("E0217", a.span, "a field has one place in its struct")
+                        .label("a second `@at`"),
+                ),
+                None => diags.push(
+                    Diagnostic::new("E0217", a.span, "`@at` takes a number of bytes")
+                        .label("no number here")
+                        .help("write the offset of the field, as in `@at(0x14)`"),
+                ),
+            }
+            continue;
+        }
         if a.name == "cell" && std && !a.has_args && !cell {
             cell = true;
             continue;
@@ -879,7 +898,7 @@ pub(super) fn field_info(
                 a.span,
                 format!("`@{}` is not allowed here", a.name),
             )
-            .label("a field takes only `@pure` and `@changes`"),
+            .label("a field takes only `@at`, `@pure` and `@changes`"),
         );
     }
     FieldInfo {
@@ -889,6 +908,7 @@ pub(super) fn field_info(
         span: f.span,
         cell,
         promise: promised,
+        at,
     }
 }
 

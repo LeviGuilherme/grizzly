@@ -1,0 +1,44 @@
+import std.hardware: ReadReg, Reg;
+
+const u32 FIFO_SIZE = 128;
+
+const u8 RX_COUNT = 0;
+const u8 TX_COUNT = 16;
+const u8 COUNT_BITS = 10;
+
+const u8 CLOCK_SOURCE = 20;
+const u32 CRYSTAL = 3;
+
+pub struct Uart {
+    @at(0x00) Reg<u32> data;
+    @at(0x14) Reg<u32> divider;
+    @at(0x1C) ReadReg<u32> status;
+    @at(0x78) Reg<u32> clock;
+
+    pub void init(ref Self uart, u32 clock_hz, u32 rate) {
+        u32 clock = uart.clock.read();
+        clock = clock.with_field(CLOCK_SOURCE, 2, CRYSTAL);
+        uart.clock.write(clock);
+
+        uart.divider.write(clock_hz / rate);
+    }
+
+    pub void write_byte(ref Self uart, u8 byte) {
+        while (uart.status.read().field(TX_COUNT, COUNT_BITS) >= FIFO_SIZE) {
+        }
+        uart.data.write(byte);
+    }
+
+    pub void write(ref Self uart, str text) {
+        for (byte in text) {
+            uart.write_byte(byte);
+        }
+    }
+
+    pub u8? read_byte(ref Self uart) {
+        if (uart.status.read().field(RX_COUNT, COUNT_BITS) == 0) {
+            return none;
+        }
+        return u8.wrap(uart.data.read());
+    }
+}

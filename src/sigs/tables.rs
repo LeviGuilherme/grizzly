@@ -15,6 +15,9 @@ pub struct FieldInfo {
     /// The pools that the function kept in the field may change, by `@pure`
     /// or `@changes(A, B)` (Chapter 24).
     pub promise: Option<Vec<StructId>>,
+    /// `@at(offset)`: where the field is, from the start of the struct, and
+    /// the number in the program (Chapter 29).
+    pub at: Option<(u64, Span)>,
 }
 
 #[derive(Debug, Clone)]
@@ -374,10 +377,13 @@ impl FnInfo {
             "a `where`, which only a direct call checks"
         } else if self.from.as_ref().is_some_and(|f| !f.stores.is_empty()) {
             "a `from(a: b)`, which only a direct call follows"
+        } else if self.is_unsafe {
+            "an `unsafe`, which each call signs"
         } else {
             return None;
         };
         let name = &self.name;
+        let word = if self.is_unsafe { "unsafe " } else { "" };
         Some(
             Diagnostic::new(
                 "E0205",
@@ -385,7 +391,9 @@ impl FnInfo {
                 format!("`{name}` is not a value: it has {why}"),
             )
             .label("used as a value")
-            .help(format!("write a closure that calls it: `x => {name}(x)`")),
+            .help(format!(
+                "write a closure that calls it: `x => {word}{name}(x)`"
+            )),
         )
     }
 }
@@ -408,6 +416,8 @@ pub struct FnInfo {
     /// The library marked it `@inline`: the C compiler places it in every
     /// caller (ADR-0061).
     pub inline: bool,
+    /// `unsafe`: who calls it signs the call (Chapter 30).
+    pub is_unsafe: bool,
     pub params: Vec<ParamInfo>,
     pub ret: Ty,
     pub c_name: String,

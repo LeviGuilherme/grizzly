@@ -1,0 +1,36 @@
+// The light of the Arduino Uno, on and off each half second. Its size is
+// compared with `blink.c`.
+import std.hardware: Reg;
+
+struct Port {
+    @at(0) Reg<u8> input;
+    @at(1) Reg<u8> direction;
+    @at(2) Reg<u8> output;
+}
+
+struct Timer {
+    @at(0) Reg<u8> control_a;
+    @at(1) Reg<u8> control_b;
+    @at(4) Reg<u16> count;
+}
+
+const u8 LIGHT = 5;
+// A step for each 1024 of the clock, which has 16 MHz.
+const u8 EACH_1024 = 0b101;
+const u16 HALF_SECOND = 7812;
+
+void main() {
+    ref Port port = unsafe hardware.at(0x23);
+    ref Timer timer = unsafe hardware.at(0x80);
+
+    u8 direction = port.direction.read();
+    port.direction.write(direction.with_bit(LIGHT, true));
+    timer.control_b.write(EACH_1024);
+    while (true) {
+        while (timer.count.read() < HALF_SECOND) {
+        }
+        timer.count.write(0);
+        u8 now = port.output.read();
+        port.output.write(now.with_bit(LIGHT, !now.bit(LIGHT)));
+    }
+}

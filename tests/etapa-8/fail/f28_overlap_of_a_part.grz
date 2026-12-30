@@ -1,0 +1,21 @@
+// expect-error: E0802 @ 8
+// expect-error: E0802 @ 14
+// expect-errors: 2
+
+struct Header {
+    @at(0x04) u32 length;
+    // Follows `length`, and `name` is written over it below.
+    @at(0x00) u8[5] name;
+}
+
+struct Next {
+    @at(0x04) u8 last;
+    @at(0x00) u32 first;
+    u8 after;
+}
+
+void main() {
+    Header header = {};
+    Next next = {};
+    assert(header.length == 0 && next.after == 0);
+}

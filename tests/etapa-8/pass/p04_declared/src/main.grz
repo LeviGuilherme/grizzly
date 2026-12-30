@@ -1,0 +1,9 @@
+// expect-exit: 0
+
+unsafe u32 chosen() {
+    return 4;
+}
+
+void main() {
+    assert(unsafe chosen() == 4);
+}

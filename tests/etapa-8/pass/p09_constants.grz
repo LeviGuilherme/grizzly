@@ -1,0 +1,53 @@
+// A constant of the program is read right from the memory it is kept in: the
+// program memory, when it is only read by position, or the working one.
+// target: host, esp32s3, atmega328p
+struct Note {
+    u16 pitch;
+    u8 length;
+}
+
+struct Grid {
+    u32[2][2] rows;
+}
+
+const u16[4] TABLE = { 100, 200, 300, 400 };
+const Note[2] SONG = { { .pitch = 440, .length = 2 }, { .pitch = 880, .length = 1 } };
+const f32[3] RATIOS = { 0.5, 1.5, 2.5 };
+const bool[3] FLAGS = { true, false, true };
+const Grid GRID = { .rows = { { 1, 2 }, { 3, 4 } } };
+const str NAME = "abc";
+const u8[4] SLICED = { 1, 2, 3, 4 };
+
+u32 sum(const u8[] all) {
+    u32 s = 0;
+    for (x in all) {
+        s += x;
+    }
+    return s;
+}
+
+void main() {
+    u32 s = 0;
+    for (i in 0..4) {
+        s += TABLE[i];
+    }
+    for (n in SONG) {
+        s += n.pitch;
+    }
+    Note one = SONG[1];
+    s += SONG[0].length;
+    s += one.length;
+    s += sum(SLICED);
+    s += u32(NAME[1]);
+    u8 at = 1;
+    u16 second = TABLE[at];
+    assert(second == 200);
+    f32 half = RATIOS[at];
+    f32 more = 1.5;
+    assert(half == more);
+    assert(!FLAGS[at] && FLAGS[at + 1]);
+    assert(GRID.rows[at][at] == 4);
+    u32[2] row = GRID.rows[at];
+    assert(row[0] == 3);
+    assert(s == 1000 + 1320 + 3 + 10 + 98);
+}

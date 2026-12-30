@@ -1,0 +1,6 @@
+# Written by grizzly. Do not edit.
+version = 1
+
+[lock.wire]
+source = "path:../wire"
+version = "0.1.0"

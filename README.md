@@ -36,12 +36,14 @@ The compiler translates Grizzly to C11 and calls a C compiler, so a program runs
 - `std.io` for output (`io.println("{x}")`), reading numbers (`io.ask_u32("...")`) and lines (`io.read_line(&buffer)`), and formats for tables (`{b:02x}`, `{b:c}`); `std.fs` to open, create, write and read files, by line or in blocks of bytes, where opening and reading give errors as values.
 - The arguments of the program in `void main(const str[] args)`, already checked as text.
 - Errors with a code, the source line and a mark under the problem, all reported in one run.
+- Programs for a chip with no operating system, the ESP32-S3 and the Arduino Uno (`--target esp32s3`, `--target atmega328p`): `grizzly toolchain esp32s3` brings its compiler and its emulator, and `grizzly run` shows the serial port of the emulator, or of the board with `--port`. The checks stay on, a stack that does not fit is an error of the build, and blink and a serial echo for the Uno take 1.02 and 1.11 times the C.
+- Registers described by a struct (`@at(0x14) Reg<u32> divider;`) and reached by a signed line, `unsafe hardware.at(0x6000_0000)`: `unsafe` turns no check off, and `grizzly check --unsafe` lists every one in the program and in its dependencies.
 - Debug information that points to the Grizzly lines, so `gdb` and `lldb` stop on them, and scripts for both that show `str`, slices, optionals, errors, enums, letters and closures as Grizzly writes them.
 - Tests in the language: functions marked `@test`, `assert(cond, "text {x}")`, `@trap(bounds)` for a test that must stop with a trap, and `grizzly test`, which runs each test in its own process, in parallel, with the sanitizers on Linux and macOS; tests never reach the executable. The files of a package's `tests/` folder are integration tests that import the package by its name, and a test that receives bytes (`const u8[] data`) runs with its saved inputs; `grizzly test --fuzz <test>` searches, guided by the paths the code takes, for an input that makes it trap, reduces it and saves it.
 - `grizzly fmt`, the one style of the language, which keeps comments and the author's line breaks.
 - Tools that read the compiler: diagnostics and traps as JSON Lines with the edits that fix them (`--format json`), `grizzly help <code>` for every error code, `grizzly fix`, `--watch`, `check --traps` (the checks the compiler could not prove), `grizzly doc` with examples that run as tests, and `grizzly lsp`, the language server.
 
-The language is being built stage by stage, following the book; today the compiler covers Chapters 1 to 18 and 21 to 27, the packages of Chapter 14, the tests of Chapter 20 that a single program can use, `grizzly fmt` and the tools of Chapter 34. See `docs/ROADMAP.md`.
+The language is being built stage by stage, following the book; today the compiler covers Chapters 1 to 18, 21 to 27 and 29, the packages of Chapter 14, the tests of Chapter 20 that a single program can use, `grizzly fmt` and the tools of Chapter 34. See `docs/ROADMAP.md`.
 
 ## How Grizzly compares
 

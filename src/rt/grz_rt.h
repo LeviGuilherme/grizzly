@@ -55,8 +55,14 @@
 #define GRZ_ASSUME(cond) ((void)0)
 #endif
 
+/* A chip with no operating system (`GRZ_BOARD`, specs/037-boards) has the
+ * checks, the numbers and the texts of this file, and none of what needs a
+ * system: standard input and output, files, the heap and the arguments. What
+ * the chip gives instead is in `grz_board.h`. */
 #include <stdbool.h>
+#if !defined(GRZ_BOARD)
 #include <errno.h>
+#endif
 #include <stddef.h>
 #include <stdint.h>
 
@@ -70,9 +76,13 @@ typedef int8_t grz_i8;
 #if defined(_WIN32) && !defined(_CRT_RAND_S)
 #define _CRT_RAND_S
 #endif
+#if defined(GRZ_BOARD)
+#include "grz_board.h"
+#else
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#endif
 /* A program that uses `std.task`, `std.sync` or `std.time`. */
 #if defined(GRZ_TASKS)
 #include "grz_sched.h"
@@ -160,6 +170,8 @@ static uint64_t grz_hash_bytes(const void *p, size_t n) {
 #define GRZ_COLD
 #endif
 
+/* Those of a chip are in `grz_board.h`. */
+#if !defined(GRZ_BOARD)
 static _Noreturn GRZ_COLD void grz_trap(const char *kind, const char *file, int line) {
 #if defined(GRZ_TASKS)
     grz_sched_trap(kind, file, line);
@@ -185,6 +197,7 @@ static _Noreturn GRZ_COLD void grz_trap(const char *kind, const char *file, int 
 #define GRZ_TRAP_IS(kind, file, line) grz_sched_telling(kind, file, line)
 #else
 #define GRZ_TRAP_IS(kind, file, line) ((void)0)
+#endif
 #endif
 
 /* On arm64 an unsigned sum is checked by comparing it with a part of it: the C
@@ -521,6 +534,7 @@ typedef struct grz_sl_u8 {
     size_t len;
 } grz_sl_u8;
 
+#if !defined(GRZ_BOARD)
 /* The input of a test that receives bytes (Chapter 20): the file named by
  * the third argument, or the empty input. The block has exactly the size of
  * the input, so a read past its end is a report of the sanitizers. */
@@ -580,6 +594,7 @@ static inline grz_sl_u8 grz_sys_grow(grz_sl_u8 block, size_t size, size_t align)
 static inline void grz_sys_free(grz_sl_u8 block) {
     free(block.ptr);
 }
+#endif
 /* The bytes to skip from the start of `s` to an address that is a multiple
  * of `align`, a power of two: how `mem.Arena` aligns what it hands out. */
 static inline size_t grz_pad(grz_sl_u8 s, size_t align) {
@@ -587,6 +602,7 @@ static inline size_t grz_pad(grz_sl_u8 s, size_t align) {
 }
 
 /* `panic(text)`: trap `panic`, with the program's own message (Chapter 12). */
+#if !defined(GRZ_BOARD)
 static _Noreturn GRZ_COLD void grz_panic(grz_sl_u8 text, const char *file, int line) {
     GRZ_TRAP_BEGIN();
     GRZ_TRAP_IS("panic", file, line);
@@ -606,6 +622,29 @@ static GRZ_COLD void grz_assert_begin(const char *cond, const char *file, int li
 static _Noreturn GRZ_COLD void grz_assert_end(void) {
     GRZ_TRAP_END();
 }
+#elif defined(GRZ_SMALL)
+static _Noreturn GRZ_COLD inline void grz_panic(grz_sl_u8 text, const char *file, int line) {
+    (void)text;
+    grz_trap("panic", file, line);
+}
+#else
+static _Noreturn GRZ_COLD void grz_panic(grz_sl_u8 text, const char *file, int line) {
+    grz_board_place("trap: panic at ", file, line);
+    grz_board_text(": ");
+    grz_board_write(text.ptr, text.len);
+    grz_board_text("\n");
+    grz_board_stop(1);
+}
+extern struct grz_sink *grz_sink;
+static GRZ_COLD void grz_assert_begin(const char *cond, const char *file, int line) {
+    grz_sink = NULL;
+    grz_board_place("assert failed at ", file, line);
+    grz_board_text(": ");
+    grz_board_text(cond);
+    grz_board_text("\n");
+}
+static _Noreturn GRZ_COLD void grz_assert_end(void) { grz_board_stop(1); }
+#endif
 
 /* A range `lo..hi` of something with `n` elements (trap `bounds`). */
 static inline void grz_slice_check(uint64_t lo, uint64_t hi, uint64_t n, const char *f, int l) {
@@ -958,6 +997,18 @@ extern grz_sink_t *grz_sink;
  * the dropped digits when any is not zero, and an exponent held to six
  * digits, beyond which every value is zero or infinite. So no text is too
  * long, and nothing is allocated. */
+#if defined(GRZ_BOARD)
+#include "grz_decimal.h"
+static inline bool grz_parse_f64(grz_sl_u8 s, double *out) {
+    return grz_decimal_parse(s.ptr, s.len, 53, -1074, 971, out);
+}
+static inline bool grz_parse_f32(grz_sl_u8 s, float *out) {
+    double v = 0.0;
+    bool fine = grz_decimal_parse(s.ptr, s.len, 24, -149, 104, &v);
+    *out = (float)v;
+    return fine;
+}
+#else
 #define GRZ_FLOAT_DIGITS 780
 static inline void grz_float_text(grz_sl_u8 s, char *out) {
     /* A text that fits is copied as it is. */
@@ -1020,6 +1071,7 @@ static inline bool grz_parse_f32(grz_sl_u8 s, float *out) {
     *out = v;
     return (v - v) == (v - v);
 }
+#endif
 /* The place in the program of a call into the standard library: a check that
  * fails inside `std.list`, `std.text` or `std.map` reports the line that called
  * it, which is where the defect is (Chapter 16). A call that names its function
@@ -1195,7 +1247,11 @@ static inline void grz_out(const void *p, size_t n) {
     if (n > 0) grz_out_write(p, n);
 #else
     grz_out_pending = true;
+#if defined(GRZ_BOARD)
+    grz_board_write(p, n);
+#else
     if (n > 0) fwrite(p, 1, n, stdout);
+#endif
 #endif
 }
 /* The decimal digits of a number, two at a time, ending before `e`, and
@@ -1276,11 +1332,17 @@ static inline void grz_print_x(uint64_t v, size_t n) {
     size_t at = grz_hex(b, v, n);
     grz_out(b + at, 64 - at);
 }
+/* An `f64` as `%g` writes it, and its length. */
+#if defined(GRZ_BOARD)
+#define GRZ_FLOAT_TEXT(b, v) grz_decimal_text(b, v)
+#else
+#define GRZ_FLOAT_TEXT(b, v) snprintf(b, sizeof b, "%g", v)
+#endif
 /* A byte as a letter: from 128 up it is none, and U+FFFD takes its place. */
 static inline void grz_print_c(uint8_t c) { grz_print_rune(c < 0x80 ? c : 0xFFFD); }
 static inline void grz_print_f(double v) {
     char b[64];
-    int n = snprintf(b, sizeof b, "%g", v);
+    int n = GRZ_FLOAT_TEXT(b, v);
     grz_out(b, (size_t)n);
 }
 static inline void grz_print_text(const char *s, size_t n) { grz_out(s, n); }
@@ -1333,12 +1395,24 @@ static inline void grz_into_x(grz_sink_t *k, uint64_t v, size_t n) {
 static inline void grz_into_c(grz_sink_t *k, uint8_t c) { grz_into_rune(k, c < 0x80 ? c : 0xFFFD); }
 static inline void grz_into_f(grz_sink_t *k, double v) {
     char b[64];
-    int n = snprintf(b, sizeof b, "%g", v);
+    int n = GRZ_FLOAT_TEXT(b, v);
     grz_into(k, b, (size_t)n);
 }
 static inline void grz_into_text(grz_sink_t *k, const char *s, size_t n) { grz_into(k, s, n); }
 static inline void grz_into_str(grz_sink_t *k, grz_sl_u8 s) { grz_into(k, s.ptr, s.len); }
 /* The same writers for standard error, used when `main` returns an error. */
+#if defined(GRZ_BOARD)
+/* On a chip, the message of an `assert` goes where its first line went. */
+#define grz_eprint_u grz_print_u
+#define grz_eprint_s grz_print_s
+#define grz_eprint_bool grz_print_bool
+#define grz_eprint_rune grz_print_rune
+#define grz_eprint_x grz_print_x
+#define grz_eprint_c grz_print_c
+#define grz_eprint_f grz_print_f
+#define grz_eprint_text grz_print_text
+#define grz_eprint_str grz_print_str
+#else
 static inline void grz_eprint_u(uint64_t v) {
     char b[20];
     size_t at = grz_digits(b, v);
@@ -1365,6 +1439,7 @@ static inline void grz_eprint_text(const char *s, size_t n) { fwrite(s, 1, n, st
 static inline void grz_eprint_str(grz_sl_u8 s) {
     if (s.len > 0) fwrite(s.ptr, 1, s.len, stderr);
 }
+#endif
 
 #ifdef GRZ_ERROR_PATH
 static inline void grz_err_step(const char *file, int line, const char *fn) {
@@ -1397,6 +1472,8 @@ static inline void grz_err_report(void) {
 #define GRZ_ERR_STEP(file, line, fn) ((void)0)
 static inline void grz_err_report(void) {}
 #endif
+
+#if !defined(GRZ_BOARD)
 /* The Windows console (BUG-024). A console shows bytes in its own code page,
  * an old one such as 850 by default, so the UTF-8 of every Grizzly text came
  * out as other letters: the output code page is set to UTF-8 while the
@@ -1923,4 +2000,5 @@ static inline uint64_t grz_ask_u(const char *q, size_t qn, uint64_t max, const c
     }
 }
 
+#endif
 #endif

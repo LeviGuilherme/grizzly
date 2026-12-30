@@ -10215,10 +10215,6 @@ msgid "Crie o pacote e diga para que chip ele é compilado, no `grizzly.toml`:"
 msgstr "Create the package and say which chip it is compiled for, on `grizzly.toml`:"
 
 #: src/ch29-uart-driver.md
-msgid "Com um `target` no arquivo de projeto, `grizzly build` gera o programa para o chip, e `grizzly run` o carrega na placa, se houver uma conectada, ou no emulador."
-msgstr "With a `target` in the project file, `grizzly build` generates the program for the chip, and `grizzly run` loads it onto the board, if one is connected, or into the emulator."
-
-#: src/ch29-uart-driver.md
 msgid "O que é um registrador"
 msgstr "What is a registrar"
 
@@ -10273,10 +10269,6 @@ msgstr "Connecting the board"
 #: src/ch29-uart-driver.md
 msgid "Agora a `main`:"
 msgstr "Now to `main`:"
-
-#: src/ch29-uart-driver.md
-msgid "A `main` termina num laço sem fim. Num microcontrolador não existe para onde voltar, e o compilador exige que a `main` de um alvo sem sistema operacional nunca retorne."
-msgstr "`main` ends in an endless loop. In a microcontroller there is no place to return, and the compiler requires that the `main` of a target without an operating system never return."
 
 #: src/ch29-uart-driver.md
 msgid "Textos"
@@ -10455,10 +10447,6 @@ msgid "A palavra vai antes de uma expressão, como o `try`:"
 msgstr "The word goes before an expression, like `try`:"
 
 #: src/ch30-baixo-nivel.md
-msgid "Ela permite exatamente três coisas:"
-msgstr "It allows exactly three things:"
-
-#: src/ch30-baixo-nivel.md
 msgid "Com `unsafe` você pode"
 msgstr "With `unsafe` you can"
 
@@ -10505,10 +10493,6 @@ msgstr "The recommended design is that of Chapter 29: a line `unsafe` at the poi
 #: src/ch30-baixo-nivel.md
 msgid "Onde estão os `unsafe` de um programa"
 msgstr "Where are the `unsafe` of a program"
-
-#: src/ch30-baixo-nivel.md
-msgid "A lista inclui as dependências. Um pacote só pode conter `unsafe` se declarar isso no seu `grizzly.toml`, com `unsafe = true` na seção `[package]`, e a lista mostra quais pacotes do seu programa fizeram essa declaração. Uma biblioteca de formatação de texto que passe a ter `unsafe` numa versão nova aparece ali."
-msgstr "The list includes the dependencies. A package can only contain `unsafe` if it declares this in its `grizzly.toml`, with `unsafe = true` in the `[package]` section, and the list shows which packages in your program have made this declaration. A text formatting library that will have `unsafe` in a new version appears there."
 
 #: src/ch30-baixo-nivel.md
 msgid "Os testes têm um modo que acompanha cada ponteiro cru e acusa o uso errado no momento em que acontece:"
@@ -10637,10 +10621,6 @@ msgstr "Requires greater alignment"
 #: src/ch30-baixo-nivel.md
 msgid "`@at(offset)` num campo"
 msgstr "`@at(offset)` in a field"
-
-#: src/ch30-baixo-nivel.md
-msgid "Põe o campo numa posição exata"
-msgstr "Put the field in an exact position"
 
 #: src/ch30-baixo-nivel.md
 msgid "`@as(T)` na struct"
@@ -11357,10 +11337,6 @@ msgstr "Try writing to the screen inside `beat`, which runs on both targets:"
 #: src/ch31-heartbeat.md
 msgid "\"batida {seconds}\""
 msgstr "\"beat {seconds}\""
-
-#: src/ch31-heartbeat.md
-msgid "O programa para o computador está certo. O do chip não, e a mensagem diz para qual alvo o erro vale. Importar `std.io` não é o problema: um `import` cujos usos ficaram todos de fora é descartado junto. O problema é usar o módulo em código que aquele alvo mantém."
-msgstr "The computer program is right. The one on the chip does not, and the message says which target the error applies to. Importing `std.io` is not the problem: a `import` whose uses were all left out is discarded together. The problem is using the module in code that that target maintains."
 
 #: src/ch31-heartbeat.md
 msgid "Escreva em `main.grz` uma constante `u32 BEATS` que vale 5 no computador e `u32.max` no chip, e use-a para ter uma chamada só a `beat`."
@@ -12437,10 +12413,6 @@ msgid "`--target nome`"
 msgstr "`--target nome`"
 
 #: src/ch34-comando.md
-msgid "Escolhe o alvo, no lugar do primeiro da lista do arquivo de projeto"
-msgstr "Choose the target, instead of the first one in the project file list"
-
-#: src/ch34-comando.md
 msgid "`--release`"
 msgstr "`--release`"
 
@@ -12535,10 +12507,6 @@ msgstr "The compiler keeps a summary of each module's public interface. A change
 #: src/ch34-comando.md
 msgid "`grizzly run`"
 msgstr "`grizzly run`"
-
-#: src/ch34-comando.md
-msgid "Com um alvo que não é o computador, `run` usa o que o pacote do alvo oferece: um emulador, ou a gravação na placa."
-msgstr "With a target that is not the computer, `run` uses what the target package offers: an emulator, or writing to the board."
 
 #: src/ch34-comando.md
 msgid "Um texto depois do pacote escolhe os testes cujo nome o contém."
@@ -13941,10 +13909,6 @@ msgid "`E0305`"
 msgstr "`E0305`"
 
 #: src/ap-c-erros.md
-msgid "Um módulo que não existe para o alvo"
-msgstr "A module that does not exist for the target"
-
-#: src/ap-c-erros.md
 msgid "31"
 msgstr "31"
 
@@ -14148,10 +14112,6 @@ msgstr "E08: `unsafe` and hardware"
 msgid "`E0801`"
 msgstr "`E0801`"
 
-#: src/ap-c-erros.md
-msgid "Uma operação insegura sem a marca `unsafe`"
-msgstr "An unsafe operation without the `unsafe` mark"
-
 #: src/ap-c-erros.md src/ap-d-atributos.md src/ap-f-vindo-do-c.md
 msgid "29"
 msgstr "29"
@@ -14159,10 +14119,6 @@ msgstr "29"
 #: src/ap-c-erros.md
 msgid "`E0802`"
 msgstr "`E0802`"
-
-#: src/ap-c-erros.md
-msgid "Campos de registrador ou de bits que se sobrepõem"
-msgstr "Overlapping register or bit fields"
 
 #: src/ap-c-erros.md
 msgid "`E0803`"
@@ -14207,10 +14163,6 @@ msgstr "`E0904`"
 #: src/ap-c-erros.md
 msgid "Uma opção de pacote que não existe"
 msgstr "A package option that doesn't exist"
-
-#: src/ap-c-erros.md
-msgid "Um trap interrompe o programa no ponto em que um defeito foi detectado. Num computador, ele escreve o tipo, o arquivo e a linha, e encerra o programa com o código de saída 101."
-msgstr "A trap stops the program at the point where a defect was detected. On a computer, it writes the type, file and line, and ends the program with exit code 101."
 
 #: src/ap-c-erros.md
 msgid "Uma conta cujo resultado não cabe no tipo"
@@ -17045,26 +16997,6 @@ msgid "O exemplo usa um ESP32-S3, numa placa de desenvolvimento como a ESP32-S3-
 msgstr "The example uses an ESP32-S3, on a development board like the ESP32-S3-DevKitC, which is cheap and easy to find. Connect the cable to the USB input marked UART, which takes the chip's serial port 0 to the computer. You don't need to have the card: without it, the command `grizzly` runs the program in an emulator."
 
 #: src/ch29-uart-driver.md
-msgid ""
-"```toml\n"
-"[package]\n"
-"name = \"uart-driver\"\n"
-"version = \"0.1.0\"\n"
-"\n"
-"[build]\n"
-"target = \"esp32s3\"\n"
-"```"
-msgstr ""
-"```toml\n"
-"[package]\n"
-"name = \"uart-driver\"\n"
-"version = \"0.1.0\"\n"
-"\n"
-"[build]\n"
-"target = \"esp32s3\"\n"
-"```"
-
-#: src/ch29-uart-driver.md
 msgid "Para a porta serial 0 do ESP32-S3, que o manual chama de UART0, os registradores começam no endereço `0x6000_0000`. São mais de trinta, e este capítulo usa quatro:"
 msgstr "For serial port 0 of the ESP32-S3, which the manual calls UART0, the registers start at address `0x6000_0000`. There are more than thirty, and this chapter uses four:"
 
@@ -17271,10 +17203,6 @@ msgid "O texto das mensagens de trap"
 msgstr "The text of messages from trap"
 
 #: src/ch30-baixo-nivel.md
-msgid "O trap guarda só um número e a linha. O comando `grizzly` os traduz no computador"
-msgstr "Trap only stores a number and the line. The `grizzly` command translates them on the computer"
-
-#: src/ch30-baixo-nivel.md
 msgid "O escalonador e as pilhas das tarefas"
 msgstr "The scheduler and task stacks"
 
@@ -17285,10 +17213,6 @@ msgstr "Only what is used enters the program. Without tasks, there is no schedul
 #: src/ch30-baixo-nivel.md
 msgid "Constantes e tabelas"
 msgstr "Constants and tables"
-
-#: src/ch30-baixo-nivel.md
-msgid "Ficam na memória de programa, e não na de trabalho"
-msgstr "They are in program memory, not working memory"
 
 #: src/ch30-baixo-nivel.md
 msgid "Endereços e tamanhos"
@@ -17389,10 +17313,6 @@ msgstr "C, with the manufacturer's compiler"
 #: src/ch35-encerramento.md
 msgid "Grizzly gera C11, e depende de um compilador que o aceite"
 msgstr "Grizzly generates C11, and depends on a compiler that accepts it"
-
-#: src/ch29-uart-driver.md
-msgid "O nome em `target` indica um **pacote de alvo**, que o comando `grizzly` baixa como qualquer dependência. É ele que conhece o chip: o código de partida, a tabela de interrupções, a troca de tarefas e a forma de carregar o programa ou de emulá-lo. A linguagem e a biblioteca padrão não sabem nada sobre o ESP32-S3. O que você vai usar delas neste capítulo serve do mesmo jeito para um ESP32, para um chip RISC-V ou para o driver de uma placa de rede num computador."
-msgstr "The name in `target` indicates a **target package**, which the `grizzly` command downloads like any dependency. He is the one who knows the chip: the starting code, the interrupt table, the task switching and the way to load the program or emulate it. The language and standard library don't know anything about the ESP32-S3. What you will use in this chapter is the same for an ESP32, a RISC-V chip or the driver for a network card on a computer."
 
 #: src/ch24-pools.md
 msgid "Um exemplo pronto: JSON de formato livre"
@@ -20581,10 +20501,6 @@ msgid "Convertendo de e para `usize`"
 msgstr "Converting to and from `usize`"
 
 #: src/ch04-conceitos-comuns.md
-msgid "Como o tamanho do `usize` muda, o compilador não o trata como igual a nenhum outro tipo, nem ao `u64` num computador de 64 bits. Assim, um programa que compila numa máquina compila também nas outras."
-msgstr "Because the size of `usize` changes, the compiler does not treat it as equal to any other type, not even to `u64` on a 64-bit computer. This way, a program that compiles on one machine also compiles on the others."
-
-#: src/ch04-conceitos-comuns.md
 msgid "De"
 msgstr "From"
 
@@ -20595,10 +20511,6 @@ msgstr "To"
 #: src/ch04-conceitos-comuns.md
 msgid "Conversão"
 msgstr "Conversion"
-
-#: src/ch04-conceitos-comuns.md
-msgid "`u8`, `u16`, `u32`"
-msgstr "`u8`, `u16`, `u32`"
 
 #: src/ch04-conceitos-comuns.md
 msgid "Automática"
@@ -22661,20 +22573,8 @@ msgid "`toolchain`"
 msgstr "`toolchain`"
 
 #: src/ch34-comando.md
-msgid "Baixa o compilador C do Grizzly, se ele não estiver instalado"
-msgstr "Downloads Grizzly's C compiler, if it is not installed"
-
-#: src/ch34-comando.md
-msgid "O compilador C vem junto com o comando, e é ele que permite compilar para qualquer alvo sem instalar mais nada. A variável de ambiente `CC` escolhe outro. A seção `grizzly toolchain` diz o que acontece quando ele falta."
-msgstr "The C compiler comes with the command, and it is what makes it possible to compile for any target without installing anything else. The environment variable `CC` chooses another one. The section `grizzly toolchain` says what happens when it is missing."
-
-#: src/ch34-comando.md
 msgid "`grizzly toolchain`"
 msgstr "`grizzly toolchain`"
-
-#: src/ch34-comando.md
-msgid "Baixa o Clang desta versão do Grizzly para a pasta `toolchain` da instalação. O arquivo é conferido por um hash antes de ser aberto, e o Clang novo só toma o lugar do antigo depois de rodar. Se algo falha no caminho, a instalação fica como estava. Se o Clang certo já está lá, o comando diz isso e termina. O download usa o `curl` ou o `wget` do sistema."
-msgstr "Downloads the Clang of this version of Grizzly into the `toolchain` folder of the installation. The file is checked against a hash before it is opened, and the new Clang only takes the place of the old one after it runs. If something fails along the way, the installation stays as it was. If the right Clang is already there, the command says so and ends. The download uses the system's `curl` or `wget`."
 
 #: src/ch34-comando.md
 msgid "O comando procura um compilador C nesta ordem:"
@@ -22819,6 +22719,140 @@ msgstr "The command takes a file or a folder. The program from Chapter 11 is a s
 #: src/ap-e-gramatica.md
 msgid "As regras do significado estão sendo escritas uma a uma na [especificação da linguagem](../spec/index.html), em inglês, cada uma com o capítulo de onde vem e os testes que a provam. Onde ela e este livro discordarem, vale o livro."
 msgstr "The rules of the meaning are being written one by one in the [specification of the language](../spec/index.html), each with the chapter it comes from and the tests that prove it. Where it and this book disagree, the book is right."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Como o tamanho do `usize` muda, o compilador não o trata como igual a nenhum outro tipo, nem ao `u64` num computador de 64 bits."
+msgstr "Because the size of `usize` changes, the compiler does not treat it as the same as any other type, not even `u64` on a 64-bit computer."
+
+#: src/ch04-conceitos-comuns.md
+msgid "`u8`, `u16`"
+msgstr "`u8`, `u16`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Automática, menos num chip de 16 bits, como o do Arduino Uno: `usize(n)`"
+msgstr "Automatic, except on a 16-bit chip, like the Arduino Uno: `usize(n)`"
+
+#: src/ch04-conceitos-comuns.md
+msgid "O `u32` segue a regra das outras conversões: ela só é automática quando todo valor cabe. Num computador e no ESP32-S3 todo `u32` cabe num `usize`. No Uno não cabe, e lá o compilador pede que você escreva a conversão, que é conferida. Um programa que usa `u16` ou `usize` para posições compila igual nos três."
+msgstr "`u32` follows the rule of the other conversions: it is only automatic when every value fits. On a computer and on the ESP32-S3, every `u32` fits in a `usize`. On the Uno it does not, and there the compiler asks you to write the conversion, which is checked. A program that uses `u16` or `usize` for positions compiles the same in all three."
+
+#: src/ch29-uart-driver.md
+msgid ""
+"```toml\n"
+"[package]\n"
+"name = \"uart-driver\"\n"
+"version = \"0.1.0\"\n"
+"unsafe = true\n"
+"\n"
+"[build]\n"
+"target = \"esp32s3\"\n"
+"```"
+msgstr ""
+"```toml\n"
+"[package]\n"
+"name = \"uart-driver\"\n"
+"version = \"0.1.0\"\n"
+"unsafe = true\n"
+"\n"
+"[build]\n"
+"target = \"esp32s3\"\n"
+"```"
+
+#: src/ch29-uart-driver.md
+msgid "Com um `target` no arquivo de projeto, `grizzly build` gera o programa para o chip, e `grizzly run` o roda no emulador. Com uma placa ligada ao computador, diga em que porta ela está, como em `grizzly run --port COM3`, e o comando grava o programa nela. Sem `--port`, nenhuma placa é tocada."
+msgstr "With a `target` in the project file, `grizzly build` generates the program for the chip, and `grizzly run` runs it in the emulator. With a board connected to the computer, say which port it is on, as in `grizzly run --port COM3`, and the command writes the program to it. Without `--port`, no board is touched."
+
+#: src/ch29-uart-driver.md
+msgid "Na primeira vez, o comando pergunta se pode baixar o compilador C do chip e o emulador. O `unsafe = true` avisa que este pacote contém a palavra `unsafe`, que você vai encontrar daqui a pouco."
+msgstr "The first time, the command asks whether it may download the C compiler of the chip and the emulator. `unsafe = true` says that this package contains the word `unsafe`, which you will meet shortly."
+
+#: src/ch29-uart-driver.md
+msgid "O nome em `target` indica um **pacote de alvo**. Os do ESP32-S3 e do Arduino Uno vêm com o Grizzly, como a biblioteca padrão. É o pacote de alvo que conhece o chip: o código de partida, a tabela de interrupções, a troca de tarefas e a forma de carregar o programa ou de emulá-lo. A linguagem e a biblioteca padrão não sabem nada sobre o ESP32-S3. O que você vai usar delas neste capítulo serve do mesmo jeito para um ESP32, para um chip RISC-V ou para o driver de uma placa de rede num computador."
+msgstr "The name in `target` indicates a **target package**. The ones for the ESP32-S3 and the Arduino Uno come with Grizzly, like the standard library. It is the target package that knows the chip: the startup code, the interrupt table, the switch between tasks and the way to load the program or to emulate it. The language and the standard library know nothing about the ESP32-S3. What you will use of them in this chapter serves just as well for an ESP32, for a RISC-V chip or for the driver of a network card in a computer."
+
+#: src/ch29-uart-driver.md
+msgid "A `main` termina num laço sem fim. Num microcontrolador não existe para onde voltar, e o compilador exige que a `main` de um alvo sem sistema operacional nunca retorne. Pela mesma razão, ela não recebe argumentos nem devolve um erro."
+msgstr "`main` ends in an endless loop. On a microcontroller there is nowhere to return to, and the compiler requires that the `main` of a target with no operating system never return. For the same reason, it takes no arguments and gives no error back."
+
+#: src/ch29-uart-driver.md
+msgid "Um trap também não tem para onde sair. No ESP32-S3 ele escreve o tipo, o arquivo e a linha na porta serial 0, e o chip para ali. No emulador, o `grizzly run` termina nessa hora."
+msgstr "A trap has nowhere to go out to either. On the ESP32-S3 it writes the kind, the file and the line to serial port 0, and the chip stops there. In the emulator, `grizzly run` ends at that moment."
+
+#: src/ch30-baixo-nivel.md
+msgid "Um `unsafe` na frente de uma expressão que não precisa dele é um erro, para que a palavra só apareça onde há algo a conferir. Ela permite exatamente três coisas:"
+msgstr "An `unsafe` in front of an expression that does not need it is an error, so that the word only appears where there is something to check. It allows exactly three things:"
+
+#: src/ch30-baixo-nivel.md
+msgid "A lista inclui as dependências. Um pacote só pode conter `unsafe` se declarar isso no seu `grizzly.toml`, com `unsafe = true` na seção `[package]`. Sem a declaração, o primeiro `unsafe` é o erro `E0801`. Um programa de um arquivo só não tem onde declarar, e não precisa. A lista mostra quais pacotes do seu programa fizeram essa declaração. Uma biblioteca de formatação de texto que passe a ter `unsafe` numa versão nova aparece ali."
+msgstr "The list includes the dependencies. A package can only contain `unsafe` if it declares so in its `grizzly.toml`, with `unsafe = true` in the `[package]` section. Without the declaration, the first `unsafe` is the error `E0801`. A program of a single file has nowhere to declare it, and does not need to. The list shows which packages of your program made that declaration. A text formatting library that starts to have `unsafe` in a new version shows up there."
+
+#: src/ch30-baixo-nivel.md
+msgid "Põe o campo numa posição exata, que precisa respeitar o alinhamento dele. Um campo sem `@at` vem logo depois do anterior"
+msgstr "Puts the field at an exact position, which must respect its alignment. A field without `@at` comes right after the previous one"
+
+#: src/ch30-baixo-nivel.md
+msgid "O trap para o chip e guarda só um número na memória. No emulador, o `grizzly run` lê o número e mostra o tipo, o arquivo e a linha"
+msgstr "The trap stops the chip and only keeps a number in memory. In the emulator, `grizzly run` reads the number and shows the kind, the file and the line"
+
+#: src/ch30-baixo-nivel.md
+msgid "Ficam na memória de programa, e não na de trabalho. Uma constante que o programa entrega como slice ou como texto, e não só lê por posição, ocupa também a de trabalho"
+msgstr "They stay in program memory, and not in working memory. A constant that the program hands over as a slice or as a text, and does not only read by position, also takes working memory"
+
+#: src/ch31-heartbeat.md
+msgid "O programa para o computador está certo. O do chip não, e a mensagem diz para qual alvo o erro vale. Importar `std.io` não é o problema: um `import` cujos usos ficaram todos de fora é descartado junto. O problema é usar o módulo em código que aquele alvo mantém. Só o `io.Writer`, que um `show` recebe (Capítulo 18), existe em todo alvo, porque um `show` também escreve num texto."
+msgstr "The program for the computer is right. The one for the chip is not, and the message says which target the error is for. Importing `std.io` is not the problem: an `import` whose uses were all left out is discarded with them. The problem is using the module in code that that target keeps. Only `io.Writer`, which a `show` receives (Chapter 18), exists on every target, because a `show` also writes into a text."
+
+#: src/ch34-comando.md
+msgid "Baixa o compilador C do Grizzly, se ele não estiver instalado, ou o que falta para compilar para um chip"
+msgstr "Downloads Grizzly's C compiler, if it is not installed, or what is missing to compile for a chip"
+
+#: src/ch34-comando.md
+msgid "Escolhe o alvo, no lugar do primeiro da lista do arquivo de projeto: `host`, que é o computador, `esp32s3` ou `atmega328p`, o chip do Arduino Uno. `test` roda sempre no computador"
+msgstr "Chooses the target, in place of the first one in the list of the project file: `host`, which is the computer, `esp32s3` or `atmega328p`, the chip of the Arduino Uno. `test` always runs on the computer"
+
+#: src/ch34-comando.md
+msgid "O compilador C vem junto com o comando. O de cada chip é baixado na primeira vez que ele é o alvo. A variável de ambiente `CC` escolhe outro para o computador. A seção `grizzly toolchain` diz o que acontece quando ele falta."
+msgstr "The C compiler comes with the command. The one of each chip is downloaded the first time that chip is the target. The environment variable `CC` chooses another one for the computer. The section `grizzly toolchain` says what happens when it is missing."
+
+#: src/ch34-comando.md
+msgid "Para um chip, `build` escreve dois arquivos na pasta `build/` e o nome do alvo, como `build/esp32s3/`: o programa, `.elf`, que um depurador lê, e o que vai para a placa, `.bin` no ESP32-S3 e `.hex` no Uno. E diz quanta memória o programa ocupa:"
+msgstr "For a chip, `build` writes two files in the folder `build/` followed by the name of the target, as in `build/esp32s3/`: the program, `.elf`, which a debugger reads, and what goes to the board, `.bin` on the ESP32-S3 and `.hex` on the Uno. And it says how much memory the program takes:"
+
+#: src/ch34-comando.md
+msgid "Um programa que não cabe na memória do chip é um erro, e uma pilha da `main` que não cabe no que sobra também."
+msgstr "A program that does not fit in the memory of the chip is an error, and so is a stack of `main` that does not fit in what is left."
+
+#: src/ch34-comando.md
+msgid "Com um alvo que não é o computador, `run` abre um emulador, mostra o que sai pela porta serial e entrega a ela o que você digita. Um trap termina o comando com o código 101, como num computador."
+msgstr "With a target that is not the computer, `run` opens an emulator, shows what comes out of the serial port and hands it what you type. A trap ends the command with code 101, as on a computer."
+
+#: src/ch34-comando.md
+msgid "Com `--port nome`, `run` grava o programa na placa que está naquela porta, como `COM3` ou `/dev/ttyUSB0`, e conversa com ela. A gravação é feita pelo programa do fabricante, que precisa estar no `PATH`: `esptool` para o ESP32-S3, `avrdude` para o Uno."
+msgstr "With `--port name`, `run` writes the program to the board that is on that port, such as `COM3` or `/dev/ttyUSB0`, and talks to it. The writing is done by the manufacturer's program, which must be on the `PATH`: `esptool` for the ESP32-S3, `avrdude` for the Uno."
+
+#: src/ch34-comando.md
+msgid "Sem mais nada, baixa o Clang desta versão do Grizzly para a pasta `toolchain` da instalação. O arquivo é conferido por um hash antes de ser aberto, e o Clang novo só toma o lugar do antigo depois de rodar. Se algo falha no caminho, a instalação fica como estava. Se o Clang certo já está lá, o comando diz isso e termina. O download usa o `curl` ou o `wget` do sistema."
+msgstr "With nothing else, downloads the Clang of this version of Grizzly into the `toolchain` folder of the installation. The file is checked against a hash before it is opened, and the new Clang only takes the place of the old one after it runs. If something fails along the way, the installation stays as it was. If the right Clang is already there, the command says so and ends. The download uses the system's `curl` or `wget`."
+
+#: src/ch34-comando.md
+msgid "Com o nome de um chip, baixa o que falta para compilar para ele, com os mesmos cuidados: um Clang que conhece o chip, quando o da instalação não o conhece, e o emulador do ESP32-S3. O emulador do Uno é o QEMU comum, que vem do instalador de programas do seu sistema, e a mensagem diz como obtê-lo. `grizzly build` e `grizzly run` também oferecem o download, quando há alguém no terminal para responder."
+msgstr "With the name of a chip, downloads what is missing to compile for it, with the same care: a Clang that knows the chip, when the one of the installation does not, and the emulator of the ESP32-S3. The emulator of the Uno is the common QEMU, which comes from your system's package installer, and the message says how to get it. `grizzly build` and `grizzly run` also offer the download, when there is someone at the terminal to answer."
+
+#: src/ap-c-erros.md
+msgid "Um módulo, ou uma parte dele, que não existe para o alvo"
+msgstr "A module, or a part of it, that does not exist for the target"
+
+#: src/ap-c-erros.md
+msgid "Uma operação insegura sem a marca `unsafe`, uma marca sem nada a marcar, ou um pacote que não declara as que tem"
+msgstr "An unsafe operation without the `unsafe` mark, a mark with nothing to mark, or a package that does not declare the ones it has"
+
+#: src/ap-c-erros.md
+msgid "Campos de registrador ou de bits que se sobrepõem, ou fora do alinhamento"
+msgstr "Register or bit fields that overlap, or out of alignment"
+
+#: src/ap-c-erros.md
+msgid "Um trap interrompe o programa no ponto em que um defeito foi detectado. Num computador, ele escreve o tipo, o arquivo e a linha, e encerra o programa com o código de saída 101. Num microcontrolador, ele para o chip (Capítulos 29 e 30)."
+msgstr "A trap stops the program at the point where a defect was detected. On a computer, it writes the kind, the file and the line, and ends the program with exit code 101. On a microcontroller, it stops the chip (Chapters 29 and 30)."
 
 #: src/ch12-erros.md
 msgid "Quando a linha não é texto"

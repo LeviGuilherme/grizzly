@@ -20,14 +20,17 @@ $ grizzly new uart-driver
 [package]
 name = "uart-driver"
 version = "0.1.0"
+unsafe = true
 
 [build]
 target = "esp32s3"
 ```
 
-Com um `target` no arquivo de projeto, `grizzly build` gera o programa para o chip, e `grizzly run` o carrega na placa, se houver uma conectada, ou no emulador.
+Com um `target` no arquivo de projeto, `grizzly build` gera o programa para o chip, e `grizzly run` o roda no emulador. Com uma placa ligada ao computador, diga em que porta ela está, como em `grizzly run --port COM3`, e o comando grava o programa nela. Sem `--port`, nenhuma placa é tocada.
 
-O nome em `target` indica um **pacote de alvo**, que o comando `grizzly` baixa como qualquer dependência. É ele que conhece o chip: o código de partida, a tabela de interrupções, a troca de tarefas e a forma de carregar o programa ou de emulá-lo. A linguagem e a biblioteca padrão não sabem nada sobre o ESP32-S3. O que você vai usar delas neste capítulo serve do mesmo jeito para um ESP32, para um chip RISC-V ou para o driver de uma placa de rede num computador.
+Na primeira vez, o comando pergunta se pode baixar o compilador C do chip e o emulador. O `unsafe = true` avisa que este pacote contém a palavra `unsafe`, que você vai encontrar daqui a pouco.
+
+O nome em `target` indica um **pacote de alvo**. Os do ESP32-S3 e do Arduino Uno vêm com o Grizzly, como a biblioteca padrão. É o pacote de alvo que conhece o chip: o código de partida, a tabela de interrupções, a troca de tarefas e a forma de carregar o programa ou de emulá-lo. A linguagem e a biblioteca padrão não sabem nada sobre o ESP32-S3. O que você vai usar delas neste capítulo serve do mesmo jeito para um ESP32, para um chip RISC-V ou para o driver de uma placa de rede num computador.
 
 A biblioteca padrão é a mesma em todo alvo, como o Capítulo 14 adiantou. Num alvo sem sistema operacional, os módulos que dependem de um, como `std.io` e `std.fs`, não estão disponíveis, e usá-los é um erro de compilação. Não há tela onde escrever. É essa falta que você vai resolver.
 
@@ -121,10 +124,10 @@ void main() {
 
 ```console
 error[E0801]: `hardware.at` is an unsafe function, and this call is not marked
- --> main.grz:5:24
+ --> main.grz:5:23
   |
 5 |     ref Uart serial = hardware.at(0x6000_0000);
-  |                        ^^^^^^^^^^^ the compiler cannot check that a `Uart` lives at this address
+  |                       ^^^^^^^^^^^ the compiler cannot check that a `Uart` lives at this address
   help: write `unsafe hardware.at(0x6000_0000)`, after checking the address in the chip's manual
 ```
 
@@ -263,7 +266,9 @@ A
 
 O comando mostra no terminal o que sai pela porta serial, venha ela da placa ou do emulador. Uma letra parece pouco, e é o passo mais difícil de qualquer placa nova: relógio, pinos, velocidade e porta precisam estar todos certos para que ela apareça.
 
-A `main` termina num laço sem fim. Num microcontrolador não existe para onde voltar, e o compilador exige que a `main` de um alvo sem sistema operacional nunca retorne.
+A `main` termina num laço sem fim. Num microcontrolador não existe para onde voltar, e o compilador exige que a `main` de um alvo sem sistema operacional nunca retorne. Pela mesma razão, ela não recebe argumentos nem devolve um erro.
+
+Um trap também não tem para onde sair. No ESP32-S3 ele escreve o tipo, o arquivo e a linha na porta serial 0, e o chip para ali. No emulador, o `grizzly run` termina nessa hora.
 
 ## Textos
 

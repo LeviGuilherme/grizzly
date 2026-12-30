@@ -6,6 +6,7 @@ mod consts;
 mod declarations;
 mod given;
 mod kept;
+mod layout;
 mod questions;
 mod resolve;
 mod tables;
@@ -24,6 +25,7 @@ use consts::*;
 use declarations::*;
 pub use given::{named_iface, Named};
 pub use kept::{AutoKey, Autos, Kept};
+pub use layout::check_layouts;
 pub use resolve::*;
 pub use tables::*;
 pub use templates::*;
@@ -57,6 +59,7 @@ fn io_writer() -> StructInfo {
             span: Span::new(FileId(0), 0, 0),
             cell: false,
             promise: None,
+            at: None,
         }],
         c_name: "grz_io_Writer".into(),
         fns: HashMap::new(),
@@ -334,6 +337,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                         owner: None,
                         contract: f.contract.iter().map(|c| c.span).collect(),
                         test: None,
+                        is_unsafe: f.is_unsafe,
                         inline: in_caller(&f.attrs, &prog.modules[mi].key),
                         inst: None,
                         iface: None,
@@ -371,6 +375,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                             owner: Some(Ty::Struct(sid)),
                             contract: f.contract.iter().map(|c| c.span).collect(),
                             test: None,
+                            is_unsafe: f.is_unsafe,
                             inline: in_caller(&f.attrs, &prog.modules[mi].key),
                             inst: None,
                             iface: None,
@@ -445,6 +450,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                             owner: Some(Ty::Enum(eid)),
                             contract: f.contract.iter().map(|c| c.span).collect(),
                             test: None,
+                            is_unsafe: f.is_unsafe,
                             inline: in_caller(&f.attrs, &prog.modules[mi].key),
                             inst: None,
                             iface: None,
@@ -924,6 +930,14 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                 [p] => p.ty == args && p.mode == ParamMode::Value,
                 _ => false,
             };
+            if crate::target::current().is_board()
+                && (!crate::target::in_the_suite() || !info.params.is_empty())
+                && !for_tests
+                && void
+                && takes
+            {
+                check_board_main(info, diags);
+            }
             if !void || !takes {
                 let mut d = Diagnostic::new(
                     "E0205",
@@ -952,4 +966,27 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
         }
     }
     sigs
+}
+
+/// `main` of a chip: nobody gives it arguments, and there is nowhere for its
+/// error to go (Chapter 29).
+fn check_board_main(info: &FnInfo, diags: &mut Diags) {
+    let name = crate::target::current().name();
+    if let Some(p) = info.params.first() {
+        let msg = format!("`main` has no arguments for the target `{name}`");
+        diags.push(
+            Diagnostic::new("E0305", p.span, msg)
+                .label("nobody gives them")
+                .note("this target has no operating system")
+                .help("write `void main()`"),
+        );
+    }
+    if matches!(info.ret, Ty::Res(..)) {
+        let msg = format!("`main` never returns for the target `{name}`, not even an error");
+        diags.push(
+            Diagnostic::new("E0206", info.span, msg)
+                .label("nowhere for the error to go")
+                .help("write `void main()`, and handle each error in it"),
+        );
+    }
 }

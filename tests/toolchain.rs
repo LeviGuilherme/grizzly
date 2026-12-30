@@ -78,18 +78,30 @@ impl Machine {
 
     /// The release: an archive whose Clang runs `clang`, and its sums.
     fn release(&self, clang: &str) -> PathBuf {
+        self.release_of("", clang)
+    }
+
+    /// The archive of the Clang (`chip` is empty) or of a chip (`esp32s3-`),
+    /// with one more line for the other kind in the sums.
+    fn release_of(&self, chip: &str, clang: &str) -> PathBuf {
         let target = if cfg!(target_os = "macos") {
             "aarch64-macos"
         } else {
             "x86_64-linux"
         };
-        let name = format!("grizzly-toolchain-0.0.1-{target}");
+        let name = format!("grizzly-toolchain-{chip}0.0.1-{target}");
         let out = self.dir.join("releases").join(TAG);
         let stage = self.dir.join("stage");
         let _ = std::fs::remove_dir_all(&stage);
         std::fs::create_dir_all(stage.join(&name).join("bin")).unwrap();
         std::fs::create_dir_all(&out).unwrap();
-        script(&stage.join(&name).join("bin/clang"), clang);
+        if !clang.is_empty() {
+            script(&stage.join(&name).join("bin/clang"), clang);
+        }
+        if !chip.is_empty() {
+            std::fs::create_dir_all(stage.join(&name).join("lib")).unwrap();
+            std::fs::write(stage.join(&name).join("lib/libbuiltins.a"), "").unwrap();
+        }
         std::fs::write(stage.join(&name).join(".grizzly-toolchain"), "0.0.1\n").unwrap();
         let archive = out.join(format!("{name}.tar.xz"));
         let made = Command::new("tar")
@@ -103,7 +115,7 @@ impl Machine {
         let hash = grizzly::sha256::hex(&std::fs::read(&archive).unwrap());
         std::fs::write(
             out.join("SHA256SUMS"),
-            format!("00  grizzly-{TAG}-{target}.tar.gz\n{hash}  {name}.tar.xz\n"),
+            format!("00  grizzly-{TAG}-{target}.tar.gz\n00  grizzly-toolchain-other-1-{target}.tar.xz\n{hash}  {name}.tar.xz\n"),
         )
         .unwrap();
         archive
@@ -383,4 +395,84 @@ sys.exit(os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]) + (0 if sent else 50))
     assert_eq!(code, Some(0), "{said}");
     assert!(said.trim_end().ends_with("\nok"), "{said}");
     assert!(m.clang().is_file());
+}
+
+/// Rule 22 of `specs/037-boards`: what a chip needs goes to a folder of its
+/// own, with the same checks as the Clang.
+#[test]
+fn what_a_chip_needs_is_downloaded() {
+    if !has_archive() {
+        return;
+    }
+    let m = Machine::new("chip");
+    // The Clang alone is not what a chip needs.
+    m.release(&stand_in());
+    let out = m.grizzly(&["toolchain", "atmega328p"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(err(&out).contains("does not have"), "{}", err(&out));
+
+    m.release_of("atmega328p-", "");
+    let out = m.grizzly(&["toolchain", "atmega328p"]);
+    assert!(out.status.success(), "{}", err(&out));
+    let folder = m.root().join("toolchain-atmega328p");
+    assert!(folder.join("lib/libbuiltins.a").is_file());
+    assert!(!m.clang().exists());
+    m.is_clean();
+
+    // The emulator is the one Espressif published: another is refused, and
+    // then nothing of the pack stays.
+    m.release_of("esp32s3-", &stand_in());
+    let emulators = m
+        .dir
+        .join("releases")
+        .join(format!("esp-develop-{}", emulator_version()));
+    std::fs::create_dir_all(&emulators).unwrap();
+    let system = if cfg!(target_os = "macos") {
+        "aarch64-apple-darwin"
+    } else {
+        "x86_64-linux-gnu"
+    };
+    let name = format!(
+        "qemu-xtensa-softmmu-esp_develop_{}-{system}.tar.xz",
+        emulator_version().replace('-', "_")
+    );
+    std::fs::write(emulators.join(name), "not it").unwrap();
+    let out = m.grizzly(&["toolchain", "esp32s3"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(err(&out).contains("SHA-256"), "{}", err(&out));
+    assert!(!m.root().join("toolchain-esp32s3").exists());
+    m.is_clean();
+
+    for wrong in [&["toolchain", "z80"][..], &["toolchain", "esp32s3", "now"]] {
+        assert_eq!(m.grizzly(wrong).status.code(), Some(2));
+    }
+}
+
+fn emulator_version() -> &'static str {
+    include_str!("../installer/toolchain/boards/boards.env")
+        .lines()
+        .find_map(|l| l.strip_prefix("ESP_QEMU_VERSION="))
+        .unwrap()
+}
+
+/// A build for a chip without its toolchain says how to get it.
+#[test]
+fn a_build_for_a_chip_says_what_is_missing() {
+    let m = Machine::new("chipless");
+    m.has("clang");
+    std::fs::write(
+        m.dir.join("work/b.grz"),
+        "void main() {\n    while (true) {\n    }\n}\n",
+    )
+    .unwrap();
+    let out = m.grizzly(&["build", "--target", "esp32s3", "b.grz"]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(
+        err(&out).contains("run: grizzly toolchain esp32s3"),
+        "{}",
+        err(&out)
+    );
+    std::fs::remove_file(m.root().join(".grizzly-install")).unwrap();
+    let out = m.grizzly(&["build", "--target", "esp32s3", "b.grz"]);
+    assert!(err(&out).contains("GRIZZLY_BOARDS"), "{}", err(&out));
 }

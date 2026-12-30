@@ -1,0 +1,20 @@
+// A reference to a place of the memory that the program does not use, which
+// keeps what is written as a register would. Nothing is aligned on this chip.
+// target: atmega328p
+import std.hardware: Reg;
+
+struct Port {
+    @at(0x00) Reg<u8> small;
+    @at(0x01) Reg<u16> half;
+    @at(0x05) Reg<u32> word;
+}
+
+void main() {
+    ref Port port = unsafe hardware.at(0x0600);
+    port.small.write(0x41);
+    port.half.write(0xBEEF);
+    port.word.write(70_000);
+    assert(port.small.read() == 0x41);
+    assert(port.half.read() == 0xBEEF);
+    assert(port.word.read() == 70_000);
+}

@@ -1,0 +1,170 @@
+name: Boards
+
+# The C toolchains of the microcontrollers (installer/toolchain/boards), built
+# once, and the programs for them in the emulators from the three systems
+# (specs/037-boards).
+
+on:
+  pull_request:
+    paths:
+      - installer/toolchain/**
+      - tests/boards/**
+      - .github/workflows/boards.yml
+      - .github/workflows/board-toolchains.yml
+      - src/boards.rs
+      - src/boards/**
+      - src/emit/**
+      - src/rt/**
+      - src/std/hardware.grz
+      - src/target.rs
+      - tests/boards.rs
+      - tests/suite.rs
+      - tests/etapa-8/**
+  push:
+    branches: [dev, main, 'feat/**']
+    paths:
+      - installer/toolchain/**
+      - tests/boards/**
+      - .github/workflows/boards.yml
+      - .github/workflows/board-toolchains.yml
+      - src/boards.rs
+      - src/boards/**
+      - src/emit/**
+      - src/rt/**
+      - src/std/hardware.grz
+      - src/target.rs
+      - tests/boards.rs
+      - tests/suite.rs
+      - tests/etapa-8/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: boards-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  toolchain:
+    uses: ./.github/workflows/board-toolchains.yml
+
+  run:
+    name: In the emulators (${{ matrix.target }})
+    needs: toolchain
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-linux
+            qemu: x86_64-linux-gnu
+          - os: macos-latest
+            target: aarch64-macos
+            qemu: aarch64-apple-darwin
+          - os: windows-latest
+            target: x86_64-windows
+            qemu: x86_64-w64-mingw32
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: board-*-${{ matrix.target }}
+          path: dist
+          merge-multiple: true
+      - name: Open the toolchains
+        run: |
+          mkdir boards
+          for chip in esp32s3 atmega328p; do
+            case ${{ matrix.target }} in
+              *-windows) 7z x -y -oopen dist/grizzly-toolchain-$chip-*.zip > /dev/null ;;
+              *) mkdir -p open && tar -xJf dist/grizzly-toolchain-$chip-*.tar.xz -C open ;;
+            esac
+            mv open/grizzly-toolchain-$chip-* boards/$chip
+          done
+      - name: The emulator of the ESP32-S3
+        run: |
+          . installer/toolchain/boards/boards.env
+          case ${{ matrix.target }} in
+            x86_64-linux) sha=$ESP_QEMU_SHA256_X86_64_LINUX ;;
+            aarch64-macos) sha=$ESP_QEMU_SHA256_AARCH64_MACOS ;;
+            x86_64-windows) sha=$ESP_QEMU_SHA256_X86_64_WINDOWS ;;
+          esac
+          name=qemu-xtensa-softmmu-esp_develop_$(echo "$ESP_QEMU_VERSION" | tr - _)-${{ matrix.qemu }}.tar.xz
+          curl -fsSL --retry 3 -o "$name" "https://github.com/espressif/qemu/releases/download/esp-develop-$ESP_QEMU_VERSION/$name"
+          python -c "import hashlib,sys; sys.exit(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest() != sys.argv[2])" "$name" "$sha" || python3 -c "import hashlib,sys; sys.exit(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest() != sys.argv[2])" "$name" "$sha"
+          case ${{ matrix.target }} in
+            *-windows) 7z x -y "$name" > /dev/null && 7z x -y "${name%.xz}" > /dev/null ;;
+            *) tar -xJf "$name" ;;
+          esac
+          # Where `grizzly toolchain` puts it.
+          mv qemu boards/esp32s3/qemu
+          here=$PWD
+          case ${{ matrix.target }} in *-windows) here=$(cygpath -m "$PWD") ;; esac
+          echo "QEMU=$here/boards/esp32s3/qemu/bin/qemu-system-xtensa" >> "$GITHUB_ENV"
+          echo "GRIZZLY_BOARDS=$here/boards" >> "$GITHUB_ENV"
+      - name: The Clang that Grizzly installs, which knows the Uno
+        if: runner.os != 'Windows'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern 'grizzly-toolchain-*-${{ matrix.target }}.tar.xz'
+          mkdir clang && tar -xJf grizzly-toolchain-*-${{ matrix.target }}.tar.xz -C clang --strip-components 1
+          clang/bin/clang --version
+          # Outside an installation, it does not know where the system is.
+          if command -v xcrun; then echo "SDKROOT=$(xcrun --show-sdk-path)" >> "$GITHUB_ENV"; fi
+          echo "$PWD/clang/bin" >> "$GITHUB_PATH"
+      - name: The emulator of the Arduino Uno, and what the other one needs (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qemu-system-misc libsdl2-2.0-0 libpixman-1-0 libslirp0 libpulse0
+      - name: The emulator of the Arduino Uno, and what the other one needs (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install --quiet qemu sdl2 pixman libgcrypt
+          otool -L "$QEMU"
+      # Its server is slow: the folder is kept as soon as it is there.
+      - name: The emulator of the Arduino Uno, kept from another run (Windows)
+        if: runner.os == 'Windows'
+        id: qemu
+        uses: actions/cache/restore@v4
+        with:
+          path: C:\Program Files\qemu
+          key: qemu-windows-1
+      - name: The emulator of the Arduino Uno (Windows)
+        if: runner.os == 'Windows' && steps.qemu.outputs.cache-hit != 'true'
+        run: choco install qemu -y --no-progress > choco.log || { tail -20 choco.log; exit 1; }
+      - uses: actions/cache/save@v4
+        if: runner.os == 'Windows' && steps.qemu.outputs.cache-hit != 'true'
+        with:
+          path: C:\Program Files\qemu
+          key: qemu-windows-1
+      - name: The path of the emulator (Windows)
+        if: runner.os == 'Windows'
+        run: echo "C:\\Program Files\\qemu" >> "$GITHUB_PATH"
+      - name: C programs, with the toolchains alone
+        run: |
+          PYTHON=python; command -v python > /dev/null || PYTHON=python3
+          case ${{ matrix.target }} in *-windows) QEMU=$QEMU.exe ;; esac
+          PYTHONUTF8=1 $PYTHON tests/boards/check.py --boards boards --qemu "$QEMU"
+      - name: The programs for a chip, and the size of blink and echo
+        env:
+          GRIZZLY_BOARDS_REQUIRED: 1
+          GRIZZLY_SKIP_SANITIZERS: 1
+        run: |
+          cargo test --test boards -- --nocapture
+          cargo test --test suite -- etapa-8
+      - name: The programs of the computer, on the ESP32-S3
+        env:
+          GRIZZLY_SUITE_TARGET: esp32s3
+        run: cargo test --test suite
+      - name: The programs of the computer, compiled for the Uno
+        env:
+          GRIZZLY_SUITE_TARGET: atmega328p
+        run: cargo test --test suite

@@ -1,0 +1,12 @@
+// target: esp32s3, atmega328p
+// expect-error: E0305 @ 7
+import std.list: List;
+import std.mem;
+
+void main() {
+    List<u8> bytes = { .alloc = mem.heap };
+    bytes.push(1) else {
+    };
+    while (true) {
+    }
+}

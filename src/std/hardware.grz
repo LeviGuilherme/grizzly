@@ -1,0 +1,40 @@
+//! The registers of a chip (`import std.hardware;`, Chapter 29).
+//!
+//! Only for a target with no operating system.
+
+import std.mem;
+
+/// A register that is read and written. Every call is one access to the
+/// hardware, in the order of the program. `T` is `u8`, `u16` or `u32`.
+pub struct Reg<T> {
+    @cell T bits;
+
+    /// What the register has now.
+    pub T read(const ref Self register) {
+        return mem.register_read(&register.bits);
+    }
+
+    /// Puts a value in the register.
+    pub void write(ref Self register, T value) {
+        mem.register_write(&register.bits, value);
+    }
+}
+
+/// A register that is only read.
+pub struct ReadReg<T> {
+    @cell T bits;
+
+    /// What the register has now.
+    pub T read(const ref Self register) {
+        return mem.register_read(&register.bits);
+    }
+}
+
+/// A reference to the peripheral at an address, of the type of the variable
+/// that receives it.
+///
+/// Who calls it signs two facts: the address has a value of this type, and
+/// nothing else in the program asks for the same address.
+pub unsafe ref T at<T>(usize address) {
+    return mem.at_address(address);
+}

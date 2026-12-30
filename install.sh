@@ -556,7 +556,7 @@ say "checksum verified"
 NEW_TOOLCHAIN=""
 if [ "$TARGET" != x86_64-windows ]; then
     tc_archive="$(awk -v t="$TARGET" '{ f = $2; sub(/^\*/, "", f) }
-        index(f, "grizzly-toolchain-") == 1 && substr(f, length(f) - length(t) - 7) == "-" t ".tar.xz" { print f; exit }' \
+        f ~ /^grizzly-toolchain-[0-9]/ && substr(f, length(f) - length(t) - 7) == "-" t ".tar.xz" { print f; exit }' \
         "$TMP/SHA256SUMS")"
 fi
 # Releases before v0.3.0 carry no Clang: they use the system's compiler.
