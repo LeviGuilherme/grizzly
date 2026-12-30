@@ -80,7 +80,7 @@ msgstr "2"
 msgid "`grizzly fmt`"
 msgstr "`grizzly fmt`"
 
-#: src/ch04-conceitos-comuns.md src/ch28-desenho.md src/ch33-biblioteca.md src/ch34-comando.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-f-vindo-do-c.md
+#: src/ch04-conceitos-comuns.md src/ch12-erros.md src/ch28-desenho.md src/ch33-biblioteca.md src/ch34-comando.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-f-vindo-do-c.md
 msgid "4"
 msgstr "4"
 
@@ -3987,10 +3987,6 @@ msgstr "Un `try` puede salir de la función en cualquier línea. ¿Qué pasa con
 #: src/ch12-erros.md
 msgid "Para os valores que têm dono, nada de especial. Como você viu no Capítulo 6, um valor acaba quando o dono acaba, por qualquer caminho. O arquivo aberto em `load` é fechado tanto no fim normal da função quanto numa saída antecipada por `try`."
 msgstr "Para los valores que tiene dueño, nada especial. Como vio en el Capítulo 6, un valor termina cuando el propietario termina, por cualquier medio. El archivo abierto en `load` se cierra al final normal de la función o en una salida anticipada por `try`."
-
-#: src/ch12-erros.md
-msgid "Para as outras providências existe `defer`. Ele agenda um comando para o fim do bloco, qualquer que seja a saída:"
-msgstr "Para otras medidas existe `defer`. Programa un comando para el final del bloque, cualquiera que sea el resultado:"
 
 #: src/ch12-erros.md
 msgid "Opcional, erro ou trap?"
@@ -18130,10 +18126,6 @@ msgstr "En `main`, intente escribir `wave.apply(parse(line));`, sin `is some`. �
 msgid "ensinou ao instrumento os comandos da saída de sinal;"
 msgstr "enseñó al instrumento los comandos de salida de señal;"
 
-#: src/ch12-erros.md
-msgid "A saída é marcada como ocupada no começo. A linha do `defer` garante que a marca será retirada, quer a função chegue ao fim, quer um dos dois `try` saia antes. Sem o `defer`, cada saída precisaria repetir a limpeza, e a que fosse esquecida deixaria a lâmpada ocupada para sempre."
-msgstr "La salida está marcada al principio como ocupada. La línea `defer` garantiza que la marca se eliminará, ya sea que la función llegue al final o una de las dos `try` salga antes. Sin `defer`, cada salida necesitaría repetir la limpieza, y la que se olvidara dejaría la lámpara ocupada para siempre."
-
 #: src/ch13-modulos-pratica.md
 msgid "Você sabe desde o Capítulo 2 que cada arquivo `.grz` é um módulo. Criar um módulo é criar um arquivo. Comece pela saída: crie `wave.grz` ao lado de `main.grz` e mova para lá a struct `Wave`, com os métodos `show` e `apply`."
 msgstr "Sabes por el Capítulo 2 que cada archivo `.grz` es un módulo. Crear un módulo es crear un archivo. Comience con la salida: cree `wave.grz` junto a `main.grz` y mueva la estructura `Wave` allí, con los métodos `show` y `apply`."
@@ -20716,7 +20708,7 @@ msgstr "Todo `str` se acepta donde se espera un `const u8[]`: el texto también 
 msgid "Duas funções fazem essa passagem, e nenhuma copia nada: o `str` que elas devolvem olha para os mesmos bytes."
 msgstr "Dos funciones hacen ese paso, y ninguna copia nada: el `str` que devuelven mira los mismos bytes."
 
-#: src/ch06-dono-unico.md
+#: src/ch06-dono-unico.md src/ch12-erros.md
 msgid "Use quando"
 msgstr "Úsala cuando"
 
@@ -22744,10 +22736,6 @@ msgstr "`E0310`"
 msgid "Um pacote que pede outra versão do Grizzly"
 msgstr "Un paquete que pide otra versión de Grizzly"
 
-#: src/ch12-erros.md
-msgid "Quando há mais de um `defer`, eles rodam na ordem inversa em que foram escritos, e o último agendado é o primeiro a rodar. Um trap não executa os `defer`: depois de um defeito, o programa para onde está. A exceção são as tarefas dos grupos supervisionados, do Capítulo 26."
-msgstr "Cuando hay más de un `defer`, se ejecutan en el orden inverso al que fueron escritos, y el último programado es el primero en ejecutarse. Un trap no ejecuta los `defer`: después de un defecto, el programa se detiene donde está. La excepción son las tareas de los grupos supervisados, del Capítulo 26."
-
 #: src/ch24-pools.md
 msgid "Um trap não roda nenhum `drop`, como não roda nenhum `defer`. O programa para onde está. A exceção são as tarefas dos grupos supervisionados, do Capítulo 26."
 msgstr "Un trap no ejecuta ningún `drop`, como no ejecuta ningún `defer`. El programa se detiene donde está. La excepción son las tareas de los grupos supervisados, del Capítulo 26."
@@ -22871,3 +22859,159 @@ msgstr "Cuando el nombre del archivo no es texto"
 #: src/ch12-erros.md
 msgid "O caminho dado a `fs.open` e a `fs.create` também é um `str`, e por isso é sempre UTF-8 válido. Alguns sistemas, como o Linux, aceitam arquivos com um nome que não é. Essas duas funções não conseguem abrir um arquivo assim, porque não há `str` que escreva o nome dele. A regra é a mesma em todos os sistemas."
 msgstr "La ruta dada a `fs.open` y a `fs.create` también es un `str`, y por eso siempre es UTF-8 válido. Algunos sistemas, como Linux, aceptan archivos con un nombre que no lo es. Estas dos funciones no pueden abrir un archivo así, porque no hay ningún `str` que escriba su nombre. La regla es la misma en todos los sistemas."
+
+#: src/ch12-erros.md
+msgid "Mas nem toda providência é um valor com dono. Às vezes é preciso desligar o que foi ligado, ou retirar uma marca. Para isso existe `defer`, que quer dizer _adiar_. O comando escrito depois dele não roda na hora: ele fica guardado, e roda quando o bloco acaba."
+msgstr "Pero no todo lo que hay que hacer es un valor con dueño. A veces hay que apagar lo que se encendió, o retirar una marca. Para eso existe `defer`, que quiere decir _aplazar_. La instrucción escrita después de él no se ejecuta en el momento: queda guardada, y se ejecuta cuando el bloque termina."
+
+#: src/ch12-erros.md
+msgid "\"abre a porta\""
+msgstr "\"abre la puerta\""
+
+#: src/ch12-erros.md
+msgid "\"fecha a porta\""
+msgstr "\"cierra la puerta\""
+
+#: src/ch12-erros.md
+msgid "\"pega a caixa\""
+msgstr "\"toma la caja\""
+
+#: src/ch12-erros.md
+msgid "O `defer` é escrito logo depois daquilo que ele vai desfazer. As duas metades ficam juntas, e quem lê não precisa procurar a segunda no fim da função."
+msgstr "El `defer` se escribe justo después de aquello que va a deshacer. Las dos mitades quedan juntas, y quien lee no necesita buscar la segunda al final de la función."
+
+#: src/ch12-erros.md
+msgid "A vantagem aparece quando a função tem mais de uma saída:"
+msgstr "La ventaja aparece cuando la función tiene más de una salida:"
+
+#: src/ch12-erros.md
+msgid "Esta função pode acabar de três jeitos: o primeiro `try` sai com um erro, o segundo sai com um erro, ou tudo dá certo e ela chega ao fim. Nos três, `wave.busy` volta a ser `false`. Sem o `defer`, essa linha teria de ser repetida em cada saída, e a que fosse esquecida deixaria a lâmpada ocupada para sempre."
+msgstr "Esta función puede acabar de tres formas: el primer `try` sale con un error, el segundo sale con un error, o todo va bien y llega al final. En las tres, `wave.busy` vuelve a ser `false`. Sin el `defer`, habría que repetir esa línea en cada salida, y la que se olvidara dejaría la lámpara ocupada para siempre."
+
+#: src/ch12-erros.md
+msgid "As regras do `defer`"
+msgstr "Las reglas de `defer`"
+
+#: src/ch12-erros.md
+msgid "**Ele vale para o bloco em que foi escrito, e não para a função.** Dentro de um `for`, o comando roda no fim de cada volta, mesmo que ela acabe com `continue` ou `break`."
+msgstr "**Vale para el bloque en que se escribió, y no para la función.** Dentro de un `for`, la instrucción se ejecuta al final de cada vuelta, aunque esta acabe con `continue` o `break`."
+
+#: src/ch12-erros.md
+msgid "**Ele só conta se o programa passou por ele.** Se a função retorna antes da linha do `defer`, não há nada agendado, e nada roda."
+msgstr "**Solo cuenta si el programa pasó por él.** Si la función retorna antes de la línea del `defer`, no hay nada programado, y nada se ejecuta."
+
+#: src/ch12-erros.md
+msgid "**O último agendado é o primeiro a rodar.** Se você ligou a bomba e depois abriu a válvula, a válvula é fechada antes de a bomba ser desligada."
+msgstr "**El último programado es el primero en ejecutarse.** Si encendiste la bomba y después abriste la válvula, la válvula se cierra antes de que se apague la bomba."
+
+#: src/ch12-erros.md
+msgid "**O comando inteiro fica para o fim.** Em `defer show(x);`, a função recebe o valor que `x` tiver no fim do bloco, e não o que tinha na linha do `defer`."
+msgstr "**La instrucción entera queda para el final.** En `defer show(x);`, la función recibe el valor que `x` tenga al final del bloque, y no el que tenía en la línea del `defer`."
+
+#: src/ch12-erros.md
+msgid "**O valor de um `return` é calculado antes.** Em `return wave.count;`, um `defer` que muda `wave.count` não muda o que a função devolve."
+msgstr "**El valor de un `return` se calcula antes.** En `return wave.count;`, un `defer` que cambia `wave.count` no cambia lo que la función devuelve."
+
+#: src/ch12-erros.md
+msgid "**Ele não pode sair do bloco.** Um `return`, um `try` que passa o erro adiante ou um `break` do laço de fora não compilam dentro de um `defer`."
+msgstr "**No puede salir del bloque.** Un `return`, un `try` que pasa el error adelante o un `break` del bucle de fuera no compilan dentro de un `defer`."
+
+#: src/ch12-erros.md
+msgid "Um trap não executa os `defer`: depois de um defeito, o programa para onde está. A exceção são as tarefas dos grupos supervisionados, do Capítulo 26."
+msgstr "Un trap no ejecuta los `defer`: después de un defecto, el programa se detiene donde está. La excepción son las tareas de los grupos supervisados, del Capítulo 26."
+
+#: src/ch12-erros.md
+msgid "`checked`: a conta que pode não caber"
+msgstr "`checked`: la cuenta que puede no caber"
+
+#: src/ch12-erros.md
+msgid "Uma conta que não cabe no tipo gera um trap, porque quase sempre é um defeito. Quando os números vêm de fora, porém, não caber é uma falha esperada: qualquer pessoa pode digitar um número grande demais. Para esse caso existe `checked`. Ele faz a conta e devolve um opcional, com o resultado se ele coube, ou `none` se não coube:"
+msgstr "Una cuenta que no cabe en el tipo genera un trap, porque casi siempre es un defecto. Pero cuando los números vienen de fuera, no caber es un fallo esperado: cualquier persona puede escribir un número demasiado grande. Para ese caso existe `checked`. Hace la cuenta y devuelve un opcional, con el resultado si cupo, o `none` si no cupo:"
+
+#: src/ch12-erros.md
+msgid "\"{level} + {step} = {total}\""
+msgstr "\"{level} + {step} = {total}\""
+
+#: src/ch12-erros.md
+msgid "\"{level} + {step} não cabe num u8\""
+msgstr "\"{level} + {step} no cabe en un u8\""
+
+#: src/ch12-erros.md
+msgid "Com ele, são quatro as formas de escrever a mesma conta. A diferença está só no que acontece quando o resultado não cabe:"
+msgstr "Con él, son cuatro las formas de escribir la misma cuenta. La única diferencia está en lo que ocurre cuando el resultado no cabe:"
+
+#: src/ch12-erros.md
+msgid "Conta"
+msgstr "Cuenta"
+
+#: src/ch12-erros.md
+msgid "Com 250 e 10, num `u8`"
+msgstr "Con 250 y 10, en un `u8`"
+
+#: src/ch12-erros.md
+msgid "`level + step`"
+msgstr "`level + step`"
+
+#: src/ch12-erros.md
+msgid "Trap `overflow`"
+msgstr "Trap `overflow`"
+
+#: src/ch12-erros.md
+msgid "Não caber seria um defeito do programa"
+msgstr "No caber sería un defecto del programa"
+
+#: src/ch12-erros.md
+msgid "`wrap(level + step)`"
+msgstr "`wrap(level + step)`"
+
+#: src/ch12-erros.md
+msgid "Dar a volta faz parte da conta"
+msgstr "Dar la vuelta es parte de la cuenta"
+
+#: src/ch12-erros.md
+msgid "`sat(level + step)`"
+msgstr "`sat(level + step)`"
+
+#: src/ch12-erros.md
+msgid "255"
+msgstr "255"
+
+#: src/ch12-erros.md
+msgid "Parar no limite resolve"
+msgstr "Detenerse en el límite basta"
+
+#: src/ch12-erros.md
+msgid "`checked(level + step)`"
+msgstr "`checked(level + step)`"
+
+#: src/ch12-erros.md
+msgid "`none`"
+msgstr "`none`"
+
+#: src/ch12-erros.md
+msgid "Não caber pode acontecer, e o programa precisa decidir o que fazer"
+msgstr "No caber puede ocurrir, y el programa necesita decidir qué hacer"
+
+#: src/ch12-erros.md
+msgid "O resultado de `checked` é um `u8?`, e não um `u8`. O compilador não deixa usá-lo sem tratar o `none`. Você pode examiná-lo com `is some`, como no exemplo, dar um valor com `else`, ou devolver um erro, como `parse_number` faz com `TooBig`."
+msgstr "El resultado de `checked` es un `u8?`, y no un `u8`. El compilador no deja usarlo sin tratar el `none`. Puedes examinarlo con `is some`, como en el ejemplo, dar un valor con `else`, o devolver un error, como hace `parse_number` con `TooBig`."
+
+#: src/ch12-erros.md
+msgid "Três detalhes ajudam a usá-lo bem:"
+msgstr "Tres detalles ayudan a usarlo bien:"
+
+#: src/ch12-erros.md
+msgid "**Cada passo da conta é conferido, e não só o final.** Em `checked(a + b - c)`, se `a + b` não couber, o resultado é `none`, mesmo que a subtração trouxesse o valor de volta para a faixa."
+msgstr "**Se comprueba cada paso de la cuenta, y no solo el final.** En `checked(a + b - c)`, si `a + b` no cabe, el resultado es `none`, aunque la resta devolviera el valor al rango."
+
+#: src/ch12-erros.md
+msgid "**Ele também serve para conversões.** `checked(u8(n))` é `none` quando `n` não cabe num `u8`."
+msgstr "**También sirve para conversiones.** `checked(u8(n))` es `none` cuando `n` no cabe en un `u8`."
+
+#: src/ch12-erros.md
+msgid "**Ele só cuida do que está escrito dentro dos parênteses, e só do que não cabe.** Uma divisão por zero ou uma posição fora do array continua sendo um trap. Uma conta feita dentro de uma função também: `checked(sum(a, b))` não protege a soma que `sum` faz por dentro."
+msgstr "**Solo se ocupa de lo que está escrito dentro de los paréntesis, y solo de lo que no cabe.** Una división por cero o una posición fuera del array sigue siendo un trap. Una cuenta hecha dentro de una función también: `checked(sum(a, b))` no protege la suma que `sum` hace por dentro."
+
+#: src/ch12-erros.md
+msgid "`checked(conta)` devolve um opcional, que é `none` quando o resultado não cabe no tipo."
+msgstr "`checked(cuenta)` devuelve un opcional, que es `none` cuando el resultado no cabe en el tipo."

@@ -2755,3 +2755,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-29, Chapter 12 rewritten in Portuguese, English, French and Spanish
 - **Description**: The paragraph about fs.Error.NotText put five facts in a row without saying what an encoding is or showing the error handled. It becomes two short sections: the line that is not text (why the error exists, an example with switch, what the next call reads, where to read raw bytes, and the line longer than the buffer, whose rest is discarded) and the file whose name is not text. The behaviour of the language does not change.
+
+### ADJ-034: Chapter 12 explains defer and checked
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-30, the owner's reading of Chapter 12
+- **Plan**: -
+- **Closed**: 2026-12-30, Chapter 12 rewritten in Portuguese, English, French and Spanish
+- **Description**: The section on defer showed one example and put its rules in a sentence, and checked had no explanation in the chapter that Chapter 27 sends the reader to. defer gets a first program with its output, the three ways out of the example, and its rules: the block and not the function, only when reached, last scheduled first, the whole statement at the end, the value of a return before it, and no way out of the block. checked gets its own section: a program, a table beside wrap and sat, and what it does and does not cover. The behaviour of the language does not change.

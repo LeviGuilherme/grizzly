@@ -287,7 +287,29 @@ Um `try` pode sair da função em qualquer linha. O que acontece com o que a fun
 
 Para os valores que têm dono, nada de especial. Como você viu no Capítulo 6, um valor acaba quando o dono acaba, por qualquer caminho. O arquivo aberto em `load` é fechado tanto no fim normal da função quanto numa saída antecipada por `try`.
 
-Para as outras providências existe `defer`. Ele agenda um comando para o fim do bloco, qualquer que seja a saída:
+Mas nem toda providência é um valor com dono. Às vezes é preciso desligar o que foi ligado, ou retirar uma marca. Para isso existe `defer`, que quer dizer _adiar_. O comando escrito depois dele não roda na hora: ele fica guardado, e roda quando o bloco acaba.
+
+```c,grizzly
+import std.io;
+
+void main() {
+    io.println("abre a porta");
+    defer io.println("fecha a porta");
+
+    io.println("pega a caixa");
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+abre a porta
+pega a caixa
+fecha a porta
+```
+
+O `defer` é escrito logo depois daquilo que ele vai desfazer. As duas metades ficam juntas, e quem lê não precisa procurar a segunda no fim da função.
+
+A vantagem aparece quando a função tem mais de uma saída:
 
 ```c,grizzly
 void!ConfigError update(ref Wave wave, str line) {
@@ -299,9 +321,18 @@ void!ConfigError update(ref Wave wave, str line) {
 }
 ```
 
-A saída é marcada como ocupada no começo. A linha do `defer` garante que a marca será retirada, quer a função chegue ao fim, quer um dos dois `try` saia antes. Sem o `defer`, cada saída precisaria repetir a limpeza, e a que fosse esquecida deixaria a lâmpada ocupada para sempre.
+Esta função pode acabar de três jeitos: o primeiro `try` sai com um erro, o segundo sai com um erro, ou tudo dá certo e ela chega ao fim. Nos três, `wave.busy` volta a ser `false`. Sem o `defer`, essa linha teria de ser repetida em cada saída, e a que fosse esquecida deixaria a lâmpada ocupada para sempre.
 
-Quando há mais de um `defer`, eles rodam na ordem inversa em que foram escritos, e o último agendado é o primeiro a rodar. Um trap não executa os `defer`: depois de um defeito, o programa para onde está. A exceção são as tarefas dos grupos supervisionados, do Capítulo 26.
+### As regras do `defer`
+
+- **Ele vale para o bloco em que foi escrito, e não para a função.** Dentro de um `for`, o comando roda no fim de cada volta, mesmo que ela acabe com `continue` ou `break`.
+- **Ele só conta se o programa passou por ele.** Se a função retorna antes da linha do `defer`, não há nada agendado, e nada roda.
+- **O último agendado é o primeiro a rodar.** Se você ligou a bomba e depois abriu a válvula, a válvula é fechada antes de a bomba ser desligada.
+- **O comando inteiro fica para o fim.** Em `defer show(x);`, a função recebe o valor que `x` tiver no fim do bloco, e não o que tinha na linha do `defer`.
+- **O valor de um `return` é calculado antes.** Em `return wave.count;`, um `defer` que muda `wave.count` não muda o que a função devolve.
+- **Ele não pode sair do bloco.** Um `return`, um `try` que passa o erro adiante ou um `break` do laço de fora não compilam dentro de um `defer`.
+
+Um trap não executa os `defer`: depois de um defeito, o programa para onde está. A exceção são as tarefas dos grupos supervisionados, do Capítulo 26.
 
 ## Contratos
 
@@ -426,6 +457,50 @@ value = checked(value * 10 + digit) else {
 
 E qualquer uma vira trap com `else` e `panic`, quando a falha não deveria ser possível.
 
+### `checked`: a conta que pode não caber
+
+Uma conta que não cabe no tipo gera um trap, porque quase sempre é um defeito. Quando os números vêm de fora, porém, não caber é uma falha esperada: qualquer pessoa pode digitar um número grande demais. Para esse caso existe `checked`. Ele faz a conta e devolve um opcional, com o resultado se ele coube, ou `none` se não coube:
+
+```c,grizzly
+import std.io;
+
+void main() {
+    add(100, 50);
+    add(250, 10);
+}
+
+void add(u8 level, u8 step) {
+    if (checked(level + step) is some total) {
+        io.println("{level} + {step} = {total}");
+    } else {
+        io.println("{level} + {step} não cabe num u8");
+    }
+}
+```
+
+```console
+$ grizzly run exemplo.grz
+100 + 50 = 150
+250 + 10 não cabe num u8
+```
+
+Com ele, são quatro as formas de escrever a mesma conta. A diferença está só no que acontece quando o resultado não cabe:
+
+| Conta | Com 250 e 10, num `u8` | Use quando |
+| --- | --- | --- |
+| `level + step` | Trap `overflow` | Não caber seria um defeito do programa |
+| `wrap(level + step)` | 4 | Dar a volta faz parte da conta |
+| `sat(level + step)` | 255 | Parar no limite resolve |
+| `checked(level + step)` | `none` | Não caber pode acontecer, e o programa precisa decidir o que fazer |
+
+O resultado de `checked` é um `u8?`, e não um `u8`. O compilador não deixa usá-lo sem tratar o `none`. Você pode examiná-lo com `is some`, como no exemplo, dar um valor com `else`, ou devolver um erro, como `parse_number` faz com `TooBig`.
+
+Três detalhes ajudam a usá-lo bem:
+
+- **Cada passo da conta é conferido, e não só o final.** Em `checked(a + b - c)`, se `a + b` não couber, o resultado é `none`, mesmo que a subtração trouxesse o valor de volta para a faixa.
+- **Ele também serve para conversões.** `checked(u8(n))` é `none` quando `n` não cabe num `u8`.
+- **Ele só cuida do que está escrito dentro dos parênteses, e só do que não cabe.** Uma divisão por zero ou uma posição fora do array continua sendo um trap. Uma conta feita dentro de uma função também: `checked(sum(a, b))` não protege a soma que `sum` faz por dentro.
+
 ## Por que não exceções
 
 Muitas linguagens tratam erros com exceções: a função que falha "lança" um objeto, e a execução salta para o primeiro trecho, em qualquer nível acima, que se declarou disposto a recebê-lo. Grizzly não tem esse mecanismo, por três motivos.
@@ -445,6 +520,7 @@ No C gerado, um `T!E` é uma struct pequena, com uma etiqueta e o valor ou o err
 - Sai-se de um `T!E` com `try`, que passa o erro adiante, com `try ... else`, que o resolve no lugar, ou examinando com `is` e `switch`.
 - `try` converte o erro quando o tipo de fora tem uma variante que carrega o de dentro.
 - `defer` agenda um comando para o fim do bloco, por qualquer saída.
+- `checked(conta)` devolve um opcional, que é `none` quando o resultado não cabe no tipo.
 - Um contrato, com `where`, escreve na assinatura o que a função exige de quem chama. Um tipo com faixa, como `type Percent = u8 in 0..101;`, leva a regra junto com o valor.
 - `grizzly check --traps` lista os lugares em que o programa ainda pode parar.
 - Não há exceções. Toda saída de uma função aparece escrita.
