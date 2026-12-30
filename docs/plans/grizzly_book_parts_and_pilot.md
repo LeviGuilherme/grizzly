@@ -7,7 +7,7 @@ version: v0.8.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-30T20:14:44'
-updated_at: '2026-12-30T22:39:44'
+updated_at: '2026-12-30T23:17:38'
 session_id: null
 tags:
 - book
@@ -23,7 +23,9 @@ milestones:
   done_at: '2026-12-30'
   by: LeviGuilherme
 - name: M2 The map of the book
-  done: false
+  done: true
+  done_at: '2026-12-30'
+  by: LeviGuilherme
 - name: M3 The continuity check and the writing rules
   done: false
 - name: M4 The pilot of Chapters 9 and 10
@@ -44,6 +46,9 @@ status_log:
 - at: '2026-12-30T22:39:44'
   by: LeviGuilherme
   note: 'Milestone ''M1 One translation for what repeats'' completed: book.py gives one translation to titles, labels and words of the project, with 30 tests; the 46 sentences of condutor and the 43 of the board have one word in each language, eight corrected by hand'
+- at: '2026-12-30T23:17:38'
+  by: LeviGuilherme
+  note: 'Milestone ''M2 The map of the book'' completed: the page of the project, the five pages of the parts and the glossary of 98 terms are written; the sidebar has the parts with the chapters 1 to 35 under them; the titles of the new pages and the headings of their tables have one translation in each language; the book builds in the four languages, every address of dev still opens, and the new pages were read at 1280 and at 390 pixels, in the light and in a dark theme'
 ---
 
 # The book in parts, with the page of its project and a pilot pair of chapters
@@ -133,7 +138,7 @@ Two pieces come from batch 1 into this one. The openings of the other four parts
 | The page of the project | `docs/src/projeto.md`, between the Introduction and Part I | It is what a reader who arrives in the middle reads first |
 | The glossary | `docs/src/glossario.md`, after the appendices | Reference, as the appendices |
 | The published names of the new pages | `docs/pages.toml` | The one place for them |
-| The look of the box and of a part in the sidebar; the glossary in the alphabetical order of the reader's language | `docs/theme/book.css`, `docs/theme/book.js` | Beside the theme files the book already loads |
+| The look of the box and of a part in the sidebar, and the tables on a phone; the glossary in the alphabetical order of the reader's language | `docs/theme/grizzly-pages.css`, `docs/theme/grizzly-pages.js` | Beside the theme files the book already loads. Not `book.css` and `book.js`, as first planned: `docs/theme/` is the folder where mdBook looks for replacements of its own files, and a `book.js` there would take the place of mdBook's script |
 | One translation for what repeats | `docs/tools/book.py`, beside `apply_fixes`; the table in `docs/po/terms.toml` | They are steps of the translation |
 | The continuity sheet | `docs/continuity.toml` | Data of the book, beside `pages.toml` |
 | The check of the sheet | `docs/tools/continuity.py` | A responsibility of its own: `book.py` translates and builds |
@@ -179,11 +184,15 @@ The rows of Chapters 12, 26, 30, 31 and 33 say in one line what those chapters t
 
 ### The page of the project
 
-Four sections: the system when it is ready (what the device is, a measuring device of the bench that obeys commands, the drawing of the model, the conductor, the device and the board, and the problem Chapter 33 solves with them); the three pieces (name, what it is, where it runs); the path, practice by practice (for each of the 15 practices: the program, the piece, what it adds, and whether its code goes on or it is a study); the commands of the device at each phase (Chapters 5, 9, 27 and 33). The drawing is a `text` block, and its labels are translated through `docs/po/code-lines.toml`, as the diagrams the book already has.
+Four sections: the system when it is ready (what the device is, a measuring device of the bench that obeys commands, the drawing of the model, the conductor, the device and the board, and the problem Chapter 33 solves with them); the three pieces (name, what it is, where it runs); the path, practice by practice (for each of the 15 practices: the program, the piece, what it adds, and whether its code goes on or it is a study); the commands of the device at each phase (Chapters 5, 9, 27 and 33). The drawing is a `plaintext` block, and its lines are translated through `docs/po/code-lines.toml`, as the diagrams the book already has. It is not a `text` block, as first planned: `text` and `console` are the output of a program, which the translation rewrites from the translated strings of the programs, and that changed words of the drawing in French. It is drawn with `+`, `-` and `|`, since the font of the book's code leaves gaps between the box-drawing characters.
 
 ### The glossary
 
-Tables of term, meaning and where it is explained (the part and the chapter). The meaning is the same sentence the page of the part has, so both share one message and one translation. The tables are inside `<div class="glossary">`, and `book.js` puts their rows in the alphabetical order of the language of the page; without scripts they are in the order of the Portuguese words.
+Tables of term, meaning and where it is explained (the part and the chapter). The meaning is the same sentence the page of the part has, so both share one message and one translation. The tables are inside `<div class="glossary">`, and `grizzly-pages.js` puts their rows in the alphabetical order of the language of the page; without scripts they are in the order of the Portuguese words. On a phone the glossary is a list, with the term, the meaning and where it is explained one under the other.
+
+### Tables on a phone
+
+The new pages are made of tables, and at 390 pixels the room mdBook leaves between the columns left a word or two a line. Under 620 pixels `grizzly-pages.css` brings the cells of every table of the book closer, and a table of four columns or more keeps its width and scrolls sideways inside its own frame, as mdBook already lets a wide table do. Nothing changes on a wider page.
 
 ### The box "Onde estamos"
 
@@ -213,7 +222,7 @@ All of it is pure functions over a catalog, with no network, run by `sync` on ev
 
 - **Footnote marks**: `[^label]` joins the pieces `protect` keeps out of the translation. The note is a message of its own, tied to the mark by the label.
 - **The title of a page is translated once**: the entry "9. Interpretando comandos" of the sidebar takes "9. " and the translation of "Interpretando comandos"; a link whose text is the title of a page takes the translation of that title.
-- **The labels of the box** ("Onde estamos", "O projeto até aqui." and the others) have one translation in each language, in `terms.toml`.
+- **The labels of the box** ("Onde estamos", "O projeto até aqui." and the others) have one translation in each language, in `terms.toml`. So do the titles of the new pages and the headings that repeat on them (the four headings of the page of a part and the headings of the tables): a title that is a label reaches the sidebar, its page and every link to it in the same run.
 - **The words of the project**: for each Portuguese word, `terms.toml` gives the right word in each language, the corrections (`wrong = right`, the longest first, as `fixes.toml`) and the source words that make a correction uncertain (`unless`: a sentence that has "condutor" and "driver" is left alone). The corrections apply only to a message whose Portuguese has the word. A message that still lacks the right word is listed by `sync`, counts as missing in `sync --check` and is corrected by hand. The table starts with "condutor", "placa" and "aparelho", the word of the piece from this batch on (device, appareil, aparato); "instrumento" and "protocolo", which the machine already gets right, are in it so that they stay right.
 
 ### The continuity sheet and its check (`docs/continuity.toml`, `docs/tools/continuity.py`)
@@ -269,7 +278,7 @@ None new: `tomllib` and `re` from the standard library, and `polib`, which `book
 
 | | Files |
 | --- | --- |
-| New | `docs/src/projeto.md`, `docs/src/parte-1.md` to `parte-5.md`, `docs/src/glossario.md`; `docs/theme/book.css`, `docs/theme/book.js`; `docs/po/terms.toml`; `docs/continuity.toml`; `docs/tools/continuity.py`, `docs/tools/test_continuity.py`, `docs/tools/test_book.py`; the decision record in `docs/adr/` |
+| New | `docs/src/projeto.md`, `docs/src/parte-1.md` to `parte-5.md`, `docs/src/glossario.md`; `docs/theme/grizzly-pages.css`, `docs/theme/grizzly-pages.js`; `docs/po/terms.toml`; `docs/continuity.toml`; `docs/tools/continuity.py`, `docs/tools/test_continuity.py`, `docs/tools/test_book.py`; the decision record in `docs/adr/` |
 | Changed | `docs/src/SUMMARY.md`, `docs/src/introducao.md` (the five headings and the links), `docs/src/ch09-command-parser.md`, `docs/src/ch10-enums.md`; `docs/book.toml`, `docs/pages.toml`; `docs/tools/book.py`; `docs/po/en.po`, `fr.po`, `es.po`, `docs/po/code-lines.toml`; `docs/architecture/book.md`; `AGENTS.md`, `README.md`; `tests/MANUAL_TESTS.md`; `.github/workflows/book.yml`; `.agents/memory/environment.md`; `docs/BACKLOG.md`, `docs/ROADMAP.md`, this plan |
 | Generated | `tests/book/` (`extract_cases.py`), `tests/book-en/`, `-fr/`, `-es/` (the Book workflow), `TECDOC.md` (`build_index`), `.specify/memory/constitution.md` (`constitution generate`) |
 | Not touched | Every other chapter and appendix; the names of the files of the book; `src/`, `tests/etapa-*`, `docs/spec/` |
@@ -335,7 +344,7 @@ Added: **MT-BOOK-001, the pages of the book read well**, in a new section "The b
 
 ### M2 The map of the book
 
-4. `SUMMARY.md` with the parts and the numbers, `no-section-label`, the names in `pages.toml`, `book.css` and `book.js`.
+4. `SUMMARY.md` with the parts and the numbers, `no-section-label`, the names in `pages.toml`, `grizzly-pages.css` and `grizzly-pages.js`.
 5. The page of the project, with the drawing and its lines in `code-lines.toml`.
 6. The five pages of the parts and the glossary, each term checked against the chapter that presents it.
 7. The headings and the links of the Introduction.

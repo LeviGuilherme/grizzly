@@ -17,6 +17,7 @@ TERMS = """
 "Capítulo {n} de {total}" = { en = "Chapter {n} of {total}", fr = "Chapitre {n} sur {total}", es = "Capítulo {n} de {total}" }
 "prática" = { en = "practice", fr = "pratique", es = "práctica" }
 "Neste capítulo." = { en = "In this chapter.", fr = "Dans ce chapitre.", es = "En este capítulo." }
+"Parte V: Até o metal" = { en = "Part V: Down to the metal", fr = "Partie V : Jusqu'au métal", es = "Parte V: Hasta el metal" }
 
 [words.condutor]
 forms = ["condutor", "condutores"]
@@ -152,6 +153,21 @@ class Repeats(unittest.TestCase):
         po = catalog(("**Neste capítulo.** O programa ganha comandos.", "**In this chapter:** The program gains commands."))
         self.assertEqual(self.apply(po), [])
         self.assertEqual(po[0].msgstr, "**In this chapter.** The program gains commands.")
+
+    def test_a_title_that_is_a_label_reaches_what_is_made_from_it_in_one_run(self):
+        cell = "[Parte V: Até o metal](parte-5.md)"
+        sentence = "A [Parte V: Até o metal](parte-5.md) leva o programa para a placa."
+        po = catalog(
+            (cell, ""), (sentence, "[Part V: Even the metal](parte-5.md) takes the program to the board."),
+            ("Parte V: Até o metal", "Even the metal", SUMMARY, "src/parte-5.md"),
+        )
+        self.assertEqual(self.apply(po), [])
+        self.assertEqual(text_of(po, "Parte V: Até o metal"), "Part V: Down to the metal")
+        self.assertEqual(text_of(po, cell), "[Part V: Down to the metal](parte-5.md)")
+        self.assertEqual(text_of(po, sentence), "[Part V: Down to the metal](parte-5.md) takes the program to the board.")
+        first = [entry.msgstr for entry in po]
+        self.apply(po)
+        self.assertEqual([entry.msgstr for entry in po], first)
 
     def test_a_line_that_lost_its_label_is_reported(self):
         po = catalog(("**Neste capítulo.** O programa ganha comandos.", "The program gains commands in this chapter."))

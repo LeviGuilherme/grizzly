@@ -397,12 +397,21 @@ def translated(entry: polib.POEntry) -> bool:
     return bool(entry.msgstr) and not entry.fuzzy
 
 
-def page_titles(catalog: polib.POFile) -> dict[str, str | None]:
+def page_titles(catalog: polib.POFile, lang: str, terms: Terms) -> dict[str, str | None]:
     """The title of each page of the table of contents -> its translation,
     None while it has none. A chapter is there twice: with its number, as the
     table of contents shows it, and without, as its page does. Its numbered
-    form takes the number and the translation of the title of the page."""
+    form takes the number and the translation of the title of the page. A
+    title that is a label has the translation of the table, whatever the
+    catalog says: what is made from it does not wait for a second run."""
     by_id = {entry.msgid: entry for entry in catalog if not entry.obsolete}
+
+    def said(entry: polib.POEntry) -> str | None:
+        label = terms.label(entry.msgid, lang)
+        if label is not None:
+            return label
+        return entry.msgstr if translated(entry) else None
+
     titles: dict[str, str | None] = {}
     for entry in by_id.values():
         if not in_summary(entry):
@@ -410,9 +419,9 @@ def page_titles(catalog: polib.POFile) -> dict[str, str | None]:
         numbered = NUMBERED.fullmatch(entry.msgid)
         title = by_id.get(numbered.group(2)) if numbered else None
         if title is None:
-            titles[entry.msgid] = entry.msgstr if translated(entry) else None
+            titles[entry.msgid] = said(entry)
             continue
-        text = title.msgstr if translated(title) else None
+        text = said(title)
         titles[title.msgid] = text
         titles[entry.msgid] = None if text is None else f"{numbered.group(1)}. {text}"
     return titles
@@ -441,7 +450,7 @@ def repeats(catalog: polib.POFile, lang: str, terms: Terms) -> dict[str, str | N
     """The messages made from the table and from other messages: Portuguese ->
     translation, None while a title it is made from has no translation. The
     machine never translates them."""
-    titles = page_titles(catalog)
+    titles = page_titles(catalog, lang, terms)
     made: dict[str, str | None] = {}
     for entry in catalog:
         if entry.obsolete:
@@ -550,7 +559,7 @@ def apply_repeats(catalog: polib.POFile, lang: str, terms: Terms) -> list[tuple[
         if entry.fuzzy:
             entry.flags.remove("fuzzy")
         lacking += [(entry, what) for what in fix_words(entry.msgid, text, lang, terms.words)[1]]
-    titles = page_titles(catalog)
+    titles = page_titles(catalog, lang, terms)
     for entry in ordinary:
         if translated(entry):
             entry.msgstr = fix_links(entry.msgid, entry.msgstr, titles)

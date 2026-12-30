@@ -63,13 +63,21 @@ A ordem é de propósito. Primeiro você vê o programa funcionando, e só depoi
 
 Os programas das práticas têm nome, e alguns voltam mais de uma vez ao longo do livro para crescer com os conceitos novos.
 
-### O começo
+Do [Capítulo 5](ch05-palavras.md) em diante, esses programas formam um sistema só. A página [O projeto do livro](projeto.md) mostra esse sistema pronto, as peças dele e o que cada prática acrescenta.
+
+Os capítulos estão reunidos em cinco partes. Cada parte abre com uma página que diz o que você já sabe ao chegar ali, o que cada capítulo traz, como fica o projeto no fim dela e os termos que ela apresenta.
+
+### Parte I: O começo
+
+A [Parte I](parte-1.md) vem antes do projeto. São dois programas soltos, para você instalar Grizzly e conhecer a base da linguagem.
 
 No **Capítulo 1** você escreve, compila e roda o `hello-world`. O **Capítulo 2** explica o que acabou de acontecer: como instalar Grizzly, as partes de um programa, o comando `grizzly` e os arquivos `.grz`.
 
 No **Capítulo 3** você escreve o `hailstone`, que parte de um número digitado por você e calcula a sequência de Collatz: se o número é par, divide por 2; se é ímpar, multiplica por 3 e soma 1, até chegar em 1. O **Capítulo 4** cobre os conceitos que Grizzly tem em comum com outras linguagens: variáveis, tipos, funções, comentários e controle de fluxo, além do que acontece quando uma conta estoura o tipo.
 
-### Memória e tipos
+### Parte II: Memória e tipos
+
+Na [Parte II](parte-2.md) começa o projeto do livro, com as primeiras peças, cada uma no seu arquivo.
 
 No **Capítulo 5** você começa o `probe`, um instrumento de bancada que obedece a comandos de texto, e passa texto de uma função para outra. O **Capítulo 6** explica a regra do dono único, que é o centro da linguagem: o move, os empréstimos com `ref` e `const ref`, os slices e as referências.
 
@@ -79,7 +87,9 @@ No **Capítulo 9** o instrumento passa a entender comandos, com o `command-parse
 
 No **Capítulo 11** você escreve o leitor de configuração do condutor, o `config-reader`, que precisa lidar com arquivos malformados. O **Capítulo 12** explora o tratamento de erros: as falhas irrecuperáveis, que param o programa com um trap, e as recuperáveis, que aparecem no tipo como `T!E`.
 
-### Programas maiores
+### Parte III: Programas maiores
+
+Na [Parte III](parte-3.md) os arquivos soltos viram pacotes, e começa o `wire`, a biblioteca que os dois lados do sistema têm em comum.
 
 No **Capítulo 13** você junta os arquivos do instrumento numa pasta, a `probe`, e a divide em módulos. O **Capítulo 14** apresenta pacotes e módulos, e as regras de visibilidade que organizam o código e a sua interface pública.
 
@@ -93,13 +103,17 @@ No **Capítulo 21** você constrói o `hex-dump`, uma ferramenta de linha de com
 
 No **Capítulo 23** você guarda o plano de um teste de bancada, uma lista de tarefas com dependências entre elas, o `task-graph`. O **Capítulo 24** trata de pools e handles, que são a forma de Grizzly construir estruturas de dados ligadas, e da liberação de recursos com `Drop` e `Linear`.
 
-### Concorrência
+### Parte IV: Concorrência
+
+Na [Parte IV](parte-4.md) os programas passam a fazer várias coisas ao mesmo tempo, e o `ranger` opera o `probe` pela primeira vez.
 
 No **Capítulo 25** o instrumento passa a medir em vários pontos ao mesmo tempo, cada um na sua tarefa, no `sensor-pipeline`. O **Capítulo 26** explica as tarefas, os canais e os dados divididos, e mostra a parte da biblioteca que fala com a rede e com outros programas.
 
 No **Capítulo 27** você escreve o servidor de comandos do instrumento, o `counter-server`, e a primeira versão do condutor, o `ranger`, que opera o instrumento a pedido de um modelo de linguagem. O **Capítulo 28** transforma as escolhas feitas até ali em orientações de desenho.
 
-### Até o metal
+### Parte V: Até o metal
+
+Na [Parte V](parte-5.md) o `probe` vai para a placa, e as três peças do projeto trabalham juntas.
 
 No **Capítulo 29** o instrumento vai para a placa: você escreve o driver da porta serial de um ESP32-S3. O **Capítulo 30** cobre o baixo nível: `unsafe`, registradores de hardware, layout de dados e interrupções.
 
@@ -112,6 +126,8 @@ O **Capítulo 35** encerra o livro: diz quando escolher Grizzly e por onde segui
 ### Apêndices
 
 Por fim, os apêndices trazem informação em formato de referência. O **Apêndice A** lista as palavras da linguagem e os tipos básicos, o **Apêndice B** os operadores e símbolos, o **Apêndice C** os códigos de erro e os traps, o **Apêndice D** os atributos e o **Apêndice E** a gramática. O **Apêndice F** é um guia para quem vem do C e quer trazer um projeto que já existe.
+
+Depois dos apêndices, o [Glossário](glossario.md) reúne os termos do livro em ordem alfabética.
 
 Não existe jeito errado de ler este livro. Se quiser pular adiante, pule. Talvez você precise voltar a um capítulo anterior quando algo não fizer sentido, e tudo bem.
 
