@@ -212,6 +212,8 @@ pub struct Attr {
     pub names: Vec<(String, Span)>,
     /// Whether it was written with parentheses at all.
     pub has_args: bool,
+    /// The argument of `@after`, a condition over the parameters.
+    pub cond: Option<Box<Expr>>,
     pub span: Span,
 }
 

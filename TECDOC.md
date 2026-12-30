@@ -38,6 +38,7 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0068](docs/adr/0068-a-function-of-the-library-says-what-holds-when-it-returns.md) | A function of the library says what holds when it returns | accepted | v0.8.0 | 2026-12-30 |
 | [ADR-0067](docs/adr/0067-the-word-unsafe-signs-calls-and-turns-no-check-off-and-a-reg.md) | The word unsafe signs calls and turns no check off, and a register is a type the program cannot make | accepted | v0.8.0 | 2026-12-30 |
 | [ADR-0066](docs/adr/0066-a-program-for-a-chip-is-one-unit-of-c-with-a-start-of-its-ow.md) | A program for a chip is one unit of C with a start of its own, from an official Clang and no SDK | accepted | v0.8.0 | 2026-12-30 |
 | [ADR-0065](docs/adr/0065-the-specification-says-each-rule-in-a-paragraph-with-its-cas.md) | The specification says each rule in a paragraph with its cases, and the book still wins | accepted | v0.7.0 | 2026-12-28 |

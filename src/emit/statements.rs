@@ -82,6 +82,20 @@ pub(super) fn calm(e: &TExpr) -> bool {
 }
 
 impl FnEmitter<'_> {
+    /// Tests what the function says holds when it returns (`@after`), at a
+    /// return without an error: once here, for every caller that counts on
+    /// it (trap `bounds`).
+    pub(super) fn after(&mut self) {
+        let Some(cond) = self.f.after.clone() else {
+            return;
+        };
+        let test = self.expr(&cond);
+        let loc = self.loc(cond.span);
+        self.line(&format!(
+            "if (__builtin_expect(!({test}), 0)) grz_trap(\"bounds\", {loc});"
+        ));
+    }
+
     pub(super) fn stmts(&mut self, list: &[TStmt]) {
         let mut i = 0;
         while i < list.len() {
@@ -699,6 +713,7 @@ impl FnEmitter<'_> {
                 self.directive(*span);
                 match v {
                     None => {
+                        self.after();
                         self.leave(0, None);
                         self.line("return;");
                     }
