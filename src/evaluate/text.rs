@@ -18,6 +18,15 @@ impl<'a> Evaluator<'a> {
         }
     }
 
+    /// The text that `write` puts out. A `try` in one of its values may leave
+    /// before the end.
+    pub(super) fn written(&mut self, write: impl FnOnce(&mut Self) -> Eval<()>) -> Eval<Vec<u8>> {
+        self.sinks.push(Vec::new());
+        let done = write(self);
+        let text = self.sinks.pop().unwrap_or_default();
+        done.map(|()| text)
+    }
+
     /// `text.format("...")`: the text, or the error when it does not fit.
     pub(super) fn format_into(
         &mut self,
@@ -42,9 +51,7 @@ impl<'a> Evaluator<'a> {
             None => return self.unknown(span),
         };
         let at = self.place(to)?;
-        self.sinks.push(Vec::new());
-        self.expr(print)?;
-        let text = self.sinks.pop().unwrap_or_default();
+        let text = self.written(|ev| ev.expr(print).map(|_| ()))?;
         if text.len() > room {
             return self.expr(fail);
         }

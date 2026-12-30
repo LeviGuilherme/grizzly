@@ -20,7 +20,7 @@ A trap while compiling is an error at the expression that was to be computed (`E
 
 r[eval.limit]
 A constant takes at most 10 million steps, or the number in `const_steps` of `[build]` (`E0902`). A step is a statement or an expression that is computed, or an element that is made or copied. At most 1000 calls are inside one another (`E0902`).
-@ 32: etapa-8/pass/p24 etapa-8/fail/f52 etapa-8/fail/f71 etapa-8/fail/f58 etapa-8/fail/f59
+@ 32: etapa-8/pass/p24 etapa-8/fail/f52 etapa-8/fail/f71 etapa-8/fail/f72 etapa-8/fail/f58 etapa-8/fail/f59
 
 r[eval.holds]
 A constant holds numbers, texts, structs, arrays, enums, optionals and error unions, and the collections with their capacity in the type. A value that has to be released, that refers to a variable or that captures one is not a constant (`E0901`).

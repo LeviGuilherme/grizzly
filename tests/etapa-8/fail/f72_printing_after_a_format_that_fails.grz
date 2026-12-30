@@ -1,0 +1,30 @@
+// expect-error: E0901 @ 9
+// expect-errors: 1
+// A `try` that leaves in the middle of a `format` ends that text: what prints
+// after it still reaches the screen (Chapter 32).
+import std.io;
+import std.text: Text;
+
+enum Fault { Empty, Full }
+const u32 N = count();
+
+u32!Fault checked_one(u32 n) {
+    if (n == 0) { return Fault.Empty; }
+    return n;
+}
+
+u32!Fault length(u32 n) {
+    Text<16> line = {};
+    _ = line.format("{} {}", n, try checked_one(n));
+    return u32(line.len());
+}
+
+u32 count() {
+    u32 n = try length(0) else 7;
+    io.println("counted");
+    return n;
+}
+
+void main() {
+    io.println("{}", N);
+}

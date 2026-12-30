@@ -921,9 +921,7 @@ impl<'a> Evaluator<'a> {
                 }
                 let mut said = format!("`{}` is false", String::from_utf8_lossy(text));
                 if !msg.is_empty() {
-                    self.sinks.push(Vec::new());
-                    self.write_parts(msg, span)?;
-                    let text = self.sinks.pop().unwrap_or_default();
+                    let text = self.written(|ev| ev.write_parts(msg, span))?;
                     said += &format!(": {}", String::from_utf8_lossy(&text));
                 }
                 return self.trap(("assert", said), span);
