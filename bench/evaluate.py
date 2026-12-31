@@ -240,7 +240,7 @@ def behind_in_tasks(of_tasks: list[dict]) -> list[dict]:
         rows = {r["lang"]: r for r in p["rows"]}
         g = rows["grizzly"]
         for key, name, noisy in TASK_MEASURES:
-            others = {lang: r for lang, r in rows.items() if lang != "grizzly" and r.get(key) is not None}
+            others = {lang: r for lang, r in rows.items() if not lang.startswith("grizzly") and r.get(key) is not None}
             if g.get(key) is None or not others:
                 continue
             best_lang = min(others, key=lambda lang: others[lang][key])
@@ -270,7 +270,7 @@ def weak_points(results: list[dict], safety_result: dict, checks: dict, targets:
                 continue
             if g.get(key) is None:
                 continue
-            others = {lang: r for lang, r in rows.items() if lang != "grizzly" and r.get(key) is not None}
+            others = {lang: r for lang, r in rows.items() if not lang.startswith("grizzly") and r.get(key) is not None}
             if not others:
                 continue
             best_lang = min(others, key=lambda lang: others[lang][key])

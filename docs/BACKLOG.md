@@ -2864,6 +2864,15 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Closed**: 2026-12-30, plan grizzly_the_record_of_a_task_that_ended_serves_the_next_one
 - **Description**: task_start (a thousand tasks that do almost nothing, started and joined, a thousand times) has a peak of memory of 4256 to 4766 KiB on hosted runners where Blood has 2372 KiB, the one loss to Blood that repeats on every machine of the suite of 2026-12-30. The record of a task (536 bytes here) comes from calloc when the task starts and goes back with free when its group is joined, both done by the task that owns the group, on whichever thread runs it; the C library keeps a reserve of memory for each thread, so the reserve of every thread grows until a whole batch of records fits in it (six reserves of about 540 KiB in the running program, where one is in use). The stacks are not the cause: four to seven are mapped in all. Proposal: the records of the tasks of a group that was joined go to a pile of the program with a limit, and a task that starts takes one of its size from it; off under the detectors of memory. A scratch runtime with one size takes the peak to 2210 KiB on two AMD processors, below Blood, with 4 KiB more in the executable and the same time and memory in task_ping, task_workers and task_idle.
 
+### IMP-122: task_idle shows both kinds of group
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-30, 2026-12-30, the study of IMP-100
+- **Plan**: grizzly_task_idle_shows_both_kinds_of_group
+- **Closed**: 2026-12-30, plan grizzly_task_idle_shows_both_kinds_of_group
+- **Description**: The suite measures many sleeping tasks only with task.group(), where each task has a stack that grows and so a page at least: 0.66 to 0.85 s and 92 MiB on hosted runners against 0.54 s and 56 MiB of Go. The same program with task.group_in(mem.heap), where each stack has the size the compiler added up (ADR-0058, Chapter 26), takes 0.53 s and 27.2 MiB where Go takes 0.545 s and 56.2 to 57.6 MiB on the same machine. A second Grizzly row in task_idle, grizzly-exact, shows it beside the row of today, which stays; task.group() does not change, and its time stays in IMP-100.
+
 ### BUG-080: The editor gives is the color of a symbol
 - **Severity**: low
 - **Status**: done
