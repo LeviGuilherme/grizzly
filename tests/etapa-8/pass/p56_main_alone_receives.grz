@@ -1,0 +1,48 @@
+// `main`, with no task and no time, sleeps until the handler of an interrupt
+// sends it something. The timer 1 of the Arduino Uno, which the library leaves
+// free here, asks for one at each 4 milliseconds: `main` sleeps long before.
+// target: atmega328p
+import atmega328p: Irq;
+import std.hardware: Reg;
+import std.mem;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+
+struct Timer1 {
+    @at(0x00) Reg<u8> asks;
+    @at(0x11) Reg<u8> mode;
+    @at(0x12) Reg<u8> speed;
+}
+
+struct Turned : task.Handler {
+    Sender<u8> output;
+    u8 turns;
+
+    void handle(ref Self turned) {
+        turned.turns += 1;
+        if (turned.turns % 2 == 0) {
+            _ = turned.output.try_send(turned.turns);
+        }
+    }
+}
+
+void main() {
+    ref Timer1 timer = unsafe hardware.at(0x6F);
+    u8[128] space = {};
+    mem.Arena arena = mem.arena(&space);
+    Channel<u8, 4> line = {};
+    Receiver<u8> input = line.receiver();
+    task.Group interrupts = task.group_in(arena);
+    Turned turned = { .output = line.sender(), .turns = 0 };
+    timer.mode.write(0);
+    timer.speed.write(1);
+    interrupts.interrupt(Irq.Timer1Overflow, turned);
+    timer.asks.write(1);
+    // The handler wakes `main` at each second turn, and not at the others.
+    assert(input.receive() is some 2);
+    assert(input.receive() is some 4);
+    assert(input.receive() is some 6);
+    timer.asks.write(0);
+    interrupts.stop();
+    interrupts.join();
+}

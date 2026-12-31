@@ -8,7 +8,7 @@ subsystems: [compiler]
 supersedes: []
 superseded_by: []
 amends: []
-amended_by: []
+amended_by: [73]
 ---
 
 # ADR-0067: The word unsafe signs calls and turns no check off, and a register is a type the program cannot make

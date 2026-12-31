@@ -1,0 +1,67 @@
+// `Atomic` on a chip: every size is one step, also the ones that the
+// processor reads in parts (Chapter 26).
+// target: esp32s3, atmega328p
+import std.mem;
+import std.sync: Atomic, atomic;
+import std.target;
+import std.task;
+
+/// The room for the stacks: less on the Uno, which has 2 KB in all.
+const usize ROOM = room();
+
+usize room() {
+    if (target.pointer_bits == 16) {
+        return 700;
+    }
+    return 4000;
+}
+
+void add<T>(const ref Atomic<T> number, T step) where T: Ord, T: Copy {
+    for (_ in 0..400) {
+        _ = number.add(step);
+    }
+}
+
+/// Two values with all their halves equal: a value read in the middle of a
+/// change would mix them.
+void swing(const ref Atomic<u64> number, const ref Atomic<bool> done) {
+    for (_ in 0..2_000) {
+        number.set(0x1111_1111_1111_1111);
+        number.set(0x2222_2222_2222_2222);
+    }
+    done.set(true);
+}
+
+void main() {
+    u8[ROOM] memory = {};
+    sums<u16>(&memory, 3, 2_400);
+    sums<u32>(&memory, 70_000, 56_000_000);
+    sums<i64>(&memory, -5_000_000_000, -4_000_000_000_000);
+    whole(&memory);
+    Atomic<i8> small = atomic(i8(-3));
+    assert(small.swap(7) == -3 && small.compare_set(7, 9) && !small.compare_set(7, 1));
+    assert(small.sub(2) == 9 && small.get() == 7);
+}
+
+void sums<T: Zero>(ref u8[] memory, T step, T total) where T: Ord, T: Eq, T: Copy {
+    mem.Arena arena = mem.arena(&memory);
+    Atomic<T> number = {};
+    task.Group group = task.group_in(arena);
+    group.spawn(() => add(number, step));
+    group.spawn(() => add(number, step));
+    group.join();
+    assert(number.get() == total);
+}
+
+void whole(ref u8[] memory) {
+    mem.Arena arena = mem.arena(&memory);
+    Atomic<u64> number = {};
+    Atomic<bool> done = {};
+    task.Group group = task.group_in(arena);
+    group.spawn(() => swing(number, done));
+    while (!done.get()) {
+        u64 value = number.get();
+        assert(value == 0 || value == 0x1111_1111_1111_1111 || value == 0x2222_2222_2222_2222);
+    }
+    group.join();
+}

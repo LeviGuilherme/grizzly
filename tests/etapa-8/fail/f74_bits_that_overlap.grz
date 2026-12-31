@@ -1,0 +1,27 @@
+// expect-error: E0802 @ 11
+// expect-error: E0802 @ 17
+// expect-error: E0802 @ 18
+// expect-error: E0802 @ 19
+// expect-error: E0802 @ 20
+// expect-errors: 5
+
+@as(u8)
+struct Mode {
+    @bits(0, 4) u8 speed;
+    @bits(3, 2) u8 parity;
+}
+
+@as(u16)
+struct Outside {
+    @bits(0, 2) u8 fine;
+    @bits(15, 2) u8 past;
+    @bits(4, 0) u8 none_at_all;
+    @bits(2, 9) u8 wider;
+    @bits(4294967295, 4294967295) u8 far;
+}
+
+void main() {
+    Mode mode = {};
+    Outside out = {};
+    assert(mode.speed == out.fine);
+}

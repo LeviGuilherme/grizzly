@@ -581,12 +581,12 @@ $ grizzly run exemplo.grz
 
 `busiest` não devolve uma cópia do sensor. Devolve o lugar onde ele está, dentro do array de quem chamou, e `top` passa a ser esse lugar. Escrever em `top.count` é escrever em `sensors[1].count`, como acontece com um parâmetro `ref`.
 
-As regras são as que você já conhece, aplicadas a mais dois lugares:
+As regras são as que você já conhece, aplicadas a mais lugares:
 
-1. `const ref T` e `ref T` podem ser o resultado de uma função e o tipo de uma variável local. Num campo de struct, num elemento de array ou numa constante, não: ali continuam valendo os slices.
+1. `const ref T` e `ref T` podem ser o resultado de uma função, o tipo de uma variável local e o campo de uma struct. Num elemento de array ou numa constante, não: ali continuam valendo os slices. A struct com um campo assim guarda uma referência, como a que guarda um slice, e segue as mesmas regras. O campo precisa receber um valor quando a struct é criada: não existe referência zero.
 2. A origem de uma referência devolvida segue a regra da seção anterior: são as referências e os empréstimos que a função recebeu. Devolver uma referência a uma variável da própria função é o erro `E0504`, como para um slice.
-3. O `&` marca quem escreve, como nos argumentos. `return &all[best];` devolve um `ref`, e `return all[best];` devolveria um `const ref`. Uma variável `ref Sensor s = &sensors[0];` também leva o `&`, e uma `const ref Sensor s = sensors[0];` não leva.
-4. Uma variável referência aponta para um lugar só, a vida inteira. `top = other;` não faz `top` apontar para outro sensor: copia `other` para dentro do lugar, como faria com um parâmetro `ref`.
+3. O `&` marca quem escreve, como nos argumentos. `return &all[best];` devolve um `ref`, e `return all[best];` devolveria um `const ref`. Uma variável `ref Sensor s = &sensors[0];` também leva o `&`, e uma `const ref Sensor s = sensors[0];` não leva. Num campo é igual: `{ .sensor = &sensors[0] }`.
+4. Uma variável referência, ou um campo, aponta para um lugar só, a vida inteira. `top = other;` não faz `top` apontar para outro sensor: copia `other` para dentro do lugar, como faria com um parâmetro `ref`.
 5. Enquanto a referência ainda vai ser usada, a origem fica congelada, se a referência é `const ref`, ou travada, se é `ref`. E a referência não vive mais que a origem.
 6. Nada sai de dentro de uma referência. `Sensor copy = top;` copia, porque um `Sensor` é feito de dados simples. Se ele guardasse um recurso, seria o erro `E0503`, como num parâmetro.
 

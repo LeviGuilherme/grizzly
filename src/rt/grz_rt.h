@@ -78,6 +78,11 @@ typedef int8_t grz_i8;
 #endif
 #if defined(GRZ_BOARD)
 #include "grz_board.h"
+/* The compiler of C knows what these do, also where it may use nothing of a C
+ * library: a copy that nobody reads goes away. */
+#define memcpy(to, from, n) __builtin_memcpy(to, from, n)
+#define memmove(to, from, n) __builtin_memmove(to, from, n)
+#define memset(to, byte, n) __builtin_memset(to, byte, n)
 #else
 #include <stdio.h>
 #include <stdlib.h>
@@ -88,7 +93,7 @@ typedef int8_t grz_i8;
 #include "grz_sched.h"
 #endif
 /* And one with tasks whose stack has the calculated size. */
-#if defined(GRZ_PACKED)
+#if defined(GRZ_PACKED) && !defined(GRZ_BOARD)
 #include "grz_out.h"
 #endif
 /* A `ref` is the only way to its value while a function runs, and the C
@@ -172,6 +177,17 @@ static uint64_t grz_hash_bytes(const void *p, size_t n) {
 
 /* Those of a chip are in `grz_board.h`. */
 #if !defined(GRZ_BOARD)
+#if defined(GRZ_ON_TRAP)
+/* The program has an `on_trap` (Chapter 12): the trap that was told goes to
+ * it, and the end of the program is after it. */
+extern const char *grz_trap_kind, *grz_trap_file;
+extern int grz_trap_line;
+#define GRZ_TOLD(kind, file, line) ((void)(grz_trap_kind = (kind), grz_trap_file = (file), grz_trap_line = (line)))
+_Noreturn void grz_on_trap(void);
+#define GRZ_TRAP_GOES_ON() grz_on_trap()
+#else
+#define GRZ_TRAP_GOES_ON() exit(101)
+#endif
 static _Noreturn GRZ_COLD void grz_trap(const char *kind, const char *file, int line) {
 #if defined(GRZ_TASKS)
     grz_sched_trap(kind, file, line);
@@ -179,7 +195,10 @@ static _Noreturn GRZ_COLD void grz_trap(const char *kind, const char *file, int 
     fflush(stdout);
     fprintf(stderr, "trap: %s at %s:%d\n", kind, file, line);
     fflush(stderr);
-    exit(101);
+#if defined(GRZ_ON_TRAP)
+    GRZ_TOLD(kind, file, line);
+#endif
+    GRZ_TRAP_GOES_ON();
 #endif
 }
 /* Before a trap writes what it has to say, and after it. */
@@ -189,15 +208,29 @@ static _Noreturn GRZ_COLD void grz_trap(const char *kind, const char *file, int 
 #define GRZ_IN_SYSTEM() grz_sched_enter_system()
 #else
 #define GRZ_TRAP_BEGIN() fflush(stdout)
-#define GRZ_TRAP_END() (fflush(stderr), exit(101))
+#define GRZ_TRAP_END() \
+    do {               \
+        fflush(stderr); \
+        GRZ_TRAP_GOES_ON(); \
+    } while (0)
 #define GRZ_IN_SYSTEM() ((void)0)
 #endif
 /* Which trap it is, for the group that keeps it. */
 #if defined(GRZ_SUPERVISED)
 #define GRZ_TRAP_IS(kind, file, line) grz_sched_telling(kind, file, line)
+#elif defined(GRZ_ON_TRAP)
+#define GRZ_TRAP_IS(kind, file, line) GRZ_TOLD(kind, file, line)
 #else
 #define GRZ_TRAP_IS(kind, file, line) ((void)0)
 #endif
+/* `trap.end()`. */
+static __attribute__((unused)) _Noreturn GRZ_COLD void grz_trap_over(void) {
+#if defined(GRZ_TASKS)
+    grz_sched_over();
+#else
+    exit(101);
+#endif
+}
 #endif
 
 /* On arm64 an unsigned sum is checked by comparing it with a part of it: the C
@@ -398,7 +431,7 @@ static _Noreturn GRZ_COLD void grz_trap(const char *kind, const char *file, int 
         return (T)v;                                                                   \
     }                                                                                  \
     static inline T grz_from_f_##N(double v, const char *f, int l) {                   \
-        if (!(v > (double)(MIN) - 1.0 && v < (double)(MAX) + 1.0))                     \
+        if (!((v > (double)(MIN) - 1.0 || v == (double)(MIN)) && v < (double)(MAX) + 1.0))                     \
             grz_trap("convert", f, l);                                                 \
         return (T)v;                                                                   \
     }                                                                                  \
@@ -474,6 +507,30 @@ GRZ_INT_OPS(u32, uint32_t, uint32_t, 0, UINT32_MAX, 0, 32)
 GRZ_INT_OPS(u64, uint64_t, uint64_t, 0, UINT64_MAX, 0, 64)
 GRZ_INT_OPS(usize, size_t, size_t, 0, SIZE_MAX, 0, (sizeof(size_t) * 8))
 
+/* The order of the bytes (Chapter 30). Every target keeps the low byte first,
+ * and the bits of a struct `@as` a number are the same in all of them for
+ * that reason: the C compilers put the first field in the lowest bits. */
+#if !defined(__BYTE_ORDER__) || __BYTE_ORDER__ != __ORDER_LITTLE_ENDIAN__
+#error "Grizzly needs a target that keeps the low byte first"
+#endif
+#define GRZ_ORDER(N, T, SWAP)                                                          \
+    static inline T grz_to_be_##N(T x) { return (T)SWAP(x); }                          \
+    static inline T grz_to_le_##N(T x) { return x; }
+
+GRZ_ORDER(i16, int16_t, __builtin_bswap16)
+GRZ_ORDER(i32, int32_t, __builtin_bswap32)
+GRZ_ORDER(i64, int64_t, __builtin_bswap64)
+GRZ_ORDER(u16, uint16_t, __builtin_bswap16)
+GRZ_ORDER(u32, uint32_t, __builtin_bswap32)
+GRZ_ORDER(u64, uint64_t, __builtin_bswap64)
+#if SIZE_MAX == UINT16_MAX
+GRZ_ORDER(usize, size_t, __builtin_bswap16)
+#elif SIZE_MAX == UINT32_MAX
+GRZ_ORDER(usize, size_t, __builtin_bswap32)
+#else
+GRZ_ORDER(usize, size_t, __builtin_bswap64)
+#endif
+
 /* A shift count of a signed type: a negative count is out of range. */
 static inline uint64_t grz_count_s(int64_t c) { return c < 0 ? UINT64_MAX : (uint64_t)c; }
 
@@ -518,7 +575,13 @@ static inline size_t grz_pool_place_of(const uint64_t *uses, uint64_t pool, uint
 
 /* The number of a pool of a struct, never the same twice in a program. */
 static inline uint64_t grz_pool_number(void) {
-#if defined(GRZ_TASKS)
+#if defined(GRZ_TASKS) && defined(GRZ_BOARD)
+    static uint64_t last;
+    grz_irqs_t was = grz_off();
+    uint64_t number = ++last;
+    grz_on(was);
+    return number;
+#elif defined(GRZ_TASKS)
     static atomic_ullong last;
     return atomic_fetch_add(&last, 1) + 1;
 #else
@@ -628,22 +691,32 @@ static _Noreturn GRZ_COLD inline void grz_panic(grz_sl_u8 text, const char *file
     grz_trap("panic", file, line);
 }
 #else
+/* What a trap says goes to the serial port, and nothing comes between. */
+#if defined(GRZ_TASKS)
+static void grz_alone(void);
+#else
+extern struct grz_sink *grz_sink;
+static inline void grz_alone(void) { grz_sink = NULL; }
+#endif
 static _Noreturn GRZ_COLD void grz_panic(grz_sl_u8 text, const char *file, int line) {
+    grz_alone();
     grz_board_place("trap: panic at ", file, line);
     grz_board_text(": ");
     grz_board_write(text.ptr, text.len);
     grz_board_text("\n");
-    grz_board_stop(1);
+    grz_board_over("panic", file, line);
 }
-extern struct grz_sink *grz_sink;
 static GRZ_COLD void grz_assert_begin(const char *cond, const char *file, int line) {
-    grz_sink = NULL;
+    grz_alone();
+#if defined(GRZ_ON_TRAP)
+    grz_trap_file = file, grz_trap_line = line;
+#endif
     grz_board_place("assert failed at ", file, line);
     grz_board_text(": ");
     grz_board_text(cond);
     grz_board_text("\n");
 }
-static _Noreturn GRZ_COLD void grz_assert_end(void) { grz_board_stop(1); }
+static _Noreturn GRZ_COLD void grz_assert_end(void) { grz_board_over("assert", grz_trap_file, grz_trap_line); }
 #endif
 
 /* A range `lo..hi` of something with `n` elements (trap `bounds`). */
@@ -968,9 +1041,9 @@ static inline void grz_cut_check(const uint8_t *p, uint64_t at, uint64_t n, cons
  * `grz_out_pending` says something was written since the last flush, so
  * reading a line flushes only when there is a question or an answer to show
  * first (IMP-011). It is defined once, next to the C `main`. */
-#if defined(GRZ_TASKS)
+#if defined(GRZ_TASKS) && !defined(GRZ_BOARD)
 extern atomic_bool grz_out_pending;
-#else
+#elif !defined(GRZ_TASKS)
 extern bool grz_out_pending;
 #endif
 /* Where the writers write: standard output, or the bytes of a `Text` while
@@ -1102,6 +1175,36 @@ extern grz_site_t grz_site;
 /* What one `print` writes, between the two. */
 #define GRZ_LINE_BEGIN() ((void)0)
 #define GRZ_LINE_END() ((void)0)
+#elif defined(GRZ_BOARD)
+/* A chip has no output of its own: only a case of the suite writes to the
+ * serial port, and a task that writes a line keeps the processor until its
+ * end. */
+typedef struct grz_own {
+    grz_site_t site;
+    grz_sink_t *sink;
+#if defined(GRZ_SUITE)
+    unsigned printing;
+#endif
+} grz_own_t;
+#define GRZ_OWN ((grz_own_t *)grz_sched_own())
+#define grz_site (GRZ_OWN->site)
+#define grz_sink (GRZ_OWN->sink)
+#if defined(GRZ_SUITE)
+#define GRZ_LINE_BEGIN() ((void)GRZ_OWN->printing++)
+#define GRZ_LINE_END() ((void)GRZ_OWN->printing--)
+#else
+#define GRZ_LINE_BEGIN() ((void)0)
+#define GRZ_LINE_END() ((void)0)
+#endif
+static __attribute__((unused)) void grz_alone(void) {
+    (void)grz_off();
+    grz_sink = NULL;
+}
+static inline void grz_print_nl(void);
+static inline void grz_line_end_nl(void) {
+    grz_print_nl();
+    GRZ_LINE_END();
+}
 #else
 /* With tasks, each of these is of the task that runs, which may go on in
  * another thread after it waits. What one call prints is joined first, and
@@ -1228,7 +1331,7 @@ static inline void grz_into(grz_sink_t *k, const void *p, size_t n) {
     k->len += n;
 }
 static inline void grz_out(const void *p, size_t n) {
-#if defined(GRZ_TASKS)
+#if defined(GRZ_TASKS) && !defined(GRZ_BOARD)
     /* Asked for once: each time is a call. */
     grz_own_t *own = GRZ_OWN;
     grz_sink_t *sink = own->sink;
@@ -1239,7 +1342,9 @@ static inline void grz_out(const void *p, size_t n) {
         grz_into(sink, p, n);
         return;
     }
-#if defined(GRZ_TASKS)
+#if defined(GRZ_BOARD)
+    grz_board_write(p, n);
+#elif defined(GRZ_TASKS)
     if (own->printing > 0) {
         if (n > 0) grz_line_add(own, p, n);
         return;
@@ -1247,11 +1352,7 @@ static inline void grz_out(const void *p, size_t n) {
     if (n > 0) grz_out_write(p, n);
 #else
     grz_out_pending = true;
-#if defined(GRZ_BOARD)
-    grz_board_write(p, n);
-#else
     if (n > 0) fwrite(p, 1, n, stdout);
-#endif
 #endif
 }
 /* The decimal digits of a number, two at a time, ending before `e`, and

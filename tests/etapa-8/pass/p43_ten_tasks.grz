@@ -1,0 +1,38 @@
+// Ten tasks at once on the ESP32-S3, each with the stack that it needs.
+// target: esp32s3
+// expect-stdout:
+// 1000 of 10 tasks
+import std.io;
+import std.mem;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+import std.time;
+
+struct Count : task.Job {
+    Sender<u32> out;
+
+    void run(Self job) {
+        for (_ in 0..100) {
+            _ = job.out.send(1);
+            task.yield();
+        }
+        task.sleep(time.ms(1));
+    }
+}
+
+void main() {
+    u8[20_000] memory = {};
+    mem.Arena arena = mem.arena(&memory);
+    Channel<u32, 4> values = {};
+    task.Group group = task.group_in(arena);
+    for (_ in 0..10) {
+        group.start<Count>({ .out = values.sender() });
+    }
+    Receiver<u32> input = values.receiver();
+    u32 total = 0;
+    for (value in input) {
+        total += value;
+    }
+    group.join();
+    io.println("{total} of 10 tasks");
+}

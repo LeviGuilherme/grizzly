@@ -1,0 +1,46 @@
+// The echo by interrupt of Chapter 30, which `tests/boards.rs` runs in the
+// emulator.
+// target: esp32s3
+import esp32s3: Gpio;
+import std.hardware;
+import std.mem;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+import board;
+import uart: Uart;
+
+struct SerialHandler : task.Handler {
+    ref Uart uart;
+    Sender<u8> received;
+
+    void handle(ref Self handler) {
+        if (handler.uart.read_byte() is some byte) {
+            handler.uart.write_byte(byte);
+            _ = handler.received.try_send(byte);
+        }
+        handler.uart.clear_interrupts();
+    }
+}
+
+void main() {
+    board.init();
+    ref Uart serial = unsafe hardware.at(board.UART0);
+    serial.init(board.CLOCK_HZ, 115_200);
+    serial.enable_rx_interrupt();
+
+    u8[512] space = {};
+    mem.Arena arena = mem.arena(&space);
+    Channel<u8, 64> bytes = {};
+    SerialHandler handler = { .uart = &serial, .received = bytes.sender() };
+
+    task.Group workers = task.group_in(arena);
+    workers.interrupt(esp32s3.Irq.Uart0, handler);
+
+    ref Gpio pins = unsafe hardware.at(board.GPIO);
+    Receiver<u8> input = bytes.receiver();
+    while (true) {
+        if (input.receive() is some byte && byte == '\n') {
+            pins.toggle(board.LED_PIN);
+        }
+    }
+}

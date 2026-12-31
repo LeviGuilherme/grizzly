@@ -22,7 +22,7 @@ impl Checker<'_> {
                 .help("use `is` with names in the condition of `if` or `while`, joined only with `&&`"),
             );
         }
-        if !Self::is_place(&v) {
+        if !self.is_place(&v) {
             self.forgotten(&v, span);
         }
         let mut b = Vec::new();
@@ -304,7 +304,7 @@ impl Checker<'_> {
             });
         }
         // A case that gives no name to the value forgets it.
-        if self.sigs.is_linear(&ty) && (moved || !Self::is_place(&v)) {
+        if self.sigs.is_linear(&ty) && (moved || !self.is_place(&v)) {
             let mut named = false;
             for (c, w) in out.iter().zip(cases) {
                 for p in &c.pats {
@@ -321,7 +321,7 @@ impl Checker<'_> {
         let v = if moved {
             match &v.kind {
                 TExprKind::Local(_) => self.consume(v),
-                _ if Self::is_place(&v) => self.consume(v),
+                _ if self.is_place(&v) => self.consume(v),
                 _ => v,
             }
         } else {

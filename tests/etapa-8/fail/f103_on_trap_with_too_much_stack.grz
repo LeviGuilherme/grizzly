@@ -1,0 +1,22 @@
+// target: atmega328p
+// expect-build-error: E0512 @ 6
+import std.trap;
+
+// `main` fits in the 2,048 bytes, and this does not.
+void on_trap(trap.Info info) {
+    u8[2040] much = {};
+    much[usize(info.number % 1024)] = 1;
+    if (much[3] == 0) {
+        trap.end();
+    }
+    while (true) {
+    }
+}
+
+void main() {
+    u8[9] few = {};
+    u8 at = few[1];
+    few[usize(at) + 9] = 1;
+    while (true) {
+    }
+}

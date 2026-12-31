@@ -1,0 +1,7 @@
+[package]
+name = "heartbeat"
+version = "0.1.0"
+unsafe = true
+
+[build]
+targets = ["host", "esp32s3"]

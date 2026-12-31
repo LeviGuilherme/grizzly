@@ -18,10 +18,62 @@ pub struct FieldInfo {
     /// `@at(offset)`: where the field is, from the start of the struct, and
     /// the number in the program (Chapter 29).
     pub at: Option<(u64, Span)>,
+    /// `@align(n)`: the multiple the field starts at (Chapter 30).
+    pub align: Option<(u64, Span)>,
+    /// `@bits(start, width)`: the bits of the field in the number that the
+    /// struct is, with the attribute in the program (Chapter 30).
+    pub bits: Option<Bits>,
     /// `@named("text")` and `@skip`, for who goes through the fields
     /// (Chapter 32).
     pub label: Option<Box<str>>,
     pub skip: bool,
+}
+
+/// The bits of a field of a struct `@as`.
+#[derive(Debug, Clone, Copy)]
+pub struct Bits {
+    pub start: u32,
+    pub width: u32,
+    pub span: Span,
+}
+
+/// What a struct is in memory when it is not what C gives (Chapter 30).
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Form {
+    /// `@as(T)`: one number.
+    pub number: Option<IntTy>,
+    /// `@packed`: no bytes between the fields.
+    pub packed: bool,
+    /// `@align(n)`: the multiple it starts at.
+    pub align: Option<u64>,
+}
+
+impl Form {
+    /// What the attributes before a struct say, with no judgment of them.
+    pub(super) fn of(sd: &ast::StructDecl) -> Form {
+        let mut form = Form::default();
+        for a in &sd.attrs {
+            match (a.name.as_str(), &a.arg, a.number) {
+                ("as", Some((name, _)), _) => {
+                    form.number = match Ty::from_primitive(name) {
+                        Some(Ty::Int(it @ (IntTy::U8 | IntTy::U16 | IntTy::U32 | IntTy::U64))) => {
+                            Some(it)
+                        }
+                        _ => None,
+                    }
+                }
+                ("packed", ..) => form.packed = true,
+                ("align", _, Some((n, _))) => form.align = align_of(n),
+                _ => {}
+            }
+        }
+        form
+    }
+}
+
+/// The number of `@align(n)`, when it is one.
+pub(super) fn align_of(n: u128) -> Option<u64> {
+    (n.is_power_of_two() && n <= 4096).then_some(n as u64)
 }
 
 impl FieldInfo {
@@ -88,6 +140,8 @@ pub struct StructInfo {
     /// Its slices are blocks it asked for itself, of an allocator that is a
     /// constant: a value of the type refers to nothing outside it.
     pub own_blocks: bool,
+    /// `@as`, `@packed` and `@align` (Chapter 30).
+    pub form: Form,
 }
 
 /// The part of a C name that a name of the compiler gives: `List#1` is
@@ -150,6 +204,7 @@ pub fn closure_struct(
         inner: false,
         lender: None,
         own_blocks: false,
+        form: Form::default(),
     }
 }
 

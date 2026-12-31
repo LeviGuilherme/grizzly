@@ -1,0 +1,10 @@
+// target: atmega328p
+// expect-trap: bounds @ 9
+import atmega328p: Gpio;
+import std.hardware;
+
+void main() {
+    ref Gpio pins = unsafe hardware.at(atmega328p.GPIO);
+    pins.toggle(19);
+    pins.toggle(20);
+}

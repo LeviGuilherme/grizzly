@@ -1,0 +1,12 @@
+type Percent = u8 in 0..101;
+
+@as(u8)
+struct Lamp {
+    @bits(0, 1) bool on;
+    @bits(1, 7) Percent light;
+}
+
+void main() {
+    Lamp lamp = { .on = true, .light = 9 };
+    lamp.on = false;
+}

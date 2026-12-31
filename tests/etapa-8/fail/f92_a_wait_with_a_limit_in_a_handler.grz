@@ -1,0 +1,52 @@
+// A wait with a limit is a wait.
+// target: esp32s3, atmega328p
+// expect-errors: 2
+// expect-error: E0803 @ 22
+// expect-error: E0803 @ 23
+import std.hardware: Reg;
+import std.mem;
+import std.sync: Atomic;
+import std.task;
+import std.time;
+
+struct Port {
+    @at(0) Reg<u8> data;
+}
+
+struct Echo : task.Handler {
+    ref Port port;
+    const ref Atomic<bool> ready;
+
+    void handle(ref Self echo) {
+        u8 byte = echo.port.data.read();
+        if (hardware.wait_until(() => echo.ready.get(), time.ms(1))) {
+            write(&echo.port, byte);
+        }
+    }
+}
+
+void write(ref Port port, u8 byte) {
+    _ = hardware.wait_until(() => port.data.read() == 0, time.ms(1));
+    port.data.write(byte);
+}
+
+struct Line : task.Interrupt {
+    u8 number(Self _) {
+        return 1;
+    }
+}
+
+void main() {
+    ref Port port = unsafe hardware.at(0x60);
+    Atomic<bool> ready = {};
+    u8[256] space = {};
+    mem.Arena arena = mem.arena(&space);
+    task.Group interrupts = task.group_in(arena);
+    Echo echo = { .port = &port, .ready = ready };
+    Line line = {};
+    interrupts.interrupt(line, echo);
+    interrupts.stop();
+    interrupts.join();
+    while (true) {
+    }
+}

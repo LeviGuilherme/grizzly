@@ -1,0 +1,157 @@
+//! The ATmega328P, the chip of the Arduino Uno (`import atmega328p;`, Chapter
+//! 30): its interrupts, its pins and its watchdog, with the address of each
+//! one.
+//!
+//! Only for the target `atmega328p`.
+
+import std.hardware: Reg;
+import std.mem;
+import std.task;
+import std.time;
+
+/// The interrupts of the chip, with the places of its manual in the table of
+/// vectors. `interrupt` of a group also turns on the bit that lets each one
+/// come, and `stop` turns it off.
+pub enum Irq : u8 {
+    External0 = 1,
+    External1 = 2,
+    PinsB = 3,
+    PinsC = 4,
+    PinsD = 5,
+    Watchdog = 6,
+    Timer2CompareA = 7,
+    Timer2CompareB = 8,
+    Timer2Overflow = 9,
+    Timer1Capture = 10,
+    Timer1CompareA = 11,
+    Timer1CompareB = 12,
+    Timer1Overflow = 13,
+    Timer0CompareA = 14,
+    Timer0CompareB = 15,
+    Timer0Overflow = 16,
+    Spi = 17,
+    SerialReceived = 18,
+    SerialEmpty = 19,
+    SerialSent = 20,
+    Adc = 21,
+    Eeprom = 22,
+    Comparator = 23,
+    TwoWire = 24,
+    Program = 25,
+}
+
+extend Irq : task.Interrupt {
+    u8 number(Self irq) {
+        return u8(irq);
+    }
+}
+
+/// The address of the pins, for `hardware.at`.
+pub const usize GPIO = 0x23;
+
+/// The address of the watchdog, for `hardware.at`.
+pub const usize WATCHDOG = 0x60;
+
+/// The resistor inside the chip that gives a value to a pin with nothing
+/// connected.
+pub enum Pull {
+    None,
+    Up,
+}
+
+/// The pins, with the numbers of the Arduino Uno: 0 to 13, and 14 to 19 for
+/// A0 to A5. Any other is the trap `bounds`.
+pub struct Gpio {
+    // For the ports B, C and D: what it reads, its direction and its output.
+    @at(0) Reg<u8>[PORTS] ports;
+
+    /// Makes the pin an output, which `get` also reads.
+    pub void output(ref Self pins, u8 pin) {
+        pins.change(port(pin) + DIRECTION, pin, true);
+    }
+
+    /// Makes the pin an input.
+    pub void input(ref Self pins, u8 pin, Pull pull) {
+        pins.change(port(pin) + DIRECTION, pin, false);
+        pins.change(port(pin) + OUTPUT, pin, pull == Pull.Up);
+    }
+
+    /// Puts the output high, with `true`, or low.
+    pub void set(ref Self pins, u8 pin, bool high) {
+        pins.change(port(pin) + OUTPUT, pin, high);
+    }
+
+    /// Whether the pin is high.
+    pub bool get(const ref Self pins, u8 pin) {
+        return pins.ports[port(pin)].read() & bit(pin) != 0;
+    }
+
+    /// Turns the output to the other level.
+    pub void toggle(ref Self pins, u8 pin) {
+        pins.ports[port(pin)].write(bit(pin));
+    }
+
+    void change(ref Self pins, usize at, u8 pin, bool on) {
+        u8 now = pins.ports[at].read();
+        if (on) {
+            pins.ports[at].write(now | bit(pin));
+        } else {
+            pins.ports[at].write(now & ~bit(pin));
+        }
+    }
+}
+
+const usize PORTS = 9;
+const usize DIRECTION = 1;
+const usize OUTPUT = 2;
+
+// Where the registers of the port of a pin start, or past the end for a pin
+// that the chip does not have.
+@inline
+usize port(u8 pin) {
+    if (pin < 8) {
+        return 6;
+    }
+    if (pin < 14) {
+        return 0;
+    }
+    if (pin < 20) {
+        return 3;
+    }
+    return PORTS;
+}
+
+@inline
+u8 bit(u8 pin) {
+    if (pin < 8) {
+        return u8(1) << pin;
+    }
+    if (pin < 14) {
+        return u8(1) << (pin - 8);
+    }
+    return u8(1) << ((pin - 14) & 7);
+}
+
+/// The watchdog of the chip: it starts the chip again when the program does
+/// not feed it in time.
+pub struct Watchdog {
+    @at(0) Reg<u8> control;
+
+    /// Starts to count. The limit is rounded up to one of the ten that the
+    /// chip has, from 16 milliseconds to 8 seconds. More is the trap
+    /// `contract`.
+    pub void start(ref Self dog, time.Duration limit) where limit.ns <= 8_000_000_000 {
+        u8 step = 0;
+        u64 most = 16_000_000;
+        while (step < 9 && most < limit.ns) {
+            step += 1;
+            most *= 2;
+        }
+        mem.watch(step);
+    }
+
+    /// Says that the program is alive: the count starts again.
+    pub void feed(ref Self dog) {
+        mem.watch_feed();
+    }
+}

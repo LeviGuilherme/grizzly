@@ -1,0 +1,73 @@
+// expect-error: E0217 @ 21
+// expect-error: E0217 @ 23
+// expect-error: E0217 @ 28
+// expect-error: E0217 @ 28
+// expect-error: E0217 @ 29
+// expect-error: E0217 @ 30
+// expect-error: E0217 @ 34
+// expect-error: E0217 @ 37
+// expect-error: E0802 @ 42
+// expect-error: E0802 @ 44
+// expect-error: E0217 @ 45
+// expect-error: E0217 @ 49
+// expect-error: E0217 @ 56
+// expect-error: E0217 @ 61
+// expect-error: E0217 @ 66
+// expect-errors: 15
+
+import std.io;
+
+@as(u32)
+@packed
+struct Two {
+    u8 no_bits;
+}
+
+@as(u32)
+struct Parts {
+    @bits(1) u8 one;
+    @bits(0, 1) @bits(1, 1) u8 twice;
+    @bits(8, 8) f32 real;
+}
+
+struct Common {
+    @bits(0, 1) bool flag;
+}
+
+@as(i32)
+struct Signed {
+    u32 x;
+}
+
+@align(3)
+struct Three {
+    @align(0) u8 zero;
+    @align(big) u8 name;
+}
+
+@packed
+@packed(1)
+struct Again {
+    u8 x;
+}
+
+@packed
+struct Texts {
+    str name;
+}
+
+@as(u8)
+struct Placed {
+    @at(0) @bits(0, 1) bool x;
+}
+
+enum Plain { A }
+
+@align
+struct Bare {
+    u8 x;
+}
+
+void main() {
+    io.println("x");
+}

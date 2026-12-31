@@ -282,6 +282,7 @@ impl Walker<'_> {
                     }
                 }
                 self.owner = id.map(|i| Ty::Struct(StructId(i)));
+                self.promise(&s.attrs);
                 self.generic_params(&s.generics);
                 for i in &s.ifaces {
                     self.declared_iface(i);

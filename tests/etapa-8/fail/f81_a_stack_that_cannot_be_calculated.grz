@@ -1,0 +1,28 @@
+// The stack of a task on a chip never grows: one that may call itself with
+// no known end has no size.
+// target: esp32s3, atmega328p
+// expect-error: E0512 @ 18
+// expect-errors: 1
+import std.mem;
+import std.task;
+
+u32 down(u32 n) {
+    if (n == 0) {
+        return 0;
+    }
+    return down(n - 1);
+}
+
+void walk(const ref dyn mem.Allocator stacks) {
+    task.Group group = task.group_in(stacks);
+    group.spawn(() => { _ = down(3); });
+    group.join();
+}
+
+void main() {
+    u8[1000] memory = {};
+    mem.Arena arena = mem.arena(&memory);
+    walk(arena);
+    while (true) {
+    }
+}

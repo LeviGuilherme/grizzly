@@ -4,7 +4,7 @@
 use std::io::{Read, Write};
 use std::path::Path;
 use std::process::{Command, Stdio};
-use std::sync::mpsc;
+use std::sync::mpsc::{self, RecvTimeoutError};
 use std::time::{Duration, Instant};
 
 use grizzly::boards::image::Elf;
@@ -120,6 +120,13 @@ fn has_board(target: &str) -> bool {
 /// Runs a program that never ends, until its serial port has sent `want`
 /// after receiving `sent`.
 fn talks(args: &[&str], sent: &str, want: &str) {
+    talks_every(args, sent, want, Duration::from_secs(120));
+}
+
+/// The same, sending again after each `pause` with no answer: the emulator
+/// tells of a byte when it comes, and not of the ones that came before the
+/// program asked for the interrupt.
+fn talks_every(args: &[&str], sent: &str, want: &str, pause: Duration) {
     let mut start = Command::new(env!("CARGO_BIN_EXE_grizzly"));
     // A group of its own, to stop the emulator with the command, as Ctrl+C.
     #[cfg(unix)]
@@ -146,10 +153,16 @@ fn talks(args: &[&str], sent: &str, want: &str) {
         }
     });
     let mut got = Vec::new();
+    let text = |got: &[u8]| String::from_utf8_lossy(got).replace('\r', "");
     let end = Instant::now() + Duration::from_secs(120);
-    while !String::from_utf8_lossy(&got).contains(want) {
-        match told.recv_timeout(end.saturating_duration_since(Instant::now())) {
+    while !text(&got).contains(want) {
+        let left = end.saturating_duration_since(Instant::now());
+        match told.recv_timeout(left.min(pause)) {
             Ok(more) => got.extend(more),
+            Err(RecvTimeoutError::Timeout) if left > pause => {
+                let _ = input.write_all(sent.as_bytes());
+                let _ = input.flush();
+            }
             Err(_) => break,
         }
     }
@@ -165,7 +178,7 @@ fn talks(args: &[&str], sent: &str, want: &str) {
     let _ = child.wait();
     drop(told);
     let _ = reader.join();
-    let got = String::from_utf8_lossy(&got).replace('\r', "");
+    let got = text(&got);
     assert!(got.contains(want), "{args:?} sent {got:?}");
 }
 
@@ -210,6 +223,135 @@ fn the_driver_is_the_one_of_the_book() {
     assert_eq!(steps.count(), 2);
 }
 
+const ECHO: &str = "tests/etapa-8/build/b03_echo_by_interrupt";
+
+/// The echo by interrupt of Chapter 30 answers what is typed.
+#[test]
+fn the_echo_by_interrupt_of_chapter_30_answers() {
+    if !has_board("esp32s3") {
+        return;
+    }
+    let pause = Duration::from_secs(2);
+    talks_every(&[ECHO], "ol\u{e1}\n", "ol\u{e1}\n", pause);
+    talks_every(&["--release", ECHO], "abc", "abc", pause);
+}
+
+/// Its handler, its `main` and what the driver gains are the ones of the
+/// chapter.
+#[test]
+fn the_echo_by_interrupt_is_the_one_of_the_book() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let read = |p: &str| {
+        std::fs::read_to_string(root.join(p))
+            .unwrap()
+            .replace("\r\n", "\n")
+    };
+    let book = read("docs/src/ch30-baixo-nivel.md");
+    let mine = |file: &str| read(&format!("{ECHO}/src/{file}.grz"));
+    let main = mine("main");
+    let handler = main.find("struct SerialHandler").expect("the handler");
+    let start = main.find("void main() {").expect("`main`");
+    let uart = mine("uart");
+    let types = uart.find("@as(u32)").expect("the registers");
+    let init = uart.find("\n    pub void init").expect("`init`");
+    let rx = uart.find("    pub void enable_rx").expect("the methods");
+    let write = uart.find("\n    pub void write(").expect("`write`");
+    for text in [
+        &main[handler..start - 1],
+        &main[start..],
+        &format!("{}}}\n", &uart[types..init]),
+        &uart[rx..write],
+    ] {
+        assert!(book.contains(&format!("```c,grizzly\n{text}```")), "{text}");
+    }
+    let line = "pub const usize GPIO = esp32s3.GPIO;";
+    assert!(book.contains(line) && mine("board").contains(line));
+}
+
+const HEARTBEAT: &str = "tests/etapa-8/build/b02_heartbeat";
+
+/// SC-001 of `specs/039-chip-tasks`: the program of Chapter 31 is one for the
+/// computer and for the chip, where the clock of `task.sleep` is a timer.
+#[test]
+fn the_heartbeat_of_chapter_31_beats_on_both() {
+    let beats = |n: u32| (0..n).fold(String::new(), |s, i| s + &format!("ligado h\u{e1} {i} s\n"));
+    let start = Instant::now();
+    // What the driver says of a GCC in place of Clang is not of the program.
+    let (code, out, _) = grizzly(&["run", HEARTBEAT]);
+    assert_eq!((code, out), (0, beats(5)), "the computer");
+    assert!(start.elapsed() >= Duration::from_secs(4));
+    let (code, _, said) = grizzly(&["check", "--all-targets", HEARTBEAT]);
+    assert_eq!(code, 0, "{said}");
+    if !has_board("esp32s3") {
+        return;
+    }
+    let start = Instant::now();
+    talks(&["--target", "esp32s3", HEARTBEAT], "", &beats(4));
+    assert!(start.elapsed() >= Duration::from_secs(3));
+    talks(
+        &["--target", "esp32s3", "--release", HEARTBEAT],
+        "",
+        &beats(2),
+    );
+}
+
+/// With the clock of the machine, a sleep of the chip may end late, and never
+/// early. How late is shown: on some machines it is tens of milliseconds.
+#[test]
+fn a_sleep_never_ends_early() {
+    if !has_board("esp32s3") {
+        return;
+    }
+    let out = Command::new(env!("CARGO_BIN_EXE_grizzly"))
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .env("GRIZZLY_BOARD_SUITE", "1")
+        .args(["run", "--target", "esp32s3", "tests/boards/sleeps.grz"])
+        .output()
+        .expect("grizzly runs");
+    let said = String::from_utf8_lossy(&out.stdout);
+    println!("{said}");
+    let error = String::from_utf8_lossy(&out.stderr);
+    assert_eq!(out.status.code(), Some(0), "{said}{error}");
+    assert_eq!(said.lines().filter(|l| l.contains("us late")).count(), 4);
+}
+
+/// Its files are the ones that the chapter builds, over the driver of
+/// Chapter 29.
+#[test]
+fn the_heartbeat_is_the_one_of_the_book() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let read = |p: &str| {
+        std::fs::read_to_string(root.join(p))
+            .unwrap()
+            .replace("\r\n", "\n")
+    };
+    let book = read("docs/src/ch31-heartbeat.md");
+    let mine = |file: &str| read(&format!("{HEARTBEAT}/{file}"));
+    let main = mine("src/main.grz");
+    let main = main.lines().skip(2).collect::<Vec<_>>().join("\n") + "\n";
+    for text in [
+        main,
+        mine("src/uptime.grz"),
+        mine("src/output.grz"),
+        mine("src/screen.grz"),
+    ] {
+        assert!(book.contains(&format!("```c,grizzly\n{text}```")), "{text}");
+    }
+    assert!(book.contains(&format!("```toml\n{}```", mine("grizzly.toml"))));
+    assert_eq!(
+        mine("src/board.grz"),
+        read(&format!("{DRIVER}/src/board.grz"))
+    );
+    let uart = mine("src/uart.grz");
+    let line = uart.find("\n    pub void line").expect("the method");
+    assert!(book.contains(&uart[line..]));
+    let driver = read(&format!("{DRIVER}/src/uart.grz"));
+    let same = uart[..line]
+        .replace("import output: Output;\n", "")
+        .replace("Uart : Output {", "Uart {");
+    assert_eq!(same + "}\n", driver);
+}
+
 /// Rule 19: on the Uno, only the constants read by position alone stay in
 /// the program memory.
 #[test]
@@ -239,6 +381,9 @@ fn constants_read_by_position_stay_in_program_memory() {
     assert!(!c("esp32s3").contains("GRZ_FLASH grz_arr"));
 }
 
+/// The vectors of a program in C with the function of the 18th.
+const VECTOR_18: &str = "-DGRZ_VECTORS=\"    .rept 17\\n    jmp 2f\\n    .endr\\n    jmp __vector_18\\n    .rept 7\\n    jmp 2f\\n    .endr\\n\"";
+
 /// The program memory of one of the programs of `tests/boards/uno` written
 /// in C, with the flags, the start and the linker of a Grizzly program.
 fn size_in_c(name: &str, dir: &Path) -> u64 {
@@ -251,6 +396,11 @@ fn size_in_c(name: &str, dir: &Path) -> u64 {
     };
     let program = root.join(format!("tests/boards/uno/{name}.c"));
     let objects = [(program, "c.o"), (boards.join("atmega328p.c"), "start.o")];
+    // The program by interrupt has the function of one of them.
+    let vectors = match name {
+        "echo_irq" => &[VECTOR_18][..],
+        _ => &[],
+    };
     let objects = objects.map(|(source, object)| {
         let object = dir.join(object);
         done(
@@ -258,6 +408,7 @@ fn size_in_c(name: &str, dir: &Path) -> u64 {
                 .args(grizzly::boards::flags(Target::Atmega328p, true))
                 .args(["-Wall", "-DGRZ_BOARD=1", "-DGRZ_SMALL=1", "-I"])
                 .arg(root.join("src/rt"))
+                .args(vectors)
                 .arg("-c")
                 .arg(source)
                 .arg("-o")
@@ -288,7 +439,7 @@ fn blink_and_echo_are_near_the_size_of_c() {
     }
     let dir = std::env::temp_dir().join(format!("grizzly-uno-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    for name in ["blink", "echo"] {
+    for name in ["blink", "echo", "echo_irq"] {
         let program = format!("tests/boards/uno/{name}.grz");
         let out = dir.join("grizzly.elf");
         let out = out.to_str().unwrap();
@@ -307,12 +458,19 @@ fn blink_and_echo_are_near_the_size_of_c() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
-/// The echo answers in the emulator of the Uno.
+/// The echo answers in the emulator of the Uno, and the one by interrupt.
 #[test]
 fn the_echo_of_the_uno_answers() {
     if !has_board("atmega328p") {
         return;
     }
+    let by_interrupt = "tests/boards/uno/echo_irq.grz";
+    talks(&["--target", "atmega328p", by_interrupt], "abc", "abc");
+    talks(
+        &["--target", "atmega328p", "--release", by_interrupt],
+        "abc",
+        "abc",
+    );
     talks(
         &["--target", "atmega328p", "tests/boards/uno/echo.grz"],
         "ol\u{e1}\n",

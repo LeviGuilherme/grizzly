@@ -8,7 +8,7 @@ missing = [
     "E0001", "E0002", "E0003", "E0004", "E0203", "E0204",
     "E0209", "E0210", "E0211", "E0215", "E0216", "E0301", "E0302", "E0304", "E0308",
     "E0309", "E0310", "E0401", "E0402", "E0502", "E0506", "E0507", "E0509", "E0602",
-    "E0603", "E0604", "E0605", "E0701", "E0704", "E0705", "E0706", "E0707", "E0803", "E0804",
+    "E0603", "E0604", "E0605", "E0701", "E0704", "E0705", "E0706", "E0707",
     "E0905",
 ]
 partial = [
@@ -18,10 +18,10 @@ partial = [
 
 [traps]
 missing = [
-    "convert", "div", "empty", "handle", "panic", "shift", "utf8",
+    "assert", "div", "empty", "handle", "input", "io", "panic", "shift", "utf8",
 ]
 partial = [
-    "bounds", "contract", "overflow",
+    "bounds", "contract", "convert", "overflow",
 ]
 
 [grammar]

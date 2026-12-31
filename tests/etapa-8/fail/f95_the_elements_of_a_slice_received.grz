@@ -1,0 +1,81 @@
+// A slice that a function receives is, inside it, as the array that it names:
+// a reference to its elements in use stops the changes (BUG-082).
+// expect-errors: 8
+// expect-error: E0501 @ 22
+// expect-error: E0501 @ 28
+// expect-error: E0501 @ 34
+// expect-error: E0501 @ 40
+// expect-error: E0501 @ 46
+// expect-error: E0501 @ 52
+// expect-error: E0501 @ 60
+// expect-error: E0501 @ 67
+const u8[] same(const u8[] xs) {
+    return xs;
+}
+
+void fill(ref u8[] xs) {
+    xs[0] = 1;
+}
+
+void written(ref u8[] xs) {
+    const u8[] head = xs[0..1];
+    xs[0] = 1;
+    assert(head[0] == 1);
+}
+
+void returned(ref u8[] xs) {
+    const u8[] head = same(xs);
+    xs[0] += 1;
+    assert(head[0] == 1);
+}
+
+void given(ref u8[] xs) {
+    const u8[] head = xs[0..1];
+    fill(&xs);
+    assert(head[0] == 1);
+}
+
+void read(ref u8[] xs) {
+    u8[] head = &xs[0..1];
+    u8 last = xs[xs.len() - 1];
+    head[0] = last;
+}
+
+void part(ref u8[] xs) {
+    u8[] head = &xs[0..1];
+    fill(&xs[1..2]);
+    head[0] = 1;
+}
+
+void twice(ref u8[] xs) {
+    u8[] head = &xs[0..1];
+    u8[] tail = &xs[1..2];
+    head[0] = 1;
+    tail[0] = 1;
+}
+
+void walked(ref u8[] xs) {
+    u8[] head = &xs[0..1];
+    // The next turn reads it again.
+    for (x in xs) {
+        head[0] = x;
+    }
+}
+
+void lent(ref u8[] xs) {
+    u8[] head = &xs[0..1];
+    assert(same(xs)[0] == 0);
+    head[0] = 1;
+}
+
+void main() {
+    u8[4] xs = {};
+    written(&xs);
+    returned(&xs);
+    given(&xs);
+    read(&xs);
+    part(&xs);
+    twice(&xs);
+    walked(&xs);
+    lent(&xs);
+}

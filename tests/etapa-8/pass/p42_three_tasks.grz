@@ -1,0 +1,62 @@
+// Three tasks on a chip: they wait for the clock, for one another and for
+// the processor, which one of them never gives back (Chapter 26).
+// target: esp32s3, atmega328p
+import std.mem;
+import std.sync: Atomic, Channel, Receiver, Sender;
+import std.target;
+import std.task;
+import std.time;
+
+/// The room for the stacks: less on the Uno, which has 2 KB in all.
+const usize ROOM = room();
+
+usize room() {
+    if (target.pointer_bits == 16) {
+        return 900;
+    }
+    return 6000;
+}
+
+struct Count : task.Job {
+    Sender<u16> out;
+    u16 value;
+
+    void run(Self job) {
+        for (_ in 0..5) {
+            task.sleep(time.ms(2));
+            assert(job.out.send(job.value));
+        }
+    }
+}
+
+Atomic<bool> done = {};
+
+Atomic<u16> turns = {};
+
+/// It waits for nothing: only the timer takes the processor from it.
+struct Spin : task.Job {
+    void run(Self job) {
+        while (!done.get()) {
+            _ = turns.swap(1);
+        }
+    }
+}
+
+void main() {
+    u8[ROOM] memory = {};
+    mem.Arena arena = mem.arena(&memory);
+    Channel<u16, 2> values = {};
+    task.Group group = task.group_in(arena);
+    group.start<Spin>({});
+    group.start<Count>({ .out = values.sender(), .value = 1 });
+    group.start<Count>({ .out = values.sender(), .value = 100 });
+    Receiver<u16> input = values.receiver();
+    u16 total = 0;
+    for (value in input) {
+        total += value;
+    }
+    done.set(true);
+    group.join();
+    assert(total == 505);
+    assert(turns.get() != 0);
+}

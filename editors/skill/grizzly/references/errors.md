@@ -30,7 +30,7 @@ Each error message has a code. The first two digits tell the family. `grizzly he
 | `E0203` | Signed and unsigned types on the same account | 4 |
 | `E0204` | A condition that is not `bool` | 4 |
 | `E0205` | A value of one type where another is expected | 4 |
-| `E0206` | A function that does not return a value in all paths | 4 |
+| `E0206` | A function that does not return a value on every path, or one that should never return and does | 4 |
 | `E0207` | A field that doesn't exist | 8 |
 | `E0208` | An assignment to a constant, or to what a closure copied for itself | 4 and 22 |
 | `E0209` | A variable with no initial value | 4 |
@@ -110,8 +110,8 @@ Each error message has a code. The first two digits tell the family. `grizzly he
 | Code | What points | Chapter |
 | --- | --- | --- |
 | `E0801` | An unsafe operation without the `unsafe` mark, a mark with nothing to mark, or a package that does not declare the ones it has | 29 |
-| `E0802` | Register or bit fields that overlap, or out of alignment | 29 |
-| `E0803` | A wait inside an interrupt handler | 30 |
+| `E0802` | Fields of a register or of bits that overlap, or out of alignment, and a reference to one of them that cannot exist | 29 |
+| `E0803` | A wait inside an interrupt handler, a `Critical` or `on_trap` | 30 |
 | `E0804` | A bit field whose type does not fit in width | 30 |
 
 ### E09: in compilation
@@ -149,5 +149,8 @@ A trap stops the program at the point where a defect was detected. On a computer
 | `stack` | A task that went past the limit of its stack, or for which there was no memory | 26 |
 | `deadlock` | Tasks waiting for each other | 26 |
 | `poisoned` | A crash marked by the failure of another task | 26 |
-| `contract` | A call that does not fulfill the role contract | 12 |
+| `contract` | A call that does not fulfill the contract of the function, or a second handler for the same interrupt | 12 |
 | `panic` | A request from the program itself | 12 |
+| `assert` | A false `assert`. The message starts with `assert failed`, and not with `trap` | 12 |
+| `io` | A write to a file that failed | 6 |
+| `input` | The input that ended before the answer to an `io.ask` | 3 |

@@ -8,7 +8,7 @@ subsystems: [compiler, runtime]
 supersedes: []
 superseded_by: []
 amends: []
-amended_by: []
+amended_by: [71]
 ---
 
 # ADR-0035: A reference to one value is a result or a local, and a map removes without rehashing

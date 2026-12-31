@@ -1,0 +1,12 @@
+// expect-error: E0206 @ 5
+// expect-errors: 1
+import std.trap;
+
+void on_trap(trap.Info info) {
+    if (info.kind == trap.Kind.Bounds) {
+        trap.end();
+    }
+}
+
+void main() {
+}

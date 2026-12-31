@@ -17,7 +17,7 @@ PHDRS {
     ram PT_LOAD;
 }
 SECTIONS {
-    .fast : { KEEP(*(.fast.start.literal .literal.fast.start .fast.start)) *(.literal.fast.text .fast.text.literal .fast.text) } > fast :fast
+    .fast : { KEEP(*(.fast.start.literal .literal.fast.start .fast.start)) KEEP(*(.fast.vectors)) *(.literal.fast.text .fast.text.literal .fast.text) } > fast :fast
     .text : { *(.literal .literal.* .text.literal .text .text.*) } > code :code
     .rodata (0x3C000000 + (ADDR(.text) & 0x1FFFFFF) + ALIGN(SIZEOF(.text), 16)) : { *(.rodata .rodata.*) . = ALIGN(4); } > data :data
     .data : { grz_data_start = .; *(.data .data.*) . = ALIGN(4); grz_data_end = .; } > ram AT> data :start

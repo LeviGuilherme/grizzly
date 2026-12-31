@@ -617,7 +617,7 @@ impl Parser<'_> {
                 if !matches!(self.peek(), Tok::LParen | Tok::Lt) {
                     self.diags.push(
                         Diagnostic::new("E0201", ret.span, "a constant is not a reference")
-                            .label("a reference to one value is only a result or a local"),
+                            .label("a reference to one value is only a result, a local or a field of a struct"),
                     );
                     return Err(Bail);
                 }
@@ -1388,6 +1388,7 @@ impl Parser<'_> {
             let mut number = None;
             let mut text = None;
             let mut names = Vec::new();
+            let mut numbers = Vec::new();
             let mut has_args = false;
             let mut cond = None;
             if name == "after" && self.eat(&Tok::LParen) {
@@ -1421,11 +1422,13 @@ impl Parser<'_> {
                     }
                 }
                 names = attr_names(&self.toks[first..self.pos - 1]);
+                numbers = attr_numbers(&self.toks[first..self.pos - 1]);
             }
             attrs.push(Attr {
                 name,
                 arg,
                 number,
+                numbers,
                 text,
                 names,
                 has_args,
@@ -1720,9 +1723,13 @@ impl Parser<'_> {
 
     /// `T x`, `a.T x` or `T[N] x` at the start of a statement.
     fn looks_like_decl(&self) -> bool {
-        // `ring.` before a line that starts with a name is not a type.
+        // `ring.` and `handler.uart.` before a line that starts with a name
+        // are not types.
         if self.has_cursor {
-            let end = if self.peek_at(1) == &Tok::Dot { 2 } else { 0 };
+            let mut end = 0;
+            while self.peek_at(end + 1) == &Tok::Dot {
+                end += 2;
+            }
             if matches!(self.peek_at(end), Tok::Ident(n) if n == crate::names::CURSOR) {
                 return false;
             }
@@ -2846,6 +2853,19 @@ fn attr_names(toks: &[Token]) -> Vec<(String, Span)> {
         }
     }
     names
+}
+
+/// The arguments of an attribute when they are numbers, as `16, 10`.
+fn attr_numbers(toks: &[Token]) -> Vec<(u128, Span)> {
+    let one = |t: &[Token]| match t {
+        [Token {
+            tok: Tok::Int(n),
+            span,
+        }] => Some((*n, *span)),
+        _ => None,
+    };
+    let all: Option<Vec<_>> = toks.split(|t| t.tok == Tok::Comma).map(one).collect();
+    all.unwrap_or_default()
 }
 
 #[cfg(test)]

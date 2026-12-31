@@ -86,7 +86,6 @@ SERVICE_SECONDS = 300
 # The fronts of ADR-0030 that come with later stages, and the release that
 # brings each. A stage that brings one moves it into FRONTS.
 NOT_COVERED = [
-    ("Interrupts and tasks on the boards", "IMP-045, v0.8.0"),
     ("The book in its three translations", "v1.0.0"),
 ]
 
@@ -582,13 +581,15 @@ def front_boards():
     rows = []
     boards = {"GRIZZLY_BOARDS_REQUIRED": "1", "GRIZZLY_SKIP_SANITIZERS": "1"}
     for what, command, env in (
-        ("the driver of Chapter 29 and the echo of the Uno answer in the emulators, and blink and echo are near the size of C", ["--test", "boards"], boards),
+        ("the driver of Chapter 29, the heartbeat of Chapter 31 and the echoes by interrupt answer in the emulators, and the programs of the Uno are near the size of C", ["--test", "boards"], boards),
         ("the programs for a chip give their output in the emulators", ["--test", "suite", "--", "etapa-8"], boards),
         ("the programs of the computer give the same output on the ESP32-S3", ["--test", "suite"], {"GRIZZLY_SUITE_TARGET": "esp32s3"}),
         ("the programs of the computer compile for the Uno", ["--test", "suite"], {"GRIZZLY_SUITE_TARGET": "atmega328p"}),
     ):
         code, out = sh(["cargo", "test", *command], env=env)
         rows.append(row("boards", what, code == 0, out))
+    code, out = sh([sys.executable, os.path.join("tests", "boards", "long.py"), "--grizzly", grizzly()])
+    rows.append(row("boards", "ten minutes of tasks that calculate, talk and are interrupted end right on both chips", code == 0, out))
     return rows
 
 

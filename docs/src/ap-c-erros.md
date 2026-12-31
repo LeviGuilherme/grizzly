@@ -30,7 +30,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0203` | Tipos com e sem sinal na mesma conta | 4 |
 | `E0204` | Uma condição que não é `bool` | 4 |
 | `E0205` | Um valor de um tipo onde se espera outro | 4 |
-| `E0206` | Uma função que não devolve valor em todos os caminhos | 4 |
+| `E0206` | Uma função que não devolve valor em todos os caminhos, ou uma que nunca deveria retornar e retorna | 4 |
 | `E0207` | Um campo que não existe | 8 |
 | `E0208` | Uma atribuição a uma constante, ou ao que uma closure copiou para si | 4 e 22 |
 | `E0209` | Uma variável sem valor inicial | 4 |
@@ -110,8 +110,8 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | Código | O que aponta | Capítulo |
 | --- | --- | --- |
 | `E0801` | Uma operação insegura sem a marca `unsafe`, uma marca sem nada a marcar, ou um pacote que não declara as que tem | 29 |
-| `E0802` | Campos de registrador ou de bits que se sobrepõem, ou fora do alinhamento | 29 |
-| `E0803` | Uma espera dentro de um tratador de interrupção | 30 |
+| `E0802` | Campos de registrador ou de bits que se sobrepõem, ou fora do alinhamento, e uma referência para um deles que não pode existir | 29 |
+| `E0803` | Uma espera dentro de um tratador de interrupção, de um `Critical` ou da `on_trap` | 30 |
 | `E0804` | Um campo de bits cujo tipo não cabe na largura | 30 |
 
 ### E09: na compilação
@@ -149,5 +149,8 @@ Um trap interrompe o programa no ponto em que um defeito foi detectado. Num comp
 | `stack` | Uma tarefa que passou do limite da pilha dela, ou para a qual não havia memória | 26 |
 | `deadlock` | Tarefas que esperam umas pelas outras | 26 |
 | `poisoned` | Uma trava marcada pela falha de outra tarefa | 26 |
-| `contract` | Uma chamada que não cumpre o contrato da função | 12 |
+| `contract` | Uma chamada que não cumpre o contrato da função, ou um segundo tratador para a mesma interrupção | 12 |
 | `panic` | Um pedido do próprio programa | 12 |
+| `assert` | Um `assert` falso. A mensagem começa com `assert failed`, e não com `trap` | 12 |
+| `io` | Uma escrita num arquivo que falhou | 6 |
+| `input` | A entrada que acabou antes da resposta de um `io.ask` | 3 |

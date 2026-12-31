@@ -19,6 +19,9 @@ void grz_board_main(void);
 
 /* What the emulator reads: 0 while the program runs. */
 volatile uint32_t grz_board_state __attribute__((section(".noinit")));
+#if defined(GRZ_ON_TRAP)
+volatile uint32_t grz_board_then; /* the same, for the end after `on_trap` */
+#endif
 
 /* The stack of `main`, with the windows of registers as after a reset. */
 __asm__(".section .fast.start,\"ax\"\n"
@@ -112,19 +115,71 @@ void grz_board_place(const char *what, const char *file, int line) {
     grz_board_write(d + at, sizeof d - at);
 }
 _Noreturn void grz_board_stop(unsigned n) {
+#if defined(GRZ_TASKS)
+    __asm__ volatile("rsil a15, 15" : : : "a15", "memory");
+#endif
     while (UART_WAITING != 0) {
     }
+#if defined(GRZ_ON_TRAP)
+    if (grz_board_state != 0) grz_board_then = n;
+    else
+#endif
     grz_board_state = n;
     for (;;) {
     }
 }
 _Noreturn void grz_board_trap(const char *kind, const char *file, int line) {
+#if defined(GRZ_TASKS)
+    __asm__ volatile("rsil a15, 15" : : : "a15", "memory");
+#endif
     grz_board_text("trap: ");
     grz_board_text(kind);
     grz_board_place(" at ", file, line);
     grz_board_text("\n");
+    grz_board_over(kind, file, line);
+}
+
+#if defined(GRZ_ON_TRAP)
+const char *grz_trap_kind, *grz_trap_file;
+int grz_trap_line;
+
+/* The stack and the windows of registers as at the start, and `on_trap`. */
+void grz_trap_start(void);
+__asm__(".section .text.grz_trap_start,\"ax\"\n"
+        ".literal_position\n"
+        ".global grz_trap_start\n"
+        ".align 4\n"
+        "grz_trap_start:\n"
+        "    movi a2, 0x4000F\n"
+        "    wsr a2, ps\n"
+        "    rsync\n"
+        "    movi a2, 1\n"
+        "    wsr a2, windowstart\n"
+        "    movi a2, 0\n"
+        "    wsr a2, windowbase\n"
+        "    rsync\n"
+        "    movi a0, 0\n"
+        "    movi a1, grz_stack_top\n"
+        "    call4 grz_on_trap\n"
+        ".text\n");
+
+/* A trap of `on_trap` itself stops the chip. */
+_Noreturn void grz_board_over(const char *kind, const char *file, int line) {
+    if (grz_board_state == 0) {
+        grz_trap_kind = kind;
+        grz_trap_file = file;
+        grz_trap_line = line;
+        /* A copy of the DMA that goes on could write in the stack. */
+        R(0x6003F060) = 1;
+        R(0x6003F000) = 1;
+        while (UART_WAITING != 0) {
+        }
+        grz_board_state = 1;
+        grz_trap_start();
+    }
     grz_board_stop(1);
 }
+#endif
 
 void *memcpy(void *to, const void *from, size_t n) {
     uint8_t *a = to;
@@ -164,4 +219,55 @@ void *memchr(const void *s, int byte, size_t n) {
         if (*p == (uint8_t)byte) return (void *)(uintptr_t)p;
     }
     return NULL;
+}
+
+/* The lists of the DMA (Chapter 30): each part has at most 4095 bytes. */
+#define GRZ_PARTS 21
+#define GRZ_PART 4095u
+typedef struct {
+    volatile uint32_t what; /* the size, the bytes, the end and the owner */
+    void *bytes;
+    void *next;
+} grz_dma_part_t;
+static struct {
+    grz_dma_part_t from[GRZ_PARTS];
+    uint32_t space;
+    grz_dma_part_t to[GRZ_PARTS];
+} grz_dma;
+_Static_assert(offsetof(__typeof__(grz_dma), to) == 256, "where the second list is");
+
+bool grz_dma_reaches(const void *p, size_t n) {
+    uintptr_t at = (uintptr_t)p;
+    return at >= 0x3FC88000u && at < 0x3FD00000u && n <= 0x3FD00000u - at;
+}
+
+uint32_t grz_dma_link(const void *from, size_t n, void *to) {
+    const uint8_t *a = from;
+    uint8_t *b = to;
+    size_t i = 0;
+    do {
+        uint32_t part = n < GRZ_PART ? (uint32_t)n : GRZ_PART;
+        n -= part;
+        void *next = n == 0 ? NULL : &grz_dma.from[i + 1];
+        grz_dma.from[i].what = part | part << 12 | (uint32_t)(n == 0) << 30 | 1u << 31;
+        grz_dma.from[i].bytes = (void *)(uintptr_t)a;
+        grz_dma.from[i].next = next;
+        grz_dma.to[i].what = part | 1u << 31;
+        grz_dma.to[i].bytes = b;
+        grz_dma.to[i].next = n == 0 ? NULL : &grz_dma.to[i + 1];
+        a += part;
+        b += part;
+        i++;
+    } while (n != 0);
+    grz_chip_fence();
+    return (uint32_t)(uintptr_t)&grz_dma;
+}
+
+/* The DMA gives a part back with the bytes that it wrote there. */
+size_t grz_dma_count(void) {
+    size_t n = 0;
+    for (const grz_dma_part_t *p = grz_dma.to; p != NULL && p->what >> 31 == 0; p = p->next) {
+        n += p->what >> 12 & 0xFFFu;
+    }
+    return n;
 }

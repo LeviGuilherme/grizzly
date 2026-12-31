@@ -89,7 +89,10 @@ impl Checker<'_> {
                 );
                 return error_expr(e.span);
             }
-            if !Self::is_place(&t) {
+            if !self.has_address(&t) {
+                return error_expr(e.span);
+            }
+            if !self.is_place(&t) {
                 self.diags.error(
                     "E0504",
                     x.span,
@@ -106,8 +109,13 @@ impl Checker<'_> {
         if t.ty.is_error() {
             return t;
         }
-        // A call that returns a reference: its address, as it is.
-        if let TExprKind::Deref(r) = t.kind {
+        // A call that returns a reference: its address, as it is. What a
+        // field refers to is a place, lent as any other.
+        let field = |r: &TExpr| matches!(r.kind, TExprKind::Field(..));
+        if matches!(&t.kind, TExprKind::Deref(r) if !field(r)) {
+            let TExprKind::Deref(r) = t.kind else {
+                unreachable!("a reference");
+            };
             let r = *r;
             if write && matches!(r.ty, Ty::Ref(_, false)) {
                 self.diags.push(
@@ -126,7 +134,10 @@ impl Checker<'_> {
         if matches!(&t.ty, Ty::Opt(x) if matches!(**x, Ty::Ref(..))) {
             return self.coerce(t, want, e.span);
         }
-        if Self::is_place(&t) {
+        if !self.has_address(&t) {
+            return error_expr(e.span);
+        }
+        if self.is_place(&t) {
             if write {
                 let shown = self.sigs_source_name(e);
                 self.diags.push(
@@ -328,7 +339,10 @@ impl Checker<'_> {
                         "cannot change a value through a `const ref`",
                     )
                     .label("it can only be read")
-                    .help("return a `ref` to change the value"),
+                    .help(match r.kind {
+                        TExprKind::Field(..) => "make the field a `ref` to change the value",
+                        _ => "return a `ref` to change the value",
+                    }),
                 );
                 false
             }
@@ -440,11 +454,43 @@ impl Checker<'_> {
 
     /// Whether the expression names a place in memory: a variable, a
     /// constant, or a field or element of one.
-    pub(super) fn is_place(t: &TExpr) -> bool {
+    /// A field of bits, and one of a `@packed` struct that its type does not
+    /// align, is read and assigned, and never referred to.
+    pub(super) fn is_place(&self, t: &TExpr) -> bool {
+        Self::in_memory(t) && !crate::tast::no_address(self.sigs, t)
+    }
+
+    /// `is_place`, and `E0802` for a place that has no address.
+    pub(super) fn has_address(&mut self, t: &TExpr) -> bool {
+        if !crate::tast::no_address(self.sigs, t) {
+            return true;
+        }
+        let what = self.root_path(t);
+        let bits =
+            matches!(&t.kind, TExprKind::Field(b, i) if self.sigs.field_bits(&b.ty, *i).is_some());
+        let (msg, label) = match bits {
+            true => (
+                format!("{what} is a field of bits, which has no address"),
+                "no reference to it exists",
+            ),
+            false => (
+                format!("{what} is in a `@packed` struct, where its type is not aligned"),
+                "no reference to it exists",
+            ),
+        };
+        self.diags.push(
+            Diagnostic::new("E0802", t.span, msg)
+                .label(label)
+                .help("read it into a variable, and use the variable"),
+        );
+        false
+    }
+
+    fn in_memory(t: &TExpr) -> bool {
         match &t.kind {
             TExprKind::Local(_) | TExprKind::Global(_) | TExprKind::Deref(_) => true,
-            TExprKind::Field(b, _) => Self::is_place(b),
-            TExprKind::Index { base, .. } => base.ty.is_slice() || Self::is_place(base),
+            TExprKind::Field(b, _) => Self::in_memory(b),
+            TExprKind::Index { base, .. } => base.ty.is_slice() || Self::in_memory(base),
             _ => false,
         }
     }
@@ -669,7 +715,110 @@ impl Checker<'_> {
                 return error_expr(span);
             }
         }
+        if !self.has_address(&p) {
+            return error_expr(span);
+        }
         let ty = p.ty.clone();
         texpr(TExprKind::Take(Box::new(p)), ty, span)
+    }
+}
+
+/// Every part of a function that would refer to a place with no address.
+pub(super) fn without_address(c: &mut Checker, body: &[TStmt]) {
+    let mut found: Vec<TExpr> = Vec::new();
+    crate::tast::each_expr(body, &mut |e| match &e.kind {
+        TExprKind::SliceOf { base: x, .. } | TExprKind::ToDyn(x)
+            if crate::tast::no_address(c.sigs, x) =>
+        {
+            found.push((**x).clone());
+        }
+        _ => {}
+    });
+    for t in found {
+        c.has_address(&t);
+    }
+}
+
+impl Checker<'_> {
+    /// A value for the field `i` of a struct: a field of bits holds what its
+    /// width does (Chapter 30). `E0214` for a constant out of it, and `E0202`
+    /// for a value that may be.
+    pub(super) fn for_field(&mut self, v: TExpr, owner: &Ty, i: usize, span: Span) -> TExpr {
+        let (Some(bits), Ty::Int(it)) = (self.sigs.field_bits(owner, i), &v.ty) else {
+            return v;
+        };
+        let (least, most) = Sigs::bits_hold(*it, bits.width);
+        let (lo, hi) = self.may_be(&v);
+        if lo >= least && hi <= most {
+            return v;
+        }
+        let name = self.cell_name(owner, i);
+        let line = self.sources.line_col(bits.span.file, bits.span.lo).0;
+        let note = format!(
+            "`{name}` is declared with `@bits({}, {})`, on line {line}",
+            bits.start, bits.width
+        );
+        let wide = match bits.width {
+            1 => "1 bit".to_string(),
+            n => format!("{n} bits"),
+        };
+        let d = match v.cval {
+            Some(n) => Diagnostic::new(
+                "E0214",
+                span,
+                format!("{n} is outside `{name}`, which holds {least} to {most}"),
+            )
+            .label(format!("does not fit in {wide}")),
+            None => Diagnostic::new(
+                "E0202",
+                span,
+                format!(
+                    "`{name}` holds {least} to {most}, and this `{}` may be another number",
+                    it.name()
+                ),
+            )
+            .label(format!("may not fit in {wide}"))
+            .help(format!(
+                "give the field a type with a range, `type Name = {} in {least}..{};`, and convert with `Name(...)`",
+                it.name(),
+                most + 1
+            )),
+        };
+        self.diags.push(d.note(note));
+        error_expr(span)
+    }
+
+    /// The least and the greatest number an integer may be, by its type and
+    /// by where it is read from.
+    fn may_be(&self, e: &TExpr) -> (i128, i128) {
+        if let Some(v) = e.cval {
+            return (v, v);
+        }
+        match (&e.kind, &e.ty) {
+            (TExprKind::Field(b, i), Ty::Int(it)) => match self.sigs.field_bits(&b.ty, *i) {
+                Some(bits) => Sigs::bits_hold(*it, bits.width),
+                None => (it.min(), it.max()),
+            },
+            (TExprKind::BitMethod(crate::tast::BitOp::Field, _, args), Ty::Int(it)) => {
+                match args[1].cval {
+                    Some(w) if !it.signed() && (1..=64).contains(&w) => {
+                        Sigs::bits_hold(*it, w as u32)
+                    }
+                    _ => (it.min(), it.max()),
+                }
+            }
+            (TExprKind::Widen(x), _) => self.may_be(x),
+            // What does not fit in the type ends in a trap.
+            (TExprKind::Convert(ConvKind::Checked | ConvKind::Sat, x), Ty::Int(it)) => {
+                let (lo, hi) = self.may_be(x);
+                (lo.clamp(it.min(), it.max()), hi.clamp(it.min(), it.max()))
+            }
+            (_, Ty::Int(it)) => (it.min(), it.max()),
+            (_, Ty::Ranged(r)) => {
+                let r = &self.sigs.ranges[r.0];
+                (r.lo, r.max)
+            }
+            _ => (i128::MIN, i128::MAX),
+        }
     }
 }

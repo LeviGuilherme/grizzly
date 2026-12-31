@@ -8,7 +8,7 @@ subsystems: [compiler, runtime, distribution, acceptance]
 supersedes: []
 superseded_by: []
 amends: [7, 21, 63]
-amended_by: []
+amended_by: [72, 74]
 ---
 
 # ADR-0066: A program for a chip is one unit of C with a start of its own, from an official Clang and no SDK

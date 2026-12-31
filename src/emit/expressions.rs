@@ -5,7 +5,10 @@ use super::*;
 /// Whether the expression names a place in memory.
 pub(super) fn is_place(e: &TExpr) -> bool {
     match &e.kind {
-        TExprKind::Local(_) | TExprKind::Global(_) | TExprKind::Stored(..) => true,
+        TExprKind::Local(_)
+        | TExprKind::Global(_)
+        | TExprKind::Stored(..)
+        | TExprKind::Deref(_) => true,
         TExprKind::Field(b, _) => is_place(b),
         TExprKind::Index { base, .. } => base.ty.is_slice() || is_place(base),
         _ => false,
@@ -89,7 +92,7 @@ pub(super) fn of_field(e: &TExpr) -> bool {
 impl FnEmitter<'_> {
     /// An lvalue for the value of `e`: the place itself, or a temporary.
     pub(super) fn lvalue(&mut self, e: &TExpr) -> String {
-        if is_place(e) {
+        if is_place(e) && !crate::tast::no_address(self.sigs, e) {
             self.place(e)
         } else {
             let v = self.expr(e);
@@ -342,7 +345,12 @@ impl FnEmitter<'_> {
             TExprKind::Field(b, idx) => {
                 let base = self.expr(b);
                 let base = self.used(base, b);
-                format!("{base}.{}", self.field_name(&b.ty, *idx))
+                let read = format!("{base}.{}", self.field_name(&b.ty, *idx));
+                match self.sigs.field_bits(&b.ty, *idx) {
+                    // In C a field of bits has a type of its own.
+                    Some(_) => format!("(({}){read})", c_type(self.sigs, &e.ty)),
+                    None => read,
+                }
             }
             TExprKind::Index {
                 base,
@@ -882,6 +890,9 @@ impl FnEmitter<'_> {
             }
             TExprKind::Call(f, args) => {
                 let vals = self.in_order(&args.iter().collect::<Vec<_>>());
+                if self.direct_interrupt(e, &vals) {
+                    return String::new();
+                }
                 // The contract is tested at the call, where a broken one is
                 // the caller's defect (Chapter 12).
                 if !self.sigs.fns[*f].contract.is_empty() {
@@ -1058,6 +1069,10 @@ impl FnEmitter<'_> {
                     op,
                     BitOp::TrailingZeros | BitOp::LeadingZeros | BitOp::CountOnes
                 ) {
+                    let call = format!("grz_{}_{}({x})", op.name(), it.name());
+                    return self.temp(&e.ty, &call);
+                }
+                if matches!(op, BitOp::ToBe | BitOp::ToLe) {
                     let call = format!("grz_{}_{}({x})", op.name(), it.name());
                     return self.temp(&e.ty, &call);
                 }

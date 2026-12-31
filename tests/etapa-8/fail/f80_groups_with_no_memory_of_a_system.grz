@@ -1,0 +1,23 @@
+// A chip has no system to ask for memory: the stacks are in an arena.
+// target: esp32s3, atmega328p
+// expect-error: E0305 @ 8
+// expect-error: E0305 @ 14
+import std.task;
+
+void quick() {
+    task.Group group = task.group();
+    group.spawn(() => {});
+    group.join();
+}
+
+void lasting() {
+    task.Supervised group = task.supervised();
+    group.join();
+}
+
+void main() {
+    quick();
+    lasting();
+    while (true) {
+    }
+}

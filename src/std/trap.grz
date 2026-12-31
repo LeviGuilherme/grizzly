@@ -1,0 +1,62 @@
+//! What a program does when a trap ends it (`import std.trap;`, Chapter 12).
+//!
+//! The function `on_trap(trap.Info info)` of the main module runs after the
+//! message of the trap, with the rest of the program stopped. It never
+//! returns: it ends in a loop, or calls `trap.end()`.
+
+import std.mem;
+
+/// The kinds of trap, one for each line of the table of Appendix C.
+pub enum Kind {
+    /// The result of an operation that does not fit in the type.
+    Overflow,
+    /// A position out of an array or a slice.
+    Bounds,
+    /// A conversion of a value that does not fit in the type.
+    Convert,
+    /// An integer divided by zero.
+    Div,
+    /// A shift by as many bits as the type has, or more.
+    Shift,
+    /// A call that does not do what the function requires.
+    Contract,
+    /// A `panic` of the program.
+    Panic,
+    /// An `assert` that is false.
+    Assert,
+    /// A text cut in the middle of a letter.
+    Utf8,
+    /// A place whose value was taken out.
+    Empty,
+    /// The handle of a value that left its pool.
+    Handle,
+    /// Tasks that wait for each other.
+    Deadlock,
+    /// A task that needs more stack than it has.
+    Stack,
+    /// A lock marked by the failure of another task.
+    Poisoned,
+    /// A write to a file that failed.
+    Io,
+    /// The end of the input before an answer to `io.ask`.
+    Input,
+}
+
+/// The trap that ends the program.
+pub ref struct Info {
+    /// The kind of the trap.
+    pub Kind kind;
+    /// The file of the program, where a trap has a message.
+    pub str file;
+    /// The line in the file, where a trap has a message.
+    pub u32 line;
+    /// The number of the trap, on a chip where it has no message: the kind
+    /// and the place, as `grizzly run` reads them.
+    pub u16 number;
+}
+
+/// Ends the program as the trap would without `on_trap`: with the code 101,
+/// or with the chip stopped.
+pub void end() {
+    mem.trap_end();
+}

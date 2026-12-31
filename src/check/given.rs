@@ -132,7 +132,7 @@ impl Checker<'_> {
         let Some(ItemRef::Enum(err)) = self.sigs.lookup(module, "Error") else {
             unreachable!("std.text and std.mem declare `Error`")
         };
-        if !Self::is_place(&recv) {
+        if !self.is_place(&recv) {
             self.diags.error(
                 "E0201",
                 recv.span,
@@ -356,7 +356,9 @@ impl Checker<'_> {
         args: &[Expr],
         span: Span,
     ) -> TExpr {
-        let Some(op) = BitOp::from_name(method) else {
+        let op = BitOp::from_name(method)
+            .filter(|op| it.bits() > 8 || !matches!(op, BitOp::ToBe | BitOp::ToLe));
+        let Some(op) = op else {
             self.diags.push(
                 Diagnostic::new(
                     "E0207",
@@ -365,7 +367,8 @@ impl Checker<'_> {
                 )
                 .help(
                     "integers have `bit`, `with_bit`, `field`, `with_field`, `rotl`, `rotr`, \
-                     `trailing_zeros`, `leading_zeros` and `count_ones`",
+                     `trailing_zeros`, `leading_zeros` and `count_ones`, and `to_be` and `to_le` \
+                     from 16 bits on",
                 ),
             );
             self.args_only(args);
@@ -392,7 +395,11 @@ impl Checker<'_> {
         let positions = match op {
             BitOp::Bit | BitOp::WithBit | BitOp::Rotl | BitOp::Rotr => 1,
             BitOp::Field | BitOp::WithField => 2,
-            BitOp::TrailingZeros | BitOp::LeadingZeros | BitOp::CountOnes => 0,
+            BitOp::TrailingZeros
+            | BitOp::LeadingZeros
+            | BitOp::CountOnes
+            | BitOp::ToBe
+            | BitOp::ToLe => 0,
         };
         let mut targs = Vec::new();
         let mut ok = true;
@@ -437,7 +444,9 @@ impl Checker<'_> {
             | BitOp::Rotr
             | BitOp::TrailingZeros
             | BitOp::LeadingZeros
-            | BitOp::CountOnes => {}
+            | BitOp::CountOnes
+            | BitOp::ToBe
+            | BitOp::ToLe => {}
             BitOp::Bit | BitOp::WithBit => {
                 if let Some(p) = cv(0) {
                     if p < 0 || p >= width {

@@ -638,6 +638,11 @@ def judged(text, grizzly, work, sanitizers=True):
         if code != 0:
             if "panicked" in err:
                 return ("crash", err[-2000:]), True
+            # A list of gigabytes in a function fits no stack, and Clang says
+            # so of a frame over 4 GB: as the overflow below, no defect.
+            if "-Wframe-larger-than" in err and err.count("error: ") == 2:
+                ends.append(("hang", "", ""))
+                continue
             return ("c", err[-2000:]), True
         code, out, err, hang = run([exe], RUN_LIMIT, env={"ASAN_OPTIONS": "detect_leaks=1"})
         if hang:

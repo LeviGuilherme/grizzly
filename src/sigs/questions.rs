@@ -169,7 +169,17 @@ impl Sigs {
         format!("{}_{}", self.modules[info.module].c_prefix, info.name)
     }
 
-    /// `Atomic`, `Mutex` or `Channel` of `std.sync`, when the type is one of
+    /// The function that runs when a trap would end the program (Chapter 12).
+    pub fn on_trap(&self) -> Option<usize> {
+        self.trap_fn
+    }
+
+    /// Whether a type is the one of `std.trap` with this name.
+    pub fn is_of_trap(&self, module: usize, name: &str, is: &str) -> bool {
+        name == is && self.modules[module].key == "std.trap"
+    }
+
+    /// `Atomic`, `Mutex`, `Critical` or `Channel` of `std.sync`, when the type is one of
     /// the made to be shared by tasks (Chapter 26), and its arguments.
     pub fn shared_type(&self, ty: &Ty) -> Option<(&str, &[GenArg])> {
         let Ty::Struct(s) = ty else { return None };
@@ -179,7 +189,7 @@ impl Sigs {
         }
         let inst = &self.instances[info.inst?];
         let name = crate::modules::plain_name(&self.templates[inst.template].name);
-        matches!(name, "Atomic" | "Mutex" | "Channel").then_some((name, &inst.args))
+        matches!(name, "Atomic" | "Mutex" | "Critical" | "Channel").then_some((name, &inst.args))
     }
 
     /// Whether the type is a register of the hardware, and whether it is
@@ -209,11 +219,17 @@ impl Sigs {
         let fits = matches!(
             ty,
             Ty::Int(IntTy::U8 | IntTy::U16 | IntTy::U32) | Ty::Param(..) | Ty::Error
+        ) || matches!(
+            ty,
+            Ty::Struct(s) if matches!(
+                self.structs[s.0].form.number,
+                Some(IntTy::U8 | IntTy::U16 | IntTy::U32)
+            )
         );
         (!fits).then(|| {
             let (name, tn) = (&info.name, self.type_name(ty));
             Diagnostic::new("E0205", at, format!("a `{name}` cannot hold a `{tn}`"))
-                .label("`u8`, `u16` or `u32` is expected")
+                .label("`u8`, `u16`, `u32` or a struct `@as` one of them is expected")
         })
     }
 
@@ -470,6 +486,40 @@ impl Sigs {
             .is_some_and(|i| !self.instances[i].emitted())
     }
 
+    /// Leaves modules out of the program, and with them the instances made
+    /// with their types: only the code of those modules asked for them.
+    pub fn leave_out(&mut self, modules: std::collections::HashSet<usize>) {
+        self.left_out = modules;
+        if self.left_out.is_empty() {
+            return;
+        }
+        for i in 0..self.instances.len() {
+            let mut args = self.instances[i].args.iter();
+            if args.any(|a| matches!(a, GenArg::Ty(t) if self.of_left_out(t))) {
+                self.instances[i].dependent = true;
+            }
+        }
+    }
+
+    /// Whether a type names one of a module left out of the program.
+    pub fn of_left_out(&self, ty: &Ty) -> bool {
+        let of = |t: &Ty| self.of_left_out(t);
+        let any = |args: &[GenArg]| args.iter().any(|a| matches!(a, GenArg::Ty(t) if of(t)));
+        let left = |m: usize| self.left_out.contains(&m);
+        match ty {
+            Ty::Array(x, _) | Ty::Slice(x, _) | Ty::Opt(x) | Ty::Ref(x, _) => of(x),
+            Ty::Res(a, b) => of(a) || of(b),
+            Ty::Fn(f) => of(&f.ret) || f.params.iter().any(|p| of(&p.1)),
+            Ty::Enum(e) => left(self.enums[e.0].module),
+            Ty::Dyn(i, _) => any(self.iface_parts(*i).1),
+            Ty::Struct(s) => {
+                let s = &self.structs[s.0];
+                left(s.module) || s.inst.is_some_and(|i| any(&self.instances[i].args))
+            }
+            _ => false,
+        }
+    }
+
     /// Says which function the next checks are of. A method of a template may
     /// have a `where` of its own, as `T? get(...) where T: Copy`, and there
     /// the parameter is what it says (Chapter 18).
@@ -653,6 +703,32 @@ impl Sigs {
             matches!(t, Ty::Slice(..) | Ty::Dyn(..) | Ty::Ref(..) | Ty::Fn(_))
                 || self.is_task_group(t)
         })
+    }
+
+    /// Whether a value of the type has a field `ref T`, which writes to a
+    /// value of somebody else. What a closure captured has rules of its own.
+    pub fn writes_elsewhere(&self, ty: &Ty) -> bool {
+        fn has(sigs: &Sigs, ty: &Ty, seen: &mut Vec<StructId>) -> bool {
+            match ty {
+                Ty::Ref(_, true) => true,
+                Ty::Ref(t, _) | Ty::Slice(t, _) | Ty::Array(t, _) | Ty::Opt(t) => {
+                    has(sigs, t, seen)
+                }
+                Ty::Res(t, e) => has(sigs, t, seen) || has(sigs, e, seen),
+                Ty::Struct(s) if !seen.contains(s) => {
+                    seen.push(*s);
+                    let info = &sigs.structs[s.0];
+                    let mut fields = info.fields.iter();
+                    info.closure.is_none() && fields.any(|f| has(sigs, info.held(f), seen))
+                }
+                Ty::Enum(e) => {
+                    let mut all = sigs.enums[e.0].variants.iter().flat_map(|v| &v.fields);
+                    all.any(|f| has(sigs, &f.ty, seen))
+                }
+                _ => false,
+            }
+        }
+        has(self, ty, &mut Vec::new())
     }
 
     /// Whether a value of the type has a function or a `dyn` in it.
@@ -907,8 +983,8 @@ impl Sigs {
     }
 
     /// Whether a copy of a value of the type must not be used in turns with
-    /// the original: the value holds a `ref dyn` that may change what it
-    /// points to, or a `@cell` field, as the mark of an arena, which two
+    /// the original: the value holds a `ref` that may change what it points
+    /// to, or a `@cell` field, as the mark of an arena, which two
     /// copies would advance apart over the same block. Such a copy
     /// reborrows the original for writing.
     pub fn copy_reborrows(&self, ty: &Ty) -> bool {
@@ -919,6 +995,7 @@ impl Sigs {
             Ty::Fn(f) => self.may_reenter(f),
             _ => false,
         }) && !self.is_resource(ty)
+            || self.writes_elsewhere(ty) && !self.is_resource(ty)
             || self.has_cell(ty, &mut Vec::new())
     }
 

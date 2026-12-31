@@ -1,7 +1,7 @@
 ---
 title: Targets
 summary: 'What a program is compiled for: the computer, the ESP32-S3 or the ATmega328P, and how a program for a chip is built and run.'
-code: [src/target.rs, src/absent.rs, src/boards.rs, src/boards, src/emit/board.rs, src/emit/flash.rs, src/rt/boards, src/rt/grz_board.h, src/rt/grz_decimal.h, installer/toolchain/boards]
+code: [src/target.rs, src/absent.rs, src/boards.rs, src/boards, src/emit/board.rs, src/emit/flash.rs, src/emit/interrupts.rs, src/waits.rs, src/rt/boards, src/rt/grz_board.h, src/rt/grz_decimal.h, installer/toolchain/boards]
 ---
 
 # Targets
@@ -36,6 +36,7 @@ flowchart LR
 | `src/boards/emulator.rs` | Runs the program, joins its serial port to the terminal and reads how it ended; `--port` |
 | `src/rt/grz_board.h`, `grz_decimal.h` | What stands in place of the C library: the memory functions, the end of a program, and numbers to and from text |
 | `src/rt/boards/` | The start, the trap, the serial port and the linker script of each chip |
+| `src/std/esp32s3.grz`, `src/std/atmega328p.grz` | The module of each chip, which only a program for it uses: its interrupts, pins and watchdog, and the DMA of the ESP32-S3 |
 | `installer/toolchain/boards/` | The toolchains: what is downloaded, trimmed and built ([distribution](distribution.md)) |
 
 ## Behavior
@@ -48,6 +49,9 @@ flowchart LR
 - **The serial port in the emulator** is a second local socket, not the emulator's console, which on Windows loses a letter that comes before the program has read the one before it. Before the emulator is stopped, the socket is read until nothing comes for 40 ms: a connection that closes with letters typed and never read drops what was still on its way.
 - **The end of a program**: the emulator is asked through QMP, over a local socket, for `grz_board_state`, which is 0 while the program runs. `grizzly run` then ends with 101, and on the Uno writes the line of the trap from the table of the `.elf`.
 - **The stack of `main`** is added up from the C as the one of a task, with the report of the C compiler, and compared with the memory between the variables and the top.
+- **Interrupts and tasks**: a program that uses them brings the scheduler of the chips ([runtime](runtime.md), [ADR-0072](../adr/0072-a-chip-has-a-scheduler-of-its-own-and-an-interrupt-is-a-hand.md)). The start of the ESP32-S3 then has a table of vectors in the fast memory, and the one of the Uno calls `grz_vector` from each place of its table, or has the handlers there.
+- **Every stack has room for an interrupt**: what the chip keeps, and the deepest handler (`stacks::Sizes`). `grizzly build --stacks` shows the stack of each task.
+- **`on_trap`** ([ADR-0074](../adr/0074-a-function-of-the-main-module-runs-after-the-message-of-a-tr.md)): its stack is checked as the one of `main`, whose memory it uses. The number of the trap stays in `grz_board_state`, the end of `on_trap` is in `grz_board_then`, and the emulator waits up to a second for it.
 - **The suite on a chip**: `GRIZZLY_BOARD_SUITE` and `GRIZZLY_SUITE_TARGET` (`tests/README.md`).
 
 ## Interfaces
@@ -59,3 +63,6 @@ flowchart LR
 
 - [ADR-0066](../adr/0066-a-program-for-a-chip-is-one-unit-of-c-with-a-start-of-its-ow.md): one unit of C with a start of its own, official compilers, an emulator behind `run`, and a trap that is a number where a text does not fit.
 - [ADR-0067](../adr/0067-the-word-unsafe-signs-calls-and-turns-no-check-off-and-a-reg.md): how a program reaches the hardware.
+- [ADR-0072](../adr/0072-a-chip-has-a-scheduler-of-its-own-and-an-interrupt-is-a-hand.md): a scheduler for the chips, and interrupts as handlers.
+- [ADR-0073](../adr/0073-the-form-of-a-struct-is-written-and-memory-given-to-the-hard.md): the form of a struct, and memory lent to the hardware.
+- [ADR-0074](../adr/0074-a-function-of-the-main-module-runs-after-the-message-of-a-tr.md): `on_trap`.

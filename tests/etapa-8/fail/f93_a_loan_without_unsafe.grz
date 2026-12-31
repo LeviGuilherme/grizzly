@@ -1,0 +1,20 @@
+// Only the manual says that `stop` stops the controller, and who writes the
+// driver signs it.
+// target: esp32s3
+// expect-errors: 1
+// expect-error: E0801 @ 11
+import esp32s3: Dma;
+import std.hardware;
+
+hardware.Loan again(ref Dma dma, ref u8[] to) {
+    dma.stop();
+    return hardware.lend(&to, &dma);
+}
+
+void main() {
+    ref Dma dma = unsafe hardware.at(esp32s3.DMA);
+    u8[8] to = {};
+    again(&dma, &to).cancel();
+    while (true) {
+    }
+}

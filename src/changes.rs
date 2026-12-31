@@ -415,6 +415,13 @@ impl Found {
                 None => self.unknown = true,
             }
         }
+        // And so does the handler of an interrupt.
+        if let TExprKind::Builtin(Builtin::Task(TaskFn::Interrupt), args) = &e.kind {
+            match crate::check::handler_of(sigs, &args[1].ty) {
+                Some(g) => self.started.extend([g]),
+                None => self.unknown = true,
+            }
+        }
         if let TExprKind::Builtin(Builtin::Hash, args) = &e.kind {
             args.iter().for_each(|a| self.parts(sigs, &a.ty, "hash"));
         }

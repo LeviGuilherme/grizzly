@@ -1,0 +1,20 @@
+// What was known of a variable is not known after a change through a field
+// that refers to it.
+// expect-trap: bounds @ 18
+struct Lent {
+    ref u32 value;
+
+    void add(ref Self lent) {
+        lent.value += 9;
+    }
+}
+
+void main() {
+    u32[4] list = { 1, 2, 3, 4 };
+    u32 at = 2;
+    if (at < 4) {
+        Lent lent = { .value = &at };
+        lent.add();
+        assert(list[at] == 3);
+    }
+}

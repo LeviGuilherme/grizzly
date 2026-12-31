@@ -1,0 +1,37 @@
+// The program of Chapter 31, which `tests/boards.rs` runs in the emulator.
+// target: esp32s3
+import std.hardware;
+import std.target;
+import std.task;
+import std.text: Text;
+import std.time;
+import board;
+import output: Output;
+import screen: Screen;
+import uart: Uart;
+import uptime;
+
+void main() {
+    if (target.os == target.Os.None) {
+        board.init();
+        ref Uart serial = unsafe hardware.at(board.UART0);
+        serial.init(board.CLOCK_HZ, 115_200);
+        beat(&serial, u32.max);
+        while (true) {
+        }
+    } else {
+        Screen screen = {};
+        beat(&screen, 5);
+    }
+}
+
+void beat<O: Output>(ref O out, u32 count) {
+    Text<32> line = {};
+    for (seconds in 0..count) {
+        try uptime.describe(&line, seconds) else {
+            _ = line.set("?");
+        }
+        out.line(line);
+        task.sleep(time.s(1));
+    }
+}

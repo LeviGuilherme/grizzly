@@ -1,0 +1,57 @@
+// How late a sleep of the ESP32-S3 ends, by the timer of the chip, which in
+// the emulator follows the clock of the machine it runs on. Never early.
+//
+// GRIZZLY_BOARD_SUITE=1 grizzly run --target esp32s3 tests/boards/sleeps.grz
+import std.hardware;
+import std.io;
+import std.mem;
+import std.task;
+import std.time;
+
+const u32[4] PERIODS = { 5, 50, 100, 200 };
+const u32 TICKS = 16;
+
+struct Clock {
+    @at(0x04) hardware.Reg<u32> ask;
+    @at(0x44) hardware.Reg<u32> low;
+}
+
+void main() {
+    ref Clock clock = unsafe hardware.at(0x6002_3000);
+    u8[4096] space = {};
+    mem.Arena arena = mem.arena(&space);
+    task.Group group = task.group_in(arena);
+    Other sleeper = { .times = 12 };
+    group.start(sleeper);
+    for (period in PERIODS) {
+        u32 most = 0;
+        for (_ in 0..5) {
+            u32 start = now(&clock);
+            task.sleep(time.ms(period));
+            u32 slept = wrap(now(&clock) - start) / TICKS;
+            assert(slept >= period * 1000);
+            u32 late = slept - period * 1000;
+            if (late > most) {
+                most = late;
+            }
+        }
+        io.println("{period} ms: at most {most} us late");
+    }
+    group.join();
+}
+
+u32 now(ref Clock clock) {
+    clock.ask.write(1 << 30);
+    return clock.low.read();
+}
+
+// Another sleeper, so that the alarm changes hands.
+struct Other : task.Job {
+    u32 times;
+
+    void run(Self other) {
+        for (_ in 0..other.times) {
+            task.sleep(time.ms(77));
+        }
+    }
+}

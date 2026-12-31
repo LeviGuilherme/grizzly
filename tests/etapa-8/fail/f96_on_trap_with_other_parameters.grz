@@ -1,0 +1,10 @@
+// expect-error: E0205 @ 5
+// expect-errors: 1
+import std.trap;
+
+void on_trap(str text) {
+    trap.end();
+}
+
+void main() {
+}

@@ -628,6 +628,7 @@ pub(super) fn make_instance(
                 inner: false,
                 lender: None,
                 own_blocks: false,
+                form: Form::of(sd),
             });
             instance.sid = Some(sid);
         }

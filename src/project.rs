@@ -180,7 +180,7 @@ pub struct PackageOption {
 }
 
 /// The names that `import` already gives something else.
-pub const RESERVED: [&str; 2] = ["std", "options"];
+pub const RESERVED: [&str; 4] = ["std", "options", "esp32s3", "atmega328p"];
 
 /// A project file, read and checked.
 #[derive(Debug)]

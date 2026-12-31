@@ -76,7 +76,8 @@ enum Op {
     /// A call, with the names of the locks among its arguments.
     Call(usize, Vec<Option<Name>>, Span),
     /// The function given to `lock`, which runs while the locks are held.
-    Lock(Vec<(Name, Span)>, Option<usize>, Span),
+    /// `true` for a `Critical`, which waits for nobody.
+    Lock(Vec<(Name, Span)>, Option<usize>, Span, bool),
     Unseen(Span),
     /// A closure written here: what it does happens where it is called, and
     /// the pairs inside it have the names of this function.
@@ -92,6 +93,8 @@ pub struct Locks {
     homes: HashMap<usize, usize>,
     /// The program has a `Mutex`.
     used: bool,
+    /// The names of the ones that are a `Critical`.
+    critical: BTreeSet<(u32, u32, u32)>,
 }
 
 /// Whether a function is one of `std.sync` that runs another with what a
@@ -99,6 +102,15 @@ pub struct Locks {
 pub fn is_lock(sigs: &Sigs, f: usize) -> bool {
     let f = &sigs.fns[f];
     matches!(f.name.as_str(), "lock" | "lock_both") && sigs.modules[f.module].key == "std.sync"
+}
+
+/// Whether the function that locks is the one of a `Critical`, which turns
+/// the interrupts off (Chapter 30).
+pub fn is_critical(sigs: &Sigs, f: usize) -> bool {
+    let owner = sigs.fns[f].owner.as_ref();
+    owner
+        .and_then(|t| sigs.shared_type(t))
+        .is_some_and(|t| t.0 == "Critical")
 }
 
 impl Locks {
@@ -118,6 +130,15 @@ impl Locks {
                 (f, ops, behind)
             })
             .collect();
+        for op in ops.iter().flat_map(|(_, ops, _)| ops) {
+            if let Op::Lock(held, _, _, true) = op {
+                out.critical
+                    .extend(held.iter().filter_map(|(n, _)| match n {
+                        Name::At(at, ..) => Some(*at),
+                        _ => None,
+                    }));
+            }
+        }
         loop {
             let mut grew = false;
             for (f, ops, behind) in &ops {
@@ -182,8 +203,8 @@ impl Locks {
                 does.more_pairs(inner, &|n| given(n, args));
             }
             Op::Made(g) => does.more_pairs(of(g), &|n| given(n, &[])),
-            Op::Lock(held, work, at) => {
-                does.waits = true;
+            Op::Lock(held, work, at, critical) => {
+                does.waits |= !critical;
                 for (n, at) in held {
                     let taken = Taken { at: *at, by };
                     does.takes.entry(n.clone()).or_insert(taken);
@@ -218,8 +239,13 @@ impl Locks {
         }
         self.unseen(sigs, fns, &mut diags);
         let pairs = self.fns.values().flat_map(|d| &d.pairs);
+        // Who takes a `Critical` waits for nobody, so the order says nothing:
+        // only the same one twice is wrong.
+        let critical = |n: &Name| matches!(n, Name::At(at, ..) if self.critical.contains(at));
+        let known = |n: &Name| !matches!(n, Name::Any(_));
         let mut all: Vec<Pair> = pairs
             .map(|((a, b), t)| (a, b, *t))
+            .filter(|(a, b, _)| a == b || !known(a) || !known(b) || !critical(a) && !critical(b))
             .filter(|(a, b, _)| ![a, b].iter().any(|n| matches!(n, Name::Param(_))))
             .collect();
         // One after the other as they are in the program: the error is at the
@@ -239,7 +265,7 @@ impl Locks {
             }
             if a == b {
                 told.insert(key(t.at));
-                diags.push(twice(a, t.at));
+                diags.push(twice(a, t.at, critical(a)));
                 continue;
             }
             match path(&order, b, a) {
@@ -258,7 +284,7 @@ impl Locks {
         let mut told = BTreeMap::new();
         for f in fns.iter().filter(|f| !is_lock(sigs, f.id)) {
             for op in ops(sigs, f, true).0 {
-                let Op::Lock(held, work, at) = op else {
+                let Op::Lock(held, work, at, _) = op else {
                     continue;
                 };
                 let at = match work {
@@ -369,16 +395,23 @@ fn path<'a>(order: &[Pair<'a>], from: &Name, to: &Name) -> Option<Vec<Pair<'a>>>
     None
 }
 
-fn twice(lock: &Name, at: Span) -> Diagnostic {
+fn twice(lock: &Name, at: Span, critical: bool) -> Diagnostic {
     let n = lock.shown();
     let d = Diagnostic::new("E0511", at, format!("`{n}` is locked while `{n}` is held"));
     match lock.field() {
+        true if critical => d
+            .label("the value of another one, or the same one")
+            .note("two functions could change the same value at once")
+            .help("lock one after the other"),
         true => d
             .label("the lock of another value, or the same one")
             .note(format!(
                 "every value has its own `{n}`, and nothing says in which order two of them are taken"
             ))
             .help("take the two at once with `sync.lock_both`"),
+        false if critical => d
+            .label("two functions would change the same value at once")
+            .help("use the value that the closure around this one receives"),
         false => d
             .label("the task would wait for itself")
             .help("use the value that the closure around this one receives"),
@@ -541,7 +574,7 @@ fn ops(sigs: &Sigs, f: &TFn, locks: bool) -> (Vec<Op>, Behind) {
                     })
                     .collect();
                 if work.is_some() || known {
-                    out.push(Op::Lock(held, work, e.span));
+                    out.push(Op::Lock(held, work, e.span, is_critical(sigs, *g)));
                 }
                 return;
             }
@@ -567,6 +600,8 @@ fn ops(sigs: &Sigs, f: &TFn, locks: bool) -> (Vec<Op>, Behind) {
                 // What a task runs, it runs beside this function.
                 if *t == TaskFn::Start {
                     called.extend(crate::check::work_of(sigs, &args[1].ty));
+                } else if *t == TaskFn::Interrupt {
+                    called.extend(crate::check::handler_of(sigs, &args[1].ty));
                 }
             }
             _ => {}

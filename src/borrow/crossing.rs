@@ -120,7 +120,11 @@ impl Checker<'_> {
                     return Asks::Memory;
                 }
                 // What a lock protects changes in the task that has it.
-                let write = write || self.sigs.shared_type(ty).is_some_and(|t| t.0 == "Mutex");
+                let write = write
+                    || self
+                        .sigs
+                        .shared_type(ty)
+                        .is_some_and(|t| matches!(t.0, "Mutex" | "Critical"));
                 let std = crate::modules::is_std(&self.sigs.modules[info.module].key);
                 if info.own_blocks || std && !write && info.closure.is_none() {
                     return Asks::Nothing;

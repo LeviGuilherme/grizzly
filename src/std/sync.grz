@@ -5,11 +5,16 @@
 //! uses it, and the channel is over when the last one of a side is gone.
 
 import std.mem;
+import std.target;
+
+// What a channel and a lock keep has the size of the addresses of the target.
+const u32 CHANNEL = 12 * target.pointer_bits / 64;
+const u32 LOCK = (3 * target.pointer_bits + 63) / 64;
 
 /// A queue of up to `N` values between tasks. It stays where it was made
 /// while an end of it exists.
 pub struct Channel<T, usize N> : Zero, Drop {
-    u64[12] state;
+    u64[CHANNEL] state;
     T[N] data;
 
     /// An end that sends. There may be many.
@@ -130,7 +135,7 @@ pub Atomic<T> atomic<T>(T value) {
 /// A value of any type that one task at a time reaches, inside `lock`.
 pub struct Mutex<T> : Zero {
     @cell
-    u64[3] state;
+    u64[LOCK] state;
     @cell
     T value;
 
@@ -145,6 +150,27 @@ pub struct Mutex<T> : Zero {
 
 /// A lock with a value in it, which starts free.
 pub Mutex<T> mutex<T>(T value) {
+    return { .value = value };
+}
+
+/// A value of any type that tasks share with the handlers of interrupts,
+/// inside `lock` (Chapter 30). Only on a chip.
+pub struct Critical<T> : Zero {
+    @cell
+    T value;
+
+    /// Turns the interrupts off, runs the function with the value and turns
+    /// them on again. Nothing else runs in the meantime, so the function
+    /// cannot wait.
+    pub R lock<R, F: R fn(ref T)>(const ref Self critical, F work) {
+        u32 were = mem.critical_enter();
+        defer mem.critical_leave(were);
+        return work(&critical.value);
+    }
+}
+
+/// A `Critical` that starts with a value.
+pub Critical<T> critical<T>(T value) {
     return { .value = value };
 }
 

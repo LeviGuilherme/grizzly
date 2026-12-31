@@ -6,23 +6,23 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-### BUG-079: i64(-9223372036854775808.0) ends in the trap convert
-- **Severity**: low
+### BUG-083: The elements of a local slice do not conflict with a live reference to one of them
+- **Severity**: medium
 - **Epic**: EPIC-008
 - **Status**: open
-- **Found**: 2026-12-30, review of plan 038
+- **Found**: 2026-12-30, plan grizzly_chip_tasks
 - **Plan**: -
-- **Description**: The number is the smallest an i64 holds, and it is exact in an f64, so the conversion should give it. The test in src/rt/grz_rt.h is v > MIN - 1.0, and for 64 bits MIN - 1.0 is MIN again. The same for isize, and for i32 from an f32 to check. src/evaluate/numbers.rs (from_float) follows the runtime and changes with it.
+- **Description**: u8[] part = &data[0..3]; ref u8 one = &part[0]; part[0] = 9; one += 1; compiles, and the same over the array itself is E0501. The place of an element of a slice that is a variable is followed as a use of the variable, not as a part of what it names. BUG-082 fixed it for a slice that is a parameter. No memory is reached out of its place: what is lost is that a value has one writer at a time inside a function.
+
+### BUG-084: The end of the stack of main has no message in a program without tasks
+- **Severity**: medium
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-30, review of plan grizzly_chip_tasks
+- **Plan**: -
+- **Description**: Chapter 26 says that a recursion of main with no end stops at the trap stack. It does in a program that starts a task or opens a channel, whose scheduler handles the fault. In any other program the operating system stops it at the guard of the stack: the program ends by a signal with nothing written, and grizzly run gives 101 with no message. No memory is written out of the stack. Not of plan 039: `dev` before it does the same. The same for one function whose own values are too large for any stack, such as a list of gigabytes: the compiler says nothing and the program ends the same way.
 
 ## Features
-
-### FEAT-041: unsafe and std.hardware
-- **Priority**: medium
-- **Epic**: EPIC-008
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: unsafe and std.hardware.
 
 ### FEAT-042: import c, .bind.toml and @export
 - **Priority**: medium
@@ -93,13 +93,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-10
 - **Plan**: -
 - **Description**: The release has builds only for x86_64-linux (glibc), aarch64-macos and x86_64-windows; install.sh sends every other system to cargo install. Found with FEAT-051.
-
-### FEAT-060: Trap handler: on_trap and std.trap
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-14, Plan 2 of stage 3 (FR-023)
-- **Plan**: -
-- **Description**: A program installs a handler that runs before a trap ends it (on_trap, std.trap), and grizzly check --traps lists where a program can trap; Chapter 12 describes both and its examples are extracted from this release on The listing of check --traps is brought forward by FEAT-091 (v0.5.0).
 
 ### FEAT-061: Compiler modules translated to Grizzly in phase order
 - **Priority**: medium
@@ -535,13 +528,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Weak point of the v0.4.0 evaluation (peak memory): probe peaks at 1616 KB against 1488 KB for C, because grz_start gives standard input a 64 KiB buffer at start even in a program that reads little. Proposal: create the buffer on the first read, or a smaller one when the input is a terminal.
 
-### IMP-045: The ESP32-S3 and the Arduino Uno run in QEMU in the integration round
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-19, ADR-0030
-- **Plan**: -
-- **Description**: The programs of the hardware stage (uart-driver, heartbeat) run on simulated boards in a workflow, so the round needs no real board: QEMU's Arduino Uno machine and Espressif's QEMU for the ESP32-S3, after checking what each one simulates. A real board is used only when the owner offers it. ADR-0030.
-
 ### IMP-048: Public study of agent-written programs in Grizzly, C and Rust
 - **Priority**: medium
 - **Status**: open
@@ -702,6 +688,22 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-30
 - **Plan**: -
 - **Description**: Measured on 2026-12-29 on counter_server (one task reads and parses 1 000 000 commands and sends them through a channel of 8 places to main, which keeps a map and answers). After IMP-108 and IMP-109 it ties Blood on an Intel Xeon 8573C (0.188 s against 0.190 s) and is behind it on an AMD EPYC 9V45 (0.140 s against 0.112 s); Go takes 0.263 s and 0.174 s. Samples on an Intel Xeon: 20% in the select of main, 11% in the reader, 7% in the hash of the name, 13% in writing each line. Taking the lock of the output away gives at most 4% (fwrite_unlocked in a scratch copy: 0.280 s to 0.269 s). Read in Blood's source, not measured: its reader runs in a fork of its pool of threads, beside main, so reading and parsing happen while main stores and answers; in Grizzly the two tasks stay on one thread, which is what puts sensor_pipeline ahead of Blood (IMP-108). To close the difference the scheduler would let a task that produces and one that consumes run on two threads when each has work of its own between two messages, without calling a thread at each message; that changes when a thread is called and is the owner's to decide. Smaller and sure: the pass of a select that finds a value and the lock of the output, 5% to 8% together. Not started. Tried on 2026-12-30 in a scratch runtime (branch test/prototype-pair-apart, to measure only): a thread that looks for work takes the only task in the queue or in the slot of another, a task made ready always calls a thread, and a task with nothing else to run on its thread looks at its channels again for a while before it leaves. On a hosted Intel Xeon 6975P-C, 10 runs, against dev on the same processor: task_idle 2.72 s against 0.67 s, task_ping 0.30 s to 0.32 s against 0.25 s, task_start the same, task_workers 0.285 s against 0.297 s; counter_server 0.428 s where Blood takes 0.146 s and Go 0.216 s, and sensor_pipeline 1.537 s where Go takes 0.572 s. Here, on an Intel Xeon of 4 processors, counter_server apart takes 0.173 s to 0.217 s against 0.185 s together, with twice the processor time, and sensor_pipeline 1.40 s against 0.39 s. Each message between two threads moves the lock and the places of the channel from one processor to the other, which costs more than the work between two messages in these programs. The difference to Blood is not on every processor: on dev of the same day counter_server takes 0.202 s against 0.268 s of Blood on an AMD EPYC 7763 and 0.134 s against 0.105 s on an AMD EPYC 9V45. Putting the pair on two threads is not the way; what is left to try is the smaller part named above.
+
+### IMP-124: Tasks on the two processors of the ESP32-S3
+- **Priority**: low
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-30, plan grizzly_chip_tasks
+- **Plan**: -
+- **Description**: The scheduler of the chips (ADR-0072) uses one processor, and the second one of the ESP32-S3 stays stopped. The rules of Chapter 26 already hold for two. It needs a start of the second processor, a lock between processors in place of turning the interrupts off, in every channel, mutex, group and list of the scheduler, a way to wake it, and handlers that say on which one they run. Chapter 30 says that the package does not have it yet.
+
+### IMP-125: Deep sleep on the chips
+- **Priority**: low
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-30, plan grizzly_chip_tasks
+- **Plan**: -
+- **Description**: Chapter 30 says that the packages of the two chips do not have the deep sleep, which turns clocks and peripherals off and takes long to wake: power-down and its modes on the ATmega328P, light sleep and deep sleep on the ESP32-S3. It is a function of the module of each chip, with what wakes it as a parameter. The emulators do not measure it, so it needs a board.
 
 ## Adjustments
 
@@ -2855,6 +2857,15 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Closed**: 2026-12-30, perf/replace-one-search: room, change in src/std/text.grz
 - **Description**: Part of what is left of text_parts against C (IMP-104, measured by parts on 2026-12-30): set and replace cost 0.101 s against 0.057 s in C over the walk of the lines. replace on a Text of a fixed size searched the text twice, once in growth to know the size and once in change, and a text without the word was searched twice too. Now room takes the most the text can grow when that fits in the capacity, with no search; change looks for the first word before it moves the text, returns at once when there is none, and does not look for that one again. What replace promises does not change: a result that does not fit is Full with nothing changed.
 
+### BUG-085: The editor does not offer a function declared after an unfinished one-line function
+- **Severity**: low
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-30, 2026-12-30, integration round 1 of v0.8.0
+- **Plan**: -
+- **Closed**: 2026-12-30, feat/039-chip-tasks
+- **Description**: In void f() { g( with the rest of the line not written yet, the declaration after it was read as part of the block of f, and the completion did not offer its name. The server closes what the line opened when the next line is outside it. Held by the case etapa-8/test/t01 in tests/editor.rs and by a unit test of the closers.
+
 ### IMP-121: The record of a task that ended serves the next one
 - **Priority**: medium
 - **Epic**: EPIC-007
@@ -2880,3 +2891,64 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-30, this pull request
 - **Description**: Found by the owner on 2026-12-30: in VS Code, the is of while (bytes.pop() is some value) was almost white, like + and ==, next to a blue some. The TextMate grammar gave it the scope keyword.operator.word, which the themes of VS Code color as a symbol. It now has keyword.operator.expression.is, of the family C# uses for its is, which Dark+ and Light+ color blue, as the book already did.
+
+### FEAT-041: unsafe and std.hardware
+- **Priority**: medium
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_chip_tasks
+- **Closed**: 2026-12-30, plan grizzly_chip_tasks
+- **Description**: unsafe and std.hardware.
+
+### FEAT-060: Trap handler: on_trap and std.trap
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-14, Plan 2 of stage 3 (FR-023)
+- **Plan**: grizzly_chip_tasks
+- **Closed**: 2026-12-30, plan grizzly_chip_tasks
+- **Description**: A program installs a handler that runs before a trap ends it (on_trap, std.trap), and grizzly check --traps lists where a program can trap; Chapter 12 describes both and its examples are extracted from this release on The listing of check --traps is brought forward by FEAT-091 (v0.5.0).
+
+### IMP-045: The ESP32-S3 and the Arduino Uno run in QEMU in the integration round
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-19, ADR-0030
+- **Plan**: grizzly_chip_tasks
+- **Closed**: 2026-12-30, plan grizzly_chip_tasks
+- **Description**: The programs of the hardware stage (uart-driver, heartbeat) run on simulated boards in a workflow, so the round needs no real board: QEMU's Arduino Uno machine and Espressif's QEMU for the ESP32-S3, after checking what each one simulates. A real board is used only when the owner offers it. ADR-0030.
+
+### BUG-079: i64(-9223372036854775808.0) ends in the trap convert
+- **Severity**: low
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-30, review of plan 038
+- **Plan**: grizzly_chip_tasks
+- **Closed**: 2026-12-30, plan grizzly_chip_tasks
+- **Description**: The number is the smallest an i64 holds, and it is exact in an f64, so the conversion should give it. The test in src/rt/grz_rt.h is v > MIN - 1.0, and for 64 bits MIN - 1.0 is MIN again. The same for isize, and for i32 from an f32 to check. src/evaluate/numbers.rs (from_float) follows the runtime and changes with it.
+
+### BUG-086: A method called on the reference that a function returns changes a copy
+- **Severity**: high
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-30, plan 039, the reference field of a handler
+- **Plan**: grizzly_chip_tasks
+- **Closed**: 2026-12-30, plan grizzly_chip_tasks
+- **Description**: With ref C same(ref C c), same(&c).add(3) leaves c as it was, with no error, since references as results exist (v0.5.0). The emitter did not take what a returned reference points to as a place, so it copied the value and changed the copy.
+
+### BUG-081: A buffer lent through a struct that a function returns can still be read
+- **Severity**: high
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-30, plan 039, the loan of a buffer to the hardware
+- **Plan**: grizzly_chip_tasks
+- **Closed**: 2026-12-30, plan grizzly_chip_tasks
+- **Description**: With Loan s = lend(&buffer), where Loan is a ref struct with a field u8[], reading buffer[0] while s is still used gives no error, against Chapter 6: the borrow checker took only a slice or a reference as a result that writes, and not a struct with one inside.
+
+### BUG-082: The elements of a slice parameter change while a reference to them is in use
+- **Severity**: high
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-30, plan 039, the loan of a buffer to the hardware
+- **Plan**: grizzly_chip_tasks
+- **Closed**: 2026-12-30, plan grizzly_chip_tasks
+- **Description**: Inside a function that receives ref u8[] xs, a view taken from xs did not stop xs[0] = 1, reading xs[0], or giving xs to another function, against Chapter 6; only a value that ends was checked. The same through an array was E0501. Two parts taken directly with &xs[a..b] from a local slice that is itself a view stay as they are.

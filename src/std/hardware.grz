@@ -3,6 +3,7 @@
 //! Only for a target with no operating system.
 
 import std.mem;
+import std.time;
 
 /// A register that is read and written. Every call is one access to the
 /// hardware, in the order of the program. `T` is `u8`, `u16` or `u32`.
@@ -37,4 +38,77 @@ pub struct ReadReg<T> {
 /// nothing else in the program asks for the same address.
 pub unsafe ref T at<T>(usize address) {
     return mem.at_address(address);
+}
+
+/// What the hardware did not do.
+pub enum Error {
+    /// The limit of time passed.
+    Timeout,
+}
+
+/// Waits until `condition` is `true`, and gives `false` when `limit` passes
+/// before it. The other tasks run in the meantime.
+pub bool wait_until<F: bool fn()>(F condition, time.Duration limit) {
+    u64 from = mem.task_now();
+    u64 pause = 1_000;
+    while (!condition()) {
+        u64 now = mem.task_now();
+        if (now - from >= limit.ns) {
+            // The time may have passed with another task.
+            return condition();
+        }
+        u64 left = limit.ns - (now - from);
+        if (left < pause) {
+            pause = left;
+        }
+        mem.task_sleep(now, pause);
+        if (pause < 500_000) {
+            pause *= 2;
+        }
+    }
+    return true;
+}
+
+/// What the driver of a controller answers about a transfer, which reads or
+/// writes the memory with no help of the processor.
+pub interface Transfer {
+    /// Whether it ended.
+    bool done(ref Self transfer);
+    /// How many bytes arrived in the memory.
+    usize count(ref Self transfer);
+    /// Tells the controller to stop, and returns only when it has stopped.
+    void stop(ref Self transfer);
+}
+
+/// A buffer lent to the hardware. While it exists nobody else reads the
+/// buffer or changes it, and it must reach `wait` or `cancel`.
+pub ref struct Loan : Linear {
+    u8[] buffer;
+    ref dyn Transfer transfer;
+
+    /// Waits for the end of the transfer, and gives how many bytes arrived.
+    /// When `limit` passes before it, cancels.
+    pub usize!Error wait(Self loan, time.Duration limit) {
+        if (!wait_until(() => loan.transfer.done(), limit)) {
+            loan.cancel();
+            return Error.Timeout;
+        }
+        usize count = loan.transfer.count();
+        mem.hardware_fence();
+        return count;
+    }
+
+    /// Tells the hardware to stop, and returns when it has stopped.
+    pub void cancel(Self loan) {
+        loan.transfer.stop();
+        mem.hardware_fence();
+    }
+}
+
+/// Lends `buffer` to a transfer that has started.
+///
+/// Who calls it signs that `stop` stops the controller, and that after `done`
+/// it no longer touches the buffer.
+pub unsafe Loan lend(ref u8[] buffer, ref dyn Transfer transfer) {
+    return { .buffer = buffer, .transfer = &transfer };
 }

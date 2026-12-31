@@ -1,0 +1,35 @@
+import std.hardware: Reg;
+
+struct System {
+    @at(0x18) Reg<u32> clock_enable;
+}
+
+struct PinMux {
+    @at(0xB0) Reg<u32> pin_43;
+    @at(0xB4) Reg<u32> pin_44;
+}
+
+const u8 UART0_CLOCK = 2;
+const u8 PIN_FUNCTION = 12;
+const u8 PIN_INPUT = 9;
+
+pub const usize UART0 = 0x6000_0000;
+pub const u32 CLOCK_HZ = 40_000_000;
+
+pub void init() {
+    ref System system = unsafe hardware.at(0x600C_0000);
+    ref PinMux mux = unsafe hardware.at(0x6000_9000);
+
+    u32 enable = system.clock_enable.read();
+    enable = enable.with_bit(UART0_CLOCK, true);
+    system.clock_enable.write(enable);
+
+    u32 tx = mux.pin_43.read();
+    tx = tx.with_field(PIN_FUNCTION, 3, 0);
+    mux.pin_43.write(tx);
+
+    u32 rx = mux.pin_44.read();
+    rx = rx.with_field(PIN_FUNCTION, 3, 0);
+    rx = rx.with_bit(PIN_INPUT, true);
+    mux.pin_44.write(rx);
+}

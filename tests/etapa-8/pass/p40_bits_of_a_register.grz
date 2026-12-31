@@ -1,0 +1,77 @@
+// The bits of a register, with names, in a place of the memory that the
+// program does not use.
+// target: esp32s3
+// expect-stdout:
+// 5 1023 0 3ff0005
+// 101 true true
+// 15 true 2 27
+import std.hardware: ReadReg, Reg;
+import std.io;
+
+@as(u32)
+struct Status {
+    @bits(0, 10) u16 rx_count;
+    @bits(16, 10) u16 tx_count;
+    @bits(30, 2) u8 rest;
+}
+
+@as(u16)
+struct Interrupts {
+    @bits(0, 1) bool rx_full;
+    @bits(8, 1) bool rx_timeout;
+}
+
+enum Side {
+    Left,
+    Right,
+    Both,
+    Neither,
+}
+
+@as(u8)
+struct Small {
+    @bits(2, 2) Side side;
+    @bits(4, 4) u8 level;
+}
+
+struct Port {
+    @at(0x00) Reg<Status> status;
+    @at(0x04) Reg<Interrupts> enable;
+    @at(0x06) Reg<Small> small;
+}
+
+struct Seen {
+    @at(0x00) ReadReg<u32> status;
+    @at(0x04) ReadReg<u16> enable;
+    @at(0x06) ReadReg<u8> small;
+}
+
+void main() {
+    ref Port port = unsafe hardware.at(0x3FCD_0000);
+    ref Seen seen = unsafe hardware.at(0x3FCD_0000 + usize(zero()));
+    port.status.write({ .rx_count = 5, .tx_count = 1023 });
+    Status now = port.status.read();
+    io.println("{} {} {} {:x}", now.rx_count, now.tx_count, now.rest, seen.status.read());
+
+    port.enable.write({ .rx_full = true, .rx_timeout = true });
+    bool full = port.enable.read().rx_full;
+    io.println("{:x} {} {}", seen.enable.read(), full, port.enable.read().rx_timeout);
+
+    port.small.write({ .side = Side.Right, .level = 15 });
+    Small small = port.small.read();
+    bool right = small.side == Side.Right;
+    small.side = Side.Both;
+    small.level = 1;
+    port.small.write(small);
+    small.level = 2;
+    io.println("{} {} {} {}", 15, right, small.level, seen.small.read() + 3);
+}
+
+// What the compiler does not know: the address is not a constant.
+u32 zero() {
+    u32 n = 1;
+    while (n > 0) {
+        n -= 1;
+    }
+    return n;
+}

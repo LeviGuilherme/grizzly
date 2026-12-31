@@ -1,0 +1,52 @@
+// While the hardware may touch a buffer, nobody else does, and it must be
+// told to end.
+// target: esp32s3
+// expect-errors: 4
+// expect-error: E0501 @ 16
+// expect-error: E0501 @ 23
+// expect-error: E0501 @ 33
+// expect-error: E0510 @ 39
+import esp32s3: Dma;
+import std.hardware;
+import std.time;
+
+u8!hardware.Error first_byte(ref Dma dma, const u8[] from) {
+    u8[512] buffer = {};
+    hardware.Loan loan = dma.copy(from, &buffer);
+    u8 first = buffer[0];
+    _ = try loan.wait(time.ms(100));
+    return first;
+}
+
+void source(ref Dma dma, ref u8[] from, ref u8[] to) {
+    hardware.Loan loan = dma.copy(from, &to);
+    from[0] = 1;
+    loan.cancel();
+    from[0] = 2;
+}
+
+// One transfer at a time.
+void twice(ref Dma dma, const u8[] from) {
+    u8[8] one = {};
+    u8[8] two = {};
+    hardware.Loan first = dma.copy(from, &one);
+    hardware.Loan second = dma.copy(from, &two);
+    first.cancel();
+    second.cancel();
+}
+
+void forgotten(ref Dma dma, const u8[] from, ref u8[] to) {
+    hardware.Loan loan = dma.copy(from, &to);
+}
+
+void main() {
+    ref Dma dma = unsafe hardware.at(esp32s3.DMA);
+    u8[8] from = {};
+    u8[8] to = {};
+    _ = first_byte(&dma, from);
+    source(&dma, &from, &to);
+    twice(&dma, from);
+    forgotten(&dma, from, &to);
+    while (true) {
+    }
+}

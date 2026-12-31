@@ -950,7 +950,7 @@ fn fact_root(f: &Fact) -> LocalId {
 fn exits(stmts: &[TStmt]) -> bool {
     match stmts.last() {
         Some(TStmt::Return(..) | TStmt::Break(_) | TStmt::Continue(_)) => true,
-        Some(TStmt::Expr(e, _)) => matches!(e.kind, TExprKind::Panic(_)),
+        Some(TStmt::Expr(e, _)) => e.ends_program(),
         Some(TStmt::Block(b, _)) => exits(b),
         Some(TStmt::If(_, t, e, _)) => exits(t) && exits(e),
         _ => false,

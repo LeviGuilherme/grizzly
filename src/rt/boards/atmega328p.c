@@ -16,11 +16,27 @@ __asm__(".section .vectors,\"ax\",@progbits\n"
         ".global grz_start\n"
         "grz_start:\n"
         "    jmp 1f\n"
+#if defined(GRZ_VECTORS)
+        GRZ_VECTORS
+#else
         "    .rept 25\n"
+#if defined(GRZ_TASKS)
+        "    call grz_vector\n"
+#else
         "    jmp 2f\n"
+#endif
         "    .endr\n"
+#endif
         "1:  clr r1\n"
         "    out 0x3f, r1\n"
+#if defined(GRZ_WATCH)
+        /* After the watchdog starts the chip again it counts 16 ms. */
+        "    wdr\n"
+        "    out 0x34, r1\n"
+        "    ldi r16, 0x18\n"
+        "    sts 0x60, r16\n"
+        "    sts 0x60, r1\n"
+#endif
         "    ldi r28, lo8(grz_stack_top - 1)\n"
         "    ldi r29, hi8(grz_stack_top - 1)\n"
         "    out 0x3e, r29\n"
@@ -46,8 +62,26 @@ __asm__(".section .vectors,\"ax\",@progbits\n"
         "2:  reti\n"
         ".text\n");
 
+#if defined(GRZ_ON_TRAP)
+/* The number of the end after `on_trap`, and whether that runs. The first
+ * number stays: the emulator looks only now and then. */
+volatile uint16_t grz_board_then;
+static bool grz_trapped;
+#endif
 _Noreturn void grz_board_stop(unsigned n) {
     __asm__ volatile("cli");
+#if defined(GRZ_ON_TRAP)
+    /* The first trap: the numbers below are of an end. */
+    if (!grz_trapped && n >= 0x1000) {
+        grz_trapped = true;
+        grz_board_state = (uint16_t)n;
+        __asm__ volatile("ldi r28, lo8(grz_stack_top - 1)\n    ldi r29, hi8(grz_stack_top - 1)\n"
+                         "    out 0x3e, r29\n    out 0x3d, r28\n    clr r1\n    jmp grz_on_trap");
+        __builtin_unreachable();
+    }
+    if (grz_trapped) grz_board_then = (uint16_t)n;
+    else
+#endif
     grz_board_state = (uint16_t)n;
     for (;;) __asm__ volatile("sleep");
 }

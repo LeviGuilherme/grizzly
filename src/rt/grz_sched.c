@@ -356,6 +356,7 @@ struct grz_failed {
 };
 #endif
 
+#define GRZ_LINE _Alignas(64)
 typedef struct grz_queue {
     grz_lock_t lock;
     atomic_size_t len;
@@ -392,13 +393,15 @@ typedef struct grz_worker {
 
 static grz_worker_t *grz_workers[GRZ_THREADS];
 static atomic_int grz_threads; /* how many of them there are */
-static atomic_int grz_active;  /* the ones that look for or run a task, and did not lend their place */
+/* The next three change all the time and every thread reads them. Each starts a
+ * line of the cache, so what else is in the program changes nothing. */
+static GRZ_LINE atomic_int grz_active; /* the ones that look for or run a task, and did not lend their place */
 /* The ones of `grz_active` that look for something to do before they rest. */
-static atomic_int grz_searching;
+static GRZ_LINE atomic_int grz_searching;
 static int grz_procs;
-static grz_queue_t grz_shared[3]; /* Low, Normal and High */
+static GRZ_LINE grz_queue_t grz_shared[3]; /* Low, Normal and High */
 
-static grz_mutex_t grz_rest = GRZ_MUTEX; /* for what follows, until `grz_passing` */
+static GRZ_LINE grz_mutex_t grz_rest = GRZ_MUTEX; /* for what follows, until `grz_passing` */
 static grz_cond_t grz_watch = GRZ_COND;
 static grz_worker_t *grz_resting, *grz_keeper; /* the keeper waits for the next time */
 static int grz_idle;
@@ -437,8 +440,56 @@ static GRZ_APART grz_worker_t *grz_me(void) {
 
 /* Two tasks may trap at once: one is told at a time. */
 static atomic_bool grz_told;
+
+/* The program has an `on_trap` (Chapter 12), which runs with the others
+ * stopped: each at the next time it would wait, or leave the thread. */
+#if defined(GRZ_ON_TRAP)
+extern const char *grz_trap_kind, *grz_trap_file;
+extern int grz_trap_line;
+_Noreturn void grz_on_trap(void);
+static atomic_bool grz_ending;
+static _Thread_local bool grz_ends_here; /* this thread runs it */
+static bool grz_no_stack;                /* the trap is the end of a stack */
+static grz_sched_t grz_last;             /* the task that it is */
+
+static _Noreturn void grz_halt(void) {
+    for (;;) {
+#if defined(_WIN32)
+        Sleep(1000);
+#else
+        pause();
+#endif
+    }
+}
+static inline void grz_stop_here(void) {
+    if (atomic_load_explicit(&grz_ending, memory_order_relaxed)) grz_halt();
+}
+void grz_sched_alone(void *own) {
+    static grz_worker_t last;
+    if (!grz_this_worker) grz_this_worker = &last;
+    grz_last.own = own;
+    grz_this_worker->task = &grz_last;
+}
+static void grz_after_trap(void *unused) {
+    (void)unused;
+    grz_on_trap();
+}
+#else
+#define grz_stop_here() ((void)0)
+#endif
+
 void grz_sched_last_words(void) {
-    while (atomic_exchange(&grz_told, true)) grz_pause();
+#if defined(GRZ_ON_TRAP)
+    /* A trap of `on_trap` itself. */
+    if (grz_ends_here) {
+        fflush(stdout);
+        return;
+    }
+#endif
+    while (atomic_exchange(&grz_told, true)) {
+        grz_stop_here();
+        grz_pause();
+    }
     fflush(stdout);
 }
 
@@ -451,6 +502,26 @@ static _Noreturn void grz_sched_exit(void) {
 #endif
     /* Not `exit`: other tasks go on until the end, and may hold a file. */
     _Exit(101);
+}
+_Noreturn void grz_sched_over(void) {
+    fflush(stdout);
+    grz_sched_exit();
+}
+
+/* The end of the program after the message of a trap. */
+static _Noreturn void grz_sched_end(const char *kind, const char *file, int line) {
+#if defined(GRZ_ON_TRAP)
+    if (!grz_ends_here && !grz_no_stack) {
+        fflush(stderr);
+        grz_trap_kind = kind, grz_trap_file = file, grz_trap_line = line;
+        grz_ends_here = true;
+        atomic_store(&grz_ending, true);
+        GRZ_OUTSIDE(grz_after_trap, NULL);
+    }
+#else
+    (void)kind, (void)file, (void)line;
+#endif
+    grz_sched_exit();
 }
 
 #if defined(GRZ_SUPERVISED)
@@ -482,8 +553,12 @@ _Noreturn void grz_sched_told(void) {
         atomic_store(&grz_told, false);
         grz_fail(t, f.kind, f.file, f.line);
     }
-#endif
+    grz_sched_end(f.kind, f.file, f.line);
+#elif defined(GRZ_ON_TRAP)
+    grz_sched_end(grz_trap_kind, grz_trap_file, grz_trap_line);
+#else
     grz_sched_exit();
+#endif
 }
 
 typedef struct grz_trap_words {
@@ -495,7 +570,7 @@ static void grz_trap_say(void *p) {
     grz_trap_words_t *t = p;
     grz_sched_last_words();
     fprintf(stderr, "trap: %s at %s:%d\n", t->kind, t->file, t->line);
-    if (!t->goes_on) grz_sched_exit();
+    if (!t->goes_on) grz_sched_end(t->kind, t->file, t->line);
     fflush(stderr);
     atomic_store(&grz_told, false);
 }
@@ -1138,7 +1213,7 @@ static _Noreturn void grz_deadlock(void) {
     fprintf(stderr, "  main: waiting in %s\n", m->why);
     int n = grz_tasks_wait(m, 0);
     if (n > 20) fprintf(stderr, "  and %d more\n", n - 20);
-    grz_sched_exit();
+    grz_sched_end("deadlock", m->wait_file, m->wait_line);
 }
 
 /* ---- a group that is stuck while others run ---- */
@@ -1349,7 +1424,7 @@ static _Noreturn void grz_group_deadlock(const grz_group_t *g) {
     grz_task_waits(o);
     int n = grz_group_waits(g, 0);
     if (n > 20) fprintf(stderr, "  and %d more\n", n - 20);
-    grz_sched_exit();
+    grz_sched_end("deadlock", joins ? o->wait_file : g->file, joins ? o->wait_line : g->line);
 }
 
 static void grz_look(void) {
@@ -1507,6 +1582,7 @@ static _Noreturn void grz_schedule(void) {
         if (!t->stack && t != &grz_main && !grz_make(&t->context, &t->stack)) {
             grz_sched_trap("stack", t->file, t->line);
         }
+        grz_stop_here();
         w->task = t;
         atomic_fetch_add(&w->turn, 1);
         grz_go(&w->context, &t->context, false);
@@ -1574,6 +1650,10 @@ static LONG CALLBACK grz_fault(EXCEPTION_POINTERS *e) {
     if (e->ExceptionRecord->ExceptionCode != EXCEPTION_STACK_OVERFLOW) return EXCEPTION_CONTINUE_SEARCH;
     grz_sched_t *t = grz_me() ? grz_me()->task : NULL;
     if (!t) return EXCEPTION_CONTINUE_SEARCH;
+#if defined(GRZ_ON_TRAP)
+    if (grz_ends_here) grz_sched_exit();
+    grz_no_stack = true;
+#endif
     grz_sched_trap("stack", t->file, t->line);
 }
 static void grz_thread_ready(void) { grz_stack_room(); }
@@ -1589,6 +1669,10 @@ static void grz_fault(int signal, siginfo_t *info, void *context) {
     bool ended = false;
     if (t == &grz_main) ended = at < grz_main_top && (size_t)(grz_main_top - at) < grz_main_size + ((size_t)1 << 20);
     else if (t) ended = at >= t->stack - GRZ_GUARD && at < t->stack;
+#if defined(GRZ_ON_TRAP)
+    if (grz_ends_here) grz_sched_exit();
+    if (ended) grz_no_stack = true;
+#endif
     if (ended) grz_sched_trap("stack", t->file, t->line);
     /* Any other fault is what it was. */
     struct sigaction usual;

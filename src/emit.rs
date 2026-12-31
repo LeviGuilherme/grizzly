@@ -12,6 +12,7 @@ mod expressions;
 mod flash;
 mod header;
 mod indirect;
+mod interrupts;
 mod maps;
 mod names;
 mod statements;
@@ -34,7 +35,7 @@ use crate::temps;
 use crate::types::{FloatTy, FnTy, IntTy, RangeId, StructId, Ty};
 
 use alive::*;
-pub use board::{is_small, BOARD, BOARD_MAIN, BOARD_MEMORY, KINDS, TRAPS};
+pub use board::{is_small, BOARD, BOARD_MAIN, BOARD_MEMORY, BOARD_TRAP, KINDS, TRAPS};
 use ends::*;
 use expressions::*;
 use header::*;
@@ -42,7 +43,7 @@ use indirect::*;
 pub use names::*;
 use statements::*;
 use tasks::*;
-pub use tasks::{sizes_file, Stacks, Task, NEED, SIZES, TASK_RUNTIME};
+pub use tasks::{sizes_file, Stacks, Task, NEED, ROOM, SIZES, TASK_RUNTIME};
 use values::*;
 
 pub const RUNTIME: &str = include_str!("rt/grz_rt.h");
@@ -97,20 +98,35 @@ pub fn emit_program(
     sources: &SourceMap,
     tests: bool,
 ) -> (Vec<CFile>, Stacks) {
-    let packed = crate::depth::packed(sigs, fns);
-    let live = crate::depth::supervised(sigs, fns);
-    let depth = match uses_tasks(sigs) {
+    let board = crate::target::current().is_board();
+    let mut depth = match board || uses_tasks(sigs) {
         true => Depth::find(sigs, fns),
         false => Depth::default(),
     };
+    if board {
+        sigs.chip.set(chip_uses(sigs, fns, &depth));
+        if !uses_tasks(sigs) {
+            depth = Depth::default();
+        }
+    } else {
+        sigs.chip.set(crate::sigs::ChipUses {
+            traps: sigs.on_trap().is_some() && !tests,
+            ..Default::default()
+        });
+    }
+    let packed = match board {
+        true => uses_tasks(sigs),
+        false => crate::depth::packed(sigs, fns),
+    };
+    let live = crate::depth::supervised(sigs, fns);
     let mut files = vec![CFile {
         name: "grz_rt.h".into(),
         text: RUNTIME.to_string(),
     }];
     let target = crate::target::current();
-    files.extend(board::files(target));
-    if uses_tasks(sigs) {
-        files.extend(runtime_files(packed, live));
+    files.extend(board::files(target, sigs.chip.get(), &sigs.direct.borrow()));
+    if uses_tasks(sigs) && !target.is_board() {
+        files.extend(runtime_files(packed, live, sigs.chip.get().traps));
     }
     if uses_process(sigs) {
         let texts = [("grz_exe.h", EXE_HEADER), (PROGRAM_FILE, EXE_SOURCE)];
@@ -202,7 +218,9 @@ pub fn emit_program(
         // in the generated file and not on a line of the Grizzly source.
         if mi == sigs.entry && (tests || sigs.main_fn.is_some()) {
             // With tasks, the others belong to each task.
-            let own = if uses_tasks(sigs) {
+            let own = if uses_tasks(sigs) && target.is_board() {
+                ""
+            } else if uses_tasks(sigs) {
                 "atomic_bool grz_out_pending = false;\n"
             } else {
                 "bool grz_out_pending = false;\ngrz_sink_t *grz_sink = NULL;\ngrz_site_t grz_site;\n#ifdef GRZ_ERROR_PATH\ngrz_err_place grz_err_ring[GRZ_ERR_RING];\nunsigned grz_err_count;\n#endif\n"
@@ -211,8 +229,9 @@ pub fn emit_program(
                 text,
                 "\n{own}uint64_t grz_key[2] = GRZ_KEY;\n#ifdef GRZ_CONSOLE\ngrz_console_t grz_console;\n#endif\n"
             );
+            text += &on_trap(sigs, tests);
             if target.is_board() {
-                text += &board_main(sigs, &ends);
+                text += &board_main(sigs, sources, &ends);
             } else {
                 text += &gdb_script();
             }
@@ -305,10 +324,70 @@ pub fn emit_program(
     (files, stacks)
 }
 
+/// What the runtime calls after the message of a trap: `on_trap` of the
+/// program with the trap (Chapter 12), when there is one.
+fn on_trap(sigs: &Sigs, tests: bool) -> String {
+    let Some(f) = sigs.on_trap().filter(|_| !tests) else {
+        return String::new();
+    };
+    let (small, board) = {
+        let target = crate::target::current();
+        (is_small(target), target.is_board())
+    };
+    let f = &sigs.fns[f];
+    let info = c_type(sigs, &f.params[0].ty);
+    let mut own = "    grz_sink = NULL;\n".to_string();
+    if uses_tasks(sigs) {
+        own = "    static grz_own_t own;\n    grz_sched_alone(&own);\n".into();
+    }
+    let mut text = String::from("\n");
+    if !board {
+        text += "const char *grz_trap_kind, *grz_trap_file;\nint grz_trap_line;\n";
+        own.insert_str(
+            0,
+            "    static bool again;\n    if (again) grz_trap_over();\n    again = true;\n",
+        );
+    }
+    let given = match small {
+        true => "    info.number = grz_board_state;\n    info.kind = (uint8_t)((info.number >> 12) - 1);\n".to_string(),
+        false => {
+            let names: Vec<String> = kinds_of_trap(sigs)
+                .iter()
+                .map(|k| format!("\"{k}\""))
+                .collect();
+            format!(
+                "    static const char *const kinds[] = {{{}}};\n    \
+                 for (unsigned k = 0; k < sizeof kinds / sizeof *kinds; k++) {{\n        \
+                 const char *a = kinds[k], *b = grz_trap_kind;\n        \
+                 while (*a && *a == *b) a++, b++;\n        \
+                 if (*a == *b) info.kind = (uint8_t)k;\n    }}\n    \
+                 size_t len = 0;\n    while (grz_trap_file[len]) len++;\n    \
+                 info.file = (grz_sl_u8){{(uint8_t *)(uintptr_t)grz_trap_file, len}};\n    \
+                 info.line = (uint32_t)grz_trap_line;\n",
+                names.join(", ")
+            )
+        }
+    };
+    let call = &f.c_name;
+    let _ = write!(
+        text,
+        "_Noreturn void grz_on_trap(void) {{\n{own}    {info} info = {{0}};\n{given}    {call}(info);\n    grz_trap_over();\n}}\n"
+    );
+    text
+}
+
+/// The names of the traps, in the order of `trap.Kind`.
+fn kinds_of_trap(sigs: &Sigs) -> Vec<String> {
+    let mut all = sigs.enums.iter();
+    let kind = all.find(|e| sigs.is_of_trap(e.module, &e.name, "Kind"));
+    let variants = kind.map(|e| &e.variants[..]).unwrap_or_default();
+    variants.iter().map(|v| v.name.to_lowercase()).collect()
+}
+
 /// What the start of a chip calls. A `main` with no operating system never
 /// returns; the one of a case of the acceptance suite does
 /// (`tests/README.md`), and ends with a code as in a computer.
-fn board_main(sigs: &Sigs, ends: &str) -> String {
+fn board_main(sigs: &Sigs, sources: &SourceMap, ends: &str) -> String {
     let Some(main) = sigs.main_fn else {
         return String::new();
     };
@@ -325,7 +404,11 @@ fn board_main(sigs: &Sigs, ends: &str) -> String {
         ),
         _ => format!("    {call}();\n{ends}    grz_board_stop(0x100);\n"),
     };
-    format!("\nvoid {BOARD_MAIN}(void);\nvoid {BOARD_MAIN}(void) {{\n{body}}}\n")
+    let task = match uses_tasks(sigs) {
+        true => tasks::board_main_task(sources, info.span),
+        false => String::new(),
+    };
+    format!("\nvoid {BOARD_MAIN}(void);\nvoid {BOARD_MAIN}(void) {{\n{task}{body}}}\n")
 }
 
 /// The end of the values still in the pools, when `main` ends: the pools of a
@@ -758,8 +841,9 @@ fn function(
         let name = &info.c_name;
         let need = NEED;
         let loc = e.loc(info.span);
-        e.line(&format!("extern const size_t {need}{name};"));
-        e.line(&format!("GRZ_ROOM({need}{name}, {loc});"));
+        e.line(&tasks::size_of_stack(&format!("{need}{name}")));
+        let of = tasks::stack_size(&format!("{need}{name}"));
+        e.line(&format!("GRZ_ROOM({of}, {loc});"));
         kind = "__attribute__((noinline)) ";
     }
     if e.here {
