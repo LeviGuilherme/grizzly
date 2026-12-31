@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use super::{Crossing, Import, Modules, Passed, Side};
 
 /// Changes with what is written of a header.
-const FORMAT: u32 = 4;
+const FORMAT: u32 = 5;
 
 /// One entry after another, each with its length before it.
 #[derive(Default)]
@@ -43,7 +43,7 @@ impl Out {
                 self.passed(p);
             }
         }
-        for map in [&side.vars, &side.refused] {
+        for map in [&side.vars, &side.refused, &side.spelled] {
             self.count(map.len());
             for (k, v) in map {
                 self.put(k);
@@ -143,6 +143,7 @@ impl In<'_> {
             })?,
             vars: self.many(|r| Some((r.take()?, r.take()?)))?,
             refused: self.many(|r| Some((r.take()?, r.take()?)))?,
+            spelled: self.many(|r| Some((r.take()?, r.take()?)))?,
             texts: self.many(|r| Some((r.take()?, r.many(Self::number)?)))?,
             blind: self.many(Self::take)?,
             calls: self.many(|r| Some((r.take()?, r.flag()?)))?,

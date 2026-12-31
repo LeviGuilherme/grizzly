@@ -48,6 +48,7 @@ const PHASES: &[(&str, &[&str])] = &[
             "lsp",
             "complete",
             "library",
+            "library_c",
             "fuzz",
             "lib",
             "main",

@@ -1,4 +1,4 @@
-E0305: A module, or a part of it, that does not exist for the target
+E0305: Um módulo, ou uma parte dele, que não existe para o alvo, ou que precisa de tarefas numa biblioteca para o C
 
 The Grizzly Language, Chapter 31, and Appendix C.
 

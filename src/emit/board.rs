@@ -65,7 +65,12 @@ pub(super) fn uses_of(uses: ChipUses) -> String {
 
 /// The files of a chip. When the program has tasks, or waits, the start has
 /// the vectors of the interrupts, and the scheduler is there.
-pub(super) fn files(target: Target, uses: ChipUses, direct: &[Direct]) -> Vec<CFile> {
+pub(super) fn files(
+    target: Target,
+    uses: ChipUses,
+    direct: &[Direct],
+    library: bool,
+) -> Vec<CFile> {
     let (start, memory, chip) = match target {
         Target::Host => return Vec::new(),
         Target::Esp32s3 => (
@@ -87,10 +92,18 @@ pub(super) fn files(target: Target, uses: ChipUses, direct: &[Direct]) -> Vec<CF
     if uses.direct {
         with += &super::interrupts::vectors(direct, uses.timed);
     }
+    // The program that has a library starts the chip.
+    let own = match library {
+        true => concat!(
+            "#define GRZ_LIBRARY 1\n",
+            include_str!("../rt/grz_board_library.c")
+        ),
+        false => "",
+    };
     let mut out = vec![
         file("grz_board.h", include_str!("../rt/grz_board.h")),
         file("grz_decimal.h", include_str!("../rt/grz_decimal.h")),
-        file(BOARD, &format!("{with}{}{start}", macros(target))),
+        file(BOARD, &format!("{with}{}{own}{start}", macros(target))),
         file(BOARD_MEMORY, memory),
     ];
     if uses.tasks {

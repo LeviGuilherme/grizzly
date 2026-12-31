@@ -301,6 +301,8 @@ pub struct Sigs {
     pub pool_values: Vec<Span>,
     /// The entry point, `void main()` of the entry module.
     pub main_fn: Option<usize>,
+    /// What is built is a library for C, with no `main`.
+    pub library: std::cell::Cell<bool>,
     /// `on_trap` of the entry module (Chapter 12).
     pub trap_fn: Option<usize>,
 }
@@ -347,6 +349,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
         pool_file: prog.pool_file,
         pool_values: crate::pools::values(prog.modules.iter().map(|m| &m.ast)),
         main_fn: None,
+        library: std::cell::Cell::new(false),
         trap_fn: None,
     };
     for (key, info) in &known.closures {

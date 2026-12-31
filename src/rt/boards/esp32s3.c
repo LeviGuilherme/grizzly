@@ -10,6 +10,7 @@
 #include <stdint.h>
 #include "grz_board.h"
 
+#if !defined(GRZ_LIBRARY)
 #define FAST __attribute__((section(".fast.text"), noinline))
 #define R(a) (*(volatile uint32_t *)(a))
 
@@ -220,6 +221,8 @@ void *memchr(const void *s, int byte, size_t n) {
     }
     return NULL;
 }
+
+#endif
 
 /* The lists of the DMA (Chapter 30): each part has at most 4095 bytes. */
 #define GRZ_PARTS 21

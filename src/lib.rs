@@ -39,6 +39,7 @@ pub mod ifaces;
 pub mod json;
 pub mod lexer;
 pub mod library;
+pub mod library_c;
 pub mod locks;
 pub mod lsp;
 pub mod manage;

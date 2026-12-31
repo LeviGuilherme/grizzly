@@ -77,10 +77,10 @@ Confirmed by the owner with the approval, on 2026-12-31.
 
 ### Being called by C
 
-22. `@export("name")` on a `pub` function of any module of the package gives it that name in C. A name that is not of C, or that two functions have, is `E0805`.
+22. `@export("name")` on a `pub` function of any module of the package gives it that name in C. A name that is not of C, or that two functions have, is `E0805`. An exported function that is not `pub`, or that is `unsafe`, is `E0217`.
 23. The parameters and the result are numbers, `bool`, `Ptr<T>`, `Ptr<T>?` and structs made of them. Any other is `E0805`, and so is a generic function.
 24. A null that C gives to a `Ptr<T>` is the trap `contract`.
-25. The name of an exported function is accepted where C asks for a pointer to a function with the same signature. Another is `E0202`.
+25. The name of an exported function is accepted where C asks for a pointer to a function with the same signature. Another signature is `E0201`, and a function that is not exported, or a closure, is `E0805`. An exported function never waits (`E0803`), and a trap in one ends the program, also in a supervised group.
 26. `grizzly build --lib` of a package with `src/lib.grz` writes in `build/` the header, with the documentation of each function, the static library and the shared one. Without an `@export` in the package it is an error. No other name of the library is visible from outside.
 27. A library is used by one thread at a time. A second one that enters while the first is inside is the trap `contract`. One function exported may call C that calls another.
 28. A trap in a library ends the process. `on_trap` in `src/lib.grz` runs first.

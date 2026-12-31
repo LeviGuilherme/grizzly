@@ -89,6 +89,14 @@ pub fn flags(target: Target, release: bool) -> Vec<&'static str> {
     out
 }
 
+/// The C compiler of a chip, with what every file of a library takes.
+pub fn compiler(target: Target, release: bool) -> Result<Vec<String>, String> {
+    let tools = tools::for_a_build(target)?;
+    let mut out = vec![tools.clang.display().to_string()];
+    out.extend(flags(target, release).into_iter().map(String::from));
+    Ok(out)
+}
+
 /// Builds the program into `out`, and what the board takes beside it. `dir`
 /// keeps the files of the way. The memory it takes, for the person.
 pub fn build(
@@ -288,7 +296,7 @@ fn too_large(target: Target, out: &Output) -> Option<String> {
 }
 
 /// What a program of the toolchain wrote, when it did its work.
-fn done(tool: &Path, result: std::io::Result<Output>) -> Result<String, String> {
+pub fn done(tool: &Path, result: std::io::Result<Output>) -> Result<String, String> {
     let out = result.map_err(|e| format!("could not run `{}`: {e}", tool.display()))?;
     if out.status.success() {
         return Ok(String::from_utf8_lossy(&out.stdout).to_string());

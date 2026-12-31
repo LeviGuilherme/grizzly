@@ -279,7 +279,12 @@ fn direct(sigs: &Sigs, f: usize, c: &Crossing, args: &[String], more: &[(Ty, Str
 
 /// The name given to a function that is only in its header.
 fn inside(sigs: &Sigs, f: usize) -> String {
-    format!("grz_in_{}", sigs.fns[f].c_name)
+    // A program may have two libraries, each with its own.
+    let of = match sigs.library.get() {
+        true => &sigs.modules[sigs.entry].c_prefix,
+        false => "",
+    };
+    format!("grz_in_{of}{}", sigs.fns[f].c_name)
 }
 
 /// The files that include the headers, and the names the program asks of C.

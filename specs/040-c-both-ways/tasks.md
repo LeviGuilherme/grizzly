@@ -27,10 +27,10 @@
 - [x] T015 A program with SQLite and one with zlib
 
 ## Phase 5: Called by C (M5)
-- [ ] T016 Cases of rules 22 to 29, seen failing
-- [ ] T017 `src/sigs/`, `src/check/`, `src/emit/`: `@export` and callbacks (rules 22 to 25, 29)
-- [ ] T018 `src/library_c.rs`, `src/driver.rs`: `--lib` (rules 26 to 28)
-- [ ] T019 Python, and the C project with one module replaced (SC-008)
+- [x] T016 Cases of rules 22 to 29, seen failing
+- [x] T017 `src/sigs/`, `src/check/`, `src/emit/`: `@export` and callbacks (rules 22 to 25, 29)
+- [x] T018 `src/library_c.rs`, `src/driver.rs`: `--lib` (rules 26 to 28)
+- [x] T019 Python, and the C project with one module replaced (SC-008)
 
 ## Phase 6: Chips by others (M6)
 - [ ] T020 Cases of rules 30 to 35, seen failing

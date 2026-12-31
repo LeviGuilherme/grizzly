@@ -40,6 +40,8 @@ pub struct Side {
     /// The types that stand for a function C receives, and whether it takes
     /// more arguments.
     pub calls: HashMap<String, bool>,
+    /// What C calls each type, where it has a name for it.
+    pub spelled: HashMap<String, String>,
     /// The size and the alignment of each struct, the header it is of, and
     /// what holds them in C.
     pub sizes: HashMap<String, (u64, u64, usize, String)>,

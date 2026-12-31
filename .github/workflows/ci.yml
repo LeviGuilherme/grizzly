@@ -186,7 +186,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev zlib1g-dev
       - name: The calls to C, with Clang only to read the headers
         run: |
-          cargo test --test c --test headers
+          cargo test --test c --test c_library --test headers
           cargo test --test suite -- etapa-8
         env:
           CC: gcc

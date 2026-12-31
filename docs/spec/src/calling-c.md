@@ -59,3 +59,31 @@ r[c.described.text]
 r[c.described.owned]
 `owned(f)` turns a result into a resource named after its type in C with `_owned` at the end, which calls `f` when it ends. It is a `?` without `not_null`. A function of C that asks for that pointer with `not_null` takes the resource by reference, and `pointer()` gives the pointer.
 @ 30: etapa-8/fail/f122 etapa-8/pass/p63
+
+r[c.export]
+`@export("name")` gives a `pub` function of a module that name in the object file. It is `E0217` on what is not such a function, without a name, twice, or on one that is `unsafe`. A name that is not one of C, or that two functions have, is `E0805`, and so is a template.
+@ 30: etapa-8/fail/f125 etapa-8/pass/p65
+
+r[c.export.types]
+The parameters and the result of an exported function are integers, floats, `bool`, `Ptr<T>`, `Ptr<T>?` and structs made of them and of arrays of them. Any other is `E0805`.
+@ 30: etapa-8/fail/f125 etapa-8/pass/p65
+
+r[c.export.null]
+A null that C gives where the function says `Ptr<T>`, also inside a struct, is the trap `contract`.
+@ 30: etapa-8/trap/t34
+
+r[c.export.waits]
+A function that C calls never waits (`E0803`). A trap in one ends the program, also in a task of a supervised group.
+@ 30: etapa-8/fail/f127 etapa-8/trap/t36
+
+r[c.export.thread]
+Without tasks, one thread at a time is inside the functions that C calls, and one of them may call C that calls another. With tasks, it is a thread that runs a task. Any other thread is the trap `contract`.
+@ 30: etapa-8/pass/p65 etapa-8/pass/p66 etapa-8/trap/t35
+
+r[c.callback]
+Where C asks for a pointer to a function, the name of an exported function serves. Its types are the ones that C gives and takes (`E0201`), except that a parameter may be a `Ptr<T>` where C may give a null, or a `Ptr<const T>` where C lets it write. A function that is not exported, and a closure, are `E0805`.
+@ 30: etapa-8/fail/f126 etapa-8/pass/p65
+
+r[c.callback.stack]
+On a chip, a call of C through a pointer counts as the deepest of the exported functions and of the functions of C whose address the C of the package takes. In a program that exports none, it has no size (`E0512`).
+@ 30: etapa-8/pass/p67

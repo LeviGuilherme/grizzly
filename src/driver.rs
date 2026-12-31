@@ -17,8 +17,8 @@ use crate::span::SourceMap;
 use crate::stacks::{Measured, Stop};
 use crate::target::Target;
 use crate::{
-    boards, borrow, bounds, cache, check, doc, fields, fix, manage, modules, project, sigs, stacks,
-    temps, toolchain, watch,
+    boards, borrow, bounds, cache, check, doc, fields, fix, library_c, manage, modules, project,
+    sigs, stacks, temps, toolchain, watch,
 };
 use toolchain::{CCompiler, Origin};
 
@@ -27,6 +27,7 @@ usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
                          [--format json] [--watch] [--target <name>]
                          [--option <name>=<value>]
        grizzly build [file.grz | folder] --stacks
+       grizzly build [folder] --lib [--release]
        grizzly run [file.grz | folder] [argument]... [-- <argument>...]
        grizzly run [file.grz | folder] --port <name>
        grizzly check [file.grz | folder] --traps | --unsafe
@@ -55,7 +56,9 @@ folder: the nearest folder, going up, with a grizzly.toml.
 commands:
   build    compile the program: a package into its build folder, a program
            of one file into an executable next to it; --stacks lists the
-           stack calculated for each task and for main
+           stack calculated for each task and for main; --lib writes, from
+           src/lib.grz, a library with the functions marked @export and its
+           header, for C and for the languages that call it
   run      compile and run the program, with the arguments after the file or
            folder; every argument after -- goes to the program as it is, an
            option too; for a chip, in its emulator, or in the board at the
@@ -422,6 +425,7 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     let mut max_len: Option<usize> = None;
     let mut orders: Option<Orders> = None;
     let mut target: Option<Target> = None;
+    let mut for_c = false;
     let mut port: Option<String> = None;
     let mut options: Vec<(&str, &str)> = Vec::new();
     let mut every = Every::default();
@@ -452,6 +456,7 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
             },
             "--release" => release = true,
             "--stacks" => show = true,
+            "--lib" => for_c = true,
             "--fuzz" => match it.next() {
                 Some(t) => fuzz = Some(t.clone()),
                 None => return usage_error("`--fuzz` needs the name of a test"),
@@ -552,6 +557,9 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     }
     if show && command != "build" {
         return usage_error("`--stacks` goes with `build`");
+    }
+    if for_c && (command != "build" || show || output.is_some()) {
+        return usage_error("`--lib` goes with `build`, without `--stacks` or `-o`");
     }
     if open && command != "doc" {
         return usage_error("`--open` goes with `doc`");
@@ -656,6 +664,18 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     } else {
         (input.clone(), false)
     };
+    let has_library = graph.root().src.join("lib.grz");
+    if for_c && !(input.is_dir() && graph.root().project.is_some() && has_library.is_file()) {
+        error_line("`--lib` is for a package with `src/lib.grz`, where a library starts");
+        return 1;
+    }
+    if for_c {
+        crate::target::set_build(crate::target::Build {
+            release,
+            test: false,
+        });
+        return build_library(&graph, &has_library, &mut sources, release);
+    }
     if input.is_dir() && !entry.is_file() {
         let command = if traps { "check --traps" } else { &command };
         error_line(&no_entry(&input, &graph, command));
@@ -1675,6 +1695,8 @@ struct Emitted {
     stacks: Stacks,
     /// The C of the packages, compiled beside it.
     c: CSources,
+    /// The header of a library.
+    header: String,
 }
 
 /// What a compilation is for.
@@ -1684,6 +1706,8 @@ enum Mode {
     Check,
     /// The program, without its tests.
     Build,
+    /// A library for C, which has no `main`.
+    Library,
     /// The test program of `grizzly test`.
     Test,
 }
@@ -1898,11 +1922,20 @@ fn compile_saving(
         };
         let files = Vec::new();
         let c = CSources::default();
-        return Ok((Emitted { files, stacks, c }, tests));
+        let header = String::new();
+        return Ok((
+            Emitted {
+                files,
+                stacks,
+                c,
+                header,
+            },
+            tests,
+        ));
     }
     // The tests are checked with the program, but a build leaves them out,
     // and the tests of the dependencies are theirs to run.
-    if mode == Mode::Build {
+    if mode != Mode::Test {
         fns.retain(|f| table.fns[f.id].test.is_none());
     } else {
         fns.retain(|f| {
@@ -1922,9 +1955,32 @@ fn compile_saving(
         cache::save_summaries(dir, &program, sources, &table, &notes, release)
             .map_err(Failure::Io)?;
     }
+    let mut header = String::new();
+    if mode == Mode::Library {
+        let diags = library_c::without_tasks(&program);
+        if !diags.is_empty() {
+            return Err(Failure::Diagnostics(diags));
+        }
+        if table.exported().next().is_none() {
+            return Err(Failure::Io(
+                "the library offers nothing to C: write `@export(\"name\")` before a `pub` function"
+                    .into(),
+            ));
+        }
+        table.library.set(true);
+        header = library_c::header(&table, &program, sources, &graph.root().name);
+    }
     let (files, stacks) = emit::emit_program(&table, &fns, &ranges, sources, mode == Mode::Test);
     let c = CSources::of(graph, &table, emit::outward(&table, &fns));
-    Ok((Emitted { files, stacks, c }, tests))
+    Ok((
+        Emitted {
+            files,
+            stacks,
+            c,
+            header,
+        },
+        tests,
+    ))
 }
 
 /// How many rounds of instances a program may need: a template used inside
@@ -2691,6 +2747,129 @@ fn build_package(
         Some((args, _)) => run_program(&out, args),
         None => 0,
     }
+}
+
+/// `grizzly build --lib` (Chapter 30): the header, the archive and, on a
+/// system, the library that a program loads, in the folder `build`.
+fn build_library(graph: &Graph, entry: &Path, sources: &mut SourceMap, release: bool) -> i32 {
+    let made = match compile(entry, graph, sources, Mode::Library, true) {
+        Ok((made, _)) => made,
+        Err(Failure::Diagnostics(d)) => return report(&d, sources, entry),
+        Err(Failure::Io(msg)) => {
+            error_line(&msg);
+            return 1;
+        }
+    };
+    let name = &graph.root().name;
+    let mut out = graph.root().root.join("build");
+    if graph.target.is_board() {
+        out = out.join(graph.target.name());
+    }
+    let dir = cache::dir(graph, release).join("lib");
+    match library_files(&made, graph.target, name, release, &out, &dir) {
+        Ok(()) => 0,
+        Err(e) => failed(e, sources, entry),
+    }
+}
+
+fn library_files(
+    made: &Emitted,
+    target: Target,
+    name: &str,
+    release: bool,
+    out: &Path,
+    dir: &Path,
+) -> Result<(), Failure> {
+    let mkdir = |d: &Path| {
+        std::fs::create_dir_all(d)
+            .map_err(|e| Failure::Io(format!("cannot create `{}`: {e}", d.display())))
+    };
+    let write = |p: &Path, bytes: &[u8]| {
+        std::fs::write(p, bytes)
+            .map_err(|e| Failure::Io(format!("cannot write `{}`: {e}", p.display())))
+    };
+    mkdir(out)?;
+    let c_dir = dir.join("c");
+    mkdir(&c_dir)?;
+    // One unit: what the program does not offer stays inside it.
+    cache::write_changed(&c_dir, &made.files).map_err(Failure::Io)?;
+    let unit = emit::single_unit(&made.files);
+    let mut sources = vec![unit.name.clone()];
+    cache::write_changed(&c_dir, &[unit]).map_err(Failure::Io)?;
+    let own = made.files.iter().filter(|f| emit::of_the_runtime(&f.name));
+    sources.extend(own.map(|f| f.name.clone()));
+    let system = !target.is_board();
+    let cc = match system {
+        true => Some(toolchain::for_a_build(!json_mode()).map_err(Failure::Io)?),
+        false => None,
+    };
+    let base = match &cc {
+        Some(cc) => {
+            if let Some(msg) = cc.warning() {
+                warning_line(&msg);
+            }
+            let hidden: &[&str] = match cfg!(windows) {
+                true => &[],
+                false => &["-fPIC", "-fvisibility=hidden"],
+            };
+            c_base(cc, release, false, hidden)
+        }
+        None => boards::compiler(target, release).map_err(Failure::Io)?,
+    };
+    let result = |r| match &cc {
+        Some(cc) => c_result(cc, r).map_err(Failure::Io),
+        None => boards::done(Path::new(&base[0]), r)
+            .map(|_| ())
+            .map_err(Failure::Io),
+    };
+    let mut objects = Vec::new();
+    for s in &sources {
+        let object = dir.join(s).with_extension("o");
+        let mut cmd = Command::new(&base[0]);
+        cmd.args(&base[1..]).arg("-I").arg(&c_dir).arg("-c");
+        cmd.arg(c_dir.join(s)).arg("-o").arg(&object);
+        result(cmd.output())?;
+        objects.push(object);
+    }
+    // The C of the packages has other options here, so another place.
+    let (more, _) = made.c.objects(&base, dir).map_err(Failure::Io)?;
+    objects.extend(more);
+    let mut members = Vec::new();
+    for o in &objects {
+        let bytes = std::fs::read(o)
+            .map_err(|e| Failure::Io(format!("cannot read `{}`: {e}", o.display())))?;
+        let file = o.file_name().unwrap_or_default().to_string_lossy();
+        members.push((format!("{name}_{file}"), bytes));
+    }
+    let windows = system && cfg!(windows);
+    let archive = match windows {
+        true => format!("{name}.lib"),
+        false => format!("lib{name}.a"),
+    };
+    // An archive cannot say what it needs.
+    let mut header = made.header.clone();
+    if !made.c.libraries.is_empty() {
+        let needs = made.c.libraries.join(" ");
+        header = format!("/* A program with the archive also takes: {needs} */\n{header}");
+    }
+    write(&out.join(format!("{name}.h")), header.as_bytes())?;
+    write(&out.join(archive), &library_c::archive(&members))?;
+    let Some(cc) = cc else { return Ok(()) };
+    let file = match windows {
+        true => format!("{name}.dll"),
+        false => format!("lib{name}{}", std::env::consts::DLL_SUFFIX),
+    };
+    let mut link = Command::new(&cc.cmd[0]);
+    link.args(c_flags(&cc, release, false, &["-shared"]));
+    if cfg!(target_os = "linux") {
+        link.arg("-Wl,-z,defs");
+    }
+    if cfg!(target_os = "macos") {
+        link.arg(format!("-Wl,-install_name,@rpath/{file}"));
+    }
+    link.args(&objects).arg("-o").arg(out.join(&file));
+    link.args(&made.c.libraries);
+    linked(&cc, link.output(), &made.c).map_err(Failure::Io)
 }
 
 /// The build of a package's program through its cache (research.md R7):

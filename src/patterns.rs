@@ -332,6 +332,7 @@ mod tests {
             consts: Vec::new(),
             entry: 0,
             main_fn: None,
+            library: std::cell::Cell::new(false),
             trap_fn: None,
         }
     }

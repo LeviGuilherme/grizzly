@@ -1,7 +1,7 @@
 ---
 title: Targets
 summary: 'What a program is compiled for: the computer, the ESP32-S3 or the ATmega328P, and how a program for a chip is built and run.'
-code: [src/target.rs, src/absent.rs, src/boards.rs, src/boards, src/emit/board.rs, src/emit/flash.rs, src/emit/interrupts.rs, src/waits.rs, src/rt/boards, src/rt/grz_board.h, src/rt/grz_decimal.h, installer/toolchain/boards]
+code: [src/target.rs, src/absent.rs, src/boards.rs, src/boards, src/emit/board.rs, src/emit/flash.rs, src/emit/interrupts.rs, src/waits.rs, src/rt/boards, src/rt/grz_board.h, src/rt/grz_board_library.c, src/rt/grz_decimal.h, installer/toolchain/boards]
 ---
 
 # Targets
@@ -35,6 +35,7 @@ flowchart LR
 | `src/boards/image.rs` | Reads the ELF file, and writes the image of the ESP32-S3 and the Intel HEX of the Uno |
 | `src/boards/emulator.rs` | Runs the program, joins its serial port to the terminal and reads how it ended; `--port` |
 | `src/rt/grz_board.h`, `grz_decimal.h` | What stands in place of the C library: the memory functions, the end of a program, and numbers to and from text |
+| `src/rt/grz_board_library.c` | What a library for C has in place of the start: the message and the end of a trap, as weak functions that the program may define |
 | `src/rt/boards/` | The start, the trap, the serial port and the linker script of each chip |
 | `src/std/esp32s3.grz`, `src/std/atmega328p.grz` | The module of each chip, which only a program for it uses: its interrupts, pins and watchdog, and the DMA of the ESP32-S3 |
 | `installer/toolchain/boards/` | The toolchains: what is downloaded, trimmed and built ([distribution](distribution.md)) |

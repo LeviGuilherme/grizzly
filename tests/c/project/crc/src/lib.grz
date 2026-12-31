@@ -1,0 +1,20 @@
+//! `crc.c`, one module of a project in C, written again.
+import std.pointer: Ptr;
+
+/// The CRC-32 of zlib and of Ethernet: begins with 0, and goes on from what
+/// the call before gave.
+@export("crc32_update")
+pub u32 crc32_update(u32 crc, Ptr<const u8> data, usize len) {
+    u32 rest = ~crc;
+    for (i in 0..len) {
+        rest ^= u32(unsafe data.offset(i).read());
+        for (_ in 0..8) {
+            bool low = rest.bit(0);
+            rest >>= 1;
+            if (low) {
+                rest ^= 0xEDB88320;
+            }
+        }
+    }
+    return ~rest;
+}

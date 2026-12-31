@@ -393,6 +393,9 @@ impl Writer<'_> {
                 );
                 self.calls.insert(key, text);
                 self.types_side.calls.insert(own.clone(), f.more);
+                if f.name.is_some() {
+                    self.types_side.spelled.insert(own.clone(), name.into());
+                }
                 own
             }
         };
@@ -489,6 +492,10 @@ impl Writer<'_> {
     fn record(&mut self, r: usize, got: Option<&Answers>) {
         let (i, key, own) = self.records[r].clone();
         let rec = self.all[i].1.records.get(&key).cloned();
+        if let Some(rec) = rec.as_ref().filter(|r| !r.spelled.is_empty()) {
+            let names = &mut self.types_side.spelled;
+            names.insert(own.clone(), rec.spelled.clone());
+        }
         let num = |what: &str| got.and_then(|g| g.number(what)).map(|n| n as u64);
         let size = num(&format!("grz_z_{r}"));
         let align = num(&format!("grz_a_{r}"));

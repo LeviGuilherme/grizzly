@@ -113,6 +113,9 @@ pub(super) fn header(
     if sigs.exported().next().is_some() {
         out += entries::EXPORTS;
     }
+    if sigs.library.get() {
+        out += "#define GRZ_LIBRARY 1\n";
+    }
     out += super::board::macros(crate::target::current());
     out += "#include \"grz_rt.h\"\n\n";
     if uses_process(sigs) {
@@ -140,7 +143,7 @@ pub(super) fn header(
         if const_in_memory(sigs, c) && stays(info.module) {
             let _ = writeln!(
                 out,
-                "extern {}{} {};",
+                "GRZ_THERE {}{} {};",
                 kept(
                     info.global || super::maps::written(sigs, c),
                     flash.contains(&c)
@@ -153,7 +156,7 @@ pub(super) fn header(
     for (s, info) in sigs.structs.iter().enumerate() {
         if info.pool && stays(info.module) {
             let name = sigs.pool_c_name(StructId(s));
-            let _ = writeln!(out, "extern {} {name};", info.c_name);
+            let _ = writeln!(out, "GRZ_THERE {} {name};", info.c_name);
         }
     }
     for (id, f) in sigs.fns.all() {

@@ -41,7 +41,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0214` | Um valor que não cumpre um contrato ou uma faixa | 12 |
 | `E0215` | Uma closure que carrega mais do que o seu `Closure<F, N>` guarda | 22 |
 | `E0216` | `auto` no lugar de um tamanho, num item público ou num campo | 22 |
-| `E0217` | Um atributo fora do lugar, dois campos com o mesmo nome em `@named`, ou um teste com parâmetros ou resultado que um teste não tem | 20 |
+| `E0217` | Um atributo fora do lugar, dois campos com o mesmo nome em `@named`, um teste com parâmetros ou resultado que um teste não tem, ou um `@export` sem nome ou numa função que não é `pub` | 20 |
 
 ### E03: módulos e visibilidade
 
@@ -51,7 +51,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0302` | Um item privado de outro módulo | 13 |
 | `E0303` | Um campo privado de outro módulo | 14 |
 | `E0304` | Uma struct de campos privados criada fora do módulo, sem `Zero` | 14 |
-| `E0305` | Um módulo, ou uma parte dele, que não existe para o alvo | 31 |
+| `E0305` | Um módulo, ou uma parte dele, que não existe para o alvo, ou que precisa de tarefas numa biblioteca para o C | 31 |
 | `E0306` | Um campo ou um valor do `grizzly.toml` ou do `grizzly.lock` que não vale | 14 e 34 |
 | `E0307` | Uma dependência que não pode ser usada: a pasta não existe, não é uma biblioteca, tem outro nome, os pacotes dependem um do outro, ou não há como baixá-la | 14 |
 | `E0308` | Pedidos de versão que nenhuma tag atende | 14 |
@@ -111,9 +111,9 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | --- | --- | --- |
 | `E0801` | Uma operação insegura sem a marca `unsafe`, uma marca sem nada a marcar, ou um pacote que não declara as que tem | 29 |
 | `E0802` | Campos de registrador ou de bits que se sobrepõem, ou fora do alinhamento, e uma referência para um deles que não pode existir | 29 |
-| `E0803` | Uma espera dentro de um tratador de interrupção, de um `Critical` ou da `on_trap` | 30 |
+| `E0803` | Uma espera dentro de um tratador de interrupção, de um `Critical`, da `on_trap` ou de uma função que o C chama | 30 |
 | `E0804` | Um campo de bits cujo tipo não cabe na largura | 30 |
-| `E0805` | O que não atravessa a fronteira com o C: um cabeçalho com erro, algo dele que não tem forma em Grizzly, ou uma função exportada com um tipo que o C não tem | 30 |
+| `E0805` | O que não atravessa a fronteira com o C: um cabeçalho com erro, algo dele que não tem forma em Grizzly, uma função exportada com um tipo que o C não tem, ou uma função que não é exportada no lugar de uma que o C vai chamar | 30 |
 
 ### E09: na compilação
 

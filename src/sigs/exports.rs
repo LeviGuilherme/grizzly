@@ -73,12 +73,8 @@ pub(super) fn exports(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
                 && !name.is_empty()
                 && !name.starts_with(|c: char| c.is_ascii_digit())
                 && !WORDS.contains(&name.as_str());
-            let taken = sigs.fns.iter().any(|g| g.c_name == *name);
-            if !good || taken {
-                let what = match good {
-                    true => format!("the C of the program already has a `{name}`"),
-                    false => format!("`{name}` is not a name of a function in C"),
-                };
+            if !good {
+                let what = format!("`{name}` is not a name of a function in C");
                 diags.push(Diagnostic::new("E0805", a.span, what).label("choose another name"));
                 continue;
             }
@@ -102,6 +98,12 @@ pub(super) fn exports(sigs: &mut Sigs, prog: &Program, diags: &mut Diags) {
                 well = false;
             }
             if well {
+                // The name in the C of the program of the function `all` of
+                // `sums` may be the one that this gives.
+                let same = sigs.fns.iter().position(|g| g.c_name == *name);
+                if let Some(g) = same {
+                    sigs.fns[g].c_name = format!("grz_own_{name}");
+                }
                 sigs.fns[id].export = Some(name.clone());
             }
         }

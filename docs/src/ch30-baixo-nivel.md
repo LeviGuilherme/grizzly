@@ -894,7 +894,7 @@ import c "stdlib.h" as stdlib;
 void main() {
     u32[4] numbers = { 30, 10, 40, 20 };
     unsafe stdlib.qsort(Ptr.to(&numbers).cast<void>(), numbers.len(), u32.size, by_value);
-    io.println("{numbers}");
+    io.println("{} {} {} {}", numbers[0], numbers[1], numbers[2], numbers[3]);
 }
 
 @export("by_value")
@@ -913,8 +913,12 @@ pub c.int by_value(Ptr<const void> a, Ptr<const void> b) {
 
 ```console
 $ grizzly run sort.grz
-[10, 20, 30, 40]
+10 20 30 40
 ```
+
+A `by_value` tem os tipos que o C usa na chamada. Dar outra função é o erro `E0201`, e dar uma que não é exportada, ou uma closure, é o `E0805`.
+
+O C está no meio da própria chamada enquanto a função exportada roda, e isso traz três regras. Ela não pode esperar por uma tarefa, um canal ou um tempo, como a `on_trap` do Capítulo 12: é o erro `E0803`. E um trap dentro dela encerra o programa inteiro, mesmo numa tarefa de um grupo de `task.supervised`, porque não há como tirar o C do meio do que ele fazia. A terceira é sobre threads: algumas bibliotecas em C criam as suas, e chamam de volta a partir delas. O que o seu programa guarda não é protegido contra uma thread que ele não conhece, e por isso essa chamada é um trap `contract`.
 
 ### Uma biblioteca para outros programas
 
@@ -935,13 +939,15 @@ lib = ctypes.CDLL("build/libchecksum.so")
 print(lib.grz_checksum(b"hello", ctypes.c_size_t(5)))
 ```
 
-Só os nomes exportados são visíveis de fora. Para um chip, o comando gera o cabeçalho e o `.a`.
+Só os nomes exportados são visíveis de fora. Um pacote sem nenhum `@export` não tem o que oferecer, e o comando termina com um erro.
+
+Para um chip, o comando gera o cabeçalho e o `.a`, em `build/esp32s3` ou na pasta com o nome do seu chip. Quem dá a partida no chip é o programa em C, e é ele quem sabe para onde vai uma mensagem. Por isso, ali um trap para o chip em silêncio, a não ser que o programa defina as duas funções que o cabeçalho declara no final: `grz_board_write`, que recebe os bytes da mensagem, e `grz_board_halt`, que decide o que fazer depois dela. No ATmega328P, em que um trap é só um número, existe apenas a segunda.
 
 Uma biblioteca vive no processo de outro programa, e três regras vêm daí:
 
 - **Um trap encerra o processo inteiro**, depois da mensagem, como num programa seu. Continuar com uma conferência que falhou seria pior. A função `on_trap`, em `src/lib.grz`, roda antes. Uma falha que quem chama pode tratar deve ser um valor devolvido, e não um trap.
 - **Uma thread de cada vez.** Uma segunda que entra na biblioteca enquanto a primeira está dentro é um trap `contract`. Se o programa em C tem várias threads, a trava fica com ele.
-- **Sem tarefas.** O escalonador do Capítulo 26 pertence à `main`, e uma biblioteca não tem uma. Usar `std.task` nela é o erro `E0305`.
+- **Sem tarefas.** O escalonador do Capítulo 26 pertence à `main`, e uma biblioteca não tem uma. Usar `std.task`, `std.sync` ou `std.time` nela é o erro `E0305`.
 
 ## Resumo
 
