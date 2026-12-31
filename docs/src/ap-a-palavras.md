@@ -21,7 +21,7 @@ Estas palavras têm significado próprio, e não podem ser usadas como nome de v
 | `ref` | Declarar uma referência, ou uma `ref struct` | 6 e 14 |
 | `dyn` | Usar uma interface sem molde | 18 |
 | `where` | Exigir algo dos argumentos de uma função, ou dos parâmetros de um molde | 12 e 18 |
-| `from` | Dizer de onde vem uma referência devolvida | 18 |
+| `from` | Dizer de onde vem uma referência devolvida. Depois do nome de um tipo e de um ponto, é a conversão de um número, como em `Baud.from(9600)` | 10 e 18 |
 | `unsafe` | Marcar uma operação que o compilador não confere | 30 |
 
 ### Controle

@@ -29,7 +29,7 @@ flowchart LR
 | [Editor Support](docs/architecture/editors.md) | The TextMate and Tree-sitter grammars, the VS Code extension with its language client, the book's highlighter and the skill for writing Grizzly. |
 | [Performance Suite and Stage Evaluation](docs/architecture/benchmarks.md) | The programs that measure Grizzly against C, C++, Rust, Go and Blood, the safety set, and the runners that build, check, time and classify them. |
 | [Targets](docs/architecture/targets.md) | What a program is compiled for: the computer, the ESP32-S3 or the ATmega328P, and how a program for a chip is built and run. |
-| [The Book](docs/architecture/book.md) | The mdBook that defines the language, its translations, the specification and the grammar check. |
+| [The Book](docs/architecture/book.md) | The mdBook that defines the language, its translations, the specification and the checks of its pages. |
 | [Tools](docs/architecture/tools.md) | The commands around the compiler that read its diagnostics, its names and its documentation comments - JSON, help, fix, watch, doc and the language server - and the fuzzing search of grizzly test. |
 <!-- architecture-docs:subsystems:end -->
 
@@ -38,6 +38,7 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0075](docs/adr/0075-the-book-has-parts-with-a-page-each-and-a-page-says-where-th.md) | The book has parts with a page each, and a page says where the reader is | accepted | v0.8.0 | 2026-12-30 |
 | [ADR-0074](docs/adr/0074-a-function-of-the-main-module-runs-after-the-message-of-a-tr.md) | A function of the main module runs after the message of a trap, and never returns | accepted | v0.8.0 | 2026-12-30 |
 | [ADR-0073](docs/adr/0073-the-form-of-a-struct-is-written-and-memory-given-to-the-hard.md) | The form of a struct is written, and memory given to the hardware is a loan | accepted | v0.8.0 | 2026-12-30 |
 | [ADR-0072](docs/adr/0072-a-chip-has-a-scheduler-of-its-own-and-an-interrupt-is-a-hand.md) | A chip has a scheduler of its own, and an interrupt is a handler given to a group | accepted | v0.8.0 | 2026-12-30 |

@@ -12,7 +12,7 @@ Two ideas apply to the entire command.
 
 Almost every subcommand accepts a job target, which can take three forms:
 
-| Shape | Example | What is it |
+| Shape | Example | What it is |
 | --- | --- | --- |
 | Nothing | `grizzly test` | The package of the folder you are in, or of the first folder above it that has a `grizzly.toml` |
 | A folder | `grizzly test wire` | The package in that folder |

@@ -7,10 +7,13 @@
 # Commands and keys a program compares with its input
 "on"
 "off"
+"heat"
+"cool"
 "toggle"
 "status"
 "level"
 "baud"
+"baud=9600"
 "echo"
 "bits"
 "quit"

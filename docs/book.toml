@@ -18,5 +18,8 @@ optional = true
 [output.html]
 default-theme = "light"
 preferred-dark-theme = "navy"
-additional-css = ["theme/lang.css", "theme/grizzly-code.css"]
-additional-js = ["theme/lang.js", "theme/grizzly-highlight.js"]
+# The number of a chapter is typed in its title in src/SUMMARY.md: with the
+# automatic numbers, the chapters nested under a part would be 2.1, 2.2...
+no-section-label = true
+additional-css = ["theme/lang.css", "theme/grizzly-code.css", "theme/grizzly-pages.css"]
+additional-js = ["theme/lang.js", "theme/grizzly-highlight.js", "theme/grizzly-pages.js"]

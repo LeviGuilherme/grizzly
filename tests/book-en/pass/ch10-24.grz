@@ -1,0 +1,18 @@
+// Extracted from the en book, docs/src/ch10-enums.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// no level
+
+import std.io;
+
+void main() {
+    u8? level = 40;
+    clear(&level);
+    if (level == none) {
+        io.println("no level");
+    }
+}
+
+void clear(ref u8? level) {
+    level = none;
+}
