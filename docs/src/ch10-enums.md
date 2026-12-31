@@ -10,7 +10,7 @@
 >
 > **Depois.** O [Capítulo 11](ch11-config-reader.md) usa um `enum` para dar nome aos erros de um programa, e o [Capítulo 12](ch12-erros.md) explica como um erro é devolvido e tratado.
 >
-> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. Uma *porta serial* é a ligação por onde a placa do aparelho e o computador trocam um byte de cada vez. As outras palavras do projeto estão em [O projeto do livro](projeto.md) e no [Glossário](glossario.md).
+> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. A *placa* é a placa de desenvolvimento em que ele vai rodar. Uma *porta serial* é a ligação por onde a placa e o computador trocam um byte de cada vez. As outras palavras do projeto estão em [O projeto do livro](projeto.md) e no [Glossário](glossario.md).
 
 No [Capítulo 9](ch09-command-parser.md) você usou três coisas novas: o `enum`, para um valor que é uma coisa ou outra, o `switch`, para decidir o que fazer com ele, e o opcional `T?`, para um valor que pode não existir. Este capítulo explica cada uma, e mostra que as três se apoiam numa ideia só: um dado só fica ao seu alcance no lugar em que ele com certeza existe.
 

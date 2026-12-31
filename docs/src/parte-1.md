@@ -49,6 +49,6 @@ Os termos estão na ordem em que aparecem.
 | **array** | Uma sequência de valores do mesmo tipo, de tamanho fixo. O tamanho faz parte do tipo. | [Capítulo 4](ch04-conceitos-comuns.md) |
 | **overflow** | Uma conta cujo resultado não cabe no tipo. Em Grizzly, um overflow é um trap. | [Capítulo 4](ch04-conceitos-comuns.md) |
 | **assinatura** | A primeira linha de uma função: o tipo do valor devolvido, o nome e os parâmetros. | [Capítulo 4](ch04-conceitos-comuns.md) |
-| **parâmetro** | Cada valor que uma função recebe, declarado na assinatura com o seu tipo e o seu nome. A função recebe uma cópia do valor entregue na chamada, a menos que o parâmetro seja `ref` ou `const ref`. | [Capítulo 4](ch04-conceitos-comuns.md) |
+| **parâmetro** | Cada valor que uma função recebe, declarado na assinatura com o seu tipo e o seu nome. A função recebe uma cópia do valor entregue na chamada. O [Capítulo 6](ch06-dono-unico.md) explica os dois casos em que não há cópia: o valor que é um recurso, que passa a ser da função, e o parâmetro `ref` ou `const ref`. | [Capítulo 4](ch04-conceitos-comuns.md) |
 
 O [Glossário](glossario.md), no fim do livro, reúne os termos de todas as partes em ordem alfabética.

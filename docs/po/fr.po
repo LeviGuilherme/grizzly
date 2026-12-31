@@ -25776,10 +25776,6 @@ msgstr "Oui : [Chapitre 13](ch13-modulos-pratica.md) le place dans le dossier 
 msgid "A pasta `probe`: o `command-parser.grz` dividido em módulos, com a fila do `ring-buffer.grz` ao lado deles"
 msgstr "Le dossier `probe` : le `command-parser.grz` divisé en modules, avec la file d'attente `ring-buffer.grz` à côté d'eux"
 
-#: src/parte-1.md src/glossario.md
-msgid "Cada valor que uma função recebe, declarado na assinatura com o seu tipo e o seu nome. A função recebe uma cópia do valor entregue na chamada, a menos que o parâmetro seja `ref` ou `const ref`."
-msgstr "Chaque valeur reçue par une fonction, déclarée dans la signature avec son type et son nom. La fonction reçoit une copie de la valeur fournie lors de l'appel, sauf si le paramètre est `ref` ou `const ref`."
-
 #: src/parte-2.md
 msgid "Um programa só: o [Capítulo 13](ch13-modulos-pratica.md) divide o `command-parser.grz` em módulos, na pasta `probe`, e leva a fila para lá. A placa só entra no [Capítulo 29](ch29-uart-driver.md)"
 msgstr "Un seul programme : [Chapitre 13](ch13-modulos-pratica.md) divise `command-parser.grz` en modules, dans le dossier `probe`, et y emmène la file d'attente. La carte entre uniquement dans le [Chapitre 29](ch29-uart-driver.md)"
@@ -25797,10 +25793,6 @@ msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o
 msgstr "**Termes.** L'_appareil_ est l'appareil de mesure que construit le livre, le programme `probe`, que les chapitres précédents appellent encore un instrument. Le _board_ est la carte de développement sur laquelle il fonctionnera. Une _pin_ est un contact métallique sur la carte, où un fil de circuit est connecté. Un _port série_ est la connexion par laquelle la carte et l'ordinateur échangent un octet à la fois. Les autres termes se trouvent dans [Le projet du livre](projeto.md) et dans l'ouverture de [Partie II](parte-2.md)."
 
 #: src/ch10-enums.md
-msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. Uma _porta serial_ é a ligação por onde a placa do aparelho e o computador trocam um byte de cada vez. As outras palavras do projeto estão em [O projeto do livro](projeto.md) e no [Glossário](glossario.md)."
-msgstr "**Termes.** L'_appareil_ est l'appareil de mesure que le livre construit, le programme `probe` : il reçoit des commandes textuelles et y répond. Un _port série_ est la connexion par laquelle la carte du périphérique et l'ordinateur échangent un octet à la fois. Les autres mots du projet sont dans [Le projet du livre](projeto.md) et dans le [Glossaire](glossario.md)."
-
-#: src/ch10-enums.md
 msgid "Quando um dado não interessa, um `_` no lugar do nome o ignora, como você faz com a resposta de uma função desde o [Capítulo 7](ch07-ring-buffer.md). `case Event.Move(_, _)` aceita qualquer `Move` e não cria variável nenhuma."
 msgstr "Lorsqu'une donnée n'est pas intéressante, un `_` à la place du nom l'ignore, comme on le fait avec la réponse d'une fonction depuis le [Chapitre 7](ch07-ring-buffer.md). `case Event.Move(_, _)` accepte n'importe quel `Move` et ne crée aucune variable."
 
@@ -25815,3 +25807,11 @@ msgstr "Ce qui n'existe pas, c'est l'optionnel d'un facultatif : `u8??` ne comp
 #: src/ch10-enums.md
 msgid "Um `enum` é um tipo cujo valor é uma entre várias variantes. Ele não é um número. Quando você declara o tipo do número, como em `enum Baud : u32`, cada variante tem um valor, e a conversão é sempre escrita: `u32(Baud.Fast)` para o número e `Baud.from(9600)` para a variante, que vem num `Baud?` porque nem todo número tem variante."
 msgstr "Un `enum` est un type dont la valeur est une variante parmi plusieurs. Ce n'est pas un nombre. Quand vous déclarez le type du nombre, comme dans `enum Baud : u32`, chaque variante a une valeur, et la conversion est toujours écrite : `u32(Baud.Fast)` pour le nombre et `Baud.from(9600)` pour la variante, qui arrive dans un `Baud?` parce que tous les nombres n'ont pas de variante."
+
+#: src/parte-1.md src/glossario.md
+msgid "Cada valor que uma função recebe, declarado na assinatura com o seu tipo e o seu nome. A função recebe uma cópia do valor entregue na chamada. O [Capítulo 6](ch06-dono-unico.md) explica os dois casos em que não há cópia: o valor que é um recurso, que passa a ser da função, e o parâmetro `ref` ou `const ref`."
+msgstr "Chaque valeur qu'une fonction reçoit, déclarée dans la signature avec son type et son nom. La fonction reçoit une copie de la valeur fournie à l'appel. Le [Chapitre 6](ch06-dono-unico.md) explique les deux cas où il n'y a pas de copie : la valeur qui est une ressource, qui passe à la fonction, et le paramètre `ref` ou `const ref`."
+
+#: src/ch10-enums.md
+msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. A _placa_ é a placa de desenvolvimento em que ele vai rodar. Uma _porta serial_ é a ligação por onde a placa e o computador trocam um byte de cada vez. As outras palavras do projeto estão em [O projeto do livro](projeto.md) e no [Glossário](glossario.md)."
+msgstr "**Termes.** L'_appareil_ est l'appareil de mesure que le livre construit, le programme `probe` : il reçoit des commandes de texte et répond. La _carte_ est la carte de développement sur laquelle il s'exécutera. Un _port série_ est la liaison par laquelle la carte et l'ordinateur échangent un octet à la fois. Les autres mots du projet sont dans [Le projet du livre](projeto.md) et dans le [Glossaire](glossario.md)."
