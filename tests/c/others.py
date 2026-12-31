@@ -135,7 +135,9 @@ def ggml():
     where = {"win32": "PATH", "darwin": "DYLD_LIBRARY_PATH"}.get(sys.platform, "LD_LIBRARY_PATH")
     before = os.environ.get(where)
     env = dict(os.environ, GRIZZLY_CFLAGS=f"-L{libraries}")
-    env[where] = os.pathsep.join([str(libraries)] + ([before] if before else []))
+    # A `.dll` goes to the folder of the programs, which ggml chooses.
+    folders = [str(libraries), str(build / "bin")]
+    env[where] = os.pathsep.join(folders + ([before] if before else []))
 
     program = package / ("same.exe" if WINDOWS else "same")
     run(
