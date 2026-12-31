@@ -1,0 +1,17 @@
+// An array of `main` that fits no stack, in a program with tasks: the trap is
+// `stack` as in any other, before a part of it is written (BUG-084).
+//
+// expect-trap: stack @ 8
+import std.io;
+import std.task;
+
+void main() {
+    u64[250_000_000] all = {};
+    task.yield();
+    usize at = 0;
+    while (at + 1000 < all.len()) {
+        all[at] = u64(at);
+        at += 1000;
+    }
+    io.println("{}", all[1000]);
+}

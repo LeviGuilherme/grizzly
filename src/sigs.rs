@@ -205,6 +205,8 @@ pub struct ChipUses {
     pub late: bool,
     /// It has an `on_trap`.
     pub traps: bool,
+    /// On the computer: the stack of `main` may end.
+    pub deep: bool,
 }
 
 pub struct Sigs {

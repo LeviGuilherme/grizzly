@@ -6,22 +6,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-### BUG-083: The elements of a local slice do not conflict with a live reference to one of them
-- **Severity**: medium
-- **Epic**: EPIC-008
-- **Status**: open
-- **Found**: 2026-12-30, plan grizzly_chip_tasks
-- **Plan**: -
-- **Description**: u8[] part = &data[0..3]; ref u8 one = &part[0]; part[0] = 9; one += 1; compiles, and the same over the array itself is E0501. The place of an element of a slice that is a variable is followed as a use of the variable, not as a part of what it names. BUG-082 fixed it for a slice that is a parameter. No memory is reached out of its place: what is lost is that a value has one writer at a time inside a function.
-
-### BUG-084: The end of the stack of main has no message in a program without tasks
-- **Severity**: medium
-- **Epic**: EPIC-008
-- **Status**: open
-- **Found**: 2026-12-30, review of plan grizzly_chip_tasks
-- **Plan**: -
-- **Description**: Chapter 26 says that a recursion of main with no end stops at the trap stack. It does in a program that starts a task or opens a channel, whose scheduler handles the fault. In any other program the operating system stops it at the guard of the stack: the program ends by a signal with nothing written, and grizzly run gives 101 with no message. No memory is written out of the stack. Not of plan 039: `dev` before it does the same. The same for one function whose own values are too large for any stack, such as a list of gigabytes: the compiler says nothing and the program ends the same way.
-
 ## Features
 
 ### FEAT-042: import c, .bind.toml and @export
@@ -2952,3 +2936,30 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_chip_tasks
 - **Closed**: 2026-12-30, plan grizzly_chip_tasks
 - **Description**: Inside a function that receives ref u8[] xs, a view taken from xs did not stop xs[0] = 1, reading xs[0], or giving xs to another function, against Chapter 6; only a value that ends was checked. The same through an array was E0501. Two parts taken directly with &xs[a..b] from a local slice that is itself a view stay as they are.
+
+### BUG-083: The elements of a local slice do not conflict with a live reference to one of them
+- **Severity**: medium
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-30, plan grizzly_chip_tasks
+- **Plan**: -
+- **Closed**: 2026-12-31, branch `fix/local-slice-and-main-stack`
+- **Description**: u8[] part = &data[0..3]; ref u8 one = &part[0]; part[0] = 9; one += 1; compiles, and the same over the array itself is E0501. The place of an element of a slice that is a variable is followed as a use of the variable, not as a part of what it names. BUG-082 fixed it for a slice that is a parameter. No memory is reached out of its place: what is lost is that a value has one writer at a time inside a function.
+
+### BUG-084: The end of the stack of main has no message in a program without tasks
+- **Severity**: medium
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-30, review of plan grizzly_chip_tasks
+- **Plan**: -
+- **Closed**: 2026-12-31, branch `fix/local-slice-and-main-stack`
+- **Description**: Chapter 26 says that a recursion of main with no end stops at the trap stack. It does in a program that starts a task or opens a channel, whose scheduler handles the fault. In any other program the operating system stops it at the guard of the stack: the program ends by a signal with nothing written, and grizzly run gives 101 with no message. No memory is written out of the stack. Not of plan 039: `dev` before it does the same. The same for one function whose own values are too large for any stack, such as a list of gigabytes: the compiler says nothing and the program ends the same way.
+
+### BUG-087: The emulator of the Uno may show a trap at an unknown line
+- **Severity**: low
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-31, the Boards workflow on Windows
+- **Plan**: -
+- **Closed**: 2026-12-31, branch `fix/local-slice-and-main-stack`
+- **Description**: The Uno writes the number of a trap in two steps of one byte, and grizzly run may read it between them: trap: panic at an unknown line. Seen once, in the case t21 of stage 8. The number is now read until two readings agree. The moment cannot be repeated by a test; the cases of traps of the two chips hold the rest.
