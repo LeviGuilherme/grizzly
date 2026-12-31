@@ -1,6 +1,6 @@
 # O servidor de comandos e o condutor
 
-Esta prática junta o que você viu desde o Capítulo 13: módulos, erros, coleções, testes e tarefas. Você vai escrever o `counter-server`, o servidor de comandos do instrumento na forma em que ele roda no computador. Uma das funções de um instrumento de bancada é contar: pulsos num pino, leituras feitas, erros vistos. O servidor guarda contadores com nome e atende a comandos, enquanto um relógio interno segue contando sozinho:
+Esta prática junta o que você viu desde o Capítulo 13: módulos, erros, coleções, testes e tarefas. Você vai escrever o `counter-server`, o servidor de comandos do aparelho na forma em que ele roda no computador. Uma das funções de um aparelho de medida é contar: pulsos num pino, leituras feitas, erros vistos. O servidor guarda contadores com nome e atende a comandos, enquanto um relógio interno segue contando sozinho:
 
 ```console
 $ grizzly run counter-server
@@ -16,7 +16,7 @@ quit
 até logo
 ```
 
-No fim do capítulo, quem digita os comandos deixa de ser você. Entra em cena o condutor, que opera o instrumento a pedido de um modelo de linguagem.
+No fim do capítulo, quem digita os comandos deixa de ser você. Entra em cena o condutor, que opera o aparelho a pedido de um modelo de linguagem.
 
 Não há recurso novo da linguagem neste capítulo. O assunto é como as peças se encaixam, e a pergunta que organiza um programa com tarefas: **quem é o dono de cada dado?**
 
@@ -412,13 +412,13 @@ Nenhuma dessas entradas derruba o programa, e nenhuma deixa um contador com valo
 
 ## O outro lado: o condutor
 
-O servidor está pronto para ser operado por outro programa. É a hora de escrever o condutor, o `ranger`: o programa que fica entre um modelo de linguagem e o instrumento. O nome que se dá a um programa assim é *harness*, a estrutura que conduz um agente de IA.
+O servidor está pronto para ser operado por outro programa. É a hora de escrever o condutor, o `ranger`: o programa que fica entre um modelo de linguagem e o aparelho. O nome que se dá a um programa assim é *harness*, a estrutura que conduz um agente de IA.
 
 O trabalho dele é um laço:
 
 1. recebe do modelo o próximo passo, que é uma ferramenta a usar ou a resposta final;
 2. se for uma ferramenta, confere se o pedido é permitido;
-3. entrega o comando ao instrumento e lê o que ele responde;
+3. entrega o comando ao aparelho e lê o que ele responde;
 4. volta ao primeiro item, até a resposta final ou até o limite de passos.
 
 Um condutor não confia no modelo. O que o modelo escreve é texto vindo de fora, como o que uma pessoa digita, e passa pelas mesmas conferências.
@@ -483,7 +483,7 @@ void!Error main(const str[] args) {
 
     try probe.input.write("quit\n");
     process.Exit exit = try probe.wait(time.s(5));
-    io.println("instrumento encerrado com código {exit.code}");
+    io.println("aparelho encerrado com código {exit.code}");
 }
 
 enum Error {
@@ -531,7 +531,7 @@ void!Error relay(ref process.Child probe, str command) {
 }
 ```
 
-Compile o instrumento e rode o condutor, que recebe o caminho do executável e o arquivo de respostas:
+Compile o aparelho e rode o condutor, que recebe o caminho do executável e o arquivo de respostas:
 
 ```console
 $ grizzly build counter-server
@@ -545,24 +545,24 @@ ok
 comando recusado
 comando recusado
 modelo: O contador pulsos vale 15.
-instrumento encerrado com código 0
+aparelho encerrado com código 0
 ```
 
 São menos de cem linhas, e todas as peças vieram dos Capítulos 24 e 26. Cada escolha responde a um defeito conhecido de programas desse tipo.
 
-**O instrumento roda sem permissão nenhuma.** `process.Limits limits = {};` é a lista vazia: nenhum arquivo, nenhuma rede, nenhuma variável de ambiente. O servidor de contadores não precisa de nada disso. Se um dia ele tiver um defeito, o estrago possível é nenhum.
+**O aparelho roda sem permissão nenhuma.** `process.Limits limits = {};` é a lista vazia: nenhum arquivo, nenhuma rede, nenhuma variável de ambiente. O servidor de contadores não precisa de nada disso. Se um dia ele tiver um defeito, o estrago possível é nenhum.
 
 **O formato da resposta do modelo é conferido.** `json.parse` devolve um erro para um texto malformado, e `field` devolve `none` quando o campo falta ou não é um texto. Uma resposta sem `tool` e sem `answer` é ignorada, e conta como um passo.
 
-**O modelo só pede o que a lista permite.** `allowed` separa o verbo, que vai até o primeiro espaço, e aceita quatro deles. O `quit` não está entre eles: quem decide quando o instrumento encerra é o condutor, na penúltima etapa da `main`.
+**O modelo só pede o que a lista permite.** `allowed` separa o verbo, que vai até o primeiro espaço, e aceita quatro deles. O `quit` não está entre eles: quem decide quando o aparelho encerra é o condutor, na penúltima etapa da `main`.
 
-**Um pedido é um comando, e nunca dois.** A quinta linha do arquivo tem uma quebra de linha escondida dentro do texto. Entregue como veio, ela viraria dois comandos no instrumento, e o segundo zeraria o contador sem passar por conferência nenhuma. É o mesmo defeito do comando montado como texto, do Capítulo 26, e a resposta é a mesma: o que vem de fora nunca decide onde um comando termina.
+**Um pedido é um comando, e nunca dois.** A quinta linha do arquivo tem uma quebra de linha escondida dentro do texto. Entregue como veio, ela viraria dois comandos no aparelho, e o segundo zeraria o contador sem passar por conferência nenhuma. É o mesmo defeito do comando montado como texto, do Capítulo 26, e a resposta é a mesma: o que vem de fora nunca decide onde um comando termina.
 
 **O laço tem fim.** Um modelo que se perde repete pedidos para sempre. `MAX_STEPS` garante que o condutor para, e a mensagem diz que não houve resposta final.
 
-**Nenhum processo fica para trás.** Se qualquer `try` devolver um erro no meio do laço, a `main` termina, o `Child` sai de escopo e o instrumento é encerrado. Não existe caminho em que o condutor acaba e o instrumento continua rodando.
+**Nenhum processo fica para trás.** Se qualquer `try` devolver um erro no meio do laço, a `main` termina, o `Child` sai de escopo e o aparelho é encerrado. Não existe caminho em que o condutor acaba e o aparelho continua rodando.
 
-Repare que `relay` não transforma em texto o que o instrumento responde. O que chega são bytes, em pedaços, e eles são escritos como vieram, com `io.write`. Com um modelo de verdade, esses mesmos bytes iriam no corpo do pedido seguinte, enviado com o cliente de `std.http` do Capítulo 26. O laço não muda.
+Repare que `relay` não transforma em texto o que o aparelho responde. O que chega são bytes, em pedaços, e eles são escritos como vieram, com `io.write`. Com um modelo de verdade, esses mesmos bytes iriam no corpo do pedido seguinte, enviado com o cliente de `std.http` do Capítulo 26. O laço não muda.
 
 ## Um modelo de verdade
 
@@ -608,7 +608,7 @@ struct Remote : Model {
 
 O enum `Error` ganha três variantes: `Http(http.Error cause)`, para o `try` do pedido, `Refused` e `Silent`. O arquivo passa a importar também `std.http`.
 
-Para que o modelo saiba o que aconteceu, `relay` deixa de escrever na tela e passa a devolver o que o instrumento respondeu, guardado num espaço de quem chamou:
+Para que o modelo saiba o que aconteceu, `relay` deixa de escrever na tela e passa a devolver o que o aparelho respondeu, guardado num espaço de quem chamou:
 
 ```c,grizzly
 const u8[]!Error relay(ref process.Child probe, str command, ref u8[] space) {
@@ -690,7 +690,7 @@ void!Error main(const str[] args) {
 
     try probe.input.write("quit\n");
     process.Exit exit = try probe.wait(time.s(5));
-    io.println("instrumento encerrado com código {exit.code}");
+    io.println("aparelho encerrado com código {exit.code}");
 }
 ```
 
@@ -703,15 +703,15 @@ A primeira linha se comporta como antes. A segunda conversa com um serviço que 
 
 Três coisas a notar.
 
-A função `drive` não sabe com quem fala. As conferências do pedido, o limite de passos e a entrega ao instrumento estão escritos uma vez, e valem para os dois modelos. O arquivo de respostas deixou de ser um quebra-galho e virou a forma de testar o condutor: um teste monta um `Recorded` com as respostas difíceis e confere o que `drive` faz com cada uma.
+A função `drive` não sabe com quem fala. As conferências do pedido, o limite de passos e a entrega ao aparelho estão escritos uma vez, e valem para os dois modelos. O arquivo de respostas deixou de ser um quebra-galho e virou a forma de testar o condutor: um teste monta um `Recorded` com as respostas difíceis e confere o que `drive` faz com cada uma.
 
 Cada serviço de modelo tem o seu formato de pedido, que costuma levar a conversa inteira e uma chave de acesso. Tudo isso mora dentro de `Remote.next`. Trocar de serviço é reescrever um método, e nada mais no programa fica sabendo.
 
-A chave de acesso fica no condutor, e só nele. O instrumento foi iniciado com a lista de permissões vazia, e por isso não herda nenhuma variável de ambiente. Uma ferramenta nunca enxerga o segredo de quem a chamou.
+A chave de acesso fica no condutor, e só nele. O aparelho foi iniciado com a lista de permissões vazia, e por isso não herda nenhuma variável de ambiente. Uma ferramenta nunca enxerga o segredo de quem a chamou.
 
 ## Várias ferramentas ao mesmo tempo
 
-O instrumento atende a um comando de cada vez, porque há um fio só. Outras ferramentas são programas, e podem rodar juntas. Dê ao condutor a ferramenta `dump`, que mostra os bytes de arquivos com o `hex-dump` do Capítulo 21. O modelo a pede com uma lista de nomes:
+O aparelho atende a um comando de cada vez, porque há um fio só. Outras ferramentas são programas, e podem rodar juntas. Dê ao condutor a ferramenta `dump`, que mostra os bytes de arquivos com o `hex-dump` do Capítulo 21. O modelo a pede com uma lista de nomes:
 
 ```text
 {"dump": ["sample.txt", "command.txt"]}
@@ -824,7 +824,7 @@ arquivo 0: código 0
 31 bytes, 27 de texto, 2 quebras de linha
 ```
 
-O segundo arquivo terminou antes do primeiro, e a ordem pode mudar de uma execução para outra. O número de cada resultado diz a que pedido ele pertence. A saída, aliás, mostra por que um instrumento recusaria o comando de `command.txt`: depois de `read 4` há um `0d` antes do `0a`, a quebra de linha de outro sistema.
+O segundo arquivo terminou antes do primeiro, e a ordem pode mudar de uma execução para outra. O número de cada resultado diz a que pedido ele pertence. A saída, aliás, mostra por que um aparelho recusaria o comando de `command.txt`: depois de `read 4` há um `0d` antes do `0a`, a quebra de linha de outro sistema.
 
 Leia o programa procurando o que protege o condutor.
 
@@ -847,7 +847,7 @@ Já as referências que cada `Run` guarda, os nomes dos arquivos, apontam para d
 - Troque `Text<16>` por `Text<4>` em tudo e tente `set pulsos 1`. Qual mensagem aparece, e de qual módulo ela vem?
 - Faça o programa terminar sozinho depois de 30 segundos sem nenhum comando. Qual peça do Capítulo 25 serve?
 - Mova o tique para uma tarefa própria, que envia `Command.Add` pelo mesmo canal. O que muda na `main`, e quando o canal passa a se encerrar?
-- No `ranger`, acrescente ao arquivo de respostas uma linha que não é JSON. O que o programa escreve, e o instrumento continua rodando depois?
+- No `ranger`, acrescente ao arquivo de respostas uma linha que não é JSON. O que o programa escreve, e o aparelho continua rodando depois?
 - Faça o condutor contar quantas vezes cada verbo foi pedido, e recusar o pedido que passar de um limite. O registro do Capítulo 15 serve.
 - Escreva um teste que monta um `Recorded` com um pedido recusado e confere que o passo seguinte recebe `comando recusado`.
 - Faça `dump_all` devolver as saídas ao modelo, juntando-as num espaço de quem chamou, como `relay` faz.
@@ -864,7 +864,7 @@ Neste capítulo você:
 - usou `checked` para que nenhuma entrada gere trap;
 - separou a decisão, em `apply`, da escrita na tela, e testou a decisão;
 - viu o programa se encerrar pelo caminho dos dados, sem um aviso explícito;
-- escreveu o condutor, que opera o instrumento a pedido de um modelo, sem confiar no que o modelo escreve;
+- escreveu o condutor, que opera o aparelho a pedido de um modelo, sem confiar no que o modelo escreve;
 - pôs o modelo atrás de uma interface, cumprida por um arquivo de respostas gravadas e por um serviço HTTP;
 - rodou várias ferramentas ao mesmo tempo, cada uma num processo com permissões reduzidas e teto de tempo.
 

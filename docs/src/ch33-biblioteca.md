@@ -1,6 +1,6 @@
 # Publicando uma biblioteca
 
-No Capítulo 17 você começou o `wire` com uma fila genérica, e nos Capítulos 19 e 20 a cobriu de testes. O instrumento e o condutor dependem dela, e cada um vive no seu pacote. Ela está pronta para um passo que muda a natureza do código: ser usada por outras pessoas, em programas que você nunca vai ver.
+No Capítulo 17 você começou o `wire` com uma fila genérica, e nos Capítulos 19 e 20 a cobriu de testes. O aparelho e o condutor dependem dela, e cada um vive no seu pacote. Ela está pronta para um passo que muda a natureza do código: ser usada por outras pessoas, em programas que você nunca vai ver.
 
 Uma biblioteca é uma promessa. Quem a usa confia que ela faz o que diz, e que a próxima versão não vai quebrar o programa que funcionava ontem. Nesta última prática você vai transformar a fila num pacote publicado, e conhecer as ferramentas que ajudam a cumprir essa promessa. No fim, as três peças do livro funcionam juntas pela primeira vez.
 
@@ -238,11 +238,11 @@ Entrou uma função e nenhuma saiu, e a versão certa é a `1.1.0`. Quem usa `le
 
 ## As três peças juntas
 
-O protocolo está publicado. Falta ver o sistema inteiro funcionar: o instrumento na placa, o condutor no computador, e um modelo decidindo o que medir.
+O protocolo está publicado. Falta ver o sistema inteiro funcionar: o aparelho na placa, o condutor no computador, e um modelo decidindo o que medir.
 
 O problema é de bancada. Quatro pinos livres da placa, do 4 ao 7, estão à vista, e um fio liga dois deles. Qual par? Uma pessoa resolveria com um multímetro. O agente vai resolver com dois comandos: `write`, que põe um pino em nível alto ou baixo, e `read`, que lê um pino.
 
-### O instrumento, na placa
+### O aparelho, na placa
 
 O programa parte do eco do Capítulo 29. Em vez de devolver cada byte, ele junta os bytes de uma linha e responde ao comando:
 
@@ -313,13 +313,13 @@ u8? free_pin(str text) {
 }
 ```
 
-O instrumento também não confia em quem está do outro lado. Só os pinos da lista `FREE` são aceitos. Os pinos 43 e 44 são os da própria porta serial, e outros estão ligados à memória da placa. Um comando que mexesse neles derrubaria o instrumento, e por isso ele responde `?` e não toca em nada. Uma linha longa demais é cortada, e também termina em `?`.
+O aparelho também não confia em quem está do outro lado. Só os pinos da lista `FREE` são aceitos. Os pinos 43 e 44 são os da própria porta serial, e outros estão ligados à memória da placa. Um comando que mexesse neles derrubaria o aparelho, e por isso ele responde `?` e não toca em nada. Uma linha longa demais é cortada, e também termina em `?`.
 
 A leitura usa `Pull.Down`. Um pino solto lê zero, e só lê um quando um fio o liga a um pino em nível alto.
 
 ### O condutor, no computador
 
-No Capítulo 27 o condutor falava com o instrumento por um processo. Agora há uma segunda forma de chegar a ele, e a saída é a mesma que serviu para o modelo: uma interface.
+No Capítulo 27 o condutor falava com o aparelho por um processo. Agora há uma segunda forma de chegar a ele, e a saída é a mesma que serviu para o modelo: uma interface.
 
 ```c,grizzly
 interface Link {
@@ -352,7 +352,7 @@ struct Board : Link {
 
 O corpo é o de `relay`, com a porta no lugar do processo. A função `drive` passa a receber os dois lados por interface, `void!Error drive<M: Model, L: Link>(ref M model, ref L link)`, e chama `link.exchange` onde chamava `relay`. A lista de `allowed` troca os verbos dos contadores por `read` e `write`. O enum `Error` ganha a variante `Serial(serial.Error cause)`.
 
-Na `main`, a placa é aberta com a velocidade que o instrumento usa:
+Na `main`, a placa é aberta com a velocidade que o aparelho usa:
 
 ```c,grizzly
     Board link = { .port = try serial.open(args[0], 115_200) };
@@ -363,7 +363,7 @@ Se a placa não responder em dois segundos, `read` devolve `serial.Error.Timeout
 
 ### A demonstração
 
-Ligue um fio entre dois dos quatro pinos, grave o instrumento na placa e rode o condutor. Com o modelo gravado, as respostas ficam em `wire-hunt.txt`:
+Ligue um fio entre dois dos quatro pinos, grave o aparelho na placa e rode o condutor. Com o modelo gravado, as respostas ficam em `wire-hunt.txt`:
 
 ```text
 {"tool": "write 4 1"}
@@ -411,7 +411,7 @@ Nenhuma dessas garantias depende de disciplina. Um índice fora do array é um t
 - Escreva um exemplo de documentação errado de propósito, e rode os testes.
 - Use `std.io` dentro de `push` e rode `grizzly check --all-targets`.
 - Crie um segundo pacote que dependa da fila por `path`, e escreva nele um teste. Depois troque para a dependência por `git`.
-- No instrumento, mande `write 43 1` e `read 9`. O que ele responde, e por quê?
+- No aparelho, mande `write 43 1` e `read 9`. O que ele responde, e por quê?
 - Faça o condutor escolher a porta entre as de `serial.ports()` quando nenhuma for dada.
 - Escreva um teste do condutor com um `Link` falso, que responde de uma tabela, e um `Recorded`. Nenhuma placa é necessária.
 
@@ -419,13 +419,13 @@ Nenhuma dessas garantias depende de disciplina. Um índice fora do array é um t
 
 Neste capítulo você:
 
-- publicou o `wire`, a peça que o instrumento e o condutor têm em comum;
+- publicou o `wire`, a peça que o aparelho e o condutor têm em comum;
 - criou uma biblioteca, com `lib.grz` no lugar da `main`;
 - listou a interface pública e a tratou como uma promessa;
 - escreveu documentação com exemplos que rodam como testes;
 - descreveu a biblioteca, os alvos e uma opção no arquivo de projeto;
 - publicou uma versão, e viu o comando conferir tudo antes;
 - viu uma mudança que quebra ser recusada, e a trocou por uma função marcada com `@deprecated`;
-- pôs as três peças para funcionar juntas: o instrumento na placa, o condutor no computador e um modelo decidindo o que medir.
+- pôs as três peças para funcionar juntas: o aparelho na placa, o condutor no computador e um modelo decidindo o que medir.
 
 O Capítulo 34 reúne o comando `grizzly` inteiro num lugar só: todos os subcomandos, as opções de cada um, e o arquivo de projeto campo a campo.

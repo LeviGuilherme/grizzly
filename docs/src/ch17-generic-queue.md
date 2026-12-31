@@ -1,8 +1,8 @@
 # Uma fila para qualquer tipo
 
-A fila circular do Capítulo 7 guardava bytes, e exatamente oito. O sistema precisa de mais do que isso. O instrumento enfileira os bytes que chegam e as medidas que faz. O condutor enfileira os comandos que ainda vai mandar. Cada fila tem o seu tipo e o seu tamanho. Copiar a struct e as funções para cada caso funciona, e deixa o mesmo defeito para ser corrigido em cinco lugares.
+A fila circular do Capítulo 7 guardava bytes, e exatamente oito. O sistema precisa de mais do que isso. O aparelho enfileira os bytes que chegam e as medidas que faz. O condutor enfileira os comandos que ainda vai mandar. Cada fila tem o seu tipo e o seu tamanho. Copiar a struct e as funções para cada caso funciona, e deixa o mesmo defeito para ser corrigido em cinco lugares.
 
-A `List` do Capítulo 15 mostrou que há outro caminho: `List<Entry, 32>` e `List<u32, 8>` são o mesmo código, escrito uma vez. Nesta prática você vai fazer o mesmo com a fila. O resultado é o primeiro módulo do `wire`, o protocolo que o instrumento e o condutor têm em comum. É um módulo que você vai testar no Capítulo 19 e publicar como biblioteca no Capítulo 33. O Capítulo 18 explica as regras em detalhe.
+A `List` do Capítulo 15 mostrou que há outro caminho: `List<Entry, 32>` e `List<u32, 8>` são o mesmo código, escrito uma vez. Nesta prática você vai fazer o mesmo com a fila. O resultado é o primeiro módulo do `wire`, o protocolo que o aparelho e o condutor têm em comum. É um módulo que você vai testar no Capítulo 19 e publicar como biblioteca no Capítulo 33. O Capítulo 18 explica as regras em detalhe.
 
 ## O ponto de partida
 

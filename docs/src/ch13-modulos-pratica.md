@@ -1,6 +1,6 @@
 # Dividindo o programa em módulos
 
-O instrumento está espalhado por arquivos soltos. O maior deles, o `command-parser` do Capítulo 9, cabe num arquivo, mas já mistura três assuntos: a saída de sinal, os comandos e a leitura de texto. Num programa de verdade cada um deles cresce, e um arquivo só vira um lugar em que tudo enxerga tudo e qualquer mudança pode quebrar qualquer coisa.
+O aparelho está espalhado por arquivos soltos. O maior deles, o `command-parser` do Capítulo 9, cabe num arquivo, mas já mistura três assuntos: a saída de sinal, os comandos e a leitura de texto. Num programa de verdade cada um deles cresce, e um arquivo só vira um lugar em que tudo enxerga tudo e qualquer mudança pode quebrar qualquer coisa.
 
 Nesta prática você não vai escrever nenhuma função nova. Vai pegar o programa que já funciona e dividi-lo em **módulos**, cada um com o seu assunto e com uma fronteira clara entre o que oferece aos outros e o que guarda para si. O Capítulo 14 explica as regras em detalhe.
 
@@ -8,7 +8,7 @@ Nesta prática você não vai escrever nenhuma função nova. Vai pegar o progra
 
 Até aqui cada programa era um arquivo. Um programa com vários módulos é uma pasta, e o arquivo por onde ele começa se chama `main.grz`.
 
-Crie a pasta `probe` na sua pasta de práticas, com o nome do instrumento, e mova para dentro dela o arquivo `command-parser.grz` do Capítulo 9, com o nome novo:
+Crie a pasta `probe` na sua pasta de práticas, com o nome do aparelho, e mova para dentro dela o arquivo `command-parser.grz` do Capítulo 9, com o nome novo:
 
 ```text
 probe/
@@ -293,7 +293,7 @@ Se você conhece C, compare com o que seria necessário lá: um arquivo de cabe�
 
 ## A fila entra na pasta
 
-Falta trazer a fila do Capítulo 7, que vai guardar os bytes dos comandos quando o instrumento for para a placa. Copie o `ring-buffer.grz` para dentro da pasta com o nome `ring.grz`, apague a `main` dele e marque o que é público:
+Falta trazer a fila do Capítulo 7, que vai guardar os bytes dos comandos quando o aparelho for para a placa. Copie o `ring-buffer.grz` para dentro da pasta com o nome `ring.grz`, apague a `main` dele e marque o que é público:
 
 ```c,grizzly
 import std.io;
@@ -329,7 +329,7 @@ probe/
     └── text.grz
 ```
 
-Olhe a pasta com os olhos do sistema inteiro. A saída de sinal e a fila são do instrumento. Já a forma dos comandos, em `command.grz` e `util/text.grz`, é o que o instrumento e o condutor precisam ter em comum. É o começo do protocolo, o `wire`, e mais adiante ele sai daqui para um pacote próprio, que os dois lados usam.
+Olhe a pasta com os olhos do sistema inteiro. A saída de sinal e a fila são do aparelho. Já a forma dos comandos, em `command.grz` e `util/text.grz`, é o que o aparelho e o condutor precisam ter em comum. É o começo do protocolo, o `wire`, e mais adiante ele sai daqui para um pacote próprio, que os dois lados usam.
 
 ## Para experimentar
 
@@ -343,7 +343,7 @@ Olhe a pasta com os olhos do sistema inteiro. A saída de sinal e a fila são do
 
 Neste capítulo você:
 
-- transformou o instrumento, de arquivos soltos, numa pasta com um `main.grz`;
+- transformou o aparelho, de arquivos soltos, numa pasta com um `main.grz`;
 - criou módulos, um por arquivo, e um deles dentro de uma subpasta;
 - importou um módulo inteiro e um item de um módulo;
 - separou o que é público, com `pub`, do que é privado;

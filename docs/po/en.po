@@ -13232,7 +13232,7 @@ msgstr "Symbols"
 msgid "Símbolo"
 msgstr "Symbol"
 
-#: src/ap-b-operadores.md
+#: src/ap-b-operadores.md src/glossario.md
 msgid "Onde aparece"
 msgstr "Where does it appear"
 
@@ -17343,12 +17343,8 @@ msgid "As palavras de um comando"
 msgstr "The words of a command"
 
 #: src/introducao.md
-msgid "No **Capítulo 5** você começa o `probe`, um instrumento de bancada que obedece a comandos de texto, e passa texto de uma função para outra. O **Capítulo 6** explica a regra do dono único, que é o centro da linguagem: o move, os empréstimos com `ref` e `const ref`, os slices e as referências."
-msgstr "In **Chapter 5** you get `probe`, a benchtop instrument that obeys text commands, and passes text from one function to another. **Chapter 6** explains the single owner rule, which is the heart of the language: the move, the loanwords with `ref` and `const ref`, the slices and references."
-
-#: src/ch05-palavras.md
-msgid "Até aqui os programas trabalharam com números soltos, e cada um foi deixado para trás ao fim do seu capítulo. A partir desta prática você constrói uma coisa só, que cresce até o fim do livro: um instrumento de bancada, do tipo que quem faz eletrônica usa para testar um circuito. Ele lê e escreve pinos, mede tensão e conta pulsos, e obedece a comandos de texto, como `read 4` e `write 5 1`. Mais adiante ele vai rodar numa placa, e quem vai dar os comandos é um agente de IA."
-msgstr "Until now, the programs have worked with loose numbers, and each one was left behind at the end of its chapter. From this practice you build just one thing, which grows until the end of the book: a bench instrument, the kind that those who make electronics use to test a circuit. It reads and writes pins, measures voltage and counts pulses, and obeys text commands such as `read 4` and `write 5 1`. Later on, it will run on a board, and an AI agent will give the commands."
+msgid "No **Capítulo 5** você começa o `probe`, um aparelho de medida que obedece a comandos de texto, e passa texto de uma função para outra. O **Capítulo 6** explica a regra do dono único, que é o centro da linguagem: o move, os empréstimos com `ref` e `const ref`, os slices e as referências."
+msgstr "In **Chapter 5** you get `probe`, a benchtop device that obeys text commands, and passes text from one function to another. **Chapter 6** explains the single owner rule, which is the heart of the language: the move, the loanwords with `ref` and `const ref`, the slices and references."
 
 #: src/ch05-palavras.md
 msgid "O sistema tem três peças, e cada prática trabalha numa delas:"
@@ -17359,8 +17355,8 @@ msgid "Nome"
 msgstr "Name"
 
 #: src/ch05-palavras.md
-msgid "O instrumento"
-msgstr "The instrument"
+msgid "O aparelho"
+msgstr "The device"
 
 #: src/projeto.md src/ch05-palavras.md src/ch33-biblioteca.md
 msgid "`probe`"
@@ -17391,8 +17387,8 @@ msgid "`ranger`"
 msgstr "`ranger`"
 
 #: src/ch05-palavras.md
-msgid "O programa que conversa com um modelo de linguagem e opera o instrumento"
-msgstr "The program that talks to a language model and operates the instrument"
+msgid "O programa que conversa com um modelo de linguagem e opera o aparelho"
+msgstr "The program that talks to a language model and operates the device"
 
 #: src/ch05-palavras.md
 msgid "Tudo começa pequeno. Nesta prática o `probe` lê o que você digita e mostra que entendeu a primeira coisa sobre um comando: ele é feito de palavras."
@@ -17435,8 +17431,8 @@ msgid "Vários comandos"
 msgstr "Various commands"
 
 #: src/ch05-palavras.md
-msgid "Um instrumento recebe um comando depois do outro. Faça o programa ler até receber uma linha vazia, somando os totais numa função própria:"
-msgstr "One instrument receives one command after another. Make the program read until it receives an empty line, adding the totals in its own function:"
+msgid "Um aparelho recebe um comando depois do outro. Faça o programa ler até receber uma linha vazia, somando os totais numa função própria:"
+msgstr "One device receives one command after another. Make the program read until it receives an empty line, adding the totals in its own function:"
 
 #: src/ch05-palavras.md
 msgid "\"Digite os comandos. Uma linha vazia termina.\""
@@ -17575,24 +17571,24 @@ msgid "No **Capítulo 7** você constrói a fila circular em que os bytes de um 
 msgstr "In **Chapter 7** you build the circular queue in which the bytes of a command wait, the `ring-buffer`. **Chapter 8** deals with structs and methods."
 
 #: src/introducao.md
-msgid "No **Capítulo 9** o instrumento passa a entender comandos, com o `command-parser`. O **Capítulo 10** cobre enums, o `switch` exaustivo, os tipos opcionais `T?` e os padrões."
-msgstr "In **Chapter 9** the instrument starts to understand commands, with `command-parser`. **Chapter 10** covers enums, the `switch` exhaustive, optional `T?` types, and patterns."
+msgid "No **Capítulo 9** o aparelho passa a entender comandos, com o `command-parser`. O **Capítulo 10** cobre enums, o `switch` exaustivo, os tipos opcionais `T?` e os padrões."
+msgstr "In **Chapter 9** the device starts to understand commands, with `command-parser`. **Chapter 10** covers enums, the `switch` exhaustive, optional `T?` types, and patterns."
 
 #: src/ch07-ring-buffer.md
-msgid "O `probe` do Capítulo 5 lia uma linha inteira de cada vez, porque o teclado e o sistema operacional a entregavam pronta. Na placa não vai ser assim. Os comandos chegam pela porta serial, um byte por vez, na hora em que o outro lado quiser, e precisam esperar em algum lugar até o instrumento ter tempo de tratá-los."
-msgstr "The `probe` in Chapter 5 read an entire line at a time, because the keyboard and operating system delivered it ready-made. It won't be like that on the board. Commands arrive via the serial port, one byte at a time, whenever the other side wants, and they need to wait somewhere until the instrument has time to process them."
+msgid "O `probe` do Capítulo 5 lia uma linha inteira de cada vez, porque o teclado e o sistema operacional a entregavam pronta. Na placa não vai ser assim. Os comandos chegam pela porta serial, um byte por vez, na hora em que o outro lado quiser, e precisam esperar em algum lugar até o aparelho ter tempo de tratá-los."
+msgstr "The `probe` in Chapter 5 read an entire line at a time, because the keyboard and operating system delivered it ready-made. It won't be like that on the board. Commands arrive via the serial port, one byte at a time, whenever the other side wants, and they need to wait somewhere until the device has time to process them."
 
 #: src/ch07-ring-buffer.md
-msgid "Esse lugar é uma **fila circular**, conhecida em inglês como _ring buffer_, e nesta prática você vai construir a do instrumento. É uma das estruturas mais usadas em programas que conversam com o mundo de fora: bytes de uma porta serial, teclas apertadas e leituras de um sensor costumam esperar numa fila dessas."
-msgstr "This place is a **circular queue**, known in English as a _ring buffer_, and in this practice you will build the instrument. It is one of the most used structures in programs that talk to the outside world: bytes from a serial port, key presses and sensor readings usually wait in such a queue."
+msgid "Esse lugar é uma **fila circular**, conhecida em inglês como _ring buffer_, e nesta prática você vai construir a do aparelho. É uma das estruturas mais usadas em programas que conversam com o mundo de fora: bytes de uma porta serial, teclas apertadas e leituras de um sensor costumam esperar numa fila dessas."
+msgstr "This place is a **circular queue**, known in English as a _ring buffer_, and in this practice you will build the device. It is one of the most used structures in programs that talk to the outside world: bytes from a serial port, key presses and sensor readings usually wait in such a queue."
 
 #: src/ch07-ring-buffer.md
-msgid "Para terminar, uma simulação do que vai acontecer na placa. A porta serial entrega três bytes por rodada, e o instrumento só consegue tratar dois. A fila absorve a diferença enquanto pode."
-msgstr "Finally, a simulation of what will happen on the board. The serial port delivers three bytes per round, and the instrument can only handle two. The queue absorbs the difference while it can."
+msgid "Para terminar, uma simulação do que vai acontecer na placa. A porta serial entrega três bytes por rodada, e o aparelho só consegue tratar dois. A fila absorve a diferença enquanto pode."
+msgstr "Finally, a simulation of what will happen on the board. The serial port delivers three bytes per round, and the device can only handle two. The queue absorbs the difference while it can."
 
 #: src/ch07-ring-buffer.md
-msgid "A fila cresce um valor por rodada até a sexta. Na sétima, ela tem seis valores e chegam três: dois entram e o terceiro, o byte 21, é recusado. Veja que o 21 não aparece na última linha. Daí em diante a fila perde um byte por rodada. Num instrumento, um byte perdido é um comando estragado, e por isso o Capítulo 30 vai tratar a chegada de cada byte na hora, com uma interrupção."
-msgstr "The queue grows by one amount per round until Friday. In the seventh, it has six values and three arrive: two enter and the third, byte 21, is rejected. Note that 21 does not appear on the last line. From then on the queue loses one byte per round. In an instrument, a lost byte is a botched command, and so Chapter 30 will handle the arrival of each byte on time, with an interrupt."
+msgid "A fila cresce um valor por rodada até a sexta. Na sétima, ela tem seis valores e chegam três: dois entram e o terceiro, o byte 21, é recusado. Veja que o 21 não aparece na última linha. Daí em diante a fila perde um byte por rodada. Num aparelho, um byte perdido é um comando estragado, e por isso o Capítulo 30 vai tratar a chegada de cada byte na hora, com uma interrupção."
+msgstr "The queue grows by one amount per round until Friday. In the seventh, it has six values and three arrive: two enter and the third, byte 21, is rejected. Note that 21 does not appear on the last line. From then on the queue loses one byte per round. In a device, a lost byte is a botched command, and so Chapter 30 will handle the arrival of each byte on time, with an interrupt."
 
 #: src/ch07-ring-buffer.md
 msgid "O `wrap` em `byte = wrap(byte + 1)` faz a numeração dos bytes voltar a zero depois de 255, em vez de gerar um trap numa simulação longa."
@@ -17691,32 +17687,32 @@ msgid "No **Capítulo 11** você escreve o leitor de configuração do condutor,
 msgstr "In **Chapter 11** you write the conductor configuration reader, `config-reader`, which needs to deal with malformed files. **Chapter 12** explores error handling: unrecoverable faults, which stop the program with a trap, and recoverable faults, which appear in the type as `T!E`."
 
 #: src/introducao.md
-msgid "No **Capítulo 13** você junta os arquivos do instrumento numa pasta, a `probe`, e a divide em módulos. O **Capítulo 14** apresenta pacotes e módulos, e as regras de visibilidade que organizam o código e a sua interface pública."
-msgstr "In **Chapter 13** you combine the instrument files in a folder, `probe`, and divide it into modules. **Chapter 14** presents packages and modules, and the visibility rules that organize the code and its public interface."
+msgid "No **Capítulo 13** você junta os arquivos do aparelho numa pasta, a `probe`, e a divide em módulos. O **Capítulo 14** apresenta pacotes e módulos, e as regras de visibilidade que organizam o código e a sua interface pública."
+msgstr "In **Chapter 13** you combine the device files in a folder, `probe`, and divide it into modules. **Chapter 14** presents packages and modules, and the visibility rules that organize the code and its public interface."
 
 #: src/ch07-ring-buffer.md
 msgid "Crie o arquivo `ring-buffer.grz` na sua pasta de práticas, ao lado do `probe.grz`. Por enquanto os dois são programas separados. No Capítulo 13 eles se juntam numa pasta só."
 msgstr "Create the file `ring-buffer.grz` in your practices folder, next to `probe.grz`. For now, the two are separate programs. In Chapter 13 they come together in a single folder."
 
 #: src/ch11-config-reader.md
-msgid "Até aqui você trabalhou no instrumento. Esta prática começa a outra ponta do sistema, o condutor, que mais adiante se chama `ranger`. Antes de mandar o primeiro comando, ele precisa saber como falar com o instrumento: a que velocidade, com quantos bits por byte, com eco ou sem. Essas escolhas ficam num arquivo de configuração, escrito por uma pessoa."
-msgstr "Up until now you have worked on the instrument. This practice begins at the other end of the system, the conductor, which is later called `ranger`. Before sending the first command, he needs to know how to speak to the instrument: at what speed, with how many bits per byte, with echo or without. These choices are in a configuration file, written by a person."
+msgid "Até aqui você trabalhou no aparelho. Esta prática começa a outra ponta do sistema, o condutor, que mais adiante se chama `ranger`. Antes de mandar o primeiro comando, ele precisa saber como falar com o aparelho: a que velocidade, com quantos bits por byte, com eco ou sem. Essas escolhas ficam num arquivo de configuração, escrito por uma pessoa."
+msgstr "Up until now you have worked on the device. This practice begins at the other end of the system, the conductor, which is later called `ranger`. Before sending the first command, he needs to know how to speak to the device: at what speed, with how many bits per byte, with echo or without. These choices are in a configuration file, written by a person."
 
 #: src/ch11-config-reader.md
-msgid "Você vai escrever o `config-reader`, que lê linhas no formato `chave=valor` e monta com elas a configuração da porta serial que liga o condutor ao instrumento. O programa vai encontrar dois tipos de falha bem diferentes, e parte do trabalho é aprender a separá-los:"
-msgstr "You will write `config-reader`, which reads lines in the format `chave=valor` and uses them to create the configuration of the serial port that connects the conductor to the instrument. The program will encounter two very different types of failure, and part of the work is learning to separate them:"
+msgid "Você vai escrever o `config-reader`, que lê linhas no formato `chave=valor` e monta com elas a configuração da porta serial que liga o condutor ao aparelho. O programa vai encontrar dois tipos de falha bem diferentes, e parte do trabalho é aprender a separá-los:"
+msgstr "You will write `config-reader`, which reads lines in the format `chave=valor` and uses them to create the configuration of the serial port that connects the conductor to the device. The program will encounter two very different types of failure, and part of the work is learning to separate them:"
 
 #: src/ch11-config-reader.md
-msgid "leu a configuração da porta serial que liga o condutor ao instrumento;"
-msgstr "read the configuration of the serial port that connects the conductor to the instrument;"
+msgid "leu a configuração da porta serial que liga o condutor ao aparelho;"
+msgstr "read the configuration of the serial port that connects the conductor to the device;"
 
 #: src/ch13-modulos-pratica.md
-msgid "O instrumento está espalhado por arquivos soltos. O maior deles, o `command-parser` do Capítulo 9, cabe num arquivo, mas já mistura três assuntos: a saída de sinal, os comandos e a leitura de texto. Num programa de verdade cada um deles cresce, e um arquivo só vira um lugar em que tudo enxerga tudo e qualquer mudança pode quebrar qualquer coisa."
-msgstr "The instrument is scattered among loose files. The largest of them, `command-parser` from Chapter 9, fits in a file, but already mixes three subjects: signal output, commands and text reading. In a real program, each one of them grows, and a file just becomes a place where everything sees everything and any change can break anything."
+msgid "O aparelho está espalhado por arquivos soltos. O maior deles, o `command-parser` do Capítulo 9, cabe num arquivo, mas já mistura três assuntos: a saída de sinal, os comandos e a leitura de texto. Num programa de verdade cada um deles cresce, e um arquivo só vira um lugar em que tudo enxerga tudo e qualquer mudança pode quebrar qualquer coisa."
+msgstr "The device is scattered among loose files. The largest of them, `command-parser` from Chapter 9, fits in a file, but already mixes three subjects: signal output, commands and text reading. In a real program, each one of them grows, and a file just becomes a place where everything sees everything and any change can break anything."
 
 #: src/ch13-modulos-pratica.md
-msgid "Crie a pasta `probe` na sua pasta de práticas, com o nome do instrumento, e mova para dentro dela o arquivo `command-parser.grz` do Capítulo 9, com o nome novo:"
-msgstr "Create the folder `probe` in your practice folder, with the name of the instrument, and move the file `command-parser.grz` from Chapter 9 into it, with the new name:"
+msgid "Crie a pasta `probe` na sua pasta de práticas, com o nome do aparelho, e mova para dentro dela o arquivo `command-parser.grz` do Capítulo 9, com o nome novo:"
+msgstr "Create the folder `probe` in your practice folder, with the name of the device, and move the file `command-parser.grz` from Chapter 9 into it, with the new name:"
 
 #: src/ch13-modulos-pratica.md
 msgid "O `probe.grz` do Capítulo 5 pode ficar onde está. O que ele ensinou, separar as palavras de um comando, já vive na função `word_end`."
@@ -17727,24 +17723,24 @@ msgid "A fila entra na pasta"
 msgstr "The queue enters the folder"
 
 #: src/ch13-modulos-pratica.md
-msgid "Falta trazer a fila do Capítulo 7, que vai guardar os bytes dos comandos quando o instrumento for para a placa. Copie o `ring-buffer.grz` para dentro da pasta com o nome `ring.grz`, apague a `main` dele e marque o que é público:"
-msgstr "It remains to bring the queue from Chapter 7, which will store the command bytes when the instrument goes to the board. Copy `ring-buffer.grz` into the folder named `ring.grz`, delete `main` from it and mark what is public:"
+msgid "Falta trazer a fila do Capítulo 7, que vai guardar os bytes dos comandos quando o aparelho for para a placa. Copie o `ring-buffer.grz` para dentro da pasta com o nome `ring.grz`, apague a `main` dele e marque o que é público:"
+msgstr "It remains to bring the queue from Chapter 7, which will store the command bytes when the device goes to the board. Copy `ring-buffer.grz` into the folder named `ring.grz`, delete `main` from it and mark what is public:"
 
 #: src/ch13-modulos-pratica.md
 msgid "Desta vez os campos ficaram sem `pub`, de propósito. A fila só funciona se `head` e `count` forem alterados pelos métodos, e nenhum outro módulo tem motivo para tocar neles. O Capítulo 14 volta a essa escolha."
 msgstr "This time the fields were left without `pub`, on purpose. The queue only works if `head` and `count` are changed by methods, and no other module has any reason to touch them. Chapter 14 returns to this choice."
 
 #: src/ch13-modulos-pratica.md
-msgid "Olhe a pasta com os olhos do sistema inteiro. A saída de sinal e a fila são do instrumento. Já a forma dos comandos, em `command.grz` e `util/text.grz`, é o que o instrumento e o condutor precisam ter em comum. É o começo do protocolo, o `wire`, e mais adiante ele sai daqui para um pacote próprio, que os dois lados usam."
-msgstr "Look at the folder with the eyes of the entire system. The signal output and queue are from the instrument. The form of the commands, in `command.grz` and `util/text.grz`, is what the instrument and the conductor need to have in common. It's the beginning of the protocol, `wire`, and later on it goes from here to its own package, which both sides use."
+msgid "Olhe a pasta com os olhos do sistema inteiro. A saída de sinal e a fila são do aparelho. Já a forma dos comandos, em `command.grz` e `util/text.grz`, é o que o aparelho e o condutor precisam ter em comum. É o começo do protocolo, o `wire`, e mais adiante ele sai daqui para um pacote próprio, que os dois lados usam."
+msgstr "Look at the folder with the eyes of the entire system. The signal output and queue are from the device. The form of the commands, in `command.grz` and `util/text.grz`, is what the device and the conductor need to have in common. It's the beginning of the protocol, `wire`, and later on it goes from here to its own package, which both sides use."
 
 #: src/ch13-modulos-pratica.md
 msgid "Peça o C gerado com `grizzly emit-c probe`. Como ficaram os nomes das funções de cada módulo?"
 msgstr "Ask for the C generated with `grizzly emit-c probe`. What are the names of the functions of each module?"
 
 #: src/ch13-modulos-pratica.md
-msgid "transformou o instrumento, de arquivos soltos, numa pasta com um `main.grz`;"
-msgstr "transformed the instrument, from loose files, into a folder with a `main.grz`;"
+msgid "transformou o aparelho, de arquivos soltos, numa pasta com um `main.grz`;"
+msgstr "transformed the device, from loose files, into a folder with a `main.grz`;"
 
 #: src/ch14-modulos.md
 msgid "Aqui há cinco módulos: `main`, `command`, `ring`, `wave` e `util.text`."
@@ -17907,12 +17903,12 @@ msgid "A `List` aceita qualquer tipo de elemento, e você a usou sem saber como 
 msgstr "`List` accepts any type of element, and you used it without knowing how this is possible. In Chapter 17 you will write your own generic collection, the `wire` queue: the circular queue from Chapter 7, now for any type and any capacity."
 
 #: src/ch17-generic-queue.md
-msgid "A fila circular do Capítulo 7 guardava bytes, e exatamente oito. O sistema precisa de mais do que isso. O instrumento enfileira os bytes que chegam e as medidas que faz. O condutor enfileira os comandos que ainda vai mandar. Cada fila tem o seu tipo e o seu tamanho. Copiar a struct e as funções para cada caso funciona, e deixa o mesmo defeito para ser corrigido em cinco lugares."
-msgstr "The circular queue in Chapter 7 held bytes, and exactly eight. The system needs more than that. The instrument queues the bytes that arrive and the measurements it takes. The conductor lists the commands he is yet to send. Each queue has its type and size. Copying the struct and functions for each case works, and leaves the same defect to be fixed in five places."
+msgid "A fila circular do Capítulo 7 guardava bytes, e exatamente oito. O sistema precisa de mais do que isso. O aparelho enfileira os bytes que chegam e as medidas que faz. O condutor enfileira os comandos que ainda vai mandar. Cada fila tem o seu tipo e o seu tamanho. Copiar a struct e as funções para cada caso funciona, e deixa o mesmo defeito para ser corrigido em cinco lugares."
+msgstr "The circular queue in Chapter 7 held bytes, and exactly eight. The system needs more than that. The device queues the bytes that arrive and the measurements it takes. The conductor lists the commands he is yet to send. Each queue has its type and size. Copying the struct and functions for each case works, and leaves the same defect to be fixed in five places."
 
 #: src/ch17-generic-queue.md
-msgid "A `List` do Capítulo 15 mostrou que há outro caminho: `List<Entry, 32>` e `List<u32, 8>` são o mesmo código, escrito uma vez. Nesta prática você vai fazer o mesmo com a fila. O resultado é o primeiro módulo do `wire`, o protocolo que o instrumento e o condutor têm em comum. É um módulo que você vai testar no Capítulo 19 e publicar como biblioteca no Capítulo 33. O Capítulo 18 explica as regras em detalhe."
-msgstr "The `List` of Chapter 15 showed that there is another way: `List<Entry, 32>` and `List<u32, 8>` are the same code, written once. In this practice you will do the same with the queue. The result is the first module of `wire`, the protocol that the instrument and the conductor have in common. It is a module that you will test in Chapter 19 and publish as a library in Chapter 33. Chapter 18 explains the rules in detail."
+msgid "A `List` do Capítulo 15 mostrou que há outro caminho: `List<Entry, 32>` e `List<u32, 8>` são o mesmo código, escrito uma vez. Nesta prática você vai fazer o mesmo com a fila. O resultado é o primeiro módulo do `wire`, o protocolo que o aparelho e o condutor têm em comum. É um módulo que você vai testar no Capítulo 19 e publicar como biblioteca no Capítulo 33. O Capítulo 18 explica as regras em detalhe."
+msgstr "The `List` of Chapter 15 showed that there is another way: `List<Entry, 32>` and `List<u32, 8>` are the same code, written once. In this practice you will do the same with the queue. The result is the first module of `wire`, the protocol that the device and the conductor have in common. It is a module that you will test in Chapter 19 and publish as a library in Chapter 33. Chapter 18 explains the rules in detail."
 
 #: src/ch17-generic-queue.md
 msgid "Crie a pasta `wire`, com um `main.grz` vazio por enquanto e um módulo `queue.grz`. Comece pela fila do Capítulo 7, com três melhorias que os capítulos seguintes ensinaram: `push` devolve um erro, `pop` devolve um opcional, e os campos da struct são privados, para que só o módulo mexa neles."
@@ -17931,8 +17927,8 @@ msgid "A fila do `wire` está escrita, e o compilador garante muito sobre ela: n
 msgstr "The `wire` queue is written, and the compiler guarantees a lot about it: no positions outside the array, no swapped types, no loose references. It does not guarantee that the queue returns the elements in the order they entered. In Chapter 19 you will write the tests that check this."
 
 #: src/ch19-testes-pratica.md
-msgid "A fila do `wire`, do Capítulo 17, compila, e isso já quer dizer muito: nenhuma posição fora do array, nenhum tipo trocado, nenhum erro ignorado. Não quer dizer que ela esteja certa. O compilador não sabe que uma fila deve devolver os elementos na ordem em que entraram. Se `pop` devolvesse sempre o último, o programa compilaria do mesmo jeito. E um defeito desses estragaria os comandos nos dois lados do sistema, porque o instrumento e o condutor usam a mesma fila."
-msgstr "The `wire` queue from Chapter 17 compiles, and that means a lot: no positions outside the array, no types changed, no errors ignored. It doesn't mean she's right. The compiler doesn't know that a queue should return elements in the order they came in. If `pop` always returned the last one, the program would compile the same way. And such a defect would ruin the controls on both sides of the system, because the instrument and the conductor use the same queue."
+msgid "A fila do `wire`, do Capítulo 17, compila, e isso já quer dizer muito: nenhuma posição fora do array, nenhum tipo trocado, nenhum erro ignorado. Não quer dizer que ela esteja certa. O compilador não sabe que uma fila deve devolver os elementos na ordem em que entraram. Se `pop` devolvesse sempre o último, o programa compilaria do mesmo jeito. E um defeito desses estragaria os comandos nos dois lados do sistema, porque o aparelho e o condutor usam a mesma fila."
+msgstr "The `wire` queue from Chapter 17 compiles, and that means a lot: no positions outside the array, no types changed, no errors ignored. It doesn't mean she's right. The compiler doesn't know that a queue should return elements in the order they came in. If `pop` always returned the last one, the program would compile the same way. And such a defect would ruin the controls on both sides of the system, because the device and the conductor use the same queue."
 
 #: src/ch19-testes-pratica.md
 msgid "O que o compilador não sabe, você confere com **testes**: pequenos trechos de código que usam a fila e verificam o resultado. Nesta prática você vai escrever os testes dela e ver um deles pegar um defeito. O Capítulo 20 explica o assunto em detalhe."
@@ -17947,8 +17943,8 @@ msgid "No **Capítulo 23** você guarda o plano de um teste de bancada, uma list
 msgstr "In **Chapter 23** you keep the plan for a bench test, a list of tasks with dependencies between them, the `task-graph`. **Chapter 24** deals with pools and handles, which are how to Grizzly build linked data structures, and freeing up resources with `Drop` and `Linear`."
 
 #: src/ch21-hex-dump.md
-msgid "É a ferramenta de quem depura um protocolo. Quando o instrumento não entende um comando que parece correto, a resposta costuma estar num byte que o terminal não mostra: um espaço a mais, uma quebra de linha de outro sistema, uma letra acentuada que ocupa dois bytes."
-msgstr "It is the tool for those who debug a protocol. When the instrument does not understand a command that seems correct, the answer is usually in a byte that the terminal does not show: an extra space, a line break from another system, an accented letter that occupies two bytes."
+msgid "É a ferramenta de quem depura um protocolo. Quando o aparelho não entende um comando que parece correto, a resposta costuma estar num byte que o terminal não mostra: um espaço a mais, uma quebra de linha de outro sistema, uma letra acentuada que ocupa dois bytes."
+msgstr "It is the tool for those who debug a protocol. When the device does not understand a command that seems correct, the answer is usually in a byte that the terminal does not show: an extra space, a line break from another system, an accented letter that occupies two bytes."
 
 #: src/ch21-hex-dump.md
 msgid "Nesta prática você vai escrever o `hex-dump`, que mais adiante vira uma das ferramentas que o condutor oferece. Pelo caminho aparecem três novidades: um tipo que entrega valores um de cada vez, chamado **iterador**, uma função passada como argumento para outra, e uma função escrita no próprio lugar em que é usada, chamada **closure**. O Capítulo 22 explica as três em detalhe."
@@ -18027,40 +18023,40 @@ msgid "guardou o plano de um teste de bancada, com tarefas que esperam por outra
 msgstr "saved the plan for a bench test, with tasks waiting for others;"
 
 #: src/ch25-sensor-pipeline.md
-msgid "Todos os programas do livro, até aqui, fizeram uma coisa de cada vez. O instrumento não pode ser assim. Ele mede em vários pontos do circuito enquanto atende aos comandos que chegam, e um computador tem vários núcleos esperando trabalho. Em Grizzly, um trecho do programa que roda ao mesmo tempo que os outros é uma **tarefa**."
-msgstr "Every program in the book so far has done one thing at a time. The instrument cannot be like that. It measures at various points in the circuit as it responds to incoming commands, and a computer has multiple cores waiting for work. In Grizzly, a part of the program that runs at the same time as the others is a **task**."
+msgid "Todos os programas do livro, até aqui, fizeram uma coisa de cada vez. O aparelho não pode ser assim. Ele mede em vários pontos do circuito enquanto atende aos comandos que chegam, e um computador tem vários núcleos esperando trabalho. Em Grizzly, um trecho do programa que roda ao mesmo tempo que os outros é uma **tarefa**."
+msgstr "Every program in the book so far has done one thing at a time. The device cannot be like that. It measures at various points in the circuit as it responds to incoming commands, and a computer has multiple cores waiting for work. In Grizzly, a part of the program that runs at the same time as the others is a **task**."
 
 #: src/ch25-sensor-pipeline.md
-msgid "fez o instrumento medir em vários pontos ao mesmo tempo, cada um na sua tarefa;"
-msgstr "made the instrument measure at several points at the same time, each in its own task;"
+msgid "fez o aparelho medir em vários pontos ao mesmo tempo, cada um na sua tarefa;"
+msgstr "made the device measure at several points at the same time, each in its own task;"
 
 #: src/ch29-uart-driver.md
-msgid "Chegou a hora de o instrumento ir para a placa. Até aqui os seus programas rodaram sobre um sistema operacional, que cuidou do teclado, da tela e dos arquivos. Num microcontrolador não há nada disso. O programa é a única coisa rodando, e para escrever uma letra ele precisa conversar diretamente com o chip."
-msgstr "The time has come for the instrument to go on the board. Until now, your programs ran on an operating system, which took care of the keyboard, screen and files. In a microcontroller there is nothing like that. The program is the only thing running, and to write a letter it needs to talk directly to the chip."
+msgid "Chegou a hora de o aparelho ir para a placa. Até aqui os seus programas rodaram sobre um sistema operacional, que cuidou do teclado, da tela e dos arquivos. Num microcontrolador não há nada disso. O programa é a única coisa rodando, e para escrever uma letra ele precisa conversar diretamente com o chip."
+msgstr "The time has come for the device to go on the board. Until now, your programs ran on an operating system, which took care of the keyboard, screen and files. In a microcontroller there is nothing like that. The program is the only thing running, and to write a letter it needs to talk directly to the chip."
 
 #: src/ch29-uart-driver.md
-msgid "Nesta prática você vai escrever um **driver**: o código que controla um periférico. O periférico é a UART, a porta serial, que envia e recebe bytes por dois fios. É o `println` do mundo embarcado, e costuma ser a primeira coisa que se põe para funcionar numa placa nova. Para o instrumento ela é mais do que isso: é por esses dois fios que os comandos do condutor chegam e as respostas voltam."
-msgstr "In this practice you will write a **driver**: the code that controls a peripheral. The peripheral is the UART, the serial port, which sends and receives bytes over two wires. It's the `println` of the embedded world, and it's usually the first thing to start working on a new board. For the instrument it is more than that: it is through these two wires that the conductor's commands arrive and the responses return."
+msgid "Nesta prática você vai escrever um **driver**: o código que controla um periférico. O periférico é a UART, a porta serial, que envia e recebe bytes por dois fios. É o `println` do mundo embarcado, e costuma ser a primeira coisa que se põe para funcionar numa placa nova. Para o aparelho ela é mais do que isso: é por esses dois fios que os comandos do condutor chegam e as respostas voltam."
+msgstr "In this practice you will write a **driver**: the code that controls a peripheral. The peripheral is the UART, the serial port, which sends and receives bytes over two wires. It's the `println` of the embedded world, and it's usually the first thing to start working on a new board. For the device it is more than that: it is through these two wires that the conductor's commands arrive and the responses return."
 
 #: src/ch29-uart-driver.md
-msgid "pôs para funcionar a porta serial por onde o instrumento vai receber os comandos;"
-msgstr "started the serial port through which the instrument will receive commands;"
+msgid "pôs para funcionar a porta serial por onde o aparelho vai receber os comandos;"
+msgstr "started the serial port through which the device will receive commands;"
 
 #: src/ch31-heartbeat.md
-msgid "O driver do Capítulo 29 só roda no microcontrolador, e os programas anteriores só rodam no computador. Na prática os dois mundos se misturam. A lógica de um equipamento é testada no computador, onde tudo é mais rápido, e depois roda no chip. É o caso do instrumento: os comandos foram escritos e testados no computador, e a placa só entrou no Capítulo 29. Uma biblioteca útil serve aos dois."
-msgstr "The driver in Chapter 29 only runs on the microcontroller, and the previous programs only run on the computer. In practice, the two worlds mix. The logic of a device is tested on the computer, where everything is faster, and then runs on the chip. This is the case with the instrument: the commands were written and tested on the computer, and the board only entered Chapter 29. A useful library serves both."
+msgid "O driver do Capítulo 29 só roda no microcontrolador, e os programas anteriores só rodam no computador. Na prática os dois mundos se misturam. A lógica de um equipamento é testada no computador, onde tudo é mais rápido, e depois roda no chip. É o caso do aparelho: os comandos foram escritos e testados no computador, e a placa só entrou no Capítulo 29. Uma biblioteca útil serve aos dois."
+msgstr "The driver in Chapter 29 only runs on the microcontroller, and the previous programs only run on the computer. In practice, the two worlds mix. The logic of a device is tested on the computer, where everything is faster, and then runs on the chip. This is the case with the device: the commands were written and tested on the computer, and the board only entered Chapter 29. A useful library serves both."
 
 #: src/ch31-heartbeat.md
-msgid "Nesta prática você vai escrever o `heartbeat`, o sinal de vida do instrumento: um programa que a cada segundo escreve há quanto tempo está ligado. É por ele que o condutor sabe que o instrumento continua do outro lado do fio. No computador ele escreve na tela. No ESP32-S3 do Capítulo 29, na porta serial. É um programa só, com um código-fonte só."
-msgstr "In this practice you will write the `heartbeat`, the instrument's life sign: a program that every second writes how long it has been on. This is why the conductor knows that the instrument is still on the other side of the wire. On the computer he writes on the screen. On the ESP32-S3 of Chapter 29, on the serial port. It is a single program, with a single source code."
+msgid "Nesta prática você vai escrever o `heartbeat`, o sinal de vida do aparelho: um programa que a cada segundo escreve há quanto tempo está ligado. É por ele que o condutor sabe que o aparelho continua do outro lado do fio. No computador ele escreve na tela. No ESP32-S3 do Capítulo 29, na porta serial. É um programa só, com um código-fonte só."
+msgstr "In this practice you will write the `heartbeat`, the device's life sign: a program that every second writes how long it has been on. This is why the conductor knows that the device is still on the other side of the wire. On the computer he writes on the screen. On the ESP32-S3 of Chapter 29, on the serial port. It is a single program, with a single source code."
 
 #: src/ch31-heartbeat.md
-msgid "escreveu o sinal de vida do instrumento, que roda igual no computador e na placa;"
-msgstr "wrote the instrument's sign of life, which runs the same on the computer and on the board;"
+msgid "escreveu o sinal de vida do aparelho, que roda igual no computador e na placa;"
+msgstr "wrote the device's sign of life, which runs the same on the computer and on the board;"
 
 #: src/ch33-biblioteca.md
-msgid "No Capítulo 17 você começou o `wire` com uma fila genérica, e nos Capítulos 19 e 20 a cobriu de testes. O instrumento e o condutor dependem dela, e cada um vive no seu pacote. Ela está pronta para um passo que muda a natureza do código: ser usada por outras pessoas, em programas que você nunca vai ver."
-msgstr "In Chapter 17 you started `wire` with a generic queue, and in Chapters 19 and 20 you covered it with tests. The instrument and the conductor depend on it, and each one lives in its own package. It's ready for a step that changes the nature of code: being used by other people, in programs you'll never see."
+msgid "No Capítulo 17 você começou o `wire` com uma fila genérica, e nos Capítulos 19 e 20 a cobriu de testes. O aparelho e o condutor dependem dela, e cada um vive no seu pacote. Ela está pronta para um passo que muda a natureza do código: ser usada por outras pessoas, em programas que você nunca vai ver."
+msgstr "In Chapter 17 you started `wire` with a generic queue, and in Chapters 19 and 20 you covered it with tests. The device and the conductor depend on it, and each one lives in its own package. It's ready for a step that changes the nature of code: being used by other people, in programs you'll never see."
 
 #: src/ch33-biblioteca.md
 msgid "A pasta `wire` do Capítulo 17 era um programa de experiência, com uma `main`. Mude o nome dela para `wire-draft` e crie o pacote de verdade com `--lib`:"
@@ -18125,8 +18121,8 @@ msgstr ""
 "```"
 
 #: src/ch33-biblioteca.md
-msgid "publicou o `wire`, a peça que o instrumento e o condutor têm em comum;"
-msgstr "published the `wire`, the part that the instrument and the conductor have in common;"
+msgid "publicou o `wire`, a peça que o aparelho e o condutor têm em comum;"
+msgstr "published the `wire`, the part that the device and the conductor have in common;"
 
 #: src/ch34-comando.md
 msgid "`grizzly test wire`"
@@ -18151,32 +18147,32 @@ msgid "O servidor de comandos e o condutor"
 msgstr "The command server and the conductor"
 
 #: src/introducao.md
-msgid "No **Capítulo 25** o instrumento passa a medir em vários pontos ao mesmo tempo, cada um na sua tarefa, no `sensor-pipeline`. O **Capítulo 26** explica as tarefas, os canais e os dados divididos, e mostra a parte da biblioteca que fala com a rede e com outros programas."
-msgstr "In **Chapter 25** the instrument starts measuring at several points at the same time, each in its own task, at `sensor-pipeline`. **Chapter 26** explains the tasks, channels, and split data, and shows the part of the library that talks to the network and other programs."
+msgid "No **Capítulo 25** o aparelho passa a medir em vários pontos ao mesmo tempo, cada um na sua tarefa, no `sensor-pipeline`. O **Capítulo 26** explica as tarefas, os canais e os dados divididos, e mostra a parte da biblioteca que fala com a rede e com outros programas."
+msgstr "In **Chapter 25** the device starts measuring at several points at the same time, each in its own task, at `sensor-pipeline`. **Chapter 26** explains the tasks, channels, and split data, and shows the part of the library that talks to the network and other programs."
 
 #: src/introducao.md
-msgid "No **Capítulo 27** você escreve o servidor de comandos do instrumento, o `counter-server`, e a primeira versão do condutor, o `ranger`, que opera o instrumento a pedido de um modelo de linguagem. O **Capítulo 28** transforma as escolhas feitas até ali em orientações de desenho."
-msgstr "In **Chapter 27** you write the instrument's command server, `counter-server`, and the first version of the conductor, `ranger`, which operates the instrument at the request of a language model. **Chapter 28** transforms the choices made so far into design guidelines."
+msgid "No **Capítulo 27** você escreve o servidor de comandos do aparelho, o `counter-server`, e a primeira versão do condutor, o `ranger`, que opera o aparelho a pedido de um modelo de linguagem. O **Capítulo 28** transforma as escolhas feitas até ali em orientações de desenho."
+msgstr "In **Chapter 27** you write the device's command server, `counter-server`, and the first version of the conductor, `ranger`, which operates the device at the request of a language model. **Chapter 28** transforms the choices made so far into design guidelines."
 
 #: src/introducao.md
-msgid "No **Capítulo 29** o instrumento vai para a placa: você escreve o driver da porta serial de um ESP32-S3. O **Capítulo 30** cobre o baixo nível: `unsafe`, registradores de hardware, layout de dados e interrupções."
-msgstr "In **Chapter 29** the instrument goes to the board: you write the serial port driver for an ESP32-S3. **Chapter 30** covers the low level: `unsafe`, hardware registers, data layout, and interrupts."
+msgid "No **Capítulo 29** o aparelho vai para a placa: você escreve o driver da porta serial de um ESP32-S3. O **Capítulo 30** cobre o baixo nível: `unsafe`, registradores de hardware, layout de dados e interrupções."
+msgstr "In **Chapter 29** the device goes to the board: you write the serial port driver for an ESP32-S3. **Chapter 30** covers the low level: `unsafe`, hardware registers, data layout, and interrupts."
 
 #: src/introducao.md
-msgid "No **Capítulo 31** você escreve o sinal de vida do instrumento, o `heartbeat`, um programa só que roda no computador e na placa. O **Capítulo 32** explica o que o compilador faz antes de o programa rodar."
-msgstr "In **Chapter 31** you write the instrument's sign of life, the `heartbeat`, a single program that runs on the computer and on the board. **Chapter 32** explains what the compiler does before the program runs."
+msgid "No **Capítulo 31** você escreve o sinal de vida do aparelho, o `heartbeat`, um programa só que roda no computador e na placa. O **Capítulo 32** explica o que o compilador faz antes de o programa rodar."
+msgstr "In **Chapter 31** you write the device's sign of life, the `heartbeat`, a single program that runs on the computer and on the board. **Chapter 32** explains what the compiler does before the program runs."
 
 #: src/introducao.md
 msgid "O **Capítulo 35** encerra o livro: diz quando escolher Grizzly e por onde seguir."
 msgstr "**Chapter 35** closes the book: it tells you when to choose Grizzly and where to go."
 
 #: src/ch27-counter-server.md
-msgid "Esta prática junta o que você viu desde o Capítulo 13: módulos, erros, coleções, testes e tarefas. Você vai escrever o `counter-server`, o servidor de comandos do instrumento na forma em que ele roda no computador. Uma das funções de um instrumento de bancada é contar: pulsos num pino, leituras feitas, erros vistos. O servidor guarda contadores com nome e atende a comandos, enquanto um relógio interno segue contando sozinho:"
-msgstr "This practice brings together what you've seen since Chapter 13: modules, errors, collections, tests, and tasks. You will write `counter-server`, the instrument's command server as it runs on the computer. One of the functions of a bench instrument is to count: pulses on a pin, readings taken, errors seen. The server stores named counters and responds to commands, while an internal clock continues counting on its own:"
+msgid "Esta prática junta o que você viu desde o Capítulo 13: módulos, erros, coleções, testes e tarefas. Você vai escrever o `counter-server`, o servidor de comandos do aparelho na forma em que ele roda no computador. Uma das funções de um aparelho de medida é contar: pulsos num pino, leituras feitas, erros vistos. O servidor guarda contadores com nome e atende a comandos, enquanto um relógio interno segue contando sozinho:"
+msgstr "This practice brings together what you've seen since Chapter 13: modules, errors, collections, tests, and tasks. You will write `counter-server`, the device's command server as it runs on the computer. One of the functions of a measuring device is to count: pulses on a pin, readings taken, errors seen. The server stores named counters and responds to commands, while an internal clock continues counting on its own:"
 
 #: src/ch27-counter-server.md
-msgid "No fim do capítulo, quem digita os comandos deixa de ser você. Entra em cena o condutor, que opera o instrumento a pedido de um modelo de linguagem."
-msgstr "At the end of the chapter, you are no longer the one typing the commands. The conductor enters the scene, who operates the instrument at the request of a language model."
+msgid "No fim do capítulo, quem digita os comandos deixa de ser você. Entra em cena o condutor, que opera o aparelho a pedido de um modelo de linguagem."
+msgstr "At the end of the chapter, you are no longer the one typing the commands. The conductor enters the scene, who operates the device at the request of a language model."
 
 #: src/ch27-counter-server.md
 msgid "\"set pulsos -12\""
@@ -18207,8 +18203,8 @@ msgid "se for uma ferramenta, confere se o pedido é permitido;"
 msgstr "if it is a tool, check whether the request is allowed;"
 
 #: src/ch27-counter-server.md
-msgid "entrega o comando ao instrumento e lê o que ele responde;"
-msgstr "gives the command to the instrument and reads what it responds to;"
+msgid "entrega o comando ao aparelho e lê o que ele responde;"
+msgstr "gives the command to the device and reads what it responds to;"
 
 #: src/ch27-counter-server.md
 msgid "volta ao primeiro item, até a resposta final ou até o limite de passos."
@@ -18271,48 +18267,48 @@ msgid "\"quit\\n\""
 msgstr "\"quit\\n\""
 
 #: src/ch27-counter-server.md
-msgid "Compile o instrumento e rode o condutor, que recebe o caminho do executável e o arquivo de respostas:"
-msgstr "Compile the instrument and run the conductor, which receives the executable path and the response file:"
+msgid "Compile o aparelho e rode o condutor, que recebe o caminho do executável e o arquivo de respostas:"
+msgstr "Compile the device and run the conductor, which receives the executable path and the response file:"
 
 #: src/ch27-counter-server.md
 msgid "São menos de cem linhas, e todas as peças vieram dos Capítulos 24 e 26. Cada escolha responde a um defeito conhecido de programas desse tipo."
 msgstr "There are less than a hundred lines, and all the pieces come from Chapters 24 and 26. Each choice responds to a known defect in programs of this type."
 
 #: src/ch27-counter-server.md
-msgid "**O instrumento roda sem permissão nenhuma.** `process.Limits limits = {};` é a lista vazia: nenhum arquivo, nenhuma rede, nenhuma variável de ambiente. O servidor de contadores não precisa de nada disso. Se um dia ele tiver um defeito, o estrago possível é nenhum."
-msgstr "**The instrument runs without any permissions.** `process.Limits limits = {};` is the empty list: no files, no networks, no environment variables. The counter server doesn't need any of this. If one day it has a defect, the possible damage is none."
+msgid "**O aparelho roda sem permissão nenhuma.** `process.Limits limits = {};` é a lista vazia: nenhum arquivo, nenhuma rede, nenhuma variável de ambiente. O servidor de contadores não precisa de nada disso. Se um dia ele tiver um defeito, o estrago possível é nenhum."
+msgstr "**The device runs without any permissions.** `process.Limits limits = {};` is the empty list: no files, no networks, no environment variables. The counter server doesn't need any of this. If one day it has a defect, the possible damage is none."
 
 #: src/ch27-counter-server.md
 msgid "**O formato da resposta do modelo é conferido.** `json.parse` devolve um erro para um texto malformado, e `field` devolve `none` quando o campo falta ou não é um texto. Uma resposta sem `tool` e sem `answer` é ignorada, e conta como um passo."
 msgstr "**The format of the model response is checked.** `json.parse` returns an error for malformed text, and `field` returns `none` when the field is missing or not text. An answer without `tool` and without `answer` is ignored, and counts as one step."
 
 #: src/ch27-counter-server.md
-msgid "**O modelo só pede o que a lista permite.** `allowed` separa o verbo, que vai até o primeiro espaço, e aceita quatro deles. O `quit` não está entre eles: quem decide quando o instrumento encerra é o condutor, na penúltima etapa da `main`."
-msgstr "**The model only asks for what the list allows.** `allowed` separates the verb, which goes to the first space, and accepts four of them. The `quit` is not among them: the conductor decides when the instrument closes, in the penultimate stage of the `main`."
+msgid "**O modelo só pede o que a lista permite.** `allowed` separa o verbo, que vai até o primeiro espaço, e aceita quatro deles. O `quit` não está entre eles: quem decide quando o aparelho encerra é o condutor, na penúltima etapa da `main`."
+msgstr "**The model only asks for what the list allows.** `allowed` separates the verb, which goes to the first space, and accepts four of them. The `quit` is not among them: the conductor decides when the device closes, in the penultimate stage of the `main`."
 
 #: src/ch27-counter-server.md
-msgid "**Um pedido é um comando, e nunca dois.** A quinta linha do arquivo tem uma quebra de linha escondida dentro do texto. Entregue como veio, ela viraria dois comandos no instrumento, e o segundo zeraria o contador sem passar por conferência nenhuma. É o mesmo defeito do comando montado como texto, do Capítulo 26, e a resposta é a mesma: o que vem de fora nunca decide onde um comando termina."
-msgstr "**A request is one command, never two.** The fifth line of the file has a line break hidden within the text. Delivered as it came, it would turn two controls on the instrument, and the second would reset the counter without going through any checking. It's the same defect as the command assembled as text, from Chapter 26, and the answer is the same: what comes from the outside never decides where a command ends."
+msgid "**Um pedido é um comando, e nunca dois.** A quinta linha do arquivo tem uma quebra de linha escondida dentro do texto. Entregue como veio, ela viraria dois comandos no aparelho, e o segundo zeraria o contador sem passar por conferência nenhuma. É o mesmo defeito do comando montado como texto, do Capítulo 26, e a resposta é a mesma: o que vem de fora nunca decide onde um comando termina."
+msgstr "**A request is one command, never two.** The fifth line of the file has a line break hidden within the text. Delivered as it came, it would turn two controls on the device, and the second would reset the counter without going through any checking. It's the same defect as the command assembled as text, from Chapter 26, and the answer is the same: what comes from the outside never decides where a command ends."
 
 #: src/ch27-counter-server.md
 msgid "**O laço tem fim.** Um modelo que se perde repete pedidos para sempre. `MAX_STEPS` garante que o condutor para, e a mensagem diz que não houve resposta final."
 msgstr "**The bond has an end.** A model that gets lost repeats requests forever. `MAX_STEPS` ensures that the conductor stops, and the message says that there was no final response."
 
 #: src/ch27-counter-server.md
-msgid "**Nenhum processo fica para trás.** Se qualquer `try` devolver um erro no meio do laço, a `main` termina, o `Child` sai de escopo e o instrumento é encerrado. Não existe caminho em que o condutor acaba e o instrumento continua rodando."
-msgstr "**No process is left behind.** If any `try` returns an error mid-loop, `main` terminates, `Child` goes out of scope, and the instrument is terminated. There is no path where the conductor ends and the instrument continues running."
+msgid "**Nenhum processo fica para trás.** Se qualquer `try` devolver um erro no meio do laço, a `main` termina, o `Child` sai de escopo e o aparelho é encerrado. Não existe caminho em que o condutor acaba e o aparelho continua rodando."
+msgstr "**No process is left behind.** If any `try` returns an error mid-loop, `main` terminates, `Child` goes out of scope, and the device is terminated. There is no path where the conductor ends and the device continues running."
 
 #: src/ch27-counter-server.md
-msgid "Repare que `relay` não transforma em texto o que o instrumento responde. O que chega são bytes, em pedaços, e eles são escritos como vieram, com `io.write`. Com um modelo de verdade, esses mesmos bytes iriam no corpo do pedido seguinte, enviado com o cliente de `std.http` do Capítulo 26. O laço não muda."
-msgstr "Note that `relay` does not transform what the instrument responds into text. What arrives are bytes, in pieces, and they are written as they came, with `io.write`. With a real model, these same bytes would go in the body of the next request, sent with the client from `std.http` of Chapter 26. The loop does not change."
+msgid "Repare que `relay` não transforma em texto o que o aparelho responde. O que chega são bytes, em pedaços, e eles são escritos como vieram, com `io.write`. Com um modelo de verdade, esses mesmos bytes iriam no corpo do pedido seguinte, enviado com o cliente de `std.http` do Capítulo 26. O laço não muda."
+msgstr "Note that `relay` does not transform what the device responds into text. What arrives are bytes, in pieces, and they are written as they came, with `io.write`. With a real model, these same bytes would go in the body of the next request, sent with the client from `std.http` of Chapter 26. The loop does not change."
 
 #: src/ch27-counter-server.md
 msgid "Troque `Text<16>` por `Text<4>` em tudo e tente `set pulsos 1`. Qual mensagem aparece, e de qual módulo ela vem?"
 msgstr "Swap `Text<16>` for `Text<4>` in everything and try `set pulsos 1`. What message appears, and from which module does it come?"
 
 #: src/ch27-counter-server.md
-msgid "No `ranger`, acrescente ao arquivo de respostas uma linha que não é JSON. O que o programa escreve, e o instrumento continua rodando depois?"
-msgstr "At `ranger`, add a line that is not JSON to the response file. What does the program write, and does the instrument continue running afterwards?"
+msgid "No `ranger`, acrescente ao arquivo de respostas uma linha que não é JSON. O que o programa escreve, e o aparelho continua rodando depois?"
+msgstr "At `ranger`, add a line that is not JSON to the response file. What does the program write, and does the device continue running afterwards?"
 
 #: src/ch27-counter-server.md
 msgid "Faça o condutor contar quantas vezes cada verbo foi pedido, e recusar o pedido que passar de um limite. O registro do Capítulo 15 serve."
@@ -18327,8 +18323,8 @@ msgid "Enviam o pedido e devolvem a resposta assim que o cabeçalho chega. O cor
 msgstr "They send the request and return the response as soon as the header arrives. The body is a `const u8[]`, and therefore a `str` also serves"
 
 #: src/ch27-counter-server.md
-msgid "O servidor está pronto para ser operado por outro programa. É a hora de escrever o condutor, o `ranger`: o programa que fica entre um modelo de linguagem e o instrumento. O nome que se dá a um programa assim é _harness_, a estrutura que conduz um agente de IA."
-msgstr "The server is ready to be operated by another program. It's time to write the conductor, the `ranger`: the program that sits between a language model and the instrument. The name given to such a program is _harness_, the structure that drives an AI agent."
+msgid "O servidor está pronto para ser operado por outro programa. É a hora de escrever o condutor, o `ranger`: o programa que fica entre um modelo de linguagem e o aparelho. O nome que se dá a um programa assim é _harness_, a estrutura que conduz um agente de IA."
+msgstr "The server is ready to be operated by another program. It's time to write the conductor, the `ranger`: the program that sits between a language model and the device. The name given to such a program is _harness_, the structure that drives an AI agent."
 
 #: src/ch27-counter-server.md
 msgid "Um modelo de verdade"
@@ -18351,8 +18347,8 @@ msgid "O enum `Error` ganha três variantes: `Http(http.Error cause)`, para o `t
 msgstr "The enum `Error` has three variants: `Http(http.Error cause)`, for the `try` of the request, `Refused` and `Silent`. The file also starts to import `std.http`."
 
 #: src/ch27-counter-server.md
-msgid "Para que o modelo saiba o que aconteceu, `relay` deixa de escrever na tela e passa a devolver o que o instrumento respondeu, guardado num espaço de quem chamou:"
-msgstr "So that the model knows what happened, `relay` stops writing on the screen and starts returning what the instrument responded, stored in a space belonging to the caller:"
+msgid "Para que o modelo saiba o que aconteceu, `relay` deixa de escrever na tela e passa a devolver o que o aparelho respondeu, guardado num espaço de quem chamou:"
+msgstr "So that the model knows what happened, `relay` stops writing on the screen and starts returning what the device responded, stored in a space belonging to the caller:"
 
 #: src/ch27-counter-server.md
 msgid "O laço sai da `main` e vai para uma função genérica, que serve a qualquer `Model`:"
@@ -18399,24 +18395,24 @@ msgid "Três coisas a notar."
 msgstr "Three things to note."
 
 #: src/ch27-counter-server.md
-msgid "A função `drive` não sabe com quem fala. As conferências do pedido, o limite de passos e a entrega ao instrumento estão escritos uma vez, e valem para os dois modelos. O arquivo de respostas deixou de ser um quebra-galho e virou a forma de testar o condutor: um teste monta um `Recorded` com as respostas difíceis e confere o que `drive` faz com cada uma."
-msgstr "The function `drive` does not know who it is talking to. The order checks, step limit and delivery to the instrument are written once, and are valid for both models. The answer file is no longer a quick fix and has become a way of testing the conductor: a test creates a `Recorded` with the difficult answers and checks what `drive` does with each one."
+msgid "A função `drive` não sabe com quem fala. As conferências do pedido, o limite de passos e a entrega ao aparelho estão escritos uma vez, e valem para os dois modelos. O arquivo de respostas deixou de ser um quebra-galho e virou a forma de testar o condutor: um teste monta um `Recorded` com as respostas difíceis e confere o que `drive` faz com cada uma."
+msgstr "The function `drive` does not know who it is talking to. The order checks, step limit and delivery to the device are written once, and are valid for both models. The answer file is no longer a quick fix and has become a way of testing the conductor: a test creates a `Recorded` with the difficult answers and checks what `drive` does with each one."
 
 #: src/ch27-counter-server.md
 msgid "Cada serviço de modelo tem o seu formato de pedido, que costuma levar a conversa inteira e uma chave de acesso. Tudo isso mora dentro de `Remote.next`. Trocar de serviço é reescrever um método, e nada mais no programa fica sabendo."
 msgstr "Each model service has its own request format, which usually takes the entire conversation and an access key. All of this lives inside `Remote.next`. Changing services is rewriting a method, and nothing else in the program knows about it."
 
 #: src/ch27-counter-server.md
-msgid "A chave de acesso fica no condutor, e só nele. O instrumento foi iniciado com a lista de permissões vazia, e por isso não herda nenhuma variável de ambiente. Uma ferramenta nunca enxerga o segredo de quem a chamou."
-msgstr "The access key remains with the conductor, and only with him. The instrument was started with an empty whitelist, and therefore does not inherit any environment variables. A tool never sees the secret of whoever called it."
+msgid "A chave de acesso fica no condutor, e só nele. O aparelho foi iniciado com a lista de permissões vazia, e por isso não herda nenhuma variável de ambiente. Uma ferramenta nunca enxerga o segredo de quem a chamou."
+msgstr "The access key remains with the conductor, and only with him. The device was started with an empty whitelist, and therefore does not inherit any environment variables. A tool never sees the secret of whoever called it."
 
 #: src/ch27-counter-server.md
 msgid "Várias ferramentas ao mesmo tempo"
 msgstr "Multiple tools at the same time"
 
 #: src/ch27-counter-server.md
-msgid "O instrumento atende a um comando de cada vez, porque há um fio só. Outras ferramentas são programas, e podem rodar juntas. Dê ao condutor a ferramenta `dump`, que mostra os bytes de arquivos com o `hex-dump` do Capítulo 21. O modelo a pede com uma lista de nomes:"
-msgstr "The instrument responds to one command at a time, because there is only one wire. Other tools are programs, and can run together. Give the conductor the `dump` tool, which shows the bytes of files with the `hex-dump` from Chapter 21. The template prompts for it with a list of names:"
+msgid "O aparelho atende a um comando de cada vez, porque há um fio só. Outras ferramentas são programas, e podem rodar juntas. Dê ao condutor a ferramenta `dump`, que mostra os bytes de arquivos com o `hex-dump` do Capítulo 21. O modelo a pede com uma lista de nomes:"
+msgstr "The device responds to one command at a time, because there is only one wire. Other tools are programs, and can run together. Give the conductor the `dump` tool, which shows the bytes of files with the `hex-dump` from Chapter 21. The template prompts for it with a list of names:"
 
 #: src/ch27-counter-server.md
 msgid ""
@@ -18445,8 +18441,8 @@ msgid "\"dump\""
 msgstr "\"dump\""
 
 #: src/ch27-counter-server.md
-msgid "O segundo arquivo terminou antes do primeiro, e a ordem pode mudar de uma execução para outra. O número de cada resultado diz a que pedido ele pertence. A saída, aliás, mostra por que um instrumento recusaria o comando de `command.txt`: depois de `read 4` há um `0d` antes do `0a`, a quebra de linha de outro sistema."
-msgstr "The second file finished before the first, and the order may change from one run to another. The number of each result tells you which order it belongs to. The output, in fact, shows why an instrument would refuse the `command.txt` command: after `read 4` there is a `0d` before `0a`, the line break of another system."
+msgid "O segundo arquivo terminou antes do primeiro, e a ordem pode mudar de uma execução para outra. O número de cada resultado diz a que pedido ele pertence. A saída, aliás, mostra por que um aparelho recusaria o comando de `command.txt`: depois de `read 4` há um `0d` antes do `0a`, a quebra de linha de outro sistema."
+msgstr "The second file finished before the first, and the order may change from one run to another. The number of each result tells you which order it belongs to. The output, in fact, shows why a device would refuse the `command.txt` command: after `read 4` there is a `0d` before `0a`, the line break of another system."
 
 #: src/ch27-counter-server.md
 msgid "Leia o programa procurando o que protege o condutor."
@@ -18489,8 +18485,8 @@ msgid "Peça cinco arquivos num pedido só. O que acontece com o quinto, e como 
 msgstr "Order five files in one order. What happens to the fifth, and how to notify the model?"
 
 #: src/ch27-counter-server.md
-msgid "escreveu o condutor, que opera o instrumento a pedido de um modelo, sem confiar no que o modelo escreve;"
-msgstr "wrote the conductor, who operates the instrument at the request of a model, without trusting what the model writes;"
+msgid "escreveu o condutor, que opera o aparelho a pedido de um modelo, sem confiar no que o modelo escreve;"
+msgstr "wrote the conductor, who operates the device at the request of a model, without trusting what the model writes;"
 
 #: src/ch27-counter-server.md
 msgid "pôs o modelo atrás de uma interface, cumprida por um arquivo de respostas gravadas e por um serviço HTTP;"
@@ -18649,16 +18645,16 @@ msgid "As três peças juntas"
 msgstr "The three pieces together"
 
 #: src/ch33-biblioteca.md
-msgid "O protocolo está publicado. Falta ver o sistema inteiro funcionar: o instrumento na placa, o condutor no computador, e um modelo decidindo o que medir."
-msgstr "The protocol is published. What remains is to see the entire system work: the instrument on the board, the conductor on the computer, and a model deciding what to measure."
+msgid "O protocolo está publicado. Falta ver o sistema inteiro funcionar: o aparelho na placa, o condutor no computador, e um modelo decidindo o que medir."
+msgstr "The protocol is published. What remains is to see the entire system work: the device on the board, the conductor on the computer, and a model deciding what to measure."
 
 #: src/ch33-biblioteca.md
 msgid "O problema é de bancada. Quatro pinos livres da placa, do 4 ao 7, estão à vista, e um fio liga dois deles. Qual par? Uma pessoa resolveria com um multímetro. O agente vai resolver com dois comandos: `write`, que põe um pino em nível alto ou baixo, e `read`, que lê um pino."
 msgstr "The problem is on the bench. Four free pins on the board, 4 to 7, are visible, and a wire connects two of them. Which pair? A person could solve it with a multimeter. The agent will resolve with two commands: `write`, which sets a pin high or low, and `read`, which reads a pin."
 
 #: src/ch33-biblioteca.md
-msgid "O instrumento, na placa"
-msgstr "The instrument, on the board"
+msgid "O aparelho, na placa"
+msgstr "The device, on the board"
 
 #: src/ch33-biblioteca.md
 msgid "O programa parte do eco do Capítulo 29. Em vez de devolver cada byte, ele junta os bytes de uma linha e responde ao comando:"
@@ -18693,8 +18689,8 @@ msgid "\"?\\n\""
 msgstr "\"?\\n\""
 
 #: src/ch33-biblioteca.md
-msgid "O instrumento também não confia em quem está do outro lado. Só os pinos da lista `FREE` são aceitos. Os pinos 43 e 44 são os da própria porta serial, e outros estão ligados à memória da placa. Um comando que mexesse neles derrubaria o instrumento, e por isso ele responde `?` e não toca em nada. Uma linha longa demais é cortada, e também termina em `?`."
-msgstr "The instrument also does not trust whoever is on the other side. Only pins from list `FREE` are accepted. Pins 43 and 44 are those of the serial port itself, and others are connected to the board's memory. A command that moves them would knock the instrument down, and that's why it responds `?` and doesn't touch anything. A line that is too long is cut off, and it also ends in `?`."
+msgid "O aparelho também não confia em quem está do outro lado. Só os pinos da lista `FREE` são aceitos. Os pinos 43 e 44 são os da própria porta serial, e outros estão ligados à memória da placa. Um comando que mexesse neles derrubaria o aparelho, e por isso ele responde `?` e não toca em nada. Uma linha longa demais é cortada, e também termina em `?`."
+msgstr "The device also does not trust whoever is on the other side. Only pins from list `FREE` are accepted. Pins 43 and 44 are those of the serial port itself, and others are connected to the board's memory. A command that moves them would knock the device down, and that's why it responds `?` and doesn't touch anything. A line that is too long is cut off, and it also ends in `?`."
 
 #: src/ch33-biblioteca.md
 msgid "A leitura usa `Pull.Down`. Um pino solto lê zero, e só lê um quando um fio o liga a um pino em nível alto."
@@ -18705,8 +18701,8 @@ msgid "O condutor, no computador"
 msgstr "The conductor, on the computer"
 
 #: src/ch33-biblioteca.md
-msgid "No Capítulo 27 o condutor falava com o instrumento por um processo. Agora há uma segunda forma de chegar a ele, e a saída é a mesma que serviu para o modelo: uma interface."
-msgstr "In Chapter 27 the conductor spoke to the instrument through a process. Now there is a second way to get to it, and the output is the same as that used for the model: an interface."
+msgid "No Capítulo 27 o condutor falava com o aparelho por um processo. Agora há uma segunda forma de chegar a ele, e a saída é a mesma que serviu para o modelo: uma interface."
+msgstr "In Chapter 27 the conductor spoke to the device through a process. Now there is a second way to get to it, and the output is the same as that used for the model: an interface."
 
 #: src/ch33-biblioteca.md
 msgid "A função `relay` do Capítulo 27 vira o método `exchange` de um tipo `Local`, que guarda o `process.Child`. A placa ganha o seu:"
@@ -18717,8 +18713,8 @@ msgid "O corpo é o de `relay`, com a porta no lugar do processo. A função `dr
 msgstr "The body is that of `relay`, with the door in place of the process. The function `drive` now receives both sides per interface, `void!Error drive<M: Model, L: Link>(ref M model, ref L link)`, and calls `link.exchange` where it called `relay`. The list of `allowed` swaps the counter verbs for `read` and `write`. The enum `Error` gains the variant `Serial(serial.Error cause)`."
 
 #: src/ch33-biblioteca.md
-msgid "Na `main`, a placa é aberta com a velocidade que o instrumento usa:"
-msgstr "At `main`, the board is opened at the speed the instrument uses:"
+msgid "Na `main`, a placa é aberta com a velocidade que o aparelho usa:"
+msgstr "At `main`, the board is opened at the speed the device uses:"
 
 #: src/ch33-biblioteca.md
 msgid "Se a placa não responder em dois segundos, `read` devolve `serial.Error.Timeout`, o `try` o leva até a `main`, e o condutor termina dizendo o que houve. Um cabo solto não deixa o programa parado."
@@ -18729,8 +18725,8 @@ msgid "A demonstração"
 msgstr "The demonstration"
 
 #: src/ch33-biblioteca.md
-msgid "Ligue um fio entre dois dos quatro pinos, grave o instrumento na placa e rode o condutor. Com o modelo gravado, as respostas ficam em `wire-hunt.txt`:"
-msgstr "Connect a wire between two of the four pins, engrave the instrument on the board and rotate the conductor. With the model saved, the answers are `wire-hunt.txt`:"
+msgid "Ligue um fio entre dois dos quatro pinos, grave o aparelho na placa e rode o condutor. Com o modelo gravado, as respostas ficam em `wire-hunt.txt`:"
+msgstr "Connect a wire between two of the four pins, engrave the device on the board and rotate the conductor. With the model saved, the answers are `wire-hunt.txt`:"
 
 #: src/ch33-biblioteca.md
 msgid ""
@@ -18797,8 +18793,8 @@ msgid "Nenhuma dessas garantias depende de disciplina. Um índice fora do array 
 msgstr "None of these guarantees depend on discipline. An index outside the array is a trap, not a write to neighboring memory. An ignored error does not compile. A reference does not survive the data. A task is not left unattended. It's the same language in the chip weighing a few kilobytes and in the program that drives an agent, and that's what it was designed for."
 
 #: src/ch33-biblioteca.md
-msgid "No instrumento, mande `write 43 1` e `read 9`. O que ele responde, e por quê?"
-msgstr "On the instrument, send `write 43 1` and `read 9`. What does he respond, and why?"
+msgid "No aparelho, mande `write 43 1` e `read 9`. O que ele responde, e por quê?"
+msgstr "On the device, send `write 43 1` and `read 9`. What does he respond, and why?"
 
 #: src/ch33-biblioteca.md
 msgid "Faça o condutor escolher a porta entre as de `serial.ports()` quando nenhuma for dada."
@@ -18813,8 +18809,8 @@ msgid "viu uma mudança que quebra ser recusada, e a trocou por uma função mar
 msgstr "saw a breaking change rejected, and replaced it with a function marked `@deprecated`;"
 
 #: src/ch33-biblioteca.md
-msgid "pôs as três peças para funcionar juntas: o instrumento na placa, o condutor no computador e um modelo decidindo o que medir."
-msgstr "put the three pieces to work together: the instrument on the board, the conductor on the computer, and a model deciding what to measure."
+msgid "pôs as três peças para funcionar juntas: o aparelho na placa, o condutor no computador e um modelo decidindo o que medir."
+msgstr "put the three pieces to work together: the device on the board, the conductor on the computer, and a model deciding what to measure."
 
 #: src/ch04-conceitos-comuns.md
 msgid "\"Nível: \""
@@ -18847,10 +18843,6 @@ msgstr "The field `len` alone is allowed: the `len()` of arrays and slices is a 
 #: src/ch08-structs.md
 msgid "Cada struct tem os seus métodos, e dois tipos podem ter métodos com o mesmo nome. Dentro de uma struct, um campo e um método não têm o mesmo nome. Uma função solta é chamada pelo nome."
 msgstr "Each struct has its methods, and two types can have methods with the same name. Within a struct, a field and a method do not have the same name. A free function is called by name."
-
-#: src/ch05-palavras.md
-msgid "Por enquanto, cada peça é um único arquivo, rodado com `grizzly run` como nos capítulos anteriores, e não há projeto para criar. O `probe` cresce aos poucos: no Capítulo 13 ele vira uma pasta com vários arquivos, e no Capítulo 14 você conhece os pacotes e o comando `grizzly new`, que cria um projeto completo."
-msgstr "For now, each piece is a single file, run with `grizzly run` as in the previous chapters, and there is no project to create. The `probe` grows little by little: in Chapter 13 it becomes a folder with several files, and in Chapter 14 you meet packages and the `grizzly new` command, which creates a complete project."
 
 #: src/ch02-primeiros-passos.md
 msgid "Quem vem de C esperaria um erro aqui, porque `greet` é usada antes de ser declarada. Em Grizzly o compilador lê o arquivo inteiro antes de verificar qualquer função, e por isso não existem protótipos nem declarações antecipadas."
@@ -19115,8 +19107,8 @@ msgid "\"sem resposta final em {MAX_STEPS} passos\""
 msgstr "\"no final answer in {MAX_STEPS} steps\""
 
 #: src/ch27-counter-server.md
-msgid "\"instrumento encerrado com código {exit.code}\""
-msgstr "\"instrument stopped with code {exit.code}\""
+msgid "\"aparelho encerrado com código {exit.code}\""
+msgstr "\"device stopped with code {exit.code}\""
 
 #: src/ch27-counter-server.md
 msgid "\"arquivo {done.index}: código {done.code}\""
@@ -22687,10 +22679,6 @@ msgid "O aparelho não é a placa. A placa é o hardware: o chip, os pinos e o c
 msgstr "The device is not the board. The board is the hardware: the chip, the pins and the cable. The device is the program that runs on it and makes it obey commands. That's why it is written and tested on the computer long before the board appears."
 
 #: src/projeto.md
-msgid "Alguns capítulos ainda chamam o aparelho de **instrumento**, o nome que a eletrônica dá a um aparelho de medida. As duas palavras falam da mesma peça, o `probe`."
-msgstr "Some chapters still call the device an **instrument**, the name that electronics gives to a measuring device. The two words speak of the same piece, the `probe`."
-
-#: src/projeto.md
 msgid "O projeto passa pelos três tipos de programa para os quais Grizzly foi feito. O aparelho é um programa num chip pequeno, sem sistema operacional. O condutor é um programa de computador que fala com a rede, roda outros programas e não pode confiar no que recebe. O protocolo é uma biblioteca, escrita para ser usada por programas que você nunca vai ver. É a mesma linguagem nos três."
 msgstr "The project goes through the three types of programs for which Grizzly was made. The device is a program on a small chip, without an operating system. The conductor is a computer program that talks to the network, runs other programs and cannot trust what it receives. The protocol is a library, written to be used by programs you will never see. It's the same language in all three."
 
@@ -23014,7 +23002,7 @@ msgstr "**compile**"
 msgid "Traduzir o texto de um programa para um arquivo que o computador sabe executar."
 msgstr "To translate the text of a program into a file that the computer knows how to run."
 
-#: src/parte-1.md
+#: src/parte-1.md src/glossario.md
 msgid "[Capítulo 1](ch01-hello-world.md)"
 msgstr "[Chapter 1](ch01-hello-world.md)"
 
@@ -23046,7 +23034,7 @@ msgstr "**standard library**"
 msgid "O conjunto de módulos que vem com a linguagem. O nome de cada um começa com `std`."
 msgstr "The set of modules that comes with the language. The name of each one starts with `std`."
 
-#: src/parte-1.md
+#: src/parte-1.md src/glossario.md
 msgid "[Capítulo 2](ch02-primeiros-passos.md)"
 msgstr "[Chapter 2](ch02-primeiros-passos.md)"
 
@@ -23058,7 +23046,7 @@ msgstr "**function**"
 msgid "Um trecho de programa com nome, que recebe valores e pode devolver um."
 msgstr "A piece of a program with a name, which receives values and can return one."
 
-#: src/parte-1.md
+#: src/parte-1.md src/glossario.md
 msgid "[Capítulo 4](ch04-conceitos-comuns.md)"
 msgstr "[Chapter 4](ch04-conceitos-comuns.md)"
 
@@ -23274,7 +23262,7 @@ msgstr "**owner**"
 msgid "A variável que guarda um valor. Todo valor tem um único dono, e deixa de existir quando o dono chega ao fim do escopo."
 msgstr "The variable that holds a value. Every value has a single owner, and ceases to exist when the owner reaches the end of the scope."
 
-#: src/parte-2.md
+#: src/parte-2.md src/glossario.md
 msgid "[Capítulo 6](ch06-dono-unico.md)"
 msgstr "[Chapter 6](ch06-dono-unico.md)"
 
@@ -23574,7 +23562,7 @@ msgstr "**private**"
 msgid "O que só o próprio módulo enxerga. Tudo o que um módulo declara é privado, a menos que seja marcado com `pub`."
 msgstr "What only the module itself sees. Everything a module declares is private, unless it is marked with `pub`."
 
-#: src/parte-3.md
+#: src/parte-3.md src/glossario.md
 msgid "[Capítulo 14](ch14-modulos.md)"
 msgstr "[Chapter 14](ch14-modulos.md)"
 
@@ -23722,7 +23710,7 @@ msgstr "**hex dump**"
 msgid "Uma listagem que mostra cada byte de um arquivo como um número, dezesseis por linha."
 msgstr "A listing that shows each byte of a file as a number, sixteen per line."
 
-#: src/parte-3.md
+#: src/parte-3.md src/glossario.md
 msgid "[Capítulo 21](ch21-hex-dump.md)"
 msgstr "[Chapter 21](ch21-hex-dump.md)"
 
@@ -23838,7 +23826,7 @@ msgstr "**task**"
 msgid "Um trecho do programa que roda ao mesmo tempo que os outros: uma função com a sua própria pilha."
 msgstr "A part of the program that runs at the same time as the others: a function with its own stack."
 
-#: src/parte-4.md
+#: src/parte-4.md src/glossario.md
 msgid "[Capítulo 26](ch26-concorrencia.md)"
 msgstr "[Chapter 26](ch26-concorrencia.md)"
 
@@ -24235,8 +24223,8 @@ msgid "**aparelho**"
 msgstr "**device**"
 
 #: src/glossario.md
-msgid "O aparelho de medida que o livro constrói: o programa `probe`, que recebe comandos de texto, lê e escreve pinos e responde. Alguns capítulos ainda o chamam de instrumento."
-msgstr "The measuring device the book builds: the program `probe`, which receives text commands, reads and writes pins, and answers. Some chapters still call it the instrument."
+msgid "O aparelho de medida que o livro constrói: o programa `probe`, que recebe comandos de texto, lê e escreve pinos e responde."
+msgstr "The measuring device the book builds: the program `probe`, which receives text commands, reads and writes pins, and answers."
 
 #: src/glossario.md
 msgid "[O projeto do livro](projeto.md#pecas) e [Capítulo 5](ch05-palavras.md)"
@@ -24277,14 +24265,6 @@ msgstr "The program `ranger`, which sits between a language model and the device
 #: src/glossario.md
 msgid "[O projeto do livro](projeto.md#pecas) e [Capítulo 27](ch27-counter-server.md)"
 msgstr "[The book's project](projeto.md#pecas) and [Chapter 27](ch27-counter-server.md)"
-
-#: src/glossario.md
-msgid "**instrumento**"
-msgstr "**instrument**"
-
-#: src/glossario.md
-msgid "O nome que alguns capítulos ainda dão ao aparelho. É a mesma peça, o programa `probe`."
-msgstr "The name some chapters still give to the device. It is the same piece, the program `probe`."
 
 #: src/glossario.md
 msgid "[O projeto do livro](projeto.md#pecas)"
@@ -25789,8 +25769,8 @@ msgid "**O projeto até aqui.** O aparelho lê uma linha e separa as palavras de
 msgstr "**The project so far.** The device reads a line and separates the words of a command ([Chapter 5](ch05-palavras.md)), and has the queue in which the bytes will wait ([Chapter 7](ch07-ring-buffer.md)). It does not yet understand what the words ask for: it accepts any text, such as `read 4` and `write 5 1`, shows the first word of each line and counts the words."
 
 #: src/ch09-command-parser.md
-msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`, que os capítulos anteriores ainda chamam de instrumento. A _placa_ é a placa de desenvolvimento em que ele vai rodar. Um _pino_ é um contato de metal da placa, onde se liga um fio do circuito. Uma _porta serial_ é a ligação por onde a placa e o computador trocam um byte de cada vez. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte II](parte-2.md)."
-msgstr "**Terms.** The _device_ is the measuring device the book builds, the program `probe`, which the earlier chapters still call the instrument. The _board_ is the development board it will run on. A _pin_ is a metal contact of the board, where a wire of the circuit is connected. A _serial port_ is the connection through which the board and the computer exchange one byte at a time. The other terms are in [The book's project](projeto.md) and in the opening of [Part II](parte-2.md)."
+msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`. A _placa_ é a placa de desenvolvimento em que ele vai rodar. Um _pino_ é um contato de metal da placa, onde se liga um fio do circuito. Uma _porta serial_ é a ligação por onde a placa e o computador trocam um byte de cada vez. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte II](parte-2.md)."
+msgstr "**Terms.** The _device_ is the measuring device the book builds, the program `probe`. The _board_ is the development board it will run on. A _pin_ is a metal contact of the board, where a wire of the circuit is connected. A _serial port_ is the connection through which the board and the computer exchange one byte at a time. The other terms are in [The book's project](projeto.md) and in the opening of [Part II](parte-2.md)."
 
 #: src/ch10-enums.md
 msgid "Quando um dado não interessa, um `_` no lugar do nome o ignora, como você faz com a resposta de uma função desde o [Capítulo 7](ch07-ring-buffer.md). `case Event.Move(_, _)` aceita qualquer `Move` e não cria variável nenhuma."
@@ -25815,3 +25795,207 @@ msgstr "Each value a function receives, declared in the signature with its type 
 #: src/ch10-enums.md
 msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. A _placa_ é a placa de desenvolvimento em que ele vai rodar. Uma _porta serial_ é a ligação por onde a placa e o computador trocam um byte de cada vez. As outras palavras do projeto estão em [O projeto do livro](projeto.md) e no [Glossário](glossario.md)."
 msgstr "**Terms.** The _device_ is the measuring device the book builds, the program `probe`: it receives text commands and answers. The _board_ is the development board it will run on. A _serial port_ is the connection through which the board and the computer exchange one byte at a time. The other words of the project are in [The book's project](projeto.md) and in the [Glossary](glossario.md)."
+
+#: src/ch05-palavras.md
+msgid "Até aqui os programas trabalharam com números soltos, e cada um foi deixado para trás ao fim do seu capítulo. A partir desta prática o livro constrói uma coisa só: um aparelho de medida, do tipo que quem faz eletrônica usa para testar um circuito. Ele lê e escreve pinos, mede tensão e conta pulsos, e obedece a comandos de texto, como `read 4` e `write 5 1`. Mais adiante ele vai rodar numa placa, e quem vai dar os comandos é um agente de IA."
+msgstr ""
+
+#: src/ch05-palavras.md
+msgid "Por enquanto, cada peça é um único arquivo, rodado com `grizzly run` como nos capítulos anteriores, e não há projeto para criar. O programa desta prática é um estudo, e o código dele não segue adiante. O que segue é o nome: no Capítulo 13 o `probe` vira uma pasta com vários arquivos, e no Capítulo 14 você conhece os pacotes e o comando `grizzly new`, que cria um projeto completo."
+msgstr ""
+
+#: src/glossario.md
+msgid "Três nomes ainda mudam de um capítulo para outro. Nos Capítulos [5](ch05-palavras.md), [6](ch06-dono-unico.md) e [22](ch22-closures-iteradores.md), uma _janela_ é um slice, e no [Capítulo 8](ch08-structs.md) uma _fatia_ também é. No [Capítulo 23](ch23-task-graph.md), uma _tarefa_ é um passo do plano de um teste, e não um trecho do programa que roda ao mesmo tempo que os outros."
+msgstr ""
+
+#: src/glossario.md
+msgid "Palavras de computação"
+msgstr ""
+
+#: src/glossario.md
+msgid "As palavras que um livro de programação costuma dar por sabidas. Elas aparecem em muitos capítulos, e a terceira coluna aponta para um em que a palavra é usada de perto."
+msgstr ""
+
+#: src/glossario.md
+msgid "**bit**"
+msgstr ""
+
+#: src/glossario.md
+msgid "A menor unidade de informação: vale 0 ou 1."
+msgstr ""
+
+#: src/glossario.md
+msgid "**bloco**"
+msgstr ""
+
+#: src/glossario.md
+msgid "As linhas entre `{` e `}`. Uma variável existe até o fim do bloco em que foi declarada. Um bloco de memória, ou de um arquivo, é outra coisa: um pedaço de bytes seguidos."
+msgstr ""
+
+#: src/glossario.md
+msgid "[Capítulo 2](ch02-primeiros-passos.md) e [Capítulo 4](ch04-conceitos-comuns.md)"
+msgstr ""
+
+#: src/glossario.md
+msgid "**buffer**"
+msgstr ""
+
+#: src/glossario.md
+msgid "Um lugar da memória em que os bytes esperam enquanto são lidos ou escritos. Nos programas do livro ele costuma ser um array de `u8`."
+msgstr ""
+
+#: src/glossario.md
+msgid "[Capítulo 6](ch06-dono-unico.md) e [Capítulo 21](ch21-hex-dump.md)"
+msgstr ""
+
+#: src/glossario.md
+msgid "**byte**"
+msgstr ""
+
+#: src/glossario.md
+msgid "Um grupo de 8 bits, que guarda um número de 0 a 255. É a unidade em que se mede a memória."
+msgstr ""
+
+#: src/glossario.md
+msgid "**chip**"
+msgstr ""
+
+#: src/glossario.md
+msgid "O circuito fechado numa peça só que executa o programa. Quando o livro diz o chip, ele fala do microcontrolador da placa."
+msgstr ""
+
+#: src/glossario.md
+msgid "**emulador**"
+msgstr ""
+
+#: src/glossario.md
+msgid "Um programa que imita a placa no computador. Com ele, os programas para a placa rodam sem ela."
+msgstr ""
+
+#: src/glossario.md
+msgid "**endereço**"
+msgstr ""
+
+#: src/glossario.md
+msgid "O número que diz em que lugar da memória está um valor."
+msgstr ""
+
+#: src/glossario.md
+msgid "[Capítulo 4](ch04-conceitos-comuns.md) e [Capítulo 6](ch06-dono-unico.md)"
+msgstr ""
+
+#: src/glossario.md
+msgid "**escalonador**"
+msgstr ""
+
+#: src/glossario.md
+msgid "A parte que decide qual tarefa roda em cada momento. Num microcontrolador, é um pedaço pequeno da biblioteca."
+msgstr ""
+
+#: src/glossario.md
+msgid "**hash**"
+msgstr ""
+
+#: src/glossario.md
+msgid "Um resumo de tamanho fixo calculado a partir do conteúdo de um arquivo. Se o conteúdo muda, o resumo também muda."
+msgstr ""
+
+#: src/glossario.md
+msgid "**hexadecimal**"
+msgstr ""
+
+#: src/glossario.md
+msgid "A escrita dos números em base 16, com os algarismos de `0` a `9` e as letras de `a` a `f`. Dois algarismos bastam para um byte."
+msgstr ""
+
+#: src/glossario.md
+msgid "**JSON**"
+msgstr ""
+
+#: src/glossario.md
+msgid "Um formato de texto para trocar dados entre programas, com nomes e valores entre chaves."
+msgstr ""
+
+#: src/glossario.md
+msgid "[Capítulo 24](ch24-pools.md) e [Capítulo 27](ch27-counter-server.md)"
+msgstr ""
+
+#: src/glossario.md
+msgid "**memória**"
+msgstr ""
+
+#: src/glossario.md
+msgid "O lugar em que os valores ficam enquanto o programa roda. Ela é medida em bytes, e cada byte tem um endereço."
+msgstr ""
+
+#: src/glossario.md
+msgid "**núcleo**"
+msgstr ""
+
+#: src/glossario.md
+msgid "Cada uma das partes de um processador que executam instruções ao mesmo tempo que as outras."
+msgstr ""
+
+#: src/glossario.md
+msgid "**ponteiro**"
+msgstr ""
+
+#: src/glossario.md
+msgid "Um valor que guarda um endereço de memória. É a forma de um programa em C chegar a um dado que está em outro lugar."
+msgstr ""
+
+#: src/glossario.md
+msgid "**processador**"
+msgstr ""
+
+#: src/glossario.md
+msgid "A parte do computador ou do chip que executa as instruções de um programa."
+msgstr ""
+
+#: src/glossario.md
+msgid "**servidor**"
+msgstr ""
+
+#: src/glossario.md
+msgid "Um programa que fica à espera de pedidos e responde a cada um."
+msgstr ""
+
+#: src/glossario.md
+msgid "[Capítulo 26](ch26-concorrencia.md) e [Capítulo 27](ch27-counter-server.md)"
+msgstr ""
+
+#: src/glossario.md
+msgid "**sistema operacional**"
+msgstr ""
+
+#: src/glossario.md
+msgid "O programa que administra o computador, como o Linux, o macOS e o Windows. Ele cuida do teclado, da tela, dos arquivos e dos outros programas. Um microcontrolador não tem um."
+msgstr ""
+
+#: src/glossario.md
+msgid "**terminal**"
+msgstr ""
+
+#: src/glossario.md
+msgid "A tela de texto em que você digita comandos e lê as respostas."
+msgstr ""
+
+#: src/glossario.md
+msgid "**thread**"
+msgstr ""
+
+#: src/glossario.md
+msgid "A linha de execução que o sistema operacional oferece a um programa. Num computador, as tarefas de Grizzly são distribuídas entre threads."
+msgstr ""
+
+#: src/glossario.md
+msgid "**UTF-8**"
+msgstr ""
+
+#: src/glossario.md
+msgid "A forma de guardar texto em bytes que Grizzly usa. Uma letra sem acento ocupa um byte, e uma letra com acento, dois."
+msgstr ""
+
+#: src/glossario.md
+msgid "[Capítulo 2](ch02-primeiros-passos.md) e [Capítulo 21](ch21-hex-dump.md)"
+msgstr ""

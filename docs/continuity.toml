@@ -57,11 +57,11 @@ ordinary = [
 # have them. `shown_in` names the pages that explain an older name while a
 # chapter not revised yet still uses it.
 [retired]
-"janela" = { now = "slice" }
-"fatia" = { now = "slice" }
+"janela" = { now = "slice", shown_in = ["glossario.md"] }
+"fatia" = { now = "slice", shown_in = ["glossario.md"] }
 "brilho" = { now = "nível" }
 "lâmpada" = { now = "saída de sinal" }
-"instrumento" = { now = "aparelho", shown_in = ["projeto.md", "glossario.md", "ch09-command-parser.md"] }
+"instrumento" = { now = "aparelho" }
 
 [chapters.1]
 kind = "practice"

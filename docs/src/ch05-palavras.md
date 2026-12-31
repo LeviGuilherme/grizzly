@@ -1,14 +1,14 @@
 # As palavras de um comando
 
-Até aqui os programas trabalharam com números soltos, e cada um foi deixado para trás ao fim do seu capítulo. A partir desta prática você constrói uma coisa só, que cresce até o fim do livro: um instrumento de bancada, do tipo que quem faz eletrônica usa para testar um circuito. Ele lê e escreve pinos, mede tensão e conta pulsos, e obedece a comandos de texto, como `read 4` e `write 5 1`. Mais adiante ele vai rodar numa placa, e quem vai dar os comandos é um agente de IA.
+Até aqui os programas trabalharam com números soltos, e cada um foi deixado para trás ao fim do seu capítulo. A partir desta prática o livro constrói uma coisa só: um aparelho de medida, do tipo que quem faz eletrônica usa para testar um circuito. Ele lê e escreve pinos, mede tensão e conta pulsos, e obedece a comandos de texto, como `read 4` e `write 5 1`. Mais adiante ele vai rodar numa placa, e quem vai dar os comandos é um agente de IA.
 
 O sistema tem três peças, e cada prática trabalha numa delas:
 
 | Peça | Nome | O que é |
 | --- | --- | --- |
-| O instrumento | `probe` | O programa que executa os comandos, primeiro no computador e depois na placa |
+| O aparelho | `probe` | O programa que executa os comandos, primeiro no computador e depois na placa |
 | O protocolo | `wire` | A forma dos comandos, usada pelos dois lados |
-| O condutor | `ranger` | O programa que conversa com um modelo de linguagem e opera o instrumento |
+| O condutor | `ranger` | O programa que conversa com um modelo de linguagem e opera o aparelho |
 
 Tudo começa pequeno. Nesta prática o `probe` lê o que você digita e mostra que entendeu a primeira coisa sobre um comando: ele é feito de palavras.
 
@@ -16,7 +16,7 @@ Texto é diferente de um número em um ponto importante. Um número cabe numa va
 
 Crie o arquivo `probe.grz` na sua pasta de práticas.
 
-Por enquanto, cada peça é um único arquivo, rodado com `grizzly run` como nos capítulos anteriores, e não há projeto para criar. O `probe` cresce aos poucos: no Capítulo 13 ele vira uma pasta com vários arquivos, e no Capítulo 14 você conhece os pacotes e o comando `grizzly new`, que cria um projeto completo.
+Por enquanto, cada peça é um único arquivo, rodado com `grizzly run` como nos capítulos anteriores, e não há projeto para criar. O programa desta prática é um estudo, e o código dele não segue adiante. O que segue é o nome: no Capítulo 13 o `probe` vira uma pasta com vários arquivos, e no Capítulo 14 você conhece os pacotes e o comando `grizzly new`, que cria um projeto completo.
 
 ## Contando as palavras de um comando
 
@@ -125,7 +125,7 @@ Essa linha faz o mesmo que as duas linhas da `main` acima, com `io.print` no lug
 
 ## Vários comandos
 
-Um instrumento recebe um comando depois do outro. Faça o programa ler até receber uma linha vazia, somando os totais numa função própria:
+Um aparelho recebe um comando depois do outro. Faça o programa ler até receber uma linha vazia, somando os totais numa função própria:
 
 ```c,grizzly
 void main() {
