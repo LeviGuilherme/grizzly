@@ -14,6 +14,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The number is the smallest an i64 holds, and it is exact in an f64, so the conversion should give it. The test in src/rt/grz_rt.h is v > MIN - 1.0, and for 64 bits MIN - 1.0 is MIN again. The same for isize, and for i32 from an f32 to check. src/evaluate/numbers.rs (from_float) follows the runtime and changes with it.
 
+### BUG-081: A plain value is refused as an argument for an optional parameter
+- **Severity**: medium
+- **Status**: open
+- **Found**: 2026-12-31, the revision of Chapter 10 of the book (IMP-113)
+- **Plan**: -
+- **Description**: Found on 2026-12-31 while Chapter 10 of the book was written again as programs that run. The book says that a plain value is accepted where an optional is expected, and it is in an initialization (u8? level = 40;), an assignment, a return, a field and an element of an array. As an argument it is refused: say(40) for void say(u8? level) gives E0205, expected an argument of type u8?, found u8. The function argument() of src/check/calls.rs has its own list of what an argument accepts, and the optional is not in it. No program of the book depends on it, and no case of the suite passes a plain value to an optional parameter. To decide by the owner: the compiler accepts it, as the book says, with a case in pass/ and the sentence of the specification; or the book says that an argument is the exception. Not started.
+
 ## Features
 
 ### FEAT-041: unsafe and std.hardware
