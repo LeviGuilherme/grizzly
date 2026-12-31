@@ -852,7 +852,10 @@ fn function(
         kind = "__attribute__((noinline)) ";
     }
     let size = crate::depth::size_of_locals(sigs, f);
-    let large = size > crate::depth::PART && !crate::target::current().is_board();
+    // Only in macOS: the C compiler does it in the other systems, and two
+    // functions have two places for a large result.
+    let here = cfg!(target_os = "macos") && !crate::target::current().is_board();
+    let large = size > crate::depth::PART && here;
     if large {
         let _ = writeln!(first, "    GRZ_TOUCH(UINT64_C({size}));");
     }
