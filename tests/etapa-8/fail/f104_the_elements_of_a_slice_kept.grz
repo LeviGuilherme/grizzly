@@ -1,0 +1,100 @@
+// A slice that a variable keeps is as the array that it names: a reference to
+// its elements in use stops the changes, and so does one that changes them
+// (BUG-083).
+// expect-errors: 8
+// expect-error: E0501 @ 27
+// expect-error: E0501 @ 35
+// expect-error: E0501 @ 43
+// expect-error: E0501 @ 51
+// expect-error: E0501 @ 59
+// expect-error: E0501 @ 68
+// expect-error: E0501 @ 77
+// expect-error: E0501 @ 86
+struct Holder {
+    u8[] items;
+    u32 count;
+}
+
+void fill(ref u8[] xs) {
+    xs[0] = 1;
+}
+
+void one() {
+    u8[4] data = {};
+    u8[] part = &data[0..3];
+    ref u8 first = &part[0];
+
+    part[0] = 9;
+    first += 1;
+}
+
+void viewed() {
+    u8[4] data = {};
+    u8[] part = &data[0..3];
+    const u8[] head = part[0..1];
+    part[0] = 1;
+    assert(head[0] == 1);
+}
+
+void read() {
+    u8[4] data = {};
+    u8[] part = &data[0..3];
+    u8[] head = &part[0..1];
+    u8 last = part[2];
+    head[0] = last;
+}
+
+void given() {
+    u8[4] data = {};
+    u8[] part = &data[0..3];
+    const u8[] head = part[0..1];
+    fill(&part);
+    assert(head[0] == 1);
+}
+
+void twice() {
+    u8[4] data = {};
+    u8[] part = &data[0..3];
+    u8[] head = &part[0..1];
+    u8[] tail = &part[1..2];
+    head[0] = 1;
+    tail[0] = 1;
+}
+
+void copied() {
+    u8[4] data = {};
+    u8[] part = &data[0..3];
+    u8[] same = part;
+    part[0] = 1;
+    same[0] = 2;
+}
+
+void field() {
+    u8[4] data = {};
+    Holder holder = { .items = &data[0..3], .count = 1 };
+    const u8[] head = holder.items[0..1];
+    holder.count += 1;
+    holder.items[0] = 1;
+    assert(head[0] == 1);
+}
+
+// The next turn reads the item again.
+void walked() {
+    u8[4] data = {};
+    u8[] part = &data[0..3];
+    u8[] head = &part[0..1];
+    for (x in part) {
+        head[0] = x;
+    }
+}
+
+void main() {
+    one();
+    viewed();
+    read();
+    given();
+    twice();
+    copied();
+    field();
+    walked();
+}

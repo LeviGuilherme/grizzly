@@ -104,6 +104,9 @@ pub(super) fn header(
             out += "#define GRZ_SUITE 1\n";
         }
     }
+    if tells_end(sigs) {
+        out += "void grz_stack_starts(const char *file, int line);\n";
+    }
     if packed {
         out += PACKED;
     }
@@ -852,9 +855,16 @@ pub(super) fn prototype(sigs: &Sigs, f: &crate::sigs::FnInfo) -> String {
             .collect::<Vec<_>>()
             .join(", ")
     };
+    // Where the end of the stack is told, what tells it starts before the
+    // variables of `main` have their place, which may be all of the stack.
+    let told = sigs.chip.get().deep;
+    let first = sigs.main_fn.is_some_and(|m| std::ptr::eq(&sigs.fns[m], f)) || f.test.is_some();
+    let apart = match told && first {
+        true => "__attribute__((noinline)) ",
+        false => in_caller(f),
+    };
     format!(
-        "{}GRZ_FN {} {}({params})",
-        in_caller(f),
+        "{apart}GRZ_FN {} {}({params})",
         c_type(sigs, &f.ret),
         f.c_name
     )

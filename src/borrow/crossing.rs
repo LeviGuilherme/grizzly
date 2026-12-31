@@ -229,7 +229,9 @@ impl Checker<'_> {
                             && (k.place.overlaps(&l.place)
                                 || self.callers_own(k) && self.callers_own(l))
                     };
-                    held.iter().find(|(_, k)| same(k)).map(|(_, k)| (*h, k))
+                    held.iter()
+                        .find(|(_, k)| !k.part && same(k))
+                        .map(|(_, k)| (*h, k))
                 });
                 let Some((h, k)) = hit else { continue };
                 let told =
@@ -323,7 +325,7 @@ impl Checker<'_> {
         let is_global = |c: &Self, l: &Loan| c.f.locals[l.place.root].global;
         let lasts = r.full[k].iter().any(|(_, l)| is_global(self, l))
             || !r.full[k].iter().any(|(_, l)| {
-                l.external || is_channel(self, l) || self.f.locals[l.place.root].by_ref
+                l.external && !l.part || is_channel(self, l) || self.f.locals[l.place.root].by_ref
             });
         let asks = self.asks(t, true, &mut Vec::new());
         let mut kept: Vec<(Loan, Span)> = Vec::new();
@@ -335,7 +337,7 @@ impl Checker<'_> {
                 // The place of a value sent by a `select` is only where it
                 // waits.
                 let waits = select && r.whole[j].as_ref() == Some(&l.place);
-                if l.external && !lasts || waits || is_channel(self, l) {
+                if l.part || l.external && !lasts || waits || is_channel(self, l) {
                     continue;
                 }
                 // What a parameter refers to has no place here.
@@ -454,6 +456,7 @@ pub(super) fn pool_loans(pools: &[(Place, bool)], at: Span) -> Held {
         place: place.clone(),
         write: *write,
         external: false,
+        part: false,
         since: (at.lo, at.hi),
     };
     pools.iter().map(|p| (Vec::new(), loan(p))).collect()

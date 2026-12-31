@@ -6,7 +6,7 @@ The compiler calculates the stack of a task: the deepest path of calls from its 
 
 r[stack.grows]
 In a group made by `task.group()` or `task.supervised()`, a stack grows on demand up to 1 MiB, without moving. A task that passes its limit traps with `stack`, and so does `main`.
-@ 26: etapa-7/pass/p09 etapa-7/trap/t01 etapa-7/trap/t03
+@ 26: etapa-7/pass/p09 etapa-7/trap/t01 etapa-7/trap/t03 etapa-7/trap/t21 etapa-8/trap/t23 etapa-8/trap/t24
 
 r[stack.exact]
 In a group made by `task.group_in`, each task takes from the allocator a stack of the calculated size. A task whose stack cannot be calculated shall declare its size (`E0512`).

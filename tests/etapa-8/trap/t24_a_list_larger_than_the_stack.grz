@@ -1,0 +1,20 @@
+// An array that fits no stack: the trap is `stack`, and no other memory is
+// written (BUG-084).
+//
+// expect-trap: stack @ 18
+import std.io;
+
+u64 far(usize step) {
+    u64[250_000_000] all = {};
+    usize at = 0;
+    while (at + step < all.len()) {
+        all[at] = u64(at);
+        at += step;
+    }
+    io.println("{}", all[step]);
+    return all[at];
+}
+
+void main() {
+    io.println("{}", far(1000));
+}
