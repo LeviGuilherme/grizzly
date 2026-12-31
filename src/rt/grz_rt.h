@@ -68,7 +68,8 @@
 
 /* A function whose variables pass the guard below a stack. The C compiler
  * touches each page of them in Linux and in Windows, so that the end of the
- * stack is found; in macOS it does not, and the function does. */
+ * stack is found; in macOS it does not, and what calls the function does,
+ * while its variables have no place yet. */
 #if defined(__APPLE__) && !defined(GRZ_BOARD)
 #define GRZ_LARGE __attribute__((noinline))
 static __attribute__((noinline, unused, no_sanitize("address", "thread"))) void grz_touch(size_t n) {

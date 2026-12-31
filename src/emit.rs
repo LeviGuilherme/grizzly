@@ -841,21 +841,20 @@ fn function(
     let mut e = FnEmitter::new(sigs, f, sources, sites, head.clone());
     e.here = sites.placed.contains(&f.id);
     let mut kind = "";
+    // What runs before the variables of the function have their place.
+    let mut first = String::new();
     if sites.rooms.contains(&f.id) {
-        let name = &info.c_name;
-        let need = NEED;
+        let need = format!("{NEED}{}", info.c_name);
+        let of = tasks::stack_size(&need);
         let loc = e.loc(info.span);
-        e.line(&tasks::size_of_stack(&format!("{need}{name}")));
-        let of = tasks::stack_size(&format!("{need}{name}"));
-        e.line(&format!("GRZ_ROOM({of}, {loc});"));
+        let _ = writeln!(first, "    {}", tasks::size_of_stack(&need));
+        let _ = writeln!(first, "    GRZ_ROOM({of}, {loc});");
         kind = "__attribute__((noinline)) ";
     }
     let size = crate::depth::size_of_locals(sigs, f);
-    if size > crate::depth::PART && !crate::target::current().is_board() {
-        e.line(&format!("GRZ_TOUCH(UINT64_C({size}));"));
-        if kind.is_empty() {
-            kind = "GRZ_LARGE ";
-        }
+    let large = size > crate::depth::PART && !crate::target::current().is_board();
+    if large {
+        let _ = writeln!(first, "    GRZ_TOUCH(UINT64_C({size}));");
     }
     if e.here {
         e.line("(void)grz_here;");
@@ -895,29 +894,41 @@ fn function(
     };
     let ret = c_type(sigs, &info.ret);
     let name = &info.c_name;
-    if !sites.placed.contains(&f.id) {
-        return format!(
-            "{}{head}\nGRZ_FN {kind}{ret} {name}({params}) {{\n{}}}\n",
-            e.before, e.out
-        );
-    }
-    // Two forms: with the line of the call, and with the one `grz_site` has.
-    let names: String = f
+    let names: Vec<&str> = f
         .params
         .iter()
-        .map(|&p| format!(", {}", f.locals[p].c_name))
+        .map(|&p| f.locals[p].c_name.as_str())
         .collect();
-    let rest = if f.params.is_empty() {
-        String::new()
-    } else {
-        format!(", {params}")
-    };
+    let names = names.join(", ");
     let back = if info.ret == Ty::Void { "" } else { "return " };
-    format!(
-        "{}{head}\nGRZ_FN {kind}{ret} {name}_at(grz_site_t grz_here{rest}) {{\n{}}}\n\
-         GRZ_FN {ret} {name}({params}) {{ {back}{name}_at(grz_site{names}); }}\n",
-        e.before, e.out
-    )
+    // A function with large variables is two, so that the first one looks for
+    // the end of the stack while it still has room of its own.
+    let form = |name: &str, params: &str, names: &str| {
+        let (before, body) = (&e.before, &e.out);
+        if !large {
+            return format!(
+                "{before}{head}\nGRZ_FN {kind}{ret} {name}({params}) {{\n{first}{body}}}\n"
+            );
+        }
+        format!(
+            "{before}{head}\nGRZ_LARGE GRZ_FN {ret} grz_large_{name}({params}) {{\n{body}}}\n\
+             {head}\nGRZ_FN {kind}{ret} {name}({params}) {{\n{first}    {back}grz_large_{name}({names});\n}}\n"
+        )
+    };
+    if !sites.placed.contains(&f.id) {
+        return form(name, &params, &names);
+    }
+    // Two forms: with the line of the call, and with the one `grz_site` has.
+    let (of_place, given) = match f.params.is_empty() {
+        true => (String::new(), String::new()),
+        false => (format!(", {params}"), format!(", {names}")),
+    };
+    let placed = form(
+        &format!("{name}_at"),
+        &format!("grz_site_t grz_here{of_place}"),
+        &format!("grz_here{given}"),
+    );
+    format!("{placed}GRZ_FN {ret} {name}({params}) {{ {back}{name}_at(grz_site{given}); }}\n")
 }
 
 fn contract_fn(
