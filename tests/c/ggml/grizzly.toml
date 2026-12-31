@@ -1,0 +1,10 @@
+# The program of SC-002 of specs/040-c-both-ways: `tests/c/others.py` builds
+# ggml, puts its headers in `include`, and compares this with `same.c`.
+[package]
+name = "layer"
+version = "0.1.0"
+unsafe = true
+
+[build]
+c_include = ["include"]
+libraries = ["ggml-cpu", "ggml-base"]

@@ -1,4 +1,4 @@
-//! The program that the linker wrote (ELF, 32 bits), and what each board
+//! The program that the linker wrote (ELF), and what each board
 //! takes: the image that the ROM of the ESP32-S3 reads, and the Intel HEX of
 //! the Arduino Uno (`specs/037-boards`, rule 17).
 
@@ -22,6 +22,8 @@ pub struct Elf {
     pub entry: u32,
     pub parts: Vec<Part>,
     pub symbols: HashMap<String, u32>,
+    /// The working memory of what has a place there.
+    pub working: u32,
     sections: HashMap<String, Vec<u8>>,
 }
 
@@ -48,36 +50,53 @@ fn name(b: &[u8], at: u32) -> Option<String> {
 }
 
 impl Elf {
-    /// `None` when the file is not a program of 32 bits.
+    /// `None` when the file is not a program, with the low byte first. Of the
+    /// addresses of one of 64 bits only the low half is kept: what a build
+    /// asks is how far one is from another.
     pub fn read(b: &[u8]) -> Option<Elf> {
         const LOAD: u32 = 1;
         const NO_BITS: u32 = 8;
         const SYMBOLS: u32 = 2;
-        if b.get(..6)? != [0x7F, b'E', b'L', b'F', 1, 1] {
-            return None;
-        }
+        const WRITTEN: u32 = 1 | 2;
+        let wide = match b.get(..6)? {
+            [0x7F, b'E', b'L', b'F', 1, 1] => false,
+            [0x7F, b'E', b'L', b'F', 2, 1] => true,
+            _ => return None,
+        };
+        let pick = |narrow: usize, of_64: usize| if wide { of_64 } else { narrow };
         let mut elf = Elf {
             entry: u32_at(b, 24)?,
             ..Elf::default()
         };
-        let start = u32_at(b, 28)? as usize;
-        for i in 0..u16_at(b, 44)? as usize {
-            let at = start + 32 * i;
-            let len = u32_at(b, at + 16)?;
+        let start = u32_at(b, pick(28, 32))? as usize;
+        for i in 0..u16_at(b, pick(44, 56))? as usize {
+            let at = start + pick(32, 56) * i;
+            let len = u32_at(b, at + pick(16, 32))?;
             if u32_at(b, at)? == LOAD && len > 0 {
                 elf.parts.push(Part {
-                    at: u32_at(b, at + 8)?,
-                    kept: u32_at(b, at + 12)?,
-                    bytes: slice(b, u32_at(b, at + 4)?, len)?.to_vec(),
+                    at: u32_at(b, at + pick(8, 16))?,
+                    kept: u32_at(b, at + pick(12, 24))?,
+                    bytes: slice(b, u32_at(b, at + pick(4, 8))?, len)?.to_vec(),
                 });
             }
         }
-        let start = u32_at(b, 32)? as usize;
-        let field = |section: u16, k: usize| u32_at(b, start + 40 * section as usize + 4 * k);
-        let names = u16_at(b, 50)?;
+        let start = u32_at(b, pick(32, 40))? as usize;
+        // The words of a section: its name, kind, flags, address, place, size
+        // and link.
+        let field = |section: u16, k: usize| {
+            let of_64 = [0, 4, 8, 16, 24, 32, 40][k];
+            u32_at(
+                b,
+                start + pick(40, 64) * section as usize + pick(4 * k, of_64),
+            )
+        };
+        let names = u16_at(b, pick(50, 62))?;
         let names = slice(b, field(names, 4)?, field(names, 5)?)?;
-        for i in 0..u16_at(b, 48)? {
+        for i in 0..u16_at(b, pick(48, 60))? {
             let kind = field(i, 1)?;
+            if field(i, 2)? & WRITTEN == WRITTEN {
+                elf.working += field(i, 5)?;
+            }
             if kind == NO_BITS || kind == 0 {
                 continue;
             }
@@ -85,9 +104,9 @@ impl Elf {
             if kind == SYMBOLS {
                 let link = u16::try_from(field(i, 6)?).ok()?;
                 let texts = slice(b, field(link, 4)?, field(link, 5)?)?;
-                for s in data.as_chunks::<16>().0 {
-                    elf.symbols
-                        .insert(name(texts, u32_at(s, 0)?)?, u32_at(s, 4)?);
+                for s in data.chunks_exact(pick(16, 24)) {
+                    let at = u32_at(s, pick(4, 8))?;
+                    elf.symbols.insert(name(texts, u32_at(s, 0)?)?, at);
                 }
             }
             elf.sections

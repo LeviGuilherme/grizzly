@@ -24,9 +24,112 @@ impl Sigs {
         m.items.get(name).copied().or_else(|| {
             // `import sched: Tasks;` brings `Tasks.Id` and `Tasks.Error` too.
             let first = plain_name(name).split('.').next()?;
-            let other = *m.named.get(first)?;
-            self.modules.get(other)?.items.get(name).copied()
+            match m.named.get(first) {
+                Some(other) => self.own_item(*other, name),
+                None => self.own_item(module, name),
+            }
         })
+    }
+
+    /// The item of a module, also by another name that it gives to one of a
+    /// module that it imports: `pub type Point = c_types.Point;`.
+    pub(super) fn own_item(&self, module: usize, name: &str) -> Option<ItemRef> {
+        let m = self.modules.get(module)?;
+        m.items.get(name).copied().or_else(|| {
+            let ast::TypeKind::Named(Some(from), of) = &m.aliases.get(name)?.ty.kind else {
+                return None;
+            };
+            match m.imports.get(from)? {
+                Target::Module(o) => self.modules.get(*o)?.items.get(of).copied(),
+                _ => None,
+            }
+        })
+    }
+
+    /// The type that a module, or one that it brings by name, calls `name`,
+    /// and the module that writes it.
+    pub fn alias(&self, module: usize, name: &str) -> Option<(usize, &ast::TypeExpr)> {
+        let own = |m: usize| Some((m, &self.modules.get(m)?.aliases.get(name)?.ty));
+        own(module).or_else(|| own(*self.modules[module].named.get(name)?))
+    }
+
+    /// `c.int(x)`, `c.int.max` and `c.int.wrap(x)` as they are for the type of
+    /// the language that `c.int` is another name of.
+    pub fn plain(&self, module: usize, e: &ast::Expr) -> Option<ast::Expr> {
+        let named = |e: &ast::Expr| -> Option<ast::Expr> {
+            let (at, name) = match &e.kind {
+                ExprKind::Name(n) => (module, n),
+                ExprKind::Field(m, n, _) => {
+                    let ExprKind::Name(m) = &m.kind else {
+                        return None;
+                    };
+                    match self.modules[module].imports.get(m)? {
+                        Target::Module(at) => (*at, n),
+                        _ => return None,
+                    }
+                }
+                _ => return None,
+            };
+            let (mut at, mut te) = self.alias(at, name)?;
+            let word = match &e.kind {
+                ExprKind::Field(_, _, s) => *s,
+                _ => e.span,
+            };
+            crate::names::record(word, crate::names::Def::Alias(at, name.clone()));
+            loop {
+                let (m, n) = match &te.kind {
+                    TypeKind::Named(None, n) if Ty::from_primitive(n).is_some() => {
+                        return Some(ast::Expr {
+                            kind: ExprKind::Name(n.clone()),
+                            ..e.clone()
+                        });
+                    }
+                    TypeKind::Named(None, n) => (at, n),
+                    TypeKind::Named(Some(m), n) => match self.modules[at].imports.get(m)? {
+                        Target::Module(m) => (*m, n),
+                        _ => return None,
+                    },
+                    _ => return None,
+                };
+                (at, te) = self.alias(m, n)?;
+            }
+        };
+        let with = |kind| Some(ast::Expr { kind, ..e.clone() });
+        match &e.kind {
+            ExprKind::Field(b, f, s) => with(ExprKind::Field(Box::new(named(b)?), f.clone(), *s)),
+            ExprKind::Call(f, args) => match (named(f), &f.kind) {
+                (Some(f), _) => with(ExprKind::Call(Box::new(f), args.clone())),
+                (None, ExprKind::Field(b, m, s)) => {
+                    let f = ast::Expr {
+                        kind: ExprKind::Field(Box::new(named(b)?), m.clone(), *s),
+                        ..(**f).clone()
+                    };
+                    with(ExprKind::Call(Box::new(f), args.clone()))
+                }
+                _ => None,
+            },
+            _ => None,
+        }
+    }
+
+    /// Whether a name stands for a variable of C.
+    pub fn is_c_var(&self, f: usize) -> bool {
+        matches!(self.fns[f].c.as_deref(), Some(Outside::Var(_)))
+    }
+
+    /// The function of C that a call runs.
+    pub fn crossing(&self, f: usize) -> Option<&crate::cheader::Crossing> {
+        match self.fns[f].c.as_deref()? {
+            Outside::Fn(c) => Some(c),
+            Outside::Var(_) => None,
+        }
+    }
+
+    /// `E0805` for a name that a header of C declares and Grizzly has no form
+    /// for.
+    pub fn refusal(&self, module: usize, name: &str, span: Span) -> Option<Diagnostic> {
+        let why = self.modules.get(module)?.refused.get(name)?;
+        Some(super::tables::no_form(name, why, span))
     }
 
     /// The options that a module reads, and their package. The files of
@@ -206,6 +309,58 @@ impl Sigs {
             "ReadReg" => Some(false),
             _ => None,
         }
+    }
+
+    /// Whether a template is `Ptr` (`true`) or `ConstPtr` of `std.pointer`,
+    /// or neither.
+    pub fn pointer_template(&self, t: usize) -> Option<bool> {
+        let info = &self.templates[t];
+        if self.modules[info.module].key != "std.pointer" {
+            return None;
+        }
+        match info.name.as_str() {
+            "Ptr" => Some(true),
+            "ConstPtr" => Some(false),
+            _ => None,
+        }
+    }
+
+    /// What a raw pointer reaches, and whether it writes there: `T` of
+    /// `Ptr<T>` and of `Ptr<const T>` (Chapter 30).
+    pub fn pointer(&self, ty: &Ty) -> Option<(&Ty, bool)> {
+        let Ty::Struct(s) = ty else { return None };
+        let inst = &self.instances[self.structs[s.0].inst?];
+        let write = self.pointer_template(inst.template)?;
+        match inst.args.first() {
+            Some(GenArg::Ty(t)) => Some((t, write)),
+            _ => None,
+        }
+    }
+
+    /// The number of `Ptr`, or of the one that only reads.
+    pub fn pointer_to(&self, write: bool) -> Option<usize> {
+        (0..self.templates.len()).find(|t| self.pointer_template(*t) == Some(write))
+    }
+
+    /// The type that `void` is for a pointer.
+    /// A type of C that the header declares without its fields.
+    pub fn is_blind(&self, ty: &Ty) -> bool {
+        matches!(ty, Ty::Struct(s) if self.structs[s.0].c.as_ref().is_some_and(|c| c.blind))
+    }
+
+    pub fn is_void(&self, ty: &Ty) -> bool {
+        matches!(ty, Ty::Struct(s) if self.structs[s.0].name == "Void"
+            && self.modules[self.structs[s.0].module].key == "std.pointer")
+    }
+
+    /// `E0205`: a pointer reaches a value that has no loan of its own.
+    pub fn pointer_arg(&self, t: usize, ty: &Ty, at: Span) -> Option<Diagnostic> {
+        self.pointer_template(t)?;
+        self.holds_refs(ty).then(|| {
+            let tn = self.type_name(ty);
+            Diagnostic::new("E0205", at, format!("a `Ptr` does not reach a `{tn}`"))
+                .label("this type refers to another value, and a pointer has no loan")
+        })
     }
 
     /// `E0205`: a register has the size of one access to the hardware.
@@ -638,7 +793,12 @@ impl Sigs {
             Ty::Bool => "bool".into(),
             Ty::Rune => "rune".into(),
             Ty::Void => "void".into(),
-            Ty::Struct(s) => self.structs[s.0].name.clone(),
+            Ty::Struct(s) => match self.pointer(ty) {
+                Some((t, true)) => format!("Ptr<{}>", self.type_name(t)),
+                Some((t, false)) => format!("Ptr<const {}>", self.type_name(t)),
+                None if self.is_void(ty) => "void".into(),
+                None => self.structs[s.0].name.clone(),
+            },
             Ty::Array(t, n) if crate::types::is_unknown_len(*n) => {
                 match crate::types::param_of_len(*n) {
                     Some((tp, i)) => format!(

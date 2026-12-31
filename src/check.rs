@@ -12,6 +12,7 @@ mod matching;
 mod of_types;
 mod parts;
 mod places;
+mod pointers;
 mod pools;
 mod select;
 mod sequences;
@@ -73,6 +74,8 @@ pub fn check_program(sigs: &Sigs, prog: &Program, sources: &SourceMap) -> Checke
     for (mi, m) in prog.modules.iter().enumerate() {
         for item in &m.ast.items {
             match item {
+                // The one of a header of C has its body there.
+                ast::Item::Fn(f) if m.c.as_ref().is_some_and(|c| c.has(&f.name)) => {}
                 ast::Item::Fn(f) => {
                     let Some(ItemRef::Fn(id)) = sigs.lookup(mi, &f.name) else {
                         continue;

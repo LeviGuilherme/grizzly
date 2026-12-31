@@ -1,0 +1,10 @@
+[package]
+name = "shapes"
+version = "0.1.0"
+unsafe = true
+
+[build]
+c_sources = ["native/scale.c"]
+c_include = ["native"]
+c_flags = ["-DSTEP=10"]
+libraries = ["m"]

@@ -98,6 +98,23 @@ def folder(test, *names):
     return program
 
 
+class CallsToC(unittest.TestCase):
+    """A program with a folder `foreign` calls the C that is there."""
+
+    def test_a_package_is_handed_whole_and_its_modules_are_counted(self):
+        program = folder(self, "prog.c", "prog.blood", "package.blood", "grizzly.toml")
+        for name in ("src", "foreign"):
+            (program / name).mkdir()
+        (program / "src" / "main.grz").write_text("", encoding="utf-8")
+        grizzly = run.Version("grizzly", "grz")
+        self.assertEqual(run.sources(program, grizzly), [program])
+        self.assertEqual(run.code_files(program, grizzly), [program / "src" / "main.grz"])
+        self.assertEqual(run.sources(program, run.Version("blood", "blood")), [program / "prog.blood"])
+
+    def test_no_folder_is_no_object(self):
+        self.assertEqual(run.foreign_object(folder(self, "prog.c"), {}, Path(".")), [])
+
+
 class ExactRow(unittest.TestCase):
     """A program with `<name>.exact.grz` has a second Grizzly row."""
 

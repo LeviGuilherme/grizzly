@@ -1,0 +1,65 @@
+// A raw pointer: made of a place or of a number, moved, cast, read and
+// written (rules 1 to 3 of specs/040-c-both-ways).
+//
+// expect-stdout:
+// 10 30
+// 99
+// 99 20 30
+// true true
+// 4 true false
+// 4100 4100
+// 513
+// none
+import std.io;
+import std.pointer: Ptr;
+
+struct Pair {
+    u16 a;
+    u16 b;
+}
+
+u32 sum(Ptr<const u32> first, usize count) {
+    u32 total = 0;
+    for (i in 0..count) {
+        total += unsafe first.offset(i).read();
+    }
+    return total;
+}
+
+void first_of(Ptr<Pair>? at) {
+    if (at is some pair) {
+        io.println("{}", unsafe pair.read().a);
+    } else {
+        io.println("none");
+    }
+}
+
+usize size_of<T>() {
+    return T.size;
+}
+
+void main() {
+    u32[3] values = { 10, 20, 30 };
+    Ptr<u32> first = Ptr.to(&values);
+    io.println("{} {}", unsafe first.read(), unsafe first.offset(2).read());
+
+    // The place is read again after the write.
+    unsafe first.write(99);
+    io.println("{}", values[0]);
+    Ptr<const u32> view = Ptr.to(values);
+    io.println("{} {} {}", unsafe view.read(), unsafe view.offset(1).read(), values[2]);
+
+    // One that may be missing is as large as an address.
+    io.println("{} {}", size_of<Ptr<u32>>() == usize.size, size_of<Ptr<u32>?>() == usize.size);
+    Ptr<u32> next = first.offset(1);
+    io.println("{} {} {}", next.address() - first.address(), next == first.offset(1), next == first);
+    io.println("{} {}", Ptr<u32>.at(4096).offset(1).address(), Ptr<Pair>.at(4096).offset(1).address());
+
+    u8[4] bytes = { 1, 2, 3, 4 };
+    Ptr<u8> start = Ptr.to(&bytes);
+    io.println("{}", unsafe start.cast<u16>().read());
+    first_of(none);
+    if (sum(first, 3) != 149) {
+        io.println("a `Ptr<T>` where a `Ptr<const T>` is asked");
+    }
+}

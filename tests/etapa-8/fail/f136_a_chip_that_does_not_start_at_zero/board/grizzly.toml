@@ -1,0 +1,10 @@
+[package]
+name = "board"
+version = "0.1.0"
+
+[target]
+arch = "arm32"
+cpu = "cortex-m3"
+os = "none"
+pointer_bits = 32
+link_script = "memory.ld"

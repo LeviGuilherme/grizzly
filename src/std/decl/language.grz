@@ -116,6 +116,9 @@ interface Linear {}
 /// two (Chapter 30).
 @align(n)
 
+/// Before a function: C calls it by this name (Chapter 30).
+@export(name)
+
 /// Before a field: the name it has outside the program, which who goes
 /// through the fields reads in `field.label` (Chapter 32).
 @named(text)
@@ -336,3 +339,7 @@ u32 count_ones();
 /// Replaces what a `Text` holds, with the format of `io.println`
 /// (Chapter 16).
 void!text.Error format(str format, ...);
+
+/// The pointer to a variable, or to the start of an array or a slice. It
+/// writes when the place is given with `&` (Chapter 30).
+Ptr<T> to(place);

@@ -1,0 +1,8 @@
+[package]
+name = "deep"
+version = "0.1.0"
+unsafe = true
+
+[build]
+c_sources = ["c/deep.c"]
+c_include = ["c"]

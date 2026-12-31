@@ -1,0 +1,10 @@
+// expect-trap: contract @ 7
+import std.io;
+import c "box.h" as box;
+
+void main() {
+    i32 which = 2;
+    if (box.box_last(which) is some text) {
+        io.println("{}", text);
+    }
+}

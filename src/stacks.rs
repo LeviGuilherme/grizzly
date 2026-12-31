@@ -12,6 +12,7 @@ mod measured;
 pub use measured::{Measured, Stop};
 
 use crate::emit::NEED;
+use crate::target::Target;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// Below the deepest function: 128 bytes that one that calls nobody may use,
@@ -29,6 +30,8 @@ struct Chip {
     start: u64,
     /// What an interrupt keeps in the stack of who was running.
     interrupt: u64,
+    /// A package describes it.
+    described: bool,
 }
 
 /// What the change of stacks, and the call on another one, put on the stack.
@@ -140,6 +143,14 @@ pub struct Program {
     /// The ones of the field `call` of a type.
     types: HashMap<String, Vec<Token>>,
     chip: Option<Chip>,
+    /// The file being read was written by a person.
+    outside: bool,
+    /// What a call through a pointer of C may run, when it is one of these:
+    /// the functions of the program that C calls, and the words of the C that
+    /// are not a call, among which is each function of its own that it keeps
+    /// the address of.
+    exported: BTreeSet<String>,
+    kept: BTreeSet<String>,
 }
 
 /// The type of what a function gives and receives: `int f(void *env, int a0)`
@@ -160,25 +171,37 @@ fn shape(before: &[Token], params: &[Token]) -> Vec<Token> {
 }
 
 impl Program {
-    /// The program of a chip, `small` for one of 8 bits. The operations it
+    /// The program of a chip. The operations it
     /// has no instruction for come compiled, with no report: the largest of
     /// them, the quotient of two `u64` or `f64`, is what stays free below.
-    pub fn for_a_board(small: bool) -> Self {
+    pub fn for_a_board(target: Target) -> Self {
         Program {
-            chip: Some(match small {
-                true => Chip {
+            chip: Some(match target {
+                // The package has the vectors: the size is of the most that
+                // one may keep. A new task starts from there too.
+                Target::Described(d) => Chip {
+                    call: u64::from(d.processor.pointer_bits / 8),
+                    below: 256,
+                    switch: 0,
+                    start: d.processor.registers,
+                    interrupt: d.processor.registers,
+                    described: true,
+                },
+                Target::Atmega328p => Chip {
                     call: 2,
                     below: 96,
                     switch: 20,
                     start: 0,
                     interrupt: 19,
+                    described: false,
                 },
-                false => Chip {
+                _ => Chip {
                     call: 0,
                     below: 256,
                     switch: 32,
                     start: 64,
                     interrupt: 256,
+                    described: false,
                 },
             }),
             ..Program::default()
@@ -231,6 +254,35 @@ impl Program {
         }
     }
 
+    /// Adds a file of C that a person wrote: a call through a variable is one
+    /// that nobody knows here.
+    pub fn read_outside(&mut self, text: &str) {
+        self.outside = true;
+        self.read(text);
+        self.outside = false;
+        let all = tokens(text);
+        for (k, t) in all.iter().enumerate() {
+            if let Token::Word(w) = t {
+                if !is(all.get(k + 1), '(') {
+                    self.kept.insert(w.clone());
+                }
+            }
+        }
+    }
+
+    /// Two names of one function: a call of the first runs the second.
+    pub fn same(&mut self, own: &str, other: &str) {
+        let f = self.fns.entry(own.to_string()).or_default();
+        f.calls.insert(other.to_string());
+    }
+
+    /// A function that C calls, by its name for C and the one in the C of the
+    /// program.
+    pub fn exports(&mut self, name: &str, entry: &str) {
+        self.same(name, entry);
+        self.exported.insert(name.to_string());
+    }
+
     fn function(&mut self, head: &[Token], body: &[Token]) {
         // The list of parameters is the last group of the head.
         let mut depth = 0;
@@ -263,11 +315,36 @@ impl Program {
                 }
             }
         }
+        let mut variables: BTreeSet<&str> = BTreeSet::new();
+        for part in [&head[open..], body].iter().filter(|_| self.outside) {
+            for (k, t) in part.iter().enumerate().skip(1) {
+                let Token::Word(var) = t else { continue };
+                // `__asm__ volatile("...")` calls nobody.
+                if matches!(
+                    var.as_str(),
+                    "volatile" | "__volatile__" | "goto" | "inline"
+                ) {
+                    continue;
+                }
+                let before = &part[k - 1];
+                let named = matches!(before, Token::Word(w)
+                    if !["return", "else", "do", "case", "goto", "sizeof"].contains(&w.as_str()));
+                // `T *var`, and the `(*var)(int)` of a declaration.
+                if named || *before == Token::Mark('*') {
+                    variables.insert(var);
+                }
+            }
+        }
         let mut calls = BTreeSet::new();
         let mut asks = false;
         for (k, x) in body.iter().enumerate() {
             let Token::Word(called) = x else { continue };
             asks |= called.starts_with(NEED);
+            let group = is(body.get(k + 1), ')') && is(body.get(k + 2), '(');
+            if variables.contains(called.as_str()) && (group || is(body.get(k + 1), '(')) {
+                calls.insert(format!("{UNKNOWN}{called}"));
+                continue;
+            }
             if !is(body.get(k + 1), '(') {
                 continue;
             }
@@ -381,6 +458,11 @@ impl Program {
                 .map(String::as_str)
                 .collect();
         }
+        if call.starts_with(UNKNOWN) {
+            let all = self.kept.iter().chain(&self.exported);
+            let known = all.filter_map(|n| self.fns.get_key_value(n));
+            return known.map(|(n, _)| n.as_str()).collect();
+        }
         if let Some(what) = call.strip_prefix(HANDLER) {
             let start = format!("grz_{what}_");
             let all = self.fns.keys().map(String::as_str);
@@ -405,22 +487,60 @@ pub struct Sizes<'a> {
     program: &'a Program,
     found: HashMap<&'a str, Result<u64, Endless>>,
     on: Vec<&'a str>,
+    /// The functions of a trap, on a chip that a package describes, whose
+    /// sizes come before the others: the `write` and the `end` of the package
+    /// may trap too.
+    traps: HashMap<&'static str, u64>,
 }
+
+const TRAPS: [&str; 2] = ["grz_board_trap", "grz_board_stop"];
 
 impl<'a> Sizes<'a> {
     pub fn new(program: &'a Program) -> Self {
-        Sizes {
+        let mut out = Sizes {
             program,
             found: HashMap::new(),
             on: Vec::new(),
+            traps: HashMap::new(),
+        };
+        if program.chip.as_ref().is_some_and(|c| c.described) {
+            // A trap that writes, one inside `write`, and one inside `end`:
+            // after it the chip stops (`src/rt/boards/described.c`).
+            out.traps = TRAPS.map(|t| (t, 0)).into();
+            for _ in 0..3 {
+                let sizes = TRAPS.map(|t| {
+                    let known = program.fns.get_key_value(t);
+                    (t, known.map_or(Ok(0), |(f, _)| out.body(f)))
+                });
+                out.found.clear();
+                for (t, n) in sizes {
+                    // One that turns with no end is found by who calls it.
+                    match n {
+                        Ok(n) => out.traps.insert(t, n),
+                        Err(_) => out.traps.remove(t),
+                    };
+                }
+            }
         }
+        out
     }
 
     /// The deepest path from a function, up to the ones that ask for room.
     fn deep(&mut self, f: &'a str) -> Result<u64, Endless> {
+        if let Some(n) = self.traps.get(f) {
+            return Ok(*n);
+        }
         if let Some(n) = self.found.get(f) {
             return n.clone();
         }
+        let total = self.body(f);
+        if !(total.is_err() && self.on.contains(&f)) {
+            self.found.insert(f, total.clone());
+        }
+        total
+    }
+
+    fn body(&mut self, f: &'a str) -> Result<u64, Endless> {
         if self.on.contains(&f) {
             return Err(f.to_string());
         }
@@ -435,9 +555,7 @@ impl<'a> Sizes<'a> {
             self.on.pop();
             r
         };
-        let total = below.map(|n| n + own);
-        self.found.insert(f, total.clone());
-        total
+        below.map(|n| n + own)
     }
 
     fn of_all(&mut self, names: &[&str]) -> Result<u64, Endless> {
@@ -455,7 +573,7 @@ impl<'a> Sizes<'a> {
         let program = self.program;
         let mut most = 0;
         for call in &program.fns[f].calls {
-            if call.starts_with(UNKNOWN) {
+            if call.starts_with(UNKNOWN) && program.exported.is_empty() {
                 return Err(f.to_string());
             }
             most = most.max(match &program.chip {

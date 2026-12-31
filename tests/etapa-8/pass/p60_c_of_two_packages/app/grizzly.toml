@@ -1,0 +1,11 @@
+[package]
+name = "app"
+version = "0.1.0"
+unsafe = true
+
+[build]
+c_sources = ["c/scale.c"]
+c_flags = ["-DSTEP=2", "-O2"]
+
+[dependencies]
+shapes = { path = "../shapes" }

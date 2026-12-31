@@ -1,0 +1,38 @@
+// expect-error: E0805 @ 13
+// expect-error: E0201 @ 14
+// expect-error: E0201 @ 15
+// expect-error: E0201 @ 16
+// expect-error: E0805 @ 17
+// expect-error: E0205 @ 18
+// expect-errors: 6
+import std.io;
+import std.pointer: Ptr;
+import c "back.h" as back;
+
+void main() {
+    io.println("{}", unsafe back.back_run(plain, 1));
+    io.println("{}", unsafe back.back_run(writes, 1));
+    io.println("{}", unsafe back.back_run(long, 1));
+    io.println("{}", unsafe back.back_run(more, 1));
+    io.println("{}", unsafe back.back_run((n) => 1, 1));
+    io.println("{}", unsafe back.back_run(1, 1));
+}
+
+pub i32 plain(Ptr<const i32> n) {
+    return 1;
+}
+
+@export("app_writes")
+pub i32 writes(Ptr<i32> n) {
+    return 1;
+}
+
+@export("app_long")
+pub i64 long(Ptr<const i32> n) {
+    return 1;
+}
+
+@export("app_more")
+pub i32 more(Ptr<const i32> n, i32 other) {
+    return other;
+}

@@ -1,0 +1,15 @@
+// Rule 14: the C of a dependency has its own options, and two headers of a
+// package that reach one struct give one type.
+// target: host
+// expect-stdout:
+// 14 70 3
+import std.c;
+import std.io;
+import other;
+import shapes;
+import c "scale.h" as s: scale_by;
+
+void main() {
+    c.int twice = unsafe scale_by(other.seven());
+    io.println("{} {} {}", twice, shapes.of(7), shapes.side(9.0));
+}

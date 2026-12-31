@@ -7,7 +7,9 @@
 
 mod alive;
 mod board;
+mod crossing;
 mod ends;
+mod entries;
 mod expressions;
 mod flash;
 mod header;
@@ -36,6 +38,7 @@ use crate::types::{FloatTy, FnTy, IntTy, RangeId, StructId, Ty};
 
 use alive::*;
 pub use board::{is_small, BOARD, BOARD_MAIN, BOARD_MEMORY, BOARD_TRAP, KINDS, TRAPS};
+pub use crossing::{outward, Asked, Outward, Shim};
 use ends::*;
 use expressions::*;
 use header::*;
@@ -60,6 +63,19 @@ const PROGRAM_FILE: &str = "grz_exe.c";
 
 fn uses_process(sigs: &Sigs) -> bool {
     sigs.modules.iter().any(|m| m.key == "std.process")
+}
+
+/// What a library does when the program that has it starts, or loads it. What
+/// that program reads and writes is its own.
+fn library_start(maps_start: bool) -> String {
+    let maps = match maps_start {
+        true => format!("    {}();\n", maps::START),
+        false => String::new(),
+    };
+    format!(
+        "\n__attribute__((constructor)) static void grz_library_start(void) {{\n    \
+         grz_draw_key();\n{maps}}}\n"
+    )
 }
 
 /// Whether the C file is one of the runtime, and no part of the program.
@@ -125,12 +141,18 @@ pub fn emit_program(
         text: RUNTIME.to_string(),
     }];
     let target = crate::target::current();
-    files.extend(board::files(target, sigs.chip.get(), &sigs.direct.borrow()));
+    files.extend(board::files(
+        target,
+        sigs.chip.get(),
+        &sigs.direct.borrow(),
+        sigs.library.get(),
+    ));
     if tasks::tells_end(sigs) {
         files.push(tasks::stack_file());
     }
     if uses_tasks(sigs) && !target.is_board() {
-        files.extend(runtime_files(packed, live, sigs.chip.get().traps));
+        let called = sigs.exported().next().is_some();
+        files.extend(runtime_files(packed, live, sigs.chip.get().traps, called));
     }
     if uses_process(sigs) {
         let texts = [("grz_exe.h", EXE_HEADER), (PROGRAM_FILE, EXE_SOURCE)];
@@ -164,6 +186,8 @@ pub fn emit_program(
         let ids = fns.iter().map(|f| f.id);
         sites.rooms = ids.filter(|f| depth.again(*f)).collect();
     }
+    head += &crossing::declarations(sigs, fns, &head, packed && !board);
+    head += &entries::prototypes(sigs);
     for f in fns.iter().filter(|f| sites.placed.contains(&f.id)) {
         let _ = writeln!(head, "{};", placed_prototype(sigs, &sigs.fns[f.id]));
     }
@@ -198,7 +222,8 @@ pub fn emit_program(
                 .strip_prefix("GRZ_FN ")
                 .and_then(|l| c_words(l.split('(').next()?).last());
             name.is_none_or(|n| {
-                !left_out.contains(n) && !left_out.contains(n.strip_suffix("_at").unwrap_or(n))
+                let of = |end| left_out.contains(n.strip_suffix(end).unwrap_or(n));
+                !of("_at") && !of("_where")
             })
         })
         .collect();
@@ -220,22 +245,28 @@ pub fn emit_program(
         let _ = writeln!(text, "#include \"{PROGRAM_HEADER}\"");
         // The C entry point comes before any `#line`, so a debugger shows it
         // in the generated file and not on a line of the Grizzly source.
-        if mi == sigs.entry && (tests || sigs.main_fn.is_some()) {
+        if mi == sigs.entry && (tests || sigs.main_fn.is_some() || sigs.library.get()) {
             // With tasks, the others belong to each task.
             let own = if uses_tasks(sigs) && target.is_board() {
                 ""
             } else if uses_tasks(sigs) {
                 "atomic_bool grz_out_pending = false;\n"
             } else {
-                "bool grz_out_pending = false;\ngrz_sink_t *grz_sink = NULL;\ngrz_site_t grz_site;\n#ifdef GRZ_ERROR_PATH\ngrz_err_place grz_err_ring[GRZ_ERR_RING];\nunsigned grz_err_count;\n#endif\n"
+                "GRZ_HERE bool grz_out_pending = false;\nGRZ_HERE grz_sink_t *grz_sink = NULL;\nGRZ_HERE grz_site_t grz_site;\n#ifdef GRZ_ERROR_PATH\nGRZ_HERE grz_err_place grz_err_ring[GRZ_ERR_RING];\nGRZ_HERE unsigned grz_err_count;\n#endif\n"
             };
             let _ = write!(
                 text,
-                "\n{own}uint64_t grz_key[2] = GRZ_KEY;\n#ifdef GRZ_CONSOLE\ngrz_console_t grz_console;\n#endif\n"
+                "\n{own}GRZ_HERE uint64_t grz_key[2] = GRZ_KEY;\n#ifdef GRZ_CONSOLE\nGRZ_HERE grz_console_t grz_console;\n#endif\n"
             );
+            if !target.is_board() && !uses_tasks(sigs) {
+                text += "#ifdef GRZ_EXPORTS\nGRZ_HERE _Atomic(const void *) grz_inside;\nGRZ_HERE _Thread_local char grz_thread;\n#endif\n";
+            }
             text += &on_trap(sigs, tests);
-            if target.is_board() {
+            if target.is_board() && sigs.library.get() {
+                // The program that has it starts the chip.
+            } else if target.is_board() {
                 text += &board_main(sigs, sources, &ends);
+                text += &board::of_the_chip(sigs);
             } else {
                 text += &gdb_script();
             }
@@ -244,6 +275,8 @@ pub fn emit_program(
             // Its entry point is `grz_board_main`.
         } else if mi == sigs.entry && tests {
             text += &test_main(sigs, sources, &ends, live);
+        } else if mi == sigs.entry && sigs.library.get() {
+            text += &library_start(maps_start);
         } else if mi == sigs.entry {
             if let Some(main) = sigs.main_fn {
                 let info = &sigs.fns[main];
@@ -291,7 +324,7 @@ pub fn emit_program(
             if info.module == mi && const_in_memory(sigs, c) {
                 let _ = writeln!(
                     text,
-                    "\n{}{} {} = {};",
+                    "\nGRZ_HERE {}{} {} = {};",
                     kept(
                         info.global || maps::written(sigs, c),
                         sites.flash.contains(&c)
@@ -305,13 +338,16 @@ pub fn emit_program(
         for (s, info) in sigs.structs.iter().enumerate() {
             if info.pool && info.module == mi {
                 let name = sigs.pool_c_name(StructId(s));
-                let _ = writeln!(text, "\n{} {name};", info.c_name);
+                let _ = writeln!(text, "\nGRZ_HERE {} {name};", info.c_name);
             }
         }
         for (f, body) in fns.iter().zip(&bodies) {
             if sigs.fns[f.id].module == mi && used.contains(&f.id) {
                 text.push('\n');
                 text += body;
+                if sigs.fns[f.id].export.is_some() {
+                    text += &entries::body(sigs, f.id, sources);
+                }
             }
         }
         files.push(CFile {
@@ -346,7 +382,8 @@ fn on_trap(sigs: &Sigs, tests: bool) -> String {
     }
     let mut text = String::from("\n");
     if !board {
-        text += "const char *grz_trap_kind, *grz_trap_file;\nint grz_trap_line;\n";
+        text +=
+            "GRZ_HERE const char *grz_trap_kind, *grz_trap_file;\nGRZ_HERE int grz_trap_line;\n";
         own.insert_str(
             0,
             "    static bool again;\n    if (again) grz_trap_over();\n    again = true;\n",
@@ -373,9 +410,11 @@ fn on_trap(sigs: &Sigs, tests: bool) -> String {
         }
     };
     let call = &f.c_name;
+    // The start of a chip, which calls it, is another file.
+    let here = if board { "" } else { "GRZ_HERE " };
     let _ = write!(
         text,
-        "_Noreturn void grz_on_trap(void) {{\n{own}    {info} info = {{0}};\n{given}    {call}(info);\n    grz_trap_over();\n}}\n"
+        "{here}_Noreturn void grz_on_trap(void) {{\n{own}    {info} info = {{0}};\n{given}    {call}(info);\n    grz_trap_over();\n}}\n"
     );
     text
 }
@@ -714,6 +753,11 @@ fn sites(
 
 /// Whether a function belongs to the standard library written in Grizzly.
 fn in_std(sigs: &Sigs, f: usize) -> bool {
+    // The functions made from a description are of C, and the program has the
+    // line of the call.
+    if sigs.modules[sigs.fns[f].module].side.is_some() {
+        return true;
+    }
     sigs.in_library(f)
 }
 

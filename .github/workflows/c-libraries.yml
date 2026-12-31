@@ -1,0 +1,55 @@
+name: C libraries
+
+# The headers of ggml, OpenCL and HIP, and a calculation with ggml, on the
+# three systems (SC-001 and SC-002 of specs/040-c-both-ways). What it reads is
+# pinned by hash in tests/c/others.py.
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/c-libraries.yml
+      - src/cheader.rs
+      - src/cheader/**
+      - src/csources.rs
+      - src/emit/**
+      - tests/c/**
+      - tests/headers.rs
+  push:
+    branches: [dev, main]
+    paths:
+      - .github/workflows/c-libraries.yml
+      - src/cheader.rs
+      - src/cheader/**
+      - src/csources.rs
+      - src/emit/**
+      - tests/c/**
+      - tests/headers.rs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: c-libraries-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  others:
+    name: ggml, OpenCL and HIP (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: C compiler
+        run: clang --version
+      - run: python tests/c/others.py
+        env:
+          PYTHONUTF8: 1

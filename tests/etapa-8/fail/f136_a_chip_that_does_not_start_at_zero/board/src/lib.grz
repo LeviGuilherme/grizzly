@@ -1,0 +1,12 @@
+//! A chip with a field that has no zero.
+
+import std.hardware;
+
+type Level = u8 in 1..8;
+
+pub struct Chip : hardware.Chip {
+    pub Level level;
+
+    pub void write(ref Self chip, const u8[] bytes) {}
+    pub void end(ref Self chip, u8 code) {}
+}

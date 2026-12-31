@@ -1,0 +1,8 @@
+Package {
+    name: "c_callbacks"
+    entry: "c_callbacks.main"
+    ffi: Ffi {
+        symbols: ["part_*", "bench_step"]
+        common: Link { c_sources: ["foreign/part.c"] }
+    }
+}

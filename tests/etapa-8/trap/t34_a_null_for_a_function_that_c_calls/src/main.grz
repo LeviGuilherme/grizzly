@@ -1,0 +1,14 @@
+// expect-trap: contract @ 12
+// target: host
+import std.io;
+import std.pointer: Ptr;
+import c "back.h" as back;
+
+void main() {
+    io.println("{}", unsafe back.back_null(twice));
+}
+
+@export("app_twice")
+pub i32 twice(Ptr<const i32> n) {
+    return unsafe n.read() * 2;
+}

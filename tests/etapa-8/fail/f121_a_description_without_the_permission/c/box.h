@@ -1,0 +1,3 @@
+#pragma once
+#include <stddef.h>
+int box_sum(const unsigned char *data, size_t len);

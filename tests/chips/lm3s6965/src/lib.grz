@@ -1,0 +1,101 @@
+//! The LM3S6965, a chip with an ARM Cortex-M3.
+
+import c "chip.h" as c;
+import std.hardware;
+import std.pointer: Ptr;
+import std.task;
+
+/// The interrupts of the chip, with the numbers of the processor.
+pub enum Irq : u8 {
+    Uart0 = 21,
+    Timer0 = 35,
+}
+
+extend Irq : task.Interrupt {
+    u8 number(Self irq) {
+        return u8(irq);
+    }
+}
+
+/// The registers of a serial port.
+pub struct Uart {
+    /// The byte to send, or the one that arrived.
+    pub hardware.Reg<u32> data;
+}
+
+/// What the library asks of the chip.
+pub struct Chip : hardware.Chip, hardware.Scheduler, hardware.Interrupts {
+    pub void write(ref Self chip, const u8[] bytes) {
+        // SAFETY: the serial port 0 is at this address, and nobody else asks
+        // for it.
+        ref Uart uart = unsafe hardware.at(0x4000_C000);
+        for (b in bytes) {
+            uart.data.write(b);
+        }
+    }
+
+    pub void end(ref Self chip, u8 code) {
+        // SAFETY: the functions of `start.c` take numbers, and keep nothing.
+        unsafe c.chip_end(code);
+    }
+
+    pub u64 now(ref Self chip) {
+        // SAFETY: as above.
+        return unsafe c.chip_now();
+    }
+
+    /// The clock has an interrupt at each millisecond, which is when the
+    /// library looks at what waits. Only an instant that passed asks for one.
+    pub void alarm(ref Self chip, u64 instant) {
+        if (instant <= chip.now()) {
+            // SAFETY: as above.
+            unsafe c.chip_clock();
+        }
+    }
+
+    pub void rest(ref Self chip) {
+        // SAFETY: as above.
+        unsafe c.chip_rest();
+    }
+
+    /// What the end of an interrupt takes from the stack: the registers that
+    /// `vector` keeps, with the answer to the processor in the last, and the
+    /// ones that the processor keeps, with where to go on and its state.
+    pub usize stack(ref Self chip, ref u8[] memory, usize start) {
+        // The registers from r3 to r11 and the answer, and then r0 to r3, r12,
+        // where the task would return to, where it starts, and the state.
+        const u32[18] kept = {
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0xFFFF_FFFD,
+            0, 0, 0, 0, 0, 0, u32(start) & 0xFFFF_FFFE, 0x0100_0000
+        };
+        usize first = memory.len() / 8 * 8 - 72;
+        Ptr<u32> words = Ptr.to(memory[first..memory.len()]).cast<u32>();
+        for (i in 0..kept.len()) {
+            // SAFETY: the memory of a stack begins at a multiple of 16, and
+            // the 18 words are its last ones.
+            unsafe words.offset(i).write(kept[i]);
+        }
+        return words.address();
+    }
+
+    /// Asks for the interrupt that the processor keeps for it.
+    pub void turn(ref Self chip) {
+        // SAFETY: as above.
+        unsafe c.chip_turn();
+    }
+
+    pub void listen(ref Self chip, u8 number) {
+        ref hardware.Reg<u32> on = unsafe hardware.at(0xE000_E100 + irq_word(number));
+        on.write(1 << ((number - 16) % 32));
+    }
+
+    pub void mute(ref Self chip, u8 number) {
+        ref hardware.Reg<u32> off = unsafe hardware.at(0xE000_E180 + irq_word(number));
+        off.write(1 << ((number - 16) % 32));
+    }
+}
+
+/// Where the bit of an interrupt is, from the first word of the controller.
+usize irq_word(u8 number) {
+    return usize(number - 16) / 32 * 4;
+}

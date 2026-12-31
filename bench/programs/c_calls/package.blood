@@ -1,0 +1,8 @@
+Package {
+    name: "c_calls"
+    entry: "c_calls.main"
+    ffi: Ffi {
+        symbols: ["part_*"]
+        common: Link { c_sources: ["foreign/part.c"] }
+    }
+}

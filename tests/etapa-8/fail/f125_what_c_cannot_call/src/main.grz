@@ -1,0 +1,83 @@
+// expect-error: E0217 @ 27
+// expect-error: E0217 @ 32
+// expect-error: E0217 @ 37
+// expect-error: E0805 @ 42
+// expect-error: E0805 @ 52
+// expect-error: E0805 @ 58
+// expect-error: E0805 @ 63
+// expect-error: E0805 @ 68
+// expect-error: E0805 @ 73
+// expect-error: E0805 @ 78
+// expect-error: E0805 @ 81
+// expect-errors: 11
+import std.pointer: Ptr;
+
+struct Named {
+    str name;
+}
+
+struct Pair {
+    i32 left;
+    i32 right;
+}
+
+void main() {
+}
+
+@export("grz_hidden")
+i32 hidden(i32 n) {
+    return n;
+}
+
+@export
+pub i32 nameless(i32 n) {
+    return n;
+}
+
+@export("grz_signed")
+pub unsafe i32 signed(i32 n) {
+    return n;
+}
+
+@export("grz twice")
+pub i32 spaced(i32 n) {
+    return n;
+}
+
+@export("grz_one")
+pub i32 one(i32 n) {
+    return n;
+}
+
+@export("grz_one")
+pub i32 other(i32 n) {
+    return n;
+}
+
+@export("grz_any")
+pub T any<T>(T n) {
+    return n;
+}
+
+@export("grz_slice")
+pub i32 sliced(const u8[] data) {
+    return 0;
+}
+
+@export("grz_maybe")
+pub i32? maybe(Pair pair) {
+    return none;
+}
+
+@export("grz_change")
+pub void change(ref i32 n) {
+    n = 1;
+}
+
+@export("grz_text")
+pub void text(Named n) {
+}
+
+@export("return")
+pub void word() {
+}

@@ -1,0 +1,30 @@
+// What was compared before is compared again after a write by a pointer: the
+// check of the position stays, in a program and in a function that it calls.
+//
+// expect-trap: bounds @ 28
+import std.io;
+import std.pointer: Ptr;
+
+struct Kept {
+    Ptr<usize>? at;
+}
+
+void change(const ref Kept kept) {
+    if (kept.at is some p) {
+        unsafe p.write(9);
+    }
+}
+
+void quiet() {}
+
+void main() {
+    u32[4] a = { 1, 2, 3, 4 };
+    usize i = 0;
+    Kept kept = { .at = Ptr.to(&i) };
+    if (i < 4) {
+        quiet();
+        io.println("{}", a[i]);
+        change(kept);
+        io.println("{}", a[i]);
+    }
+}

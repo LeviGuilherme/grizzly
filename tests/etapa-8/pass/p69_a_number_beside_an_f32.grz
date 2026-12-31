@@ -1,0 +1,26 @@
+// expect-stdout:
+// 3 0.75 true 2 1.25
+// 1.5 7.5 f32
+import std.io;
+
+const f32 BASE = 1.5;
+const f32 TWICE = BASE * 2.0;
+
+// Chapter 4: a number written in the program takes the type that the place
+// asks for, also beside an `f32`.
+f32 half(f32 x) {
+    return x * 0.5;
+}
+
+void main() {
+    f32 x = 1.5;
+    f64 y = 1.0;
+    io.println("{} {} {} {} {}", x * 2.0, half(x), x > 1.0, 2.0 * y, 0.25 + y);
+    x += 1.5 * 0.0;
+    auto z = x * 5.0;
+    io.println("{} {} {}", TWICE / 2.0, z, typed(z));
+}
+
+str typed<T>(T value) {
+    return T.name;
+}

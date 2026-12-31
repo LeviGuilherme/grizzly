@@ -229,6 +229,7 @@ fn value(pool: &ast::PoolDecl, owner: Option<&ast::StructDecl>) -> Vec<Token> {
 /// The import that gives the text of a pool the functions of `std.mem`.
 pub fn import(span: Span) -> ast::Import {
     ast::Import {
+        c: None,
         path: vec!["std".into(), "mem".into()],
         alias: Some((MEM.into(), span)),
         names: Vec::new(),

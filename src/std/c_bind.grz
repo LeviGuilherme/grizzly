@@ -1,0 +1,46 @@
+//! What the functions made from a `.bind.toml` are written with (Chapter 30).
+//! A program does not import it: the compiler does, in the module of a header
+//! that has a description.
+
+import std.mem;
+import std.pointer: Ptr;
+
+/// The value that a function of C promised. The null pointer is the trap
+/// `contract`.
+pub T present<T>(T? value) where !(value is none) {
+    T found = value else {
+        panic("a null pointer");
+    }
+    return found;
+}
+
+/// The length of two slices that C receives with one number. Two lengths are
+/// the trap `contract`.
+pub void same(usize a, usize b) where a == b {
+}
+
+/// The text of C at an address, which lives as long as the program. One that
+/// is not valid UTF-8 is the trap `contract`.
+pub str text_at(Ptr<const u8> at) {
+    const u8[] bytes = mem.text_there(at.address());
+    usize good = mem.text_len(bytes);
+    return whole(bytes, good);
+}
+
+str whole(const u8[] bytes, usize good) where good == bytes.len() {
+    return mem.as_text(bytes);
+}
+
+/// A text that the program carries, which has its zero already. A zero inside
+/// it is the trap `contract`.
+pub struct Carried {
+    usize address;
+
+    pub Self of(str text) where mem.find(text, "\0") > text.len() {
+        return { .address = Ptr.to(text).address() };
+    }
+
+    pub Ptr<const u8> at(const ref Self carried) {
+        return Ptr.at(carried.address);
+    }
+}

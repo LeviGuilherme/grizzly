@@ -1,0 +1,49 @@
+// The functions that C calls by their name, and the ones that it gets as a
+// pointer.
+// expect-stdout:
+// 45 10
+// 107 -1
+// noted 1
+// -4 2.5 true
+// 2 true
+import std.io;
+import std.pointer: Ptr;
+import c "back.h" as back;
+import others;
+
+void main() {
+    i32 calls = 0;
+    i32 sum = unsafe back.back_run(add, 10, Ptr.to(&calls).cast<void>());
+    io.println("{} {}", sum, calls);
+    back.back_hooks hooks = { .step = others.hundred };
+    i32 with = unsafe back.back_hooked(Ptr.to(hooks));
+    hooks.step = none;
+    io.println("{} {}", with, unsafe back.back_hooked(Ptr.to(hooks)));
+    u8 letter = 'a';
+    back.back_point p = unsafe back.back_moved({ .x = 2, .y = 2.5, .name = Ptr.to(letter) });
+    if (p.name is some name) {
+        io.println("{} {} {}", p.x, p.y, name == Ptr.to(letter));
+    }
+    const u8[] text = "banana";
+    Ptr<const u8> start = Ptr.to(text);
+    if (unsafe back.back_first(start, text.len()) is some at) {
+        io.println("{} {}", at.address() - start.address(), unsafe back.back_first(start, 2) is none);
+    }
+}
+
+@export("app_add")
+pub i32 add(i32 n, Ptr<void> calls) {
+    Ptr<i32> count = calls.cast<i32>();
+    unsafe count.write(unsafe count.read() + 1);
+    return n;
+}
+
+@export("app_find")
+pub Ptr<const u8>? find(Ptr<const u8> text, usize len, u8 what) {
+    for (i in 0..len) {
+        if (unsafe text.offset(i).read() == what) {
+            return text.offset(i);
+        }
+    }
+    return none;
+}

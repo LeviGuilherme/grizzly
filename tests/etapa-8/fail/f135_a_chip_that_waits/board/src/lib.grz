@@ -1,0 +1,17 @@
+//! The end of a chip that sleeps before it.
+
+import std.hardware;
+import std.task;
+import std.time;
+
+pub struct Chip : hardware.Chip, hardware.Scheduler {
+    pub void write(ref Self chip, const u8[] bytes) {}
+    pub void end(ref Self chip, u8 code) {
+        task.sleep(time.ms(10));
+    }
+    pub u64 now(ref Self chip) { return 0; }
+    pub void alarm(ref Self chip, u64 instant) {}
+    pub void rest(ref Self chip) {}
+    pub usize stack(ref Self chip, ref u8[] memory, usize start) { return start; }
+    pub void turn(ref Self chip) {}
+}

@@ -1,0 +1,19 @@
+// expect-error: E0305 @ 15
+// expect-error: E0305 @ 16
+// expect-error: E0305 @ 17
+//
+// Rule 32: the `Chip` of the package has no `hardware.Scheduler`.
+import std.hardware;
+import std.sync;
+import std.task;
+import std.time;
+
+void main() {
+    time.Duration pause = time.ms(10);
+    sync.Atomic<u32> count = sync.atomic(0);
+    _ = count.add(1);
+    task.sleep(pause);
+    sync.Channel<u32, 2> values = {};
+    bool done = hardware.wait_until(() => true, pause);
+    while (true) { _ = done; }
+}

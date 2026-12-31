@@ -377,6 +377,21 @@ pub enum Builtin {
     /// `mem.at_address(address)`: a reference to what is at a number
     /// (`hardware.at`, Chapter 29).
     MemAt,
+    /// The address of a place, or of the first element of a slice, that a
+    /// pointer is made of (`Ptr.to`, Chapter 30). `true` when what has it may
+    /// change the place.
+    MemAddress(bool),
+    /// The pointer to a function that C calls, of an exported one.
+    Exported(usize),
+    /// `mem.text_there(address)`: the bytes from an address to the first
+    /// zero, as a `u8[]`, for the text of C.
+    MemTextThere,
+    /// `mem.pointer_read(address)`: a copy of the value there, and
+    /// `mem.pointer_write(address, value)`.
+    MemPointerRead,
+    MemPointerWrite,
+    /// A pointer, or one that may be missing, as a pointer that only reads.
+    MemPointerAs,
     /// A function of the runtime of tasks, for the library alone.
     Task(TaskFn),
 }
@@ -816,6 +831,19 @@ pub fn each_part(e: &TExpr, out: &mut dyn FnMut(&TExpr)) {
             each_part(a, out);
             each_expr(body, out);
         }
+        _ => {}
+    }
+}
+
+/// Every variable an expression names.
+pub fn named_in(e: &TExpr, f: &mut dyn FnMut(LocalId)) {
+    match &e.kind {
+        TExprKind::Local(id) | TExprKind::Move(id) => f(*id),
+        TExprKind::Field(b, _)
+        | TExprKind::Widen(b)
+        | TExprKind::Borrow(b)
+        | TExprKind::ToDyn(b) => named_in(b, f),
+        TExprKind::Index { base, .. } | TExprKind::SliceOf { base, .. } => named_in(base, f),
         _ => {}
     }
 }

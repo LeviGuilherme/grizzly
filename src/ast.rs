@@ -7,7 +7,18 @@ use crate::span::Span;
 pub struct Module {
     pub imports: Vec<Import>,
     pub items: Vec<Item>,
+    /// Other names of types, which only the library and the modules made of
+    /// a header of C have.
+    pub aliases: Vec<Alias>,
     pub unsafes: Unsafes,
+}
+
+/// `pub type int = i32;`
+#[derive(Debug, Clone)]
+pub struct Alias {
+    pub name: String,
+    pub name_span: Span,
+    pub ty: TypeExpr,
 }
 
 /// Every `unsafe` of a file (Chapter 30). The word changes nothing of the
@@ -24,7 +35,10 @@ pub struct Unsafes {
 
 #[derive(Debug, Clone)]
 pub struct Import {
+    /// Of a header, the name after `as`.
     pub path: Vec<String>,
+    /// The file of `import c "crc.h" as crc;` (Chapter 30).
+    pub c: Option<(String, Span)>,
     /// The name given after `as`, as `words` in `import util.text as words;`
     /// (Chapter 14).
     pub alias: Option<(String, Span)>,

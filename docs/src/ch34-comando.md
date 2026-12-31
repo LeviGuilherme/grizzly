@@ -74,7 +74,7 @@ $ grizzly new ranger
 
 ### `grizzly check`
 
-Confere o programa e para. É o comando mais rápido, porque não chama o compilador C, e o que você mais vai rodar.
+Confere o programa e para. É o comando mais rápido, porque não chama o compilador C, e o que você mais vai rodar. Só um programa com `import c` precisa dele aqui, para ler cada cabeçalho uma vez.
 
 | Opção | O que faz |
 | --- | --- |
@@ -92,7 +92,7 @@ Compila o pacote. O resultado vai para a pasta `build`, na raiz do pacote, que o
 | Opção | O que faz |
 | --- | --- |
 | `--stacks` | Mostra a pilha calculada para cada tarefa e para a `main` |
-| `--lib` | Gera uma biblioteca e um cabeçalho C com as funções marcadas com `@export` |
+| `--lib` | Gera uma biblioteca e um cabeçalho C com as funções marcadas com `@export`, para um pacote com `src/lib.grz`. A biblioteca sai em duas formas: a que se junta a um programa em C, e a que outras linguagens abrem enquanto rodam. Sem nenhum `@export`, é um erro |
 
 O compilador C vem junto com o comando. O de cada chip é baixado na primeira vez que ele é o alvo. A variável de ambiente `CC` escolhe outro para o computador. A seção `grizzly toolchain` diz o que acontece quando ele falta.
 
@@ -278,9 +278,12 @@ O `grizzly.toml` fica na raiz do pacote. Um nome de campo que o comando não con
 | `target` | O alvo do pacote, quando é um só |
 | `targets` | A lista de alvos. O primeiro é o padrão |
 | `c_sources` | Arquivos C compilados junto com o pacote |
+| `c_include` | Pastas onde os cabeçalhos de `import c` são procurados |
+| `c_flags` | Opções do compilador C para os arquivos e cabeçalhos do pacote: `-D`, `-U`, `-W`, `-O`, `-std=`, `-m` e as de `-f` que mudam só o código gerado. Outra é um erro |
+| `libraries` | Bibliotecas do sistema com que o programa é ligado, pelo nome |
 | `const_steps` | O limite de passos para calcular cada constante. O padrão é 10 milhões |
 
-Sem `target` nem `targets`, o alvo é `host`, o computador em que o comando roda. Os dois juntos, uma lista vazia ou um alvo repetido são erros. `--target` aceita só um alvo do pacote.
+Sem `target` nem `targets`, o alvo é `host`, o computador em que o comando roda. Um alvo que não vem com o Grizzly é o nome de uma dependência que tem a seção `[target]`, como no Capítulo 30. Os dois juntos, uma lista vazia ou um alvo repetido são erros. `--target` aceita só um alvo do pacote.
 
 ### `[dependencies]`
 

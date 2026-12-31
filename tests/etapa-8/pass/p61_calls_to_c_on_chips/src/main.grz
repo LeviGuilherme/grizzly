@@ -1,0 +1,25 @@
+// The calls to C in a chip: the numbers have the sizes of its C compiler.
+// target: esp32s3, atmega328p
+import std.c;
+import std.pointer: Ptr;
+import std.target;
+import c "mix.h" as mix;
+
+void main() {
+    c.int n = 5;
+    c.int more = unsafe mix.mix_int(n);
+    if (target.pointer_bits == 16) {
+        assert(more == 7);
+    } else {
+        assert(more == 9);
+    }
+    c.long big = 40000;
+    assert(unsafe mix.mix_long(big) == 80000);
+    const u8[4] data = { 1, 2, 3, 250 };
+    assert(unsafe mix.mix_sum(Ptr.to(data), 4) == 256);
+    mix.mix_state s = unsafe mix.mix_start(9);
+    unsafe mix.mix_step(Ptr.to(&s), 1);
+    assert(s.count == 10 && s.total == 100001 && s.id[1] == 8);
+    assert(unsafe mix.mix_seen.read() == 4);
+    assert(unsafe mix.mix_low(0x1234) == 0x34);
+}

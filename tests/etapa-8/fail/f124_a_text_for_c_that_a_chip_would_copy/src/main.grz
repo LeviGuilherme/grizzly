@@ -1,0 +1,10 @@
+// target: esp32s3, atmega328p
+// expect-error: E0805 @ 8
+// expect-errors: 1
+import c "sign.h" as sign;
+
+void main() {
+    str text = sign.sign_name();
+    assert(sign.sign_length(text) == 4);
+    while (true) {}
+}

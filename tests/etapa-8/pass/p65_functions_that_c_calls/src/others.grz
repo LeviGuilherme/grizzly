@@ -1,0 +1,26 @@
+import std.io;
+import std.pointer: Ptr;
+import c "back.h" as back: back_point;
+
+pool Notes : i32[4];
+
+@export("app_hundred")
+pub i32 hundred(i32 n, Ptr<void>? arg) {
+    assert(arg is none);
+    return n + 100;
+}
+
+@export("app_move")
+pub back_point moved(back_point p, i8 step, bool twice) {
+    i32 far = i32(step);
+    if (twice) {
+        far *= 2;
+    }
+    return { .x = p.x + far, .y = p.y, .name = p.name };
+}
+
+@export("app_note")
+pub void note() {
+    _ = Notes.add(1);
+    io.println("noted {}", Notes.len());
+}

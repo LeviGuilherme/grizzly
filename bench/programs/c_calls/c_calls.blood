@@ -1,0 +1,18 @@
+// The Blood version of src/main.grz.
+namespace c_calls
+
+extern service Part {
+    fn step(state: u32, value: u32) -> u32 = "part_step"
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    provide { std.sys.Host, Part } {
+        let text = std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
+        let count = std.num.parse_u32(text.trim())?
+        let state: u32 = 1
+        for i in 0..count {
+            state = Part.step(state, i)
+        }
+        std.sys.Stdio.write_out("${state}\n")?
+    }
+}

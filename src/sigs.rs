@@ -3,8 +3,10 @@
 //! is immutable afterwards and is all that checking a function body sees.
 
 mod asks;
+mod chips;
 mod consts;
 mod declarations;
+mod exports;
 mod given;
 mod kept;
 mod layout;
@@ -23,6 +25,7 @@ use crate::span::{FileId, Span};
 use crate::types::{EnumId, FnTy, IntTy, RangeId, StructId, Ty, View};
 
 pub use asks::{Answer, Ask, AskKey, OUTSIDE};
+pub use chips::Chip;
 pub use consts::depends;
 use consts::*;
 use declarations::*;
@@ -48,6 +51,26 @@ pub const FS_ERROR: EnumId = EnumId(0);
 /// `io.Writer` (Chapter 18): where a `show` writes. In this stage every
 /// writer is the standard output.
 pub const WRITER: StructId = StructId(0);
+
+/// What a function of a module made of a header is in C.
+fn outside(c: &crate::cheader::Side, name: &str) -> Option<Outside> {
+    let var = || c.vars.get(name).map(|s| Outside::Var(s.clone()));
+    let own = c.fns.get(name).map(|f| Outside::Fn(f.clone()));
+    own.or_else(var)
+}
+
+fn shape(c: &crate::cheader::Side, name: &str) -> CShape {
+    let own = |k: &String| Some(k.strip_prefix(name)?.strip_prefix('.')?.to_string());
+    CShape {
+        blind: c.blind.contains(name),
+        call: c.calls.get(name).copied(),
+        refused: c
+            .refused
+            .iter()
+            .filter_map(|(k, why)| Some((own(k)?, why.clone())))
+            .collect(),
+    }
+}
 
 fn io_writer() -> StructInfo {
     StructInfo {
@@ -89,6 +112,7 @@ fn io_writer() -> StructInfo {
         lender: None,
         own_blocks: false,
         form: Form::default(),
+        c: None,
     }
 }
 
@@ -209,6 +233,17 @@ pub struct ChipUses {
     pub deep: bool,
 }
 
+/// What a program may change through a raw pointer, as the file `wild.rs` finds it.
+#[derive(Default)]
+pub struct Wild {
+    /// Whether the program has a raw pointer.
+    pub any: bool,
+    /// The functions that may write through one.
+    pub fns: std::collections::HashSet<usize>,
+    /// The functions with a value whose end may do it.
+    pub ends: std::collections::HashSet<usize>,
+}
+
 pub struct Sigs {
     /// The library interfaces first, in the order of `ifaces::CORE`.
     pub ifaces: Table<crate::ifaces::IfaceInfo>,
@@ -247,6 +282,10 @@ pub struct Sigs {
     /// What a program for a chip uses of the tasks, found before its C.
     pub chip: std::cell::Cell<ChipUses>,
     pub direct: RefCell<Vec<Direct>>,
+    /// The chip that a package describes, for a program made for it.
+    pub own_chip: RefCell<Option<Chip>>,
+    /// What the program may change through a raw pointer, found by `bounds`.
+    pub wild: RefCell<Wild>,
     /// The modules that only sides left out use: nothing of them is in the
     /// program.
     pub left_out: std::collections::HashSet<usize>,
@@ -268,6 +307,8 @@ pub struct Sigs {
     pub pool_values: Vec<Span>,
     /// The entry point, `void main()` of the entry module.
     pub main_fn: Option<usize>,
+    /// What is built is a library for C, with no `main`.
+    pub library: std::cell::Cell<bool>,
     /// `on_trap` of the entry module (Chapter 12).
     pub trap_fn: Option<usize>,
 }
@@ -300,6 +341,8 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
         sides: RefCell::new(Sides::default()),
         chip: Default::default(),
         direct: Default::default(),
+        own_chip: Default::default(),
+        wild: Default::default(),
         left_out: Default::default(),
         copies: RefCell::new(Vec::new()),
         modules: Vec::new(),
@@ -313,6 +356,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
         pool_file: prog.pool_file,
         pool_values: crate::pools::values(prog.modules.iter().map(|m| &m.ast)),
         main_fn: None,
+        library: std::cell::Cell::new(false),
         trap_fn: None,
     };
     for (key, info) in &known.closures {
@@ -428,6 +472,8 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                         owner: None,
                         contract: f.contract.iter().map(|c| c.span).collect(),
                         test: None,
+                        c: m.c.as_ref().and_then(|c| outside(c, &f.name)).map(Box::new),
+                        export: None,
                         is_unsafe: f.is_unsafe,
                         inline: in_caller(&f.attrs, &prog.modules[mi].key),
                         inst: None,
@@ -466,6 +512,8 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                             owner: Some(Ty::Struct(sid)),
                             contract: f.contract.iter().map(|c| c.span).collect(),
                             test: None,
+                            c: None,
+                            export: None,
                             is_unsafe: f.is_unsafe,
                             inline: in_caller(&f.attrs, &prog.modules[mi].key),
                             inst: None,
@@ -508,6 +556,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                         }),
                         inner: places && s.name.contains('.'),
                         form: Form::of(s),
+                        c: m.c.as_ref().map(|c| Box::new(shape(c, &s.name))),
                         own_blocks: places
                             && !s.fields.iter().any(|f| f.name == crate::pools::ALLOC),
                         handle: crate::pools::has_attr(s, "handle", prog.pool_file),
@@ -542,6 +591,8 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                             owner: Some(Ty::Enum(eid)),
                             contract: f.contract.iter().map(|c| c.span).collect(),
                             test: None,
+                            c: None,
+                            export: None,
                             is_unsafe: f.is_unsafe,
                             inline: in_caller(&f.attrs, &prog.modules[mi].key),
                             inst: None,
@@ -615,6 +666,14 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
             package: m.package,
             c_prefix: m.c_prefix.clone(),
             items,
+            aliases: m
+                .ast
+                .aliases
+                .iter()
+                .map(|a| (a.name.clone(), a.clone()))
+                .collect(),
+            refused: m.c.as_ref().map(|c| c.refused.clone()).unwrap_or_default(),
+            side: m.c.clone(),
             options: m.imports.iter().any(|(_, t, _)| *t == Target::Options),
             imports: m.imports.iter().map(|(a, t, _)| (a.clone(), *t)).collect(),
             named: m
@@ -650,15 +709,19 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                         },
                     );
                 }
-                match sigs.modules[other].items.get(n).copied() {
-                    None => diags.push(
+                let own = sigs.own_item(other, n);
+                if own.is_none() && sigs.modules[other].aliases.contains_key(n) {
+                    continue;
+                }
+                match own {
+                    None => diags.push(sigs.refusal(other, n, *span).unwrap_or_else(|| {
                         Diagnostic::new(
                             "E0101",
                             *span,
                             format!("the module `{}` has no `{n}`", sigs.modules[other].key),
                         )
-                        .label("not found"),
-                    ),
+                        .label("not found")
+                    })),
                     Some(item) if !sigs.item_is_pub(item) => diags.push(
                         Diagnostic::new(
                             "E0302",
@@ -1017,6 +1080,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
         check_on_trap(&sigs, f, diags);
         sigs.trap_fn = Some(f);
     }
+    exports::exports(&mut sigs, prog, diags);
     // The entry point.
     match sigs.lookup(prog.entry, "main") {
         Some(ItemRef::Fn(f)) => {

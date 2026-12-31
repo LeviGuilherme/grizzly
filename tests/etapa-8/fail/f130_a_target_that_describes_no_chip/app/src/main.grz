@@ -1,0 +1,6 @@
+// expect-error: E0306 @ grizzly.toml:6
+//
+// Rule 30: the dependency is there, and has no `[target]`.
+void main() {
+    while (true) {}
+}

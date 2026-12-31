@@ -17,9 +17,9 @@ const SOURCE: &str = include_str!("../rt/grz_sched.c");
 pub const STACK_RUNTIME: &str = "grz_stack.c";
 
 /// Whether the program needs `grz_stack.c`: the stack of `main` may end, and
-/// no scheduler tells it.
+/// no scheduler tells it. The stack a library runs on is of who calls it.
 pub(super) fn tells_end(sigs: &Sigs) -> bool {
-    sigs.chip.get().deep && !uses_tasks(sigs)
+    sigs.chip.get().deep && !uses_tasks(sigs) && !sigs.library.get()
 }
 
 pub(super) fn stack_file() -> CFile {
@@ -51,6 +51,8 @@ pub(super) fn chip_uses(sigs: &Sigs, fns: &[TFn], depth: &Depth) -> ChipUses {
     };
     let mut seen = HashSet::new();
     let mut next: Vec<usize> = sigs.main_fn.into_iter().chain(sigs.on_trap()).collect();
+    next.extend(sigs.exported());
+    next.extend(sigs.chip_fns());
     while let Some(id) = next.pop() {
         let Some(f) = by_id.get(&id).filter(|_| seen.insert(id)) else {
             continue;
@@ -99,12 +101,14 @@ pub(super) fn chip_uses(sigs: &Sigs, fns: &[TFn], depth: &Depth) -> ChipUses {
 }
 
 /// The scheduler. `packed` when a stack of the program does not grow, and
-/// `live` when a trap may end one task, and `traps` with an `on_trap`.
-pub(super) fn runtime_files(packed: bool, live: bool, traps: bool) -> Vec<CFile> {
+/// `live` when a trap may end one task, `traps` with an `on_trap`, and
+/// `called` when C calls functions of the program.
+pub(super) fn runtime_files(packed: bool, live: bool, traps: bool, called: bool) -> Vec<CFile> {
     let first: String = [
         (packed, PACKED),
         (live, SUPERVISED),
         (traps, board::ON_TRAP),
+        (called, entries::EXPORTS),
     ]
     .iter()
     .filter(|u| u.0)
@@ -168,6 +172,9 @@ pub struct Stacks {
     pub main: Option<Span>,
     /// And where `on_trap` is, which runs on the same stack.
     pub on_trap: Option<Span>,
+    /// The functions that C calls: the name for C, and the one in the C of
+    /// the program.
+    pub called: Vec<(String, String)>,
 }
 
 /// One task that the program creates.
@@ -201,7 +208,12 @@ pub(super) fn stacks(sigs: &Sigs, sources: &SourceMap, depth: &Depth, packed: bo
         packed: t.packed,
         endless: depth.endless(t.f).map(|e| depth.says(sigs, e)),
     };
+    let called = sigs.exported().map(|f| {
+        let name = sigs.fns[f].export.clone();
+        (name.unwrap_or_default(), entries::entry(sigs, f))
+    });
     Stacks {
+        called: called.collect(),
         packed,
         tasks: depth.tasks.iter().map(task).collect(),
         main: sigs.main_fn.map(|f| sigs.fns[f].span),

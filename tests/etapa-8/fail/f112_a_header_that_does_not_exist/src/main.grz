@@ -1,0 +1,6 @@
+// expect-error: E0301 @ 2
+import c "none.h" as gone;
+
+void main() {
+    unsafe gone.f();
+}

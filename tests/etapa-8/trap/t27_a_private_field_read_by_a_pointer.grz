@@ -1,0 +1,27 @@
+// The range of a private field is not assumed for a struct that a pointer
+// reads: its bytes may be any.
+//
+// expect-trap: bounds @ 17
+import std.io;
+import std.pointer: Ptr;
+
+struct Ring {
+    u32 count;
+    u32[8] data;
+
+    pub void set(ref Self ring, u32 n) {
+        ring.count = n % 8;
+    }
+
+    pub u32 last(const ref Self ring) {
+        return ring.data[ring.count];
+    }
+}
+
+void main() {
+    u32[9] bytes = { 500, 1, 2, 3, 4, 5, 6, 7, 8 };
+    Ptr<u32> first = Ptr.to(&bytes);
+    Ring ring = unsafe first.cast<Ring>().read();
+    io.println("{}", ring.last());
+    ring.set(3);
+}

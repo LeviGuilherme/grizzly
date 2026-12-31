@@ -113,7 +113,9 @@ pub(super) fn test_info(
                     .help("it goes on a field that keeps a function, or in an interface"),
                 );
             }
-            "at" | "packed" | "align" | "as" | "bits" | "export" | "deprecated" | "bench" => {
+            // Held to its rules with the types (`exports`).
+            "export" => {}
+            "at" | "packed" | "align" | "as" | "bits" | "deprecated" | "bench" => {
                 diags.push(
                     Diagnostic::new(
                         "E0217",
