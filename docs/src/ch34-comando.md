@@ -1,5 +1,17 @@
 # O comando `grizzly`
 
+> **Onde estamos** · [Parte V: Até o metal](parte-5.md) · Capítulo 34 de 35 · conceito
+>
+> **Explica a prática.** No [Capítulo 33](ch33-biblioteca.md) você criou, testou e publicou uma biblioteca, e rodou as três peças do projeto, sempre com o comando `grizzly`.
+>
+> **Você precisa de:** os pacotes e o arquivo de projeto do [Capítulo 14](ch14-modulos.md), e os alvos do [Capítulo 31](ch31-heartbeat.md).
+>
+> **Neste capítulo.** Todos os subcomandos, as opções de cada um e o arquivo de projeto, campo a campo. É um capítulo para consultar, e não para ler de uma vez.
+>
+> **Depois.** O [Capítulo 35](ch35-encerramento.md) encerra o livro.
+>
+> **Termos.** Uma *placa* de desenvolvimento é um chip pequeno já montado com a entrada do cabo, pronto para ser programado. Uma *porta serial* é a ligação por onde a placa e o computador trocam um byte de cada vez. Um *emulador* é um programa que imita a placa no computador. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte V](parte-5.md).
+
 Ao longo do livro, um único comando compilou, rodou, testou, formatou, documentou e publicou os seus programas. Este capítulo o reúne num lugar só. É um capítulo para consultar, e não para ler de uma vez.
 
 Duas ideias valem para o comando inteiro.

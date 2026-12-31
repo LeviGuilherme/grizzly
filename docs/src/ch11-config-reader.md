@@ -1,5 +1,15 @@
 # Lendo configurações
 
+> **Onde estamos** · [Parte II: Memória e tipos](parte-2.md) · Capítulo 11 de 35 · prática
+>
+> **O projeto até aqui.** O aparelho entende cinco comandos ([Capítulo 9](ch09-command-parser.md)) e tem uma fila para os bytes ([Capítulo 7](ch07-ring-buffer.md)). O condutor, o programa que vai operá-lo, ainda não existe.
+>
+> **Neste capítulo.** Você começa o lado do condutor, com o `config-reader.grz`, que lê a configuração da porta serial e diz o que há de errado em cada linha. O programa é um estudo: o código dele não segue para os outros capítulos.
+>
+> **Depois.** O [Capítulo 12](ch12-erros.md) explica os erros e os traps que aparecem aqui. O condutor é escrito no [Capítulo 27](ch27-counter-server.md).
+>
+> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O *condutor* é o programa `ranger`, que manda comandos ao aparelho a pedido de um *modelo de linguagem*, um programa que lê um texto e escreve a continuação dele. A *placa* é a placa de desenvolvimento em que o aparelho vai rodar. Uma *porta serial* é a ligação por onde a placa e o computador trocam um byte de cada vez. Uma *falha esperada* é causada pelo mundo de fora, como um texto digitado errado. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte II](parte-2.md).
+
 No fim do Capítulo 10 ficou uma pergunta. Um opcional diz que um valor pode faltar, mas não diz por quê. Para um interpretador de comandos, "não entendi" bastava. Para um programa que lê um arquivo de configuração, não basta: quem errou a linha 14 quer saber o que há de errado nela.
 
 Até aqui você trabalhou no aparelho. Esta prática começa a outra ponta do sistema, o condutor, que mais adiante se chama `ranger`. Antes de mandar o primeiro comando, ele precisa saber como falar com o aparelho: a que velocidade, com quantos bits por byte, com eco ou sem. Essas escolhas ficam num arquivo de configuração, escrito por uma pessoa.

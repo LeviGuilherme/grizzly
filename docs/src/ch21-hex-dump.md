@@ -1,5 +1,15 @@
 # Um visualizador de bytes
 
+> **Onde estamos** · [Parte III: Programas maiores](parte-3.md) · Capítulo 21 de 35 · prática
+>
+> **O projeto até aqui.** O protocolo tem a fila, com os testes dela ([Capítulo 19](ch19-testes-pratica.md)). Do condutor existem dois estudos, o leitor de configuração ([Capítulo 11](ch11-config-reader.md)) e o registro de ferramentas ([Capítulo 15](ch15-registry.md)).
+>
+> **Neste capítulo.** Você escreve o `hex-dump.grz`, que mostra os bytes exatos de um arquivo. É a primeira ferramenta do condutor: serve para descobrir por que um comando que parece certo não é entendido.
+>
+> **Depois.** O [Capítulo 22](ch22-closures-iteradores.md) explica as closures e os iteradores que aparecem aqui. No [Capítulo 27](ch27-counter-server.md) o condutor oferece esta ferramenta ao modelo de linguagem.
+>
+> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O *condutor* é o programa `ranger`, que manda comandos ao aparelho a pedido de um *modelo de linguagem*, um programa que lê um texto e escreve a continuação dele. O *protocolo* é a biblioteca `wire`, com o código que o aparelho e o condutor têm em comum. Uma *closure* é uma função sem nome, escrita no lugar em que é usada, e um *iterador* é um valor que entrega outros, um de cada vez. Um número *hexadecimal* é escrito em base 16, com os algarismos de `0` a `9` e as letras de `a` a `f`. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte III](parte-3.md).
+
 Todo arquivo é uma fila de bytes. Um editor de texto mostra esses bytes como letras, e esconde o que não é letra. Quando o que interessa é o conteúdo exato, como num arquivo binário, num pacote de rede ou num texto que "parece certo" e não funciona, a ferramenta é um **hex dump**: uma listagem que mostra cada byte como um número, dezesseis por linha.
 
 É a ferramenta de quem depura um protocolo. Quando o aparelho não entende um comando que parece correto, a resposta costuma estar num byte que o terminal não mostra: um espaço a mais, uma quebra de linha de outro sistema, uma letra acentuada que ocupa dois bytes.

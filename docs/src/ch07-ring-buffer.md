@@ -1,5 +1,15 @@
 # Uma fila circular
 
+> **Onde estamos** · [Parte II: Memória e tipos](parte-2.md) · Capítulo 7 de 35 · prática
+>
+> **O projeto até aqui.** O aparelho lê uma linha inteira e separa as palavras de um comando ([Capítulo 5](ch05-palavras.md)). Na placa os bytes vão chegar um a um, e ele ainda não tem onde guardá-los.
+>
+> **Neste capítulo.** Você escreve o `ring-buffer.grz`, a fila circular em que os bytes de um comando vão esperar.
+>
+> **Depois.** O [Capítulo 8](ch08-structs.md) explica as structs e os métodos que aparecem aqui. No [Capítulo 13](ch13-modulos-pratica.md) a fila entra na pasta do aparelho, e no [Capítulo 17](ch17-generic-queue.md) ela é o ponto de partida da fila do protocolo.
+>
+> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. A *placa* é a placa de desenvolvimento em que ele vai rodar. Uma *porta serial* é a ligação por onde a placa e o computador trocam um byte de cada vez. O *protocolo* é a biblioteca com o código que os dois lados do projeto têm em comum. Uma *interrupção* é o aviso com que o chip para o programa, chama uma função dele e depois devolve o controle. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte II](parte-2.md).
+
 O `probe` do Capítulo 5 lia uma linha inteira de cada vez, porque o teclado e o sistema operacional a entregavam pronta. Na placa não vai ser assim. Os comandos chegam pela porta serial, um byte por vez, na hora em que o outro lado quiser, e precisam esperar em algum lugar até o aparelho ter tempo de tratá-los.
 
 Esse lugar é uma **fila circular**, conhecida em inglês como *ring buffer*, e nesta prática você vai construir a do aparelho. É uma das estruturas mais usadas em programas que conversam com o mundo de fora: bytes de uma porta serial, teclas apertadas e leituras de um sensor costumam esperar numa fila dessas.

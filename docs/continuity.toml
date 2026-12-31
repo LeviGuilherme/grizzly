@@ -28,7 +28,8 @@
 #   other_senses  terms and words of the project the page uses in their
 #                 everyday sense: the check does not look for them there
 #   revised       true once the page follows the writing rules; the check
-#                 reads only the revised pages
+#                 reads the links and the programs only of the revised pages,
+#                 and the box, the terms and the retired words of every page
 
 # The pages outside the chapters that are revised.
 pages = ["projeto.md", "parte-1.md", "parte-2.md", "parte-3.md", "parte-4.md", "parte-5.md", "glossario.md"]
@@ -53,34 +54,48 @@ ordinary = [
 "driver" = ["drivers"]
 "hex dump" = ["hex dumps"]
 
-# Words the book no longer uses, and what it says now. A revised page does not
-# have them. `shown_in` names the pages that explain an older name while a
-# chapter not revised yet still uses it.
+# Words the book no longer uses, and what it says now. No page has them, except
+# the ones in `waiting`, chapters not revised yet that still use the word.
+# `shown_in` names the pages that explain an older name meanwhile.
 [retired]
-"janela" = { now = "slice", shown_in = ["glossario.md"] }
-"fatia" = { now = "slice", shown_in = ["glossario.md"] }
+"janela" = { now = "slice", shown_in = ["glossario.md"], waiting = ["ch05-palavras.md", "ch06-dono-unico.md", "ch22-closures-iteradores.md"] }
+"fatia" = { now = "slice", shown_in = ["glossario.md"], waiting = ["ch08-structs.md"] }
 "brilho" = { now = "nível" }
-"lâmpada" = { now = "saída de sinal" }
+"lâmpada" = { now = "saída de sinal", waiting = ["ch12-erros.md"] }
 "instrumento" = { now = "aparelho" }
 
 [chapters.1]
 kind = "practice"
 presents = ["compilar", "executável"]
 programs = [{ name = "hello-world" }]
+promises = [
+    { chapter = 2, what = "explains each line of the program and what the installation put in the computer" },
+    { chapter = 5, what = "the project of the book begins" },
+]
 
 [chapters.2]
 kind = "concept"
 assumes = [1]
 presents = ["módulo", "biblioteca padrão", "instrução"]
+promises = [
+    { chapter = 3, what = "writes a program that does sums" },
+    { chapter = 14, what = "comes back to the modules and presents the packages" },
+]
+other_senses = ["protocolo"]
 
 [chapters.3]
 kind = "practice"
+assumes = [1]
 presents = ["trap"]
 programs = [{ name = "hailstone" }]
+promises = [
+    { chapter = 4, what = "explains the variables, the types, the sums and the loops of the practice" },
+    { chapter = 5, what = "the project of the book begins" },
+]
 
 [chapters.4]
 kind = "concept"
-assumes = [3]
+assumes = [1, 3]
 presents = [
     "função",
     "variável",
@@ -94,15 +109,24 @@ presents = [
     "assinatura",
     "parâmetro",
 ]
+promises = [
+    { chapter = 5, what = "begins the project of the book" },
+    { chapter = 12, what = "explains the traps in full" },
+]
 
 [chapters.5]
 kind = "practice"
+assumes = [4]
 programs = [{ name = "probe.grz", piece = "aparelho", study = true }]
 commands = []
+promises = [
+    { chapter = 6, what = "explains whose is the memory the text is in" },
+    { chapter = 9, what = "the device begins to understand commands" },
+]
 
 [chapters.6]
 kind = "concept"
-assumes = [5]
+assumes = [4, 5]
 presents = [
     "dono",
     "dado simples",
@@ -115,16 +139,31 @@ presents = [
     "congelada",
     "travada",
 ]
+promises = [
+    { chapter = 7, what = "uses ref and const ref to work with a struct" },
+    { chapter = 25, what = "shows the same rules between tasks" },
+]
 
 [chapters.7]
 kind = "practice"
+assumes = [5, 6]
 presents = ["fila circular"]
 programs = [{ name = "ring-buffer.grz", piece = "aparelho", goes_to = 17 }]
+promises = [
+    { chapter = 8, what = "explains the structs and the methods of the practice" },
+    { chapter = 13, what = "the queue enters the folder of the device" },
+    { chapter = 17, what = "the queue is where the one of the protocol starts from" },
+]
 
 [chapters.8]
 kind = "concept"
-assumes = [7]
+assumes = [4, 6, 7]
 presents = ["campo", "método"]
+promises = [
+    { chapter = 9, what = "uses structs and methods to control the first function of the device" },
+    { chapter = 14, what = "shows how to hide the fields of a struct" },
+    { chapter = 24, what = "explains the handles" },
+]
 
 [chapters.9]
 kind = "practice"
@@ -151,100 +190,176 @@ revised = true
 
 [chapters.11]
 kind = "practice"
+assumes = [7, 9, 10]
 programs = [{ name = "config-reader.grz", piece = "condutor", study = true }]
+promises = [
+    { chapter = 12, what = "explains the errors and the traps of the practice" },
+    { chapter = 27, what = "writes the conductor" },
+]
 
 [chapters.12]
 kind = "concept"
-assumes = [11]
+assumes = [10, 11]
 presents = ["falha esperada", "defeito", "erro", "contrato"]
+promises = [
+    { chapter = 13, what = "goes back to the device and divides it into modules" },
+    { chapter = 26, what = "shows what happens to a trap in a task" },
+]
 
 [chapters.13]
 kind = "practice"
-assumes = [9]
+assumes = [7, 9, 12]
 programs = [{ name = "probe", piece = "aparelho", study = true }]
 commands = ["on", "off", "toggle", "level 40", "status"]
+promises = [
+    { chapter = 14, what = "explains the modules and the packages" },
+    { chapter = 17, what = "the queue is written again for any type, and the protocol begins" },
+]
 
 [chapters.14]
 kind = "concept"
-assumes = [13]
+assumes = [8, 13]
 presents = ["privado", "público", "pacote", "biblioteca", "dependência"]
+promises = [
+    { chapter = 15, what = "writes the registry of the tools of the conductor" },
+    { chapter = 33, what = "publishes a library" },
+]
 
 [chapters.15]
 kind = "practice"
+assumes = [11, 13]
 presents = ["ferramenta"]
 programs = [{ name = "registry.grz", piece = "condutor", study = true }]
+promises = [
+    { chapter = 16, what = "explains the lists, the texts and the arena of the practice" },
+    { chapter = 27, what = "writes the conductor, with its tools" },
+]
 
 [chapters.16]
 kind = "concept"
-assumes = [15]
+assumes = [6, 12, 15]
 presents = ["coleção", "capacidade", "alocador", "arena"]
+promises = [
+    { chapter = 17, what = "writes a new collection, the queue of the protocol" },
+    { chapter = 24, what = "presents the pools, for values that point to one another" },
+]
 
 [chapters.17]
 kind = "practice"
-assumes = [7]
+assumes = [7, 13, 15]
 presents = ["molde"]
 programs = [{ name = "wire", piece = "protocolo", goes_to = 33 }]
+promises = [
+    { chapter = 18, what = "explains the rules of the generics" },
+    { chapter = 19, what = "tests the queue" },
+    { chapter = 33, what = "publishes the queue as a library" },
+]
 
 [chapters.18]
 kind = "concept"
-assumes = [17]
+assumes = [6, 8, 17]
 presents = ["generic", "parâmetro de tipo", "interface"]
+promises = [
+    { chapter = 19, what = "writes the tests of the queue" },
+    { chapter = 22, what = "shows the interface of the iterators" },
+]
 
 [chapters.19]
 kind = "practice"
-assumes = [17]
+assumes = [12, 17]
 programs = [{ name = "wire", piece = "protocolo", goes_to = 33 }]
+promises = [
+    { chapter = 20, what = "explains the tests in full" },
+    { chapter = 33, what = "the queue and its tests go into the published library" },
+]
 
 [chapters.20]
 kind = "concept"
-assumes = [19]
+assumes = [12, 14, 19]
 presents = ["teste"]
+promises = [
+    { chapter = 21, what = "writes a tool the conductor will offer" },
+    { chapter = 26, what = "shows the tests of a program with tasks" },
+]
 
 [chapters.21]
 kind = "practice"
+assumes = [11, 15, 19]
 presents = ["hex dump"]
 programs = [{ name = "hex-dump.grz", piece = "condutor", goes_to = 27 }]
+promises = [
+    { chapter = 22, what = "explains the closures and the iterators of the practice" },
+    { chapter = 27, what = "the conductor offers this tool to the model" },
+]
 
 [chapters.22]
 kind = "concept"
-assumes = [21]
+assumes = [6, 18, 21]
 presents = ["iterador", "closure", "capturar"]
+promises = [
+    { chapter = 23, what = "keeps a plan in which each step waits for others" },
+    { chapter = 25, what = "uses closures to create tasks" },
+]
 
 [chapters.23]
 kind = "practice"
+assumes = [16, 21]
 programs = [{ name = "task-graph.grz", piece = "condutor", study = true }]
+promises = [
+    { chapter = 24, what = "explains the pools and the handles of the practice" },
+]
 
 [chapters.24]
 kind = "concept"
-assumes = [23]
+assumes = [6, 16, 23]
 presents = ["pool", "handle"]
+promises = [
+    { chapter = 25, what = "creates the first tasks that run at the same time, with a group that declares Linear" },
+]
 
 [chapters.25]
 kind = "practice"
+assumes = [6, 13, 22]
 presents = ["corrida de dados"]
 programs = [{ name = "sensor-pipeline.grz", piece = "aparelho", study = true }]
+promises = [
+    { chapter = 26, what = "explains the tasks and the channels of the practice" },
+    { chapter = 27, what = "the device answers to commands while it counts the time" },
+]
 
 [chapters.26]
 kind = "concept"
-assumes = [25]
+assumes = [6, 22, 24, 25]
 presents = ["tarefa", "grupo", "canal", "pilha", "atômico", "trava", "deadlock", "processo"]
+promises = [
+    { chapter = 27, what = "uses the tasks and the processes in the device and in the conductor" },
+    { chapter = 30, what = "takes the same rules to the interrupts" },
+]
 
 [chapters.27]
 kind = "practice"
-assumes = [21]
+assumes = [13, 14, 16, 20, 21, 26]
 presents = ["modelo de linguagem", "agente de IA", "harness"]
 programs = [
     { name = "counter-server", piece = "aparelho", study = true },
     { name = "ranger", piece = "condutor", goes_to = 33 },
 ]
 commands = ["set pulsos 10", "add pulsos 5", "get pulsos", "del pulsos", "quit"]
+promises = [
+    { chapter = 28, what = "draws from the program the guidance on design" },
+    { chapter = 33, what = "the conductor speaks with the board" },
+]
 
 [chapters.28]
 kind = "concept"
-assumes = [27]
+assumes = [12, 14, 24, 26, 27]
+promises = [
+    { chapter = 29, what = "takes the device to the board, with the first unsafe of the book" },
+]
 
 [chapters.29]
 kind = "practice"
+assumes = [8, 27]
 presents = [
     "placa",
     "microcontrolador",
@@ -257,20 +372,36 @@ presents = [
     "atributo",
 ]
 programs = [{ name = "uart-driver", piece = "aparelho", goes_to = 33 }]
+promises = [
+    { chapter = 30, what = "explains unsafe, the registers and the interrupts" },
+    { chapter = 33, what = "the device starts from this driver to answer to commands" },
+]
 
 [chapters.30]
 kind = "concept"
-assumes = [29]
+assumes = [6, 8, 26, 29]
 presents = ["`unsafe`", "ponteiro cru", "interrupção", "cão de guarda"]
+promises = [
+    { chapter = 31, what = "writes a program that runs on the computer and on the board" },
+    { chapter = 33, what = "uses the driver in the finished device" },
+]
 
 [chapters.31]
 kind = "practice"
+assumes = [27, 29]
 presents = ["alvo", "sinal de vida"]
 programs = [{ name = "heartbeat", piece = "aparelho", study = true }]
+promises = [
+    { chapter = 32, what = "explains what the compiler works out before the program runs" },
+    { chapter = 33, what = "the three pieces of the project work together" },
+]
 
 [chapters.32]
 kind = "concept"
-assumes = [31]
+assumes = [4, 14, 18, 31]
+promises = [
+    { chapter = 33, what = "uses an option in the library it publishes" },
+]
 
 [chapters.33]
 kind = "practice"
@@ -282,10 +413,18 @@ programs = [
     { name = "ranger", piece = "condutor" },
 ]
 commands = ["read 6", "write 4 1"]
+promises = [
+    { chapter = 34, what = "gathers the whole command grizzly" },
+    { chapter = 35, what = "closes the book" },
+]
 
 [chapters.34]
 kind = "concept"
-assumes = [33]
+assumes = [14, 31, 33]
+promises = [
+    { chapter = 35, what = "closes the book" },
+]
 
 [chapters.35]
 kind = "closing"
+assumes = [33]

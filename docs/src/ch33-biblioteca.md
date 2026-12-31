@@ -1,5 +1,15 @@
 # Publicando uma biblioteca
 
+> **Onde estamos** · [Parte V: Até o metal](parte-5.md) · Capítulo 33 de 35 · prática
+>
+> **O projeto até aqui.** O protocolo tem a fila e os testes dela ([Capítulo 19](ch19-testes-pratica.md)). O condutor opera o aparelho no computador ([Capítulo 27](ch27-counter-server.md)). A placa tem o driver da porta serial ([Capítulo 29](ch29-uart-driver.md)). As três peças ainda não funcionaram juntas.
+>
+> **Neste capítulo.** Você publica o `wire` como biblioteca, escreve o aparelho que roda na placa e liga o condutor a ele. O sistema fica pronto, e descobre quais dois pinos estão ligados por um fio.
+>
+> **Depois.** O [Capítulo 34](ch34-comando.md) reúne o comando `grizzly` inteiro, para consulta, e o [Capítulo 35](ch35-encerramento.md) encerra o livro.
+>
+> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. A *placa* é a placa de desenvolvimento em que ele roda. Um *pino* é um contato de metal da placa, onde se liga um fio do circuito. Uma *porta serial* é a ligação por onde a placa e o computador trocam um byte de cada vez. O *condutor* é o programa `ranger`, que manda comandos ao aparelho a pedido de um *modelo de linguagem*, um programa que lê um texto e escreve a continuação dele. O *protocolo* é a biblioteca `wire`, com o código que o aparelho e o condutor têm em comum. Uma *bancada* é a mesa em que se monta e se testa um circuito. Um *microcontrolador* é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte V](parte-5.md).
+
 No Capítulo 17 você começou o `wire` com uma fila genérica, e nos Capítulos 19 e 20 a cobriu de testes. O aparelho e o condutor dependem dela, e cada um vive no seu pacote. Ela está pronta para um passo que muda a natureza do código: ser usada por outras pessoas, em programas que você nunca vai ver.
 
 Uma biblioteca é uma promessa. Quem a usa confia que ela faz o que diz, e que a próxima versão não vai quebrar o programa que funcionava ontem. Nesta última prática você vai transformar a fila num pacote publicado, e conhecer as ferramentas que ajudam a cumprir essa promessa. No fim, as três peças do livro funcionam juntas pela primeira vez.

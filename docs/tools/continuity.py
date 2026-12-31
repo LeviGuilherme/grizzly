@@ -4,9 +4,11 @@
 The sheet (docs/continuity.toml) says, for each chapter, what it assumes, the
 terms it presents, what the book's project gains, the commands of the device
 at its end and what it promises of later chapters. This tool reads the
-Portuguese pages (docs/src) and reports where a revised page and the sheet
-disagree, so that a page revised alone still agrees with the others. The
-rules are in docs/architecture/book.md.
+Portuguese pages (docs/src) and reports where a page and the sheet disagree,
+so that a page revised alone still agrees with the others. Every chapter has
+its box, explains the words it uses early and leaves out the words the book
+retired; the links and the programs are read only in the chapters the sheet
+marks as revised. The rules are in docs/architecture/book.md.
 
 Commands:
     python docs/tools/continuity.py check           report every problem as
@@ -17,7 +19,7 @@ Commands:
                                                     chapter: read it before
                                                     revising the chapter
 
-A chapter the sheet does not mark as revised is counted and never an error.
+A chapter the sheet does not mark as revised is counted, and that is no error.
 """
 
 from __future__ import annotations
@@ -51,7 +53,7 @@ PIECES = ("aparelho", "protocolo", "condutor")
 SHEET_KEYS = {"pages", "ordinary", "forms", "retired", "chapters"}
 CHAPTER_KEYS = {"kind", "assumes", "presents", "programs", "commands", "promises", "revised", "other_senses"}
 PROGRAM_KEYS = {"name", "piece", "study", "goes_to"}
-RETIRED_KEYS = {"now", "shown_in"}
+RETIRED_KEYS = {"now", "shown_in", "waiting"}
 PROMISE_KEYS = {"chapter", "what"}
 
 CHAPTER_FILE = re.compile(r"ch(\d\d)-[\w-]+\.md")
@@ -460,8 +462,10 @@ def check_form(book: Book) -> list[Problem]:
                 wrong(key_line("retired"), "[retired] has a word with no letters")
             elif not isinstance(entry, dict) or not says_something(entry.get("now")):
                 wrong(word_line(word), f"[retired] {word}: it does not say what the book says now (now)")
-            elif not texts(entry.get("shown_in", [])):
-                wrong(word_line(word), f"[retired] {word}: shown_in is not a list of names of pages")
+            else:
+                for key in ("shown_in", "waiting"):
+                    if not texts(entry.get(key, [])):
+                        wrong(word_line(word), f"[retired] {word}: {key} is not a list of names of pages")
     chapters = sheet.get("chapters", {})
     if not isinstance(chapters, dict):
         wrong(key_line("chapters"), "chapters is not a table of chapters")
@@ -570,7 +574,7 @@ def check_sheet(book: Book) -> list[Problem]:
         line = book.sheet_line(rf'"?{re.escape(word)}"?\s*=')
         for other in sorted(set(entry) - RETIRED_KEYS):
             wrong(line, f"[retired] {word}: {other} is not a key of a word the book retired")
-        for page in entry.get("shown_in", []):
+        for page in entry.get("shown_in", []) + entry.get("waiting", []):
             if page not in book.pages:
                 wrong(line, f"[retired] {word}: {page} is not a page of the book")
 
@@ -681,13 +685,13 @@ def code_spans(text: str) -> list[str]:
 
 
 def check_boxes(book: Book) -> list[Problem]:
-    """2. A revised chapter opens with the box "Onde estamos", and the box
-    says where the chapter is."""
+    """2. Every chapter opens with the box "Onde estamos", and the box says
+    where the chapter is and, in a practice, what becomes of its code."""
     problems: list[Problem] = []
     total = len(book.chapters)
     for chapter in book.chapters.values():
         page = book.pages.get(chapter.file)
-        if page is None or not chapter.revised:
+        if page is None:
             continue
         name = book.page_name(page.name)
         box = page.box()
@@ -732,7 +736,27 @@ def check_boxes(book: Book) -> list[Problem]:
                                         f'the lines of the box of a {kind} are {", ".join(order)}, in this order'))
                 break
             before = label
+        problems += [Problem(name, first, text) for text in fate_of_the_code(book, chapter, box)]
     return problems
+
+
+def fate_of_the_code(book: Book, chapter: Chapter, box: list[tuple[int, str]]) -> list[str]:
+    """What the box of a practice does not say of the code of its programs,
+    against the sheet: that a program is a study, or the chapter that takes
+    its code up."""
+    text = "\n".join(line for _, line in box)
+    linked = chapters_linked(book, text)
+    found: list[str] = []
+    programs = chapter.programs()
+    if any(program.get("study") for program in programs) != bool(re.search(r"\bé um estudo\b", text)):
+        found.append('the sheet has a program that is a study, and the box does not say "é um estudo"'
+                     if any(program.get("study") for program in programs)
+                     else 'the box says "é um estudo", and the sheet has no program that is a study')
+    for program in programs:
+        later = program.get("goes_to")
+        if later is not None and later not in linked:
+            found.append(f'the code of `{program["name"]}` goes to Chapter {later} in the sheet, and the box does not link to it')
+    return found
 
 
 def terms_line(page: Page) -> tuple[int, str] | None:
@@ -752,14 +776,14 @@ def explained_in(line: str) -> str:
 
 
 def check_terms(book: Book, words: Words) -> list[Problem]:
-    """3. A revised chapter does not use a term before the chapter that
+    """3. A chapter does not use a term before the chapter that
     presents it without saying where it is explained, and its box explains
     the words of the project it uses."""
     problems: list[Problem] = []
     project = [word for word in words.of_project() if word not in words.retired]
     for chapter in book.chapters.values():
         page = book.pages.get(chapter.file)
-        if page is None or not chapter.revised:
+        if page is None:
             continue
         name = book.page_name(page.name)
         explained = terms_line(page)
@@ -779,7 +803,7 @@ def check_terms(book: Book, words: Words) -> list[Problem]:
             )
             if not said_where:
                 problems.append(Problem(name, uses[0], f'"{term}" is used before Chapter {presenter}, which presents it: '
-                                        "at its first use, explain it in a footnote or link it to the glossary or to that chapter"))
+                                        "explain it in the box, or at its first use in a footnote or with a link to the glossary or to that chapter"))
         for word in project:
             if not words.looked_for(word, chapter) or words.presented.get(word) == chapter.number:
                 continue
@@ -951,16 +975,25 @@ def check_programs(book: Book) -> list[Problem]:
 
 
 def check_retired(book: Book, words: Words) -> list[Problem]:
-    """6. A revised page does not have a word the book retired, and an older
-    name is explained only while some page still uses it."""
+    """6. No page has a word the book retired, except the ones the sheet says
+    are waiting for their revision, and an older name is explained only while
+    some page still uses it."""
     problems: list[Problem] = []
+    chapter_of = {chapter.file: chapter for chapter in book.chapters.values()}
     for word, entry in words.retired.items():
-        now, shown_in = entry["now"], entry.get("shown_in", [])
-        for page, chapter in book.revised_pages():
-            if page.name in shown_in or (chapter and word in chapter.sheet.get("other_senses", [])):
+        now, shown_in, waiting = entry["now"], entry.get("shown_in", []), entry.get("waiting", [])
+        for name, page in book.pages.items():
+            chapter = chapter_of.get(name)
+            if name in shown_in or (chapter and word in chapter.sheet.get("other_senses", [])):
                 continue
-            for line in words.uses(page, word):
-                problems.append(Problem(book.page_name(page.name), line,
+            uses = words.uses(page, word)
+            if name in waiting and not (chapter and chapter.revised):
+                if not uses:
+                    problems.append(Problem(book.page_name(name), 1, f'"{word}" is not here any more: take the page out of '
+                                            "the ones waiting in the sheet"))
+                continue
+            for line in uses:
+                problems.append(Problem(book.page_name(name), line,
                                         f'"{word}" is a word the book no longer uses: it says "{now}"'))
         if shown_in and not any(words.uses(page, word) for name, page in book.pages.items() if name not in shown_in):
             for shown in shown_in:
@@ -1215,7 +1248,7 @@ def main(argv: list[str] | None = None) -> int:
         waiting = not_revised(book)
         total = len(book.chapters)
         print(f"{total - len(waiting)} of {total} chapters are revised"
-              + (f"; not revised yet, and not checked: {', '.join(map(str, waiting))}" if waiting else ""))
+              + (f"; not revised yet, and its links and programs not checked: {', '.join(map(str, waiting))}" if waiting else ""))
     if problems:
         print(f"{len(problems)} problem{'s' if len(problems) != 1 else ''}: the pages and the sheet do not agree")
         return 1

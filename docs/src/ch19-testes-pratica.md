@@ -1,5 +1,15 @@
 # Testando a fila
 
+> **Onde estamos** · [Parte III: Programas maiores](parte-3.md) · Capítulo 19 de 35 · prática
+>
+> **O projeto até aqui.** O protocolo tem a primeira parte pronta, a fila do [Capítulo 17](ch17-generic-queue.md). Ela compila, e ninguém conferiu ainda se devolve os valores na ordem certa.
+>
+> **Neste capítulo.** Você escreve os testes da fila, no mesmo arquivo dela, e vê dois deles pegarem defeitos.
+>
+> **Depois.** O [Capítulo 20](ch20-testes.md) explica os testes por inteiro. A fila e os testes seguem juntos para a biblioteca publicada no [Capítulo 33](ch33-biblioteca.md).
+>
+> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O *condutor* é o programa `ranger`, que manda comandos ao aparelho a pedido de um *modelo de linguagem*, um programa que lê um texto e escreve a continuação dele. O *protocolo* é a biblioteca `wire`, com o código que o aparelho e o condutor têm em comum. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte III](parte-3.md).
+
 A fila do `wire`, do Capítulo 17, compila, e isso já quer dizer muito: nenhuma posição fora do array, nenhum tipo trocado, nenhum erro ignorado. Não quer dizer que ela esteja certa. O compilador não sabe que uma fila deve devolver os elementos na ordem em que entraram. Se `pop` devolvesse sempre o último, o programa compilaria do mesmo jeito. E um defeito desses estragaria os comandos nos dois lados do sistema, porque o aparelho e o condutor usam a mesma fila.
 
 O que o compilador não sabe, você confere com **testes**: pequenos trechos de código que usam a fila e verificam o resultado. Nesta prática você vai escrever os testes dela e ver um deles pegar um defeito. O Capítulo 20 explica o assunto em detalhe.

@@ -1,5 +1,15 @@
 # As palavras de um comando
 
+> **Onde estamos** · [Parte II: Memória e tipos](parte-2.md) · Capítulo 5 de 35 · prática
+>
+> **O projeto até aqui.** Até aqui os programas eram soltos. O projeto começa agora: um aparelho de medida que obedece a comandos de texto.
+>
+> **Neste capítulo.** Você escreve o `probe.grz`, que lê uma linha digitada e separa as palavras do comando. Ele ainda não obedece a nenhum. O programa é um estudo: o código dele não segue para os outros capítulos.
+>
+> **Depois.** O [Capítulo 6](ch06-dono-unico.md) explica de quem é a memória em que o texto está. No [Capítulo 9](ch09-command-parser.md) o aparelho passa a entender comandos.
+>
+> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. A *placa* é a placa de desenvolvimento em que ele vai rodar. Um *pino* é um contato de metal da placa, onde se liga um fio do circuito. O *condutor* é o programa `ranger`, que manda comandos ao aparelho a pedido de um *modelo de linguagem*, um programa que lê um texto e escreve a continuação dele. O *protocolo* é a biblioteca `wire`, com o código que o aparelho e o condutor têm em comum. Um *agente de IA* é um modelo de linguagem que decide os passos, junto com o programa que os executa. Uma *bancada* é a mesa em que se monta e se testa um circuito. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte II](parte-2.md).
+
 Até aqui os programas trabalharam com números soltos, e cada um foi deixado para trás ao fim do seu capítulo. A partir desta prática o livro constrói uma coisa só: um aparelho de medida, do tipo que quem faz eletrônica usa para testar um circuito. Ele lê e escreve pinos, mede tensão e conta pulsos, e obedece a comandos de texto, como `read 4` e `write 5 1`. Mais adiante ele vai rodar numa placa, e quem vai dar os comandos é um agente de IA.
 
 O sistema tem três peças, e cada prática trabalha numa delas:

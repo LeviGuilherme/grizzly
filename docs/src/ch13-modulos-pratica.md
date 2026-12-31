@@ -1,5 +1,15 @@
 # Dividindo o programa em módulos
 
+> **Onde estamos** · [Parte III: Programas maiores](parte-3.md) · Capítulo 13 de 35 · prática
+>
+> **O projeto até aqui.** O aparelho está em arquivos soltos: a fila dos bytes ([Capítulo 7](ch07-ring-buffer.md)) e os cinco comandos da saída de sinal ([Capítulo 9](ch09-command-parser.md)).
+>
+> **Neste capítulo.** Você reúne os dois na pasta `probe` e divide o `command-parser.grz` em módulos, um para cada assunto. O programa faz o mesmo que antes. A pasta é um estudo: no [Capítulo 27](ch27-counter-server.md) o aparelho é escrito de novo, também em módulos.
+>
+> **Depois.** O [Capítulo 14](ch14-modulos.md) explica os módulos e os pacotes. No [Capítulo 17](ch17-generic-queue.md) a fila é escrita de novo, para qualquer tipo, e começa o protocolo.
+>
+> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. A *saída de sinal* é um pino que pulsa numa proporção que você escolhe, de 0 a 100%. Um *pino* é um contato de metal da placa, onde se liga um fio do circuito. A *placa* é a placa de desenvolvimento em que ele vai rodar. O *condutor* é o programa `ranger`, que manda comandos ao aparelho a pedido de um *modelo de linguagem*, um programa que lê um texto e escreve a continuação dele. O *protocolo* é a biblioteca `wire`, com o código que o aparelho e o condutor têm em comum. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte III](parte-3.md).
+
 O aparelho está espalhado por arquivos soltos. O maior deles, o `command-parser` do Capítulo 9, cabe num arquivo, mas já mistura três assuntos: a saída de sinal, os comandos e a leitura de texto. Num programa de verdade cada um deles cresce, e um arquivo só vira um lugar em que tudo enxerga tudo e qualquer mudança pode quebrar qualquer coisa.
 
 Nesta prática você não vai escrever nenhuma função nova. Vai pegar o programa que já funciona e dividi-lo em **módulos**, cada um com o seu assunto e com uma fronteira clara entre o que oferece aos outros e o que guarda para si. O Capítulo 14 explica as regras em detalhe.

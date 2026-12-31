@@ -1,5 +1,17 @@
 # Testes
 
+> **Onde estamos** · [Parte III: Programas maiores](parte-3.md) · Capítulo 20 de 35 · conceito
+>
+> **Explica a prática.** No [Capítulo 19](ch19-testes-pratica.md) você escreveu os testes da fila do protocolo e viu dois deles pegarem defeitos que o compilador aceitou.
+>
+> **Você precisa de:** os erros e os traps do [Capítulo 12](ch12-erros.md) e os módulos do [Capítulo 14](ch14-modulos.md).
+>
+> **Neste capítulo.** O que vale a pena testar, onde ficam os testes, a busca de entradas que ninguém pensou, a medida de tempo e o comando `grizzly test`.
+>
+> **Depois.** O [Capítulo 21](ch21-hex-dump.md) escreve uma ferramenta que o condutor vai oferecer, e o [Capítulo 26](ch26-concorrencia.md) mostra os testes de um programa com tarefas.
+>
+> **Termos.** O *protocolo* é a biblioteca `wire`, com o código que o aparelho e o condutor têm em comum. O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O *condutor* é o programa `ranger`, que manda comandos ao aparelho a pedido de um *modelo de linguagem*, um programa que lê um texto e escreve a continuação dele. Uma *closure* é uma função sem nome, escrita no lugar em que é usada, e um *iterador* é um valor que entrega outros, um de cada vez. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte III](parte-3.md).
+
 No Capítulo 19 você escreveu seis testes para a fila do `wire` e viu dois deles pegarem defeitos que o compilador aceitou. Este capítulo organiza o assunto: o que as garantias da linguagem tiram da sua lista de testes, o que continua nela, e as ferramentas que o comando `grizzly test` oferece.
 
 ## O que o compilador já conferiu

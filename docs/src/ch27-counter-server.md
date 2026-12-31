@@ -1,5 +1,15 @@
 # O servidor de comandos e o condutor
 
+> **Onde estamos** · [Parte IV: Concorrência](parte-4.md) · Capítulo 27 de 35 · prática
+>
+> **O projeto até aqui.** O aparelho entende os comandos da saída de sinal ([Capítulo 13](ch13-modulos-pratica.md)). Do condutor existem estudos e uma ferramenta, o `hex-dump` ([Capítulo 21](ch21-hex-dump.md)). Os dois ainda não conversam.
+>
+> **Neste capítulo.** Você escreve o `counter-server`, o aparelho na forma de um servidor de comandos no computador, com contadores no lugar dos pinos. Depois escreve o `ranger`, o condutor, que opera esse servidor a pedido de um modelo de linguagem.
+>
+> **Depois.** O [Capítulo 28](ch28-desenho.md) tira deste programa as orientações de desenho. O `ranger` segue até o [Capítulo 33](ch33-biblioteca.md), onde fala com a placa. O `counter-server` é um estudo, e fica para trás.
+>
+> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O *condutor* é o programa `ranger`, que manda comandos ao aparelho a pedido de um *modelo de linguagem*, um programa que lê um texto e escreve a continuação dele. Um *agente de IA* é um modelo de linguagem que decide os passos, junto com o programa que os executa. A *saída de sinal* é um pino que pulsa numa proporção que você escolhe, de 0 a 100%. Um *pino* é um contato de metal da placa, onde se liga um fio do circuito. A *placa* é a placa de desenvolvimento em que o aparelho vai rodar. Uma *bancada* é a mesa em que se monta e se testa um circuito. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte IV](parte-4.md).
+
 Esta prática junta o que você viu desde o Capítulo 13: módulos, erros, coleções, testes e tarefas. Você vai escrever o `counter-server`, o servidor de comandos do aparelho na forma em que ele roda no computador. Uma das funções de um aparelho de medida é contar: pulsos num pino, leituras feitas, erros vistos. O servidor guarda contadores com nome e atende a comandos, enquanto um relógio interno segue contando sozinho:
 
 ```console

@@ -1,5 +1,15 @@
 # Uma fila para qualquer tipo
 
+> **Onde estamos** · [Parte III: Programas maiores](parte-3.md) · Capítulo 17 de 35 · prática
+>
+> **O projeto até aqui.** O aparelho entende comandos no computador e está dividido em módulos ([Capítulo 13](ch13-modulos-pratica.md)). A fila dele guarda só bytes, e exatamente oito ([Capítulo 7](ch07-ring-buffer.md)). O protocolo ainda não existe.
+>
+> **Neste capítulo.** Você começa o protocolo, a pasta `wire`, com uma fila escrita uma vez para qualquer tipo e qualquer capacidade. O aparelho e o condutor precisam de filas diferentes, e as duas saem deste código, que segue até o fim do livro.
+>
+> **Depois.** O [Capítulo 18](ch18-generics.md) explica as regras. O [Capítulo 19](ch19-testes-pratica.md) testa a fila, e o [Capítulo 33](ch33-biblioteca.md) a publica como biblioteca.
+>
+> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O *condutor* é o programa `ranger`, que manda comandos ao aparelho a pedido de um *modelo de linguagem*, um programa que lê um texto e escreve a continuação dele. O *protocolo* é a biblioteca `wire`, com o código que o aparelho e o condutor têm em comum. Um *generic* é um tipo ou uma função escritos uma vez para muitos tipos, e um *parâmetro de tipo* é o nome, como `T`, que fica no lugar do tipo escolhido no uso. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte III](parte-3.md).
+
 A fila circular do Capítulo 7 guardava bytes, e exatamente oito. O sistema precisa de mais do que isso. O aparelho enfileira os bytes que chegam e as medidas que faz. O condutor enfileira os comandos que ainda vai mandar. Cada fila tem o seu tipo e o seu tamanho. Copiar a struct e as funções para cada caso funciona, e deixa o mesmo defeito para ser corrigido em cinco lugares.
 
 A `List` do Capítulo 15 mostrou que há outro caminho: `List<Entry, 32>` e `List<u32, 8>` são o mesmo código, escrito uma vez. Nesta prática você vai fazer o mesmo com a fila. O resultado é o primeiro módulo do `wire`, o protocolo que o aparelho e o condutor têm em comum. É um módulo que você vai testar no Capítulo 19 e publicar como biblioteca no Capítulo 33. O Capítulo 18 explica as regras em detalhe.
