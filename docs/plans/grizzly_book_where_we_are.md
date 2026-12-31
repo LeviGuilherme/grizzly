@@ -3,10 +3,10 @@ plan_id: grizzly_book_where_we_are
 project: grizzly
 title: Every page of the book says where the reader is
 version: v0.8.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-31T23:12:29'
-updated_at: '2026-12-31T23:32:22'
+updated_at: '2026-12-31T23:50:32'
 session_id: null
 tags:
 - book
@@ -32,7 +32,9 @@ milestones:
   done_at: '2026-12-31'
   by: LeviGuilherme
 - name: M5 Translations and delivery
-  done: false
+  done: true
+  done_at: '2026-12-31'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-31T23:12:29'
   by: LeviGuilherme
@@ -54,6 +56,13 @@ status_log:
 - at: '2026-12-31T23:32:22'
   by: LeviGuilherme
   note: 'Milestone ''M4 The boxes'' completed: 33 boxes, those of Chapters 30 and 34 written before 217 merged, at the top of the page where it does not write; the promises are in the sheet'
+- at: '2026-12-31T23:50:32'
+  by: LeviGuilherme
+  note: 'Milestone ''M5 Translations and delivery'' completed: 196 messages translated by hand in each language, dev merged with 217 in it, the suite and the checks of the book pass, pull request 219 open'
+- at: '2026-12-31T23:50:32'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 # Every page of the book says where the reader is
