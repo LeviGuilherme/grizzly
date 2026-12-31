@@ -714,7 +714,7 @@ target = "lm3s6965"
 lm3s6965 = { path = "../lm3s6965" }
 ```
 
-O `grizzly run` chama o programa do campo `run` com o caminho do executável, e mostra o que ele escreve.
+O `grizzly run` chama o programa do campo `run` com o caminho do executável, e mostra o que ele escreve. No Windows, ele procura primeiro um arquivo com o mesmo nome e o fim `.exe`, `.cmd` ou `.bat`, e o mesmo pacote serve nos três sistemas.
 
 Um chip com mais de um processador, como o ESP32-S3, que tem dois, por enquanto roda o programa num só, e os demais ficam parados. As regras do Capítulo 26 já valem para o caso em que as tarefas de um grupo se dividem entre todos.
 

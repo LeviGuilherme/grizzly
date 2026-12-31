@@ -284,6 +284,7 @@ mod tests {
             value: 0,
         };
         Sigs {
+            own_chip: Default::default(),
             pool_file: None,
             pool_values: Vec::new(),
             chip: Default::default(),

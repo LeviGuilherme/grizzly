@@ -561,7 +561,7 @@ void grz_board_main(void) {
         link.args(&objects)
             .arg(p.0.join("build").join(name).join("libsums.a"));
         let out = link
-            .arg(&tools.builtins)
+            .arg(tools.builtins.as_ref().unwrap())
             .arg("-o")
             .arg(&elf)
             .output()
