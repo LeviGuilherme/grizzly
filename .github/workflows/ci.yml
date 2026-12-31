@@ -40,7 +40,9 @@ jobs:
       - name: The explanations of the error codes are up to date
         run: python docs/tools/explain.py --check
       - name: The skill for writing Grizzly is up to date
-        run: python docs/tools/skill.py --check
+        run: |
+          python -m unittest docs/tools/test_skill.py
+          python docs/tools/skill.py --check
       - name: The specification names what exists, and nothing is left out in silence
         run: python docs/tools/spec.py check
       - name: Performance suite and evaluation build, outputs agree, safety set classified
