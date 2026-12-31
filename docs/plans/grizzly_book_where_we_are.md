@@ -6,7 +6,7 @@ version: v0.8.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-31T23:12:29'
-updated_at: '2026-12-31T23:12:29'
+updated_at: '2026-12-31T23:32:22'
 session_id: null
 tags:
 - book
@@ -16,13 +16,21 @@ superseded_by: null
 parent_plan_id: grizzly_book_parts_and_pilot
 milestones:
 - name: M1 The two tasks that open the batch
-  done: false
+  done: true
+  done_at: '2026-12-31'
+  by: LeviGuilherme
 - name: M2 The mentions become links
-  done: false
+  done: true
+  done_at: '2026-12-31'
+  by: LeviGuilherme
 - name: M3 The words and the glossary
-  done: false
+  done: true
+  done_at: '2026-12-31'
+  by: LeviGuilherme
 - name: M4 The boxes
-  done: false
+  done: true
+  done_at: '2026-12-31'
+  by: LeviGuilherme
 - name: M5 Translations and delivery
   done: false
 status_log:
@@ -34,6 +42,18 @@ status_log:
   by: LeviGuilherme
   status: in_progress
   note: Approved by the owner on 2026-12-31, for v0.8.0 and with no Spec Kit folder; BUG-088 stays open while the batch runs, since it is scheduled for v0.8.0 and no page of the batch depends on it. Gate 3 reports installer/toolchain/llvm.env and installer/toolchain/boards/boards.env as before (versions, a tag, a commit and SHA-256 sums only, accepted).
+- at: '2026-12-31T23:32:20'
+  by: LeviGuilherme
+  note: 'Milestone ''M1 The two tasks that open the batch'' completed: transcripts.py finds 28 transcripts in each language of the two revised chapters, 112 in all, and none differs'
+- at: '2026-12-31T23:32:21'
+  by: LeviGuilherme
+  note: 'Milestone ''M2 The mentions become links'' completed: made by the build, after the translation; 636 links between the chapters of each language, the same on each page'
+- at: '2026-12-31T23:32:21'
+  by: LeviGuilherme
+  note: 'Milestone ''M3 The words and the glossary'' completed: 20 words of computing; the names that still change from chapter to chapter are said in a paragraph above the table, because a row of a term says the same as the page of its part'
+- at: '2026-12-31T23:32:22'
+  by: LeviGuilherme
+  note: 'Milestone ''M4 The boxes'' completed: 33 boxes, those of Chapters 30 and 34 written before 217 merged, at the top of the page where it does not write; the promises are in the sheet'
 ---
 
 # Every page of the book says where the reader is

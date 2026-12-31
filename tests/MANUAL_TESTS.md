@@ -74,7 +74,7 @@ The tests that once lived here and a program decides now run in the Candidate wo
 - **Prerequisites**: a clone at the candidate's tag with the tools of the book installed (`cargo install mdbook mdbook-i18n-helpers`, `pip install -r docs/tools/requirements.txt`); a browser that can take screenshots (Chromium through Playwright)
 - **Steps**:
   1. Run `python docs/tools/book.py build` and serve `docs/site` with `python -m http.server --directory docs/site`.
-  2. In Portuguese and in English, open the page of the project of the book, the page of Part II, the glossary, Chapter 10 and Chapter 26, which has the longest box.
+  2. In Portuguese and in English, open the page of the project of the book, the page of Part II, the glossary, and a chapter of each part: 1, 10, 17, 26 (the longest box) and 33.
   3. Take a screenshot of each page at a width of 1280 pixels and at 390 pixels, in the light theme and in a dark one.
 - **Expected**:
   - The sidebar shows the five parts, each with its chapters under it, and every chapter with its number.
