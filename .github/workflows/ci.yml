@@ -45,6 +45,12 @@ jobs:
           python docs/tools/skill.py --check
       - name: The specification names what exists, and nothing is left out in silence
         run: python docs/tools/spec.py check
+      - name: The programs of the revised chapters write what the pages show
+        # The Book workflow compares the four languages when the book changes;
+        # this one sees a message of the compiler that changes under a page.
+        run: |
+          cargo build
+          python docs/tools/transcripts.py --lang pt
       - name: Performance suite and evaluation build, outputs agree, safety set classified
         run: |
           python -m unittest discover -s bench -p 'test_*.py'

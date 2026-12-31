@@ -3,7 +3,7 @@ plan_id: grizzly_book_where_we_are
 project: grizzly
 title: Every page of the book says where the reader is
 version: v0.8.0
-status: active
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-31T23:12:29'
 updated_at: '2026-12-31T23:12:29'
@@ -30,6 +30,10 @@ status_log:
   by: LeviGuilherme
   status: active
   note: Plan created
+- at: '2026-12-31T23:14:27'
+  by: LeviGuilherme
+  status: in_progress
+  note: Approved by the owner on 2026-12-31, for v0.8.0 and with no Spec Kit folder; BUG-088 stays open while the batch runs, since it is scheduled for v0.8.0 and no page of the batch depends on it. Gate 3 reports installer/toolchain/llvm.env and installer/toolchain/boards/boards.env as before (versions, a tag, a commit and SHA-256 sums only, accepted).
 ---
 
 # Every page of the book says where the reader is

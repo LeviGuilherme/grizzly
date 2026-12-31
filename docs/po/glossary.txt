@@ -14,3 +14,7 @@ lifetimes
 trap
 heap
 unsafe
+struct
+structs
+enum
+enums
