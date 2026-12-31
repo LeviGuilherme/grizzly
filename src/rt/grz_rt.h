@@ -136,6 +136,15 @@ static uint64_t grz_hash_bytes(const void *p, size_t n) {
     a += d; d = GRZ_ROTL(d, 21); d ^= a;                                      \
     c += b; b = GRZ_ROTL(b, 17); b ^= c; c = GRZ_ROTL(c, 32)
     const unsigned char *s = (const unsigned char *)p;
+    /* Prototype: up to 16 bytes go through two folds with the key. */
+    if (n <= 16) {
+        uint64_t lo = 0, hi = 0;
+        if (n >= 8) { memcpy(&lo, s, 8); memcpy(&hi, s + n - 8, 8); }
+        else if (n >= 4) { uint32_t x, y; memcpy(&x, s, 4); memcpy(&y, s + n - 4, 4); lo = x; hi = y; }
+        else if (n > 0) { lo = (uint64_t)s[0] << 16 | (uint64_t)s[n >> 1] << 8 | s[n - 1]; }
+        uint64_t h = grz_fold(lo ^ grz_key[0], hi ^ grz_key[1] ^ ((uint64_t)n << 56));
+        return grz_fold(h ^ grz_key[1], grz_key[0] ^ UINT64_C(0x736F6D6570736575));
+    }
     uint64_t a = grz_key[0] ^ UINT64_C(0x736F6D6570736575);
     uint64_t b = grz_key[1] ^ UINT64_C(0x646F72616E646F6D);
     uint64_t c = grz_key[0] ^ UINT64_C(0x6C7967656E657261);
