@@ -7,8 +7,9 @@
 #
 # [labels]: a fixed text of a page, as the Portuguese writes it. It takes its
 # translation wherever it is a whole message, the bold start of a line
-# ("**Neste capítulo.** ...") or a piece of the first line of the box under a
-# title, whose pieces are joined by " · ". A name between braces stands for a
+# ("**Neste capítulo.** ..."), a piece of the first line of the box under a
+# title, whose pieces are joined by " · ", or the text of a link
+# ("[O projeto do livro](projeto.md)"). A name between braces stands for a
 # number.
 #
 # [words.<word>]: a word of the book's project.

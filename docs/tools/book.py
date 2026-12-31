@@ -314,8 +314,20 @@ def whole(words: list[str]) -> re.Pattern[str]:
     return re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, ordered)) + r")(?!\w)", re.IGNORECASE)
 
 
+def takes(text: str, numbers: list[str]) -> bool:
+    """Whether `text` can be filled with these numbers: it has no brace that
+    is not one of them."""
+    try:
+        text.format(**{number: "0" for number in numbers})
+    except (IndexError, KeyError, ValueError):
+        return False
+    return True
+
+
 def parse_terms(text: str, name: str = "terms.toml") -> Terms:
-    """Read the table. Raises ValueError with every problem it has."""
+    """Read the table. Raises ValueError with every problem it has: what it
+    says that cannot be, and what it holds where a table, a list of words or
+    a text is expected."""
     try:
         table = tomllib.loads(text)
     except tomllib.TOMLDecodeError as error:
@@ -324,8 +336,15 @@ def parse_terms(text: str, name: str = "terms.toml") -> Terms:
     for key in sorted(set(table) - {"labels", "words"}):
         problems.append(f"[{key}]: not a table of this file (labels, words)")
 
+    def table_of(key: str, what: str) -> dict:
+        found = table.get(key, {})
+        if isinstance(found, dict):
+            return found
+        problems.append(f"[{key}]: not a table of {what}")
+        return {}
+
     labels: list[tuple[re.Pattern[str], dict[str, str]]] = []
-    for source, translations in table.get("labels", {}).items():
+    for source, translations in table_of("labels", "labels").items():
         numbers = sorted(NUMBER.findall(source))
         for lang in TARGETS:
             translation = translations.get(lang) if isinstance(translations, dict) else None
@@ -334,32 +353,57 @@ def parse_terms(text: str, name: str = "terms.toml") -> Terms:
             elif sorted(NUMBER.findall(translation)) != numbers:
                 wanted = ", ".join("{" + number + "}" for number in numbers)
                 problems.append(f'[labels] "{source}": the {lang} translation does not have the same numbers ({wanted})')
+            elif not takes(translation, numbers):
+                problems.append(f'[labels] "{source}": the {lang} translation has a brace that is not a number of the label')
         pattern = "".join(
             f"(?P<{piece[1:-1]}>\\d+)" if NUMBER.fullmatch(piece) else re.escape(piece)
             for piece in re.split(r"(\{\w+\})", source)
         )
+        if len(set(numbers)) != len(numbers):
+            problems.append(f'[labels] "{source}": two numbers have the same name')
+            continue
         labels.append((re.compile(pattern), translations))
 
+    def listed(entry: dict, key: str, where: str) -> list[str] | None:
+        """The words of a key of a word: an empty list when the key is
+        missing, and None when it holds something else."""
+        found = entry.get(key, [])
+        if isinstance(found, list) and all(isinstance(item, str) and item for item in found):
+            return found
+        problems.append(f"{where}: {key} is not a list of words")
+        return None
+
     words: list[Word] = []
-    for word, entry in table.get("words", {}).items():
+    for word, entry in table_of("words", "words").items():
         where = f"[words.{word}]"
+        if not isinstance(entry, dict):
+            problems.append(f"{where}: not a table")
+            continue
         for key in sorted(set(entry) - {"forms", "unless", "fixes", *TARGETS}):
             problems.append(f"{where}: {key} is not a key of a word (forms, unless, fixes, {', '.join(TARGETS)})")
-        forms = entry.get("forms") or []
-        if not forms:
+        forms = listed(entry, "forms", where)
+        if forms == []:
             problems.append(f"{where}: no forms")
-        for lang in sorted(set(entry.get("fixes", {})) - set(TARGETS)):
+        every = entry.get("fixes", {})
+        if not isinstance(every, dict):
+            problems.append(f"{where}: fixes is not a table of the corrections of each language")
+            every = {}
+        for lang in sorted(set(every) - set(TARGETS)):
             problems.append(f"[words.{word}.fixes.{lang}]: {lang} is not a language of the book")
         right: dict[str, re.Pattern[str]] = {}
         shown: dict[str, str] = {}
         fixes: dict[str, list[tuple[re.Pattern[str], str]]] = {}
         for lang in TARGETS:
-            good = entry.get(lang) or []
-            if not good:
+            good = listed(entry, lang, where)
+            if good == []:
                 problems.append(f"{where}: no word for {lang}")
+            if not good:
                 continue
             right[lang], shown[lang] = whole(good), good[0]
-            pairs = entry.get("fixes", {}).get(lang, {})
+            pairs = every.get(lang, {})
+            if not isinstance(pairs, dict) or not all(isinstance(correct, str) for correct in pairs.values()):
+                problems.append(f"[words.{word}.fixes.{lang}]: not a table of corrections, each `\"wrong\" = \"right\"`")
+                continue
             for wrong, correct in pairs.items():
                 at = f'[words.{word}.fixes.{lang}] "{wrong}"'
                 if right[lang].fullmatch(wrong):
@@ -370,7 +414,7 @@ def parse_terms(text: str, name: str = "terms.toml") -> Terms:
                         problems.append(f'{at} = "{correct}" would be corrected again by "{other}"')
             ordered = sorted(pairs.items(), key=lambda item: len(item[0]), reverse=True)
             fixes[lang] = [(whole([wrong]), correct) for wrong, correct in ordered]
-        unless = entry.get("unless") or []
+        unless = listed(entry, "unless", where)
         words.append(
             Word(word, whole(forms) if forms else re.compile("(?!)"), whole(unless) if unless else None, right, shown, fixes)
         )
@@ -403,7 +447,12 @@ def page_titles(catalog: polib.POFile, lang: str, terms: Terms) -> dict[str, str
     table of contents shows it, and without, as its page does. Its numbered
     form takes the number and the translation of the title of the page. A
     title that is a label has the translation of the table, whatever the
-    catalog says: what is made from it does not wait for a second run."""
+    catalog says: what is made from it does not wait for a second run.
+
+    A page outside the parts has no message of its own in the table of
+    contents: its line comes joined to the next ones ("Introdução O projeto
+    do livro"). So the text of a link that is a label counts as a title too,
+    which is how "O projeto do livro" and "Glossário" are found."""
     by_id = {entry.msgid: entry for entry in catalog if not entry.obsolete}
 
     def said(entry: polib.POEntry) -> str | None:
@@ -424,6 +473,10 @@ def page_titles(catalog: polib.POFile, lang: str, terms: Terms) -> dict[str, str
         text = said(title)
         titles[title.msgid] = text
         titles[entry.msgid] = None if text is None else f"{numbered.group(1)}. {text}"
+    for entry in by_id.values():
+        for text, _ in LINK.findall(entry.msgid):
+            if text not in titles and (label := terms.label(text, lang)) is not None:
+                titles[text] = label
     return titles
 
 
@@ -511,7 +564,10 @@ def fix_words(source: str, text: str, lang: str, words: list[Word]) -> tuple[str
 
 def fix_links(source: str, text: str, titles: dict[str, str | None]) -> str:
     """A link whose text is the title of a page says it as the page does.
-    The links are matched by their address, which the translation keeps."""
+    The links are matched by their address, which the translation keeps.
+    Two links to one address are told apart only by their order, which a
+    translation may change: when they do not want the same text, they are
+    left to a reader."""
     wanted: dict[str, list[str | None]] = {}
     for label, target in LINK.findall(source):
         wanted.setdefault(target, []).append(titles.get(label))
@@ -521,8 +577,8 @@ def fix_links(source: str, text: str, titles: dict[str, str | None]) -> str:
     edits: list[tuple[int, int, str]] = []
     for target, translations in wanted.items():
         matches = found.get(target, [])
-        if len(matches) != len(translations):
-            continue  # the translation lost or repeated a link: leave it to a reader
+        if len(matches) != len(translations) or len(set(translations)) > 1:
+            continue  # the translation lost or repeated a link, or may have changed their order
         for match, title in zip(matches, translations):
             if title is not None and match.group(1) != title:
                 edits.append((match.start(1), match.end(1), title))

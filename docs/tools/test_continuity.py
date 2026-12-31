@@ -283,7 +283,7 @@ class TheSheet(Small):
         self.sheet = SHEET + "\n[chapters.4\n"
         found = self.check()
         self.assertEqual(len(found), 1)
-        self.assertRegex(found[0], r"^docs/continuity\.toml:\d+: ")
+        self.assertRegex(found[0], r"^docs/continuity\.toml:\d+: the sheet does not parse: ")
 
     def test_a_sheet_that_is_missing(self):
         self.write()
@@ -328,6 +328,114 @@ class TheSheet(Small):
         self.swap_sheet('"glossario.md"]\nordinary', '"glossario.md", "apendice.md"]\nordinary')
         self.assertProblem("pages: apendice.md is not a page of the book", "docs/continuity.toml:")
 
+    def test_a_key_that_is_not_of_the_sheet(self):
+        self.sheet = 'colour = "blue"\n' + SHEET
+        self.assertProblem("colour is not a key of the sheet", "docs/continuity.toml:1:")
+
+    def test_a_retired_word_shown_in_a_page_that_is_missing(self):
+        self.swap_sheet('shown_in = ["glossario.md"]', 'shown_in = ["notas.md"]')
+        self.assertProblem("[retired] instrumento: notas.md is not a page of the book", "docs/continuity.toml:6:")
+
+    def test_a_key_that_is_not_of_a_retired_word(self):
+        self.swap_sheet('janela = { now = "slice" }', 'janela = { now = "slice", since = 3 }')
+        self.assertProblem("[retired] janela: since is not a key of a word the book retired", "docs/continuity.toml:5:")
+
+    def test_a_key_that_is_not_of_a_program(self):
+        self.swap_sheet("goes_to = 3 }", 'goes_to = 3, colour = "blue" }')
+        self.assertProblem("[chapters.1]: colour is not a key of a program", "docs/continuity.toml:")
+
+    def test_a_piece_that_is_not_of_the_project(self):
+        self.swap_sheet('piece = "aparelho", goes_to = 3', 'piece = "placa", goes_to = 3')
+        self.assertProblem('[chapters.1]: the piece of probe.grz is "placa"; the pieces are aparelho, protocolo, condutor',
+                           "docs/continuity.toml:")
+
+    def test_code_that_goes_to_an_earlier_chapter(self):
+        self.swap_sheet('piece = "aparelho", study = true', 'piece = "aparelho", goes_to = 1')
+        self.assertProblem("[chapters.3]: the code of server goes to Chapter 1, which does not come after it",
+                           "docs/continuity.toml:")
+
+
+RETIRED = '[retired]\njanela = { now = "slice" }\ninstrumento = { now = "aparelho", shown_in = ["glossario.md"] }\n'
+PROMISES = 'promises = [{ chapter = 2, what = "explains the enum of the practice" }]'
+PROBE = 'programs = [{ name = "probe.grz", piece = "aparelho", goes_to = 3 }]'
+SERVER = 'programs = [{ name = "server", piece = "aparelho", study = true }]'
+# What a sheet holds in the place of what the checks read: (what is there,
+# what takes its place, the problem). With None, the sheet is the second text.
+OTHER_FORMS = [
+    ('pages = ["projeto.md", "parte-1.md", "glossario.md"]', 'pages = "projeto.md"', "pages is not a list of names of pages"),
+    ('ordinary = ["comando"]', 'ordinary = "comando"', "ordinary is not a list of words"),
+    (RETIRED, 'forms = ["registros"]\n\n' + RETIRED, "forms is not a table of the forms of each word"),
+    (RETIRED, '[forms]\nregistrador = "registros"\n\n' + RETIRED, "[forms] registrador: not a list of the forms of the word"),
+    (RETIRED, 'retired = ["janela"]\n', "retired is not a table of words"),
+    ('janela = { now = "slice" }', "janela = { }", "[retired] janela: it does not say what the book says now (now)"),
+    ('janela = { now = "slice" }', 'janela = "slice"', "[retired] janela: it does not say what the book says now (now)"),
+    ('shown_in = ["glossario.md"]', 'shown_in = "glossario.md"', "[retired] instrumento: shown_in is not a list of names of pages"),
+    (None, "chapters = 3\n", "chapters is not a table of chapters"),
+    (None, "[chapters]\n1 = 5\n", "[chapters.1] is not a table"),
+    ('kind = "concept"', 'kind = ["concept"]', "[chapters.2]: kind is not a word"),
+    ('presents = ["variante"]\nrevised = true', 'presents = ["variante"]\nrevised = "true"', "[chapters.2]: revised is not true or false"),
+    ('assumes = [1]\npresents = ["variante"]', 'assumes = 1\npresents = ["variante"]', "[chapters.2]: assumes is not a list of numbers of chapters"),
+    ('assumes = [1]\npresents = ["variante"]', 'assumes = [true]\npresents = ["variante"]', "[chapters.2]: assumes is not a list of numbers of chapters"),
+    ('presents = ["variante"]', "presents = [7]", "[chapters.2]: presents is not a list of terms"),
+    ('commands = ["on", "off"]', 'commands = "on"', "[chapters.1]: commands is not a list of commands"),
+    ('commands = ["on", "off"]', 'commands = ["on", "off"]\nother_senses = "registrador"', "[chapters.1]: other_senses is not a list of words"),
+    (SERVER, 'programs = "server"', "[chapters.3]: programs is not a list of programs"),
+    (SERVER, 'programs = ["server"]', "[chapters.3]: a program has no name"),
+    (PROBE, 'programs = [{ piece = "aparelho", goes_to = 3 }]', "[chapters.1]: a program has no name"),
+    (SERVER, 'programs = [{ name = "server", piece = 3, study = true }]', "[chapters.3]: the piece of server is not a word"),
+    (SERVER, 'programs = [{ name = "server", piece = "aparelho", study = "yes" }]', "[chapters.3]: study of server is not true or false"),
+    (PROMISES, 'promises = "soon"', "[chapters.1]: promises is not a list of promises"),
+    (PROMISES, 'promises = ["soon"]', "[chapters.1]: a promise does not say of which chapter (chapter)"),
+    (PROMISES, 'promises = [{ what = "explains the enum of the practice" }]', "[chapters.1]: a promise does not say of which chapter (chapter)"),
+    (PROMISES, "promises = [{ chapter = 2 }]", "[chapters.1]: the promise of Chapter 2 does not say what"),
+    (PROMISES, 'promises = [{ chapter = 2, what = "" }]', "[chapters.1]: the promise of Chapter 2 does not say what"),
+]
+
+
+class TheFormOfTheSheet(Small):
+    """A sheet that holds something else where the checks read a list, a
+    table or a name is a problem of the sheet, never a failure of the tool,
+    and nothing else is compared with it."""
+
+    def test_a_sheet_of_another_form_is_a_problem_and_is_not_read_further(self):
+        for old, new, problem in OTHER_FORMS:
+            with self.subTest(new=new):
+                self.sheet = SHEET
+                if old is None:
+                    self.sheet = new
+                else:
+                    self.swap_sheet(old, new)
+                found = self.check()
+                self.assertTrue(any(line.endswith(": " + problem) for line in found), found)
+                self.assertEqual([line for line in found if not line.startswith("docs/continuity.toml:")], [])
+
+    def test_every_problem_of_the_form_is_reported_in_one_run(self):
+        self.swap_sheet('ordinary = ["comando"]', 'ordinary = "comando"')
+        self.swap_sheet(PROMISES, "promises = [{ chapter = 2 }]")
+        self.swap_sheet(SERVER, 'programs = ["server"]')
+        self.assertEqual(len(self.check()), 3)
+
+    def test_the_command_fails_and_counts_no_chapter(self):
+        self.swap_sheet(PROBE, 'programs = [{ piece = "aparelho", goes_to = 3 }]')
+        code, out = self.run_command("check")
+        self.assertEqual(code, 1)
+        self.assertIn("[chapters.1]: a program has no name", out)
+        self.assertNotIn("chapters are revised", out)
+        self.assertNotIn("Traceback", out)
+
+    def test_a_chapter_is_not_shown_from_such_a_sheet(self):
+        for old, new, problem in OTHER_FORMS:
+            with self.subTest(new=new):
+                self.sheet = SHEET
+                if old is None:
+                    self.sheet = new
+                else:
+                    self.swap_sheet(old, new)
+                code, out = self.run_command("show", "1")
+                self.assertEqual(code, 1)
+                self.assertIn(problem, out)
+                self.assertIn("have to be right before a chapter is shown", out)
+
 
 class TableOfContents(Small):
     def test_a_chapter_outside_a_part(self):
@@ -346,6 +454,13 @@ class TableOfContents(Small):
     def test_a_page_of_the_table_of_contents_that_does_not_exist(self):
         self.swap("SUMMARY.md", "[Glossário](glossario.md)", "[Glossário](glossario.md)\n[Notas](notas.md)")
         self.assertProblem("notas.md does not exist", "docs/src/SUMMARY.md:11:")
+
+    def test_a_table_of_contents_that_is_missing(self):
+        del self.pages["SUMMARY.md"]
+        self.assertEqual(self.check(), ["docs/src/SUMMARY.md:1: the table of contents is missing"])
+        code, out = self.run_command("show", "1")
+        self.assertEqual(code, 1)
+        self.assertIn("the table of contents is missing", out)
 
 
 class TheBox(Small):
@@ -447,6 +562,23 @@ class Terms(Small):
         self.swap("ch01-comando.md", "O aparelho lê um comando", "O programa lê um comando")
         self.assertProblem('"aparelho" is a word of the project, and the box does not explain it', "docs/src/ch01-comando.md:7:")
 
+    def test_a_word_of_the_project_the_line_of_terms_only_uses(self):
+        # The line says what the signal output is, and uses "aparelho" to say it.
+        self.swap("ch02-enums.md", "se chama **variante**.", "se chama **variante**. O aparelho usa uma para cada comando.")
+        self.swap("ch02-enums.md", "usa um `enum`.",
+                  "usa um `enum`.\n>\n> **Termos.** A *saída de sinal* é um pino do aparelho que pulsa.")
+        self.assertProblem('"aparelho" is a word of the project, and the box does not explain it', "docs/src/ch02-enums.md:15:")
+
+    def test_a_later_term_the_box_explains(self):
+        self.swap("ch01-comando.md", "um pino que pulsa.", "um pino que pulsa. O valor fica num registrador.")
+        self.swap("ch01-comando.md", "é o programa `probe`.", "é o programa `probe`. Um *registrador* é uma posição de memória do chip.")
+        self.assertEqual(self.check(), [])
+
+    def test_a_later_term_the_box_only_uses(self):
+        self.swap("ch01-comando.md", "um pino que pulsa.", "um pino que pulsa. O valor fica num registrador.")
+        self.swap("ch01-comando.md", "é o programa `probe`.", "é o programa `probe`, que escreve num registrador.")
+        self.assertProblem('"registrador" is used before Chapter 3, which presents it', "docs/src/ch01-comando.md:11:")
+
     def test_the_chapter_that_presents_a_word_of_the_project_explains_it_in_the_text(self):
         self.assertNotIn("saída de sinal", PRACTICE[: PRACTICE.index("O aparelho lê")])
         self.assertEqual(self.check(), [])
@@ -469,6 +601,33 @@ class Links(Small):
         self.assertEqual(self.check(), [])
         self.swap("ch02-enums.md", "Capítulo 12 de 35", "Capítulo 12")
         self.assertProblem('"Capítulo 12" is not a link', "docs/src/ch02-enums.md:13:")
+
+    def test_a_number_that_is_not_a_link_among_numbers_that_are(self):
+        self.swap("ch02-enums.md", "se chama **variante**.",
+                  "se chama **variante**. Veja os Capítulos [1](ch01-comando.md) e [3](ch03-servidor.md).")
+        self.assertEqual(self.check(), [])
+        self.swap("ch02-enums.md", "e [3](ch03-servidor.md).", "e 3.")
+        self.assertProblem('in "Capítulos 1 e 3", 3 is not a link', "docs/src/ch02-enums.md:13:")
+
+    def test_a_link_that_names_a_chapter_and_goes_to_another(self):
+        self.swap("ch02-enums.md", "O [Capítulo 3](ch03-servidor.md) usa", "O [Capítulo 3](ch01-comando.md) usa")
+        self.assertProblem('the link "Capítulo 3" goes to ch01-comando.md, and that page is ch03-servidor.md',
+                           "docs/src/ch02-enums.md:11:")
+
+    def test_a_number_that_links_to_another_chapter(self):
+        self.swap("projeto.md", "| [3](ch03-servidor.md) | Aparelho | `server`", "| [2](ch03-servidor.md) | Aparelho | `server`")
+        self.assertProblem('the link "2" goes to ch03-servidor.md, and that page is ch02-enums.md', "docs/src/projeto.md:8:")
+
+    def test_a_link_that_names_a_part_or_an_appendix_and_goes_to_another(self):
+        for name in ("parte-2.md", "ap-a-palavras.md", "ap-b-operadores.md"):
+            self.pages[name] = "# Uma página\n"
+        self.swap("ch02-enums.md", "se chama **variante**.",
+                  "se chama **variante**. Veja a [Parte II](parte-1.md) e o [Apêndice A](ap-b-operadores.md).")
+        found = self.check()
+        self.assertIn('docs/src/ch02-enums.md:13: the link "Parte II" goes to parte-1.md, and that page is parte-2.md', found)
+        self.assertIn('docs/src/ch02-enums.md:13: the link "Apêndice A" goes to ap-b-operadores.md, and that page is ap-a-palavras.md',
+                      found)
+        self.assertEqual(len(found), 2)
 
     def test_a_range_of_chapters_and_the_title_of_a_page_are_not_mentions(self):
         self.assertIn("*Capítulos 1 a 3", PART)
@@ -507,6 +666,23 @@ class Programs(Small):
             '    wave.show();\n    io.println("ok");\n}\n```\n'
         )
         self.assertEqual(self.check(), [])
+
+    def test_a_name_that_ends_in_io_is_not_the_module(self):
+        self.swap("ch01-comando.md", 'import std.io;\n\nvoid main() {\n    io.println("ok");\n}',
+                  "struct Radio {\n    u8 level;\n}\n\nvoid main() {\n    Radio radio = {};\n    radio.level = 1;\n}")
+        self.assertEqual(self.check(), [])
+
+    def test_a_mark_on_the_output_of_a_function_written_again(self):
+        again = ("\nEscreva a função outra vez:\n\n```c,grizzly\nu8 twice(u8 x) {\n    return x * 300;\n}\n```\n\n"
+                 "**Não compila**\n\n```console\n$ grizzly run level.grz\nerror[E0202]: `300` does not fit in `u8`\n```\n")
+        self.pages["ch02-enums.md"] += again
+        self.assertEqual(self.check(), [])
+        self.swap("ch02-enums.md", "error[E0202]: `300` does not fit in `u8`", "44")
+        self.assertProblem('"Não compila" without the message of the compiler in the output it marks', "docs/src/ch02-enums.md:53:")
+
+    def test_a_mark_of_a_trap_on_an_output_without_the_trap(self):
+        self.pages["ch02-enums.md"] += "\n**Gera trap**\n\n```console\n$ grizzly run level.grz\n0\n```\n"
+        self.assertProblem('"Gera trap" without the trap in the output it marks', "docs/src/ch02-enums.md:45:")
 
     def test_a_refused_program_without_the_message_of_the_compiler(self):
         start = CONCEPT.index("```console\nerror[E0201]")
@@ -562,6 +738,32 @@ class PagesAgainstTheSheet(Small):
     def test_a_term_of_the_language_that_is_in_no_part(self):
         self.swap("glossario.md", "| **variante** |", "| **struct** | Um tipo com campos. | [Capítulo 2](ch02-enums.md) |\n| **variante** |")
         self.assertProblem('the term "struct" is in the glossary and in the table of no part', "docs/src/glossario.md:21:")
+
+    def test_a_row_of_a_term_that_does_not_link_to_the_chapter_that_presents_it(self):
+        row = "| **variante** | Cada possibilidade de um `enum`. | [Capítulo 2](ch02-enums.md) |"
+        other = "| **variante** | Cada possibilidade de um `enum`. | [Capítulo 1](ch01-comando.md) |"
+        self.swap("parte-1.md", row, other)
+        self.assertProblem('the row of "variante" does not link to Chapter 2, which presents it in the sheet', "docs/src/parte-1.md:10:")
+        self.pages = dict(PAGES)
+        self.swap("glossario.md", row, other)
+        self.assertProblem('the row of "variante" does not link to Chapter 2, which presents it in the sheet', "docs/src/glossario.md:21:")
+
+    def test_a_word_of_the_project_no_chapter_presents_links_to_the_page_of_the_project(self):
+        self.assertIn("| **aparelho** | O programa `probe`. | [O projeto do livro](projeto.md#caminho) |", GLOSSARY)
+        self.assertEqual(self.check(), [])
+
+    def test_a_page_of_the_project_that_is_missing(self):
+        del self.pages["projeto.md"]
+        self.assertProblem("the page of the project is missing, and the sheet has programs and commands", "docs/src/projeto.md:1:")
+
+    def test_a_study_among_the_programs_of_a_chapter(self):
+        self.swap_sheet(PROBE, PROBE[:-1] + ', { name = "sketch.grz", piece = "aparelho", study = true }]')
+        self.swap("projeto.md", "`probe.grz`: os comandos", "`probe.grz`: os comandos, e `sketch.grz`")
+        self.assertProblem("the row of Chapter 1 does not say which program is a study (`sketch.grz` in the sheet)",
+                           "docs/src/projeto.md:7:")
+        self.swap("projeto.md", "Sim, até o [Capítulo 3](ch03-servidor.md)",
+                  "Sim, até o [Capítulo 3](ch03-servidor.md); o `sketch.grz` é um estudo")
+        self.assertEqual(self.check(), [])
 
     def test_a_program_of_the_page_of_the_project_that_is_not_the_one_of_the_sheet(self):
         self.swap("projeto.md", "`probe.grz`: os comandos", "`parser.grz`: os comandos")

@@ -18,6 +18,7 @@ TERMS = """
 "prática" = { en = "practice", fr = "pratique", es = "práctica" }
 "Neste capítulo." = { en = "In this chapter.", fr = "Dans ce chapitre.", es = "En este capítulo." }
 "Parte V: Até o metal" = { en = "Part V: Down to the metal", fr = "Partie V : Jusqu'au métal", es = "Parte V: Hasta el metal" }
+"O projeto do livro" = { en = "The book's project", fr = "Le projet du livre", es = "El proyecto del libro" }
 
 [words.condutor]
 forms = ["condutor", "condutores"]
@@ -124,6 +125,41 @@ class Repeats(unittest.TestCase):
                      ("Veja [Parte II: Memória e tipos](parte-2.md).", "See Part II."))
         self.apply(po)
         self.assertEqual(po[1].msgstr, "See Part II.")
+
+    def test_a_link_with_the_title_of_a_page_outside_the_parts_takes_the_label(self):
+        # Such a page has no message of its own in the table of contents: its line comes joined to the next ones.
+        sentence = "O sistema inteiro está em [O projeto do livro](projeto.md#sistema), e não em [outra página](outra.md)."
+        cell = "[O projeto do livro](projeto.md#caminho)"
+        po = catalog(
+            ("Introdução O projeto do livro", "", SUMMARY), ("O projeto do livro", "The project of the book", "src/projeto.md"),
+            (sentence, "The whole system is in [The Book Project](projeto.md#sistema), and not in [another page](outra.md)."),
+            (cell, ""),
+        )
+        self.assertEqual(self.apply(po), [])
+        self.assertEqual(text_of(po, "O projeto do livro"), "The book's project")
+        self.assertEqual(text_of(po, sentence),
+                         "The whole system is in [The book's project](projeto.md#sistema), and not in [another page](outra.md).")
+        self.assertEqual(text_of(po, cell), "[The book's project](projeto.md#caminho)")
+        self.assertEqual(text_of(po, "Introdução O projeto do livro"), "")
+        first = [entry.msgstr for entry in po]
+        self.apply(po)
+        self.assertEqual([entry.msgstr for entry in po], first)
+
+    def test_two_links_to_one_page_that_want_different_texts_are_left_alone(self):
+        # The translation may change their order, and the address does not tell them apart.
+        source = "Leia a [abertura da parte](parte-2.md), a [Parte II: Memória e tipos](parte-2.md)."
+        said = "Read [Part II: Memory and Types](parte-2.md), the [opening of the part](parte-2.md)."
+        po = catalog(("Parte II: Memória e tipos", "Part II: Memory and types", SUMMARY), (source, said))
+        self.apply(po)
+        self.assertEqual(text_of(po, source), said)
+
+    def test_two_links_to_one_page_with_the_same_title(self):
+        source = "Da [Parte II: Memória e tipos](parte-2.md) à [Parte II: Memória e tipos](parte-2.md)."
+        po = catalog(("Parte II: Memória e tipos", "Part II: Memory and types", SUMMARY),
+                     (source, "From [Part II](parte-2.md) to [Part 2: memory](parte-2.md)."))
+        self.apply(po)
+        self.assertEqual(text_of(po, source),
+                         "From [Part II: Memory and types](parte-2.md) to [Part II: Memory and types](parte-2.md).")
 
     def test_the_first_line_of_the_box_is_made_of_fixed_pieces(self):
         po = catalog(("Parte II: Memória e tipos", "Part II: Memory and types", SUMMARY), (HEADER, ""))
@@ -274,6 +310,32 @@ class Table(unittest.TestCase):
             '[words.placa]\nforms = ["placa"]\nen = ["board"]\nfr = ["carte"]\nes = ["placa"]\n'
             '[words.placa.fixes.en]\n"card" = "the plate"\n"plate" = "board"\n')
         self.assertIn('[words.placa.fixes.en] "card" = "the plate" would be corrected again by "plate"', problems)
+
+    def test_a_table_of_another_form_is_a_problem_of_the_table(self):
+        word = '[words.placa]\nforms = ["placa"]\nen = ["board"]\nfr = ["carte"]\nes = ["placa"]\n'
+        for text, problem in (
+            ("labels = 3\n", "[labels]: not a table of labels"),
+            ("words = 3\n", "[words]: not a table of words"),
+            ('[words]\nplaca = "board"\n', "[words.placa]: not a table"),
+            (word.replace('forms = ["placa"]', 'forms = "placa"'), "[words.placa]: forms is not a list of words"),
+            (word.replace('en = ["board"]', "en = [3]"), "[words.placa]: en is not a list of words"),
+            (word + 'unless = "placa de rede"\n', "[words.placa]: unless is not a list of words"),
+            (word + 'fixes = "card"\n', "[words.placa]: fixes is not a table of the corrections of each language"),
+            (word + '[words.placa.fixes]\nen = "card"\n', "[words.placa.fixes.en]: not a table of corrections"),
+            (word + '[words.placa.fixes.en]\n"card" = 3\n', "[words.placa.fixes.en]: not a table of corrections"),
+            ('[labels]\n"Depois." = { en = "Next {}.", fr = "Ensuite.", es = "Después." }\n',
+             '[labels] "Depois.": the en translation has a brace that is not a number of the label'),
+            ('[labels]\n"Depois." = { en = "Next.", fr = "Ensuite {.", es = "Después." }\n',
+             '[labels] "Depois.": the fr translation has a brace that is not a number of the label'),
+            ('[labels]\n"De {n} a {n}" = { en = "From {n} to {n}", fr = "De {n} à {n}", es = "De {n} a {n}" }\n',
+             '[labels] "De {n} a {n}": two numbers have the same name'),
+        ):
+            with self.subTest(text=text):
+                self.assertIn(problem, self.problems(text))
+
+    def test_a_word_of_another_form_is_reported_once(self):
+        problems = self.problems('[words.placa]\nforms = "placa"\nen = ["board"]\nfr = ["carte"]\nes = ["placa"]\n')
+        self.assertEqual(problems, "terms.toml: [words.placa]: forms is not a list of words")
 
     def test_a_correction_that_removes_the_right_word(self):
         problems = self.problems(
