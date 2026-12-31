@@ -464,6 +464,12 @@ class Links(Small):
         for mention in ('"Capítulos 1 e 3"', '"Apêndice A"', '"Parte I"'):
             self.assertTrue(any(mention + " is not a link" in line for line in found), mention)
 
+    def test_the_number_of_a_chapter_is_read_whole(self):
+        self.swap("ch02-enums.md", "se chama **variante**.", "se chama **variante**. Este é o Capítulo 12 de 35.")
+        self.assertEqual(self.check(), [])
+        self.swap("ch02-enums.md", "Capítulo 12 de 35", "Capítulo 12")
+        self.assertProblem('"Capítulo 12" is not a link', "docs/src/ch02-enums.md:13:")
+
     def test_a_range_of_chapters_and_the_title_of_a_page_are_not_mentions(self):
         self.assertIn("*Capítulos 1 a 3", PART)
         self.assertIn("# Parte I: O começo", PART)
@@ -493,6 +499,13 @@ class Programs(Small):
 
     def test_a_piece_of_a_program_needs_no_import(self):
         self.swap("ch02-enums.md", "    Mode mode = 7;", '    io.println("{}", 7);')
+        self.assertEqual(self.check(), [])
+
+    def test_a_main_that_takes_the_place_of_another_needs_no_import(self):
+        self.pages["ch01-comando.md"] += (
+            "\nTroque a `main`:\n\n```c,grizzly\nvoid main() {\n    Wave wave = {};\n"
+            '    wave.show();\n    io.println("ok");\n}\n```\n'
+        )
         self.assertEqual(self.check(), [])
 
     def test_a_refused_program_without_the_message_of_the_compiler(self):

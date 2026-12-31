@@ -1,19 +1,29 @@
 # Interpretando comandos
 
-No Capítulo 5 o instrumento reconheceu as palavras de um comando. Agora ele vai entendê-las. Nesta prática você escreve o `command-parser`, que lê comandos digitados e controla a primeira função do instrumento: a saída de sinal, um pino que pulsa numa proporção que você escolhe. Quem testa um circuito a usa para acionar um motor mais devagar ou um LED mais fraco. Os comandos ligam a saída, desligam e ajustam o nível, de 0 a 100%.
+> **Onde estamos** · [Parte II: Memória e tipos](parte-2.md) · Capítulo 9 de 35 · prática
+>
+> **O projeto até aqui.** O aparelho lê uma linha e separa as palavras de um comando ([Capítulo 5](ch05-palavras.md)), e tem a fila em que os bytes vão esperar ([Capítulo 7](ch07-ring-buffer.md)). Ele ainda não entende o que as palavras pedem: aceita qualquer texto, como `read 4` e `write 5 1`, e só mostra as palavras.
+>
+> **Neste capítulo.** O aparelho passa a entender comandos. Você escreve o `command-parser.grz`, que controla a saída de sinal com cinco deles: `on`, `off`, `toggle`, `level 40` e `status`. Qualquer outro texto é recusado.
+>
+> **Depois.** O [Capítulo 10](ch10-enums.md) explica o `enum`, o `switch` e o opcional que aparecem aqui. No [Capítulo 13](ch13-modulos-pratica.md) este arquivo é dividido em módulos, na pasta do aparelho.
+>
+> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`, que os capítulos anteriores ainda chamam de instrumento. Um *pino* é um contato de metal da placa em que o aparelho roda, onde se liga um fio do circuito. Uma *porta serial* é a ligação por onde o aparelho e o computador trocam um byte de cada vez. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte II](parte-2.md).
 
-Por enquanto a saída é imaginária, e mora numa struct. É o tipo de código que existe em quase todo equipamento com uma porta serial, onde alguém digita `status` num terminal e o aparelho responde.
+No [Capítulo 5](ch05-palavras.md) o aparelho reconheceu as palavras de um comando. Agora ele vai entendê-las. Nesta prática você escreve o `command-parser`, que lê comandos digitados e controla a primeira função do aparelho: a **saída de sinal**, um pino que pulsa numa proporção que você escolhe. Quem testa um circuito a usa para acionar um motor mais devagar ou um LED mais fraco. Os comandos ligam a saída, desligam e ajustam o nível, de 0 a 100%.
+
+A saída ainda é imaginária, e mora numa struct: o programa roda no seu computador, e nenhum pino pulsa de verdade. O código, porém, é do tipo que existe em quase todo equipamento com uma porta serial, onde alguém digita `status` num terminal e o equipamento responde.
 
 O programa vai esbarrar em duas perguntas que as structs não respondem:
 
-- Como representar um valor que é **uma coisa ou outra**, como um comando que pode ser "ligar", "desligar" ou "ajustar o brilho para 40"?
+- Como representar um valor que é **uma coisa ou outra**, como um comando que pode ser "ligar", "desligar" ou "ajustar o nível para 40"?
 - Como representar um valor que **pode não existir**, como o comando correspondente a um texto que a pessoa digitou errado?
 
-O Capítulo 10 explica as duas respostas em detalhe.
+O [Capítulo 10](ch10-enums.md) explica as duas respostas em detalhe.
 
 Crie o arquivo `command-parser.grz` na sua pasta de práticas.
 
-## Uma lista fechada de comandos
+## Uma lista fechada de comandos {#lista}
 
 Comece pela saída e por três comandos. Um `enum` cria um tipo cujos valores são os de uma lista escrita por você, e só eles:
 
@@ -63,11 +73,13 @@ ligada em 100%
 desligada
 ```
 
-Uma variável do tipo `Command` vale `Command.On`, `Command.Off` ou `Command.Status`, e nada além disso. Cada um desses valores se chama **variante**.
+A struct `Wave` é a saída de sinal: `on` diz se ela está ligada, e `level` guarda o nível, de 0 a 100. A `main` cria uma saída desligada, com o nível em 100, e aplica quatro comandos a ela.
 
-O `switch` olha para um valor e executa o `case` que corresponde a ele, e só esse. Depois dos dois-pontos vem um único comando, e em seguida o programa continua depois do `switch`. Quem vem do C pode esquecer o `break`: aqui um caso nunca cai no seguinte.
+Uma variável do tipo `Command` vale `Command.On`, `Command.Off` ou `Command.Status`, e nada além disso. Cada um desses valores se chama **variante**, e o [Capítulo 10](ch10-enums.md#enums) mostra tudo o que uma variante pode ter.
 
-## O compilador confere a lista
+O `switch` olha para um valor e executa o `case` que corresponde a ele, e só esse. Depois dos dois-pontos vem uma única instrução, e em seguida o programa continua depois do `switch`. Quem vem do C pode esquecer o `break`: aqui um caso nunca cai no seguinte.
+
+## O compilador confere a lista {#confere}
 
 Acrescente um comando que inverte o estado da saída. Ponha `Toggle` na lista, depois de `Off`:
 
@@ -85,9 +97,9 @@ enum Command {
 ```console
 $ grizzly run command-parser.grz
 error[E0601]: this `switch` does not handle `Command.Toggle`
- --> command-parser.grz:23:9
+ --> command-parser.grz:25:9
    |
-23 |         switch (cmd) {
+25 |         switch (cmd) {
    |         ^^^^^^ `Command.Toggle` has no `case`
   help: add `case Command.Toggle:`, or a `default:`
 ```
@@ -100,7 +112,7 @@ Acrescente o caso que falta:
         case Command.Toggle: wave.on = !wave.on;
 ```
 
-## Do texto ao comando
+## Do texto ao comando {#texto}
 
 Os comandos vão chegar como texto digitado. Uma função precisa transformar `"on"` em `Command.On`. Mas a pessoa pode digitar qualquer coisa, e para a maior parte dos textos não existe comando nenhum. O que essa função devolve então?
 
@@ -160,9 +172,9 @@ A linha `if (parse(line) is some cmd)` faz duas coisas. Ela pergunta se `parse` 
 
 É isso que separa um opcional de um valor especial de C. Não existe um jeito de chegar ao comando sem passar pela pergunta. Esquecer de conferir deixou de ser possível.
 
-A função `io.ask_str` apareceu de passagem no Capítulo 5: ela escreve a pergunta e lê a resposta para dentro do `buffer`. Uma linha vazia termina o programa.
+A função `io.ask_str` apareceu de passagem no [Capítulo 5](ch05-palavras.md): ela escreve a pergunta e lê a resposta para dentro do `buffer`. Uma linha vazia termina o programa.
 
-## Um comando com um número dentro
+## Um comando com um número dentro {#numero}
 
 Falta ajustar o nível. O comando `level 40` é diferente dos outros: ele carrega um número. Uma variante de um `enum` pode levar dados consigo:
 
@@ -220,7 +232,7 @@ u8? parse_percent(str text) {
 }
 ```
 
-Cada caractere é um número, como você viu no Capítulo 4, e `ch - '0'` transforma o código do caractere `'7'` no número 7. O limite de três caracteres garante que a conta nunca passa de 999.
+Cada caractere é um número, como você viu no [Capítulo 4](ch04-conceitos-comuns.md), e `ch - '0'` transforma o código do caractere `'7'` no número 7. O limite de três caracteres garante que a conta nunca passa de 999.
 
 Agora `parse` separa o nome do comando e decide:
 
@@ -248,7 +260,7 @@ Command? parse(str line) {
 }
 ```
 
-O caso `"level"` precisa de mais de um comando, e por isso usa chaves no lugar dos dois-pontos. Se a linha acabou junto com a palavra, falta o número, e não há comando. Senão, o que vem depois do espaço é entregue a `parse_percent`. Só quando ela devolve um número é que nasce um `Command.Level` com ele dentro.
+O caso `"level"` precisa de mais de uma instrução, e por isso usa chaves no lugar dos dois-pontos. Se a linha acabou junto com a palavra, falta o número, e não há comando. Senão, o que vem depois do espaço é entregue a `parse_percent`. Só quando ela devolve um número é que nasce um `Command.Level` com ele dentro.
 
 ```console
 $ grizzly run command-parser.grz
@@ -267,23 +279,23 @@ não entendi: level alto
 
 Repare no caminho que um erro de digitação percorre. `parse_percent` devolve `none`, `parse` devolve `none`, e a `main` cai no `else` e responde. Em nenhum ponto um valor inválido chegou à saída, e em nenhum ponto foi preciso inventar um número especial para dizer "deu errado".
 
-## Para experimentar
+## Para experimentar {#experimentar}
 
 - Tire o `default` de `parse` e leia o que o compilador diz.
-- Acrescente o comando `dim`, que diminui o nível em 10 e para em zero. O `sat` do Capítulo 4 ajuda.
+- Acrescente o comando `dim`, que diminui o nível em 10 e para em zero. O `sat` do [Capítulo 4](ch04-conceitos-comuns.md) ajuda.
 - Na `main`, tente escrever `wave.apply(parse(line));`, sem o `is some`. O que o compilador responde?
 - O programa não entende `level  40`, com dois espaços. Por quê? Conserte.
-- Volte ao `ring-buffer` do Capítulo 7 e reescreva `pop` para devolver `u8?`, sem o parâmetro `ref`. Como fica o laço que esvazia a fila?
+- Volte ao `ring-buffer` do [Capítulo 7](ch07-ring-buffer.md) e reescreva `pop` para devolver `u8?`, sem o parâmetro `ref`. Como fica o laço que esvazia a fila?
 
-## O que você fez
+## O que você fez {#feito}
 
 Neste capítulo você:
 
-- ensinou ao instrumento os comandos da saída de sinal;
+- ensinou ao aparelho os cinco comandos da saída de sinal;
 - criou com `enum` um tipo cujos valores são uma lista fechada;
 - escolheu o que fazer para cada valor com `switch`, e viu o compilador cobrar os casos esquecidos;
 - usou `switch` com texto, com um `default` para o resto;
 - devolveu "um comando, ou nada" com o opcional `Command?`, e chegou ao valor com `is some`;
 - pôs um dado dentro de uma variante e o recuperou no `case`.
 
-O Capítulo 10 explica o que há por trás: como um `enum` é guardado na memória, tudo o que um `case` sabe reconhecer e as outras formas de trabalhar com um opcional.
+O [Capítulo 10](ch10-enums.md) explica o que há por trás: como um `enum` é guardado na memória, tudo o que um `case` sabe reconhecer e as outras formas de trabalhar com um opcional.

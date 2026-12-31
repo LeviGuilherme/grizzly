@@ -1,0 +1,22 @@
+// Extracted from docs/src/ch10-enums.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-exit: 0
+// expect-stdout:
+// ok
+// não encontrado
+// código 503
+// fim
+
+import std.io;
+
+void main() {
+    u16[5] codes = { 200, 404, 503, 0, 200 };
+    for (code in codes) {
+        switch (code) {
+            case 0: break;
+            case 200: io.println("ok");
+            case 404: io.println("não encontrado");
+            default: io.println("código {code}");
+        }
+    }
+    io.println("fim");
+}

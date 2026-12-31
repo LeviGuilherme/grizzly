@@ -1,0 +1,22 @@
+// Extracted from docs/src/ch10-enums.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-error: E0201 @ 7
+
+import std.io;
+
+void main() {
+    Mode mode = 7;
+    if (mode == Mode.Heat) {
+        io.println("aquecendo");
+    }
+
+    Mode start = {};
+    if (start == Mode.Off) {
+        io.println("começa desligado");
+    }
+}
+
+enum Mode {
+    Off,
+    Heat,
+    Cool,
+}

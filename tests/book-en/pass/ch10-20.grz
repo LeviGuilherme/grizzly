@@ -1,0 +1,39 @@
+// Extracted from the en book, docs/src/ch10-enums.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// write
+// status
+// 9600
+// missing equals sign
+
+import std.io;
+
+void main() {
+    first_word("write 5 1");
+    first_word("status");
+
+    value_of("baud=9600");
+    value_of("echo");
+}
+
+void first_word(str line) {
+    usize end = find(line, ' ') else line.len();
+    io.println("{}", line[0..end]);
+}
+
+void value_of(str line) {
+    usize at = find(line, '=') else {
+        io.println("missing equals sign");
+        return;
+    }
+    io.println("{}", line[at + 1..line.len()]);
+}
+
+usize? find(str text, u8 wanted) {
+    for (i in 0..text.len()) {
+        if (text[i] == wanted) {
+            return i;
+        }
+    }
+    return none;
+}

@@ -96,11 +96,11 @@ msgstr "Situation"
 msgid "Generics"
 msgstr "Génériques"
 
-#: src/ch05-palavras.md src/ch06-dono-unico.md src/ch09-command-parser.md src/ch13-modulos-pratica.md src/ch16-colecoes.md src/ch18-generics.md src/ch27-counter-server.md src/ch33-biblioteca.md
+#: src/ch05-palavras.md src/ch06-dono-unico.md src/ch09-command-parser.md src/ch10-enums.md src/ch13-modulos-pratica.md src/ch16-colecoes.md src/ch18-generics.md src/ch27-counter-server.md src/ch33-biblioteca.md
 msgid "' '"
 msgstr "' '"
 
-#: src/ch09-command-parser.md src/ch10-enums.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch22-closures-iteradores.md
+#: src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch22-closures-iteradores.md
 msgid "\"on\""
 msgstr "\"on\""
 
@@ -498,7 +498,7 @@ msgstr "Remettez le point-virgule, enregistrez et exécutez une fois de plus pou
 
 #: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-palavras.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-registry.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md src/ch31-heartbeat.md src/ch33-biblioteca.md
 msgid "O que você fez"
-msgstr "Qu'est-ce que tu as fait"
+msgstr "Ce que vous avez fait"
 
 #: src/ch01-hello-world.md src/ch03-hailstone.md src/ch05-palavras.md src/ch07-ring-buffer.md src/ch09-command-parser.md src/ch11-config-reader.md src/ch13-modulos-pratica.md src/ch15-registry.md src/ch17-generic-queue.md src/ch19-testes-pratica.md src/ch21-hex-dump.md src/ch23-task-graph.md src/ch25-sensor-pipeline.md src/ch27-counter-server.md src/ch29-uart-driver.md src/ch31-heartbeat.md src/ch33-biblioteca.md
 msgid "Neste capítulo você:"
@@ -2568,7 +2568,7 @@ msgstr "'d'"
 msgid "'i'"
 msgstr "'i'"
 
-#: src/ch06-dono-unico.md src/ch16-colecoes.md src/ch22-closures-iteradores.md
+#: src/ch06-dono-unico.md src/ch10-enums.md src/ch16-colecoes.md src/ch22-closures-iteradores.md
 msgid "'a'"
 msgstr "'a'"
 
@@ -2921,16 +2921,8 @@ msgid "O programa vai esbarrar em duas perguntas que as structs não respondem:"
 msgstr "Le programme se heurtera à deux questions auxquelles les structs ne répondent pas :"
 
 #: src/ch09-command-parser.md
-msgid "Como representar um valor que é **uma coisa ou outra**, como um comando que pode ser \"ligar\", \"desligar\" ou \"ajustar o brilho para 40\"?"
-msgstr "Comment représenter une valeur qui est **une chose ou une autre**, comme une commande qui pourrait être « on », « off » ou « ajuster la luminosité à 40 » ?"
-
-#: src/ch09-command-parser.md
 msgid "Como representar um valor que **pode não existir**, como o comando correspondente a um texto que a pessoa digitou errado?"
 msgstr "Comment représenter une valeur qui **peut ne pas exister**, comme la commande correspondant à un texte que la personne a mal tapé ?"
-
-#: src/ch09-command-parser.md
-msgid "O Capítulo 10 explica as duas respostas em detalhe."
-msgstr "Le chapitre 10 explique les deux réponses en détail."
 
 #: src/ch09-command-parser.md
 msgid "Crie o arquivo `command-parser.grz` na sua pasta de práticas."
@@ -2943,10 +2935,6 @@ msgstr "Une liste fermée de commandes"
 #: src/ch09-command-parser.md src/ch13-modulos-pratica.md
 msgid "\"desligada\""
 msgstr "\"éteinte\""
-
-#: src/ch09-command-parser.md
-msgid "Uma variável do tipo `Command` vale `Command.On`, `Command.Off` ou `Command.Status`, e nada além disso. Cada um desses valores se chama **variante**."
-msgstr "Une variable de type `Command` vaut `Command.On`, `Command.Off` ou `Command.Status`, et rien de plus. Chacune de ces valeurs est appelée **variante**."
 
 #: src/ch09-command-parser.md
 msgid "O compilador confere a lista"
@@ -2980,7 +2968,7 @@ msgstr "\"off\""
 msgid "\"toggle\""
 msgstr "\"toggle\""
 
-#: src/ch09-command-parser.md src/ch13-modulos-pratica.md src/ch26-concorrencia.md
+#: src/ch09-command-parser.md src/ch10-enums.md src/ch13-modulos-pratica.md src/ch26-concorrencia.md
 msgid "\"status\""
 msgstr "\"status\""
 
@@ -2988,7 +2976,7 @@ msgstr "\"status\""
 msgid "Um opcional não pode ser usado como se fosse o valor. Antes é preciso perguntar se há um valor ali, e a pergunta se escreve com `is some`. Troque a `main`:"
 msgstr "Un facultatif ne peut pas être utilisé comme s’il s’agissait de la valeur. Vous devez d’abord demander s’il y a une valeur, et la question est écrite avec `is some`. Modifiez le `main` :"
 
-#: src/ch09-command-parser.md src/ch10-enums.md src/ch13-modulos-pratica.md src/ch16-colecoes.md
+#: src/ch09-command-parser.md src/ch13-modulos-pratica.md src/ch16-colecoes.md
 msgid "\"> \""
 msgstr "\"> \""
 
@@ -2999,10 +2987,6 @@ msgstr "La ligne `if (parse(line) is some cmd)` fait deux choses. Elle demande s
 #: src/ch09-command-parser.md
 msgid "É isso que separa um opcional de um valor especial de C. Não existe um jeito de chegar ao comando sem passar pela pergunta. Esquecer de conferir deixou de ser possível."
 msgstr "C'est ce qui sépare une valeur facultative d'une valeur spéciale de C. Il n'y a aucun moyen d'accéder à la commande sans passer par la question. Oublier de vérifier n’est plus possible."
-
-#: src/ch09-command-parser.md
-msgid "A função `io.ask_str` apareceu de passagem no Capítulo 5: ela escreve a pergunta e lê a resposta para dentro do `buffer`. Uma linha vazia termina o programa."
-msgstr "La fonction `io.ask_str` est apparue au passage au chapitre 5 : elle écrit la question et lit la réponse dans `buffer`. Une ligne vide termine le programme."
 
 #: src/ch09-command-parser.md
 msgid "Um comando com um número dentro"
@@ -3029,24 +3013,16 @@ msgid "A segunda transforma texto em número, e também pode falhar: o texto pod
 msgstr "La seconde transforme le texte en nombre, et peut également échouer : le texte peut être vide, contenir des lettres ou dépasser 100. Elle renvoie un facultatif :"
 
 #: src/ch09-command-parser.md
-msgid "Cada caractere é um número, como você viu no Capítulo 4, e `ch - '0'` transforma o código do caractere `'7'` no número 7. O limite de três caracteres garante que a conta nunca passa de 999."
-msgstr "Chaque caractère est un nombre, comme vous l'avez vu au chapitre 4, et `ch - '0'` transforme le code de caractère `'7'` en chiffre 7. La limite de trois caractères garantit que le nombre ne dépasse jamais 999."
-
-#: src/ch09-command-parser.md
 msgid "Agora `parse` separa o nome do comando e decide:"
 msgstr "Maintenant, `parse` sépare le nom de la commande et décide :"
 
-#: src/ch09-command-parser.md src/ch10-enums.md src/ch13-modulos-pratica.md
+#: src/ch09-command-parser.md src/ch13-modulos-pratica.md
 msgid "\"level\""
 msgstr "\"level\""
 
 #: src/ch09-command-parser.md
 msgid "O programa não entende `level  40`, com dois espaços. Por quê? Conserte."
 msgstr "Le programme ne comprend pas `level  40`, avec deux espaces. Pourquoi? Réparez-le."
-
-#: src/ch09-command-parser.md
-msgid "Volte ao `ring-buffer` do Capítulo 7 e reescreva `pop` para devolver `u8?`, sem o parâmetro `ref`. Como fica o laço que esvazia a fila?"
-msgstr "Revenez à `ring-buffer` du chapitre 7 et réécrivez `pop` pour renvoyer `u8?`, sans le paramètre `ref`. A quoi ressemble la boucle qui vide la file d’attente ?"
 
 #: src/ch09-command-parser.md
 msgid "criou com `enum` um tipo cujos valores são uma lista fechada;"
@@ -3064,17 +3040,9 @@ msgstr "a renvoyé \"une commande, ou rien\" avec le `Command?` facultatif et es
 msgid "pôs um dado dentro de uma variante e o recuperou no `case`."
 msgstr "placez une donnée dans une variante et récupérez-la à partir de `case`."
 
-#: src/ch09-command-parser.md
-msgid "O Capítulo 10 explica o que há por trás: como um `enum` é guardado na memória, tudo o que um `case` sabe reconhecer e as outras formas de trabalhar com um opcional."
-msgstr "Le chapitre 10 explique ce qu'il y a derrière : comment un `enum` est stocké en mémoire, tout ce qu'un `case` sait reconnaître et les autres façons de travailler avec un optionnel."
-
 #: src/ch10-enums.md
 msgid "Enums, `switch` e opcionais"
 msgstr "Énumérations, `switch` et facultatif"
-
-#: src/ch10-enums.md
-msgid "No Capítulo 9 você usou três ferramentas novas: o `enum`, para um valor que é uma coisa ou outra, o `switch`, para decidir o que fazer com ele, e o opcional `T?`, para um valor que pode não existir. Este capítulo explica cada uma, e mostra que as três se apoiam numa ideia só: um dado só fica ao seu alcance no lugar em que ele com certeza existe."
-msgstr "Au chapitre 9, vous avez utilisé trois nouveaux outils : le `enum`, pour une valeur qui est une chose ou une autre, le `switch`, pour décider quoi en faire, et le `T?` facultatif, pour une valeur qui peut ne pas exister. Ce chapitre explique chacun d'entre eux, et montre que les trois reposent sur une seule idée : une donnée n'est disponible que là où elle existe certainement."
 
 #: src/ch10-enums.md src/ch32-compilacao.md
 msgid "Enums"
@@ -3093,40 +3061,12 @@ msgid "\"aquecendo\""
 msgstr "\"chauffe\""
 
 #: src/ch10-enums.md
-msgid "Um `enum` não é um número. Você não pode somar duas variantes nem guardar um 7 numa variável do tipo `Mode`, e isso é o que garante que um `Mode` é sempre um dos três valores da lista. Em C, um `enum` é um inteiro com apelidos, e nada impede que ele carregue um valor que não está na lista."
-msgstr "Un `enum` n'est pas un nombre. Vous ne pouvez pas ajouter deux variantes ni stocker un 7 dans une variable de type `Mode`, et c'est ce qui garantit qu'un `Mode` est toujours l'une des trois valeurs de la liste. En C, un `enum` est un entier avec des alias, et rien ne l'empêche de porter une valeur qui n'est pas dans la liste."
-
-#: src/ch10-enums.md
-msgid "Uma variável de um tipo `enum` precisa de um valor inicial, como todas. As chaves vazias, `{}`, dão a ela a primeira variante da lista."
-msgstr "Une variable de type `enum` nécessite une valeur initiale, comme toutes les variables. Les accolades vides, `{}`, lui donnent la première variante de la liste."
-
-#: src/ch10-enums.md
 msgid "Quando o número importa"
 msgstr "Quand le nombre compte"
 
 #: src/ch10-enums.md
-msgid "Às vezes a variante corresponde a um número do mundo de fora: o valor de um registrador, um código num protocolo. Nesse caso você declara o tipo do número e o valor de cada variante:"
-msgstr "Parfois la variante correspond à un numéro venant du monde extérieur : la valeur d'un registre, un code dans un protocole. Dans ce cas, vous déclarez le type de nombre et la valeur de chaque variante :"
-
-#: src/ch10-enums.md
-msgid "A conversão para o número é explícita e nunca falha: `u32(Baud.Fast)` é 115200. A conversão no outro sentido pode falhar, porque a maior parte dos números não corresponde a variante nenhuma. Ela devolve um opcional, que você vai ver adiante neste capítulo: `Baud.from(9600)` é um `Baud?`."
-msgstr "La conversion en nombre est explicite et n'échoue jamais : `u32(Baud.Fast)` vaut 115200. La conversion dans l'autre sens peut échouer, car la plupart des nombres ne correspondent à aucune variante. Il renvoie un facultatif, que vous verrez plus loin dans ce chapitre : `Baud.from(9600)` est un `Baud?`."
-
-#: src/ch10-enums.md
 msgid "Variantes com dados"
 msgstr "Variantes avec données"
-
-#: src/ch10-enums.md
-msgid "Uma variante pode levar dados consigo. Os dados são declarados entre parênteses, com tipo e nome, como os parâmetros de uma função:"
-msgstr "Une variante peut transporter des données avec elle. Les données sont déclarées entre parenthèses, avec type et nom, comme les paramètres d'une fonction :"
-
-#: src/ch10-enums.md
-msgid "Um `Event` é um `Tick`, sem nada dentro, ou um `Key` com um código, ou um `Move` com dois deslocamentos. Um valor se escreve com o nome da variante e os dados entre parênteses:"
-msgstr "Un `Event` est un `Tick`, sans rien à l'intérieur, ou un `Key` avec un code, ou un `Move` avec deux décalages. Une valeur est écrite avec le nom de la variante et les données entre parenthèses :"
-
-#: src/ch10-enums.md
-msgid "Os dados de uma variante só existem quando o valor é aquela variante. Não há como perguntar o `code` de um `Event` qualquer, porque ele pode ser um `Tick` ou um `Move`. Para chegar aos dados você precisa primeiro verificar qual é a variante, e é isso que o `switch` faz."
-msgstr "Les données d'une variante n'existent que lorsque la valeur correspond à cette variante. Il n'y a aucun moyen de demander le `code` d'un `Event`, car il peut s'agir d'un `Tick` ou d'un `Move`. Pour accéder aux données, vous devez d'abord vérifier quelle est la variante, et c'est ce que fait `switch`."
 
 #: src/ch10-enums.md
 msgid "Quem conhece C já resolveu esse problema com uma `union` e um campo ao lado dizendo qual parte dela está em uso. A diferença é que em C nada obriga a olhar o campo antes de ler a `union`. Quem conhece Rust reconhece aqui o `enum` de lá, com outra escrita."
@@ -3149,16 +3089,8 @@ msgid "Três regras o separam do `switch` do C:"
 msgstr "Trois règles le séparent du `switch` de C :"
 
 #: src/ch10-enums.md
-msgid "**Todos os valores precisam ser tratados.** Se faltar uma variante, o programa não compila, como você viu no Capítulo 9 com o erro `E0601`."
-msgstr "**Toutes les valeurs doivent être traitées.** S'il manque une variante, le programme ne compile pas, comme vous l'avez vu au chapitre 9 avec l'erreur `E0601`."
-
-#: src/ch10-enums.md
 msgid "Vários valores no mesmo caso"
 msgstr "Plusieurs valeurs dans le même cas"
-
-#: src/ch10-enums.md
-msgid "Quando dois valores pedem o mesmo tratamento, eles dividem um `case`, separados por vírgula:"
-msgstr "Lorsque deux valeurs demandent le même traitement, elles se divisent par un `case`, séparé par une virgule :"
 
 #: src/ch10-enums.md
 msgid "\"ligado\""
@@ -3189,32 +3121,8 @@ msgid "Padrões"
 msgstr "Normes"
 
 #: src/ch10-enums.md
-msgid "O que vem depois de `case` se chama **padrão**. Um padrão descreve um formato de valor, e pode ser mais exigente do que só o nome da variante. No lugar de um nome de variável, você pode escrever um valor fixo:"
-msgstr "Ce qui vient après `case` est appelé **modèle**. Un modèle décrit un format de valeur et peut être plus exigeant que le simple nom de la variante. A la place d'un nom de variable, vous pouvez écrire une valeur fixe :"
-
-#: src/ch10-enums.md
-msgid "O primeiro caso só corresponde a um `Level` cujo número é zero. O segundo fica com todos os outros `Level`. Os casos são testados na ordem em que foram escritos, e por isso o mais específico vem antes. Na ordem contrária, o caso geral ficaria com tudo:"
-msgstr "Le premier cas correspond uniquement à un `Level` dont le numéro est zéro. Le second obtient tous les autres `Level`. Les cas sont testés dans l’ordre dans lequel ils ont été rédigés, de sorte que le plus spécifique passe en premier. Dans l’ordre inverse, le cas général aurait tout :"
-
-#: src/ch10-enums.md
-msgid "Quando um dado não interessa, um `_` no lugar do nome o ignora, como você já fez com a resposta de uma função:"
-msgstr "Lorsque la donnée n'est pas intéressante, un `_` à la place du nom l'ignore, comme vous l'avez déjà fait avec la réponse d'une fonction :"
-
-#: src/ch10-enums.md
 msgid "`is`: um padrão só"
 msgstr "`is` : un seul motif"
-
-#: src/ch10-enums.md
-msgid "Quando só uma possibilidade interessa, um `switch` inteiro é muito. O operador `is` testa um valor contra um único padrão, e serve em qualquer condição:"
-msgstr "Lorsqu’une seule possibilité compte, un `switch` entier, c’est beaucoup. L'opérateur `is` teste une valeur par rapport à un seul modèle et fonctionne dans n'importe quelle condition :"
-
-#: src/ch10-enums.md
-msgid "Se o valor corresponde, a condição é verdadeira e as variáveis do padrão passam a existir dentro do bloco. Elas já podem ser usadas no restante da própria condição:"
-msgstr "Si la valeur correspond, la condition est vraie et les variables de modèle commencent à exister dans le bloc. Ils peuvent désormais être utilisés dans le reste de la condition elle-même :"
-
-#: src/ch10-enums.md
-msgid "\"dígito\""
-msgstr "\"chiffre\""
 
 #: src/ch10-enums.md
 msgid "Opcionais"
@@ -3229,18 +3137,6 @@ msgid "Em Grizzly, a ausência faz parte do tipo. Para qualquer tipo `T`, o tipo
 msgstr "Dans Grizzly, l'absence fait partie du type. Pour tout type `T`, le type `T?` est un **facultatif** : soit il contient une valeur de `T`, soit il est `none`."
 
 #: src/ch10-enums.md
-msgid "Um valor comum é aceito onde se espera um opcional, e é por isso que a segunda linha funciona, e que uma função `u8? parse_percent(str text)` pode terminar com `return u8(value);`. O contrário não vale. Um `u8?` não é um `u8`, e não pode ser usado como se fosse:"
-msgstr "Une valeur commune est acceptée là où une option est attendue, c'est pourquoi la deuxième ligne fonctionne et pourquoi une fonction `u8? parse_percent(str text)` peut se terminer par `return u8(value);`. L’inverse n’est pas valable. Un `u8?` n'est pas un `u8` et ne peut pas être utilisé comme s'il l'était :"
-
-#: src/ch10-enums.md
-msgid "\"40\""
-msgstr "\"40\""
-
-#: src/ch10-enums.md
-msgid "E um tipo sem o ponto de interrogação nunca é `none`. Um `str` sempre aponta para um texto, e um `Time` sempre é um horário. Não existe referência nula em Grizzly."
-msgstr "Et un type sans point d'interrogation n'est jamais `none`. Un `str` pointe toujours vers un texte et un `Time` est toujours une heure. Il n'y a pas de référence nulle dans Grizzly."
-
-#: src/ch10-enums.md
 msgid "Há três formas de sair de um opcional para o valor."
 msgstr "Il existe trois façons de passer d'une option à une valeur."
 
@@ -3248,69 +3144,25 @@ msgstr "Il existe trois façons de passer d'une option à une valeur."
 msgid "`is some`"
 msgstr "`is some`"
 
-#: src/ch10-enums.md
-msgid "A primeira você usou no Capítulo 9. O padrão `some nome` corresponde a um opcional que tem valor, e entrega o valor na variável:"
-msgstr "Vous avez utilisé le premier au chapitre 9. Le motif `some nome` correspond à un facultatif qui a une valeur, et délivre la valeur à la variable :"
-
-#: src/ch10-enums.md src/ch11-config-reader.md src/ch12-erros.md src/ch27-counter-server.md
+#: src/ch11-config-reader.md src/ch12-erros.md src/ch27-counter-server.md
 msgid "\"número inválido\""
 msgstr "\"nombre invalide\""
-
-#: src/ch10-enums.md
-msgid "E o laço que esvazia a fila fica assim:"
-msgstr "Et la boucle qui vide la file d'attente ressemble à ceci :"
 
 #: src/ch10-enums.md
 msgid "`else`: um valor para o caso de faltar"
 msgstr "`else` : une valeur en cas de manque"
 
 #: src/ch10-enums.md
-msgid "Muitas vezes existe um valor razoável para usar quando o opcional está vazio. O `else` depois de um opcional fornece esse valor:"
-msgstr "Il existe souvent une valeur raisonnable à utiliser lorsque l'option est vide. Le `else` après un facultatif donne cette valeur :"
-
-#: src/ch10-enums.md
-msgid "Se `parse_percent` devolver um número, ele vai para `level`. Se devolver `none`, `level` recebe 50. Em qualquer dos casos, `level` é um `u8` comum."
-msgstr "Si `parse_percent` renvoie un nombre, il va à `level`. Si vous renvoyez `none`, `level` reçoit 50. Dans les deux cas, `level` est un `u8`."
-
-#: src/ch10-enums.md
-msgid "O `else` também aceita um bloco, para quando não há valor razoável e o certo é desistir. O bloco precisa sair dali: com `return`, `break` ou `continue`."
-msgstr "`else` accepte également un blocage, car lorsqu'il n'y a pas de valeur raisonnable et que la bonne chose à faire est d'abandonner. Le bloc doit en sortir : avec `return`, `break` ou `continue`."
-
-#: src/ch10-enums.md
 msgid "Esta forma mantém o caminho principal do programa encostado na margem, com os casos de falha resolvidos e encerrados logo no começo."
 msgstr "De cette façon, le chemin principal du programme reste proche de la marge, les cas d'échec étant résolus et clôturés dès le début."
-
-#: src/ch10-enums.md
-msgid "Um opcional também pode ser examinado num `switch`, com os padrões `some nome` e `none`:"
-msgstr "Un facultatif peut également être examiné dans un `switch`, avec les motifs `some nome` et `none` :"
-
-#: src/ch10-enums.md
-msgid "\"fila vazia\""
-msgstr "\"file vide\""
-
-#: src/ch10-enums.md
-msgid "Para saber apenas se há valor, sem usá-lo, compare com `none`: `if (level == none)`."
-msgstr "Pour savoir simplement s'il y a de la valeur, sans l'utiliser, comparez avec `none` : `if (level == none)`."
 
 #: src/ch10-enums.md
 msgid "Opcionais dentro de outros tipos"
 msgstr "Options dans d'autres types"
 
 #: src/ch10-enums.md
-msgid "Um opcional é um tipo como os outros, e pode ser campo de uma struct, elemento de um array ou dado de uma variante:"
-msgstr "Un optionnel est un type comme les autres, et peut être un champ dans une structure, un élément dans un tableau ou des données dans une variante :"
-
-#: src/ch10-enums.md
-msgid "Um `Alarm` criado com `{}` tem `snooze` igual a `none`. O valor zero de qualquer opcional é `none`."
-msgstr "Un `Alarm` créé avec `{}` a `snooze` égal à `none`. La valeur zéro de toute option est `none`."
-
-#: src/ch10-enums.md
 msgid "Um `enum` sem dados vira um número pequeno. Um `enum` com dados vira o que um programador de C escreveria à mão: um número que diz qual é a variante, chamado de etiqueta, seguido de uma `union` com espaço para a maior delas."
 msgstr "Un `enum` sans données devient un petit nombre. Un `enum` avec des données devient ce qu'un programmeur C écrirait à la main : un nombre indiquant quelle variante est, appelé étiquette, suivi d'un `union` avec un espace pour la plus grande d'entre elles."
-
-#: src/ch10-enums.md
-msgid "Um `Event` ocupa seis bytes: a etiqueta, um byte de alinhamento e os quatro bytes de um `Move`, que é a maior variante. O `switch` vira um `switch` de C sobre a etiqueta."
-msgstr "Un `Event` occupe six octets : l'étiquette, un octet d'alignement et les quatre octets d'un `Move`, qui est la plus grande variante. Le `switch` devient un `switch` de C sur l'étiquette."
 
 #: src/ch10-enums.md
 msgid "A diferença para o C escrito à mão não está no resultado, e sim em quem confere. A regra de olhar a etiqueta antes de ler a `union`, e o `bool` antes de ler o valor, deixou de ser um cuidado seu e passou a ser uma verificação do compilador."
@@ -3339,10 +3191,6 @@ msgstr "`T?` est une valeur de `T` ou `none`. Un type sans `?` n'est jamais `non
 #: src/ch10-enums.md
 msgid "Chega-se ao valor de um opcional com `is some`, com `else` ou com `switch`."
 msgstr "La valeur d'un optionnel est atteinte avec `is some`, avec `else` ou avec `switch`."
-
-#: src/ch10-enums.md
-msgid "Um opcional diz que algo pode faltar, mas não diz por quê. Quando `parse_percent` devolve `none`, o programa não sabe se o texto estava vazio, tinha uma letra ou passava de 100. No Capítulo 11 você vai escrever um leitor de configurações, o `config-reader`, em que o motivo da falha importa."
-msgstr "Un facultatif indique que quelque chose manque peut-être, mais ne précise pas pourquoi. Lorsque `parse_percent` renvoie `none`, le programme ne sait pas si le texte était vide, contenait une lettre ou dépassait 100. Au chapitre 11, vous écrirez un lecteur de configuration, `config-reader`, où la raison de l'échec est importante."
 
 #: src/ch06-dono-unico.md
 msgid "O tipo `u32[]`, com colchetes vazios, é um slice de `u32`, e o `const` diz que este só serve para ler. Aqui `middle` enxerga os elementos 3, 5 e 7, que continuam morando em `primes`. A faixa segue a regra de sempre: começa em 1 e termina antes de 4."
@@ -3393,16 +3241,8 @@ msgid "Quando o texto precisa durar mais do que o lugar de onde veio, a saída �
 msgstr "Lorsque le texte doit durer plus longtemps que le lieu d'où il est issu, la solution est celle du chapitre 5 : la struct devient propriétaire d'un lieu pour lui. Il obtient un tableau et une taille, et le texte y est copié."
 
 #: src/ch09-command-parser.md
-msgid "O `switch` olha para um valor e executa o `case` que corresponde a ele, e só esse. Depois dos dois-pontos vem um único comando, e em seguida o programa continua depois do `switch`. Quem vem do C pode esquecer o `break`: aqui um caso nunca cai no seguinte."
-msgstr "Le `switch` regarde une valeur et exécute le `case` qui lui correspond, et uniquement celle-là. Après les deux points vient une seule commande, puis le programme continue après `switch`. Ceux qui viennent de C peuvent oublier `break` : ici un cas n'entraîne jamais le suivant."
-
-#: src/ch09-command-parser.md
 msgid "O `switch` também trabalha com texto. Como é impossível listar todos os textos do mundo, o `default` cuida de todos os que não foram citados, e é ele que torna este `switch` completo."
 msgstr "`switch` fonctionne également avec du texte. Comme il est impossible de recenser tous les textes du monde, `default` s'occupe de tous ceux qui n'ont pas été cités, et c'est ce qui rend ce `switch` complet."
-
-#: src/ch09-command-parser.md
-msgid "O caso `\"level\"` precisa de mais de um comando, e por isso usa chaves no lugar dos dois-pontos. Se a linha acabou junto com a palavra, falta o número, e não há comando. Senão, o que vem depois do espaço é entregue a `parse_percent`. Só quando ela devolve um número é que nasce um `Command.Level` com ele dentro."
-msgstr "Le cas `\"level\"` nécessite plusieurs commandes et utilise donc des accolades au lieu des deux-points. Si la ligne se termine par le mot, le numéro est manquant et il n'y a pas de commande. Sinon, ce qui vient après l'espace est donné à `parse_percent`. Ce n'est que lorsqu'il renvoie un nombre qu'un `Command.Level` naît avec celui-ci à l'intérieur."
 
 #: src/ch09-command-parser.md
 msgid "Tire o `default` de `parse` e leia o que o compilador diz."
@@ -3417,20 +3257,8 @@ msgid "O `switch` recebe um valor e executa um único caso, o primeiro que corre
 msgstr "`switch` reçoit une valeur et exécute un seul cas, le premier qui lui correspond."
 
 #: src/ch10-enums.md
-msgid "**Um caso nunca cai no seguinte.** Depois dos dois-pontos cabe um único comando, e em seguida o programa continua depois do `switch`. Por isso não se escreve `break`."
-msgstr "**Un cas ne mène jamais au suivant.** Après les deux points, il y a une seule commande, puis le programme continue après `switch`. C'est pourquoi vous n'écrivez pas `break`."
-
-#: src/ch10-enums.md
 msgid "**O `case` entrega os dados.** Em `case Event.Key(code)`, o nome entre parênteses é uma variável nova, que recebe o dado da variante e existe só dentro daquele caso."
 msgstr "**`case` fournit les données.** Dans `case Event.Key(code)`, le nom entre parenthèses est une nouvelle variable, qui reçoit les données de la variante et n'existe que dans ce cas."
-
-#: src/ch10-enums.md
-msgid "Quando um caso precisa de mais de um comando, ele usa chaves no lugar dos dois-pontos, como um `if`:"
-msgstr "Lorsqu'un cas nécessite plusieurs commandes, il utilise des accolades au lieu de deux-points, telles que `if` :"
-
-#: src/ch10-enums.md
-msgid "O `default` trata tudo o que nenhum `case` tratou. Ele é necessário quando os valores possíveis não podem ser listados, como acontece com números e textos:"
-msgstr "`default` traite tout ce qu'aucun `case` n'a traité. Il est nécessaire lorsque les valeurs possibles ne peuvent pas être répertoriées, comme pour les nombres et le texte :"
 
 #: src/ch10-enums.md
 msgid "O `switch` executa um único caso, exige que todos os valores sejam tratados e entrega os dados da variante em variáveis."
@@ -3524,7 +3352,7 @@ msgstr "Une ligne de configuration a une clé et une valeur séparées par `=`. 
 msgid "Tratar uma linha envolve várias etapas, e cada uma pode falhar. Escrever um `switch` depois de cada chamada, só para devolver o erro a quem chamou, encheria a função de repetições. A palavra `try` faz exatamente isso em uma palavra:"
 msgstr "Traiter une ligne implique plusieurs étapes, et chacune peut échouer. Écrire un `switch` après chaque appel, juste pour renvoyer l'erreur à l'appelant, remplirait la fonction de répétitions. Le mot `try` fait exactement cela en un seul mot :"
 
-#: src/ch11-config-reader.md
+#: src/ch10-enums.md src/ch11-config-reader.md
 msgid "'='"
 msgstr "'='"
 
@@ -3532,7 +3360,7 @@ msgstr "'='"
 msgid "\"baud\""
 msgstr "\"baud\""
 
-#: src/ch11-config-reader.md
+#: src/ch10-enums.md src/ch11-config-reader.md
 msgid "\"echo\""
 msgstr "\"echo\""
 
@@ -3580,7 +3408,7 @@ msgstr "\"nombre trop grand\""
 msgid "\"use on ou off\""
 msgstr "\"utilisez on ou off\""
 
-#: src/ch11-config-reader.md
+#: src/ch10-enums.md src/ch11-config-reader.md
 msgid "\"falta o sinal de igual\""
 msgstr "\"il manque le signe égal\""
 
@@ -6786,10 +6614,6 @@ msgstr "Une structure Grizzly devient une structure C avec les mêmes champs, da
 msgid "Um método é uma função escrita dentro da struct, e só ele é chamado com ponto. O valor antes do ponto é o primeiro argumento, e o ponto fornece o `&` quando o parâmetro é `ref`."
 msgstr "Une méthode est une fonction écrite dans la structure, et elle seule est appelée avec un point. La valeur avant le point est le premier argument, et le point donne le `&` lorsque le paramètre est `ref`."
 
-#: src/ch10-enums.md
-msgid "Ele funciona em qualquer condição, inclusive na de um `while`. É o que faltava para a função `pop` do Capítulo 7, que devolvia um `bool` e entregava o valor por um parâmetro `ref`. Com um opcional, o método devolve as duas informações de uma vez:"
-msgstr "Il fonctionne dans n'importe quelle condition, y compris celle d'un `while`. C'est ce qui manquait à la fonction `pop` du chapitre 7, qui renvoyait un `bool` et délivrait la valeur via un paramètre `ref`. Avec une option, la méthode renvoie les deux informations à la fois :"
-
 #: src/ch13-modulos-pratica.md
 msgid "São dois erros. O segundo aparece porque o tipo `Command` ficou na `main`, e será resolvido daqui a pouco, quando os comandos ganharem o seu módulo. O primeiro mostra a regra central dos módulos. Tudo o que um módulo declara é **privado**: só o próprio módulo enxerga. Para oferecer algo aos outros, você marca a declaração com `pub`, de público:"
 msgstr "Il y a deux erreurs. Le second apparaît car le type `Command` est resté dans `main`, et sera résolu prochainement, lorsque les commandes gagneront leur module. Le premier montre la règle centrale des modules. Tout ce qu'un module déclare est **privé** : seul le module lui-même le voit. Pour offrir quelque chose aux autres, vous marquez la déclaration avec `pub`, pour le public :"
@@ -7175,14 +6999,6 @@ msgid "Métodos de um enum"
 msgstr "Méthodes d'une énumération"
 
 #: src/ch10-enums.md
-msgid "Um enum tem métodos como uma struct. Eles vêm dentro das chaves, depois das variantes, e seguem as mesmas regras do Capítulo 8:"
-msgstr "Une énumération a des méthodes comme une structure. Ils rentrent dans les clés, après les variantes, et suivent les mêmes règles qu'au chapitre 8 :"
-
-#: src/ch10-enums.md
-msgid "Este trecho escreve `level`. Uma função de dentro do enum que não o recebe é chamada no tipo, como `Command.parse(line)`."
-msgstr "Cet extrait écrit `level`. Une fonction dans l'énumération qui ne la reçoit pas est appelée sur le type, tel que `Command.parse(line)`."
-
-#: src/ch10-enums.md
 msgid "Um enum tem métodos, escritos dentro das chaves, depois das variantes."
 msgstr "Une énumération a des méthodes, écrites entre accolades, après les variantes."
 
@@ -7454,7 +7270,7 @@ msgstr "Les deux idées proviennent de langages fonctionnels, où elles coûtent
 msgid "Funções como valores"
 msgstr "Fonctions comme valeurs"
 
-#: src/ch04-conceitos-comuns.md src/ch22-closures-iteradores.md src/ap-a-palavras.md
+#: src/ch04-conceitos-comuns.md src/ch10-enums.md src/ch22-closures-iteradores.md src/ap-a-palavras.md
 msgid "Tipo"
 msgstr "Taper"
 
@@ -8582,7 +8398,7 @@ msgstr "Créez le fichier `sensor-pipeline.grz` dans votre dossier de pratiques.
 msgid "\"da main\""
 msgstr "\"depuis main\""
 
-#: src/ch25-sensor-pipeline.md
+#: src/ch10-enums.md src/ch25-sensor-pipeline.md
 msgid "\"fim\""
 msgstr "\"fin\""
 
@@ -13099,10 +12915,6 @@ msgstr "`where`"
 #: src/ap-a-palavras.md
 msgid "`from`"
 msgstr "`from`"
-
-#: src/ap-a-palavras.md
-msgid "Dizer de onde vem uma referência devolvida"
-msgstr "Dites d'où vient une référence renvoyée"
 
 #: src/ap-a-palavras.md
 msgid "Marcar uma operação que o compilador não confere"
@@ -17722,7 +17534,7 @@ msgstr "Compter les mots d'une commande"
 msgid "Comece com um comando fixo:"
 msgstr "Commencez avec une commande fixe :"
 
-#: src/ch05-palavras.md
+#: src/ch05-palavras.md src/ch10-enums.md
 msgid "\"write 5 1\""
 msgstr "\"write 5 1\""
 
@@ -17919,14 +17731,6 @@ msgid "construiu a fila em que os bytes de um comando vão esperar;"
 msgstr "construit la file d'attente dans laquelle attendront les octets d'une commande ;"
 
 #: src/ch09-command-parser.md
-msgid "No Capítulo 5 o instrumento reconheceu as palavras de um comando. Agora ele vai entendê-las. Nesta prática você escreve o `command-parser`, que lê comandos digitados e controla a primeira função do instrumento: a saída de sinal, um pino que pulsa numa proporção que você escolhe. Quem testa um circuito a usa para acionar um motor mais devagar ou um LED mais fraco. Os comandos ligam a saída, desligam e ajustam o nível, de 0 a 100%."
-msgstr "Au chapitre 5, l'instrument a reconnu les mots d'une commande. Maintenant, il les comprendra. Dans cet exercice, vous écrivez `command-parser`, qui lit les commandes saisies et contrôle la première fonction de l'instrument : la sortie du signal, une broche qui pulse dans une proportion que vous choisissez. Celui qui teste un circuit l'utilise pour piloter un moteur plus lent ou un variateur de LED. Les commandes activent, désactivent la sortie et ajustent le niveau, de 0 à 100 %."
-
-#: src/ch09-command-parser.md
-msgid "Por enquanto a saída é imaginária, e mora numa struct. É o tipo de código que existe em quase todo equipamento com uma porta serial, onde alguém digita `status` num terminal e o aparelho responde."
-msgstr "Pour l'instant, la sortie est imaginaire et réside dans une structure. C'est le type de code qui existe dans presque tous les appareils dotés d'un port série, où quelqu'un tape `status` dans un terminal et l'appareil répond."
-
-#: src/ch09-command-parser.md
 msgid "Comece pela saída e por três comandos. Um `enum` cria um tipo cujos valores são os de uma lista escrita por você, e só eles:"
 msgstr "Commencez par la sortie et trois commandes. Un `enum` crée un type dont les valeurs sont celles d'une liste écrite par vos soins, et uniquement elles :"
 
@@ -17943,16 +17747,8 @@ msgid "Repare no caminho que um erro de digitação percorre. `parse_percent` de
 msgstr "Notez le chemin emprunté par une faute de frappe. `parse_percent` renvoie `none`, `parse` renvoie `none` et `main` tombe à `else` et répond. À aucun moment une valeur invalide n’est parvenue à la sortie, et à aucun moment il n’a été nécessaire d’inventer un numéro spécial pour dire « ça s’est mal passé »."
 
 #: src/ch09-command-parser.md
-msgid "Acrescente o comando `dim`, que diminui o nível em 10 e para em zero. O `sat` do Capítulo 4 ajuda."
-msgstr "Ajoutez la commande `dim`, qui diminue le niveau de 10 et s'arrête à zéro. Le `sat` du chapitre 4 aide."
-
-#: src/ch09-command-parser.md
 msgid "Na `main`, tente escrever `wave.apply(parse(line));`, sem o `is some`. O que o compilador responde?"
 msgstr "Dans `main`, essayez d'écrire `wave.apply(parse(line));`, sans le `is some`. Que répond le compilateur ?"
-
-#: src/ch09-command-parser.md
-msgid "ensinou ao instrumento os comandos da saída de sinal;"
-msgstr "enseigné à l'instrument les commandes de sortie de signal ;"
 
 #: src/ch13-modulos-pratica.md
 msgid "Você sabe desde o Capítulo 2 que cada arquivo `.grz` é um módulo. Criar um módulo é criar um arquivo. Comece pela saída: crie `wave.grz` ao lado de `main.grz` e mova para lá a struct `Wave`, com os métodos `show` e `apply`."
@@ -19338,7 +19134,7 @@ msgstr "\"{t.hour}:{t.minute}\""
 msgid "\"ligada em {wave.level}%\""
 msgstr "\"allumée à {wave.level} %\""
 
-#: src/ch09-command-parser.md src/ch10-enums.md src/ch13-modulos-pratica.md
+#: src/ch09-command-parser.md src/ch13-modulos-pratica.md
 msgid "\"não entendi: {line}\""
 msgstr "\"pas compris : {line}\""
 
@@ -19357,10 +19153,6 @@ msgstr "\"code {code}\""
 #: src/ch10-enums.md
 msgid "\"moveu {dx} na horizontal\""
 msgstr "\"déplacé de {dx} à l'horizontale\""
-
-#: src/ch10-enums.md
-msgid "\"saiu {value}\""
-msgstr "\"sorti {value}\""
 
 #: src/ch11-config-reader.md
 msgid "\"{text} -> {value}\""
@@ -20013,18 +19805,6 @@ msgstr "Une fonction peut renvoyer un `const ref` ou un `ref`, et une variable p
 #: src/ch10-enums.md
 msgid "Uma referência que pode faltar"
 msgstr "Une référence qui manque peut-être"
-
-#: src/ch10-enums.md
-msgid "O Capítulo 6 mostrou que uma função pode devolver uma referência a um valor, um `const ref T` ou um `ref T`. Quando o valor pode não existir, como numa busca, o resultado é uma referência opcional, escrita `const ref? T` ou `ref? T`:"
-msgstr "Le chapitre 6 a montré qu'une fonction peut renvoyer une référence à une valeur, un `const ref T` ou un `ref T`. Lorsque la valeur peut ne pas exister, comme dans une recherche, le résultat est une référence facultative, écrite `const ref? T` ou `ref? T` :"
-
-#: src/ch10-enums.md
-msgid "O `?` fica logo depois do `ref`, e não no fim, porque `const ref T?` já tem outro sentido: uma referência a um opcional, como o `ref Timers.Id? head` do Capítulo 24. Em `ref? Sensor`, o que pode faltar é a referência. Em `ref Sensor?`, é o sensor."
-msgstr "`?` est juste après `ref`, et non à la fin, car `const ref T?` a déjà une autre signification : une référence à un facultatif, comme `ref Timers.Id? head` au chapitre 24. Dans `ref? Sensor`, ce qui manque peut-être, c'est la référence. Dans `ref Sensor?`, c'est le capteur."
-
-#: src/ch10-enums.md
-msgid "As três portas são as mesmas de qualquer opcional. `is some s` entrega `s` como um `ref Sensor`. O `else` entrega a referência ou sai do bloco. E o `switch` tem os casos `some` e `none`. Enquanto a referência estiver em uso, valem as regras do Capítulo 6: o array fica travado até a última linha que usa `s` ou `first`."
-msgstr "Les trois ports sont les mêmes que n’importe quelle option. `is some s` fournit `s` sous forme de `ref Sensor`. Le `else` délivre la référence ou quitte le bloc. Et `switch` a les cas `some` et `none`. Pendant que la référence est utilisée, les règles du chapitre 6 s'appliquent : le tableau est verrouillé jusqu'à la dernière ligne qui utilise `s` ou `first`."
 
 #: src/ch10-enums.md
 msgid "Um opcional vira o valor acompanhado de um `bool` que diz se ele existe. Quando o tipo é uma referência, nem isso: o endereço zero, que nenhuma referência válida usa, representa o `none`. Um `str?` ocupa o mesmo espaço que um `str`, e um `ref? Sensor` é um ponteiro só."
@@ -22806,298 +22586,6 @@ msgstr "`@skip`"
 msgid "Diz a quem percorre a struct, com `field.skip`, que o campo fica de fora"
 msgstr "Dit à qui parcourt la structure, avec `field.skip`, que le champ est laissé de côté"
 
-#: src/ap-e-gramatica.md
-msgid ""
-"```text\n"
-"// ---- a file\n"
-"module: item*\n"
-"item: attr* PUB? (decl | var_decl) | assert_decl\n"
-"decl: import_decl | struct_decl | enum_decl | interface_decl | extend_decl\n"
-"    | type_decl | pool_decl | func_decl\n"
-"\n"
-"attr: ATTR (\"(\" [value (\",\" value)*] \")\")?\n"
-"\n"
-"import_decl: \"import\" (NAME STRING \"as\" NAME | path (\"as\" NAME)?) (\":\" NAME (\",\" NAME)*)? \";\"\n"
-"assert_decl: \"assert\" \"(\" expr \")\" \";\"\n"
-"type_decl: \"type\" NAME \"=\" type \"in\" range \";\"\n"
-"pool_decl: \"pool\" NAME \":\" type_name \"[\" (expr \"]\" | \"]\" \"in\" NAME (\".\" NAME)*) \";\"\n"
-"\n"
-"struct_decl: REF? \"struct\" NAME generic_params? implements? where? \"{\" member* \"}\"\n"
-"implements: \":\" type_name (\",\" type_name)* (\"if\" constraint)?\n"
-"member: attr* PUB? (var_decl | func_decl | pool_decl)\n"
-"\n"
-"enum_decl: \"enum\" NAME generic_params? (\":\" type_name)? \"{\" (variant \",\")* variant? enum_member* \"}\"\n"
-"variant: NAME (\"(\" variant_field (\",\" variant_field)* \")\")? (\"=\" expr)?\n"
-"variant_field: type NAME?\n"
-"enum_member: attr* PUB? func_decl\n"
-"\n"
-"interface_decl: \"interface\" NAME generic_params? \"{\" (attr* signature \";\" | attr* func_decl)* \"}\"\n"
-"extend_decl: \"extend\" type \":\" type_name (\",\" type_name)* \"{\" func_decl* \"}\"\n"
-"\n"
-"func_decl: signature block\n"
-"signature: UNSAFE? type NAME generic_params? \"(\" params? \")\" from? where?\n"
-"\n"
-"params: param (\",\" param)*\n"
-"param: attr* type NAME\n"
-"generic_params: \"<\" generic_param (\",\" generic_param)* \">\"\n"
-"generic_param: NAME (\":\" bounds)? | type NAME\n"
-"from: \"from\" \"(\" from_item (\",\" from_item)* \")\"\n"
-"from_item: from_path (\":\" from_path)?\n"
-"from_path: NAME (\".\" NAME)*\n"
-"where: \"where\" constraint (\",\" constraint)*\n"
-"constraint: NAME \":\" bounds | expr\n"
-"bounds: type (\"+\" type)*\n"
-"\n"
-"// ---- types\n"
-"// `const` and `ref` are written once, at the front, and apply to the whole type;\n"
-"// `ref?` is a reference that may be missing (`const ref? T`).\n"
-"type: CONST? (REF \"?\"? DYN?)? plain_type\n"
-"plain_type: plain_type \"[\" expr? \"]\"\n"
-"    | plain_type \"?\"\n"
-"    | plain_type \"!\" type_name\n"
-"    | plain_type \"fn\" \"(\" [type (\",\" type)*] \")\"\n"
-"    | type_name\n"
-"type_name: path generic_args?\n"
-"generic_args: \"<\" generic_arg (\",\" generic_arg)* \">\"\n"
-"generic_arg: type | NUMBER | AUTO\n"
-"\n"
-"// ---- statements\n"
-"block: \"{\" stmt* \"}\"\n"
-"stmt: var_decl | simple_stmt\n"
-"simple_stmt: assign | expr_stmt | if_stmt | while_stmt | for_stmt | switch_stmt\n"
-"    | select_stmt | return_stmt | break_stmt | continue_stmt | defer_stmt | block\n"
-"\n"
-"var_decl: (AUTO | type) NAME (\"=\" value or_else?)? \";\"\n"
-"    | (AUTO | type) NAME \"=\" value \"else\" block\n"
-"assign: target ASSIGN_OP value or_else? \";\"\n"
-"    | target ASSIGN_OP value \"else\" block\n"
-"target: postfix | \"_\"\n"
-"expr_stmt: expr or_else? \";\" | expr \"else\" block\n"
-"or_else: \"else\" value\n"
-"\n"
-"if_stmt: \"if\" \"(\" expr \")\" block (\"else\" (if_stmt | block))?\n"
-"while_stmt: \"while\" \"(\" expr \")\" block\n"
-"for_stmt: \"for\" \"(\" (NAME | \"_\") \"in\" REV? expr (\"by\" expr)? \")\" block\n"
-"switch_stmt: \"switch\" \"(\" expr \")\" \"{\" switch_case* \"}\"\n"
-"switch_case: (\"case\" pattern (\",\" pattern)* | \"default\") (\":\" stmt | block)\n"
-"select_stmt: \"select\" \"{\" select_case* \"}\"\n"
-"select_case: \"case\" expr block (\"else\" block)? | \"default\" block\n"
-"return_stmt: \"return\" value? \";\"\n"
-"break_stmt: \"break\" \";\"\n"
-"continue_stmt: \"continue\" \";\"\n"
-"defer_stmt: \"defer\" stmt\n"
-"\n"
-"// ---- patterns\n"
-"pattern: \"some\" pattern? | \"none\" | \"ok\" pattern? | \"err\" pattern?\n"
-"    | path (\"(\" pattern (\",\" pattern)* \")\")?\n"
-"    | NUMBER | STRING | CHAR | \"_\"\n"
-"\n"
-"// ---- values\n"
-"// A closure and a value in braces are whole values: they are never the\n"
-"// operand of an operator. A closure's body goes as far to the right as it can.\n"
-"value: expr | braces | closure\n"
-"braces: \"{\" \"}\" | \"{\" field_init (\",\" field_init)* \",\"? \"}\" | \"{\" value (\",\" value)* \",\"? \"}\"\n"
-"field_init: \".\" NAME \"=\" value\n"
-"closure: capture? (NAME | \"(\" [NAME (\",\" NAME)*] \")\") \"=>\" (expr | block)\n"
-"capture: \"[\" NAME (\",\" NAME)* \"]\"\n"
-"\n"
-"// ---- expressions, from the loosest to the tightest\n"
-"expr: range\n"
-"range: or_expr (\"..\" or_expr)?\n"
-"or_expr: and_expr (\"||\" and_expr)*\n"
-"and_expr: compare (\"&&\" compare)*\n"
-"// Comparisons do not chain: `a < b < c` is not an expression.\n"
-"compare: bits (COMPARE_OP bits | \"is\" pattern | \"in\" range)?\n"
-"    | path generic_args \"is\" pattern\n"
-"bits: sum (BIT_OP sum)*\n"
-"sum: product (SUM_OP product)*\n"
-"product: unary (PRODUCT_OP unary)*\n"
-"unary: UNARY_OP unary | \"try\" unary | UNSAFE unary | postfix\n"
-"postfix: primary\n"
-"    | postfix \"(\" [argument (\",\" argument)*] \")\"\n"
-"    | postfix \"[\" expr \"]\"\n"
-"    | postfix \".\" NAME\n"
-"    | postfix generic_args \"(\" [argument (\",\" argument)*] \")\"\n"
-"    | postfix generic_args \".\" NAME\n"
-"argument: \".\" NAME \"=\" value | value\n"
-"primary: NUMBER | STRING | CHAR | TRUE | FALSE | NONE | NAME | SELF | \"(\" expr \")\"\n"
-"path: (NAME | SELF) (\".\" NAME)*\n"
-"\n"
-"// ---- tokens\n"
-"PUB: \"pub\"\n"
-"REF: \"ref\"\n"
-"DYN: \"dyn\"\n"
-"REV: \"rev\"\n"
-"AUTO: \"auto\"\n"
-"CONST: \"const\"\n"
-"UNSAFE: \"unsafe\"\n"
-"TRUE: \"true\"\n"
-"FALSE: \"false\"\n"
-"NONE: \"none\"\n"
-"SELF: \"Self\"\n"
-"ATTR: /@[a-z_]+/\n"
-"ASSIGN_OP: \"=\" | \"+=\" | \"-=\" | \"*=\" | \"/=\" | \"%=\" | \"&=\" | \"|=\" | \"^=\" | \"<<=\" | \">>=\"\n"
-"COMPARE_OP: \"==\" | \"!=\" | \"<=\" | \">=\" | \"<\" | \">\"\n"
-"BIT_OP: \"<<\" | \">>\" | /&(?!&)/ | \"^\" | /\\|(?!\\|)/\n"
-"SUM_OP: \"+\" | \"-\"\n"
-"PRODUCT_OP: \"*\" | \"/\" | \"%\"\n"
-"UNARY_OP: \"-\" | /!(?!=)/ | \"~\" | /&(?!&)/\n"
-"NAME: /(?!(import|as|pub|const|struct|enum|type|interface|extend|pool|fn|ref|dyn|where|from|unsafe|if|else|while|for|in|by|rev|break|continue|return|switch|case|default|select|try|defer|true|false|none|some|ok|err|is|Self|void|auto|_)\\b)[A-Za-z_][A-Za-z0-9_]*/\n"
-"    | \"void\"\n"
-"NUMBER: /0x[0-9A-Fa-f_]+|0b[01_]+|[0-9][0-9_]*(\\.[0-9][0-9_]*)?/\n"
-"STRING: /\"(\\\\.|[^\"\\n])*\"/\n"
-"CHAR: /'(\\\\.|[^'\\n])'/\n"
-"COMMENT: /\\/\\/[^\\n]*/ | /\\/\\*(.|\\n)*?\\*\\//\n"
-"%import common.WS\n"
-"%ignore WS\n"
-"%ignore COMMENT\n"
-"```"
-msgstr ""
-"```text\n"
-"// ---- a file\n"
-"module: item*\n"
-"item: attr* PUB? (decl | var_decl) | assert_decl\n"
-"decl: import_decl | struct_decl | enum_decl | interface_decl | extend_decl\n"
-"    | type_decl | pool_decl | func_decl\n"
-"\n"
-"attr: ATTR (\"(\" [value (\",\" value)*] \")\")?\n"
-"\n"
-"import_decl: \"import\" (NAME STRING \"as\" NAME | path (\"as\" NAME)?) (\":\" NAME (\",\" NAME)*)? \";\"\n"
-"assert_decl: \"assert\" \"(\" expr \")\" \";\"\n"
-"type_decl: \"type\" NAME \"=\" type \"in\" range \";\"\n"
-"pool_decl: \"pool\" NAME \":\" type_name \"[\" (expr \"]\" | \"]\" \"in\" NAME (\".\" NAME)*) \";\"\n"
-"\n"
-"struct_decl: REF? \"struct\" NAME generic_params? implements? where? \"{\" member* \"}\"\n"
-"implements: \":\" type_name (\",\" type_name)* (\"if\" constraint)?\n"
-"member: attr* PUB? (var_decl | func_decl | pool_decl)\n"
-"\n"
-"enum_decl: \"enum\" NAME generic_params? (\":\" type_name)? \"{\" (variant \",\")* variant? enum_member* \"}\"\n"
-"variant: NAME (\"(\" variant_field (\",\" variant_field)* \")\")? (\"=\" expr)?\n"
-"variant_field: type NAME?\n"
-"enum_member: attr* PUB? func_decl\n"
-"\n"
-"interface_decl: \"interface\" NAME generic_params? \"{\" (attr* signature \";\" | attr* func_decl)* \"}\"\n"
-"extend_decl: \"extend\" type \":\" type_name (\",\" type_name)* \"{\" func_decl* \"}\"\n"
-"\n"
-"func_decl: signature block\n"
-"signature: UNSAFE? type NAME generic_params? \"(\" params? \")\" from? where?\n"
-"\n"
-"params: param (\",\" param)*\n"
-"param: attr* type NAME\n"
-"generic_params: \"<\" generic_param (\",\" generic_param)* \">\"\n"
-"generic_param: NAME (\":\" bounds)? | type NAME\n"
-"from: \"from\" \"(\" from_item (\",\" from_item)* \")\"\n"
-"from_item: from_path (\":\" from_path)?\n"
-"from_path: NAME (\".\" NAME)*\n"
-"where: \"where\" constraint (\",\" constraint)*\n"
-"constraint: NAME \":\" bounds | expr\n"
-"bounds: type (\"+\" type)*\n"
-"\n"
-"// ---- types\n"
-"// `const` and `ref` are written once, at the front, and apply to the whole type;\n"
-"// `ref?` is a reference that may be missing (`const ref? T`).\n"
-"type: CONST? (REF \"?\"? DYN?)? plain_type\n"
-"plain_type: plain_type \"[\" expr? \"]\"\n"
-"    | plain_type \"?\"\n"
-"    | plain_type \"!\" type_name\n"
-"    | plain_type \"fn\" \"(\" [type (\",\" type)*] \")\"\n"
-"    | type_name\n"
-"type_name: path generic_args?\n"
-"generic_args: \"<\" generic_arg (\",\" generic_arg)* \">\"\n"
-"generic_arg: type | NUMBER | AUTO\n"
-"\n"
-"// ---- statements\n"
-"block: \"{\" stmt* \"}\"\n"
-"stmt: var_decl | simple_stmt\n"
-"simple_stmt: assign | expr_stmt | if_stmt | while_stmt | for_stmt | switch_stmt\n"
-"    | select_stmt | return_stmt | break_stmt | continue_stmt | defer_stmt | block\n"
-"\n"
-"var_decl: (AUTO | type) NAME (\"=\" value or_else?)? \";\"\n"
-"    | (AUTO | type) NAME \"=\" value \"else\" block\n"
-"assign: target ASSIGN_OP value or_else? \";\"\n"
-"    | target ASSIGN_OP value \"else\" block\n"
-"target: postfix | \"_\"\n"
-"expr_stmt: expr or_else? \";\" | expr \"else\" block\n"
-"or_else: \"else\" value\n"
-"\n"
-"if_stmt: \"if\" \"(\" expr \")\" block (\"else\" (if_stmt | block))?\n"
-"while_stmt: \"while\" \"(\" expr \")\" block\n"
-"for_stmt: \"for\" \"(\" (NAME | \"_\") \"in\" REV? expr (\"by\" expr)? \")\" block\n"
-"switch_stmt: \"switch\" \"(\" expr \")\" \"{\" switch_case* \"}\"\n"
-"switch_case: (\"case\" pattern (\",\" pattern)* | \"default\") (\":\" stmt | block)\n"
-"select_stmt: \"select\" \"{\" select_case* \"}\"\n"
-"select_case: \"case\" expr block (\"else\" block)? | \"default\" block\n"
-"return_stmt: \"return\" value? \";\"\n"
-"break_stmt: \"break\" \";\"\n"
-"continue_stmt: \"continue\" \";\"\n"
-"defer_stmt: \"defer\" stmt\n"
-"\n"
-"// ---- patterns\n"
-"pattern: \"some\" pattern? | \"none\" | \"ok\" pattern? | \"err\" pattern?\n"
-"    | path (\"(\" pattern (\",\" pattern)* \")\")?\n"
-"    | NUMBER | STRING | CHAR | \"_\"\n"
-"\n"
-"// ---- values\n"
-"// A closure and a value in braces are whole values: they are never the\n"
-"// operand of an operator. A closure's body goes as far to the right as it can.\n"
-"value: expr | braces | closure\n"
-"braces: \"{\" \"}\" | \"{\" field_init (\",\" field_init)* \",\"? \"}\" | \"{\" value (\",\" value)* \",\"? \"}\"\n"
-"field_init: \".\" NAME \"=\" value\n"
-"closure: capture? (NAME | \"(\" [NAME (\",\" NAME)*] \")\") \"=>\" (expr | block)\n"
-"capture: \"[\" NAME (\",\" NAME)* \"]\"\n"
-"\n"
-"// ---- expressions, from the loosest to the tightest\n"
-"expr: range\n"
-"range: or_expr (\"..\" or_expr)?\n"
-"or_expr: and_expr (\"||\" and_expr)*\n"
-"and_expr: compare (\"&&\" compare)*\n"
-"// Comparisons do not chain: `a < b < c` is not an expression.\n"
-"compare: bits (COMPARE_OP bits | \"is\" pattern | \"in\" range)?\n"
-"    | path generic_args \"is\" pattern\n"
-"bits: sum (BIT_OP sum)*\n"
-"sum: product (SUM_OP product)*\n"
-"product: unary (PRODUCT_OP unary)*\n"
-"unary: UNARY_OP unary | \"try\" unary | UNSAFE unary | postfix\n"
-"postfix: primary\n"
-"    | postfix \"(\" [argument (\",\" argument)*] \")\"\n"
-"    | postfix \"[\" expr \"]\"\n"
-"    | postfix \".\" NAME\n"
-"    | postfix generic_args \"(\" [argument (\",\" argument)*] \")\"\n"
-"    | postfix generic_args \".\" NAME\n"
-"argument: \".\" NAME \"=\" value | value\n"
-"primary: NUMBER | STRING | CHAR | TRUE | FALSE | NONE | NAME | SELF | \"(\" expr \")\"\n"
-"path: (NAME | SELF) (\".\" NAME)*\n"
-"\n"
-"// ---- tokens\n"
-"PUB: \"pub\"\n"
-"REF: \"ref\"\n"
-"DYN: \"dyn\"\n"
-"REV: \"rev\"\n"
-"AUTO: \"auto\"\n"
-"CONST: \"const\"\n"
-"UNSAFE: \"unsafe\"\n"
-"TRUE: \"true\"\n"
-"FALSE: \"false\"\n"
-"NONE: \"none\"\n"
-"SELF: \"Self\"\n"
-"ATTR: /@[a-z_]+/\n"
-"ASSIGN_OP: \"=\" | \"+=\" | \"-=\" | \"*=\" | \"/=\" | \"%=\" | \"&=\" | \"|=\" | \"^=\" | \"<<=\" | \">>=\"\n"
-"COMPARE_OP: \"==\" | \"!=\" | \"<=\" | \">=\" | \"<\" | \">\"\n"
-"BIT_OP: \"<<\" | \">>\" | /&(?!&)/ | \"^\" | /\\|(?!\\|)/\n"
-"SUM_OP: \"+\" | \"-\"\n"
-"PRODUCT_OP: \"*\" | \"/\" | \"%\"\n"
-"UNARY_OP: \"-\" | /!(?!=)/ | \"~\" | /&(?!&)/\n"
-"NAME: /(?!(import|as|pub|const|struct|enum|type|interface|extend|pool|fn|ref|dyn|where|from|unsafe|if|else|while|for|in|by|rev|break|continue|return|switch|case|default|select|try|defer|true|false|none|some|ok|err|is|Self|void|auto|_)\\b)[A-Za-z_][A-Za-z0-9_]*/\n"
-"    | \"void\"\n"
-"NUMBER: /0x[0-9A-Fa-f_]+|0b[01_]+|[0-9][0-9_]*(\\.[0-9][0-9_]*)?/\n"
-"STRING: /\"(\\\\.|[^\"\\n])*\"/\n"
-"CHAR: /'(\\\\.|[^'\\n])'/\n"
-"COMMENT: /\\/\\/[^\\n]*/ | /\\/\\*(.|\\n)*?\\*\\//\n"
-"%import common.WS\n"
-"%ignore WS\n"
-"%ignore COMMENT\n"
-"```"
-
 #: src/SUMMARY.md
 msgid "Introdução O projeto do livro"
 msgstr ""
@@ -25217,3 +24705,931 @@ msgstr ""
 #: src/projeto.md
 msgid "Sim: vão com a fila para a biblioteca do [Capítulo 33](ch33-biblioteca.md)"
 msgstr ""
+
+#: src/ch09-command-parser.md
+msgid "**Onde estamos** · [Parte II: Memória e tipos](parte-2.md) · Capítulo 9 de 35 · prática"
+msgstr "**Où nous en sommes** · [Partie II : Mémoire et types](parte-2.md) · Chapitre 9 sur 35 · pratique"
+
+#: src/ch09-command-parser.md
+msgid "**O projeto até aqui.** O aparelho lê uma linha e separa as palavras de um comando ([Capítulo 5](ch05-palavras.md)), e tem a fila em que os bytes vão esperar ([Capítulo 7](ch07-ring-buffer.md)). Ele ainda não entende o que as palavras pedem: aceita qualquer texto, como `read 4` e `write 5 1`, e só mostra as palavras."
+msgstr ""
+
+#: src/ch09-command-parser.md
+msgid "**Neste capítulo.** O aparelho passa a entender comandos. Você escreve o `command-parser.grz`, que controla a saída de sinal com cinco deles: `on`, `off`, `toggle`, `level 40` e `status`. Qualquer outro texto é recusado."
+msgstr ""
+
+#: src/ch09-command-parser.md
+msgid "**Depois.** O [Capítulo 10](ch10-enums.md) explica o `enum`, o `switch` e o opcional que aparecem aqui. No [Capítulo 13](ch13-modulos-pratica.md) este arquivo é dividido em módulos, na pasta do aparelho."
+msgstr ""
+
+#: src/ch09-command-parser.md
+msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`, que os capítulos anteriores ainda chamam de instrumento. Um _pino_ é um contato de metal da placa em que o aparelho roda, onde se liga um fio do circuito. Uma _porta serial_ é a ligação por onde o aparelho e o computador trocam um byte de cada vez. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte II](parte-2.md)."
+msgstr ""
+
+#: src/ch09-command-parser.md
+msgid "No [Capítulo 5](ch05-palavras.md) o aparelho reconheceu as palavras de um comando. Agora ele vai entendê-las. Nesta prática você escreve o `command-parser`, que lê comandos digitados e controla a primeira função do aparelho: a **saída de sinal**, um pino que pulsa numa proporção que você escolhe. Quem testa um circuito a usa para acionar um motor mais devagar ou um LED mais fraco. Os comandos ligam a saída, desligam e ajustam o nível, de 0 a 100%."
+msgstr ""
+
+#: src/ch09-command-parser.md
+msgid "A saída ainda é imaginária, e mora numa struct: o programa roda no seu computador, e nenhum pino pulsa de verdade. O código, porém, é do tipo que existe em quase todo equipamento com uma porta serial, onde alguém digita `status` num terminal e o equipamento responde."
+msgstr ""
+
+#: src/ch09-command-parser.md
+msgid "Como representar um valor que é **uma coisa ou outra**, como um comando que pode ser \"ligar\", \"desligar\" ou \"ajustar o nível para 40\"?"
+msgstr ""
+
+#: src/ch09-command-parser.md
+msgid "O [Capítulo 10](ch10-enums.md) explica as duas respostas em detalhe."
+msgstr ""
+
+#: src/ch09-command-parser.md
+msgid "A struct `Wave` é a saída de sinal: `on` diz se ela está ligada, e `level` guarda o nível, de 0 a 100. A `main` cria uma saída desligada, com o nível em 100, e aplica quatro comandos a ela."
+msgstr ""
+
+#: src/ch09-command-parser.md
+msgid "Uma variável do tipo `Command` vale `Command.On`, `Command.Off` ou `Command.Status`, e nada além disso. Cada um desses valores se chama **variante**, e o [Capítulo 10](ch10-enums.md#enums) mostra tudo o que uma variante pode ter."
+msgstr ""
+
+#: src/ch09-command-parser.md
+msgid "O `switch` olha para um valor e executa o `case` que corresponde a ele, e só esse. Depois dos dois-pontos vem uma única instrução, e em seguida o programa continua depois do `switch`. Quem vem do C pode esquecer o `break`: aqui um caso nunca cai no seguinte."
+msgstr ""
+
+#: src/ch09-command-parser.md
+msgid "A função `io.ask_str` apareceu de passagem no [Capítulo 5](ch05-palavras.md): ela escreve a pergunta e lê a resposta para dentro do `buffer`. Uma linha vazia termina o programa."
+msgstr ""
+
+#: src/ch09-command-parser.md
+msgid "Cada caractere é um número, como você viu no [Capítulo 4](ch04-conceitos-comuns.md), e `ch - '0'` transforma o código do caractere `'7'` no número 7. O limite de três caracteres garante que a conta nunca passa de 999."
+msgstr ""
+
+#: src/ch09-command-parser.md
+msgid "O caso `\"level\"` precisa de mais de uma instrução, e por isso usa chaves no lugar dos dois-pontos. Se a linha acabou junto com a palavra, falta o número, e não há comando. Senão, o que vem depois do espaço é entregue a `parse_percent`. Só quando ela devolve um número é que nasce um `Command.Level` com ele dentro."
+msgstr ""
+
+#: src/ch09-command-parser.md
+msgid "Acrescente o comando `dim`, que diminui o nível em 10 e para em zero. O `sat` do [Capítulo 4](ch04-conceitos-comuns.md) ajuda."
+msgstr ""
+
+#: src/ch09-command-parser.md
+msgid "Volte ao `ring-buffer` do [Capítulo 7](ch07-ring-buffer.md) e reescreva `pop` para devolver `u8?`, sem o parâmetro `ref`. Como fica o laço que esvazia a fila?"
+msgstr ""
+
+#: src/ch09-command-parser.md
+msgid "ensinou ao aparelho os cinco comandos da saída de sinal;"
+msgstr ""
+
+#: src/ch09-command-parser.md
+msgid "O [Capítulo 10](ch10-enums.md) explica o que há por trás: como um `enum` é guardado na memória, tudo o que um `case` sabe reconhecer e as outras formas de trabalhar com um opcional."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "**Onde estamos** · [Parte II: Memória e tipos](parte-2.md) · Capítulo 10 de 35 · conceito"
+msgstr "**Où nous en sommes** · [Partie II : Mémoire et types](parte-2.md) · Chapitre 10 sur 35 · concept"
+
+#: src/ch10-enums.md
+msgid "**Explica a prática.** No [Capítulo 9](ch09-command-parser.md) o aparelho passou a entender comandos, com um `enum`, um `switch` e um opcional."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "**Você precisa de:** as structs e os métodos do [Capítulo 8](ch08-structs.md) e as referências do [Capítulo 6](ch06-dono-unico.md)."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "**Neste capítulo.** O `enum`, o `switch`, os padrões e o opcional `T?`. Cada exemplo é um programa inteiro, que você pode copiar para um arquivo e rodar. Nenhum deles precisa dos arquivos do projeto."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "**Depois.** O [Capítulo 11](ch11-config-reader.md) usa um `enum` para dar nome aos erros de um programa, e o [Capítulo 12](ch12-erros.md) explica como um erro é devolvido e tratado."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. Uma _porta serial_ é a ligação por onde o aparelho e o computador trocam um byte de cada vez. As outras palavras do projeto estão em [O projeto do livro](projeto.md) e no [Glossário](glossario.md)."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "No [Capítulo 9](ch09-command-parser.md) você usou três coisas novas: o `enum`, para um valor que é uma coisa ou outra, o `switch`, para decidir o que fazer com ele, e o opcional `T?`, para um valor que pode não existir. Este capítulo explica cada uma, e mostra que as três se apoiam numa ideia só: um dado só fica ao seu alcance no lugar em que ele com certeza existe."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "O exemplo é um ar-condicionado, que está desligado, aquecendo ou resfriando. Crie o arquivo `mode.grz`:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "\"começa desligado\""
+msgstr "\"il démarre éteint\""
+
+#: src/ch10-enums.md
+msgid "O programa mostra três coisas:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Uma variante se escreve com o nome do tipo, um ponto e o nome dela, como em `Mode.Heat`."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Dois valores do mesmo `enum` são comparados com `==`, como em `mode == Mode.Heat`."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Uma variável de um tipo `enum` precisa de um valor inicial, como todas. As chaves vazias dão a ela a primeira variante da lista, e por isso `Mode start = {};` deixa `start` valendo `Mode.Off`."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Um `enum` não é um número. Você não pode somar duas variantes nem guardar um 7 numa variável do tipo `Mode`. Troque a primeira linha da `main` e rode de novo:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "O compilador esperava um `Mode` e encontrou um número. É essa recusa que garante que um `Mode` é sempre um dos três valores da lista. Em C, um `enum` é um inteiro com apelidos, e nada impede que ele carregue um valor que não está na lista."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Às vezes a variante corresponde a um número que vem de fora do programa, e que precisa ser exatamente aquele. Nesse caso você declara o tipo do número e o valor de cada variante. O arquivo `baud.grz` faz isso com as velocidades de uma porta serial, em bits por segundo:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "\"Fast vale {rate}\""
+msgstr "\"Fast vaut {rate}\""
+
+#: src/ch10-enums.md
+msgid "\"9600 é aceito, e vale {}\""
+msgstr "\"9600 est accepté, et vaut {}\""
+
+#: src/ch10-enums.md
+msgid "\"1200 não é uma velocidade aceita\""
+msgstr "\"1200 n'est pas une vitesse acceptée\""
+
+#: src/ch10-enums.md
+msgid "As duas conversões são diferentes, e o programa mostra por quê:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "**Da variante para o número**, a conversão nunca falha: `u32(Baud.Fast)` é 115200."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "**Do número para a variante**, ela pode falhar, porque a maior parte dos números não corresponde a variante nenhuma. Por isso `Baud.from(9600)` não devolve um `Baud`. Devolve um `Baud?`, um valor que pode não existir."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "O `Baud?` é um opcional. O `is some` e a comparação com `none` são duas formas de olhar dentro dele, e a seção [Opcionais](#opcionais), mais adiante, explica as duas."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "A conversão para o número nunca falha, mas precisa ser escrita. Tire o `u32(...)` da primeira linha da `main`:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Um `enum` declarado sem o tipo do número, como o `Mode`, não tem valor numérico nenhum, e `u32(Mode.Heat)` também é recusado."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Uma variante pode levar dados consigo. Os dados são declarados entre parênteses, com tipo e nome, como os parâmetros de uma função. O arquivo `events.grz` descreve o que um programa com tela pode receber: um tique do relógio, uma tecla apertada ou um movimento do mouse."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Um `Event` é um `Tick`, sem nada dentro, ou um `Key` com um código, ou um `Move` com dois deslocamentos."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Um valor se escreve com o nome da variante e os dados entre parênteses, como em `Event.Key(65)` e `Event.Move(-3, 12)`."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "As variáveis `a`, `b` e `c` têm o mesmo tipo, `Event`, e a mesma função `handle` recebe qualquer uma delas."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Os dados de uma variante só existem quando o valor é aquela variante. Não há como perguntar o `code` de um `Event` qualquer, porque ele pode ser um `Tick` ou um `Move`. Troque o `handle` por este, que tenta ler o dado direto, como se `Event` fosse uma struct:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "\"tecla {}\""
+msgstr "\"touche {}\""
+
+#: src/ch10-enums.md
+msgid ""
+"```console\n"
+"$ grizzly run events.grz\n"
+"error[E0207]: `Event` has no field `code`\n"
+" --> events.grz:14:34\n"
+"   |\n"
+"14 |     io.println(\"tecla {}\", event.code);\n"
+"   |                                  ^^^^\n"
+"```"
+msgstr ""
+"```console\n"
+"$ grizzly run events.grz\n"
+"error[E0207]: `Event` has no field `code`\n"
+" --> events.grz:14:34\n"
+"   |\n"
+"14 |     io.println(\"tecla {}\", event.code);\n"
+"   |                                  ^^^^\n"
+"```"
+
+#: src/ch10-enums.md
+msgid "Para chegar aos dados você precisa primeiro verificar qual é a variante. É isso que o `switch` do primeiro `handle` faz, e ele é o assunto da próxima seção."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Ponha de volta em `events.grz` o primeiro `handle`, que é um `switch` sobre um `Event`:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "**Um caso nunca cai no seguinte.** Depois dos dois-pontos cabe uma única instrução, e em seguida o programa continua depois do `switch`. Por isso não se escreve `break`. A saída do programa confirma: cada chamada de `handle` escreveu uma linha só."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "**Todos os valores precisam ser tratados.** Se faltar uma variante, o programa não compila."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Para ver a segunda regra, apague a linha do `case Event.Move`:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "A mensagem aponta o `switch` e diz qual variante ficou sem caso. Em `Event.Move(_, _)`, cada `_` está no lugar de um dado, e quer dizer qualquer valor. É o erro `E0601`, o mesmo que você viu no [Capítulo 9](ch09-command-parser.md) ao acrescentar um comando à lista."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Quando um caso precisa de mais de uma instrução, ele usa chaves no lugar dos dois-pontos, como um `if`. O arquivo `cursor.grz` guarda a posição de um cursor e a muda a cada `Move`:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "\"o cursor está em {cursor.x}, {cursor.y}\""
+msgstr "\"le curseur est en {cursor.x}, {cursor.y}\""
+
+#: src/ch10-enums.md
+msgid "O programa mostra duas coisas:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "O caso de `Event.Move(dx, dy)` tem duas instruções, e por isso usa chaves."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Um caso que não faz nada se escreve com um bloco vazio, como o de `Event.Tick`. Ele não pode simplesmente faltar, porque todos os valores precisam ser tratados."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Quando dois valores pedem o mesmo tratamento, eles dividem um `case`, separados por vírgula. O arquivo `power.grz` só quer saber se o ar-condicionado está ligado:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "`Mode.Heat` e `Mode.Cool` escrevem a mesma linha. O `switch` continua completo, porque as três variantes aparecem em algum `case`."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "O 503 não está em nenhum `case`, e quem o trata é o `default`. Sem essa linha o programa não compila. O erro é o mesmo `E0601`, e a mensagem diz que o `switch` não trata todos os valores de um `u16`."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "O `switch` também trabalha com texto, e ali o `default` é igualmente necessário. A função `parse` do [Capítulo 9](ch09-command-parser.md) é um exemplo."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "O que vem depois de `case` se chama **padrão**. Um padrão descreve um formato de valor, e pode ser mais exigente do que só o nome da variante. No lugar de um nome de variável, você pode escrever um valor fixo. O arquivo `keys.grz` trata de um jeito a tecla Esc, que tem o código 27, e de outro um movimento que é só na horizontal:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "\"tecla Esc\""
+msgstr "\"touche Esc\""
+
+#: src/ch10-enums.md
+msgid "\"moveu em outra direção\""
+msgstr "\"déplacé dans une autre direction\""
+
+#: src/ch10-enums.md
+msgid "`case Event.Key(27)` só corresponde a um `Key` cujo código é 27. O caso seguinte, `case Event.Key(code)`, fica com todas as outras teclas."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Nomes e valores fixos se misturam. `case Event.Move(dx, 0)` exige que o segundo dado seja zero, e entrega o primeiro em `dx`."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Quando um dado não interessa, um `_` no lugar do nome o ignora, como você já fez com a resposta de uma função no [Capítulo 8](ch08-structs.md). `case Event.Move(_, _)` aceita qualquer `Move` e não cria variável nenhuma."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Os casos são testados na ordem em que foram escritos, e por isso o mais específico vem antes. Troque de lugar os dois primeiros casos de `describe`:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid ""
+"```console\n"
+"$ grizzly run keys.grz\n"
+"error[E0603]: this `case` is never reached\n"
+" --> keys.grz:14:9\n"
+"   |\n"
+"14 |         case Event.Key(27): io.println(\"tecla Esc\");\n"
+"   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ never reached\n"
+"  note: the `case` on line 13 already handles every `Event.Key`\n"
+"```"
+msgstr ""
+"```console\n"
+"$ grizzly run keys.grz\n"
+"error[E0603]: this `case` is never reached\n"
+" --> keys.grz:14:9\n"
+"   |\n"
+"14 |         case Event.Key(27): io.println(\"tecla Esc\");\n"
+"   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ never reached\n"
+"  note: the `case` on line 13 already handles every `Event.Key`\n"
+"```"
+
+#: src/ch10-enums.md
+msgid "Nesta ordem, `case Event.Key(code)` fica com todas as teclas, e o caso da tecla 27 nunca seria executado. O compilador recusa um caso assim, em vez de deixá-lo no programa sem efeito. Pelo mesmo motivo, o `default` é sempre o último: um `case` escrito depois dele é recusado com este erro."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Um valor fixo não dispensa o caso geral. Sem o `case Event.Key(code)`, o `switch` trataria só a tecla 27, e o compilador avisaria que falta um caso para `Event.Key(_)`."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Quando só uma possibilidade interessa, um `switch` inteiro é muito. O operador `is` testa um valor contra um único padrão, e serve em qualquer condição."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "O arquivo `digits.grz` procura as teclas e, entre elas, as que são dígitos:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "'7'"
+msgstr "'7'"
+
+#: src/ch10-enums.md
+msgid "\"é um dígito\""
+msgstr "\"c'est un chiffre\""
+
+#: src/ch10-enums.md
+msgid "Se o valor corresponde ao padrão, a condição é verdadeira e as variáveis do padrão passam a existir dentro do bloco. Em `if (event is Event.Key(code))`, o bloco usa `code`."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "As variáveis já podem ser usadas no restante da própria condição, depois de um `&&`. A segunda condição só compara `code` quando o evento é mesmo um `Key`."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Para `Event.Tick`, as duas condições são falsas, e a terceira chamada de `look` não escreve nada."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "A tecla `'7'` aparece como 55 porque um caractere é um número, o código dele, como você viu no [Capítulo 4](ch04-conceitos-comuns.md)."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Um nome de padrão só tem valor quando o padrão correspondeu. Por isso uma condição com nomes não aceita o `||`, que a deixaria ser verdadeira sem isso. Troque o `look` por este:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "\"tecla {code} ou tique\""
+msgstr "\"touche {code} ou tic\""
+
+#: src/ch10-enums.md
+msgid "Se o evento fosse um `Tick`, a condição seria verdadeira e `code` não teria valor nenhum. Um padrão sem nomes não tem esse problema: `event is Event.Key(_) || event is Event.Tick` compila."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "**No projeto.** O `Command` do [Capítulo 9](ch09-command-parser.md) é um `enum` em que uma variante leva um dado, `Level(u8 percent)`. O método `apply` é um `switch` sobre ele, e é o caso `case Command.Level(percent)` que entrega o número."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Um enum tem métodos como uma struct. Eles vêm dentro das chaves, depois das variantes, e seguem as mesmas regras do [Capítulo 8](ch08-structs.md). O arquivo `thermostat.grz` dá três funções ao `Mode` do ar-condicionado:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "\"cool\""
+msgstr "\"cool\""
+
+#: src/ch10-enums.md
+msgid "\"resfriando\""
+msgstr "\"refroidit\""
+
+#: src/ch10-enums.md
+msgid "\"heat\""
+msgstr "\"heat\""
+
+#: src/ch10-enums.md
+msgid "O programa mostra quatro coisas:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "`label` e `next` recebem um `Mode` como primeiro parâmetro. Elas são métodos, e são chamadas com ponto num valor: `mode.label()` e `mode.next()`."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "`parse` não recebe um `Mode`. Ela é chamada no tipo: `Mode.parse(\"cool\")`."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "`label` e `next` não têm `return` depois do `switch`, e não precisam. O `switch` trata as três variantes, e todo caso devolve um valor. Em `parse`, quem fecha a lista é o `default`."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "`parse` devolve um `Mode?`, porque a maior parte dos textos não é o nome de modo nenhum."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "O arquivo `find.grz` procura um caractere num texto. A resposta é uma posição, ou nada:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "\"o primeiro espaço está na posição {at}\""
+msgstr "\"le premier espace est à la position {at}\""
+
+#: src/ch10-enums.md
+msgid "\"não há espaço\""
+msgstr "\"il n'y a pas d'espace\""
+
+#: src/ch10-enums.md
+msgid "`find` devolve um `usize?`: uma posição, ou `none`. Em C, a mesma função devolveria −1 para dizer que não achou."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Um valor comum é aceito onde se espera um opcional. É por isso que `return i;` funciona numa função que devolve `usize?`."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "`first is some at` pergunta se há um valor e, quando há, o entrega na variável `at`."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "`second == none` pergunta só se o valor falta."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "O contrário não vale. Um `usize?` não é um `usize`, e não pode ser usado como se fosse. Troque a `main` por esta, que faz uma conta com o resultado sem conferir:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "\"depois do espaço vem a posição {next}\""
+msgstr "\"après l'espace vient la position {next}\""
+
+#: src/ch10-enums.md
+msgid "E um tipo sem o ponto de interrogação nunca é `none`. Um `str` sempre aponta para um texto, e um `Mode` sempre é uma das três variantes. Não existe referência nula em Grizzly."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "A primeira você usou no [Capítulo 9](ch09-command-parser.md), e ela está no `find.grz`. O padrão `some nome` corresponde a um opcional que tem valor, e entrega o valor na variável. Em `if (first is some at)`, a variável `at` é um `usize` comum, e existe só dentro do bloco do `if`."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Ele funciona em qualquer condição, inclusive na de um `while`. É o que faltava para a função `pop` do [Capítulo 7](ch07-ring-buffer.md), que devolvia um `bool` e entregava o valor por um parâmetro `ref`. Com um opcional, o método devolve as duas informações de uma vez. O arquivo `queue.grz` é a fila daquele capítulo com o novo `pop`:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "`pop` devolve `none` quando a fila está vazia, com `return none;`, e o valor nos outros casos, com `return value;`."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "O `while` roda enquanto `pop` devolver um valor, e cada volta recebe esse valor em `value`. Quando a fila esvazia, `pop` devolve `none`, a condição fica falsa e o laço termina."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Muitas vezes existe um valor razoável para usar quando o opcional está vazio. O `else` depois de um opcional fornece esse valor. O arquivo `words.grz` usa o `find` de antes e as duas formas do `else`:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "\"baud=9600\""
+msgstr "\"baud=9600\""
+
+#: src/ch10-enums.md
+msgid "Em `first_word`, o `else` dá um valor. Se `find` achar um espaço, a posição vai para `end`. Se devolver `none`, `end` recebe `line.len()`, e a palavra vai até o fim da linha. Em qualquer dos casos, `end` é um `usize` comum."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Em `value_of` não há valor razoável: sem o sinal de igual, não existe o que mostrar. O `else` leva então um bloco, que avisa e sai da função. Depois dele, `at` é um `usize` comum, e a função segue sem `if` nenhum."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "O bloco precisa sair dali: com `return`, `break` ou `continue`. Apague o `return` de `value_of`:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Se o bloco chegasse ao fim, a linha seguinte usaria um `at` que não recebeu valor. A mensagem cita também o `panic`, que encerra o programa e é assunto do [Capítulo 12](ch12-erros.md)."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Um opcional também pode ser examinado num `switch`, com os padrões `some nome` e `none`. O arquivo `spaces.grz` responde aos dois casos:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Este `switch` também precisa tratar todos os valores. Sem o `case none`, o compilador avisa que `none` ficou sem caso."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Para saber apenas se há valor, sem usá-lo, compare com `none`, como o `find.grz` fez em `second == none`."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "O [Capítulo 6](ch06-dono-unico.md) mostrou que uma função pode devolver uma referência a um valor, um `const ref T` ou um `ref T`. Quando o valor pode não existir, como numa busca, o resultado é uma referência opcional, escrita `const ref? T` ou `ref? T`. O arquivo `sensors.grz` procura um sensor pelo número dele:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "\"não há sensor 9\""
+msgstr "\"il n'y a pas de capteur 9\""
+
+#: src/ch10-enums.md
+msgid "`is some s` entrega `s` como um `ref Sensor`, e `s.count += 1` altera o sensor 7, que está no array."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "O `else` entrega a referência ou sai do bloco. Depois dele, `first` é um `ref Sensor`, e `first.count = 10` altera o sensor 3."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "O `switch` tem os casos `some` e `none`. Não há sensor 9, e o programa escreve o aviso."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Enquanto a referência estiver em uso, valem as regras do [Capítulo 6](ch06-dono-unico.md): o array fica travado até a última linha que usa `s` ou `first`."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "O `?` fica logo depois do `ref`, e não no fim, porque `ref T?` já tem outro sentido: uma referência a um opcional. O arquivo `level.grz` usa essa segunda forma, para esvaziar um opcional que pertence a quem chamou:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "\"sem nível\""
+msgstr "\"pas de niveau\""
+
+#: src/ch10-enums.md
+msgid "A função `clear` recebe uma referência à variável `level` da `main`, que é um `u8?`, e escreve `none` nela. O lugar do `?` diz o que pode faltar:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "O que pode faltar"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "`ref? Sensor`"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "A referência. Quando ela existe, aponta para um `Sensor`"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "`ref u8?`"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "O número. A referência existe sempre, e aponta para um `u8?`"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Um opcional é um tipo como os outros, e pode ser campo de uma struct, elemento de um array ou dado de uma variante. O arquivo `alarm.grz` tem um despertador com uma soneca, que pode não estar marcada:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "\"sem soneca\""
+msgstr "\"pas de report\""
+
+#: src/ch10-enums.md
+msgid "\"soneca até {}:{}\""
+msgstr "\"report jusqu'à {}:{}\""
+
+#: src/ch10-enums.md
+msgid "O `alarm` foi criado sem o campo `snooze`, e o campo vale `none`. O valor zero de qualquer opcional é `none`, e um `Alarm` criado com `{}` também teria `snooze` igual a `none`."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Atribuir um `Time` a `alarm.snooze` preenche o campo, porque um valor comum é aceito onde se espera um opcional."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "**No projeto.** A função `parse` do [Capítulo 9](ch09-command-parser.md) devolve um `Command?`, e a `main` separa com `is some` o comando entendido do texto que não é comando nenhum. O `pop` do `queue.grz` é o da fila que o [Capítulo 17](ch17-generic-queue.md) escreve para qualquer tipo."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Você pode conferir com o comando `grizzly emit-c`, do [Capítulo 1](ch01-hello-world.md), que mostra o C de um programa:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "A resposta é longa, porque traz junto o código de apoio que todo programa leva. Procure nela por `events_Event`, que é o `Event` do arquivo `events.grz`:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "O `grz_u8` é o nome que o C gerado dá ao `u8`. Um `Event` ocupa seis bytes: a etiqueta, um byte de alinhamento e os quatro bytes de um `Move`, que é a maior variante. O `switch` vira um `switch` de C sobre a etiqueta."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Um opcional diz que algo pode faltar, mas não diz por quê. Para o `find` isso basta: se a resposta é `none`, o caractere não está no texto. Já quando a função `parse_percent` do [Capítulo 9](ch09-command-parser.md) devolve `none`, o programa não sabe se o texto estava vazio, tinha uma letra ou passava de 100. No [Capítulo 11](ch11-config-reader.md) você vai escrever um leitor de configurações, o `config-reader`, em que o motivo da falha importa."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Ponha a linha de volta. O `events.grz` inteiro volta a ser usado no fim do capítulo, na seção [No C gerado](#c-gerado)."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "O `default` trata tudo o que nenhum `case` tratou. Ele é necessário quando os valores possíveis não podem ser listados, como acontece com números e textos. O arquivo `codes.grz` percorre uma lista de códigos de resposta, em que um zero marca o fim:"
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "O `case 0` usa um `break`. Como um caso nunca cai no seguinte, o `break` não tem papel dentro do `switch`, e continua sendo o `break` dos laços: ele encerra o `for`. Por isso o último 200 da lista não chega a ser lido, e o programa segue para a linha que escreve `\"fim\"`. Em C, esse mesmo `break` sairia só do `switch`."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "As três formas são as mesmas de qualquer opcional:"
+msgstr ""
+
+#: src/ap-a-palavras.md
+msgid "Dizer de onde vem uma referência devolvida. Depois do nome de um tipo e de um ponto, é a conversão de um número, como em `Baud.from(9600)`"
+msgstr "Dire d'où vient une référence renvoyée. Après le nom d'un type et un point, c'est la conversion d'un nombre, comme dans `Baud.from(9600)`"
+
+#: src/ap-a-palavras.md
+msgid "10 e 18"
+msgstr "10 et 18"
+
+#: src/ap-e-gramatica.md
+msgid ""
+"```text\n"
+"// ---- a file\n"
+"module: item*\n"
+"item: attr* PUB? (decl | var_decl) | assert_decl\n"
+"decl: import_decl | struct_decl | enum_decl | interface_decl | extend_decl\n"
+"    | type_decl | pool_decl | func_decl\n"
+"\n"
+"attr: ATTR (\"(\" [value (\",\" value)*] \")\")?\n"
+"\n"
+"import_decl: \"import\" (NAME STRING \"as\" NAME | path (\"as\" NAME)?) (\":\" NAME (\",\" NAME)*)? \";\"\n"
+"assert_decl: \"assert\" \"(\" expr \")\" \";\"\n"
+"type_decl: \"type\" NAME \"=\" type \"in\" range \";\"\n"
+"pool_decl: \"pool\" NAME \":\" type_name \"[\" (expr \"]\" | \"]\" \"in\" NAME (\".\" NAME)*) \";\"\n"
+"\n"
+"struct_decl: REF? \"struct\" NAME generic_params? implements? where? \"{\" member* \"}\"\n"
+"implements: \":\" type_name (\",\" type_name)* (\"if\" constraint)?\n"
+"member: attr* PUB? (var_decl | func_decl | pool_decl)\n"
+"\n"
+"enum_decl: \"enum\" NAME generic_params? (\":\" type_name)? \"{\" (variant \",\")* variant? enum_member* \"}\"\n"
+"variant: NAME (\"(\" variant_field (\",\" variant_field)* \")\")? (\"=\" expr)?\n"
+"variant_field: type NAME?\n"
+"enum_member: attr* PUB? func_decl\n"
+"\n"
+"interface_decl: \"interface\" NAME generic_params? \"{\" (attr* signature \";\" | attr* func_decl)* \"}\"\n"
+"extend_decl: \"extend\" type \":\" type_name (\",\" type_name)* \"{\" func_decl* \"}\"\n"
+"\n"
+"func_decl: signature block\n"
+"signature: UNSAFE? type NAME generic_params? \"(\" params? \")\" from? where?\n"
+"\n"
+"params: param (\",\" param)*\n"
+"param: attr* type NAME\n"
+"generic_params: \"<\" generic_param (\",\" generic_param)* \">\"\n"
+"generic_param: NAME (\":\" bounds)? | type NAME\n"
+"from: \"from\" \"(\" from_item (\",\" from_item)* \")\"\n"
+"from_item: from_path (\":\" from_path)?\n"
+"from_path: NAME (\".\" NAME)*\n"
+"where: \"where\" constraint (\",\" constraint)*\n"
+"constraint: NAME \":\" bounds | expr\n"
+"bounds: type (\"+\" type)*\n"
+"\n"
+"// ---- types\n"
+"// `const` and `ref` are written once, at the front, and apply to the whole type;\n"
+"// `ref?` is a reference that may be missing (`const ref? T`).\n"
+"type: CONST? (REF \"?\"? DYN?)? plain_type\n"
+"plain_type: plain_type \"[\" expr? \"]\"\n"
+"    | plain_type \"?\"\n"
+"    | plain_type \"!\" type_name\n"
+"    | plain_type \"fn\" \"(\" [type (\",\" type)*] \")\"\n"
+"    | type_name\n"
+"type_name: path generic_args?\n"
+"generic_args: \"<\" generic_arg (\",\" generic_arg)* \">\"\n"
+"generic_arg: type | NUMBER | AUTO\n"
+"\n"
+"// ---- statements\n"
+"block: \"{\" stmt* \"}\"\n"
+"stmt: var_decl | simple_stmt\n"
+"simple_stmt: assign | expr_stmt | if_stmt | while_stmt | for_stmt | switch_stmt\n"
+"    | select_stmt | return_stmt | break_stmt | continue_stmt | defer_stmt | block\n"
+"\n"
+"var_decl: (AUTO | type) NAME (\"=\" value or_else?)? \";\"\n"
+"    | (AUTO | type) NAME \"=\" value \"else\" block\n"
+"assign: target ASSIGN_OP value or_else? \";\"\n"
+"    | target ASSIGN_OP value \"else\" block\n"
+"target: postfix | \"_\"\n"
+"expr_stmt: expr or_else? \";\" | expr \"else\" block\n"
+"or_else: \"else\" value\n"
+"\n"
+"if_stmt: \"if\" \"(\" expr \")\" block (\"else\" (if_stmt | block))?\n"
+"while_stmt: \"while\" \"(\" expr \")\" block\n"
+"for_stmt: \"for\" \"(\" (NAME | \"_\") \"in\" REV? expr (\"by\" expr)? \")\" block\n"
+"switch_stmt: \"switch\" \"(\" expr \")\" \"{\" switch_case* \"}\"\n"
+"switch_case: (\"case\" pattern (\",\" pattern)* | \"default\") (\":\" stmt | block)\n"
+"select_stmt: \"select\" \"{\" select_case* \"}\"\n"
+"select_case: \"case\" expr block (\"else\" block)? | \"default\" block\n"
+"return_stmt: \"return\" value? \";\"\n"
+"break_stmt: \"break\" \";\"\n"
+"continue_stmt: \"continue\" \";\"\n"
+"defer_stmt: \"defer\" stmt\n"
+"\n"
+"// ---- patterns\n"
+"pattern: \"some\" pattern? | \"none\" | \"ok\" pattern? | \"err\" pattern?\n"
+"    | path (\"(\" pattern (\",\" pattern)* \")\")?\n"
+"    | NUMBER | STRING | CHAR | \"_\"\n"
+"\n"
+"// ---- values\n"
+"// A closure and a value in braces are whole values: they are never the\n"
+"// operand of an operator. A closure's body goes as far to the right as it can.\n"
+"value: expr | braces | closure\n"
+"braces: \"{\" \"}\" | \"{\" field_init (\",\" field_init)* \",\"? \"}\" | \"{\" value (\",\" value)* \",\"? \"}\"\n"
+"field_init: \".\" NAME \"=\" value\n"
+"closure: capture? (NAME | \"(\" [NAME (\",\" NAME)*] \")\") \"=>\" (expr | block)\n"
+"capture: \"[\" NAME (\",\" NAME)* \"]\"\n"
+"\n"
+"// ---- expressions, from the loosest to the tightest\n"
+"expr: range\n"
+"range: or_expr (\"..\" or_expr)?\n"
+"or_expr: and_expr (\"||\" and_expr)*\n"
+"and_expr: compare (\"&&\" compare)*\n"
+"// Comparisons do not chain: `a < b < c` is not an expression.\n"
+"compare: bits (COMPARE_OP bits | \"is\" pattern | \"in\" range)?\n"
+"    | path generic_args \"is\" pattern\n"
+"bits: sum (BIT_OP sum)*\n"
+"sum: product (SUM_OP product)*\n"
+"product: unary (PRODUCT_OP unary)*\n"
+"unary: UNARY_OP unary | \"try\" unary | UNSAFE unary | postfix\n"
+"// After a dot, `from` is the conversion from a number: `Baud.from(9600)`.\n"
+"postfix: primary\n"
+"    | postfix \"(\" [argument (\",\" argument)*] \")\"\n"
+"    | postfix \"[\" expr \"]\"\n"
+"    | postfix \".\" (NAME | \"from\")\n"
+"    | postfix generic_args \"(\" [argument (\",\" argument)*] \")\"\n"
+"    | postfix generic_args \".\" (NAME | \"from\")\n"
+"argument: \".\" NAME \"=\" value | value\n"
+"primary: NUMBER | STRING | CHAR | TRUE | FALSE | NONE | NAME | SELF | \"(\" expr \")\"\n"
+"path: (NAME | SELF) (\".\" NAME)*\n"
+"\n"
+"// ---- tokens\n"
+"PUB: \"pub\"\n"
+"REF: \"ref\"\n"
+"DYN: \"dyn\"\n"
+"REV: \"rev\"\n"
+"AUTO: \"auto\"\n"
+"CONST: \"const\"\n"
+"UNSAFE: \"unsafe\"\n"
+"TRUE: \"true\"\n"
+"FALSE: \"false\"\n"
+"NONE: \"none\"\n"
+"SELF: \"Self\"\n"
+"ATTR: /@[a-z_]+/\n"
+"ASSIGN_OP: \"=\" | \"+=\" | \"-=\" | \"*=\" | \"/=\" | \"%=\" | \"&=\" | \"|=\" | \"^=\" | \"<<=\" | \">>=\"\n"
+"COMPARE_OP: \"==\" | \"!=\" | \"<=\" | \">=\" | \"<\" | \">\"\n"
+"BIT_OP: \"<<\" | \">>\" | /&(?!&)/ | \"^\" | /\\|(?!\\|)/\n"
+"SUM_OP: \"+\" | \"-\"\n"
+"PRODUCT_OP: \"*\" | \"/\" | \"%\"\n"
+"UNARY_OP: \"-\" | /!(?!=)/ | \"~\" | /&(?!&)/\n"
+"NAME: /(?!(import|as|pub|const|struct|enum|type|interface|extend|pool|fn|ref|dyn|where|from|unsafe|if|else|while|for|in|by|rev|break|continue|return|switch|case|default|select|try|defer|true|false|none|some|ok|err|is|Self|void|auto|_)\\b)[A-Za-z_][A-Za-z0-9_]*/\n"
+"    | \"void\"\n"
+"NUMBER: /0x[0-9A-Fa-f_]+|0b[01_]+|[0-9][0-9_]*(\\.[0-9][0-9_]*)?/\n"
+"STRING: /\"(\\\\.|[^\"\\n])*\"/\n"
+"CHAR: /'(\\\\.|[^'\\n])'/\n"
+"COMMENT: /\\/\\/[^\\n]*/ | /\\/\\*(.|\\n)*?\\*\\//\n"
+"%import common.WS\n"
+"%ignore WS\n"
+"%ignore COMMENT\n"
+"```"
+msgstr ""
+"```text\n"
+"// ---- a file\n"
+"module: item*\n"
+"item: attr* PUB? (decl | var_decl) | assert_decl\n"
+"decl: import_decl | struct_decl | enum_decl | interface_decl | extend_decl\n"
+"    | type_decl | pool_decl | func_decl\n"
+"\n"
+"attr: ATTR (\"(\" [value (\",\" value)*] \")\")?\n"
+"\n"
+"import_decl: \"import\" (NAME STRING \"as\" NAME | path (\"as\" NAME)?) (\":\" NAME (\",\" NAME)*)? \";\"\n"
+"assert_decl: \"assert\" \"(\" expr \")\" \";\"\n"
+"type_decl: \"type\" NAME \"=\" type \"in\" range \";\"\n"
+"pool_decl: \"pool\" NAME \":\" type_name \"[\" (expr \"]\" | \"]\" \"in\" NAME (\".\" NAME)*) \";\"\n"
+"\n"
+"struct_decl: REF? \"struct\" NAME generic_params? implements? where? \"{\" member* \"}\"\n"
+"implements: \":\" type_name (\",\" type_name)* (\"if\" constraint)?\n"
+"member: attr* PUB? (var_decl | func_decl | pool_decl)\n"
+"\n"
+"enum_decl: \"enum\" NAME generic_params? (\":\" type_name)? \"{\" (variant \",\")* variant? enum_member* \"}\"\n"
+"variant: NAME (\"(\" variant_field (\",\" variant_field)* \")\")? (\"=\" expr)?\n"
+"variant_field: type NAME?\n"
+"enum_member: attr* PUB? func_decl\n"
+"\n"
+"interface_decl: \"interface\" NAME generic_params? \"{\" (attr* signature \";\" | attr* func_decl)* \"}\"\n"
+"extend_decl: \"extend\" type \":\" type_name (\",\" type_name)* \"{\" func_decl* \"}\"\n"
+"\n"
+"func_decl: signature block\n"
+"signature: UNSAFE? type NAME generic_params? \"(\" params? \")\" from? where?\n"
+"\n"
+"params: param (\",\" param)*\n"
+"param: attr* type NAME\n"
+"generic_params: \"<\" generic_param (\",\" generic_param)* \">\"\n"
+"generic_param: NAME (\":\" bounds)? | type NAME\n"
+"from: \"from\" \"(\" from_item (\",\" from_item)* \")\"\n"
+"from_item: from_path (\":\" from_path)?\n"
+"from_path: NAME (\".\" NAME)*\n"
+"where: \"where\" constraint (\",\" constraint)*\n"
+"constraint: NAME \":\" bounds | expr\n"
+"bounds: type (\"+\" type)*\n"
+"\n"
+"// ---- types\n"
+"// `const` and `ref` are written once, at the front, and apply to the whole type;\n"
+"// `ref?` is a reference that may be missing (`const ref? T`).\n"
+"type: CONST? (REF \"?\"? DYN?)? plain_type\n"
+"plain_type: plain_type \"[\" expr? \"]\"\n"
+"    | plain_type \"?\"\n"
+"    | plain_type \"!\" type_name\n"
+"    | plain_type \"fn\" \"(\" [type (\",\" type)*] \")\"\n"
+"    | type_name\n"
+"type_name: path generic_args?\n"
+"generic_args: \"<\" generic_arg (\",\" generic_arg)* \">\"\n"
+"generic_arg: type | NUMBER | AUTO\n"
+"\n"
+"// ---- statements\n"
+"block: \"{\" stmt* \"}\"\n"
+"stmt: var_decl | simple_stmt\n"
+"simple_stmt: assign | expr_stmt | if_stmt | while_stmt | for_stmt | switch_stmt\n"
+"    | select_stmt | return_stmt | break_stmt | continue_stmt | defer_stmt | block\n"
+"\n"
+"var_decl: (AUTO | type) NAME (\"=\" value or_else?)? \";\"\n"
+"    | (AUTO | type) NAME \"=\" value \"else\" block\n"
+"assign: target ASSIGN_OP value or_else? \";\"\n"
+"    | target ASSIGN_OP value \"else\" block\n"
+"target: postfix | \"_\"\n"
+"expr_stmt: expr or_else? \";\" | expr \"else\" block\n"
+"or_else: \"else\" value\n"
+"\n"
+"if_stmt: \"if\" \"(\" expr \")\" block (\"else\" (if_stmt | block))?\n"
+"while_stmt: \"while\" \"(\" expr \")\" block\n"
+"for_stmt: \"for\" \"(\" (NAME | \"_\") \"in\" REV? expr (\"by\" expr)? \")\" block\n"
+"switch_stmt: \"switch\" \"(\" expr \")\" \"{\" switch_case* \"}\"\n"
+"switch_case: (\"case\" pattern (\",\" pattern)* | \"default\") (\":\" stmt | block)\n"
+"select_stmt: \"select\" \"{\" select_case* \"}\"\n"
+"select_case: \"case\" expr block (\"else\" block)? | \"default\" block\n"
+"return_stmt: \"return\" value? \";\"\n"
+"break_stmt: \"break\" \";\"\n"
+"continue_stmt: \"continue\" \";\"\n"
+"defer_stmt: \"defer\" stmt\n"
+"\n"
+"// ---- patterns\n"
+"pattern: \"some\" pattern? | \"none\" | \"ok\" pattern? | \"err\" pattern?\n"
+"    | path (\"(\" pattern (\",\" pattern)* \")\")?\n"
+"    | NUMBER | STRING | CHAR | \"_\"\n"
+"\n"
+"// ---- values\n"
+"// A closure and a value in braces are whole values: they are never the\n"
+"// operand of an operator. A closure's body goes as far to the right as it can.\n"
+"value: expr | braces | closure\n"
+"braces: \"{\" \"}\" | \"{\" field_init (\",\" field_init)* \",\"? \"}\" | \"{\" value (\",\" value)* \",\"? \"}\"\n"
+"field_init: \".\" NAME \"=\" value\n"
+"closure: capture? (NAME | \"(\" [NAME (\",\" NAME)*] \")\") \"=>\" (expr | block)\n"
+"capture: \"[\" NAME (\",\" NAME)* \"]\"\n"
+"\n"
+"// ---- expressions, from the loosest to the tightest\n"
+"expr: range\n"
+"range: or_expr (\"..\" or_expr)?\n"
+"or_expr: and_expr (\"||\" and_expr)*\n"
+"and_expr: compare (\"&&\" compare)*\n"
+"// Comparisons do not chain: `a < b < c` is not an expression.\n"
+"compare: bits (COMPARE_OP bits | \"is\" pattern | \"in\" range)?\n"
+"    | path generic_args \"is\" pattern\n"
+"bits: sum (BIT_OP sum)*\n"
+"sum: product (SUM_OP product)*\n"
+"product: unary (PRODUCT_OP unary)*\n"
+"unary: UNARY_OP unary | \"try\" unary | UNSAFE unary | postfix\n"
+"// After a dot, `from` is the conversion from a number: `Baud.from(9600)`.\n"
+"postfix: primary\n"
+"    | postfix \"(\" [argument (\",\" argument)*] \")\"\n"
+"    | postfix \"[\" expr \"]\"\n"
+"    | postfix \".\" (NAME | \"from\")\n"
+"    | postfix generic_args \"(\" [argument (\",\" argument)*] \")\"\n"
+"    | postfix generic_args \".\" (NAME | \"from\")\n"
+"argument: \".\" NAME \"=\" value | value\n"
+"primary: NUMBER | STRING | CHAR | TRUE | FALSE | NONE | NAME | SELF | \"(\" expr \")\"\n"
+"path: (NAME | SELF) (\".\" NAME)*\n"
+"\n"
+"// ---- tokens\n"
+"PUB: \"pub\"\n"
+"REF: \"ref\"\n"
+"DYN: \"dyn\"\n"
+"REV: \"rev\"\n"
+"AUTO: \"auto\"\n"
+"CONST: \"const\"\n"
+"UNSAFE: \"unsafe\"\n"
+"TRUE: \"true\"\n"
+"FALSE: \"false\"\n"
+"NONE: \"none\"\n"
+"SELF: \"Self\"\n"
+"ATTR: /@[a-z_]+/\n"
+"ASSIGN_OP: \"=\" | \"+=\" | \"-=\" | \"*=\" | \"/=\" | \"%=\" | \"&=\" | \"|=\" | \"^=\" | \"<<=\" | \">>=\"\n"
+"COMPARE_OP: \"==\" | \"!=\" | \"<=\" | \">=\" | \"<\" | \">\"\n"
+"BIT_OP: \"<<\" | \">>\" | /&(?!&)/ | \"^\" | /\\|(?!\\|)/\n"
+"SUM_OP: \"+\" | \"-\"\n"
+"PRODUCT_OP: \"*\" | \"/\" | \"%\"\n"
+"UNARY_OP: \"-\" | /!(?!=)/ | \"~\" | /&(?!&)/\n"
+"NAME: /(?!(import|as|pub|const|struct|enum|type|interface|extend|pool|fn|ref|dyn|where|from|unsafe|if|else|while|for|in|by|rev|break|continue|return|switch|case|default|select|try|defer|true|false|none|some|ok|err|is|Self|void|auto|_)\\b)[A-Za-z_][A-Za-z0-9_]*/\n"
+"    | \"void\"\n"
+"NUMBER: /0x[0-9A-Fa-f_]+|0b[01_]+|[0-9][0-9_]*(\\.[0-9][0-9_]*)?/\n"
+"STRING: /\"(\\\\.|[^\"\\n])*\"/\n"
+"CHAR: /'(\\\\.|[^'\\n])'/\n"
+"COMMENT: /\\/\\/[^\\n]*/ | /\\/\\*(.|\\n)*?\\*\\//\n"
+"%import common.WS\n"
+"%ignore WS\n"
+"%ignore COMMENT\n"
+"```"

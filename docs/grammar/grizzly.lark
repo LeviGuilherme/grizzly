@@ -106,12 +106,13 @@ bits: sum (BIT_OP sum)*
 sum: product (SUM_OP product)*
 product: unary (PRODUCT_OP unary)*
 unary: UNARY_OP unary | "try" unary | UNSAFE unary | postfix
+// After a dot, `from` is the conversion from a number: `Baud.from(9600)`.
 postfix: primary
     | postfix "(" [argument ("," argument)*] ")"
     | postfix "[" expr "]"
-    | postfix "." NAME
+    | postfix "." (NAME | "from")
     | postfix generic_args "(" [argument ("," argument)*] ")"
-    | postfix generic_args "." NAME
+    | postfix generic_args "." (NAME | "from")
 argument: "." NAME "=" value | value
 primary: NUMBER | STRING | CHAR | TRUE | FALSE | NONE | NAME | SELF | "(" expr ")"
 path: (NAME | SELF) ("." NAME)*

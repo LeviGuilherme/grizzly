@@ -29,6 +29,8 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
+import extract_cases
+
 DOCS = Path(__file__).resolve().parent.parent
 SHEET = "continuity.toml"
 SUMMARY = "SUMMARY.md"
@@ -66,10 +68,11 @@ BOX_LABEL = re.compile(r"> \*\*(.+?)\*\*")
 FOOTNOTE_MARK = re.compile(r"\[\^[^\]\s]+\](?!:)")
 MAIN = re.compile(r"^void(?:!\w+(?:\.\w+)?)? main\(", re.MULTILINE)
 # A page named in the text and not linked. "Capítulo 9 de 35" is the box, and
-# "Capítulos 5 a 12" is a range, the subtitle of the page of a part.
+# "Capítulos 5 a 12" is a range, the subtitle of the page of a part. A number
+# is read whole: "Capítulo 10 de 35" is not a mention of Chapter 1.
 MENTIONS = [
-    re.compile(r"Capítulos \d+(?:, \d+)*(?: e \d+)?(?! a \d)"),
-    re.compile(r"Capítulo \d+(?! de \d)"),
+    re.compile(r"Capítulos \d+(?:, \d+)*(?: e \d+)?(?!\d| a \d)"),
+    re.compile(r"Capítulo \d+(?!\d| de \d)"),
     re.compile(r"Apêndices? [A-F]\b"),
     re.compile(r"Partes? (?:III|II|IV|I|V)\b"),
 ]
@@ -655,7 +658,11 @@ def check_programs(book: Book) -> list[Problem]:
             if block.lang != "c,grizzly":
                 continue
             code = "\n".join(block.body)
-            if MAIN.search(code) and "io." in code and "import std.io;" not in code:
+            # A `main` that uses what it does not define is a piece: it takes
+            # the place of the `main` of the program the page is writing,
+            # which has its import already.
+            whole = MAIN.search(code) and not extract_cases.missing(code)
+            if whole and "io." in code and "import std.io;" not in code:
                 problems.append(Problem(name, block.line, "the program uses `io.` without `import std.io;`"))
             shown = blocks[at + 1] if at + 1 < len(blocks) and blocks[at + 1].lang == "console" else None
             if block.mark == "Não compila" and not (shown and any(line.startswith("error[") for line in shown.body)):

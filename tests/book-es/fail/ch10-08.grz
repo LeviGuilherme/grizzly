@@ -1,0 +1,27 @@
+// Extracted from the es book, docs/src/ch10-enums.md. Do not edit: run docs/tools/book.py cases.
+// expect-error: E0601 @ 17
+
+import std.io;
+
+void main() {
+    Event a = Event.Tick;
+    Event b = Event.Key(65);
+    Event c = Event.Move(-3, 12);
+
+    handle(a);
+    handle(b);
+    handle(c);
+}
+
+void handle(Event event) {
+    switch (event) {
+        case Event.Tick: io.println("tic");
+        case Event.Key(code): io.println("tecla {code}");
+    }
+}
+
+enum Event {
+    Tick,
+    Key(u8 code),
+    Move(i16 dx, i16 dy),
+}

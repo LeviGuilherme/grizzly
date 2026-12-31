@@ -38,6 +38,13 @@
 "Explica a prática." = { en = "It explains the practice.", fr = "Il explique la pratique.", es = "Explica la práctica." }
 "Você precisa de:" = { en = "You need:", fr = "Il vous faut :", es = "Necesitas:" }
 
+# The label of the paragraph of a concept that says where the project uses
+# what it explains, and the two headings every practice ends with. The machine
+# makes a question of "O que você fez" ("What did you do").
+"No projeto." = { en = "In the project.", fr = "Dans le projet.", es = "En el proyecto." }
+"O que você fez" = { en = "What you did", fr = "Ce que vous avez fait", es = "Lo que hiciste" }
+"Para experimentar" = { en = "Things to try", fr = "Pour essayer", es = "Para probar" }
+
 # The titles of the pages the book adds to its chapters. The machine says
 # "Even the metal" for the last part.
 "O projeto do livro" = { en = "The book's project", fr = "Le projet du livre", es = "El proyecto del libro" }

@@ -4,10 +4,10 @@ project: grizzly
 title: The book in parts, with the page of its project and a pilot pair of chapters
 kind: feature
 version: v0.8.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-30T20:14:44'
-updated_at: '2026-12-30T23:34:19'
+updated_at: '2026-12-31T00:24:44'
 session_id: null
 tags:
 - book
@@ -31,7 +31,9 @@ milestones:
   done_at: '2026-12-30'
   by: LeviGuilherme
 - name: M4 The pilot of Chapters 9 and 10
-  done: false
+  done: true
+  done_at: '2026-12-31'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-30T20:14:44'
   by: LeviGuilherme
@@ -54,11 +56,18 @@ status_log:
 - at: '2026-12-30T23:34:19'
   by: LeviGuilherme
   note: 'Milestone ''M3 The continuity check and the writing rules'' completed: docs/continuity.toml has the 35 chapters; continuity.py checks the revised pages against it, with 75 tests, and runs in the Book workflow; ADR-0075, the writing rules in docs/architecture/book.md, AGENTS.md, the README and the constitution are written; the first run found the row of Chapter 19 without its program and the chapter its code goes to'
+- at: '2026-12-31T00:24:44'
+  by: LeviGuilherme
+  note: 'Milestone ''M4 The pilot of Chapters 9 and 10'' completed: Chapter 9 opens with the box, says aparelho and links every chapter it names; Chapter 10 is 16 programs that run as shown and 8 refusals with the message of the compiler, 24 cases in each of the four languages; every transcript of the two chapters is what the compiler writes; the sheet marks both as revised and the check passes; the grammar of Appendix E accepts Baud.from(9600); MT-BOOK-001 is in the manual tests; cargo test passes with 1479 cases'
+- at: '2026-12-31T00:24:44'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 # The book in parts, with the page of its project and a pilot pair of chapters
 
-Batch 0 of the revision of the book (EPIC-016), release v0.8.0. Only the book, its tools and its documents change: the language, the compiler, the runtime and the standard library stay as they are (ADR-0004: the revision changes how the language is explained, never the language). The chapters stage 8 is changing (12, 26, 30, 31 and 33, and Appendices B to E) are not edited here.
+Batch 0 of the revision of the book (EPIC-016), release v0.8.0. Only the book, its tools and its documents change: the language, the compiler, the runtime and the standard library stay as they are (ADR-0004: the revision changes how the language is explained, never the language). The chapters stage 8 is changing (12, 26, 30, 31 and 33, and Appendices B to E) are not edited here, with one exception the pilot asked for: two lines of the rule `postfix` in the grammar of Appendix E, told to the thread of stage 8 (see "What the pilot found").
 
 ## Backlog items
 
@@ -217,9 +226,13 @@ A quote right under the title, in two forms:
 
 A concept chapter has "Explica a prática.", "Você precisa de:" (the chapters it depends on), "Neste capítulo." (the features, and that each example runs on its own) and "Depois." (where the project uses what was explained).
 
+While the chapters before it still say "instrumento", the line "Termos." of Chapter 9 names the older word beside the new one, so that a reader who comes from Chapter 5 or 7 knows it is the same device; the sheet lists the page in `shown_in`, and the check asks for the bridge to leave when no page uses the older word any more.
+
 ### A section of a concept chapter
 
 One sentence that says what the feature is and what it is for; the complete program, with its imports, the command and the output; "O programa mostra", each point tied to a line of the code by quoting it; what the compiler refuses, changing one line of the program, with the real message; the comparison with C when it helps; "No projeto", where the device or the conductor use the feature, with a link. The example is the smallest one that shows the rule and need not come from the project.
+
+As Chapter 10 was written, three points were settled. A refusal that needs more than one line shows the function written again, then the mark "Não compila", then the transcript, the order Chapter 9 already uses and the one the extractor of cases reads. When a later section runs a file again, the text asks the reader to put the changed line back. And every heading of the two chapters has a fixed id, so that a link to a section survives the translation of its title.
 
 ### One translation for what repeats (`docs/tools/book.py`, `docs/po/terms.toml`)
 
@@ -240,7 +253,7 @@ The sheet has one entry per chapter: its kind (practice, concept or closing); th
 2. A revised chapter without the box, or whose box has the wrong part, number, total or kind, or lacks a line of its form.
 3. A term used in a revised page before the chapter that presents it, with no footnote and no link to the glossary or to that chapter at its first use; a word of the project (a term of the table of the project in the glossary) that the line "Termos." of the box does not explain. That line is required only when the page uses such a word.
 4. In a revised page: a mention of a chapter that is not a link; a link to a section that has no fixed id; a link to a page that does not exist.
-5. In a revised page: a complete program that uses `io.` without `import std.io;`; a "Não compila" without the message of the compiler after it; a "Gera trap" without the trap.
+5. In a revised page: a complete program that uses `io.` without `import std.io;`; a "Não compila" without the message of the compiler after it; a "Gera trap" without the trap. A `main` that uses a function or a type it does not define is a piece, as the extractor of cases reads it ("Troque a `main`" in a practice): it takes the place of the `main` of the program the page is writing, which has its import already.
 6. A retired word in a revised page; an older name the glossary still explains when no page uses it any more.
 7. The pages against the sheet: a term of the sheet that is not in the table of its part or in the glossary, or whose meaning differs between the two; a program or a command of the page of the project that is not what the sheet says.
 
@@ -284,9 +297,9 @@ None new: `tomllib` and `re` from the standard library, and `polib`, which `book
 | | Files |
 | --- | --- |
 | New | `docs/src/projeto.md`, `docs/src/parte-1.md` to `parte-5.md`, `docs/src/glossario.md`; `docs/theme/grizzly-pages.css`, `docs/theme/grizzly-pages.js`; `docs/po/terms.toml`; `docs/continuity.toml`; `docs/tools/continuity.py`, `docs/tools/test_continuity.py`, `docs/tools/test_book.py`; the decision record in `docs/adr/` |
-| Changed | `docs/src/SUMMARY.md`, `docs/src/introducao.md` (the five headings and the links), `docs/src/ch09-command-parser.md`, `docs/src/ch10-enums.md`; `docs/book.toml`, `docs/pages.toml`; `docs/tools/book.py`; `docs/po/en.po`, `fr.po`, `es.po`, `docs/po/code-lines.toml`; `docs/architecture/book.md`; `AGENTS.md`, `README.md`; `tests/MANUAL_TESTS.md`; `.github/workflows/book.yml`; `.agents/memory/environment.md`; `docs/BACKLOG.md`, `docs/ROADMAP.md`, this plan |
+| Changed | `docs/src/SUMMARY.md`, `docs/src/introducao.md` (the five headings and the links), `docs/src/ch09-command-parser.md`, `docs/src/ch10-enums.md`; the rule `postfix` in `docs/grammar/grizzly.lark` and in `docs/src/ap-e-gramatica.md`, and the row of `from` in `docs/src/ap-a-palavras.md`; `docs/book.toml`, `docs/pages.toml`; `docs/tools/book.py`; `docs/po/en.po`, `fr.po`, `es.po`, `docs/po/code-lines.toml`, `docs/po/code-keep.txt`; `docs/architecture/book.md`; `AGENTS.md`, `README.md`; `tests/MANUAL_TESTS.md`; `.github/workflows/book.yml`; `.agents/memory/environment.md`; `docs/BACKLOG.md`, `docs/ROADMAP.md`, this plan |
 | Generated | `tests/book/` (`extract_cases.py`), `tests/book-en/`, `-fr/`, `-es/` (the Book workflow), `TECDOC.md` (`build_index`), `.specify/memory/constitution.md` (`constitution generate`) |
-| Not touched | Every other chapter and appendix; the names of the files of the book; `src/`, `tests/etapa-*`, `docs/spec/` |
+| Not touched | Every other chapter; the rest of the appendices; the names of the files of the book; `src/`, `tests/etapa-*`, `docs/spec/` |
 
 Published names of the new pages (`docs/pages.toml`), short so that a new title never asks for a new address: `projeto`, `project`, `projet`, `proyecto`; `parte-N`, `part-N`, `partie-N`, `parte-N`; `glossario`, `glossary`, `glossaire`, `glosario`.
 
@@ -296,7 +309,7 @@ Published names of the new pages (`docs/pages.toml`), short so that a new title 
 
 - **`docs/tools/test_book.py`** (new, `python -m unittest`): a footnote mark crosses `protect` and `restore`; a numbered title takes the translation of its title, and takes the new one when it changes; a link with the title of a page takes its translation and any other link is left alone; a line of the box takes the fixed label; a correction of a word applies only when the Portuguese has the word, keeps the capital letter, is skipped with a word of `unless`, and a message that lacks the right word is reported; a second run changes nothing.
 - **`docs/tools/test_continuity.py`** (new): one test for each problem of the seven groups above, each on a small book in a temporary folder, one for a book with no problem, one for a chapter not revised (counted, not an error) and one for a sheet that does not parse.
-- **The acceptance suite**: every complete program of Chapter 10 is a case of `tests/book/` (`pass` with its output, `fail` with the code and the line of the error) and, through `book.py cases`, of `tests/book-en/`, `-fr/` and `-es/`. Chapter 10 goes from one case to at least one for each of its sections. The program of Chapter 9 does not change.
+- **The acceptance suite**: every complete program of Chapter 10 is a case of `tests/book/` (`pass` with its output, `fail` with the code and the line of the error) and, through `book.py cases`, of `tests/book-en/`, `-fr/` and `-es/`. Chapter 10 goes from one case to 24 in each language: its 16 programs, each with the output the page shows, and its 8 refusals, each with the code and the line of the error. The program of Chapter 9 does not change.
 - **What exists stays green**: `cargo test`, `extract_cases.py --check`, `book.py cases --check`, `check_grammar.py`, `spec.py check`, `book.py build`.
 
 ### Manual
@@ -368,3 +381,13 @@ Added: **MT-BOOK-001, the pages of the book read well**, in a new section "The b
 14. `extract_cases.py`, `cargo test`, `check_grammar.py`, `spec.py check`, `continuity.py check`; Chapters 9 and 10 marked as revised in the sheet.
 15. MT-BOOK-001 in `tests/MANUAL_TESTS.md`, `manual_tests validate`, `check_design`.
 16. The pull request into `dev`; after the Book workflow translates, every new message read in English, French and Spanish and corrected; the review of the pull request given to the owner in the conversation; CI followed to green.
+
+### What the pilot found
+
+Writing Chapter 10 as programs that run, and reading Chapter 9 against the compiler, found what the pages had hidden:
+
+- **The grammar of Appendix E refused `Baud.from(9600)`.** `from` is one of the words that are never names, and the conversion from a number is a member with that name, which the compiler accepts and a case of stage 3 tests (`tests/etapa-3/pass/p03_numbers_and_from.grz`). The chapter had written it only inside a sentence, where the grammar check does not read. The rule `postfix` now accepts `from` after a dot, in `docs/grammar/grizzly.lark` and in the appendix, and the row of `from` in Appendix A names this second use. The Tree-sitter grammar and the highlighters already accepted it. The language does not change.
+- **The refusal of Chapter 9 named the wrong line**, 23 where the compiler says 25 for the file the reader has. The extractor of cases finds the line of an error by its text, so the suite could not see it. Every transcript of the two chapters was compared with what the compiler writes, in the four languages; a check that does this for the whole book is proposed for batch 1.
+- **A plain value is refused as an argument for an optional parameter** (`E0205`), and the book says a plain value is accepted where an optional is expected. No program of the book depends on it. It is a bug of the backlog, for the owner to place.
+- **Two rules of the continuity check were wrong**, and the first real chapters showed it: "Capítulo 10 de 35" was read as a mention of Chapter 1, and a `main` that takes the place of the `main` of a practice was taken for a whole program without its import. Each has its test now.
+- **The two headings every practice ends with had a wrong translation** ("What did you do"). They are labels of `docs/po/terms.toml` now, with "No projeto.", the label of the paragraph of a concept that says where the project uses it.

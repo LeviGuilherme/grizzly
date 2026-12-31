@@ -1,0 +1,28 @@
+// Extracted from the en book, docs/src/ch10-enums.md. Do not edit: run docs/tools/book.py cases.
+// expect-error: E0603 @ 17
+
+import std.io;
+
+void main() {
+    describe(Event.Key(27));
+    describe(Event.Key(65));
+    describe(Event.Move(4, 0));
+    describe(Event.Move(4, -2));
+    describe(Event.Tick);
+}
+
+void describe(Event event) {
+    switch (event) {
+        case Event.Key(code): io.println("key {code}");
+        case Event.Key(27): io.println("key Esc");
+        case Event.Move(dx, 0): io.println("moved {dx} horizontally");
+        case Event.Move(_, _): io.println("moved in another direction");
+        case Event.Tick: io.println("tick");
+    }
+}
+
+enum Event {
+    Tick,
+    Key(u8 code),
+    Move(i16 dx, i16 dy),
+}

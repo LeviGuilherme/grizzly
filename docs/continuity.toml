@@ -61,7 +61,7 @@ ordinary = [
 "fatia" = { now = "slice" }
 "brilho" = { now = "nível" }
 "lâmpada" = { now = "saída de sinal" }
-"instrumento" = { now = "aparelho", shown_in = ["projeto.md", "glossario.md"] }
+"instrumento" = { now = "aparelho", shown_in = ["projeto.md", "glossario.md", "ch09-command-parser.md"] }
 
 [chapters.1]
 kind = "practice"
@@ -134,13 +134,20 @@ programs = [{ name = "command-parser.grz", piece = "aparelho", goes_to = 13 }]
 commands = ["on", "off", "toggle", "level 40", "status"]
 promises = [
     { chapter = 10, what = "explains the enum, the switch and the optional of the practice" },
-    { chapter = 13, what = "the file of the practice becomes a module of the folder of the device" },
+    { chapter = 13, what = "the file of the practice is divided into modules, in the folder of the device" },
 ]
+revised = true
 
 [chapters.10]
 kind = "concept"
 assumes = [6, 8, 9]
 presents = ["variante", "opcional", "padrão"]
+promises = [
+    { chapter = 11, what = "uses an enum to name the errors of a program, and the reason of a failure matters there" },
+    { chapter = 12, what = "explains how an error is returned and handled, and presents panic" },
+    { chapter = 17, what = "writes the queue for any type, with the pop that returns an optional" },
+]
+revised = true
 
 [chapters.11]
 kind = "practice"
