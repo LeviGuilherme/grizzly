@@ -1,0 +1,8 @@
+[package]
+name = "c_calls"
+version = "0.1.0"
+unsafe = true
+
+[build]
+c_sources = ["foreign/part.c"]
+c_include = ["foreign"]

@@ -1,0 +1,26 @@
+//! Notes in a database of SQLite (rule 21 of `specs/040-c-both-ways`).
+
+import std.io;
+import c "sqlite3.h" as sql;
+import database: Database;
+
+void main() {
+    assert(sql.sqlite3_libversion_number() >= 3000000);
+    if (show() is err e) {
+        io.println("{}", e);
+    }
+}
+
+void!database.Error show() {
+    Database db = try Database.open(":memory:");
+    try db.run("create table notes (id integer primary key, body text)");
+    try db.run("insert into notes (body) values ('buy café'), ('call home'), ('sleep')");
+    database.Statement rows = try db.prepare("select id, body from notes where id <> ? order by id");
+    rows.bind(1, 2);
+    while (try rows.next()) {
+        io.println("{} {}", rows.number(0), rows.text(1));
+    }
+    if (db.prepare("select from") is err e) {
+        io.println("{}", e);
+    }
+}

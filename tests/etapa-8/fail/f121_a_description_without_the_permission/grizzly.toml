@@ -1,0 +1,7 @@
+[package]
+name = "described"
+version = "0.1.0"
+
+[build]
+c_sources = ["c/box.c"]
+c_include = ["c"]

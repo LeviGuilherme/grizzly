@@ -28,6 +28,12 @@ pub(super) fn outside(b: Builtin) -> Option<&'static str> {
         | Builtin::SysFree => "asks an allocator for memory",
         Builtin::MemPoolNumber | Builtin::PoolPlace | Builtin::PoolHeld => "uses a pool",
         Builtin::MemAt => "reaches the hardware",
+        Builtin::MemAddress(_)
+        | Builtin::MemPointerRead
+        | Builtin::MemTextThere
+        | Builtin::Exported(_)
+        | Builtin::MemPointerWrite
+        | Builtin::MemPointerAs => "uses the address of a value",
         Builtin::Task(TaskFn::Now | TaskFn::Sleep | TaskFn::Tick) => "depends on time",
         Builtin::Task(_) => "is about tasks",
         _ => return None,

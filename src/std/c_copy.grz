@@ -1,0 +1,28 @@
+//! The texts that a program gives to C on a computer (Chapter 30), for the
+//! functions made from a `.bind.toml`. A program does not import it.
+
+import std.mem;
+import std.pointer: Ptr;
+
+/// A copy of a text with its zero, for C. A zero inside the text is the trap
+/// `contract`.
+pub struct Copied : Drop {
+    usize address;
+
+    pub Self of(str text) where mem.find(text, "\0") > text.len() {
+        u8[] block = mem.system_alloc(text.len() + 1, 1) else {
+            panic("no memory for a text");
+        }
+        mem.copy(&block, text);
+        block[text.len()] = 0;
+        return { .address = Ptr.to(block).address() };
+    }
+
+    pub Ptr<const u8> at(const ref Self copied) {
+        return Ptr.at(copied.address);
+    }
+
+    void drop(ref Self copied) {
+        mem.system_free(mem.text_there(copied.address));
+    }
+}

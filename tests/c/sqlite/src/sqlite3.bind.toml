@@ -1,0 +1,11 @@
+# What `sqlite3.h` does not say. `sqlite3_open` and `sqlite3_prepare_v2` give
+# what they make by a pointer to a pointer, which nothing here describes: they
+# take a text, and stay `unsafe`.
+
+[sqlite3_libversion_number]
+
+[sqlite3_open]
+filename = "text"
+
+[sqlite3_prepare_v2]
+zSql = "text"

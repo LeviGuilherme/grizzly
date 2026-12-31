@@ -1,0 +1,77 @@
+// Rules 5 to 14 of the calls to C: functions, structs by value and behind a
+// pointer, a type without its body, constants, variables, a function that is
+// only in the header, one with `...` and names that are words of Grizzly.
+// expect-stdout:
+// 3381826372
+// 10 19 tally "x" 0.5 0 7
+// 41 6
+// none
+// 107
+// 113
+// 42
+// 5 3.5 1 5
+// 15 15
+// true 21 3 -9
+// 2155905152
+// 128 true 10
+// 1002
+import std.c;
+import std.io;
+import std.pointer: Ptr;
+import c "tally.h" as tally: tally_sum, tally_point, tally_word;
+
+u32 sum(const u8[] data) {
+    return unsafe tally_sum(17, Ptr.to(data), data.len());
+}
+
+void main() {
+    io.println("{}", sum("123456789"));
+    io.println(
+        "{} {} {} {} {} {}",
+        tally.TALLY_MAX,
+        tally.TALLY_MASK,
+        tally.TALLY_NAME,
+        tally.TALLY_HALF,
+        tally.TALLY_FAST,
+        tally.TALLY_SLOW
+    );
+    io.println("{} {}", unsafe tally.tally_count.read(), unsafe tally.tally_table.read()[1]);
+
+    c.int mode = tally.TALLY_SLOW;
+    if (unsafe tally.tally_open(tally.TALLY_FAST) is none) {
+        io.println("none");
+    }
+    if (unsafe tally.tally_open(mode) is some t) {
+        i32 hundred = 100;
+        Ptr<const u8> format = Ptr.to("p\0");
+        io.println("{}", unsafe tally.tally_add(t, format, Ptr.to(hundred)));
+        i64 big = 2;
+        i32 one = 1;
+        Ptr<const u8> more = Ptr.to("ibdq\0");
+        io.println("{}", unsafe tally.tally_add(t, more, one, true, 2.5, big));
+        unsafe tally.tally_close(t);
+    }
+    io.println("{}", unsafe tally.tally_count.read());
+
+    tally_point p = { .x = 3, .y = 1.5 };
+    tally_point q = unsafe tally.tally_move(p, 2.0);
+    io.println("{} {} {} {}", q.x, q.y, q.id[3], tally.TALLY_MAX / 2);
+    i32 moved = unsafe tally.tally_moved(Ptr.to(&q), 10);
+    io.println("{} {}", moved, q.x);
+
+    bool same = unsafe tally.tally_is(true, i8.min, u16.max, i64.min);
+    i32 half = unsafe tally.tally_half(42);
+    i32 less = unsafe tally.tally_ref(5, 2);
+    i32 back = unsafe tally.rev_(9);
+    io.println("{} {} {} {}", same, half, less, back);
+
+    tally_word w = {};
+    unsafe tally.tally_fill(Ptr.to(&w).cast<void>(), 4, 0x80);
+    io.println("{}", unsafe Ptr.to(&w).cast<u32>().read());
+    io.println("{} {} {}", unsafe Ptr.to(&w).cast<u8>().read(), q.name is none, tally.TALLY_MAX);
+
+    tally.tally_wait wait = {};
+    wait.in_.lock.key = 1000;
+    wait.in_.many[1].part = 2;
+    io.println("{}", unsafe tally.tally_waited(wait));
+}

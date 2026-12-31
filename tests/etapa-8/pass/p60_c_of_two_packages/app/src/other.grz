@@ -1,0 +1,5 @@
+import c "unit.h" as u;
+
+pub u.unit seven() {
+    return unsafe u.unit_of(7);
+}

@@ -29,6 +29,8 @@ _Noreturn void grz_on_trap(void);
  * wrote is read after it. */
 #if defined(__XTENSA__)
 static inline void grz_chip_fence(void) { __asm__ volatile("memw" : : : "memory"); }
+#elif defined(GRZ_DESCRIBED)
+static inline void grz_chip_fence(void) { __atomic_thread_fence(__ATOMIC_SEQ_CST); }
 #else
 static inline void grz_chip_fence(void) { __asm__ volatile("" : : : "memory"); }
 #endif

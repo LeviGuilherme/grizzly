@@ -1,0 +1,16 @@
+// expect-error: E0306 @ c/box.bind.toml:1
+// expect-error: E0306 @ c/box.bind.toml:5
+// expect-error: E0306 @ c/box.bind.toml:6
+// expect-error: E0306 @ c/box.bind.toml:7
+// expect-error: E0306 @ c/box.bind.toml:9
+// expect-error: E0306 @ c/box.bind.toml:13
+// expect-error: E0306 @ c/box.bind.toml:14
+// expect-error: E0306 @ c/box.bind.toml:17
+// expect-error: E0306 @ c/box.bind.toml:18
+// expect-error: E0306 @ c/box.bind.toml:21
+// expect-error: E0306 @ c/box.bind.toml:24
+// expect-errors: 11
+import c "box.h" as box;
+
+void main() {
+}

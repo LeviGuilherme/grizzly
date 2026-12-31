@@ -1,0 +1,6 @@
+// expect-error: E0305 @ grizzly.toml:5
+//
+// Rule 32: the library keeps one value of `Chip`, with every field at zero.
+void main() {
+    while (true) {}
+}

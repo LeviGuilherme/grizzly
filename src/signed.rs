@@ -44,7 +44,11 @@ pub fn check(
     if !others {
         undeclared(program, allows, &mut diags);
     }
-    let own = |m: usize| program.modules[m].package != STD;
+    // What calls a function of C from its description is signed there.
+    let own = |m: usize| {
+        let m = &program.modules[m];
+        m.package != STD && m.c.is_none()
+    };
     called_by_no_one(sigs, &own, &mut diags);
     let mut calls: Vec<Signed> = Vec::new();
     for f in fns.iter().filter(|f| own(sigs.fns[f.id].module)) {
@@ -122,11 +126,17 @@ fn unsigned(sigs: &Sigs, sources: &SourceMap, c: &Signed) -> Diagnostic {
     let at = callee(sources, c.span);
     let text = |s: Span| &sources.file(s.file).text[s.lo as usize..s.hi as usize];
     let name = text(at);
-    let msg = format!("`{name}` is an unsafe function, and this call is not marked");
+    let of_c = sigs.fns[c.f].c.is_some();
+    let kind = if of_c { "a C" } else { "an unsafe" };
+    let msg = format!("`{name}` is {kind} function, and this call is not marked");
     let (label, help) = match &c.gives {
         Some(ty) => (
             format!("the compiler cannot check that a `{ty}` lives at this address"),
             "after checking the address in the chip's manual".to_string(),
+        ),
+        None if of_c => (
+            "the compiler cannot check what a C function does with its arguments".to_string(),
+            "after reading what the function requires".to_string(),
         ),
         None => (
             "the compiler cannot check what this function asks for".to_string(),
@@ -231,7 +241,14 @@ fn undeclared(program: &Program, allows: Allows, diags: &mut Diags) {
     let mut told = BTreeSet::new();
     for m in program.modules.iter().filter(|m| m.package != STD) {
         let unsafes = &m.ast.unsafes;
-        let words = unsafes.signed.iter().chain(&unsafes.fns).map(|(w, _)| *w);
+        let words: Vec<Span> = match m.c {
+            Some(_) => m.signed.clone(),
+            None => {
+                let all = unsafes.signed.iter().chain(&unsafes.fns);
+                all.map(|(w, _)| *w).collect()
+            }
+        };
+        let words = words.into_iter();
         let Some(first) = words.min_by_key(|w| w.lo) else {
             continue;
         };
@@ -268,6 +285,21 @@ pub fn marks(program: &Program, sources: &SourceMap) -> Vec<Mark> {
                 .replace("( ", "(")
                 .replace(" )", ")")
         };
+        if m.c.is_some() {
+            out.extend(m.signed.iter().map(|at| {
+                let text = &sources.file(at.file).text;
+                let end = text[at.lo as usize..].find('\n');
+                let text =
+                    &text[at.lo as usize..][..end.unwrap_or(at.hi as usize - at.lo as usize)];
+                Mark {
+                    package: m.package,
+                    at: *at,
+                    text: text.split('#').next().unwrap_or(text).trim().to_string(),
+                    is_fn: false,
+                }
+            }));
+            continue;
+        }
         let u = &m.ast.unsafes;
         let signed = u.signed.iter().map(|x| (x, false));
         for ((word, to), is_fn) in signed.chain(u.fns.iter().map(|x| (x, true))) {

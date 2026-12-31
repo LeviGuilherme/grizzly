@@ -1,0 +1,15 @@
+// A function of the program that C calls many times: what the call back
+// costs, with what the program does before it may run.
+import std.io;
+import c "part.h" as part;
+
+@export("bench_step")
+pub u32 step(u32 state, u32 value) {
+    return wrap(state * 31 + value);
+}
+
+void main() {
+    u32 count = io.ask_u32("");
+    // SAFETY: it only calls `step`.
+    io.println("{}", unsafe part.part_walk(count));
+}

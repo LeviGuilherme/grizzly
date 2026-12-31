@@ -314,6 +314,7 @@ impl Names<'_, '_> {
             || c.find_local(n).is_some()
             || c.env.get(n).is_some()
             || c.sigs.lookup(c.module, n).is_some()
+            || c.sigs.alias(c.module, n).is_some()
             || c.sigs.modules[c.module].imports.contains_key(n)
             || Ty::from_primitive(n).is_some()
             || matches!(n, "Self" | "str" | "take" | "panic" | "assert")

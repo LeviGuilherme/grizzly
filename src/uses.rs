@@ -140,7 +140,11 @@ impl Walker<'_> {
                 .or_else(|| {
                     let known = self.sigs.iterator().filter(|_| name == "Iterator");
                     known.map(ItemRef::Iface)
-                })?;
+                });
+            let Some(item) = item else {
+                self.other_name(at, self.module, name);
+                return None;
+            };
             self.item_name(at, item);
             return Some(item);
         };
@@ -167,9 +171,19 @@ impl Walker<'_> {
             record(at, Def::InModule(self.module, alias.into(), name.into()));
             return None;
         };
-        let item = self.sigs.lookup_form(target, name, arity)?;
+        let Some(item) = self.sigs.lookup_form(target, name, arity) else {
+            self.other_name(at, target, name);
+            return None;
+        };
         self.item_name(at, item);
         Some(item)
+    }
+
+    /// `c.int`, another name of a type.
+    fn other_name(&self, at: Span, module: usize, name: &str) {
+        if let Some((m, _)) = self.sigs.alias(module, name) {
+            record(at, Def::Alias(m, name.into()));
+        }
     }
 
     /// `Tasks.Id` or `sched.Tasks.Error`: the pool, and its type.
@@ -262,6 +276,8 @@ impl Walker<'_> {
         for (name, at) in &imp.names {
             if let Some(item) = self.sigs.lookup(self.module, name) {
                 self.item_name(*at, item);
+            } else {
+                self.other_name(*at, self.module, name);
             }
         }
     }

@@ -1,0 +1,22 @@
+# The chip of an evaluation board with an ARM Cortex-M3, which QEMU emulates.
+# Nothing of the compiler knows it: it is the proof that a package describes a
+# chip (Chapter 30, rules 30 to 35 of specs/040-c-both-ways).
+[package]
+name = "lm3s6965"
+version = "0.1.0"
+unsafe = true
+
+[build]
+c_include = ["c"]
+
+[target]
+arch = "arm32"
+cpu = "cortex-m3"
+os = "none"
+pointer_bits = 32
+# For the cases of the suite, whose tasks take their stacks from a part of the
+# 64 KB (tests/README.md).
+c_flags = ["-DGRZ_SUITE_HEAP=40960", "-DGRZ_SUITE_ROOM=6144"]
+c_sources = ["c/start.c", "c/divide.c"]
+link_script = "memory.ld"
+run = "tools/run"

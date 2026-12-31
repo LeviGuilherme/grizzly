@@ -393,6 +393,9 @@ impl ConstEval<'_, '_> {
         if let Ty::Fn(sig) = ty {
             return self.function(sigs, e, sig);
         }
+        if let Some(plain) = sigs.plain(self.module, e) {
+            return self.eval(sigs, &plain, ty, mode);
+        }
         match sigs.option(self.module, e) {
             Some(Ok(value)) => return self.eval(sigs, &value, ty, mode),
             Some(Err(d)) => {

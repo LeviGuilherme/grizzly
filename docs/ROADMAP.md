@@ -55,12 +55,12 @@ Each release: `## vX.Y.Z: <name>` with the fields `Status` (planned, in_progress
 ## v0.8.0: Hardware and C
 - **Status**: planned
 - **Goal**: Program the ESP32-S3 and the Arduino Uno and mix Grizzly with C; uart-driver and heartbeat run.
-- **Items**: FEAT-040, FEAT-041, FEAT-042, FEAT-043, FEAT-044, FEAT-054, IMP-008, FEAT-060, IMP-045, FEAT-085, FEAT-086, IMP-049, IMP-051, FEAT-090, ADJ-015, ADJ-020, FEAT-111, FEAT-113, FEAT-115, ADJ-028, FEAT-108, IMP-104, IMP-107, IMP-108, ADJ-033, ADJ-034, IMP-109, IMP-110, BUG-079, BUG-086, BUG-081, BUG-082, IMP-112, BUG-084, BUG-083, IMP-121, BUG-080, IMP-122, BUG-087, IMP-113, BUG-088
+- **Items**: FEAT-040, FEAT-041, FEAT-042, FEAT-043, FEAT-044, FEAT-054, IMP-008, FEAT-060, IMP-045, FEAT-085, FEAT-086, IMP-049, IMP-051, FEAT-090, ADJ-015, ADJ-020, FEAT-111, FEAT-113, FEAT-115, ADJ-028, FEAT-108, IMP-104, IMP-107, IMP-108, ADJ-033, ADJ-034, IMP-109, IMP-110, BUG-079, BUG-086, BUG-081, BUG-082, IMP-112, BUG-084, BUG-083, IMP-121, BUG-080, IMP-122, BUG-087, FEAT-120, BUG-091, BUG-089, BUG-090, IMP-113, BUG-088
 
 ## v0.9.0: Library and publishing
 - **Status**: planned
 - **Goal**: Publish packages and write network services; ranger drives counter-server and the board demonstration runs.
-- **Items**: FEAT-045, FEAT-046, FEAT-047, FEAT-048, FEAT-049, IMP-023, FEAT-087, IMP-050, FEAT-088, ADJ-013, FEAT-103, FEAT-104, FEAT-106, IMP-085, FEAT-114, FEAT-116, IMP-086, IMP-087
+- **Items**: FEAT-045, FEAT-046, FEAT-047, FEAT-048, FEAT-049, IMP-023, FEAT-087, IMP-050, FEAT-088, ADJ-013, FEAT-103, FEAT-104, FEAT-106, IMP-085, FEAT-114, FEAT-116, IMP-086, IMP-087, FEAT-121
 
 ## v1.0.0: The complete language
 - **Status**: planned

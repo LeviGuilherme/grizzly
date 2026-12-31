@@ -79,7 +79,8 @@ fn inside(at: Span, whole: Span) -> bool {
 /// Whether a place is in an `import`, which uses nothing by itself.
 fn imported(program: &Program, module: usize, at: Span) -> bool {
     let mut imports = program.modules[module].ast.imports.iter();
-    imports.any(|i| i.span.lo <= at.lo && at.hi <= i.span.hi)
+    // The one that a pool brings is at the name of its allocator.
+    imports.any(|i| !i.name().starts_with('#') && i.span.lo <= at.lo && at.hi <= i.span.hi)
 }
 
 /// What the conditions known while compiling leave out of the program.
@@ -248,6 +249,22 @@ fn why(target: Target, module: &str) -> Option<&'static str> {
     }
 }
 
+/// What needs an interface of `std.hardware` that the chip of the program, one
+/// that a package describes, does not have.
+fn of_its_chip(sigs: &Sigs, key: &str, name: &str) -> Option<(String, &'static str)> {
+    let interface = match (key, name) {
+        ("std.task", "interrupt") => "Interrupts",
+        ("std.task", "group" | "group_in" | "supervised" | "sleep" | "yield" | "stopped")
+        | ("std.time", "timer" | "ticker")
+        | ("std.sync", "Channel" | "Mutex" | "mutex" | "lock_both")
+        | ("std.hardware", "wait_until" | "wait") => "Scheduler",
+        _ => return None,
+    };
+    let chip = sigs.own_chip.borrow();
+    let without = chip.as_ref().is_some_and(|c| !c.has(interface));
+    without.then(|| (format!("{}.{name}", &key[4..]), interface))
+}
+
 /// The errors of the names the checks recorded.
 pub fn uses(
     sigs: &Sigs,
@@ -344,6 +361,11 @@ pub fn uses(
                     out.push(d);
                     continue;
                 }
+                if let Some((what, interface)) = of_its_chip(sigs, key, name) {
+                    let why = format!("the `Chip` of the package has no `hardware.{interface}`");
+                    out.push(error(target, &what, *at, &why));
+                    continue;
+                }
                 let grows = match name {
                     "group" => !crate::target::in_the_suite(),
                     name => name == "supervised",
@@ -391,6 +413,7 @@ fn owner(sigs: &Sigs, def: &Def) -> Option<usize> {
         Def::Const(c) => sigs.consts[*c].module,
         Def::Range(r) => sigs.ranges[r.0].module,
         Def::Template(t) => sigs.templates[*t].module,
+        Def::Alias(m, _) => *m,
         _ => return None,
     })
 }

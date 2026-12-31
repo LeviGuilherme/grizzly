@@ -1,0 +1,84 @@
+//! Raw pointers (`import std.pointer: Ptr;`, Chapter 30).
+//!
+//! A pointer is an address with a type, and no loan: the compiler does not
+//! follow what it reaches. To make one and to move it is safe. To read or to
+//! write through it is `unsafe`.
+
+import std.mem;
+
+/// The address of a value of type `T`, or of the first of many. It is never
+/// null: a pointer that may be missing is a `Ptr<T>?`, whose `none` is the
+/// null pointer of C.
+///
+/// `Ptr.to(&place)` gives the one of a variable, or of the start of an array
+/// or a slice, and `Ptr.to(place)` a `Ptr<const T>`, which only reads.
+pub struct Ptr<T> : Eq {
+    usize number;
+
+    /// A pointer to an address. Zero is the trap `contract`.
+    pub Self at(usize address) where address != 0 {
+        return { .number = address };
+    }
+
+    /// The address.
+    pub usize address(const ref Self pointer) {
+        return pointer.number;
+    }
+
+    /// A pointer `n` elements ahead.
+    pub Self offset(const ref Self pointer, usize n) {
+        return { .number = pointer.number + n * T.size };
+    }
+
+    /// The same address, as a pointer to a `U`.
+    pub Ptr<U> cast<U>(const ref Self pointer) {
+        return { .number = pointer.number };
+    }
+
+    /// The value there. Who calls it signs that the address has a `T`, and
+    /// that nothing else changes it now.
+    pub unsafe T read(const ref Self pointer) where T: Copy {
+        return mem.pointer_read(pointer.number);
+    }
+
+    /// Puts a value there. Who calls it signs that the address has the place
+    /// of a `T`, and that nothing else uses it now.
+    pub unsafe void write(const ref Self pointer, T value) where T: Copy {
+        mem.pointer_write(pointer.number, value);
+    }
+}
+
+/// `Ptr<const T>`: the address of a value that this pointer only reads.
+pub struct ConstPtr<T> : Eq {
+    usize number;
+
+    /// A pointer to an address. Zero is the trap `contract`.
+    pub Self at(usize address) where address != 0 {
+        return { .number = address };
+    }
+
+    /// The address.
+    pub usize address(const ref Self pointer) {
+        return pointer.number;
+    }
+
+    /// A pointer `n` elements ahead.
+    pub Self offset(const ref Self pointer, usize n) {
+        return { .number = pointer.number + n * T.size };
+    }
+
+    /// The same address, as a pointer to a `U`.
+    pub Ptr<U> cast<U>(const ref Self pointer) {
+        return { .number = pointer.number };
+    }
+
+    /// The value there. Who calls it signs that the address has a `T`, and
+    /// that nothing else changes it now.
+    pub unsafe T read(const ref Self pointer) where T: Copy {
+        return mem.pointer_read(pointer.number);
+    }
+}
+
+/// `void`, for a pointer to what C does not say.
+pub struct Void {
+}

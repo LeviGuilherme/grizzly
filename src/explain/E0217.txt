@@ -1,4 +1,4 @@
-E0217: A misplaced attribute, two fields with the same name in `@named`, or a test with parameters or a result that a test does not have
+E0217: An attribute out of place, two fields with the same name in `@named`, a test with parameters or a result that a test does not have, or an `@export` without a name or on a function that is not `pub`
 
 The Grizzly Language, Chapter 20, and Appendix C.
 

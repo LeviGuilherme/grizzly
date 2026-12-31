@@ -1,0 +1,12 @@
+// expect-error: E0201 @ 10
+import std.pointer: Ptr;
+
+void main() {
+    u32 value = 1;
+    Ptr<const u32> at = Ptr.to(value);
+    Ptr<u32> other = Ptr.to(&value);
+    at = other;
+    // The other way there is only `cast`.
+    other = at;
+    unsafe other.write(2);
+}

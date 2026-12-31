@@ -34,6 +34,17 @@
 #define GRZ_FN
 #endif
 
+/* The variables of the runtime, one of each in a program. A library has its
+ * own, which no other file sees: the program that takes it may take another
+ * library of Grizzly. */
+#if defined(GRZ_LIBRARY)
+#define GRZ_THERE static
+#define GRZ_HERE static
+#else
+#define GRZ_THERE extern
+#define GRZ_HERE
+#endif
+
 /* A function the standard library marked `@inline` is placed in every caller
  * (ADR-0061): a lookup in a map is a few instructions, and the call around it
  * cost as much. Only in the build of a release, where the functions are
@@ -66,6 +77,12 @@
 #include <stddef.h>
 #include <stdint.h>
 
+/* A value read and written through a raw pointer (Chapter 30): the bytes are
+ * copied, so what C keeps there may have any type of the same form. */
+#define GRZ_FROM(t, v, at) \
+    __builtin_memcpy(&(v), __builtin_assume_aligned((const void *)(uintptr_t)(at), _Alignof(t)), sizeof(t))
+#define GRZ_TO(t, at, v) \
+    __builtin_memcpy(__builtin_assume_aligned((void *)(uintptr_t)(at), _Alignof(t)), &(v), sizeof(t))
 /* A function whose variables pass the guard below a stack. The C compiler
  * touches each page of them in Linux and in Windows, so that the end of the
  * stack is found; in macOS it does not, and what calls the function does,
@@ -124,7 +141,7 @@ typedef int8_t grz_i8;
  * program receives cannot tell which ones fall in the same slot of a `Map`
  * (ADR-0044). Without a system, as on a board, they stay the ones written in
  * the program. */
-extern uint64_t grz_key[2];
+GRZ_THERE uint64_t grz_key[2];
 #define GRZ_KEY { UINT64_C(0x243F6A8885A308D3), UINT64_C(0x13198A2E03707345) }
 
 /* The product of two numbers, its high half folded into the low one. */
@@ -196,10 +213,10 @@ static uint64_t grz_hash_bytes(const void *p, size_t n) {
 #if defined(GRZ_ON_TRAP)
 /* The program has an `on_trap` (Chapter 12): the trap that was told goes to
  * it, and the end of the program is after it. */
-extern const char *grz_trap_kind, *grz_trap_file;
-extern int grz_trap_line;
+GRZ_THERE const char *grz_trap_kind, *grz_trap_file;
+GRZ_THERE int grz_trap_line;
 #define GRZ_TOLD(kind, file, line) ((void)(grz_trap_kind = (kind), grz_trap_file = (file), grz_trap_line = (line)))
-_Noreturn void grz_on_trap(void);
+GRZ_HERE _Noreturn void grz_on_trap(void);
 #define GRZ_TRAP_GOES_ON() grz_on_trap()
 #else
 #define GRZ_TRAP_GOES_ON() exit(101)
@@ -674,6 +691,12 @@ static inline void grz_sys_free(grz_sl_u8 block) {
     free(block.ptr);
 }
 #endif
+/* The bytes of a text of C, up to its zero. */
+static inline grz_sl_u8 grz_text_there(size_t at) {
+    grz_sl_u8 r = {(uint8_t *)(uintptr_t)at, 0};
+    while (r.ptr[r.len]) r.len++;
+    return r;
+}
 /* The bytes to skip from the start of `s` to an address that is a multiple
  * of `align`, a power of two: how `mem.Arena` aligns what it hands out. */
 static inline size_t grz_pad(grz_sl_u8 s, size_t align) {
@@ -711,7 +734,7 @@ static _Noreturn GRZ_COLD inline void grz_panic(grz_sl_u8 text, const char *file
 #if defined(GRZ_TASKS)
 static void grz_alone(void);
 #else
-extern struct grz_sink *grz_sink;
+GRZ_THERE struct grz_sink *grz_sink;
 static inline void grz_alone(void) { grz_sink = NULL; }
 #endif
 static _Noreturn GRZ_COLD void grz_panic(grz_sl_u8 text, const char *file, int line) {
@@ -1060,7 +1083,7 @@ static inline void grz_cut_check(const uint8_t *p, uint64_t at, uint64_t n, cons
 #if defined(GRZ_TASKS) && !defined(GRZ_BOARD)
 extern atomic_bool grz_out_pending;
 #elif !defined(GRZ_TASKS)
-extern bool grz_out_pending;
+GRZ_THERE bool grz_out_pending;
 #endif
 /* Where the writers write: standard output, or the bytes of a `Text` while
  * its `format` runs (Chapter 16). A text that would overflow is marked
@@ -1075,7 +1098,7 @@ typedef struct grz_sink {
     size_t need;
 } grz_sink_t;
 #if !defined(GRZ_TASKS)
-extern grz_sink_t *grz_sink;
+GRZ_THERE grz_sink_t *grz_sink;
 #endif
 /* The value of a decimal number that `std.text` has already checked
  * (Chapter 16), for `strtod` and `strtof`, which need the text to end with a
@@ -1182,12 +1205,12 @@ typedef struct grz_err_place {
 } grz_err_place;
 #define GRZ_ERR_RING 32
 #if !defined(GRZ_TASKS)
-extern grz_err_place grz_err_ring[GRZ_ERR_RING];
-extern unsigned grz_err_count;
+GRZ_THERE grz_err_place grz_err_ring[GRZ_ERR_RING];
+GRZ_THERE unsigned grz_err_count;
 #endif
 #endif
 #if !defined(GRZ_TASKS)
-extern grz_site_t grz_site;
+GRZ_THERE grz_site_t grz_site;
 /* What one `print` writes, between the two. */
 #define GRZ_LINE_BEGIN() ((void)0)
 #define GRZ_LINE_END() ((void)0)
@@ -1590,6 +1613,47 @@ static inline void grz_err_report(void) {
 static inline void grz_err_report(void) {}
 #endif
 
+/* A function that C calls (Chapter 30): its name in the object file, and who
+ * may enter it. What the program keeps is of one thread, so a second one that
+ * enters is the trap `contract`; a program with tasks asks its scheduler. */
+#if defined(GRZ_EXPORTS)
+#define GRZ_WORDS_OF(x) #x
+#define GRZ_WORDS(x) GRZ_WORDS_OF(x)
+/* What a library offers to the ones that load it. */
+#if defined(GRZ_LIBRARY) && defined(_WIN32)
+#define GRZ_OFFER __attribute__((used, dllexport))
+#else
+#define GRZ_OFFER __attribute__((used, visibility("default")))
+#endif
+/* The types of the pointers are the ones of C, by other names: the detector of
+ * a call through another type has nothing to say. */
+#if defined(__clang__)
+#define GRZ_AS_C __attribute__((no_sanitize("function")))
+#else
+#define GRZ_AS_C
+#endif
+#define GRZ_EXPORT(name) __asm__(GRZ_WORDS(__USER_LABEL_PREFIX__) name) GRZ_OFFER GRZ_AS_C
+#if defined(GRZ_BOARD)
+#define GRZ_ENTER(file, line) ((void)0)
+#define GRZ_LEAVE() ((void)0)
+#elif defined(GRZ_TASKS)
+#define GRZ_ENTER(file, line) grz_sched_called(1, file, line)
+#define GRZ_LEAVE() grz_sched_called(-1, NULL, 0)
+#else
+#include <stdatomic.h>
+GRZ_THERE _Atomic(const void *) grz_inside; /* the `grz_thread` of the one inside */
+GRZ_THERE _Thread_local char grz_thread;
+static inline const void *grz_enter(const char *file, int line) {
+    const void *was = atomic_load_explicit(&grz_inside, memory_order_acquire);
+    if (was == &grz_thread) return was;
+    was = NULL;
+    if (!atomic_compare_exchange_strong(&grz_inside, &was, (const void *)&grz_thread)) grz_trap("contract", file, line);
+    return NULL;
+}
+#define GRZ_ENTER(file, line) const void *grz_was = grz_enter(file, line)
+#define GRZ_LEAVE() atomic_store_explicit(&grz_inside, grz_was, memory_order_release)
+#endif
+#endif
 #if !defined(GRZ_BOARD)
 /* The Windows console (BUG-024). A console shows bytes in its own code page,
  * an old one such as 850 by default, so the UTF-8 of every Grizzly text came
@@ -1641,7 +1705,7 @@ typedef struct grz_console {
     wchar_t high;
     unsigned char bytes[4096];
 } grz_console_t;
-extern grz_console_t grz_console;
+GRZ_THERE grz_console_t grz_console;
 #define GRZ_CP_UTF8 65001u
 static void grz_console_restore(void) {
     if (grz_console.page != 0) SetConsoleOutputCP(grz_console.page);
@@ -1745,13 +1809,16 @@ static inline void grz_keep_heap(void) {}
  * of the C library's few KiB, so a program that reads a lot makes few read
  * calls; a read from a terminal or a pipe still returns what is there, so an
  * interactive program does not wait for the buffer to fill (IMP-017). */
-static void grz_start(void) {
+static __attribute__((unused)) void grz_start(void) {
     grz_draw_key();
     grz_keep_heap();
     static char in[1 << 16];
     setvbuf(stdin, in, _IOFBF, sizeof in);
 #if defined(GRZ_CONSOLE)
     grz_console_start();
+#endif
+#if defined(GRZ_EXPORTS) && !defined(GRZ_TASKS)
+    atomic_store(&grz_inside, (const void *)&grz_thread);
 #endif
 }
 /* The arguments of a `main` that takes them (Chapter 21): what was typed

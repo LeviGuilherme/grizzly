@@ -1,0 +1,8 @@
+[sign_length]
+text = "text"
+
+[sign_double]
+data = "slice(len)"
+
+[sign_name]
+return = "text, not_null"

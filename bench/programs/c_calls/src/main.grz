@@ -1,0 +1,14 @@
+// A function of C called many times, from a file of its own, so that nothing
+// of it is copied into the loop: what the call itself costs.
+import std.io;
+import c "part.h" as part;
+
+void main() {
+    u32 count = io.ask_u32("");
+    u32 state = 1;
+    for (i in 0..count) {
+        // SAFETY: it only calculates.
+        state = unsafe part.part_step(state, i);
+    }
+    io.println("{}", state);
+}

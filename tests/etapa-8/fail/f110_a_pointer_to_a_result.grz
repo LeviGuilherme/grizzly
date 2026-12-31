@@ -1,0 +1,11 @@
+// expect-error: E0201 @ 9
+import std.pointer: Ptr;
+
+u32 made() {
+    return 1;
+}
+
+void main() {
+    Ptr<const u32> at = Ptr.to(made());
+    _ = at.address();
+}

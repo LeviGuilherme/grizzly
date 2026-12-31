@@ -1,0 +1,11 @@
+// expect-error: E0801 @ 9
+// expect-error: E0801 @ 10
+import std.io;
+import std.pointer: Ptr;
+
+void main() {
+    u32 value = 1;
+    Ptr<u32> at = Ptr.to(&value);
+    io.println("{}", at.read());
+    at.write(2);
+}

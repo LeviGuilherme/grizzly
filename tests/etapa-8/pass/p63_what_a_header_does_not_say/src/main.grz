@@ -1,0 +1,45 @@
+// Rules 16 to 21: what a file beside the header says makes a function safe.
+import std.io;
+import std.pointer: Ptr;
+import c "box.h" as box: box_sum, box_open;
+
+void boxes() {
+    box.box_owned always = box.box_always();
+    switch (box_open("caixa", 10)) {
+        case some b {
+            i32 before = box.box_size(b);
+            box.box_grow(&b, 5);
+            i32 three = 3;
+            assert(unsafe box.box_raw(b, Ptr.to(three)) == 18);
+            io.println("{} {} {} {}", before, box.box_size(b), box.box_name(always), box.box_size(always));
+        }
+        case none {
+        }
+    }
+    assert(box_open("none", -1) is none);
+    box.box_owned? second = box_open("x", 1);
+    io.println("{}", unsafe box.box_live());
+}
+
+void main() {
+    const u8[] few = "123456789";
+    io.println("{} {}", box_sum(0, few), box_sum(0, "123456789"));
+    i32[3] numbers = { 1, 2, 3 };
+    box.box_double(&numbers);
+    io.println("{} {} {}", numbers[0], numbers[1], numbers[2]);
+    u8[3] bytes = {};
+    io.println("{} {}", box.box_dot(numbers, numbers), box.box_bytes(bytes));
+    boxes();
+    io.println("{}", unsafe box.box_live());
+    if (box.box_last(1) is some text) {
+        io.println("{} {}", text, box.box_last(0) is none);
+    }
+    box.box_at at = { .x = 2, .y = 3 };
+    box.box_move(&at, 3);
+    io.println("{} {} {}", at.x, at.y, box.box_side(at));
+    {
+        box.char_owned text = box.box_text(1);
+        io.println("{} {}", unsafe text.pointer().read(), box.box_plain(0));
+    }
+    io.println("{}", unsafe box.box_live());
+}

@@ -209,7 +209,7 @@ def count_checks(code: str) -> dict[str, int]:
 def checks_left(tools: dict[str, list[str]], programs: list[Path]) -> dict[str, dict[str, int]]:
     found = {}
     for program in programs:
-        src = program if (program / "main.grz").exists() else program / f"{program.name}.grz"
+        src = run.sources(program, run.Version("grizzly", "grz"))[0]
         out = subprocess.run(tools["grizzly"] + ["emit-c", str(src)], capture_output=True, text=True, check=True)
         found[program.name] = count_checks(program_code(out.stdout))
     return found

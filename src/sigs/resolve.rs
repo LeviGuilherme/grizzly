@@ -40,9 +40,51 @@ pub fn resolve_held_type(
     }
 }
 
+/// The type that a module gives another name.
+fn aliased(sigs: &Sigs, module: usize, name: &str, diags: &mut Diags) -> Ty {
+    match sigs.alias(module, name) {
+        Some((m, te)) => resolve_reached(sigs, m, None, &Env::default(), te, false, diags),
+        None => Ty::Error,
+    }
+}
+
 /// Resolves a written type in the context of a module. `self_ty` is the
-/// struct whose body the type is written in, which `Self` names.
+/// struct whose body the type is written in, which `Self` names. A type whose
+/// fields the header of C does not have is `E0805`: no value of it is here.
 pub fn resolve_type(
+    sigs: &Sigs,
+    module: usize,
+    self_ty: Option<&Ty>,
+    env: &Env,
+    te: &TypeExpr,
+    allow_void: bool,
+    diags: &mut Diags,
+) -> Ty {
+    let t = resolve_reached(sigs, module, self_ty, env, te, allow_void, diags);
+    let written = match &te.kind {
+        // The type that a template received.
+        TypeKind::Named(None, n) => env.get(n).is_none(),
+        TypeKind::Named(..) => true,
+        _ => false,
+    };
+    if !written || !sigs.is_blind(&t) {
+        return t;
+    }
+    let name = sigs.type_name(&t);
+    diags.push(
+        Diagnostic::new(
+            "E0805",
+            te.span,
+            format!("`{name}` exists only behind a pointer"),
+        )
+        .label("the header of C does not say what is in it")
+        .help(format!("write `Ptr<{name}>`")),
+    );
+    Ty::Error
+}
+
+/// The same, for what a `Ptr` reaches.
+fn resolve_reached(
     sigs: &Sigs,
     module: usize,
     self_ty: Option<&Ty>,
@@ -143,7 +185,20 @@ pub fn resolve_type(
             Ty::Slice(Box::new(t), View::Mut)
         }
         TypeKind::Const(inner) => {
-            resolve_type(sigs, module, self_ty, env, inner, allow_void, diags).read_only()
+            let t = resolve_type(sigs, module, self_ty, env, inner, allow_void, diags);
+            if let Ty::Slice(..) | Ty::Opt(_) | Ty::Res(..) | Ty::Fn(_) | Ty::Error = t {
+                return t.read_only();
+            }
+            diags.push(
+                Diagnostic::new(
+                    "E0002",
+                    te.span,
+                    "`const` before a type that is not a slice",
+                )
+                .label("only a slice is read only by its type, as in `const u8[]`")
+                .help("`Ptr<const T>` is a pointer that only reads"),
+            );
+            Ty::Error
         }
         TypeKind::Opt(inner) => {
             let t = resolve_type(sigs, module, self_ty, env, inner, false, diags);
@@ -286,6 +341,7 @@ pub fn resolve_type(
                 Some(ItemRef::Struct(s)) => Ty::Struct(s),
                 Some(ItemRef::Enum(e)) => Ty::Enum(e),
                 Some(ItemRef::Range(r)) => Ty::Ranged(r),
+                _ if sigs.alias(module, name).is_some() => aliased(sigs, module, name, diags),
                 _ => {
                     diags.push(
                         Diagnostic::new("E0103", te.span, format!("unknown type `{name}`"))
@@ -361,12 +417,11 @@ pub fn resolve_type(
                     }
                     Ty::Ranged(r)
                 }
+                _ if sigs.alias(other, name).is_some() => aliased(sigs, other, name, diags),
                 _ => {
-                    diags.push(Diagnostic::new(
-                        "E0103",
-                        te.span,
-                        format!("unknown type `{m}.{name}`"),
-                    ));
+                    diags.push(sigs.refusal(other, name, te.span).unwrap_or_else(|| {
+                        Diagnostic::new("E0103", te.span, format!("unknown type `{m}.{name}`"))
+                    }));
                     Ty::Error
                 }
             }
@@ -702,16 +757,7 @@ pub(super) fn resolve_generic(
         );
         return Ty::Error;
     };
-    let tinfo = &sigs.templates[t];
-    if tinfo.kind != TemplKind::Struct {
-        diags.error(
-            "E0103",
-            te.span,
-            format!("`{name}` is a function, not a type"),
-        );
-        return Ty::Error;
-    }
-    if m.is_some() && !tinfo.is_pub {
+    if m.is_some() && sigs.templates[t].kind == TemplKind::Struct && !sigs.templates[t].is_pub {
         diags.push(
             Diagnostic::new(
                 "E0302",
@@ -721,11 +767,51 @@ pub(super) fn resolve_generic(
             .help("mark it `pub` to use it here"),
         );
     }
+    resolve_instance(sigs, (module, self_ty, env), t, (args, te.span), diags)
+}
+
+/// The type that the template `t` makes of the arguments written at `at`.
+pub fn resolve_instance(
+    sigs: &Sigs,
+    (module, self_ty, env): (usize, Option<&Ty>, &Env),
+    t: usize,
+    (args, at): (&[TypeExpr], Span),
+    diags: &mut Diags,
+) -> Ty {
+    // `Ptr<const T>` is a type of its own, and `Ptr<void>` one that nobody
+    // reads (Chapter 30).
+    let mut t = t;
+    let mut own: Vec<TypeExpr> = Vec::new();
+    if let (Some(_), [a]) = (sigs.pointer_template(t), args) {
+        let mut a = a.clone();
+        if let TypeKind::Const(inner) = a.kind {
+            t = sigs.pointer_to(false).unwrap_or(t);
+            a = *inner;
+        }
+        if matches!(a.kind, TypeKind::Void) {
+            let m = sigs.templates[t].module;
+            let Some(ItemRef::Struct(s)) = sigs.lookup(m, "Void") else {
+                return Ty::Error;
+            };
+            let known = sigs.instance(t, &[GenArg::Ty(Ty::Struct(s))], at);
+            return known
+                .and_then(|i| sigs.instances[i].sid)
+                .map_or(Ty::Error, Ty::Struct);
+        }
+        own.push(a);
+    }
+    let args = if own.is_empty() { args } else { &own };
+    let tinfo = &sigs.templates[t];
+    let name = plain_name(&tinfo.name);
+    if tinfo.kind != TemplKind::Struct {
+        diags.error("E0103", at, format!("`{name}` is a function, not a type"));
+        return Ty::Error;
+    }
     if args.len() != tinfo.params.len() {
         diags.push(
             Diagnostic::new(
                 "E0205",
-                te.span,
+                at,
                 format!(
                     "`{name}` takes {} argument(s), and {} are written",
                     tinfo.params.len(),
@@ -802,7 +888,13 @@ pub(super) fn resolve_generic(
                     );
                     return Ty::Error;
                 }
-                let ty = resolve_type(sigs, module, self_ty, env, a, false, diags);
+                let reached = sigs.pointer_template(t).is_some();
+                let resolve = if reached {
+                    resolve_reached
+                } else {
+                    resolve_type
+                };
+                let ty = resolve(sigs, module, self_ty, env, a, false, diags);
                 if ty.is_error() {
                     return Ty::Error;
                 }
@@ -810,7 +902,7 @@ pub(super) fn resolve_generic(
             }
         }
     }
-    if !conds_hold(sigs, t, &out, te.span, diags) {
+    if !conds_hold(sigs, t, &out, at, diags) {
         return Ty::Error;
     }
     if let (true, Some(GenArg::Ty(ty))) = (tinfo.kept, out.first()) {
@@ -830,11 +922,12 @@ pub(super) fn resolve_generic(
     // Each type must be what its parameter is bound by (E0702).
     for (i, a) in out.iter().enumerate() {
         let GenArg::Ty(ty) = a else { continue };
-        let at = args.get(i).map_or(te.span, |x| x.span);
+        let at = args.get(i).map_or(at, |x| x.span);
         if let Some(d) = sigs
             .linear_arg(ty, at)
             .or_else(|| sigs.atomic_arg(t, ty, at))
             .or_else(|| sigs.register_arg(t, ty, at))
+            .or_else(|| sigs.pointer_arg(t, ty, at))
         {
             diags.push(d);
             return Ty::Error;
@@ -845,7 +938,7 @@ pub(super) fn resolve_generic(
                 return Ty::Error;
             };
             if !sigs.implements(ty, need, env) {
-                let at = args.get(i).map_or(te.span, |x| x.span);
+                let at = args.get(i).map_or(at, |x| x.span);
                 let (tn, iname) = (sigs.type_name(ty), sigs.iface_name(need));
                 diags.push(
                     Diagnostic::new("E0702", at, format!("`{tn}` is not a `{iname}`"))
@@ -865,12 +958,12 @@ pub(super) fn resolve_generic(
             continue;
         };
         let found: Vec<Option<GenArg>> = out.iter().cloned().map(Some).collect();
-        let Some(want) = sigs.subst(&Ty::Fn(Box::new(f.clone())), t, &found, te.span) else {
+        let Some(want) = sigs.subst(&Ty::Fn(Box::new(f.clone())), t, &found, at) else {
             return Ty::Error;
         };
         let fits = matches!(&want, Ty::Fn(w) if sigs.callable(ty) == Some(w));
         if !fits {
-            let at = args.get(i).map_or(te.span, |x| x.span);
+            let at = args.get(i).map_or(at, |x| x.span);
             let (tn, wn) = (sigs.type_name(ty), sigs.type_name(&want));
             diags.push(
                 Diagnostic::new("E0702", at, format!("`{tn}` is not a `{wn}`"))
@@ -883,7 +976,7 @@ pub(super) fn resolve_generic(
             return Ty::Error;
         }
     }
-    match sigs.instance(t, &out, te.span) {
+    match sigs.instance(t, &out, at) {
         Some(i) => match sigs.instances[i].sid {
             Some(sid) => Ty::Struct(sid),
             None => Ty::Error,

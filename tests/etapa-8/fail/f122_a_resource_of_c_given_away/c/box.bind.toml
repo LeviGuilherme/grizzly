@@ -1,0 +1,48 @@
+# What the header does not say.
+
+[box_sum]
+data = "slice(len)"
+
+[box_double]
+numbers = "slice(len)"
+
+[box_dot]
+a = "slice(n)"
+b = "slice(n)"
+
+[box_bytes]
+data = "slice(len)"
+
+[box_open]
+name = "text"
+return = "owned(box_close)"
+
+[box_always]
+return = "owned(box_close), not_null"
+
+[box_size]
+b = "not_null"
+
+[box_grow]
+b = "not_null"
+
+[box_name]
+b = "not_null"
+return = "text, not_null"
+
+[box_last]
+return = "text"
+
+[box_move]
+at = "not_null"
+
+[box_side]
+at = "not_null"
+
+[box_text]
+return = "owned(box_free), not_null"
+
+[box_plain]
+
+[box_raw]
+b = "not_null"

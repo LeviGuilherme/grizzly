@@ -38,6 +38,9 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0078](docs/adr/0078-a-package-describes-a-chip-and-the-library-asks-it-for-a-few.md) | A package describes a chip, and the library asks it for a few functions | accepted | v0.8.0 | 2026-12-31 |
+| [ADR-0077](docs/adr/0077-a-package-becomes-a-library-for-c-that-one-thread-uses-at-a-t.md) | A package becomes a library for C that one thread uses at a time | accepted | v0.8.0 | 2026-12-31 |
+| [ADR-0076](docs/adr/0076-a-header-of-c-is-read-by-clang-and-a-file-beside-it-says-the.md) | A header of C is read by Clang, and a file beside it says the rest | accepted | v0.8.0 | 2026-12-31 |
 | [ADR-0075](docs/adr/0075-the-book-has-parts-with-a-page-each-and-a-page-says-where-th.md) | The book has parts with a page each, and a page says where the reader is | accepted | v0.8.0 | 2026-12-30 |
 | [ADR-0074](docs/adr/0074-a-function-of-the-main-module-runs-after-the-message-of-a-tr.md) | A function of the main module runs after the message of a trap, and never returns | accepted | v0.8.0 | 2026-12-30 |
 | [ADR-0073](docs/adr/0073-the-form-of-a-struct-is-written-and-memory-given-to-the-hard.md) | The form of a struct is written, and memory given to the hardware is a loan | accepted | v0.8.0 | 2026-12-30 |

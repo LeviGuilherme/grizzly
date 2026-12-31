@@ -1,0 +1,10 @@
+// expect-error: E0602 @ 5
+import std.pointer: Ptr;
+
+u32 value(Ptr<u32>? at) {
+    return unsafe at.read();
+}
+
+void main() {
+    _ = value(none);
+}

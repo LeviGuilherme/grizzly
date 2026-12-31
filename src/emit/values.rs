@@ -320,7 +320,7 @@ pub(super) fn const_init(sigs: &Sigs, ty: &Ty, v: &ConstVal) -> String {
 
 /// The initializer of `{}` for a type with an enum whose first variant is not
 /// zero. `None` when every byte is zero.
-fn zero_const(sigs: &Sigs, ty: &Ty) -> Option<String> {
+pub(super) fn zero_const(sigs: &Sigs, ty: &Ty) -> Option<String> {
     match ty {
         Ty::Enum(e) => {
             let info = &sigs.enums[e.0];

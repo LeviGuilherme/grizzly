@@ -211,7 +211,7 @@ pub struct Pool {
         if (cap < 4) {
             cap = 4;
         }
-        if (cap > 0x1_0000_0000) {
+        if (u64(cap) > 0x1_0000_0000) {
             return PoolError.OutOfMemory;
         }
         if (cap > all.hid_values.len()) {

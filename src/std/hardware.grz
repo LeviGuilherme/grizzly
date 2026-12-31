@@ -112,3 +112,43 @@ pub ref struct Loan : Linear {
 pub unsafe Loan lend(ref u8[] buffer, ref dyn Transfer transfer) {
     return { .buffer = buffer, .transfer = &transfer };
 }
+
+/// What every program needs of a chip that a package describes. The `lib.grz`
+/// of the package has a `pub struct Chip` with it, and the library keeps one
+/// value of the struct, which starts with every field at zero.
+pub interface Chip {
+    /// Writes the bytes of a message where the person reads them.
+    void write(ref Self chip, const u8[] bytes);
+    /// The end of the program: 101 after a trap. The chip stops when it
+    /// returns.
+    void end(ref Self chip, u8 code);
+}
+
+/// What the tasks and the waits need of the chip. The library calls these
+/// functions with the interrupts off.
+pub interface Scheduler {
+    /// How many nanoseconds passed, from any instant. It never goes back.
+    u64 now(ref Self chip);
+    /// Asks for an interrupt at an instant of `now`, or at once when it has
+    /// passed. It takes the place of the one asked before. An interrupt that
+    /// comes too soon does no harm: the library asks again.
+    void alarm(ref Self chip, u64 instant);
+    /// Waits until an interrupt has something to do.
+    void rest(ref Self chip);
+    /// Prepares the memory of a new task so that the return of an interrupt
+    /// that goes on with it begins the function at the address `start`. The
+    /// answer is the address of its stack, the one `grz_interrupt` gives back.
+    usize stack(ref Self chip, ref u8[] memory, usize start);
+    /// Asks for an interrupt as soon as they are on, where another task takes
+    /// the processor.
+    void turn(ref Self chip);
+}
+
+/// What the handlers need of the chip.
+pub interface Interrupts {
+    /// Lets an interrupt come, with the number it has in the `Irq` of the
+    /// package.
+    void listen(ref Self chip, u8 number);
+    /// Stops it from coming.
+    void mute(ref Self chip, u8 number);
+}

@@ -1,0 +1,30 @@
+// The stack of C that calls through a pointer is the one of the deepest
+// function that the program gives to C, or that C keeps the address of.
+// target: esp32s3, atmega328p
+import std.pointer: Ptr;
+import c "back.h" as back;
+
+void main() {
+    i32 calls = 0;
+    assert(unsafe back.back_run(add, 10, Ptr.to(&calls).cast<void>()) == 45);
+    assert(calls == 10);
+    back.back_hooks hooks = { .step = hundred };
+    assert(unsafe back.back_hooked(Ptr.to(hooks)) == 107);
+    hooks.step = none;
+    assert(unsafe back.back_hooked(Ptr.to(hooks)) == -1);
+    assert(unsafe back.back_table(1) == 3);
+    assert(unsafe back.back_table(0) == 102);
+}
+
+@export("app_add")
+pub i32 add(i32 n, Ptr<void> calls) {
+    Ptr<i32> count = calls.cast<i32>();
+    unsafe count.write(unsafe count.read() + 1);
+    return n;
+}
+
+@export("app_hundred")
+pub i32 hundred(i32 n, Ptr<void>? arg) {
+    assert(arg is none);
+    return n + 100;
+}

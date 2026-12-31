@@ -1,0 +1,10 @@
+// expect-trap: contract @ 9
+import c "box.h" as box: box_owned, box_always;
+
+void main() {
+    box_owned a = box_always();
+    box_owned b = box_always();
+    box_owned c = box_always();
+    box_owned d = box_always();
+    box_owned e = box_always();
+}

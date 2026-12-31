@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 869c5305d3c85a26967cb5524a06ff74252fa373e39e1288553ae2f0c9f03005
-content-sha256: 823c10eaf05dd28cb837cd541eb7444a2688dee94fd7d36a0ae7233a248a8d4b
+sources-sha256: 4f40a71c4c27934788a2fdabb4609a6e1872497a983754a6053ee46637273b3f
+content-sha256: 50ec48fa6dc74e37dab27508e06cacfd1da953bc58956e63421bb056aa0af1f1
 -->
 # grizzly Constitution
 
@@ -245,6 +245,9 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0073: The form of a struct is written, and memory given to the hardware is a loan (`docs/adr/0073-the-form-of-a-struct-is-written-and-memory-given-to-the-hard.md`)
 - ADR-0074: A function of the main module runs after the message of a trap, and never returns (`docs/adr/0074-a-function-of-the-main-module-runs-after-the-message-of-a-tr.md`)
 - ADR-0075: The book has parts with a page each, and a page says where the reader is (`docs/adr/0075-the-book-has-parts-with-a-page-each-and-a-page-says-where-th.md`)
+- ADR-0076: A header of C is read by Clang, and a file beside it says the rest (`docs/adr/0076-a-header-of-c-is-read-by-clang-and-a-file-beside-it-says-the.md`)
+- ADR-0077: A package becomes a library for C that one thread uses at a time (`docs/adr/0077-a-package-becomes-a-library-for-c-that-one-thread-uses-at-a-t.md`)
+- ADR-0078: A package describes a chip, and the library asks it for a few functions (`docs/adr/0078-a-package-describes-a-chip-and-the-library-asks-it-for-a-few.md`)
 
 ## Governance
 
@@ -252,4 +255,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.45.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-31
+**Version**: 1.46.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-31

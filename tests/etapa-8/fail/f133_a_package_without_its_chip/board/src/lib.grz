@@ -1,0 +1,5 @@
+//! The struct is there, and is not a `hardware.Chip`.
+
+pub struct Chip {
+    u8 number;
+}

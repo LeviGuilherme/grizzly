@@ -123,6 +123,7 @@ pub fn attributes() -> Vec<Item> {
         ("align", "@align(n)"),
         ("named", "@named(\"text\")"),
         ("skip", "@skip"),
+        ("export", "@export(\"name\")"),
     ];
     all.iter()
         .map(|(n, d)| item(*n, kind::KEYWORD, *d))
@@ -732,6 +733,7 @@ fn declared(sigs: &Sigs, m: usize, only_pub: bool) -> Vec<Item> {
         .filter(|(name, i)| !name.contains('.') && (!only_pub || sigs.item_is_pub(**i)))
         .map(|(name, i)| of_item(sigs, name, *i))
         .collect();
+    list.extend(sigs.modules[m].aliases.keys().map(|n| other_name(n)));
     // A type with two forms, as `List`, is one name.
     list.sort_by(|a, b| a.label.cmp(&b.label));
     list.dedup_by(|a, b| a.label == b.label);
@@ -782,9 +784,23 @@ pub fn of_file(sigs: &Sigs, m: usize) -> Vec<Item> {
     for (name, other) in &sigs.modules[m].named {
         if let Some(i) = sigs.modules[*other].items.get(name) {
             list.push(of_item(sigs, name, *i));
+        } else if sigs.modules[*other].aliases.contains_key(name) {
+            list.push(other_name(name));
         }
     }
     list
+}
+
+/// `c.int`, another name of a type.
+fn other_name(name: &str) -> Item {
+    item(name, kind::STRUCT, format!("type {name}"))
+}
+
+/// What goes after `Ptr.`, whose type the call says (Chapter 30).
+pub fn of_pointer() -> Vec<Item> {
+    let all = [("to", "to(&place)"), ("at", "at(usize address)")];
+    let all = all.iter().map(|(n, d)| item(*n, kind::FUNCTION, *d));
+    all.collect()
 }
 
 /// What closes the brackets still open on the line of the cursor, the word

@@ -1,0 +1,6 @@
+// expect-error: E0805 @ 2
+import c "odd.h" as odd;
+
+void main() {
+    unsafe odd.f();
+}

@@ -14,7 +14,7 @@ use std::time::{Duration, Instant};
 use super::image::Elf;
 use super::{for_the_board, tools};
 use crate::emit::{is_small, KINDS, TRAPS};
-use crate::target::Target;
+use crate::target::{Described, Target};
 
 /// How a program ended.
 pub enum End {
@@ -26,9 +26,38 @@ pub enum End {
 /// What the ROM of the ESP32-S3 writes ends at the line with this start.
 const ROM_ENDS: &[u8] = b"entry 0x";
 
+/// A chip that a package describes: the program of its `run` has the place of
+/// an emulator, and says how the program ended.
+fn by_the_package(d: &Described, elf: &Path, port: Option<&str>) -> Result<End, String> {
+    if port.is_some() {
+        return Err(format!(
+            "`--port` is for a board that comes with `grizzly`: what runs a program for `{}` is of its package",
+            d.name
+        ));
+    }
+    let Some(run) = &d.run else {
+        return Err(format!(
+            "the package of the target `{}` has no `run`, which is what runs a program",
+            d.name
+        ));
+    };
+    // Windows runs a file by the end of its name.
+    let beside = ["exe", "cmd", "bat"].map(|end| run.with_extension(end));
+    let named = beside.iter().find(|p| cfg!(windows) && p.is_file());
+    let run = named.unwrap_or(run);
+    let status = Command::new(run)
+        .arg(elf)
+        .status()
+        .map_err(|e| format!("could not run `{}`: {e}", run.display()))?;
+    Ok(End::Code(status.code().unwrap_or(1)))
+}
+
 /// Runs the program at `elf` until it ends. `dir` is a folder for the files
 /// of the way, and `port` the serial port of a board.
 pub fn run(target: Target, elf: &Path, dir: &Path, port: Option<&str>) -> Result<End, String> {
+    if let Target::Described(d) = target {
+        return by_the_package(d, elf, port);
+    }
     if let Some(port) = port {
         return on_the_board(target, elf, dir, port);
     }

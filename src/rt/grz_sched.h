@@ -153,6 +153,13 @@ bool grz_group_failed(grz_group_t *g, grz_failure_t *out, const char *file, int 
 void grz_group_stop(grz_group_t *g);
 void grz_group_join(grz_group_t *g, const char *file, int line);
 
+#if defined(GRZ_EXPORTS) && !defined(GRZ_BOARD)
+/* C enters and leaves a function of the program (`n` is 1 and -1): on a
+ * thread that runs its tasks, or it is the trap `contract`. A trap there ends
+ * the program, since C is in the middle of its own call. */
+void grz_sched_called(int n, const char *file, int line);
+#endif
+
 /* The task that is running. */
 bool grz_sched_stopping(void);
 void grz_sched_yield(void);

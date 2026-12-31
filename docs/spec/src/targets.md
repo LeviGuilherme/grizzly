@@ -1,6 +1,6 @@
 # Targets
 
-A **target** is what a program is compiled for: the computer (`host`), or a chip with no operating system, `esp32s3` or `atmega328p` (the chip of the Arduino Uno). A **board** here is either of the two chips.
+A **target** is what a program is compiled for: the computer (`host`), or a chip with no operating system, `esp32s3` or `atmega328p` (the chip of the Arduino Uno). A **board** here is either of the two chips. A package may describe [another chip](chips.md).
 
 r[target.name]
 The target is the one of `--target`, or `target` or the first of `targets` in the project file, or `host`. A project file shall name only targets that exist, and have `target` or `targets` and not both (`E0306`).
@@ -20,7 +20,7 @@ r[target.list.check]
 
 r[target.modules]
 A program for a board shall not use `std.io`, `std.fs`, `std.process` or `mem.heap`, and a program for the computer shall not use `std.hardware` (`E0305`). An `import` alone is not a use, and neither is the name `io.Writer`.
-@ 29, 31: etapa-8/fail/f01 etapa-8/fail/f02 etapa-8/fail/f03
+@ 29, 31: etapa-8/fail/f01 etapa-8/fail/f02 etapa-8/fail/f03 etapa-8/fail/f137
 
 r[target.modules.chip]
 Each chip has a module with the name of its target, `esp32s3` or `atmega328p`, that comes with `grizzly`: its interrupts in `Irq`, its pins in `Gpio`, its `Watchdog` and the address of each. It shall be used only in a program for that target (`E0305`), and neither a module nor a package of the program shall have that name (`E0102`).

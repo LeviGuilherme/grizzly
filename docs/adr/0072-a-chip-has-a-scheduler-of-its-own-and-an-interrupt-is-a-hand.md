@@ -8,7 +8,7 @@ subsystems: [runtime, targets, compiler]
 supersedes: []
 superseded_by: []
 amends: [66]
-amended_by: []
+amended_by: [78]
 ---
 
 # ADR-0072: A chip has a scheduler of its own, and an interrupt is a handler given to a group

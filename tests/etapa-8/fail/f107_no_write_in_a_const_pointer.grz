@@ -1,0 +1,8 @@
+// expect-error: E0207 @ 7
+import std.pointer: Ptr;
+
+void main() {
+    u32 value = 1;
+    Ptr<const u32> at = Ptr.to(value);
+    unsafe at.write(2);
+}

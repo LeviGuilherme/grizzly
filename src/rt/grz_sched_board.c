@@ -153,6 +153,23 @@ static void *grz_next(void) {
     return t->sp;
 }
 
+#if defined(GRZ_DESCRIBED)
+/* The task that calls this is in the queue already, or waits, or ended. The
+ * processor is free, and the next interrupt gives it to the first of the
+ * queue: one that is asked for now when somebody is there. It goes on here
+ * when this task runs again. */
+static void grz_pass(void) {
+    grz_sched_t *me = grz_task;
+    if (!grz_queue && !grz_times && !grz_listens(NULL)) grz_deadlock();
+    grz_idle = true;
+    if (grz_queue) grz_its_turn();
+    do {
+        if (!grz_queue) grz_its_rest();
+        grz_chip_on();
+        (void)grz_off();
+    } while (grz_idle || grz_task != me);
+}
+#else
 /* Runs the first of the queue. The task that calls this is in the queue
  * already, or waits, or ended. With nobody ready the processor sleeps, on the
  * stack of this task and below the place where it goes on from: the interrupt
@@ -168,6 +185,7 @@ static void grz_pass(void) {
     void *to = grz_next();
     if (grz_task != me) grz_switch(&me->sp, to);
 }
+#endif
 
 /* The end of a part with the interrupts off: a task of a higher priority that
  * became ready runs now, unless who called had them off too. */
@@ -295,6 +313,22 @@ static void grz_slice_pass(void) {
     grz_urgent = true;
 }
 
+#if defined(GRZ_DESCRIBED)
+/* The end of every interrupt, still with the others off: the stack to go on
+ * with, where `stack` is the one of the task that runs. */
+static void *grz_change(void *stack) {
+    if (grz_idle ? !grz_queue : !grz_urgent) return stack;
+    if (!grz_idle) {
+#if defined(GRZ_SUITE)
+        if (((grz_own_t *)grz_task->own)->printing > 0) return stack;
+#endif
+        grz_enqueue(grz_task);
+    }
+    grz_idle = false;
+    grz_task->sp = stack;
+    return grz_next();
+}
+#else
 /* The end of every interrupt, still with the others off. */
 static void grz_interrupted(void) {
     if (grz_idle) {
@@ -310,6 +344,7 @@ static void grz_interrupted(void) {
     grz_enqueue(grz_task);
     grz_pass();
 }
+#endif
 #else
 static inline void grz_slice_pass(void) {}
 static inline void grz_interrupted(void) { grz_chip_rested(*(volatile bool *)&grz_first.waits); }
@@ -388,7 +423,12 @@ typedef struct grz_part {
     struct grz_part *next;
     size_t size;
 } grz_part_t;
-static unsigned char grz_heap[sizeof(size_t) == 2 ? 512 : 160 << 10] __attribute__((aligned(16)));
+/* A chip that a package describes may say how much it has. */
+#if !defined(GRZ_SUITE_HEAP)
+#define GRZ_SUITE_HEAP (sizeof(size_t) == 2 ? 512 : 160 << 10)
+#define GRZ_SUITE_ROOM (sizeof(size_t) == 2 ? 128 : 16384)
+#endif
+static unsigned char grz_heap[GRZ_SUITE_HEAP] __attribute__((aligned(16)));
 static size_t grz_heap_used;
 static grz_part_t *grz_heap_free;
 static void *grz_suite_take(const void *self, const void *table, size_t size) {
@@ -440,7 +480,7 @@ GRZ_SCHED void grz_group_go(grz_group_t *g, void (*run)(void *), const void *env
                             int priority, const char *name, size_t room, grz_place_t at) {
     (void)align; /* never more than the one of a stack */
 #if defined(GRZ_SUITE)
-    if (room == 0) room = sizeof(size_t) == 2 ? 128 : 16384;
+    if (room == 0) room = GRZ_SUITE_ROOM;
 #endif
     room = GRZ_UP(room);
     size_t own = room + GRZ_UP(sizeof(grz_sched_t)), all = own + GRZ_UP(sizeof(grz_own_t)) + size;

@@ -218,9 +218,48 @@ pub fn resolve(
     };
     r.dependencies(0)?;
     let mut graph = r.graph;
+    name_targets(&mut graph, diags);
     choose_options(&mut graph, sources, diags);
     graph.files = sources.clone();
     Ok(graph)
+}
+
+/// The targets that are dependencies: the chips that they describe.
+fn name_targets(graph: &mut Graph, diags: &mut Diags) {
+    for k in 0..graph.packages.len() {
+        let named = match &mut graph.packages[k].project {
+            Some(p) => std::mem::take(&mut p.named),
+            None => continue,
+        };
+        for (place, name, span) in named {
+            let module = project::module_name(&name);
+            let deps = &graph.packages[k].deps;
+            // One that was not found has its own error.
+            let Some((_, d)) = deps.iter().find(|(n, _)| *n == module) else {
+                continue;
+            };
+            let chip = graph.packages[*d].project.as_ref().and_then(|p| p.chip);
+            let Some((chip, _)) = chip else {
+                diags.push(
+                    project::no_target(&name, span).label("no `[target]` in its grizzly.toml"),
+                );
+                continue;
+            };
+            let Some(p) = &mut graph.packages[k].project else {
+                continue;
+            };
+            match place {
+                Some(at) => p.targets.insert(at.min(p.targets.len()), chip),
+                None => p.target = chip,
+            }
+            if let Some(first) = p.targets.first() {
+                p.target = *first;
+            }
+        }
+    }
+    if let Some(p) = &graph.packages[0].project {
+        graph.target = p.target;
+    }
 }
 
 /// `E0904`: a name that is not of an option of the package.
@@ -306,11 +345,38 @@ fn choose_options(graph: &mut Graph, sources: &SourceMap, diags: &mut Diags) {
 }
 
 impl Graph {
+    /// The target with a name: one of the compiler's, or a package that
+    /// describes a chip, this one or a dependency of its own.
+    pub fn target_named(&self, name: &str) -> Option<Target> {
+        let module = project::module_name(name);
+        let root = &self.packages[0];
+        let deps = root.deps.iter().filter(|(n, _)| *n == module);
+        let own = (root.name == name).then_some(root);
+        let all = own.into_iter().chain(deps.map(|(_, d)| &self.packages[*d]));
+        let chips = all.filter_map(|p| p.project.as_ref()?.chip);
+        Target::from_name(name).or_else(|| chips.map(|(t, _)| t).next())
+    }
+
+    /// The package that describes the target, and where it does.
+    pub fn describes(&self) -> Option<(usize, Span)> {
+        self.target.described()?;
+        let mut all = self.packages.iter().enumerate();
+        all.find_map(|(k, p)| {
+            let (t, at) = p.project.as_ref()?.chip?;
+            (t == self.target).then_some((k, at))
+        })
+    }
+
     /// `E0307` for each dependency that lists its targets without the one of
     /// the program (Chapter 31).
     pub fn check_targets(&self, diags: &mut Diags) {
         for p in &self.packages[1..] {
-            let targets = p.project.as_ref().map_or(&[][..], |p| &p.targets);
+            let mut targets = p.project.as_ref().map_or(&[][..], |p| &p.targets);
+            // What describes a chip is made for it.
+            let own = p.project.as_ref().and_then(|p| p.chip).map(|(t, _)| t);
+            if targets.is_empty() {
+                targets = own.as_slice();
+            }
             let Some(asked) = p.asked.filter(|_| !targets.is_empty()) else {
                 continue;
             };

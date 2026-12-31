@@ -16,14 +16,16 @@ const PHASES: &[(&str, &[&str])] = &[
     ("packages", &["toml", "project", "git", "deps"]),
     (
         "reading",
-        &["lexer", "parser", "ast", "pools", "modules", "fmt", "docs"],
+        &[
+            "lexer", "parser", "ast", "pools", "cheader", "modules", "fmt", "docs",
+        ],
     ),
     ("signatures", &["sigs", "ifaces", "cursor", "uses"]),
     (
         "bodies",
         &[
             "tast", "absent", "chain", "evaluate", "check", "patterns", "temps", "changes",
-            "locks", "depth", "waits", "borrow", "fields", "bounds", "signed",
+            "locks", "depth", "waits", "borrow", "wild", "fields", "bounds", "signed",
         ],
     ),
     ("emission", &["emit"]),
@@ -36,6 +38,7 @@ const PHASES: &[(&str, &[&str])] = &[
             "stacks",
             "manage",
             "cache",
+            "csources",
             "explain",
             "traps",
             "fix",
@@ -45,6 +48,7 @@ const PHASES: &[(&str, &[&str])] = &[
             "lsp",
             "complete",
             "library",
+            "library_c",
             "fuzz",
             "lib",
             "main",

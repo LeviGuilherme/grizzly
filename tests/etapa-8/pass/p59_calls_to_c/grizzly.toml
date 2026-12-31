@@ -1,0 +1,9 @@
+[package]
+name = "calls"
+version = "0.1.0"
+unsafe = true
+
+[build]
+c_sources = ["vendor/tally.c"]
+c_include = ["vendor"]
+c_flags = ["-DTALLY_SMALL"]
