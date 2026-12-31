@@ -6,7 +6,7 @@ version: v0.8.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-31T01:08:07'
-updated_at: '2026-12-31T03:29:50'
+updated_at: '2026-12-31T04:08:52'
 session_id: null
 tags: []
 supersedes: null
@@ -40,7 +40,9 @@ milestones:
   done_at: '2026-12-31'
   by: LeviGuilherme
 - name: Chips by others
-  done: false
+  done: true
+  done_at: '2026-12-31'
+  by: LeviGuilherme
 - name: Docs and close
   done: false
 status_log:
@@ -63,6 +65,9 @@ status_log:
 - at: '2026-12-31T03:29:50'
   by: LeviGuilherme
   note: Milestone 'Called by C' completed
+- at: '2026-12-31T04:08:52'
+  by: LeviGuilherme
+  note: Milestone 'Chips by others' completed
 ---
 
 The complete detail lives in `specs/040-c-both-ways/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
