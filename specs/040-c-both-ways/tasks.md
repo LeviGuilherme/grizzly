@@ -3,9 +3,9 @@
 **Input**: `specs/040-c-both-ways/spec.md`, `plan.md` and `research.md`
 
 ## Phase 1: The book (M1)
-- [ ] T001 `docs/src/ch30-baixo-nivel.md`: pointers, types of C, callbacks, `c_include`, `c_flags`, `libraries`, `.bind.toml`, libraries and threads (rules 1 to 29)
-- [ ] T002 `docs/src/ch30-baixo-nivel.md`: `hardware.Chip` and the package of a target (rules 30 to 35)
-- [ ] T003 `docs/src/ch34-comando.md` and Appendices B, C, D, E and F, where they differ from the rules
+- [x] T001 `docs/src/ch30-baixo-nivel.md`: pointers, types of C, callbacks, `c_include`, `c_flags`, `libraries`, `.bind.toml`, libraries and threads (rules 1 to 29)
+- [x] T002 `docs/src/ch30-baixo-nivel.md`: `hardware.Chip` and the package of a target (rules 30 to 35)
+- [x] T003 `docs/src/ch34-comando.md` and Appendices B, C, D, E and F, where they differ from the rules
 
 ## Phase 2: Pointers (M2)
 - [ ] T004 Keep the C and the time of every case of the suite, to compare (SC-005)
@@ -34,7 +34,7 @@
 ## Phase 6: Chips by others (M6)
 - [ ] T020 Cases of rules 30 to 35, seen failing
 - [ ] T021 `src/target.rs`, `src/project.rs`, `src/boards/`: a target read from a package (rules 30, 31, 34, 35)
-- [ ] T022 `src/std/hardware.grz`, `src/rt/grz_sched_board.c`: `hardware.Chip` and `grz_interrupt` (rules 32, 33)
+- [ ] T022 `src/std/hardware.grz`, `src/rt/grz_sched_board.c`: the interfaces of the chip and `grz_interrupt` (rules 32, 33)
 - [ ] T023 The package of the Cortex-M3, and the cases of stage 7 on it (SC-006)
 
 ## Phase 7: Docs and close (M7)

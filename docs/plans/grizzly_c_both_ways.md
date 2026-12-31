@@ -3,10 +3,10 @@ plan_id: grizzly_c_both_ways
 project: grizzly
 title: C both ways, and chips described by others
 version: v0.8.0
-status: active
+status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-31T01:08:07'
-updated_at: '2026-12-31T01:08:07'
+updated_at: '2026-12-31T01:34:03'
 session_id: null
 tags: []
 supersedes: null
@@ -20,7 +20,9 @@ backlog_items:
 spec_dir: specs/040-c-both-ways
 milestones:
 - name: Book
-  done: false
+  done: true
+  done_at: '2026-12-31'
+  by: LeviGuilherme
 - name: Pointers
   done: false
 - name: Calling C
@@ -38,6 +40,9 @@ status_log:
   by: LeviGuilherme
   status: active
   note: Plan created
+- at: '2026-12-31T01:34:03'
+  by: LeviGuilherme
+  note: Milestone 'Book' completed
 ---
 
 The complete detail lives in `specs/040-c-both-ways/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.

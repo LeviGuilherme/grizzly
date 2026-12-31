@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-31
 
-**Status**: Draft
+**Status**: Approved
 
 **Input**: The fourth of the six plans of stage 8 (`specs/037-boards/spec.md`), release v0.8.0:
 
@@ -32,7 +32,7 @@ Not in this plan: `forbid` and `std.vector` (plan 5).
 
 ### Questions for the owner
 
-Each has the answer this plan takes, to confirm with its approval.
+Confirmed by the owner with the approval, on 2026-12-31.
 
 - Q: What does `--lib` build? → A: the header, a static library and a shared one. C projects link the first; Python and most other languages load the second. On a chip, only the static one.
 - Q: May a library use tasks? → A: not in v0.8.0 (`E0305`). The scheduler belongs to the thread of `main`, and a library has no `main`. It becomes a backlog item.
@@ -46,19 +46,19 @@ Each has the answer this plan takes, to confirm with its approval.
 
 1. `Ptr<T>` of `std.pointer` has `to`, `at`, `address`, `offset`, `read` and `write` as in the table of Chapter 30, and `cast<U>()`, which gives the same address as a `Ptr<U>` and needs no `unsafe`. `read` and `write` without `unsafe` are `E0801`.
 2. `Ptr.at(0)` and an `offset` that reaches address zero are the trap `contract`. `Ptr<T>?` has the size of an address, and its `none` is the null of C.
-3. `Ptr.to(place)` needs the place to be changeable, or a `const` one. It gives no loan: from there on, what the pointer reaches is the responsibility of who writes `unsafe`. A place whose pointer was taken is read again after a call to C and after `write`.
+3. `Ptr.to(&place)` gives a `Ptr<T>`, and `Ptr.to(place)` a `Ptr<const T>`, which has no `write`. A `Ptr<T>` serves where a `Ptr<const T>` is asked. Neither is a loan: from there on, what the pointer reaches is the responsibility of who writes `unsafe`. A place whose pointer was taken is read again after a call to C and after `write`.
 
 ### Reading a header
 
 4. `import c "file.h" as name;` and `import c "file.h" as name: a, b;` read a header. It is looked for beside the module, then in the folders of `c_include`, then where the C compiler looks. One that is not found is `E0301`.
 5. The Clang that comes with `grizzly` reads the header, for the target of the compilation, also when `CC` names another compiler. One that has an error in C is `E0805`, with the message of Clang.
 6. The names are the ones of C: functions, structs, `typedef`, constants of `enum`, and the macros whose value is a number or a text. One that the header does not have is `E0101`.
-7. The types are the ones of the table of Chapter 30. Besides them: `void *` is `Ptr<c.void>?`, `char` is `u8`, a struct without its body is a type that exists only behind `Ptr`, and an array in a struct is an array.
+7. The types are the ones of the table of Chapter 30. Besides them: `const T *` is `Ptr<const T>?`, `void *` is `Ptr<void>?`, `char` is `u8`, a struct without its body is a type that exists only behind `Ptr`, and an array in a struct is an array.
 8. What Grizzly has no form for is `E0805` where it is used, and never where the header is imported: bit fields, `long double`, `_Complex`, vectors, `va_list`, a macro with parameters. A `union` is a type with its size and alignment, read through `cast`.
 9. A function with `...` takes after its parameters numbers, `bool`, `Ptr<T>` and `Ptr<T>?`.
 10. A variable of C is a `Ptr` to it.
 11. A call without `unsafe` is `E0801`, and the package needs `unsafe = true`, as in Chapter 30.
-12. The struct of C in Grizzly has its fields, size and alignment, held by the C compiler in each build. A `const` parameter of C takes the pointer of a `const` place.
+12. The struct of C in Grizzly has its fields, size and alignment, held by the C compiler in each build. The names `c.int`, `c.uint`, `c.long` and `c.ulong` of `std.c` are other names of the types with those sizes in the target. A name of C that is a word of Grizzly gains a `_` at its end.
 
 ### Building with C
 
@@ -70,9 +70,9 @@ Each has the answer this plan takes, to confirm with its approval.
 
 16. `file.bind.toml` is looked for beside the header, then beside the module that imports it. A function, a parameter or a description that does not exist is `E0306`, at its line.
 17. `slice(len)` on a parameter takes `const T[]` where C has `const`, and `T[]` where it does not. A length that does not fit in the type of `len` is the trap `convert`.
-18. `not_null` gives `Ptr<T>`; a null that comes anyway is the trap `contract`.
+18. `not_null` on a result gives `Ptr<T>`; on a parameter it takes `ref T`, or `const ref T` where C has `const`, since a pointer that anyone can make would not be safe. For a type without its body, that is a reference to its resource (rule 20), and without one the parameter counts as not described; a null that comes anyway is the trap `contract`.
 19. `text` on a result gives a `str` that lives while the program does, and one that is not valid UTF-8 is the trap `contract`. On a parameter it takes a `str` and gives C a copy with its zero, that lives during the call; a zero inside it is the trap `contract`. On a chip the `str` has to be known at compile time (`E0805`).
-20. `owned(f)` gives a resource with `Drop` that calls `f`, where `f` is a function of the header with one parameter, that pointer. With `not_null` it is the resource; without it, an optional one.
+20. `owned(f)` gives a resource with `Drop` that calls `f`, where `f` is a function of the header with one parameter, that pointer. With `not_null` it is the resource; without it, an optional one. Its type is the one of C with `_owned` at the end, and two different `f` for one type are `E0306`.
 21. A function whose every pointer is described is called without `unsafe`. One with a pointer that is not described stays `unsafe`. `check --unsafe` lists each line of the file.
 
 ### Being called by C
@@ -90,7 +90,7 @@ Each has the answer this plan takes, to confirm with its approval.
 
 30. `target` in `[build]`, and `--target`, may name a dependency whose project file has `[target]`, with the fields of Chapter 30. A field that is missing or has a bad value is `E0306`.
 31. The processor is one that a compiler of Grizzly has. The names are the ones of `target.Arch`; one that no compiler has is `E0306`, with the list.
-32. The library asks the package for `hardware.Chip`: `write` and `end` for every program; `now`, `alarm`, `rest`, `stack` and `switch` for one with time or tasks; `listen` and `mute` for one with interrupts. A program that uses what the package does not have is `E0305`, with the name of the function.
+32. The library asks the package for a struct `Chip` with the interfaces of `std.hardware`: `Chip`, with `write` and `end`, for every program; `Scheduler`, with `now`, `alarm`, `rest`, `stack` and `turn`, for one with time or tasks; `Interrupts`, with `listen` and `mute`, for one with handlers. A program that uses what the package does not have is `E0305`, with the name of the interface.
 33. The vectors of the package call `grz_interrupt` with the number of the interrupt and the stack that was running, and go on with the stack that it gives back.
 34. `grizzly run` calls the program of `run` with the path of the executable. A trap ends it with the code 101, as in the emulators.
 35. `std.target`, the cost of `usize`, the calculated stacks and every check are the ones of the target described.

@@ -113,6 +113,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0802` | Campos de registrador ou de bits que se sobrepõem, ou fora do alinhamento, e uma referência para um deles que não pode existir | 29 |
 | `E0803` | Uma espera dentro de um tratador de interrupção, de um `Critical` ou da `on_trap` | 30 |
 | `E0804` | Um campo de bits cujo tipo não cabe na largura | 30 |
+| `E0805` | O que não atravessa a fronteira com o C: um cabeçalho com erro, algo dele que não tem forma em Grizzly, ou uma função exportada com um tipo que o C não tem | 30 |
 
 ### E09: na compilação
 
@@ -149,7 +150,7 @@ Um trap interrompe o programa no ponto em que um defeito foi detectado. Num comp
 | `stack` | Uma tarefa que passou do limite da pilha dela, ou para a qual não havia memória | 26 |
 | `deadlock` | Tarefas que esperam umas pelas outras | 26 |
 | `poisoned` | Uma trava marcada pela falha de outra tarefa | 26 |
-| `contract` | Uma chamada que não cumpre o contrato da função, ou um segundo tratador para a mesma interrupção | 12 |
+| `contract` | Uma chamada que não cumpre o contrato da função, um segundo tratador para a mesma interrupção, ou um ponteiro nulo onde não pode haver um | 12 |
 | `panic` | Um pedido do próprio programa | 12 |
 | `assert` | Um `assert` falso. A mensagem começa com `assert failed`, e não com `trap` | 12 |
 | `io` | Uma escrita num arquivo que falhou | 6 |

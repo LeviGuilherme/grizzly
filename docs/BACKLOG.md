@@ -27,7 +27,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-042: import c, .bind.toml and @export
 - **Priority**: medium
 - **Epic**: EPIC-008
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-10
 - **Plan**: grizzly_c_both_ways
 - **Description**: import c, .bind.toml and @export.
@@ -401,7 +401,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-120: Target packages written by others
 - **Priority**: medium
 - **Epic**: EPIC-008
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-31, plan 039, the owner's answer
 - **Plan**: grizzly_c_both_ways
 - **Description**: A package with [target] in its project file describes a chip that does not come with Grizzly: the start, the memory map, the vectors and the functions of hardware.Chip (Chapter 30). Moved from plan 3 to plan 4 of stage 8 on 2026-12-30, because it calls C.
@@ -545,7 +545,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-049: import c checked against ggml and a GPU runtime, @export callable from Python
 - **Priority**: medium
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-20, Rattle comparison
 - **Plan**: grizzly_c_both_ways
 - **Description**: Acceptance cases that bind ggml and the CUDA runtime headers with import c, and a Grizzly module exported with @export and called from Python through the C ABI.
@@ -761,7 +761,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### ADJ-020: The README claims the easy migration from C when stage 8 delivers it
 - **Priority**: medium
 - **Epic**: EPIC-008
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
 - **Plan**: grizzly_c_both_ways
 - **Description**: The message says a project in C migrates easily, one module at a time (ADR-0049). The vision and the book say it; the README, which describes what is delivered, waits for import c and @export (FEAT-042). In the stage that delivers them, the README's opening and its section How Grizzly compares gain the claim, with a short example of a Grizzly module called from C, and the link to the public migration when it exists (IMP-085).
