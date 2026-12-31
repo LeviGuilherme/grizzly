@@ -111,8 +111,10 @@ def ggml():
     names = {"TESTS": "GGML_BUILD_TESTS", "EXAMPLES": "GGML_BUILD_EXAMPLES"}
     off = [f"-D{names.get(o, 'GGML_' + o)}=OFF" for o in options]
     # Clang, and not the compiler of Visual Studio, whose C the program in C
-    # is not written for.
-    ninja = ["-G", "Ninja", "-DCMAKE_C_COMPILER=clang", "-DCMAKE_CXX_COMPILER=clang++"]
+    # is not written for. The library of C++ there may ask for a newer Clang
+    # than the one of the machine, which has all that ggml needs.
+    ninja = ["-G", "Ninja", "-DCMAKE_C_COMPILER=clang", "-DCMAKE_CXX_COMPILER=clang++",
+             "-DCMAKE_CXX_FLAGS=-D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH"]
     libraries = HERE / "ggml-libraries"
     run(
         "cmake", "-S", source, "-B", build, *(ninja if WINDOWS else []), *off,
