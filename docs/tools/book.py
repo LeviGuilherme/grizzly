@@ -31,6 +31,7 @@ import json
 import os
 import re
 import shutil
+import string
 import subprocess
 import sys
 import tempfile
@@ -39,6 +40,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -315,13 +317,15 @@ def whole(words: list[str]) -> re.Pattern[str]:
 
 
 def takes(text: str, numbers: list[str]) -> bool:
-    """Whether `text` can be filled with these numbers: it has no brace that
-    is not one of them."""
+    """Whether `text` can be filled with these numbers: each of its braces
+    is one of them and nothing else, as `{n}`. A brace that is left open, a
+    part of a number (`{n.x}`, `{n[0]}`) and a way to write it (`{n:>3}`,
+    `{n!r}`) are not."""
     try:
-        text.format(**{number: "0" for number in numbers})
-    except (IndexError, KeyError, ValueError):
+        fields = list(string.Formatter().parse(text))
+    except ValueError:
         return False
-    return True
+    return all(name is None or (name in numbers and not form and how is None) for _, name, form, how in fields)
 
 
 def parse_terms(text: str, name: str = "terms.toml") -> Terms:
@@ -346,6 +350,12 @@ def parse_terms(text: str, name: str = "terms.toml") -> Terms:
     labels: list[tuple[re.Pattern[str], dict[str, str]]] = []
     for source, translations in table_of("labels", "labels").items():
         numbers = sorted(NUMBER.findall(source))
+        unnamed = [number for number in numbers if not number.isidentifier()]
+        if unnamed:
+            # Such a name cannot be the name of a group of the pattern below.
+            problems.append(f'[labels] "{source}": {{{unnamed[0]}}} is not the name of a number: '
+                            "a name starts with a letter, as {n}")
+            continue
         for lang in TARGETS:
             translation = translations.get(lang) if isinstance(translations, dict) else None
             if not isinstance(translation, str) or not translation:
@@ -562,12 +572,13 @@ def fix_words(source: str, text: str, lang: str, words: list[Word]) -> tuple[str
     return (text if restored is None else restored), missing
 
 
-def fix_links(source: str, text: str, titles: dict[str, str | None]) -> str:
+def fix_links(source: str, text: str, titles: dict[str, str | None]) -> tuple[str, list[str]]:
     """A link whose text is the title of a page says it as the page does.
     The links are matched by their address, which the translation keeps.
     Two links to one address are told apart only by their order, which a
     translation may change: when they do not want the same text, they are
-    left to a reader."""
+    left to a reader. Returns the text and, for the links left to a reader,
+    each title the translation does not show in a link to its page."""
     wanted: dict[str, list[str | None]] = {}
     for label, target in LINK.findall(source):
         wanted.setdefault(target, []).append(titles.get(label))
@@ -575,21 +586,27 @@ def fix_links(source: str, text: str, titles: dict[str, str | None]) -> str:
     for match in LINK.finditer(text):
         found.setdefault(match.group(2), []).append(match)
     edits: list[tuple[int, int, str]] = []
+    left: list[str] = []
     for target, translations in wanted.items():
         matches = found.get(target, [])
         if len(matches) != len(translations) or len(set(translations)) > 1:
-            continue  # the translation lost or repeated a link, or may have changed their order
+            # The translation lost or repeated a link, or may have changed their order.
+            shown = Counter(match.group(1) for match in matches)
+            lacks = Counter(title for title in translations if title is not None) - shown
+            left += [f'the title "{title}" in a link to {target}' for title in lacks]
+            continue
         for match, title in zip(matches, translations):
             if title is not None and match.group(1) != title:
                 edits.append((match.start(1), match.end(1), title))
     for start, end, title in sorted(edits, reverse=True):
         text = text[:start] + title + text[end:]
-    return text
+    return text, left
 
 
 def apply_repeats(catalog: polib.POFile, lang: str, terms: Terms) -> list[tuple[polib.POEntry, str]]:
     """Give every message that repeats its one translation. Returns the
-    messages that still lack a fixed word or label, each with what it lacks."""
+    messages that still lack a fixed word, a label or the title of a page in
+    a link, each with what it lacks."""
     made = repeats(catalog, lang, terms)
     ordinary = [
         entry
@@ -618,7 +635,8 @@ def apply_repeats(catalog: polib.POFile, lang: str, terms: Terms) -> list[tuple[
     titles = page_titles(catalog, lang, terms)
     for entry in ordinary:
         if translated(entry):
-            entry.msgstr = fix_links(entry.msgid, entry.msgstr, titles)
+            entry.msgstr, left = fix_links(entry.msgid, entry.msgstr, titles)
+            lacking += [(entry, what) for what in left]
     return lacking
 
 
@@ -627,7 +645,7 @@ def report(lang: str, lacking: list[tuple[polib.POEntry, str]]) -> None:
         page = entry.occurrences[0][0] if entry.occurrences else "?"
         print(f"{lang}: {page}: lacks {what}: {' '.join(entry.msgstr.split())[:140]}")
     if lacking:
-        print(f"{lang}: {len(lacking)} messages lack a fixed word or label; correct them by hand in {lang}.po")
+        print(f"{lang}: {len(lacking)} messages lack a fixed word, label or title; correct them by hand in {lang}.po")
 
 
 # --------------------------------------------------------------------------

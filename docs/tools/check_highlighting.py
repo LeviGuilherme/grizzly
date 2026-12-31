@@ -30,7 +30,11 @@ def language_words():
     appendix = APPENDIX.read_text(encoding="utf-8")
 
     def first_column(section):
-        part = appendix.split(f"## {section}\n", 1)[1].split("\n## ", 1)[0]
+        # The heading may end with a fixed id, as in `## Tipos básicos {#tipos}`.
+        heading = re.search(rf"^## {re.escape(section)}(?: \{{#[\w-]+\}})?$", appendix, re.M)
+        if heading is None:
+            sys.exit(f'error: {APPENDIX.name} has no section "{section}"')
+        part = appendix[heading.end():].split("\n## ", 1)[0]
         words = set()
         for row in re.findall(r"^\| ([^|]+) \|", part, re.M):
             words.update(re.findall(r"`([a-z_][a-z0-9_]*)", row))

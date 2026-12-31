@@ -82,7 +82,10 @@ jobs:
             exit 1
           fi
       - name: Highlighters know the words of the language
-        run: python ../../docs/tools/check_highlighting.py
+        working-directory: .
+        run: |
+          python -m unittest docs/tools/test_check_highlighting.py
+          python docs/tools/check_highlighting.py
       - run: npm ci
       - name: Build the compiler for the language server test
         working-directory: .

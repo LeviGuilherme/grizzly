@@ -60,10 +60,7 @@ class SmallBook(unittest.TestCase):
 
     def english(self, catalog):
         """A book with this catalog and no strings of programs."""
-        book = skill.Book.__new__(skill.Book)
-        book.en, book.strings, book.lines = catalog, {}, {}
-        book.pages = {page: target for target, page in skill.PAGES.items()}
-        return book
+        return skill.Book(catalog)
 
 
 class TheTableOfContents(SmallBook):

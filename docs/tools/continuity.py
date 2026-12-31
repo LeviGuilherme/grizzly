@@ -52,6 +52,7 @@ SHEET_KEYS = {"pages", "ordinary", "forms", "retired", "chapters"}
 CHAPTER_KEYS = {"kind", "assumes", "presents", "programs", "commands", "promises", "revised", "other_senses"}
 PROGRAM_KEYS = {"name", "piece", "study", "goes_to"}
 RETIRED_KEYS = {"now", "shown_in"}
+PROMISE_KEYS = {"chapter", "what"}
 
 CHAPTER_FILE = re.compile(r"ch(\d\d)-[\w-]+\.md")
 ENTRY = re.compile(r"^(?P<indent>\s*)(?:[-*] )?\[(?P<title>.+)\]\((?P<file>[^()\s]+)\)\s*$")
@@ -73,27 +74,64 @@ USES_IO = re.compile(r"(?<![\w.])io\.")
 # What a mark promises of the output: how one of its lines starts, and what
 # a problem calls it.
 MARKS = {"Não compila": ("error[", "the message of the compiler"), "Gera trap": ("trap: ", "the trap")}
-# A word the line "Termos." explains is in italics there.
-ITALIC = re.compile(r"(?<![*\w])\*(?!\*)([^*]+)\*(?![*\w])")
-# A page named in the text and not linked. "Capítulo 9 de 35" is the box, and
-# "Capítulos 5 a 12" is a range, the subtitle of the page of a part. A number
-# is read whole: "Capítulo 10 de 35" is not a mention of Chapter 1. In
-# "Capítulos [5](a) e 6" each number is a mention of its own: a number that
-# is a link stays in the line between the two marks of LINKED.
+# A mark goes alone in its line, in bold, right before the block of the
+# program or of the output it marks: the extractor of cases reads it only
+# there. MARKED is what such a block opens with, and DRESS is what a line may
+# have before a mark that is written in a list or in a quote.
+MARKED = re.compile(r"```(?:c,grizzly|console)\s*$")
+DRESS = re.compile(r"^\s*(?:>\s*)*(?:[-*+] +|\d+[.)] +)?")
+# A word the line "Termos." explains is in italics there, alone or in bold
+# too, with asterisks or with underscores.
+ITALIC = re.compile(
+    r"(?<![*\w])(\*\*\*|\*)(?!\*)([^*]+)\1(?![*\w])"
+    r"|(?<![_\w])(___|_)(?!_)([^_]+)\3(?![_\w])"
+)
+# A page named in the text and not linked. "Capítulo 9 de 35" is the box. A
+# number is read whole: "Capítulo 10 de 35" is not a mention of Chapter 1. In
+# "Capítulos [5](a) e 6" each number is a mention of its own: what a link
+# shows stays in the line between the two marks of LINKED when it is a
+# number, a letter or a Roman number, and nothing stays of any other link.
+# "Capítulos 5 a 12" is a range, as in the subtitle of the page of a part:
+# its ends are both links or both plain.
 LINKED = ("\x00", "\x01")
-ONE = rf"(?:{LINKED[0]}\d+{LINKED[1]}|\d+)"
-SEVERAL = re.compile(rf"Capítulos {ONE}(?:, {ONE})*(?: e {ONE})?(?!\d| a \d)")
-MENTIONS = [
-    SEVERAL,
-    re.compile(r"Capítulo \d+(?!\d| de \d)"),
-    re.compile(r"Apêndices? [A-F]\b"),
-    re.compile(r"Partes? (?:III|II|IV|I|V)\b"),
-]
-RANGE = re.compile(r"Capítulos \d+ a \d+")
+PLACE = re.compile(r"\d+|[A-Z]|[IVX]+")
+
+
+@dataclass(frozen=True)
+class Named:
+    """How the text names a kind of page: one, several and a range."""
+
+    what: str  # a number, a letter or a Roman number
+    several: re.Pattern[str]
+    one: re.Pattern[str]
+    range: re.Pattern[str]
+
+    @classmethod
+    def of(cls, singular: str, plural: str, what: str, unless: str = "") -> "Named":
+        each = rf"(?:{LINKED[0]}{what}{LINKED[1]}|{what}(?!\w))"
+        return cls(
+            what,
+            re.compile(rf"{plural} {each}(?:, {each})*(?: e {each})?"),
+            re.compile(rf"{singular} {what}(?!\w{unless})"),
+            re.compile(rf"{plural} ({each}) a ({each})"),
+        )
+
+    def loose(self, said: str) -> list[str]:
+        """What `said` names that is not a link."""
+        return re.findall(rf"(?<![{LINKED[0]}\w]){self.what}(?![{LINKED[1]}\w])", said.partition(" ")[2])
+
+
+MENTIONS = (
+    Named.of("Capítulo", "Capítulos", r"\d+", r"| de \d"),
+    Named.of("Apêndice", "Apêndices", r"[A-Z]"),
+    Named.of("Parte", "Partes", r"[IVX]+"),
+)
 # A link whose text names a page by its number or letter goes to that page.
-NAMES_CHAPTER = re.compile(r"(?:Capítulo )?(\d+)")
-NAMES_APPENDIX = re.compile(r"Apêndice ([A-F])\b")
-NAMES_PART = re.compile(r"Parte (III|II|IV|I|V)\b")
+# A number alone names a chapter only in a link to a chapter.
+NAMES_CHAPTER = re.compile(r"Capítulo (\d+)(?!\w)")
+NAMES_APPENDIX = re.compile(r"Apêndice ([A-Z])(?!\w)")
+NAMES_PART = re.compile(r"Parte ([IVX]+)(?!\w)")
+NO_SUCH_PAGE = ""  # what a text names when the book has no such page
 ROMAN = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5}
 
 
@@ -253,7 +291,7 @@ class Book:
         return next((i + 1 for i, line in enumerate(self.sheet_lines) if found.match(line)), 1)
 
     def chapter_line(self, number: int | str) -> int:
-        return self.sheet_line(rf"\[chapters\.{re.escape(str(number))}\]")
+        return self.sheet_line(rf'\[chapters\."?{re.escape(str(number))}"?\]')
 
     def revised_pages(self) -> list[tuple[Page, Chapter | None]]:
         """The pages the check reads in full: the revised chapters, and the
@@ -276,8 +314,8 @@ def cells(line: str) -> tuple[str, ...]:
     return tuple(cell.strip() for cell in line.strip().strip("|").split("|"))
 
 
-def read_page(path: Path) -> Page:
-    lines = path.read_text(encoding="utf-8").split("\n")
+def read_page(name: str, text: str) -> Page:
+    lines = text.split("\n")
     fenced: list[bool] = []
     open_fence: str | None = None
     for line in lines:
@@ -289,7 +327,7 @@ def read_page(path: Path) -> Page:
             fenced.append(True)
             if line.lstrip().startswith(open_fence):
                 open_fence = None
-    return Page(path.name, lines, fenced)
+    return Page(name, lines, fenced)
 
 
 def prose(line: str) -> str:
@@ -338,7 +376,10 @@ def load(docs: Path = DOCS) -> tuple[Book | None, list[Problem]]:
     path = docs / SHEET
     if not path.exists():
         return None, [Problem(sheet_name, 1, "the sheet is missing")]
-    text = path.read_text(encoding="utf-8")
+    try:
+        text = path.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        return None, [Problem(sheet_name, 1, "the sheet is not written in UTF-8")]
     try:
         sheet = tomllib.loads(text)
     except tomllib.TOMLDecodeError as error:
@@ -346,21 +387,36 @@ def load(docs: Path = DOCS) -> tuple[Book | None, list[Problem]]:
         return None, [Problem(sheet_name, int(at.group(1)) if at else 1, f"the sheet does not parse: {error}")]
 
     src = docs / "src"
-    pages = {page.name: read_page(page) for page in sorted(src.glob("*.md")) if page.name != SUMMARY}
+    read: dict[str, str] = {}
+    problems: list[Problem] = []
+    for page in sorted(src.glob("*.md")):
+        try:
+            read[page.name] = page.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            problems.append(Problem(f"{docs.name}/src/{page.name}", 1, "the page is not written in UTF-8"))
+    if problems:
+        return None, problems
+    summary = read.pop(SUMMARY, None)
+    pages = {name: read_page(name, content) for name, content in read.items()}
     book = Book(docs, pages, [], {}, sheet, text.split("\n"))
     problems = check_form(book)
     if problems:
         return None, problems
-    if not (src / SUMMARY).exists():
+    if summary is None:
         return None, [Problem(book.page_name(SUMMARY), 1, "the table of contents is missing")]
-    problems = read_summary(book, src / SUMMARY)
+    problems = read_summary(book, summary)
     problems += check_sheet(book)
     return book, problems
 
 
+def says_something(value) -> bool:
+    """Whether `value` is a text that says something."""
+    return isinstance(value, str) and bool(value.strip())
+
+
 def texts(value) -> bool:
-    """Whether `value` is a list of texts."""
-    return isinstance(value, list) and all(isinstance(item, str) for item in value)
+    """Whether `value` is a list of texts, each saying something."""
+    return isinstance(value, list) and all(says_something(item) for item in value)
 
 
 def whole_number(value) -> bool:
@@ -391,14 +447,18 @@ def check_form(book: Book) -> list[Problem]:
         wrong(key_line("forms"), "forms is not a table of the forms of each word")
     else:
         for word, other in forms.items():
-            if not texts(other):
+            if not says_something(word):
+                wrong(key_line("forms"), "[forms] has a word with no letters")
+            elif not texts(other):
                 wrong(word_line(word), f"[forms] {word}: not a list of the forms of the word")
     retired = sheet.get("retired", {})
     if not isinstance(retired, dict):
         wrong(key_line("retired"), "retired is not a table of words")
     else:
         for word, entry in retired.items():
-            if not isinstance(entry, dict) or not isinstance(entry.get("now"), str):
+            if not says_something(word):
+                wrong(key_line("retired"), "[retired] has a word with no letters")
+            elif not isinstance(entry, dict) or not says_something(entry.get("now")):
                 wrong(word_line(word), f"[retired] {word}: it does not say what the book says now (now)")
             elif not texts(entry.get("shown_in", [])):
                 wrong(word_line(word), f"[retired] {word}: shown_in is not a list of names of pages")
@@ -426,9 +486,11 @@ def check_form(book: Book) -> list[Problem]:
             wrong(at, f"{where}: programs is not a list of programs")
             programs = []
         for program in programs:
-            if not isinstance(program, dict) or not isinstance(program.get("name"), str):
+            if not isinstance(program, dict) or not says_something(program.get("name")):
                 wrong(at, f"{where}: a program has no name")
                 continue
+            if "goes_to" in program and not whole_number(program["goes_to"]):
+                wrong(at, f'{where}: goes_to of {program["name"]} is not the number of a chapter')
             if not isinstance(program.get("piece", ""), str):
                 wrong(at, f'{where}: the piece of {program["name"]} is not a word')
             if not isinstance(program.get("study", False), bool):
@@ -440,18 +502,18 @@ def check_form(book: Book) -> list[Problem]:
         for promise in promises:
             if not isinstance(promise, dict) or not whole_number(promise.get("chapter")):
                 wrong(at, f"{where}: a promise does not say of which chapter (chapter)")
-            elif not isinstance(promise.get("what"), str) or not promise["what"]:
+            elif not says_something(promise.get("what")):
                 wrong(at, f'{where}: the promise of Chapter {promise["chapter"]} does not say what')
     return problems
 
 
-def read_summary(book: Book, path: Path) -> list[Problem]:
+def read_summary(book: Book, text: str) -> list[Problem]:
     """The table of contents: its entries, its chapters and its problems."""
     problems: list[Problem] = []
     name = book.page_name(SUMMARY)
     entries_of_sheet = book.sheet.get("chapters", {})
     part: Entry | None = None
-    for at, line in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
+    for at, line in enumerate(text.split("\n"), 1):
         match = ENTRY.match(line)
         if not match:
             continue
@@ -516,7 +578,7 @@ def check_sheet(book: Book) -> list[Problem]:
     for key, entry in sheet.get("chapters", {}).items():
         at = book.chapter_line(key)
         where = f"[chapters.{key}]"
-        if not key.isdigit() or int(key) not in book.chapters:
+        if not re.fullmatch(r"[1-9][0-9]*", key) or int(key) not in book.chapters:
             wrong(at, f"{where} names no chapter of the table of contents")
             continue
         number = int(key)
@@ -529,6 +591,8 @@ def check_sheet(book: Book) -> list[Problem]:
             if chapter_number(assumed) is None or assumed >= number:
                 wrong(at, f"{where}: assumes Chapter {assumed}, which does not come before it")
         for promise in entry.get("promises", []):
+            for other in sorted(set(promise) - PROMISE_KEYS):
+                wrong(at, f"{where}: {other} is not a key of a promise")
             later = promise["chapter"]
             if chapter_number(later) is None or later <= number:
                 wrong(at, f"{where}: promises something of Chapter {later}, which does not come after it")
@@ -569,10 +633,10 @@ class Words:
             self._patterns[term] = word_pattern(term, self.forms.get(term, []))
         return self._patterns[term]
 
-    def uses(self, page: Page, term: str, skip: set[int] = frozenset()) -> list[int]:
+    def uses(self, page: Page, term: str) -> list[int]:
         """The lines of `page`, outside its code, that have `term`."""
         pattern = self.pattern(term)
-        return [number for number, line in page.text_lines() if number not in skip and pattern.search(prose(line))]
+        return [number for number, line in page.text_lines() if pattern.search(prose(line))]
 
     def looked_for(self, term: str, chapter: Chapter | None) -> bool:
         """Whether a check looks for `term` on the page of `chapter`: not a
@@ -684,7 +748,7 @@ def explained_in(line: str) -> str:
     """The words the line "Termos." of a box explains: the ones it writes in
     italics. A word the line only uses, to say what another one is, is not
     explained by it."""
-    return " · ".join(match.group(1) for match in ITALIC.finditer(prose(line)))
+    return " · ".join(match.group(2) or match.group(4) for match in ITALIC.finditer(prose(line)))
 
 
 def check_terms(book: Book, words: Words) -> list[Problem]:
@@ -716,11 +780,10 @@ def check_terms(book: Book, words: Words) -> list[Problem]:
             if not said_where:
                 problems.append(Problem(name, uses[0], f'"{term}" is used before Chapter {presenter}, which presents it: '
                                         "at its first use, explain it in a footnote or link it to the glossary or to that chapter"))
-        skip = {explained[0]} if explained else set()
         for word in project:
             if not words.looked_for(word, chapter) or words.presented.get(word) == chapter.number:
                 continue
-            uses = words.uses(page, word, skip)
+            uses = words.uses(page, word)
             if uses and not words.pattern(word).search(in_box):
                 problems.append(Problem(name, uses[0], f'"{word}" is a word of the project, and the box does not explain it: '
                                         f'say what it is in the line "{TERMS_LINE}" of the box, with the word in italics'))
@@ -736,22 +799,8 @@ def check_links(book: Book) -> list[Problem]:
         name = book.page_name(page.name)
         for number, line in page.text_lines():
             if not line.startswith("#"):
-                bare = RANGE.sub("", INLINE_CODE.sub("", LINK.sub(linked_number, line)))
-                taken: list[tuple[int, int]] = []
-                for pattern in MENTIONS:
-                    for match in pattern.finditer(bare):
-                        if any(start <= match.start() < end for start, end in taken):
-                            continue
-                        taken.append(match.span())
-                        said = match.group(0)
-                        shown = said.replace(LINKED[0], "").replace(LINKED[1], "")
-                        if LINKED[0] not in said:
-                            problems.append(Problem(name, number, f'"{shown}" is not a link'))
-                            continue
-                        loose = re.findall(rf"(?<!{LINKED[0]})\b\d+\b(?!{LINKED[1]})", said)
-                        if loose:
-                            problems.append(Problem(name, number, f'in "{shown}", {" and ".join(loose)} '
-                                                    f'{"is" if len(loose) == 1 else "are"} not a link'))
+                bare = INLINE_CODE.sub("", LINK.sub(linked_place, line))
+                problems += [Problem(name, number, text) for text in mentions(bare)]
             for label, target in LINK.findall(INLINE_CODE.sub("", line)):
                 if re.match(r"[a-z][a-z0-9+.-]*:", target):
                     continue
@@ -764,36 +813,77 @@ def check_links(book: Book) -> list[Problem]:
                 if anchor and anchor not in ids[file or page.name]:
                     problems.append(Problem(name, number, f"the link to {target} points to a section with no fixed id: "
                                             f"write `{{#{anchor}}}` at the end of its heading"))
-                named = named_page(book, label, file)
-                if named is not None and named != file:
-                    problems.append(Problem(name, number, f'the link "{label}" goes to {file}, and that page is {named}'))
+                goes_to = file or page.name
+                named = named_page(book, label, goes_to)
+                if named == NO_SUCH_PAGE:
+                    problems.append(Problem(name, number, f'the link "{label}" names a page the book does not have'))
+                elif named is not None and named != goes_to:
+                    problems.append(Problem(name, number, f'the link "{label}" goes to {goes_to}, and that page is {named}'))
     return problems
 
 
-def linked_number(link: re.Match[str]) -> str:
-    """What stays of a link in a line whose mentions are looked for: its
-    number, between the marks of LINKED, when its text is a number, and
-    nothing of any other link."""
-    return f"{LINKED[0]}{link.group(1)}{LINKED[1]}" if link.group(1).isdigit() else ""
+def linked_place(link: re.Match[str]) -> str:
+    """What stays of a link in a line whose mentions are looked for: what it
+    shows, between the marks of LINKED, when that is a number, a letter or a
+    Roman number, and nothing of any other link."""
+    return f"{LINKED[0]}{link.group(1)}{LINKED[1]}" if PLACE.fullmatch(link.group(1)) else ""
 
 
-def named_page(book: Book, label: str, file: str) -> str | None:
+def mentions(bare: str) -> list[str]:
+    """What is wrong with the pages a line names, the line coming with its
+    links as `linked_place` leaves them: a page named and not linked, some of
+    several not linked, a range with one end linked."""
+    found: list[str] = []
+
+    def shown(text: str) -> str:
+        return text.replace(LINKED[0], "").replace(LINKED[1], "")
+
+    for named in MENTIONS:
+        for match in named.range.finditer(bare):
+            if sum(LINKED[0] in end for end in match.groups()) == 1:
+                found.append(f'in "{shown(match.group(0))}", only one end is a link')
+        # A range is read; what is left of the line has no mention in its place.
+        bare = named.range.sub(lambda match: " " * len(match.group(0)), bare)
+    taken: list[tuple[int, int]] = []
+    for named in MENTIONS:
+        for pattern in (named.several, named.one):
+            for match in pattern.finditer(bare):
+                if any(start <= match.start() < end for start, end in taken):
+                    continue
+                taken.append(match.span())
+                text = match.group(0)
+                if LINKED[0] not in text:
+                    found.append(f'"{shown(text)}" is not a link')
+                    continue
+                loose = named.loose(text)
+                if loose:
+                    found.append(f'in "{shown(text)}", {" and ".join(loose)} '
+                                 f'{"is" if len(loose) == 1 else "are"} not a link')
+    return found
+
+
+def named_page(book: Book, label: str, goes_to: str) -> str | None:
     """The page the text of a link names by its number or its letter: the
-    file of "Capítulo 6", of "Apêndice C" or of "Parte II". None when the
-    text names no page, or names one the book does not have. A number alone
-    names a chapter only in a link to a chapter."""
-    chapter = NAMES_CHAPTER.fullmatch(label)
-    if chapter and (label.startswith("Capítulo") or CHAPTER_FILE.fullmatch(file)):
+    file of "Capítulo 6", of "Apêndice C: erros e traps" or of "Parte II".
+    None when the text names no page, and NO_SUCH_PAGE when it names one the
+    book does not have. A number alone names a chapter only in a link to a
+    chapter, and only when the book has that chapter: `[2024](ch01-x.md)` is
+    a year."""
+    chapter = NAMES_CHAPTER.match(label)
+    if chapter:
         found = book.chapters.get(int(chapter.group(1)))
+        return found.file if found else NO_SUCH_PAGE
+    if label.isdecimal() and CHAPTER_FILE.fullmatch(goes_to):
+        found = book.chapters.get(int(label))
         return found.file if found else None
     appendix = NAMES_APPENDIX.match(label)
     if appendix:
         start = f"ap-{appendix.group(1).lower()}-"
-        return next((name for name in book.pages if name.startswith(start)), None)
+        return next((name for name in book.pages if name.startswith(start)), NO_SUCH_PAGE)
     part = NAMES_PART.match(label)
     if part:
-        name = f"parte-{ROMAN[part.group(1)]}.md"
-        return name if name in book.pages else None
+        name = f"parte-{ROMAN.get(part.group(1), 0)}.md"
+        return name if name in book.pages else NO_SUCH_PAGE
     return None
 
 
@@ -803,11 +893,34 @@ def shows(block: Block, mark: str) -> bool:
     return any(line.startswith(MARKS[mark][0]) for line in block.body)
 
 
+def marks_nothing(page: Page) -> list[tuple[int, str]]:
+    """(line, mark) of each line of `page` that is a mark, however it is
+    written (in a list or in a quote, in italics, in another case, with a
+    full stop), and that the extractor of cases does not read as one: it is
+    not alone in its line as `**the mark**`, or what comes right after it is
+    not the block of a program or of an output."""
+    names = {mark.casefold(): mark for mark in extract_cases.MARKS}
+    found: list[tuple[int, str]] = []
+    for at, line in enumerate(page.lines):
+        if page.fenced[at]:
+            continue
+        said = DRESS.sub("", line).strip().strip("*_").rstrip(".:").strip("*_ ")
+        mark = names.get(said.casefold())
+        if mark is None:
+            continue
+        after = next((other for other in page.lines[at + 1:] if other.strip()), "")
+        if line.rstrip() != f"**{mark}**" or not MARKED.match(after):
+            found.append((at + 1, mark))
+    return found
+
+
 def check_programs(book: Book) -> list[Problem]:
     """5. In a revised chapter, a program runs as it is shown, and what is
     refused or traps shows what the compiler or the program says. The mark is
     on the program, with the output after it, or on the output itself when
-    the change is a function written again, which comes first with no mark."""
+    the change is a function written again, which comes first with no mark.
+    A mark written where the extractor of cases does not read it is a
+    problem too: the case of the program would be another one, in silence."""
     problems: list[Problem] = []
     for chapter in book.chapters.values():
         page = book.pages.get(chapter.file)
@@ -831,6 +944,9 @@ def check_programs(book: Book) -> list[Problem]:
         for block in blocks:
             if block.lang == "console" and block.mark in MARKS and not shows(block, block.mark):
                 problems.append(Problem(name, block.line, f'"{block.mark}" without {MARKS[block.mark][1]} in the output it marks'))
+        for line, mark in marks_nothing(page):
+            problems.append(Problem(name, line, f'"{mark}" marks nothing here: a mark goes alone in its line, as **{mark}**, '
+                                    "right before the block of the program (c,grizzly) or of the output (console) it marks"))
     return problems
 
 

@@ -123,6 +123,6 @@ Record every update to project knowledge only in the repository's agent files (A
 | Book | `python docs/tools/book.py sync`, `build`, `all` or `cases`; `python docs/tools/check_grammar.py` parses every code block of the book |
 | Book continuity | `python docs/tools/continuity.py check` is what CI runs, `show <chapter>` prints what the other chapters assume and promise of a chapter; the tests of the book's tools: `python -m unittest docs/tools/test_book.py docs/tools/test_continuity.py` |
 | Specification | `python docs/tools/spec.py ids` writes new identifiers, `check` is what CI runs, `build` writes `docs/site/spec/`; its tests: `python -m unittest docs/tools/test_spec.py` |
-| Editors | `python docs/tools/check_highlighting.py`; in `editors/vscode`, `npm ci && npm test` |
+| Editors | `python docs/tools/check_highlighting.py`, with its tests in `python -m unittest docs/tools/test_check_highlighting.py`; in `editors/vscode`, `npm ci && npm test` |
 | Skill for writing Grizzly | `python docs/tools/skill.py` writes `editors/skill/grizzly/` again from the book in English, after a change to the summary of a chapter, Chapter 34, an appendix or their English; `--check` is what CI runs; its tests: `python -m unittest docs/tools/test_skill.py` |
 | Installers | `shellcheck install.sh installer/test/*.sh`; the install tests run in the `installer` workflow |

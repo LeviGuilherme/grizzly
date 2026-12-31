@@ -54,11 +54,17 @@ class Missing(Exception):
 
 
 class Book:
-    def __init__(self):
-        self.en = explain.catalog()
-        entries = [Entry(k, v) for k, v in self.en.items()]
-        self.strings = code_i18n.literal_map(entries)
-        self.lines = code_i18n.load_lines("en")
+    def __init__(self, english=None):
+        """The book in English: the catalog of docs/po/en.po and the strings
+        of its programs, or `english`, a small catalog of Portuguese ->
+        English with no strings of programs (the tests give one)."""
+        if english is None:
+            self.en = explain.catalog()
+            entries = [Entry(k, v) for k, v in self.en.items()]
+            self.strings = code_i18n.literal_map(entries)
+            self.lines = code_i18n.load_lines("en")
+        else:
+            self.en, self.strings, self.lines = english, {}, {}
         self.pages = {page: target for target, page in PAGES.items()}
 
     def text(self, source, page):

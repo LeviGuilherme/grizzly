@@ -238,6 +238,10 @@ class Small(unittest.TestCase):
     def run_command(self, *args):
         """The exit code and the output of the command on the small book."""
         self.write()
+        return self.run_command_as_written(*args)
+
+    def run_command_as_written(self, *args):
+        """The same, on the files as they are in the folder."""
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
             code = continuity.main([*args, "--docs", str(self.docs)])
@@ -303,6 +307,54 @@ class TheSheet(Small):
         self.swap_sheet("goes_to = 3", "study = true")
         self.swap("projeto.md", "Sim, até o [Capítulo 3](ch03-servidor.md)", "Estudo")
         self.assertProblem("Chapter 3 has no entry in the sheet", "docs/src/SUMMARY.md:8:")
+
+    def test_a_key_that_is_a_number_written_another_way(self):
+        # The number of a chapter is written as the table of contents counts it: 3, never 03.
+        self.swap_sheet("[chapters.3]", "[chapters.03]")
+        found = self.assertProblem("[chapters.03] names no chapter of the table of contents", "docs/continuity.toml:22:")
+        self.assertIn("docs/src/SUMMARY.md:8: Chapter 3 has no entry in the sheet", found)
+
+    def test_a_key_that_is_a_digit_and_no_number(self):
+        self.sheet = SHEET + '\n[chapters."²"]\nkind = "practice"\n'
+        self.assertEqual(self.check(), ["docs/continuity.toml:28: [chapters.²] names no chapter of the table of contents"])
+
+    def test_a_key_that_is_a_pattern(self):
+        # A key is looked for in the sheet as it is written, never as a pattern.
+        self.sheet = SHEET + '\n[chapters."("]\nkind = "practice"\n'
+        self.assertEqual(self.check(), ["docs/continuity.toml:28: [chapters.(] names no chapter of the table of contents"])
+        self.sheet = SHEET.replace("[retired]\n", '[retired]\n"a(b" = { now = "slice", since = 3 }\n')
+        self.assertEqual(self.check(), ["docs/continuity.toml:5: [retired] a(b: since is not a key of a word the book retired"])
+
+    def test_a_word_with_forms_that_is_a_pattern(self):
+        self.sheet = SHEET.replace("[retired]\n", '[forms]\n"c++" = ["cpp"]\n\n[retired]\n')
+        self.swap_sheet('presents = ["variante"]', 'presents = ["variante", "c++"]')
+        row = "| **c++** | Outra linguagem. | [Capítulo 2](ch02-enums.md) |\n"
+        self.swap("parte-1.md", "| **registrador** |", row + "| **registrador** |")
+        self.swap("glossario.md", "| **variante** |", row + "| **variante** |")
+        self.assertEqual(self.check(), [])
+        self.swap("ch01-comando.md", "um pino que pulsa.", "um pino que pulsa. Em cpp seria igual.")
+        self.assertProblem('"c++" is used before Chapter 2, which presents it', "docs/src/ch01-comando.md:13:")
+
+    def test_a_sheet_that_is_not_written_in_utf_8(self):
+        self.write()
+        (self.docs / "continuity.toml").write_bytes(SHEET.replace("explains", "explica a saída").encode("latin-1"))
+        found = [str(problem) for problem in continuity.check(self.docs)]
+        self.assertEqual(found, ["docs/continuity.toml:1: the sheet is not written in UTF-8"])
+
+    def test_a_page_that_is_not_written_in_utf_8(self):
+        self.write()
+        (self.docs / "src" / "ch01-comando.md").write_bytes(PRACTICE.encode("latin-1"))
+        (self.docs / "src" / "SUMMARY.md").write_bytes(SUMMARY.encode("latin-1"))
+        found = [str(problem) for problem in continuity.check(self.docs)]
+        self.assertEqual(found, ["docs/src/SUMMARY.md:1: the page is not written in UTF-8",
+                                 "docs/src/ch01-comando.md:1: the page is not written in UTF-8"])
+        code, out = self.run_command_as_written("check")
+        self.assertEqual(code, 1)
+        self.assertNotIn("Traceback", out)
+
+    def test_a_key_that_is_not_of_a_promise(self):
+        self.swap_sheet('what = "explains the enum of the practice" }', 'what = "explains the enum of the practice", when = "soon" }')
+        self.assertProblem("[chapters.1]: when is not a key of a promise", "docs/continuity.toml:")
 
     def test_a_key_the_sheet_does_not_have(self):
         self.swap_sheet('kind = "concept"', 'kind = "concept"\ncolour = "blue"')
@@ -389,6 +441,22 @@ OTHER_FORMS = [
     (PROMISES, 'promises = [{ what = "explains the enum of the practice" }]', "[chapters.1]: a promise does not say of which chapter (chapter)"),
     (PROMISES, "promises = [{ chapter = 2 }]", "[chapters.1]: the promise of Chapter 2 does not say what"),
     (PROMISES, 'promises = [{ chapter = 2, what = "" }]', "[chapters.1]: the promise of Chapter 2 does not say what"),
+    (PROMISES, 'promises = [{ chapter = 2, what = "  " }]', "[chapters.1]: the promise of Chapter 2 does not say what"),
+    (PROMISES, 'promises = [{ chapter = "2", what = "explains the enum" }]', "[chapters.1]: a promise does not say of which chapter (chapter)"),
+    # A number written as a text, and a word with no letters.
+    (PROBE, 'programs = [{ name = "probe.grz", piece = "aparelho", goes_to = "3" }]',
+     "[chapters.1]: goes_to of probe.grz is not the number of a chapter"),
+    (PROBE, 'programs = [{ name = "", piece = "aparelho", goes_to = 3 }]', "[chapters.1]: a program has no name"),
+    ('ordinary = ["comando"]', 'ordinary = ["comando", ""]', "ordinary is not a list of words"),
+    ('presents = ["variante"]', 'presents = ["variante", " "]', "[chapters.2]: presents is not a list of terms"),
+    (RETIRED, '[forms]\nregistrador = ["registros", ""]\n\n' + RETIRED, "[forms] registrador: not a list of the forms of the word"),
+    (RETIRED, '[forms]\n"" = ["registros"]\n\n' + RETIRED, "[forms] has a word with no letters"),
+    (RETIRED, RETIRED + '" " = { now = "slice" }\n', "[retired] has a word with no letters"),
+    ('janela = { now = "slice" }', 'janela = { now = " " }', "[retired] janela: it does not say what the book says now (now)"),
+    # A word that is a pattern is looked for as it is written.
+    (RETIRED, '[forms]\n"c++" = "cpp"\n\n' + RETIRED, "[forms] c++: not a list of the forms of the word"),
+    (RETIRED, RETIRED + '"a(b" = { }\n', "[retired] a(b: it does not say what the book says now (now)"),
+    (None, '[chapters]\n"(" = 5\n', "[chapters.(] is not a table"),
 ]
 
 
@@ -567,7 +635,28 @@ class Terms(Small):
         self.swap("ch02-enums.md", "se chama **variante**.", "se chama **variante**. O aparelho usa uma para cada comando.")
         self.swap("ch02-enums.md", "usa um `enum`.",
                   "usa um `enum`.\n>\n> **Termos.** A *saída de sinal* é um pino do aparelho que pulsa.")
-        self.assertProblem('"aparelho" is a word of the project, and the box does not explain it', "docs/src/ch02-enums.md:15:")
+        self.assertProblem('"aparelho" is a word of the project, and the box does not explain it', "docs/src/ch02-enums.md:13:")
+
+    def test_a_word_of_the_project_only_the_line_of_terms_uses(self):
+        # The page has the word nowhere else: the line that explains another word is where a reader meets it.
+        self.swap("ch02-enums.md", "usa um `enum`.",
+                  "usa um `enum`.\n>\n> **Termos.** A *saída de sinal* é um pino do aparelho que pulsa.")
+        self.assertEqual(self.check(), ['docs/src/ch02-enums.md:13: "aparelho" is a word of the project, and the box does not '
+                                        'explain it: say what it is in the line "Termos." of the box, with the word in italics'])
+        self.swap("ch02-enums.md", "é um pino do aparelho que pulsa.", "é um pino do aparelho que pulsa. O *aparelho* é o programa `probe`.")
+        self.assertEqual(self.check(), [])
+
+    def test_a_word_is_explained_in_italics_however_they_are_written(self):
+        for written in ("*aparelho*", "_aparelho_", "***aparelho***", "___aparelho___", "*Aparelho*"):
+            with self.subTest(written=written):
+                self.pages = dict(PAGES)
+                self.swap("ch01-comando.md", "O *aparelho* é o programa", f"O {written} é o programa")
+                self.assertEqual(self.check(), [])
+        for written in ("**aparelho**", "__aparelho__", "aparelho", "`aparelho`"):
+            with self.subTest(written=written):
+                self.pages = dict(PAGES)
+                self.swap("ch01-comando.md", "O *aparelho* é o programa", f"O {written} é o programa")
+                self.assertProblem('"aparelho" is a word of the project, and the box does not explain it', "docs/src/ch01-comando.md:")
 
     def test_a_later_term_the_box_explains(self):
         self.swap("ch01-comando.md", "um pino que pulsa.", "um pino que pulsa. O valor fica num registrador.")
@@ -629,6 +718,71 @@ class Links(Small):
                       found)
         self.assertEqual(len(found), 2)
 
+    def test_a_link_named_after_its_own_page_goes_to_one_of_its_sections(self):
+        self.pages["ch02-enums.md"] += "\n## Resumo {#resumo}\n\nO resumo do [Capítulo 2](#resumo) é este.\n"
+        self.assertEqual(self.check(), [])
+        self.swap("ch02-enums.md", "[Capítulo 2](#resumo)", "[Capítulo 1](#resumo)")
+        self.assertEqual(self.check(), ['docs/src/ch02-enums.md:45: the link "Capítulo 1" goes to ch02-enums.md, '
+                                        "and that page is ch01-comando.md"])
+
+    def test_a_link_that_names_a_page_the_book_does_not_have(self):
+        for label, target in (("Capítulo 99", "ch01-comando.md"), ("Apêndice Z", "ch01-comando.md"), ("Parte IX", "parte-1.md"),
+                              ("Parte IIII", "parte-1.md")):
+            with self.subTest(label=label):
+                self.pages = dict(PAGES)
+                self.swap("ch02-enums.md", "se chama **variante**.", f"se chama **variante**. Veja o [{label}]({target}).")
+                self.assertEqual(self.check(), [f'docs/src/ch02-enums.md:13: the link "{label}" names a page the book does not have'])
+
+    def test_a_link_that_names_a_chapter_with_its_title_and_goes_to_another(self):
+        self.swap("ch02-enums.md", "se chama **variante**.", "se chama **variante**. Veja o [Capítulo 3: O servidor](ch01-comando.md).")
+        self.assertEqual(self.check(), ['docs/src/ch02-enums.md:13: the link "Capítulo 3: O servidor" goes to ch01-comando.md, '
+                                        "and that page is ch03-servidor.md"])
+        self.swap("ch02-enums.md", "[Capítulo 3: O servidor](ch01-comando.md)", "[Capítulo 3: O servidor](ch03-servidor.md#topo)")
+        self.assertProblem("the link to ch03-servidor.md#topo points to a section with no fixed id", "docs/src/ch02-enums.md:13:")
+        self.assertEqual(len(self.check()), 1)
+
+    def test_a_number_alone_names_a_chapter_only_in_a_link_to_a_chapter(self):
+        # A note, a year: a number that is the text of a link is not always the number of a chapter.
+        self.swap("ch02-enums.md", "se chama **variante**.",
+                  "se chama **variante**. Veja a nota [2](parte-1.md) e o ano de [2024](ch01-comando.md).")
+        self.assertEqual(self.check(), [])
+        # A digit that is not a number, as the mark of a note.
+        self.swap("ch02-enums.md", "[2024](ch01-comando.md)", "[²](ch01-comando.md)")
+        self.assertEqual(self.check(), [])
+
+    def test_a_part_and_an_appendix_that_are_not_links_among_ones_that_are(self):
+        for name in ("parte-2.md", "ap-a-palavras.md", "ap-b-operadores.md"):
+            self.pages[name] = "# Uma página\n"
+        self.swap("ch02-enums.md", "se chama **variante**.",
+                  "se chama **variante**. Veja as Partes [I](parte-1.md) e II e os Apêndices [A](ap-a-palavras.md) e B.")
+        self.assertEqual(self.check(), ['docs/src/ch02-enums.md:13: in "Apêndices A e B", B is not a link',
+                                        'docs/src/ch02-enums.md:13: in "Partes I e II", II is not a link'])
+        self.swap("ch02-enums.md", "e II e os", "e [II](parte-2.md) e os")
+        self.swap("ch02-enums.md", "e B.", "e [B](ap-b-operadores.md).")
+        self.assertEqual(self.check(), [])
+
+    def test_several_numbers_that_are_not_links_among_ones_that_are(self):
+        self.swap("ch02-enums.md", "se chama **variante**.", "se chama **variante**. Veja os Capítulos 1, [2](ch02-enums.md) e 3.")
+        self.assertEqual(self.check(), ['docs/src/ch02-enums.md:13: in "Capítulos 1, 2 e 3", 1 and 3 are not a link'])
+
+    def test_a_range_with_one_end_that_is_a_link(self):
+        self.swap("ch02-enums.md", "se chama **variante**.", "se chama **variante**. Veja os Capítulos [1](ch01-comando.md) a 3.")
+        self.assertEqual(self.check(), ['docs/src/ch02-enums.md:13: in "Capítulos 1 a 3", only one end is a link'])
+        self.swap("ch02-enums.md", "a 3.", "a [3](ch03-servidor.md).")
+        self.assertEqual(self.check(), [])
+        self.swap("ch02-enums.md", "Capítulos [1](ch01-comando.md) a [3](ch03-servidor.md).", "Capítulos 1 a 3 e o Capítulo 1.")
+        self.assertEqual(self.check(), ['docs/src/ch02-enums.md:13: "Capítulo 1" is not a link'])
+
+    def test_a_range_of_parts_and_of_appendices(self):
+        self.pages["parte-2.md"] = "# Uma página\n"
+        self.swap("ch02-enums.md", "se chama **variante**.",
+                  "se chama **variante**. Veja as Partes [I](parte-1.md) a II e os Apêndices A a F.")
+        self.assertEqual(self.check(), ['docs/src/ch02-enums.md:13: in "Partes I a II", only one end is a link'])
+
+    def test_a_page_named_inside_code_is_not_a_mention(self):
+        self.swap("ch02-enums.md", "se chama **variante**.", "se chama **variante**. O texto `Capítulo 1` é impresso.")
+        self.assertEqual(self.check(), [])
+
     def test_a_range_of_chapters_and_the_title_of_a_page_are_not_mentions(self):
         self.assertIn("*Capítulos 1 a 3", PART)
         self.assertIn("# Parte I: O começo", PART)
@@ -670,6 +824,42 @@ class Programs(Small):
     def test_a_name_that_ends_in_io_is_not_the_module(self):
         self.swap("ch01-comando.md", 'import std.io;\n\nvoid main() {\n    io.println("ok");\n}',
                   "struct Radio {\n    u8 level;\n}\n\nvoid main() {\n    Radio radio = {};\n    radio.level = 1;\n}")
+        self.assertEqual(self.check(), [])
+
+    def test_a_field_named_io_is_not_the_module(self):
+        self.swap("ch01-comando.md", 'import std.io;\n\nvoid main() {\n    io.println("ok");\n}',
+                  "struct Pins {\n    u8 level;\n}\n\nstruct Port {\n    Pins io;\n}\n\n"
+                  "void main() {\n    Port port = {};\n    port.io.level = 1;\n}")
+        self.assertEqual(self.check(), [])
+
+    def test_a_mark_the_extractor_of_cases_does_not_read(self):
+        nothing = ('"{}" marks nothing here: a mark goes alone in its line, as **{}**, '
+                   "right before the block of the program (c,grizzly) or of the output (console) it marks")
+        for written in ("**Não compila.**", "**Não compila**.", "**Não compila**:", "- **Não compila**", "> **Não compila**",
+                        "1. **Não compila**", "*Não compila*", "__Não compila__", "Não compila", "**não compila**",
+                        "  **Não compila**", "**Não compila**\n\nVeja o programa:"):
+            with self.subTest(written=written):
+                self.pages = dict(PAGES)
+                self.swap("ch02-enums.md", "**Não compila**", written)
+                self.assertEqual(self.check(), ["docs/src/ch02-enums.md:15: " + nothing.format("Não compila", "Não compila")])
+
+    def test_a_mark_on_a_block_that_is_not_a_program_or_an_output(self):
+        self.pages["ch02-enums.md"] += "\n**Gera trap**\n\n```text\ntrap: overflow at level.grz:5\n```\n"
+        self.assertProblem('"Gera trap" marks nothing here', "docs/src/ch02-enums.md:43:")
+        self.assertEqual(len(self.check()), 1)
+
+    def test_a_mark_at_the_end_of_a_page_and_inside_a_block(self):
+        self.pages["ch02-enums.md"] += "\n```text\n**Comportamento indesejado**\n```\n\n**Comportamento indesejado**\n"
+        self.assertProblem('"Comportamento indesejado" marks nothing here', "docs/src/ch02-enums.md:47:")
+        self.assertEqual(len(self.check()), 1)
+
+    def test_the_three_marks_where_the_extractor_reads_them(self):
+        self.pages["ch02-enums.md"] += (
+            "\n**Comportamento indesejado**\n\n```console\n$ grizzly run level.grz\n7\n```\n"
+            "\n**Comportamento indesejado**\n```c,grizzly\n    u8 level = 7;\n```\n"
+            "\nO programa não compila, e uma versão dele gera trap.\n\n## Não compila\n\n"
+            "| Marca | Significado |\n| --- | --- |\n| **Não compila** | O compilador recusa este código. |\n"
+        )
         self.assertEqual(self.check(), [])
 
     def test_a_mark_on_the_output_of_a_function_written_again(self):

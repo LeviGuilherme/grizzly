@@ -23,12 +23,12 @@ Coloring Grizzly the same way wherever people read or write it, in editors and i
 | `editors/test/` | Samples and the scope snapshots they must produce; `lsp.mjs` drives the server with the extension's client library |
 | `docs/theme/grizzly-highlight.js` | The book's highlight.js definition, a smaller copy of the same word lists |
 | `docs/theme/grizzly-code.css` | The book's code colors, matching the extension in VS Code's Light+ and Dark+ themes |
-| `docs/tools/check_highlighting.py` | Checks that the highlighters (TextMate, Tree-sitter, the book) know exactly the words of the language |
+| `docs/tools/check_highlighting.py` | Checks that the highlighters (TextMate, Tree-sitter, the book) know exactly the words of the language (tests in `test_check_highlighting.py`) |
 | `docs/tools/check_tree_sitter.py` | Parses every code block of the book with the Tree-sitter grammar |
 
 ## Behavior
 
-- The words of the language come from `docs/grammar/grizzly.lark` (keywords) and Appendix A (basic types, built-in functions); `check_highlighting.py` fails when a highlighter misses one or has one more.
+- The words of the language come from `docs/grammar/grizzly.lark` (keywords) and Appendix A (basic types, built-in functions); `check_highlighting.py` fails when a highlighter misses one or has one more. It finds the two sections of Appendix A by their headings, with or without a fixed id, and says which one is missing; `docs/tools/test_check_highlighting.py` tests what it reads.
 - A variant has one color, that of an enum member, with or without data, where it is declared and where it is used (`Command.On`, `Command.Level(50)`): writing `Level(50)` builds a value and runs nothing, so it is not colored as a function. The color of a function is for functions: inside a `struct`, `enum`, `interface` or `extend`, a name before `(` that is not a variant is a method whatever its first letter, with or without generic parameters. To tell them apart the TextMate grammar follows the body of each declaration, and the book's highlighter the body of an `enum`.
 - `is` is a word, so it has the color of `some` and of C#'s `is`: its scope is `keyword.operator.expression.is`, because themes color the rest of `keyword.operator` as symbols.
 - Without the types of the program, a name with a capital after a dot is read by the convention of the book: after a type it is a variant, after `self` and before `(` a method, and after anything else the type of a module (`gauge.Level(20)`). A type name before `(` is a conversion and keeps the color of a type in the editor; the book colors it as a function.

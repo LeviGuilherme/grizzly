@@ -126,6 +126,11 @@ class Repeats(unittest.TestCase):
         self.apply(po)
         self.assertEqual(po[1].msgstr, "See Part II.")
 
+    def test_a_title_the_translation_lost_with_its_link_is_reported(self):
+        source = "Veja [Parte II: Memória e tipos](parte-2.md)."
+        po = catalog(("Parte II: Memória e tipos", "Part II: Memory and types", SUMMARY), (source, "See Part II."))
+        self.assertEqual(self.apply(po), [(source, 'the title "Part II: Memory and types" in a link to parte-2.md')])
+
     def test_a_link_with_the_title_of_a_page_outside_the_parts_takes_the_label(self):
         # Such a page has no message of its own in the table of contents: its line comes joined to the next ones.
         sentence = "O sistema inteiro está em [O projeto do livro](projeto.md#sistema), e não em [outra página](outra.md)."
@@ -152,6 +157,27 @@ class Repeats(unittest.TestCase):
         po = catalog(("Parte II: Memória e tipos", "Part II: Memory and types", SUMMARY), (source, said))
         self.apply(po)
         self.assertEqual(text_of(po, source), said)
+
+    def test_two_links_to_one_page_that_want_different_texts_are_reported_while_the_title_is_not_shown(self):
+        source = "Leia a [abertura da parte](parte-2.md), a [Parte II: Memória e tipos](parte-2.md)."
+        title = ("Parte II: Memória e tipos", "Part II: Memory and types", SUMMARY)
+        po = catalog(title, (source, "Read [Part II: Memory and Types](parte-2.md), the [opening of the part](parte-2.md)."))
+        self.assertEqual(self.apply(po), [(source, 'the title "Part II: Memory and types" in a link to parte-2.md')])
+        # Corrected by hand, in the order the translation chose, it lacks nothing.
+        po = catalog(title, (source, "Read [Part II: Memory and types](parte-2.md), the [opening of the part](parte-2.md)."))
+        self.assertEqual(self.apply(po), [])
+
+    def test_a_link_the_translation_repeated_lacks_nothing_while_the_title_is_shown(self):
+        source = "Veja [Parte II: Memória e tipos](parte-2.md)."
+        said = "See [Part II: Memory and types](parte-2.md), and [again](parte-2.md)."
+        po = catalog(("Parte II: Memória e tipos", "Part II: Memory and types", SUMMARY), (source, said))
+        self.assertEqual(self.apply(po), [])
+        self.assertEqual(text_of(po, source), said)
+
+    def test_a_link_whose_text_is_no_title_is_never_reported(self):
+        source = "Veja [a abertura](parte-2.md) e [a abertura](parte-2.md)."
+        po = catalog(("Parte II: Memória e tipos", "Part II: Memory and types", SUMMARY), (source, "See [the opening](parte-2.md)."))
+        self.assertEqual(self.apply(po), [])
 
     def test_two_links_to_one_page_with_the_same_title(self):
         source = "Da [Parte II: Memória e tipos](parte-2.md) à [Parte II: Memória e tipos](parte-2.md)."
@@ -329,9 +355,36 @@ class Table(unittest.TestCase):
              '[labels] "Depois.": the fr translation has a brace that is not a number of the label'),
             ('[labels]\n"De {n} a {n}" = { en = "From {n} to {n}", fr = "De {n} à {n}", es = "De {n} a {n}" }\n',
              '[labels] "De {n} a {n}": two numbers have the same name'),
+            # A name that cannot be the name of a group of a pattern, and a brace that
+            # reads a part of a number or that says how to write it.
+            ('[labels]\n"Passo {1}" = { en = "Step {1}", fr = "Étape {1}", es = "Paso {1}" }\n',
+             '[labels] "Passo {1}": {1} is not the name of a number: a name starts with a letter, as {n}'),
+            ('[labels]\n"Passo {n}" = { en = "Step {n} {n.real}", fr = "Étape {n}", es = "Paso {n}" }\n',
+             '[labels] "Passo {n}": the en translation has a brace that is not a number of the label'),
+            ('[labels]\n"Passo {n}" = { en = "Step {n}", fr = "Étape {n} {n[a]}", es = "Paso {n}" }\n',
+             '[labels] "Passo {n}": the fr translation has a brace that is not a number of the label'),
+            ('[labels]\n"Passo {n}" = { en = "Step {n}", fr = "Étape {n}", es = "Paso {n} {a-b}" }\n',
+             '[labels] "Passo {n}": the es translation has a brace that is not a number of the label'),
+            ('[labels]\n"Passo {n}" = { en = "Step {n} of {n:>3}", fr = "Étape {n}", es = "Paso {n}" }\n',
+             '[labels] "Passo {n}": the en translation has a brace that is not a number of the label'),
+            ('[labels]\n"Passo {n}" = { en = "Step {n} ({n!r})", fr = "Étape {n}", es = "Paso {n}" }\n',
+             '[labels] "Passo {n}": the en translation has a brace that is not a number of the label'),
+            ('[labels]\n"Passo {n}" = { en = "Step {n}", fr = "Étape {n}}", es = "Paso {n}" }\n',
+             '[labels] "Passo {n}": the fr translation has a brace that is not a number of the label'),
+            # What the table holds that is not of it.
+            ('[notes]\nplaca = "board"\n', "[notes]: not a table of this file (labels, words)"),
+            (word + 'de = ["Platine"]\n', "[words.placa]: de is not a key of a word (forms, unless, fixes, en, fr, es)"),
+            (word + '[words.placa.fixes.de]\n"Karte" = "Platine"\n', "[words.placa.fixes.de]: de is not a language of the book"),
+            (word.replace('forms = ["placa"]', 'forms = ["placa", ""]'), "[words.placa]: forms is not a list of words"),
         ):
             with self.subTest(text=text):
                 self.assertIn(problem, self.problems(text))
+
+    def test_a_label_with_a_number_is_filled_with_it(self):
+        terms = book.parse_terms('[labels]\n"Passo {n} de {total}" = { en = "Step {n} of {total}", '
+                                 'fr = "Étape {n} sur {total}", es = "Paso {n} de {total}" }\n')
+        self.assertEqual(terms.label("Passo 3 de 12", "fr"), "Étape 3 sur 12")
+        self.assertIsNone(terms.label("Passo três de 12", "fr"))
 
     def test_a_word_of_another_form_is_reported_once(self):
         problems = self.problems('[words.placa]\nforms = "placa"\nen = ["board"]\nfr = ["carte"]\nes = ["placa"]\n')
