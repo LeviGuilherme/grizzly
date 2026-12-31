@@ -55,6 +55,7 @@
 "praia.jpg" = "playa.jpg"
 "fotos/verão/praia" = "fotos/otoño/playa"
 # The drawing of the system, on the page of the project.
+"+--------------+   pedido  +--------------+ write 4 1 +--------------+" = "+--------------+ petición  +--------------+ write 4 1 +--------------+"
 "|    modelo    | --------> |    ranger    | --------> |    probe     | <-> pinos" = "|    modelo    | --------> |    ranger    | --------> |    probe     | <-> pines"
 "| de linguagem | <-------- |   condutor   | <-------- |   aparelho   |" = "| de lenguaje  | <-------- |  conductor   | <-------- |   aparato    |"
 "+--------------+  resposta +--------------+     ok    +--------------+" = "+--------------+ respuesta +--------------+     ok    +--------------+"

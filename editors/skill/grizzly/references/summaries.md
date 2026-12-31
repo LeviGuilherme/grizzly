@@ -22,7 +22,7 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 - A function declares what it receives and returns, and receives copies.
 - Conditions are `bool`, keys are mandatory, and `for` traverses ranges.
 
-## Chapter 6: Understanding the sole owner
+## Chapter 6: Understanding the single owner
 
 - Every value has a single owner, which is the variable that stores it. When the owner reaches the end of the scope, the value ends.
 - Simple data is copied. Resources, such as an open file, are moved, and the old variable is no longer valid.
@@ -32,7 +32,7 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 - A reference points to data from another owner. It does not live longer than the origin, and the origin does not change from the outside while the reference will still be used. This also holds inside a single line.
 - A function can return a `const ref` or a `ref`, and a variable can store one. The `&` marks whoever writes, and the variable points to the same place throughout life.
 
-## Chapter 8: Structures and methods
+## Chapter 8: Structs and methods
 
 - A `struct` creates a new type with named fields. The type name starts with a capital letter.
 - A value is created with `{}`, which resets everything, or with the fields given by name, as in `{ .hour = 12 }`. Fields not mentioned receive zero.
@@ -46,17 +46,17 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 - A call can name arguments, as in `set_alarm(&clock, .hour = 7, .minute = 30)`.
 - A function's response must be used, or dismissed with `_ =`.
 
-## Chapter 10: Enums, `switch` and optional
+## Chapter 10: Enums, `switch` and optionals
 
 - An `enum` is a type whose value is one of several variants. It is not a number. When you declare the type of the number, as in `enum Baud : u32`, each variant has a value, and the conversion is always written: `u32(Baud.Fast)` for the number and `Baud.from(9600)` for the variant, which comes in a `Baud?` because not every number has a variant.
-- A variant can carry data, which only exists when the value is that variant.
-- `switch` performs a single case, requires all values to be handled, and delivers the variant data into variables.
-- A pattern can have names, fixed values, and `_`. The cases are tested in order.
+- A variant can carry data, which exists only when the value is that variant.
+- The `switch` runs a single case, requires that all the values be handled and delivers the data of the variant in variables.
+- A pattern can have names, fixed values and `_`. The cases are tested in order.
 - `is` tests a value against a single pattern, in any condition.
 - An enum has methods, written inside the braces, after the variants.
 - `T?` is a value of `T` or `none`. A type without `?` is never `none`.
 - The value of an optional is reached with `is some`, with `else` or with `switch`.
-- `const ref? T` and `ref? T` are references that can be missing, the size of a pointer.
+- `const ref? T` and `ref? T` are references that may be missing, of the size of a pointer.
 
 ## Chapter 12: Handling errors
 
@@ -136,7 +136,7 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 - `r.is_letter()` and the ones like it say what a letter is, in any language. With `_ascii` in the name, they only look at ASCII and have no table.
 - An item that is a reference is valid until the next `next`, unless `from(it.campo)` says it comes from elsewhere.
 
-## Chapter 24: Pools, handles and features
+## Chapter 24: Pools, handles and resources
 
 - `pool Nome : Tipo[N];` declares a pool, which exists once in the program, with fixed capacity and memory reserved at compilation.
 - `pool Nome : Tipo[] in mem.heap;` declares a pool that grows. The handles remain valid when he grows up.
@@ -151,7 +151,7 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 - A place emptied with `take` does not run `drop`, and using it is the trap `empty`.
 - A type that declares `Linear` cannot be forgotten: it needs to be handed to a method of the type that receives it by value.
 
-## Chapter 26: Split tasks, channels, and data
+## Chapter 26: Tasks, channels and shared data
 
 - A task is any function running on its stack. Every task belongs to a group, and the group needs to reach `join`.
 - The reference rules apply between tasks, and they are what prevent data racing. Pools and arenas count as variables.
@@ -196,7 +196,7 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 - `forbid` in the project file prohibits the package from recursion, allocator, `panic` or any trap, and the compiler checks.
 - `import c "arquivo.h"` reads a C header, and its functions are `unsafe`. A `.bind.toml` file describes what the header doesn't say, and the compiler generates safe functions. `@export` offers a function to C.
 
-## Chapter 32: In compilation
+## Chapter 32: At compile time
 
 - A constant is known at compilation and lives in read-only memory.
 - A common function can calculate a constant, if it depends only on its arguments. A trap in this account is a compilation error.

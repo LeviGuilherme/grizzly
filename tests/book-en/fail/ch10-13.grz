@@ -14,7 +14,7 @@ void main() {
 void describe(Event event) {
     switch (event) {
         case Event.Key(code): io.println("key {code}");
-        case Event.Key(27): io.println("key Esc");
+        case Event.Key(27): io.println("Esc key");
         case Event.Move(dx, 0): io.println("moved {dx} horizontally");
         case Event.Move(_, _): io.println("moved in another direction");
         case Event.Tick: io.println("tick");

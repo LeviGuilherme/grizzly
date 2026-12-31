@@ -1,20 +1,20 @@
 // Extracted from the es book, docs/src/ch10-enums.md. Do not edit: run docs/tools/book.py cases.
 // expect-exit: 0
 // expect-stdout:
-// sin posponer
-// pospuesta hasta las 7:40
+// sin repetición
+// repetición hasta las 7:40
 
 import std.io;
 
 void main() {
     Alarm alarm = { .at = { .hour = 7, .minute = 30 } };
     if (alarm.snooze == none) {
-        io.println("sin posponer");
+        io.println("sin repetición");
     }
 
     alarm.snooze = { .hour = 7, .minute = 40 };
     if (alarm.snooze is some time) {
-        io.println("pospuesta hasta las {}:{}", time.hour, time.minute);
+        io.println("repetición hasta las {}:{}", time.hour, time.minute);
     }
 }
 
