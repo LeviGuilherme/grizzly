@@ -25,18 +25,30 @@ void grz_stack_starts(const char *file, int line);
 static const char *grz_main_file;
 static int grz_main_line;
 
-/* An `on_trap` has no stack to run on. */
-static _Noreturn void grz_stack_ended(void) {
-    fflush(stdout);
-    fprintf(stderr, "trap: stack at %s:%d\n", grz_main_file, grz_main_line);
-    fflush(stderr);
-    exit(101);
-}
-
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+static void grz_say(const char *text, size_t n) {
+    DWORD done;
+    WriteFile(GetStdHandle(STD_ERROR_HANDLE), text, (DWORD)n, &done, NULL);
+}
+
+/* An `on_trap` has no stack to run on, and `fprintf` asks for more than what
+ * is kept here. */
+static _Noreturn void grz_stack_ended(void) {
+    char line[16];
+    size_t at = sizeof line;
+    line[--at] = '\n';
+    for (int n = grz_main_line; n > 0; n /= 10) line[--at] = (char)('0' + n % 10);
+    line[--at] = ':';
+    fflush(stdout);
+    grz_say("trap: stack at ", 15);
+    grz_say(grz_main_file, strlen(grz_main_file));
+    grz_say(line + at, sizeof line - at);
+    exit(101);
+}
+
 static LONG CALLBACK grz_fault(EXCEPTION_POINTERS *e) {
     if (e->ExceptionRecord->ExceptionCode != EXCEPTION_STACK_OVERFLOW) return EXCEPTION_CONTINUE_SEARCH;
     grz_stack_ended();
@@ -44,8 +56,9 @@ static LONG CALLBACK grz_fault(EXCEPTION_POINTERS *e) {
 void grz_stack_starts(const char *file, int line) {
     grz_main_file = file;
     grz_main_line = line;
-    /* What the message needs is kept below the end. */
-    ULONG room = 65536;
+    /* What the message needs is kept below the end. `main` loses it, out of
+     * the 1 MiB that it has, so it is small. */
+    ULONG room = 16384;
     SetThreadStackGuarantee(&room);
     AddVectoredExceptionHandler(1, grz_fault);
 }
@@ -54,6 +67,14 @@ void grz_stack_starts(const char *file, int line) {
 #include <sys/mman.h>
 #include <sys/resource.h>
 static uintptr_t grz_top, grz_size;
+
+/* An `on_trap` has no stack to run on. */
+static _Noreturn void grz_stack_ended(void) {
+    fflush(stdout);
+    fprintf(stderr, "trap: stack at %s:%d\n", grz_main_file, grz_main_line);
+    fflush(stderr);
+    exit(101);
+}
 
 static void grz_fault(int signal, siginfo_t *info, void *context) {
     (void)context;
