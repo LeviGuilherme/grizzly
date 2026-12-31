@@ -293,19 +293,30 @@ impl Reader {
     /// The name in C of a `struct` with none, by the field that has it.
     fn spell(&mut self, ty: &CTy, outer: &str, field: &str) {
         let (key, more) = match ty {
-            CTy::Record(k) => (k, ""),
+            CTy::Record(k) => (k.clone(), ""),
             CTy::Array(t, _) => match &**t {
-                CTy::Record(k) => (k, "[0]"),
+                CTy::Record(k) => (k.clone(), "[0]"),
                 _ => return,
             },
             _ => return,
         };
         // The outer one may get its name after it.
         let of = format!("__typeof__((({outer} *)0)->{field}{more})");
-        if let Some(r) = self.out.records.get_mut(key) {
-            if r.spelled.is_empty() && !field.is_empty() {
-                r.spelled = of;
-            }
+        if !field.is_empty() {
+            self.name(&key, of);
+        }
+    }
+
+    /// Gives a name to a `struct` that has none, also in the names of the ones
+    /// inside it.
+    fn name(&mut self, key: &str, name: String) {
+        match self.out.records.get_mut(key) {
+            Some(r) if r.spelled.is_empty() => r.spelled = name.clone(),
+            _ => return,
+        }
+        let (of, now) = (format!("({key} *)"), format!("({name} *)"));
+        for r in self.out.records.values_mut() {
+            r.spelled = r.spelled.replace(&of, &now);
         }
     }
 
@@ -328,16 +339,7 @@ impl Reader {
         let known = self.nameless_in(d).cloned();
         let mut ty = match (known, written(d).contains('*')) {
             (Some(key), false) => {
-                let old = key.clone();
-                if let Some(r) = self.out.records.get_mut(&key) {
-                    if r.spelled.is_empty() {
-                        r.spelled = name.clone();
-                        for x in self.out.records.values_mut() {
-                            let of = format!("({old} *)");
-                            x.spelled = x.spelled.replace(&of, &format!("({name} *)"));
-                        }
-                    }
-                }
+                self.name(&key, name.clone());
                 CTy::Record(key)
             }
             _ => self.ty(plain(d)),

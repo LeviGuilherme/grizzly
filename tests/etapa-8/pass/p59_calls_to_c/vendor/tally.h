@@ -37,6 +37,22 @@ typedef struct {
     short z;
 } tally_bits;
 
+/* Structs with no name, inside others with none. */
+struct tally_wait {
+    struct {
+        struct {
+            int64_t key;
+        } lock;
+        union {
+            void *place;
+            uint64_t number;
+        } either;
+        struct {
+            uint8_t part;
+        } many[2];
+    } in;
+};
+
 /* What has no form in Grizzly is no error until someone uses it. */
 long double tally_long(long double x);
 
@@ -53,5 +69,6 @@ bool tally_is(bool a, int8_t small, uint16_t wide, int64_t big);
 void tally_fill(void *place, size_t len, uint8_t with);
 int32_t tally_ref(int32_t ref, int32_t select);
 int32_t rev(int32_t n);
+int64_t tally_waited(struct tally_wait w);
 
 static inline int32_t tally_half(int32_t n) { return n / 2; }

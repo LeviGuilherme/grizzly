@@ -57,3 +57,4 @@ void tally_fill(void *place, size_t len, uint8_t with) {
 }
 int32_t tally_ref(int32_t ref, int32_t select) { return ref - select; }
 int32_t rev(int32_t n) { return -n; }
+int64_t tally_waited(struct tally_wait w) { return w.in.lock.key + w.in.many[1].part; }

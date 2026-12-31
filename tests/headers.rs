@@ -2,16 +2,18 @@
 //! say nothing: the C of the program must agree with the header about each
 //! one (SC-001 of `specs/040-c-both-ways`). The program is built and does not
 //! call them when it runs. `GRIZZLY_HEADERS` names others, as
-//! `sqlite3.h:-lsqlite3`, separated by spaces.
+//! `sqlite3.h:-lsqlite3`, separated by spaces, `GRIZZLY_HEADERS_FROM` the
+//! folder they are in, and `GRIZZLY_HEADERS_FLAGS` what the C compiler needs
+//! to read them. One with no library is compiled and not linked.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 /// The modules that the header becomes, by a program that asks for all of it.
-fn text_of(header: &str, include: &[PathBuf]) -> (String, String) {
+fn text_of(header: &str, include: &[PathBuf], flags: &[String]) -> (String, String) {
     use grizzly::cheader::{read_all, Clang, Import, Widths};
     let target = grizzly::target::Target::Host;
-    let clang = Clang::new(target, include, &[]).expect("a Clang");
+    let clang = Clang::new(target, include, flags).expect("a Clang");
     let own = Import {
         include: format!("<{header}>"),
         names: Default::default(),
@@ -41,16 +43,39 @@ fn call(line: &str) -> Option<String> {
     Some(format!("    {got}unsafe h.{name}({});", args.join(", ")))
 }
 
-fn check(header: &str, libraries: &str, include: &[PathBuf]) -> usize {
-    let (_, text) = text_of(header, include);
+fn copy(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for entry in std::fs::read_dir(from).unwrap() {
+        let path = entry.unwrap().path();
+        let to = to.join(path.file_name().unwrap());
+        match path.is_dir() {
+            true => copy(&path, &to),
+            false => std::fs::copy(&path, &to).map(|_| ()).unwrap(),
+        }
+    }
+}
+
+/// How many functions the C compiler took, and how many of them the libraries
+/// have.
+fn check(header: &str, libraries: &str, from: Option<&Path>, flags: &[String]) -> (usize, usize) {
+    let include: Vec<PathBuf> = from.iter().map(|p| p.to_path_buf()).collect();
+    let (_, text) = text_of(header, &include, flags);
     let mut calls: Vec<String> = text.lines().filter_map(call).collect();
     let stem = header.replace(['.', '/'], "_");
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("headers-{stem}"));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("src")).unwrap();
+    let folder = match from {
+        Some(from) => {
+            copy(from, &dir.join("include"));
+            "c_include = [\"include\"]\n"
+        }
+        None => "",
+    };
     let project = format!(
-        "[package]\nname = \"all\"\nversion = \"0.1.0\"\nunsafe = true\n\n[build]\nlibraries = [{libraries}]\n"
+        "[package]\nname = \"all\"\nversion = \"0.1.0\"\nunsafe = true\n\n[build]\nlibraries = [{libraries}]\nc_flags = {flags:?}\n{folder}"
     );
+    let all = calls.len();
     std::fs::write(dir.join("grizzly.toml"), project).unwrap();
     // A header declares functions that no library has (the ones of another
     // version): what the linker does not find is left out.
@@ -67,10 +92,13 @@ fn check(header: &str, libraries: &str, include: &[PathBuf]) -> usize {
             .output()
             .unwrap();
         if run.stdout.starts_with(b"built") {
-            return calls.len();
+            return (all, calls.len());
         }
         let said = String::from_utf8_lossy(&run.stderr);
         assert!(said.contains("no file has the C"), "{header}:\n{said}");
+        if libraries.is_empty() && from.is_some() {
+            return (all, 0);
+        }
         let first = said.lines().find(|l| l.contains("no file has"));
         let first = first.unwrap_or("");
         let gone: Vec<String> = first
@@ -98,6 +126,9 @@ fn every_function_of_a_header() {
     });
     let others = std::env::var("GRIZZLY_HEADERS").unwrap_or_default();
     if !others.is_empty() {
+        let from = std::env::var_os("GRIZZLY_HEADERS_FROM").map(PathBuf::from);
+        let flags = std::env::var("GRIZZLY_HEADERS_FLAGS").unwrap_or_default();
+        let flags: Vec<String> = flags.split_whitespace().map(String::from).collect();
         for one in others.split_whitespace() {
             let (header, library) = one.split_once(':').unwrap_or((one, ""));
             let library = library.trim_start_matches("-l");
@@ -105,12 +136,14 @@ fn every_function_of_a_header() {
                 true => String::new(),
                 false => format!("\"{library}\""),
             };
-            println!("{header}: {} functions", check(header, &library, &[]));
+            let (all, linked) = check(header, &library, from.as_deref(), &flags);
+            println!("{header}: {all} functions, {linked} linked");
+            assert!(all > 0);
         }
         return;
     }
     let m = if cfg!(windows) { "" } else { "\"m\"" };
     for (header, library) in [("string.h", ""), ("stdlib.h", ""), ("math.h", m)] {
-        assert!(check(header, library, &[]) > 20, "{header}");
+        assert!(check(header, library, None, &[]).1 > 20, "{header}");
     }
 }

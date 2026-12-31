@@ -14,6 +14,7 @@
 // true 21 3 -9
 // 2155905152
 // 128 true 10
+// 1002
 import std.c;
 import std.io;
 import std.pointer: Ptr;
@@ -68,4 +69,9 @@ void main() {
     unsafe tally.tally_fill(Ptr.to(&w).cast<void>(), 4, 0x80);
     io.println("{}", unsafe Ptr.to(&w).cast<u32>().read());
     io.println("{} {} {}", unsafe Ptr.to(&w).cast<u8>().read(), q.name is none, tally.TALLY_MAX);
+
+    tally.tally_wait wait = {};
+    wait.in_.lock.key = 1000;
+    wait.in_.many[1].part = 2;
+    io.println("{}", unsafe tally.tally_waited(wait));
 }
