@@ -79,7 +79,7 @@ EVIDENCE_LINES = 40
 POLL_SECONDS = 60
 WAIT_MINUTES = 120
 
-FRONTS = ("program", "installation", "tools", "packages", "boards", "fuzzing", "service")
+FRONTS = ("program", "installation", "tools", "packages", "boards", "c", "fuzzing", "service")
 FUZZ_SECONDS = 600
 SERVICE_SECONDS = 300
 
@@ -593,6 +593,19 @@ def front_boards():
     return rows
 
 
+def front_c():
+    """Libraries of C that the round downloads: their headers, and a
+    calculation (Chapter 30)."""
+    rows = []
+    for what, only in (
+        ("the C of a program that calls every function of ggml, OpenCL and HIP agrees with their headers", "headers"),
+        ("a layer calculated by ggml has the same bits from Grizzly and from C", "ggml"),
+    ):
+        code, out = sh([sys.executable, os.path.join("tests", "c", "others.py"), "--only", only])
+        rows.append(row("c", what, code == 0, out))
+    return rows
+
+
 def front_fuzzing(seconds, seed=None):
     sys.path.insert(0, os.path.join(ROOT, "tests", "fuzz"))
     import fuzz
@@ -696,6 +709,7 @@ def markdown(result):
         "tools": "The tools end to end",
         "packages": "Packages, the language server, `doc` and `fix` end to end",
         "boards": "The ESP32-S3 and the Arduino Uno in their emulators",
+        "c": "Libraries of C: ggml, OpenCL and HIP",
         "fuzzing": "Attack on the guarantees: fuzzing of the compiler and of the generated programs",
         "service": "A long-running service under load",
     }
@@ -730,6 +744,8 @@ def run_round(version, skip=(), installation_run=None, fixed=(), fuzz_seconds=FU
         rows += front_packages()
     if "boards" not in skip:
         rows += front_boards()
+    if "c" not in skip:
+        rows += front_c()
     if "fuzzing" not in skip:
         rows += front_fuzzing(fuzz_seconds, fuzz_seed)
     if "service" not in skip:

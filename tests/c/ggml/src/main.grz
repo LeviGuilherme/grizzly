@@ -1,0 +1,81 @@
+//! One layer of a neural network, calculated by ggml: the product of a matrix
+//! by two vectors, a bias, and the function that makes probabilities of them.
+//! `same.c` is the same program in C, and both write the same bits.
+
+import std.io;
+import std.pointer: Ptr;
+import c "ggml.h" as ggml: ggml_context, ggml_tensor;
+import c "ggml-cpu.h" as cpu;
+
+const usize INPUTS = 64;
+const usize OUTPUTS = 8;
+const usize BATCH = 2;
+
+const f32 STEPS = 65536.0;
+const f32 HALF = 0.5;
+
+/// Numbers that look like weights, the same in every run.
+void fill(ref f32[] values, u32 seed) {
+    u32 state = seed;
+    for (i in 0..values.len()) {
+        state = wrap(state * 1_664_525 + 1_013_904_223);
+        values[i] = f32(state >> 16) / STEPS - HALF;
+    }
+}
+
+/// A tensor with these values, in rows of `columns`.
+Ptr<ggml_tensor> tensor(Ptr<ggml_context> ctx, const f32[] values, usize columns) {
+    // SAFETY: `ctx` lives until the end of `main`, and has room for all.
+    Ptr<ggml_tensor>? made = unsafe ggml.ggml_new_tensor_2d(
+        ctx,
+        ggml.GGML_TYPE_F32,
+        i64(columns),
+        i64(values.len() / columns)
+    );
+    Ptr<ggml_tensor> t = made else { panic("no memory for a tensor"); }
+    Ptr<f32> data = numbers(t);
+    for (i in 0..values.len()) {
+        // SAFETY: the tensor has as many numbers as the slice.
+        unsafe data.offset(i).write(values[i]);
+    }
+    return t;
+}
+
+/// Where the numbers of a tensor are.
+Ptr<f32> numbers(Ptr<ggml_tensor> t) {
+    // SAFETY: a tensor of a context without `no_alloc` has its memory.
+    Ptr<void>? data = unsafe ggml.ggml_get_data(t);
+    Ptr<void> there = data else { panic("a tensor without its numbers"); }
+    return there.cast<f32>();
+}
+
+void main() {
+    f32[INPUTS * OUTPUTS] weights = {};
+    f32[INPUTS * BATCH] inputs = {};
+    f32[OUTPUTS] biases = {};
+    fill(&weights, 1);
+    fill(&inputs, 2);
+    fill(&biases, 3);
+
+    ggml.ggml_init_params params = { .mem_size = 16 << 20, .mem_buffer = none, .no_alloc = false };
+    Ptr<ggml_context> ctx = unsafe ggml.ggml_init(params) else { panic("no memory"); }
+    defer unsafe ggml.ggml_free(ctx);
+
+    Ptr<ggml_tensor> w = tensor(ctx, weights, INPUTS);
+    Ptr<ggml_tensor> x = tensor(ctx, inputs, INPUTS);
+    Ptr<ggml_tensor> b = tensor(ctx, biases, OUTPUTS);
+    // SAFETY: the three are of `ctx`, and what they give is too.
+    Ptr<ggml_tensor>? product = unsafe ggml.ggml_mul_mat(ctx, w, x);
+    Ptr<ggml_tensor>? sum = unsafe ggml.ggml_add(ctx, product, b);
+    Ptr<ggml_tensor> y = unsafe ggml.ggml_soft_max(ctx, sum) else { panic("no result"); }
+
+    Ptr<ggml.ggml_cgraph>? graph = unsafe ggml.ggml_new_graph(ctx);
+    unsafe ggml.ggml_build_forward_expand(graph, y);
+    assert(unsafe cpu.ggml_graph_compute_with_ctx(ctx, graph, 2) == ggml.GGML_STATUS_SUCCESS);
+
+    Ptr<u32> out = numbers(y).cast<u32>();
+    for (i in 0..OUTPUTS * BATCH) {
+        // SAFETY: the result has a row of `OUTPUTS` for each of the two.
+        io.println("{:x}", unsafe out.offset(i).read());
+    }
+}

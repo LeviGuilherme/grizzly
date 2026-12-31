@@ -1,0 +1,20 @@
+// The Blood version of src/main.grz.
+namespace c_callbacks
+
+extern service Part {
+    fn walk(count: u32) -> u32 = "part_walk"
+}
+
+@export("bench_step")
+pub fn bench_step(state: u32, value: u32) -> u32 {
+    state.wrapping_mul(31).wrapping_add(value)
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    provide { std.sys.Host, Part } {
+        let text = std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
+        let count = std.num.parse_u32(text.trim())?
+        let total = Part.walk(count)
+        std.sys.Stdio.write_out("${total}\n")?
+    }
+}
