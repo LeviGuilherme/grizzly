@@ -424,7 +424,7 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     let mut seconds: Option<u64> = None;
     let mut max_len: Option<usize> = None;
     let mut orders: Option<Orders> = None;
-    let mut target: Option<Target> = None;
+    let mut target_name: Option<&str> = None;
     let mut for_c = false;
     let mut port: Option<String> = None;
     let mut options: Vec<(&str, &str)> = Vec::new();
@@ -436,12 +436,8 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
                 Some(o) => output = Some(PathBuf::from(o)),
                 None => return usage_error("`-o` needs a path"),
             },
-            "--target" => match it.next().map(|t| (t, Target::from_name(t))) {
-                Some((_, Some(t))) => target = Some(t),
-                Some((t, None)) => {
-                    let names = Target::names();
-                    return usage_error(&format!("`{t}` is not a target: it is {names}"));
-                }
+            "--target" => match it.next() {
+                Some(t) => target_name = Some(t),
                 None => return usage_error("`--target` needs the name of a target"),
             },
             "--option" => match it.next().and_then(|o| o.split_once('=')) {
@@ -516,7 +512,7 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     ) {
         return usage_error(&format!("unknown command `{command}`"));
     }
-    if target.is_some() && !matches!(command.as_str(), "build" | "run" | "check" | "emit-c") {
+    if target_name.is_some() && !matches!(command.as_str(), "build" | "run" | "check" | "emit-c") {
         return usage_error("`--target` goes with build, run, check and emit-c");
     }
     if !options.is_empty()
@@ -530,7 +526,7 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     if (every.target || every.option) && command != "check" {
         return usage_error("`--all-targets` and `--all-options` go with `check`");
     }
-    if every.target && target.is_some() {
+    if every.target && target_name.is_some() {
         return usage_error("`--all-targets` and `--target` are used one at a time");
     }
     if port.is_some() && command != "run" {
@@ -612,6 +608,15 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
             return usage_error(&msg);
         }
     }
+    let target = match target_name.map(|n| (n, graph.target_named(n))) {
+        Some((name, None)) => {
+            let names = Target::names();
+            return usage_error(&format!(
+                "`{name}` is not a target: it is {names}, or a dependency that describes a chip"
+            ));
+        }
+        found => found.and_then(|(_, t)| t),
+    };
     let targets = graph
         .root()
         .project
@@ -1848,6 +1853,19 @@ fn compile_saving(
             kept.clear();
         }
     };
+    if let Some((_, at)) = graph.describes() {
+        let none = || Err("the package has no `src/lib.grz`, where its `Chip` is".to_string());
+        match program.chip.map_or_else(none, |m| table.find_chip(m)) {
+            Ok(chip) => *table.own_chip.borrow_mut() = Some(chip),
+            Err(why) => {
+                let msg = format!(
+                    "the target `{}` has no `hardware.Chip`",
+                    graph.target.name()
+                );
+                diags.push(crate::diag::Diagnostic::new("E0305", at, msg).label(why));
+            }
+        }
+    }
     let mut left = crate::absent::Left::of(&table);
     if absent {
         crate::uses::note(&table, &program, sources);
@@ -2655,8 +2673,7 @@ fn linked(
 fn header_compiler(target: Target) -> Result<(PathBuf, Vec<String>), String> {
     if target.is_board() {
         let tools = boards::tools::for_a_build(target)?;
-        let own = boards::flags(target, true).into_iter();
-        return Ok((tools.clang, own.map(String::from).collect()));
+        return Ok((tools.clang, boards::flags(target, true)));
     }
     let clang = toolchain::clang().ok_or("no Clang was found to read a header of C")?;
     Ok(((&clang.cmd[0]).into(), system_flags(&clang.origin)))

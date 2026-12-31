@@ -5,9 +5,11 @@
 use std::cell::RefCell;
 use std::fmt::Write;
 
-use super::CFile;
-use crate::sigs::{ChipUses, Direct};
+use super::values::zero_const;
+use super::{c_type, CFile};
+use crate::sigs::{ChipUses, Direct, Sigs};
 use crate::target::Target;
+use crate::types::Ty;
 
 /// The start of the chip, its trap and its serial port.
 pub const BOARD: &str = "grz_board.c";
@@ -40,6 +42,7 @@ pub fn is_small(target: Target) -> bool {
 pub(super) fn macros(target: Target) -> &'static str {
     match target {
         Target::Host => "",
+        Target::Described(_) => "#define GRZ_BOARD 1\n#define GRZ_DESCRIBED 1\n",
         _ if is_small(target) => "#define GRZ_BOARD 1\n#define GRZ_SMALL 1\n",
         _ => "#define GRZ_BOARD 1\n",
     }
@@ -71,6 +74,7 @@ pub(super) fn files(
     direct: &[Direct],
     library: bool,
 ) -> Vec<CFile> {
+    // The package has the start and the memory of a chip that it describes.
     let (start, memory, chip) = match target {
         Target::Host => return Vec::new(),
         Target::Esp32s3 => (
@@ -82,6 +86,11 @@ pub(super) fn files(
             include_str!("../rt/boards/atmega328p.c"),
             include_str!("../rt/boards/atmega328p.ld"),
             include_str!("../rt/boards/atmega328p_tasks.h"),
+        ),
+        Target::Described(_) => (
+            include_str!("../rt/boards/described.c"),
+            "",
+            include_str!("../rt/boards/described_tasks.h"),
         ),
     };
     let file = |name: &str, text: &str| CFile {
@@ -100,12 +109,32 @@ pub(super) fn files(
         ),
         false => "",
     };
+    // What is the same in every chip whose traps have a message. The package,
+    // or the program that has the library, may have its own.
+    let described = target.described().is_some();
+    let weak = match library || described {
+        true => "#define GRZ_SHARED __attribute__((weak))\n",
+        false => "#define GRZ_SHARED\n",
+    };
+    let shared = match (is_small(target), library) {
+        (true, _) => "",
+        (false, true) => include_str!("../rt/grz_board_text.c"),
+        (false, false) => concat!(
+            include_str!("../rt/grz_board_text.c"),
+            include_str!("../rt/grz_board_memory.c")
+        ),
+    };
+    let text = format!("{with}{}{weak}{own}{start}{shared}", macros(target));
     let mut out = vec![
         file("grz_board.h", include_str!("../rt/grz_board.h")),
         file("grz_decimal.h", include_str!("../rt/grz_decimal.h")),
-        file(BOARD, &format!("{with}{}{own}{start}", macros(target))),
-        file(BOARD_MEMORY, memory),
+        file(BOARD, &text),
     ];
+    if described {
+        out.push(file("grz_irqs.h", include_str!("../rt/grz_irqs.h")));
+    } else {
+        out.push(file(BOARD_MEMORY, memory));
+    }
     if uses.tasks {
         let scheduler = include_str!("../rt/grz_sched_board.c");
         out.extend([
@@ -113,6 +142,47 @@ pub(super) fn files(
             file("grz_chip.h", chip),
             file("grz_sched_board.c", scheduler),
         ]);
+    }
+    out
+}
+
+/// What the C of the runtime calls of the chip that a package describes: the
+/// functions of its `Chip`, over the one value of it.
+pub(super) fn of_the_chip(sigs: &Sigs) -> String {
+    let own = sigs.own_chip.borrow();
+    let Some(chip) = own.as_ref() else {
+        return String::new();
+    };
+    let ty = c_type(sigs, &chip.ty);
+    let value = zero_const(sigs, &chip.ty).unwrap_or_else(|| "{0}".into());
+    let mut out = format!("\nstatic {ty} grz_the_chip = {value};\n");
+    for (name, f) in &chip.fns {
+        let info = &sigs.fns[*f];
+        let slice = info.params.get(1).map(|p| c_type(sigs, &p.ty));
+        let slice = slice.unwrap_or_default();
+        let (head, args) = match *name {
+            "write" => (
+                "void grz_board_write(const void *p, size_t n)",
+                format!(", ({slice}){{(void *)(uintptr_t)p, n}}"),
+            ),
+            "end" => ("void grz_its_end(uint8_t code)", ", code".into()),
+            "now" => ("uint64_t grz_its_now(void)", String::new()),
+            "alarm" => ("void grz_its_alarm(uint64_t instant)", ", instant".into()),
+            "rest" => ("void grz_its_rest(void)", String::new()),
+            "stack" => (
+                "size_t grz_its_stack(void *low, size_t room, size_t start)",
+                format!(", ({slice}){{low, room}}, start"),
+            ),
+            "turn" => ("void grz_its_turn(void)", String::new()),
+            "listen" => ("void grz_its_listen(uint8_t n)", ", n".into()),
+            _ => ("void grz_its_mute(uint8_t n)", ", n".into()),
+        };
+        let back = if info.ret == Ty::Void { "" } else { "return " };
+        let _ = writeln!(
+            out,
+            "{head};\n{head} {{ {back}{}(&grz_the_chip{args}); }}",
+            info.c_name
+        );
     }
     out
 }

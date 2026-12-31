@@ -1,0 +1,13 @@
+// Rules 30 and 31: a field of `[target]` that is missing or has a bad value.
+//
+// expect-error: E0306 @ grizzly.toml:6
+// expect-error: E0306 @ grizzly.toml:7
+// expect-error: E0306 @ grizzly.toml:8
+// expect-error: E0306 @ grizzly.toml:10
+// expect-error: E0306 @ grizzly.toml:11
+// expect-error: E0306 @ grizzly.toml:12
+// expect-error: E0306 @ grizzly.toml:13
+// expect-error: E0306 @ grizzly.toml:14
+void main() {
+    while (true) { }
+}

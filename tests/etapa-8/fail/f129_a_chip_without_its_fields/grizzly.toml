@@ -1,0 +1,7 @@
+[package]
+name = "f129"
+version = "0.1.0"
+
+[target]
+arch = "arm64"
+pointer_bits = 32

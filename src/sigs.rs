@@ -3,6 +3,7 @@
 //! is immutable afterwards and is all that checking a function body sees.
 
 mod asks;
+mod chips;
 mod consts;
 mod declarations;
 mod exports;
@@ -24,6 +25,7 @@ use crate::span::{FileId, Span};
 use crate::types::{EnumId, FnTy, IntTy, RangeId, StructId, Ty, View};
 
 pub use asks::{Answer, Ask, AskKey, OUTSIDE};
+pub use chips::Chip;
 pub use consts::depends;
 use consts::*;
 use declarations::*;
@@ -278,6 +280,8 @@ pub struct Sigs {
     /// What a program for a chip uses of the tasks, found before its C.
     pub chip: std::cell::Cell<ChipUses>,
     pub direct: RefCell<Vec<Direct>>,
+    /// The chip that a package describes, for a program made for it.
+    pub own_chip: RefCell<Option<Chip>>,
     /// What the program may change through a raw pointer, found by `bounds`.
     pub wild: RefCell<Wild>,
     /// The modules that only sides left out use: nothing of them is in the
@@ -335,6 +339,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
         sides: RefCell::new(Sides::default()),
         chip: Default::default(),
         direct: Default::default(),
+        own_chip: Default::default(),
         wild: Default::default(),
         left_out: Default::default(),
         copies: RefCell::new(Vec::new()),

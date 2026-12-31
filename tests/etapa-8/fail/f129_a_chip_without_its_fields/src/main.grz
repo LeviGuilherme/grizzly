@@ -1,0 +1,10 @@
+// Rule 30: `cpu`, `os` and `link_script` are missing, and an address of this
+// processor has 64 bits.
+//
+// expect-error: E0306 @ grizzly.toml:5
+// expect-error: E0306 @ grizzly.toml:5
+// expect-error: E0306 @ grizzly.toml:5
+// expect-error: E0306 @ grizzly.toml:7
+void main() {
+    while (true) { }
+}

@@ -1,0 +1,7 @@
+// expect-error: E0803 @ lib.grz:10
+//
+// Rule 32: the library calls the functions of the chip with the interrupts
+// off.
+void main() {
+    while (true) { }
+}

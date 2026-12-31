@@ -1,0 +1,7 @@
+// expect-error: E0307 @ grizzly.toml:6
+//
+// Rule 30: the package is made for the chip that it describes, and the
+// program for the computer.
+import board;
+
+void main() {}

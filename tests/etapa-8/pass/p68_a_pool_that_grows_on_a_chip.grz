@@ -1,0 +1,32 @@
+// target: esp32s3
+// expect-stdout:
+// 20 190
+// A pool that asks an arena for memory, where a `usize` has 32 bits (rule 8
+// of specs/027-pools-and-drop).
+import std.io;
+import std.mem;
+
+struct Node {
+    u32 value;
+}
+
+struct Chain {
+    const ref dyn mem.Allocator from;
+    pool Nodes : Node[] in from;
+}
+
+void main() {
+    u8[2048] room = {};
+    mem.Arena arena = mem.arena(&room);
+    Chain chain = { .from = arena };
+    for (i in 0..20) {
+        Chain.Nodes.Id id = try chain.Nodes.add({ .value = u32(i) }) else { panic("memory"); }
+        assert(chain.Nodes[id].value == u32(i));
+    }
+    u32 total = 0;
+    for (id in chain.Nodes.ids()) {
+        total += chain.Nodes[id].value;
+    }
+    usize n = chain.Nodes.len();
+    io.println("{n} {total}");
+}

@@ -36,6 +36,7 @@ pub(super) fn chip_uses(sigs: &Sigs, fns: &[TFn], depth: &Depth) -> ChipUses {
     let mut seen = HashSet::new();
     let mut next: Vec<usize> = sigs.main_fn.into_iter().chain(sigs.on_trap()).collect();
     next.extend(sigs.exported());
+    next.extend(sigs.chip_fns());
     while let Some(id) = next.pop() {
         let Some(f) = by_id.get(&id).filter(|_| seen.insert(id)) else {
             continue;

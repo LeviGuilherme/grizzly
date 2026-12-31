@@ -7,7 +7,7 @@ use std::path::{Component, Path, PathBuf};
 
 use crate::diag::{Diagnostic, Diags};
 use crate::span::{FileId, SourceMap, Span};
-use crate::target::Target;
+use crate::target::{Described, Processor, Target};
 use crate::toml::{self, Doc, Entry, Kind, Value};
 
 pub const PROJECT_FILE: &str = "grizzly.toml";
@@ -198,6 +198,11 @@ pub struct Project {
     /// `targets`: every one it is made for (Chapter 31); empty when the file
     /// does not say.
     pub targets: Vec<Target>,
+    /// The names there that are not of the compiler's: each is a dependency
+    /// that describes a chip, and its place in `targets` when it is of there.
+    pub named: Vec<(Option<usize>, String, Span)>,
+    /// `[target]`: the chip that the package describes (Chapter 30).
+    pub chip: Option<(Target, Span)>,
     /// `const_steps`, in `[build]`: how many steps the value of a constant
     /// may take (Chapter 32).
     pub const_steps: u64,
@@ -237,6 +242,8 @@ impl Project {
             mirror: None,
             target: Target::Host,
             targets: Vec::new(),
+            named: Vec::new(),
+            chip: None,
             const_steps: CONST_STEPS,
             options: Vec::new(),
             is_unsafe: false,
@@ -370,7 +377,7 @@ fn check_tables(root: &Path, file: FileId, doc: &Doc, diags: &mut Diags) -> Proj
             format!("`{}` is outside a table; it belongs under one", e.key),
         );
     }
-    let mut package = None;
+    let (mut package, mut chip) = (None, None);
     for t in &doc.tables {
         match t.name.join(".").as_str() {
             "package" => package = Some(t),
@@ -393,6 +400,7 @@ fn check_tables(root: &Path, file: FileId, doc: &Doc, diags: &mut Diags) -> Proj
                 p.mirror = url;
             }
             "build" => build(&mut p, t, diags),
+            "target" => chip = Some(t),
             "options" => p.options = options(&t.entries, diags),
             name => err(
                 diags,
@@ -468,23 +476,122 @@ fn check_tables(root: &Path, file: FileId, doc: &Doc, diags: &mut Diags) -> Proj
     if !version {
         err(diags, t.span, "`[package]` needs a `version`");
     }
+    if let Some(t) = chip {
+        described(&mut p, t, diags);
+    }
+    let deps: Vec<String> = p.deps.iter().map(|d| d.name.clone()).collect();
+    p.named.retain(|(_, name, span)| {
+        let known = deps.contains(name);
+        if !known {
+            diags.push(no_target(name, *span));
+        }
+        known
+    });
     p
+}
+
+/// `E0306`: a name that is not of a target.
+pub fn no_target(name: &str, span: Span) -> Diagnostic {
+    let msg = format!("`{name}` is not a target: it is {}", Target::names());
+    Diagnostic::new("E0306", span, msg)
+        .help("or the name of a dependency with a `[target]`, for a chip that a package describes")
+}
+
+/// `[target]`: a chip that the package describes.
+fn described(p: &mut Project, t: &crate::toml::Table, diags: &mut Diags) {
+    let mut texts: Vec<(&str, &str, Span)> = Vec::new();
+    let (mut bits, mut flags) = (None, Vec::new());
+    for e in &t.entries {
+        match e.key.as_str() {
+            key @ ("arch" | "cpu" | "os" | "link_script" | "run") => {
+                if let Some(s) = string(diags, e) {
+                    texts.push((key, s, e.value.span));
+                }
+            }
+            "pointer_bits" => match &e.value.kind {
+                Kind::Int(n) => bits = Some((*n, e.value.span)),
+                k => {
+                    let msg = format!("`pointer_bits` is 32 or 64, not {}", k.what());
+                    err(diags, e.value.span, msg);
+                }
+            },
+            // The start is one more C file of the package.
+            "c_sources" => c_field(p, e, diags),
+            "c_flags" => {
+                let before = p.c.flags.len();
+                c_field(p, e, diags);
+                flags = p.c.flags.split_off(before);
+            }
+            k => err(
+                diags,
+                e.key_span,
+                format!("`{k}` is not a field of `[target]`"),
+            ),
+        }
+    }
+    let has = |key: &str| t.entries.iter().any(|e| e.key == key);
+    for key in ["arch", "cpu", "os", "pointer_bits", "link_script"] {
+        if !has(key) {
+            err(diags, t.span, format!("`[target]` needs `{key}`"));
+        }
+    }
+    let text = |key: &str| texts.iter().find(|(k, ..)| *k == key).copied();
+    if let Some((_, os, at)) = text("os").filter(|(_, os, _)| *os != "none") {
+        let msg = format!(
+            "`os` is `none`, not `{os}`: a package describes a chip with no operating system"
+        );
+        err(diags, at, msg);
+    }
+    if let Some((_, cpu, at)) = text("cpu") {
+        let word = |c: char| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '+' | '.');
+        if cpu.is_empty() || !cpu.chars().all(word) {
+            err(diags, at, format!("`{cpu}` is not the name of a processor"));
+        }
+    }
+    let mut file = |key: &str| {
+        let (_, path, at) = text(key)?;
+        match path_refused(&p.root, path, false) {
+            Some(why) => err(diags, at, why),
+            None => return Some(p.root.join(path)),
+        }
+        None
+    };
+    let (script, run) = (file("link_script"), file("run"));
+    let Some((_, arch, at)) = text("arch") else {
+        return;
+    };
+    let Some(processor) = Processor::from_name(arch) else {
+        let msg = format!(
+            "no compiler of Grizzly makes programs for `{arch}`: `arch` is {}",
+            Processor::names()
+        );
+        err(diags, at, msg);
+        return;
+    };
+    if let Some((_, at)) = bits.filter(|(n, _)| *n != i64::from(processor.pointer_bits)) {
+        let msg = format!("an address of `{arch}` has {} bits", processor.pointer_bits);
+        err(diags, at, msg);
+    }
+    let (Some(script), Some((_, cpu, _))) = (script, text("cpu")) else {
+        return;
+    };
+    let chip = Target::of(Described {
+        name: p.name.clone(),
+        processor,
+        cpu: cpu.to_string(),
+        flags,
+        script,
+        run,
+    });
+    p.chip = Some((chip, t.span));
+    // What is of a chip is checked for it.
+    if p.target == Target::Host && p.targets.is_empty() && p.named.is_empty() {
+        p.target = chip;
+    }
 }
 
 /// `[build]`: what the program is compiled for (Chapter 29).
 fn build(p: &mut Project, t: &crate::toml::Table, diags: &mut Diags) {
-    fn target(name: &str, span: Span, diags: &mut Diags) -> Option<Target> {
-        let found = Target::from_name(name);
-        if found.is_none() {
-            let names = Target::names();
-            err(
-                diags,
-                span,
-                format!("`{name}` is not a target: it is {names}"),
-            );
-        }
-        found
-    }
     let mut one = None;
     for e in &t.entries {
         match e.key.as_str() {
@@ -493,8 +600,9 @@ fn build(p: &mut Project, t: &crate::toml::Table, diags: &mut Diags) {
                     continue;
                 };
                 one = Some(e.key_span);
-                if let Some(t) = target(name, e.value.span, diags) {
-                    p.target = t;
+                match Target::from_name(name) {
+                    Some(t) => p.target = t,
+                    None => p.named.push((None, name.to_string(), e.value.span)),
                 }
             }
             "const_steps" => match &e.value.kind {
@@ -526,12 +634,17 @@ fn build(p: &mut Project, t: &crate::toml::Table, diags: &mut Diags) {
                         err(diags, v.span, msg);
                         continue;
                     };
-                    match target(name, v.span, diags) {
+                    let again = p.named.iter().any(|(_, n, _)| n == name);
+                    match Target::from_name(name) {
+                        _ if again => err(diags, v.span, format!("`{name}` is in the list twice")),
                         Some(t) if p.targets.contains(&t) => {
                             err(diags, v.span, format!("`{name}` is in the list twice"));
                         }
                         Some(t) => p.targets.push(t),
-                        None => {}
+                        None => {
+                            let place = p.targets.len() + p.named.len();
+                            p.named.push((Some(place), name.clone(), v.span));
+                        }
                     }
                 }
             }
@@ -543,11 +656,15 @@ fn build(p: &mut Project, t: &crate::toml::Table, diags: &mut Diags) {
             ),
         }
     }
-    if let (Some(at), Some(first)) = (one, p.targets.first()) {
+    let named = p.named.iter().find(|(place, ..)| place.is_some());
+    let first = match named {
+        Some((Some(0), name, _)) => Some(name.as_str()),
+        _ => p.targets.first().map(|t| t.name()),
+    };
+    if let (Some(at), Some(first)) = (one, first) {
         let msg = "a package has `target` or `targets`, and not both";
         diags.push(Diagnostic::new("E0306", at, msg).help(format!(
-            "the first of `targets`, `{}`, is the one a command uses on its own",
-            first.name()
+            "the first of `targets`, `{first}`, is the one a command uses on its own"
         )));
     }
     if let Some(first) = p.targets.first() {

@@ -1,0 +1,15 @@
+// target: esp32s3, atmega328p
+// expect-error: E0305 @ 10
+// The memory of a pool comes from the system (rule 3 of specs/037-boards).
+import std.mem;
+
+struct Node {
+    u32 value;
+}
+
+pool Nodes : Node[] in mem.heap;
+
+void main() {
+    _ = Nodes.len();
+    while (true) { }
+}

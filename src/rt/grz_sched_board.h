@@ -26,6 +26,8 @@ static inline void grz_on(grz_irqs_t was) {
     __asm__ volatile("out 0x3f, %0" : : "r"(was) : "memory");
 }
 static inline bool grz_were_on(grz_irqs_t was) { return (was & 0x80) != 0; }
+#elif defined(GRZ_DESCRIBED)
+#include "grz_irqs.h"
 #else
 typedef uint32_t grz_irqs_t;
 static inline grz_irqs_t grz_off(void) {

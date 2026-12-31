@@ -6,7 +6,7 @@
 #include <stdint.h>
 #include "grz_board.h"
 
-#define MAY_CHANGE __attribute__((weak))
+#define MAY_CHANGE GRZ_SHARED
 
 #if !defined(GRZ_SMALL)
 /* The message of a trap, piece by piece. Nobody knows here where it goes. */
@@ -41,23 +41,6 @@ MAY_CHANGE _Noreturn void grz_board_stop(unsigned n) {
 MAY_CHANGE _Noreturn void grz_board_stop(unsigned n) {
     (void)n;
     grz_board_halt();
-}
-MAY_CHANGE void grz_board_text(const char *s) {
-    size_t n = 0;
-    while (s[n] != 0) n++;
-    grz_board_write(s, n);
-}
-MAY_CHANGE void grz_board_place(const char *what, const char *file, int line) {
-    grz_board_text(what);
-    grz_board_text(file);
-    char d[12];
-    size_t at = sizeof d;
-    do {
-        d[--at] = (char)('0' + line % 10);
-        line /= 10;
-    } while (line != 0);
-    d[--at] = ':';
-    grz_board_write(d + at, sizeof d - at);
 }
 #if defined(GRZ_ON_TRAP)
 MAY_CHANGE const char *grz_trap_kind, *grz_trap_file;

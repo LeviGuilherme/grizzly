@@ -100,21 +100,6 @@ void grz_board_write(const void *p, size_t n) {
         UART_DATA = s[i];
     }
 }
-void grz_board_text(const char *s) {
-    for (; *s != 0; s++) grz_board_write(s, 1);
-}
-void grz_board_place(const char *what, const char *file, int line) {
-    grz_board_text(what);
-    grz_board_text(file);
-    char d[12];
-    size_t at = sizeof d;
-    do {
-        d[--at] = (char)('0' + line % 10);
-        line /= 10;
-    } while (line != 0);
-    d[--at] = ':';
-    grz_board_write(d + at, sizeof d - at);
-}
 _Noreturn void grz_board_stop(unsigned n) {
 #if defined(GRZ_TASKS)
     __asm__ volatile("rsil a15, 15" : : : "a15", "memory");
@@ -181,47 +166,6 @@ _Noreturn void grz_board_over(const char *kind, const char *file, int line) {
     grz_board_stop(1);
 }
 #endif
-
-void *memcpy(void *to, const void *from, size_t n) {
-    uint8_t *a = to;
-    const uint8_t *b = from;
-    if ((((uintptr_t)a | (uintptr_t)b) & 3) == 0) {
-        for (; n >= 4; n -= 4, a += 4, b += 4) *(uint32_t *)(void *)a = *(const uint32_t *)(const void *)b;
-    }
-    for (; n > 0; n--) *a++ = *b++;
-    return to;
-}
-void *memmove(void *to, const void *from, size_t n) {
-    uint8_t *a = to;
-    const uint8_t *b = from;
-    if ((uintptr_t)a <= (uintptr_t)b || (uintptr_t)a >= (uintptr_t)b + n) return memcpy(to, from, n);
-    while (n-- > 0) a[n] = b[n];
-    return to;
-}
-void *memset(void *to, int byte, size_t n) {
-    uint8_t *a = to;
-    if (((uintptr_t)a & 3) == 0) {
-        uint32_t w = (uint8_t)byte * 0x01010101u;
-        for (; n >= 4; n -= 4, a += 4) *(uint32_t *)(void *)a = w;
-    }
-    for (; n > 0; n--) *a++ = (uint8_t)byte;
-    return to;
-}
-int memcmp(const void *a, const void *b, size_t n) {
-    const uint8_t *x = a, *y = b;
-    for (; n > 0; n--, x++, y++) {
-        if (*x != *y) return *x < *y ? -1 : 1;
-    }
-    return 0;
-}
-void *memchr(const void *s, int byte, size_t n) {
-    const uint8_t *p = s;
-    for (; n > 0; n--, p++) {
-        if (*p == (uint8_t)byte) return (void *)(uintptr_t)p;
-    }
-    return NULL;
-}
-
 #endif
 
 /* The lists of the DMA (Chapter 30): each part has at most 4095 bytes. */

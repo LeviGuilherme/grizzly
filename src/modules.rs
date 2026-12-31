@@ -52,6 +52,8 @@ pub struct Program {
     /// The file of the text the types of the pools come from, in a program
     /// that has one.
     pub pool_file: Option<FileId>,
+    /// The `lib.grz` of the package that describes the target.
+    pub chip: Option<usize>,
 }
 
 /// The modules of the standard library written in Grizzly, embedded in the
@@ -434,6 +436,7 @@ pub fn load_package(
     if INTEGRATION_TESTS.load(std::sync::atomic::Ordering::Relaxed) {
         loader.add_integration_tests();
     }
+    let chip = loader.of_the_target();
     let mut next = 0;
     loop {
         while next < loader.modules.len() {
@@ -478,6 +481,7 @@ pub fn load_package(
         entry: first,
         options: graph.packages.iter().map(|p| p.options.clone()).collect(),
         pool_file: loader.pool.map(|(f, _)| f),
+        chip,
     })
 }
 
@@ -848,6 +852,22 @@ impl Loader<'_> {
                 .help("give the file another name"),
             );
         }
+    }
+
+    /// The module of the chip that a package describes, which every program
+    /// for it has.
+    fn of_the_target(&mut self) -> Option<usize> {
+        let (k, _) = self.graph.describes()?;
+        let p = &self.graph.packages[k];
+        let name = p.module();
+        let path = if k == 0 { name.clone() } else { String::new() };
+        if let Some(&m) = self.by_key.get(&(k, path.clone())) {
+            return Some(m);
+        }
+        let file = p.src.join("lib.grz");
+        let text = crate::span::read_source(&file).ok()?;
+        let display = file.display().to_string();
+        Some(self.add(k, path, name.clone(), name, display, text))
     }
 
     /// `import esp32s3;`: a name kept for the module of the chip.

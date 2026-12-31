@@ -262,6 +262,7 @@ pub fn emit_program(
                 // The program that has it starts the chip.
             } else if target.is_board() {
                 text += &board_main(sigs, sources, &ends);
+                text += &board::of_the_chip(sigs);
             } else {
                 text += &gdb_script();
             }

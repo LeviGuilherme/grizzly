@@ -1,0 +1,14 @@
+[package]
+name = "f128"
+version = "0.1.0"
+
+[target]
+arch = "z80"
+cpu = "cortex m3"
+os = "linux"
+pointer_bits = 16
+memory = "memory.ld"
+c_flags = ["-fplugin=evil.so"]
+c_sources = ["start.c"]
+link_script = "../memory.ld"
+run = "tools/run"

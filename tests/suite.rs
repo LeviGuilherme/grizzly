@@ -538,9 +538,15 @@ const OF_A_COMPUTER: [&str; 7] = [
     "t19_a_group_inside_a_task.grz",
 ];
 
-/// Whether a build stopped because the chip does not have the memory.
+/// The case whose 64 tasks need more memory than a small chip that a package
+/// describes has.
+const OF_MORE_MEMORY: &str = "p24_who_waits_for_a_lock.grz";
+
+/// Whether a build stopped because the chip does not have what it needs.
 fn too_large(said: &str) -> bool {
-    said.contains("does not fit") || said.contains("error[E0512]")
+    // Or the function of an operation of the processor, as the ones of `f64`.
+    let needs = "error: the package of the target";
+    said.contains("does not fit") || said.contains("error[E0512]") || said.contains(needs)
 }
 
 /// The cases whose output depends on sleeps that end some milliseconds apart.
@@ -576,13 +582,31 @@ fn run_on(bin: &Path, case: &Case, target: &str, scratch: &Path) -> Result<bool,
     {
         return Ok(true);
     }
+    // A package of `tests/chips` is the target of a package of its own.
+    let chip = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/chips");
+    let described = chip.join(target).is_dir();
+    let own = scratch.join(executable_stem(case, Path::new("")));
+    if described {
+        if case.path.is_dir() || case.path.ends_with(OF_MORE_MEMORY) {
+            return Ok(true);
+        }
+        let file = format!(
+            "[package]\nname = \"case\"\nversion = \"0.1.0\"\nunsafe = true\n\n[build]\ntarget = \"{target}\"\n\n[dependencies]\n{target} = {{ path = \"{}\" }}\n",
+            chip.join(target).display().to_string().replace('\\', "/")
+        );
+        let made = std::fs::create_dir_all(own.join("src"))
+            .and_then(|()| std::fs::write(own.join("grizzly.toml"), file))
+            .and_then(|()| std::fs::write(own.join("src/main.grz"), &src));
+        made.map_err(|e| e.to_string())?;
+    }
+    let path = if described { &own } else { &case.path };
     let start = |command: &str| {
         let mut cmd = Command::new(bin);
         in_the_suite(cmd.args([command, "--target", target]), case);
         cmd
     };
     let text = |b: &[u8]| String::from_utf8_lossy(b).to_string();
-    let checked = start("check").arg(&case.path).output();
+    let checked = start("check").arg(path).output();
     let checked = checked.map_err(|e| e.to_string())?;
     if !checked.status.success() {
         let said = text(&checked.stderr);
@@ -595,13 +619,10 @@ fn run_on(bin: &Path, case: &Case, target: &str, scratch: &Path) -> Result<bool,
             false => Err(said),
         };
     }
-    if target != "esp32s3" || case.kind == "build" {
+    let runs = described || target == "esp32s3";
+    if !runs || case.kind == "build" {
         let program = scratch.join(executable_stem(case, Path::new("")) + ".elf");
-        let built = start("build")
-            .arg(&case.path)
-            .arg("-o")
-            .arg(&program)
-            .output();
+        let built = start("build").arg(path).arg("-o").arg(&program).output();
         let built = built.map_err(|e| e.to_string())?;
         let said = text(&built.stderr);
         for end in ["elf", "hex", "bin"] {
@@ -616,7 +637,7 @@ fn run_on(bin: &Path, case: &Case, target: &str, scratch: &Path) -> Result<bool,
     for more in [&[][..], &["--release"]] {
         let child = start("run")
             .args(more)
-            .arg(&case.path)
+            .arg(path)
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())

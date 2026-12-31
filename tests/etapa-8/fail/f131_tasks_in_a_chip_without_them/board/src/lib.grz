@@ -1,0 +1,8 @@
+//! A chip that only writes and ends.
+
+import std.hardware;
+
+pub struct Chip : hardware.Chip {
+    pub void write(ref Self chip, const u8[] bytes) {}
+    pub void end(ref Self chip, u8 code) {}
+}
