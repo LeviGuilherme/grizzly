@@ -6,22 +6,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-### BUG-090: The end of main's stack on Windows ends with the wrong code
-- **Severity**: medium
-- **Status**: open
-- **Found**: 2026-12-31, CI of pull request 215, etapa-8/trap/t23_main_calls_itself_with_no_end
-- **Plan**: -
-- **Description**: In a program without tasks, a main that calls itself with no end wrote the stack trap and then, now and then, ended with an access violation and not with the code 101. The handler called exit on what was left of the stack, and exit tells every library first; only 16 KiB were kept, 11 of them for the registers. The program now ends with TerminateProcess and keeps 32 KiB, as the scheduler already does for the stack of a task.
-
 ## Features
-
-### FEAT-042: import c, .bind.toml and @export
-- **Priority**: medium
-- **Epic**: EPIC-008
-- **Status**: in_progress
-- **Found**: 2026-12-10
-- **Plan**: grizzly_c_both_ways
-- **Description**: import c, .bind.toml and @export.
 
 ### FEAT-044: Build options, forbid and check --traps
 - **Priority**: medium
@@ -389,14 +374,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: A public challenge with no end date: bring a program the compiler accepts, with no unsafe and no C, that reads or writes memory it should not, races on data or behaves in a way the book does not define. A page of the site says what counts (FEAT-116), how to report it, as an issue with the program, which is what CONTRIBUTING.md takes from outside in its first phase (ADR-0055), and the time within which a report gets its first answer. A report that holds becomes a bug with a failing case in the acceptance suite, is fixed, and is listed on the page with the name of who found it. It opens with the closed beta (ADJ-029).
 
-### FEAT-120: Target packages written by others
-- **Priority**: medium
-- **Epic**: EPIC-008
-- **Status**: in_progress
-- **Found**: 2026-12-31, plan 039, the owner's answer
-- **Plan**: grizzly_c_both_ways
-- **Description**: A package with [target] in its project file describes a chip that does not come with Grizzly: the start, the memory map, the vectors and the functions of hardware.Chip (Chapter 30). Moved from plan 3 to plan 4 of stage 8 on 2026-12-30, because it calls C.
-
 ### FEAT-121: Tasks and several threads in a library for C
 - **Priority**: medium
 - **Epic**: EPIC-008
@@ -541,13 +518,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-20, Rattle comparison
 - **Plan**: -
 - **Description**: The same set of tasks written by coding agents in Grizzly, C and Rust, measuring how many compile at the first try, how many runs it takes to pass the tests and how many memory defects reach run time; published next to bench/ with its method. The study also covers C++ and Blood, the other languages the message names (ADJ-017).
-
-### IMP-049: import c checked against ggml and a GPU runtime, @export callable from Python
-- **Priority**: medium
-- **Status**: in_progress
-- **Found**: 2026-12-20, Rattle comparison
-- **Plan**: grizzly_c_both_ways
-- **Description**: Acceptance cases that bind ggml and the CUDA runtime headers with import c, and a Grizzly module exported with @export and called from Python through the C ABI.
 
 ### IMP-050: Inference server and agent tool server examples
 - **Priority**: low
@@ -756,14 +726,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
 - **Plan**: -
 - **Description**: Blood ships HTTP, SQL, TLS, JSON, compression and a native interface library today; Rust and Go have them for years. Grizzly's std.net, std.tls, std.http, std.process, std.serial, std.crypto and std.json arrive in stage 9. Decide which pieces a service developer misses first, whether any comes before stage 9, and what stays outside the standard library as packages.
-
-### ADJ-020: The README claims the easy migration from C when stage 8 delivers it
-- **Priority**: medium
-- **Epic**: EPIC-008
-- **Status**: in_progress
-- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
-- **Plan**: grizzly_c_both_ways
-- **Description**: The message says a project in C migrates easily, one module at a time (ADR-0049). The vision and the book say it; the README, which describes what is delivered, waits for import c and @export (FEAT-042). In the stage that delivers them, the README's opening and its section How Grizzly compares gain the claim, with a short example of a Grizzly module called from C, and the link to the public migration when it exists (IMP-085).
 
 ### ADJ-023: The launch article, written by the owner
 - **Priority**: high
@@ -3004,3 +2966,46 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-31, branch `fix/local-slice-and-main-stack`
 - **Description**: The Uno writes the number of a trap in two steps of one byte, and grizzly run may read it between them: trap: panic at an unknown line. Seen once, in the case t21 of stage 8. The number is now read until two readings agree. The moment cannot be repeated by a test; the cases of traps of the two chips hold the rest.
+
+### FEAT-042: import c, .bind.toml and @export
+- **Priority**: medium
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_c_both_ways
+- **Closed**: 2026-12-31, plan grizzly_c_both_ways
+- **Description**: import c, .bind.toml and @export.
+
+### FEAT-120: Target packages written by others
+- **Priority**: medium
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-31, plan 039, the owner's answer
+- **Plan**: grizzly_c_both_ways
+- **Closed**: 2026-12-31, plan grizzly_c_both_ways
+- **Description**: A package with [target] in its project file describes a chip that does not come with Grizzly: the start, the memory map, the vectors and the functions of hardware.Chip (Chapter 30). Moved from plan 3 to plan 4 of stage 8 on 2026-12-30, because it calls C.
+
+### IMP-049: import c checked against ggml and a GPU runtime, @export callable from Python
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-20, Rattle comparison
+- **Plan**: grizzly_c_both_ways
+- **Closed**: 2026-12-31, plan grizzly_c_both_ways
+- **Description**: Acceptance cases that bind ggml and the CUDA runtime headers with import c, and a Grizzly module exported with @export and called from Python through the C ABI.
+
+### ADJ-020: The README claims the easy migration from C when stage 8 delivers it
+- **Priority**: medium
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: grizzly_c_both_ways
+- **Closed**: 2026-12-31, plan grizzly_c_both_ways
+- **Description**: The message says a project in C migrates easily, one module at a time (ADR-0049). The vision and the book say it; the README, which describes what is delivered, waits for import c and @export (FEAT-042). In the stage that delivers them, the README's opening and its section How Grizzly compares gain the claim, with a short example of a Grizzly module called from C, and the link to the public migration when it exists (IMP-085).
+
+### BUG-090: The end of main's stack on Windows ends with the wrong code
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2026-12-31, CI of pull request 215, etapa-8/trap/t23_main_calls_itself_with_no_end
+- **Plan**: -
+- **Closed**: 2026-12-31, plan grizzly_c_both_ways
+- **Description**: In a program without tasks, a main that calls itself with no end wrote the stack trap and then, now and then, ended with an access violation and not with the code 101. The handler called exit on what was left of the stack, and exit tells every library first; only 16 KiB were kept, 11 of them for the registers. The program now ends with TerminateProcess and keeps 32 KiB, as the scheduler already does for the stack of a task.

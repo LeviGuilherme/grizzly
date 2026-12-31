@@ -3,10 +3,10 @@ plan_id: grizzly_c_both_ways
 project: grizzly
 title: C both ways, and chips described by others
 version: v0.8.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2026-12-31T01:08:07'
-updated_at: '2026-12-31T04:08:52'
+updated_at: '2026-12-31T05:14:05'
 session_id: null
 tags: []
 supersedes: null
@@ -44,7 +44,9 @@ milestones:
   done_at: '2026-12-31'
   by: LeviGuilherme
 - name: Docs and close
-  done: false
+  done: true
+  done_at: '2026-12-31'
+  by: LeviGuilherme
 status_log:
 - at: '2026-12-31T01:08:07'
   by: LeviGuilherme
@@ -68,6 +70,13 @@ status_log:
 - at: '2026-12-31T04:08:52'
   by: LeviGuilherme
   note: Milestone 'Chips by others' completed
+- at: '2026-12-31T05:14:05'
+  by: LeviGuilherme
+  note: Milestone 'Docs and close' completed
+- at: '2026-12-31T05:14:05'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 The complete detail lives in `specs/040-c-both-ways/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.

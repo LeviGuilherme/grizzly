@@ -125,7 +125,7 @@ Confirmed by the owner with the approval, on 2026-12-31.
 
 - A header that includes others with the same names; a macro that repeats the name of a function; a name of C that is a word of Grizzly, as `ref` or `match`; `static inline`; a function that the header renames, as `scanf` of glibc.
 - Two headers that declare the same struct; the same header in two modules, and in two packages with other options.
-- `long` with 32 bits on Windows and on the chips and 64 on the others; `char` with and without a sign; `size_t` of 16 bits.
+- `long` with 32 bits on Windows and on a chip of 32 bits, and 64 on the others; `char` with and without a sign; `size_t` of 16 bits.
 - A struct given by value with a `float` and an integer; one of 24 bytes; an empty slice given to C.
 - A callback that traps; a callback inside a callback; `@export` with the name of a function of the C library.
 - A path with a space or an accent; a file of C++, which is refused.
