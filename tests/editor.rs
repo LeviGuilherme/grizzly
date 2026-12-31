@@ -70,6 +70,7 @@ fn programs(kinds: &[&str], bench: bool) -> Vec<PathBuf> {
     }
     let base = root();
     let only = std::env::var("GRIZZLY_EDITOR_ONLY").unwrap_or_default();
+    let clang = grizzly::toolchain::find_clang().is_some();
     out.retain(|p| {
         if !p.to_string_lossy().contains(&only) {
             return false;
@@ -83,9 +84,17 @@ fn programs(kinds: &[&str], bench: bool) -> Vec<PathBuf> {
         if rel.iter().any(|c| REFUSED.contains(&c.as_str())) {
             return false;
         }
-        // Only Clang reads a header of C.
-        if read(p).contains("\nimport c \"") && grizzly::toolchain::find_clang().is_none() {
-            return false;
+        // Only Clang reads a header of C, which any file of the case may import.
+        if !clang {
+            let case = base.join(rel.iter().take(4).collect::<PathBuf>());
+            let mut all = Vec::new();
+            match case.is_dir() {
+                true => files_in(&case, &mut all),
+                false => all.push(case),
+            }
+            if all.iter().any(|f| read(f).contains("\nimport c \"")) {
+                return false;
+            }
         }
         // A file with no project is for the computer in the editor: what is
         // for a chip is asked about in the package of `etapa-8/build`.
