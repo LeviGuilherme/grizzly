@@ -27,9 +27,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-042: import c, .bind.toml and @export
 - **Priority**: medium
 - **Epic**: EPIC-008
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_c_both_ways
 - **Description**: import c, .bind.toml and @export.
 
 ### FEAT-044: Build options, forbid and check --traps
@@ -398,6 +398,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: A public challenge with no end date: bring a program the compiler accepts, with no unsafe and no C, that reads or writes memory it should not, races on data or behaves in a way the book does not define. A page of the site says what counts (FEAT-116), how to report it, as an issue with the program, which is what CONTRIBUTING.md takes from outside in its first phase (ADR-0055), and the time within which a report gets its first answer. A report that holds becomes a bug with a failing case in the acceptance suite, is fixed, and is listed on the page with the name of who found it. It opens with the closed beta (ADJ-029).
 
+### FEAT-120: Target packages written by others
+- **Priority**: medium
+- **Epic**: EPIC-008
+- **Status**: planned
+- **Found**: 2026-12-31, plan 039, the owner's answer
+- **Plan**: grizzly_c_both_ways
+- **Description**: A package with [target] in its project file describes a chip that does not come with Grizzly: the start, the memory map, the vectors and the functions of hardware.Chip (Chapter 30). Moved from plan 3 to plan 4 of stage 8 on 2026-12-30, because it calls C.
+
 ## Improvements
 
 ### IMP-001: Code-sign the Windows setup.exe
@@ -537,9 +545,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-049: import c checked against ggml and a GPU runtime, @export callable from Python
 - **Priority**: medium
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-20, Rattle comparison
-- **Plan**: -
+- **Plan**: grizzly_c_both_ways
 - **Description**: Acceptance cases that bind ggml and the CUDA runtime headers with import c, and a Grizzly module exported with @export and called from Python through the C ABI.
 
 ### IMP-050: Inference server and agent tool server examples
@@ -753,9 +761,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### ADJ-020: The README claims the easy migration from C when stage 8 delivers it
 - **Priority**: medium
 - **Epic**: EPIC-008
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
-- **Plan**: -
+- **Plan**: grizzly_c_both_ways
 - **Description**: The message says a project in C migrates easily, one module at a time (ADR-0049). The vision and the book say it; the README, which describes what is delivered, waits for import c and @export (FEAT-042). In the stage that delivers them, the README's opening and its section How Grizzly compares gain the claim, with a short example of a Grizzly module called from C, and the link to the public migration when it exists (IMP-085).
 
 ### ADJ-023: The launch article, written by the owner
