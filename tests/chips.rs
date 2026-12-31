@@ -407,3 +407,22 @@ fn no_file_of_the_compiler_has_their_names() {
     }
     look(&root().join("src"));
 }
+
+/// The numbers of C have the sizes of the chip, not the ones of the computer:
+/// a `long` has 64 bits there also when Windows, where it has 32, compiles.
+#[test]
+fn a_long_has_the_size_of_the_chip() {
+    if grizzly::toolchain::find_clang().is_none() {
+        return;
+    }
+    for (chip, bits) in [("virt", "u64"), ("lm3s6965", "u32")] {
+        let main = format!(
+            "import c \"wide.h\" as wide;\n\nvoid main() {{\n    // SAFETY: it takes a number, and keeps nothing.\n    {bits} n = unsafe wide.next({bits}(1));\n    assert(n == 2);\n    while (true) {{ }}\n}}\n"
+        );
+        let f = Folder::new(&format!("long-{chip}"), chip, &main, &[]);
+        let header = "unsigned long next(unsigned long n);\n";
+        std::fs::write(f.0.join("app/src/wide.h"), header).unwrap();
+        let out = f.grizzly(&["check"]);
+        assert!(out.status.success(), "{}", said(&out));
+    }
+}

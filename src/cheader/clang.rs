@@ -125,8 +125,10 @@ impl Widths {
         let address = target.usize_bits() as u8;
         Widths {
             int: if address == 16 { 16 } else { 32 },
+            // A `long` of 32 bits beside an address of 64 is only of Windows,
+            // and not of a chip that it compiles for.
             long: match address {
-                64 if !cfg!(windows) => 64,
+                64 if !(cfg!(windows) && target == Target::Host) => 64,
                 _ => 32,
             },
             address,
