@@ -1,4 +1,4 @@
-# Appendix F: Coming from C
+# Appendix F: coming from C
 
 This appendix is for anyone who has C code and wants to take it to Grizzly. It has four parts: the recommended path, the translation of each construction, what has no direct translation and asks for a decision, and an example from beginning to end.
 

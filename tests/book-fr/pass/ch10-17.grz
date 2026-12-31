@@ -1,0 +1,28 @@
+// Extracted from the fr book, docs/src/ch10-enums.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// le premier espace est à la position 5
+// il n'y a pas d'espace
+
+import std.io;
+
+void main() {
+    usize? first = find("write 5 1", ' ');
+    if (first is some at) {
+        io.println("le premier espace est à la position {at}");
+    }
+
+    usize? second = find("status", ' ');
+    if (second == none) {
+        io.println("il n'y a pas d'espace");
+    }
+}
+
+usize? find(str text, u8 wanted) {
+    for (i in 0..text.len()) {
+        if (text[i] == wanted) {
+            return i;
+        }
+    }
+    return none;
+}

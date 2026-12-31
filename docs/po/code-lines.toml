@@ -15,6 +15,13 @@
 "praia.jpg" = "beach.jpg"
 "fotos/verão/praia" = "photos/été/beach"
 "  place = sala" = "  place = living room"
+# The drawing of the system, on the page of the project.
+"+--------------+   pedido  +--------------+ write 4 1 +--------------+" = "+--------------+  request  +--------------+ write 4 1 +--------------+"
+"|    modelo    | --------> |    ranger    | --------> |    probe     | <-> pinos" = "|   language   | --------> |    ranger    | --------> |    probe     | <-> pins"
+"| de linguagem | <-------- |   condutor   | <-------- |   aparelho   |" = "|    model     | <-------- |  conductor   | <-------- |    device    |"
+"+--------------+  resposta +--------------+     ok    +--------------+" = "+--------------+   answer  +--------------+     ok    +--------------+"
+"                            no computador                 na placa" = "                           on the computer              on the board"
+"                                   +--- wire, o protocolo ----+" = "                                   +--- wire, the protocol ---+"
 
 [fr]
 "{\"answer\": \"Os pinos 4 e 6 estão ligados por um fio.\"}" = "{\"answer\": \"Les broches 4 et 6 sont reliées par un fil.\"}"
@@ -28,6 +35,13 @@
 "praia.jpg" = "plage.jpg"
 "fotos/verão/praia" = "photos/été/plage"
 "  place = sala" = "  place = salon"
+# The drawing of the system, on the page of the project.
+"+--------------+   pedido  +--------------+ write 4 1 +--------------+" = "+--------------+  demande  +--------------+ write 4 1 +--------------+"
+"|    modelo    | --------> |    ranger    | --------> |    probe     | <-> pinos" = "|    modèle    | --------> |    ranger    | --------> |    probe     | <-> broches"
+"| de linguagem | <-------- |   condutor   | <-------- |   aparelho   |" = "|  de langage  | <-------- |  conducteur  | <-------- |   appareil   |"
+"+--------------+  resposta +--------------+     ok    +--------------+" = "+--------------+  réponse  +--------------+     ok    +--------------+"
+"                            no computador                 na placa" = "                           sur l'ordinateur             sur la carte"
+"                                   +--- wire, o protocolo ----+" = "                                   +--- wire, le protocole ---+"
 
 [es]
 "{\"answer\": \"Os pinos 4 e 6 estão ligados por um fio.\"}" = "{\"answer\": \"Los pines 4 y 6 están conectados por un cable.\"}"
@@ -40,3 +54,10 @@
 "três dois três TRêS DOIS TRêS" = "café dos café CAFé DOS CAFé"
 "praia.jpg" = "playa.jpg"
 "fotos/verão/praia" = "fotos/otoño/playa"
+# The drawing of the system, on the page of the project.
+"+--------------+   pedido  +--------------+ write 4 1 +--------------+" = "+--------------+ petición  +--------------+ write 4 1 +--------------+"
+"|    modelo    | --------> |    ranger    | --------> |    probe     | <-> pinos" = "|    modelo    | --------> |    ranger    | --------> |    probe     | <-> pines"
+"| de linguagem | <-------- |   condutor   | <-------- |   aparelho   |" = "| de lenguaje  | <-------- |  conductor   | <-------- |   aparato    |"
+"+--------------+  resposta +--------------+     ok    +--------------+" = "+--------------+ respuesta +--------------+     ok    +--------------+"
+"                            no computador                 na placa" = "                          en la computadora             en la placa"
+"                                   +--- wire, o protocolo ----+" = "                                   +--- wire, el protocolo ---+"

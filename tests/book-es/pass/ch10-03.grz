@@ -1,0 +1,28 @@
+// Extracted from the es book, docs/src/ch10-enums.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// Fast vale 115200
+// 9600 se acepta, y vale 9600
+// 1200 no es una velocidad aceptada
+
+import std.io;
+
+void main() {
+    u32 rate = u32(Baud.Fast);
+    io.println("Fast vale {rate}");
+
+    Baud? known = Baud.from(9600);
+    if (known is some baud) {
+        io.println("9600 se acepta, y vale {}", u32(baud));
+    }
+
+    Baud? unknown = Baud.from(1200);
+    if (unknown == none) {
+        io.println("1200 no es una velocidad aceptada");
+    }
+}
+
+enum Baud : u32 {
+    Slow = 9600,
+    Fast = 115200,
+}

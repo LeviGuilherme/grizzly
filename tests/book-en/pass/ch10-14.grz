@@ -1,0 +1,29 @@
+// Extracted from the en book, docs/src/ch10-enums.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// key 55
+// it is a digit
+// key 97
+
+import std.io;
+
+void main() {
+    look(Event.Key('7'));
+    look(Event.Key('a'));
+    look(Event.Tick);
+}
+
+void look(Event event) {
+    if (event is Event.Key(code)) {
+        io.println("key {code}");
+    }
+    if (event is Event.Key(code) && code >= '0' && code <= '9') {
+        io.println("it is a digit");
+    }
+}
+
+enum Event {
+    Tick,
+    Key(u8 code),
+    Move(i16 dx, i16 dy),
+}

@@ -1,0 +1,45 @@
+// Extracted from docs/src/ch10-enums.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-exit: 0
+// expect-stdout:
+// 10
+// 20
+// 30
+
+import std.io;
+
+void main() {
+    Ring ring = {};
+    _ = ring.push(10);
+    _ = ring.push(20);
+    _ = ring.push(30);
+
+    while (ring.pop() is some value) {
+        io.println("{value}");
+    }
+}
+
+struct Ring {
+    u8[8] data;
+    usize head;
+    usize count;
+
+    bool push(ref Ring ring, u8 value) {
+        if (ring.count == ring.data.len()) {
+            return false;
+        }
+        usize tail = (ring.head + ring.count) % ring.data.len();
+        ring.data[tail] = value;
+        ring.count += 1;
+        return true;
+    }
+
+    u8? pop(ref Ring ring) {
+        if (ring.count == 0) {
+            return none;
+        }
+        u8 value = ring.data[ring.head];
+        ring.head = (ring.head + 1) % ring.data.len();
+        ring.count -= 1;
+        return value;
+    }
+}

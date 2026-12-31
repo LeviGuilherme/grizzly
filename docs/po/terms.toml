@@ -1,0 +1,202 @@
+# What repeats in the book has one translation in each language.
+#
+# The machine translates one sentence at a time, so a title, a label or a word
+# of the book's project would get a different translation in each place. This
+# table gives each of them one. docs/tools/book.py applies it at every `sync`,
+# to every message, new or already translated.
+#
+# [labels]: a fixed text of a page, as the Portuguese writes it. It takes its
+# translation wherever it is a whole message, the bold start of a line
+# ("**Neste capítulo.** ..."), a piece of the first line of the box under a
+# title, whose pieces are joined by " · ", or the text of a link
+# ("[O projeto do livro](projeto.md)"). A name between braces stands for a
+# number.
+#
+# [words.<word>]: a word of the book's project.
+#   forms    what the Portuguese says
+#   en/fr/es the right word in each language; any of the forms listed counts
+#   unless   Portuguese words that make a correction uncertain: a sentence
+#            that has one of them is left as it is. A phrase that holds the
+#            word itself ("placa de rede") is another sense of the word:
+#            there the right word is not expected either
+#   fixes    per language, `wrong = right`: what the machine writes for the
+#            word and what it becomes. Whole words only, in any case, the
+#            longest first, and only in a message whose Portuguese has the
+#            word. Keep here what the machine gets wrong again and again; a
+#            sentence that needs a hand is listed by `sync` when it lacks the
+#            right word, and a correction made in the catalog is kept.
+
+[labels]
+"Onde estamos" = { en = "Where we are", fr = "Où nous en sommes", es = "Dónde estamos" }
+"Capítulo {n} de {total}" = { en = "Chapter {n} of {total}", fr = "Chapitre {n} sur {total}", es = "Capítulo {n} de {total}" }
+"prática" = { en = "practice", fr = "pratique", es = "práctica" }
+"conceito" = { en = "concept", fr = "concept", es = "concepto" }
+"fechamento" = { en = "closing", fr = "conclusion", es = "cierre" }
+"O projeto até aqui." = { en = "The project so far.", fr = "Le projet jusqu'ici.", es = "El proyecto hasta aquí." }
+"Neste capítulo." = { en = "In this chapter.", fr = "Dans ce chapitre.", es = "En este capítulo." }
+"Depois." = { en = "Next.", fr = "Ensuite.", es = "Después." }
+"Termos." = { en = "Terms.", fr = "Termes.", es = "Términos." }
+"Explica a prática." = { en = "It explains the practice.", fr = "Il explique la pratique.", es = "Explica la práctica." }
+"Você precisa de:" = { en = "You need:", fr = "Il vous faut :", es = "Necesitas:" }
+
+# The label of the paragraph of a concept that says where the project uses
+# what it explains, and the two headings every practice ends with. The machine
+# makes a question of "O que você fez" ("What did you do").
+"No projeto." = { en = "In the project.", fr = "Dans le projet.", es = "En el proyecto." }
+"O que você fez" = { en = "What you did", fr = "Ce que vous avez fait", es = "Lo que hiciste" }
+"Para experimentar" = { en = "Things to try", fr = "Pour essayer", es = "Para probar" }
+
+# The titles of the pages the book adds to its chapters. The machine says
+# "Even the metal" for the last part.
+"O projeto do livro" = { en = "The book's project", fr = "Le projet du livre", es = "El proyecto del libro" }
+"Parte I: O começo" = { en = "Part I: The beginning", fr = "Partie I : Le début", es = "Parte I: El comienzo" }
+"Parte II: Memória e tipos" = { en = "Part II: Memory and types", fr = "Partie II : Mémoire et types", es = "Parte II: Memoria y tipos" }
+"Parte III: Programas maiores" = { en = "Part III: Larger programs", fr = "Partie III : Des programmes plus grands", es = "Parte III: Programas más grandes" }
+"Parte IV: Concorrência" = { en = "Part IV: Concurrency", fr = "Partie IV : Concurrence", es = "Parte IV: Concurrencia" }
+"Parte V: Até o metal" = { en = "Part V: Down to the metal", fr = "Partie V : Jusqu'au métal", es = "Parte V: Hasta el metal" }
+"Glossário" = { en = "Glossary", fr = "Glossaire", es = "Glosario" }
+
+# The headings of the page of a part, the same on the five pages.
+"O que você já sabe" = { en = "What you already know", fr = "Ce que vous savez déjà", es = "Lo que ya sabes" }
+"O que vem nesta parte" = { en = "What comes in this part", fr = "Ce qui vient dans cette partie", es = "Lo que viene en esta parte" }
+"O projeto no fim desta parte" = { en = "The project at the end of this part", fr = "Le projet à la fin de cette partie", es = "El proyecto al final de esta parte" }
+"Termos desta parte" = { en = "Terms of this part", fr = "Termes de cette partie", es = "Términos de esta parte" }
+
+# The headings of the tables of those pages, of the page of the project and
+# of the glossary. A piece of the project is not a part of the book, which is
+# what the machine makes of "Peça".
+"Capítulos" = { en = "Chapters", fr = "Chapitres", es = "Capítulos" }
+"Na prática você escreve" = { en = "In the practice you write", fr = "Dans la pratique, vous écrivez", es = "En la práctica escribes" }
+"O conceito explica" = { en = "The concept explains", fr = "Le concept explique", es = "El concepto explica" }
+"Peça" = { en = "Piece", fr = "Pièce", es = "Pieza" }
+"O que é" = { en = "What it is", fr = "Ce que c'est", es = "Qué es" }
+"Onde roda" = { en = "Where it runs", fr = "Où elle tourne", es = "Dónde se ejecuta" }
+"O que já existe" = { en = "What already exists", fr = "Ce qui existe déjà", es = "Lo que ya existe" }
+"O que falta" = { en = "What is missing", fr = "Ce qui manque", es = "Lo que falta" }
+"O que existe no fim do livro" = { en = "What exists at the end of the book", fr = "Ce qui existe à la fin du livre", es = "Lo que existe al final del libro" }
+"Fase do projeto" = { en = "Phase of the project", fr = "Phase du projet", es = "Fase del proyecto" }
+"O que a prática escreve" = { en = "What the practice writes", fr = "Ce que la pratique écrit", es = "Lo que la práctica escribe" }
+"O código segue?" = { en = "Does the code go on?", fr = "Le code continue-t-il ?", es = "¿El código sigue?" }
+"O que o aparelho faz" = { en = "What the device does", fr = "Ce que fait l'appareil", es = "Lo que hace el aparato" }
+"Estudo" = { en = "Study", fr = "Étude", es = "Estudio" }
+"Termo" = { en = "Term", fr = "Terme", es = "Término" }
+"O que quer dizer" = { en = "What it means", fr = "Ce que ça veut dire", es = "Qué quiere decir" }
+"Onde é explicado" = { en = "Where it is explained", fr = "Où c'est expliqué", es = "Dónde se explica" }
+
+# The program that operates the device at the request of a model: `ranger`.
+# The machine calls it a driver, which is the word of the UART driver of
+# Chapter 29.
+[words.condutor]
+forms = ["condutor", "condutores"]
+unless = ["driver", "drivers", "controlador", "controladores", "motorista", "maestro"]
+en = ["conductor", "conductors"]
+fr = ["conducteur", "conducteurs"]
+es = ["conductor", "conductores"]
+
+[words.condutor.fixes.en]
+"driver" = "conductor"
+"drivers" = "conductors"
+
+# "pilote" alone is also the verb ("la structure qui pilote un agent"), so
+# the noun is corrected with what comes before it.
+[words.condutor.fixes.fr]
+"le pilote" = "le conducteur"
+"du pilote" = "du conducteur"
+"au pilote" = "au conducteur"
+"un pilote" = "un conducteur"
+"ce pilote" = "ce conducteur"
+"les pilotes" = "les conducteurs"
+"des pilotes" = "des conducteurs"
+"chauffeur" = "conducteur"
+"chef d'orchestre" = "conducteur"
+"chef d’orchestre" = "conducteur"
+"driver" = "conducteur"
+
+[words.condutor.fixes.es]
+"controlador" = "conductor"
+"controladores" = "conductores"
+"director" = "conductor"
+"driver" = "conductor"
+
+# The development board the device runs on from Chapter 29.
+[words.placa]
+forms = ["placa", "placas"]
+unless = [
+    "placa de rede", "placas de rede", "placa de vídeo", "placas de vídeo",
+    "cartão", "cartões", "carta", "cartas", "prato", "quadro", "quadros", "painel", "tabuleiro",
+    "tabela", "tabelas",
+    "conselho", "conselhos", "dica", "dicas",
+]
+en = ["board", "boards"]
+fr = ["carte", "cartes"]
+es = ["placa", "placas"]
+
+[words.placa.fixes.en]
+"card" = "board"
+"cards" = "boards"
+"plate" = "board"
+"plates" = "boards"
+
+[words.placa.fixes.fr]
+"le tableau" = "la carte"
+"du tableau" = "de la carte"
+"au tableau" = "sur la carte"
+"un tableau" = "une carte"
+"ce tableau" = "cette carte"
+"le plateau" = "la carte"
+"la plaque" = "la carte"
+"le panneau" = "la carte"
+"le conseil" = "la carte"
+
+[words.placa.fixes.es]
+"el tablero" = "la placa"
+"del tablero" = "de la placa"
+"al tablero" = "a la placa"
+"un tablero" = "una placa"
+"este tablero" = "esta placa"
+"tarjeta" = "placa"
+"tarjetas" = "placas"
+"el cartel" = "la placa"
+"la junta" = "la placa"
+
+# The piece `probe`, a measuring device of the bench that obeys commands: the
+# word of the book from the revision on (the older chapters say "instrumento"
+# until their batch).
+[words.aparelho]
+forms = ["aparelho", "aparelhos"]
+unless = ["dispositivo", "dispositivos", "equipamento", "equipamentos", "instrumento", "instrumentos"]
+en = ["device", "devices"]
+fr = ["appareil", "appareils"]
+es = ["aparato", "aparatos"]
+
+[words.aparelho.fixes.en]
+"apparatus" = "device"
+"an appliance" = "a device"
+"appliance" = "device"
+"appliances" = "devices"
+
+[words.aparelho.fixes.fr]
+"le dispositif" = "l'appareil"
+"du dispositif" = "de l'appareil"
+"au dispositif" = "à l'appareil"
+"ce dispositif" = "cet appareil"
+"dispositif" = "appareil"
+"dispositifs" = "appareils"
+
+[words.aparelho.fixes.es]
+"dispositivo" = "aparato"
+"dispositivos" = "aparatos"
+
+# The older word for the device, and the library the two programs share. The
+# machine gets both right; they are here so that they stay right.
+[words.instrumento]
+forms = ["instrumento", "instrumentos"]
+en = ["instrument", "instruments"]
+fr = ["instrument", "instruments"]
+es = ["instrumento", "instrumentos"]
+
+[words.protocolo]
+forms = ["protocolo", "protocolos"]
+en = ["protocol", "protocols"]
+fr = ["protocole", "protocoles"]
+es = ["protocolo", "protocolos"]

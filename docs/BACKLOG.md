@@ -6,6 +6,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
+### BUG-088: A plain value is refused as an argument for an optional parameter
+- **Severity**: medium
+- **Status**: open
+- **Found**: 2026-12-31, the revision of Chapter 10 of the book (IMP-113)
+- **Plan**: -
+- **Description**: Found on 2026-12-31 while Chapter 10 of the book was written again as programs that run. The book says that a plain value is accepted where an optional is expected, and it is in an initialization (u8? level = 40;), an assignment, a return, a field and an element of an array. As an argument it is refused: say(40) for void say(u8? level) gives E0205, expected an argument of type u8?, found u8. The function argument() of src/check/calls.rs has its own list of what an argument accepts, and the optional is not in it. No program of the book depends on it, and no case of the suite passes a plain value to an optional parameter. To decide by the owner: the compiler accepts it, as the book says, with a case in pass/ and the sentence of the specification; or the book says that an argument is the exception. Not started.
+
 ## Features
 
 ### FEAT-044: Build options, forbid and check --traps
@@ -666,6 +673,62 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Measured on 2026-12-29 on counter_server (one task reads and parses 1 000 000 commands and sends them through a channel of 8 places to main, which keeps a map and answers). After IMP-108 and IMP-109 it ties Blood on an Intel Xeon 8573C (0.188 s against 0.190 s) and is behind it on an AMD EPYC 9V45 (0.140 s against 0.112 s); Go takes 0.263 s and 0.174 s. Samples on an Intel Xeon: 20% in the select of main, 11% in the reader, 7% in the hash of the name, 13% in writing each line. Taking the lock of the output away gives at most 4% (fwrite_unlocked in a scratch copy: 0.280 s to 0.269 s). Read in Blood's source, not measured: its reader runs in a fork of its pool of threads, beside main, so reading and parsing happen while main stores and answers; in Grizzly the two tasks stay on one thread, which is what puts sensor_pipeline ahead of Blood (IMP-108). To close the difference the scheduler would let a task that produces and one that consumes run on two threads when each has work of its own between two messages, without calling a thread at each message; that changes when a thread is called and is the owner's to decide. Smaller and sure: the pass of a select that finds a value and the lock of the output, 5% to 8% together. Not started. Tried on 2026-12-30 in a scratch runtime (branch test/prototype-pair-apart, to measure only): a thread that looks for work takes the only task in the queue or in the slot of another, a task made ready always calls a thread, and a task with nothing else to run on its thread looks at its channels again for a while before it leaves. On a hosted Intel Xeon 6975P-C, 10 runs, against dev on the same processor: task_idle 2.72 s against 0.67 s, task_ping 0.30 s to 0.32 s against 0.25 s, task_start the same, task_workers 0.285 s against 0.297 s; counter_server 0.428 s where Blood takes 0.146 s and Go 0.216 s, and sensor_pipeline 1.537 s where Go takes 0.572 s. Here, on an Intel Xeon of 4 processors, counter_server apart takes 0.173 s to 0.217 s against 0.185 s together, with twice the processor time, and sensor_pipeline 1.40 s against 0.39 s. Each message between two threads moves the lock and the places of the channel from one processor to the other, which costs more than the work between two messages in these programs. The difference to Blood is not on every processor: on dev of the same day counter_server takes 0.202 s against 0.268 s of Blood on an AMD EPYC 7763 and 0.134 s against 0.105 s on an AMD EPYC 9V45. Putting the pair on two threads is not the way; what is left to try is the smaller part named above. The smaller part, tried on 2026-12-31 in two scratch runtimes (to measure only). Counted on 200,000 commands: 350.8 million instructions, about 30% in the scheduler (20% in select alone), 20% in reading and parsing the line, 11% in the hash of the name, 12% in writing. A pass of select that skips the ordering of the locks when there is one channel (branch test/prototype-select-short): 4% fewer instructions, and on hosted runners, 10 runs, on the same processor as dev: 0.216 s against 0.214 s and 0.224 s on an Intel Xeon 8573C, 0.164 s and 0.165 s against 0.167 s on an Intel Xeon 6975P-C. A hash with the key in two multiplications for up to 16 bytes in place of SipHash-1-3 (branch test/prototype-short-key-hash): 8.7% fewer instructions, and 0.194 s and 0.196 s against 0.204 s on an AMD EPYC 7763, 0.214 s against 0.214 s and 0.224 s on the Xeon 8573C, 0.162 s against 0.167 s on the Xeon 6975P-C: 0% to 4%, for a hash less studied against chosen keys. Blood hashes its names with FNV-1a without a key (std/hash_fast.blood, which says not to use it with input an attacker controls). Neither is worth its change. Where it stood that day against Blood: ahead on the EPYC 7763 (0.204 s against 0.250 s), level on the Xeon 8573C and on an EPYC 9V74 and a Xeon 8370C, behind on the Xeon 6975P-C (0.167 s against 0.148 s) and on the EPYC 9V45 (0.145 s against 0.125 s); Go 0.18 s to 0.33 s; executable 58 KiB against 475 KiB of Blood and 2202 KiB of Go, peak of memory 1880 KiB against 2432 KiB and about 7100 KiB.
 
+### IMP-114: Every page of the book says where the reader is
+- **Priority**: medium
+- **Epic**: EPIC-016
+- **Status**: open
+- **Found**: 2026-12-30, owner's request to review how the book teaches the language
+- **Plan**: -
+- **Description**: Batch 1 of the revision. The box at the top of the other 33 chapters, written from the continuity sheet, and each practice says whether it builds a piece of the project or is a study, and what of it goes on (the code of nine of the fifteen practices does not reach the system of Chapter 33, and Chapter 5 promises one thing that grows to the end of the book). The glossary complete, with the words the book takes as known and never presents (stack: 51 uses from Chapter 12 on; thread: 17 from Chapter 24 on; serial port, pin and microcontroller: 34, 28 and 36 uses) and the ones that change their name on the way (the slice is also janela in Chapters 5 and 22 and fatia in Chapter 8; the generic is molde 54 times and generic 24; tarefa is an item of a plan in Chapter 23 and a piece of the program that runs at the same time as others from Chapter 25 on). The 401 mentions of a chapter become links when the book is built, without changing a sentence or a translation. With its box, a chapter takes "aparelho" in the place of "instrumento" (owner's decision of 2026-12-30), so that a box and its page use one word: 57 uses in 11 pages, three of them in the program and the output of Chapter 27. Chapters 31 and 33, which stage 8 is changing, have the other 15 and take the word when their box is written.
+
+### IMP-115: The Introduction and Part I of the book revised for clarity
+- **Priority**: medium
+- **Epic**: EPIC-016
+- **Status**: open
+- **Found**: 2026-12-30, owner's request to review how the book teaches the language
+- **Plan**: -
+- **Description**: Batch 2 of the revision: the Introduction and Chapters 1 to 4, where the words of all the rest are born. The Introduction cites the conductor's configuration reader before it says what the conductor is, and has no drawing of the system. Chapter 4 has two sections about the order of operations that explain the same `n & 1 == 0`; `for (prime in primes)` comes 240 lines before the section of `for`, which explains only ranges, and the loop over the elements of an array is never explained; method is used for `.len()` and `rotl` and defined only in Chapter 8; the error messages cite `exemplo.grz` from Chapter 4 on and the file is presented in Chapter 6; 13 of its 45 blocks of code are complete programs. Chapters 1 to 3 have no finding of content and get the terms and the links.
+
+### IMP-116: Part II of the book revised for clarity
+- **Priority**: medium
+- **Epic**: EPIC-016
+- **Status**: open
+- **Found**: 2026-12-30, owner's request to review how the book teaches the language
+- **Plan**: -
+- **Description**: Batch 3 of the revision: Chapters 5 to 8 and 11 (9 and 10 are the pilot of batch 0, and 12 waits for stage 8). Chapter 5 is the only place that defines the project, uses the words agent and language model without saying what they are (the explanation comes in Chapter 27) and calls the slice janela. Chapter 6: the slice that changes its array has one sentence and no example; the first example of a move uses `fs.File` and `fs.write`, and `struct Sensor` comes before the structs of Chapters 7 and 8; error codes are cited without saying what they are. Chapter 8: fatia in the place of slice, `Clock` used and never declared in the named arguments, references ahead without the number of the chapter. Chapters 7 and 11 are good and tie to the project only at their start and at their end.
+
+### IMP-117: Chapters 13 to 18 of the book revised for clarity
+- **Priority**: medium
+- **Epic**: EPIC-016
+- **Status**: open
+- **Found**: 2026-12-30, owner's request to review how the book teaches the language
+- **Plan**: -
+- **Description**: Batch 4 of the revision: modules, collections and generics, and the story of the protocol `wire`. The text gives `wire` five shapes (the form of the commands in Chapter 5, two files of the instrument in Chapter 13, a folder with a generic queue in Chapter 17, a library with tests in Chapter 20, an experiment replaced by the library in Chapter 33), and the published package has only the queue: the text comes to say what the code does, the library the two sides share (owner's decision of 2026-12-30), and making the code do what Chapter 5 says is a work of its own, after stage 8. Chapter 13 promises that `command.grz` and `util/text.grz` go to `wire`, which does not happen. Chapter 14: the dependencies in one paragraph of eight facts with imaginary packages (it asks for an example the reader builds, a library and a program that depends on it by path), 'you have already used three modules of it' when the reader only read fragments with two of them, `grizzly new ranger` without saying that it is the conductor, and the only list of the modules of `std`, with three of the 26 the book cites. Chapter 15: conductor and language model as known words, and a section about the arena made of fragments. Chapter 16: `split` never declared, the map does not say how it finds a key (a secret number), collections with an allocator in one line of a table. Chapter 17: `take` explained in two sentences. Chapter 18 has no complete program in 30 blocks: `adc_read` is not declared, `dyn`, `extend`, the interface with a condition and the interfaces of the library (Show, Hash, Add, Copy, Zero, Linear) have a fragment or a line of a table each, `io.Writer` is used and never presented, and the case left open in Chapter 15 does not exist; generic becomes the name of the feature and molde stays as the image that explains it (owner's decision of 2026-12-30). Chapters 13 and 14 are outside the extraction of cases.
+
+### IMP-118: Chapters 19 to 24 of the book revised for clarity
+- **Priority**: medium
+- **Epic**: EPIC-016
+- **Status**: open
+- **Found**: 2026-12-30, owner's request to review how the book teaches the language
+- **Plan**: -
+- **Description**: Batch 5 of the revision: tests, closures and pools. Chapter 20: `wire` appears as a library with `src/lib.grz` and `tests/` that the reader never created, and also reads packets that arrive from the network; none of its 14 blocks is a complete program. Chapter 22: `each` never declared, five rules of the closures that capture for writing in four paragraphs and no example (an example that does not compile for each rule), janela for the slice again, and a comparison with a struct kept in a pool before the pools of Chapters 23 and 24. Chapter 23: tarefa is an item of a plan here and a piece that runs at the same time as others from Chapter 25 on; the program stays, Chapters 23 and 25 tell the reader, and the pool `Tasks` of the example of Chapter 26 gets another name (owner's decision of 2026-12-30). Chapter 24: `Node`, `check_balance` and `Error.NoFunds` are not declared, the pool that grows and the pool inside a struct have only the declaration, `Drop` runs in six places and one is shown, `Linear` has no complete program, the section about JSON is inside the chapter of pools, and thread is used for the first time with no definition; 1 of its 18 blocks is a complete program. Chapters 19 and 21 are good; 19 and 20 are outside the extraction of cases.
+
+### IMP-119: Parts IV and V of the book revised for clarity, outside the chapters of stage 8
+- **Priority**: medium
+- **Epic**: EPIC-016
+- **Status**: open
+- **Found**: 2026-12-30, owner's request to review how the book teaches the language
+- **Plan**: -
+- **Description**: Batch 6 of the revision: Chapters 25, 27, 28, 29, 32, 34 and 35, Appendices A and F, and a new appendix, The standard library, with one line for each module of `std`, its subject and its chapter. Chapter 25: threads with no definition. Chapter 27: the instrument here is the `counter-server` and understands `set`, `add`, `get` and `del`, and it is where the agent and the harness are explained, 22 chapters after their first use. Chapter 28: its table sends the reader to Chapter 12 for `assert`, which that chapter does not use. Chapter 29: until here every reference was created with & and given at once to a function, it says, the opposite of the section of Chapter 6 about a reference kept in a variable; serial port, pin and microcontroller with no presentation. Chapter 35: its table divides the path into nine groups, and the book has five parts. Appendix A points `assert` to Chapters 20 and 32, and its first use is in Chapter 19. Appendix F: the line of `typedef` suggests a type alias, and `type Byte = u8;` does not compile (`type` declares only a type with a range). Chapters 27 to 29 are outside the extraction of cases.
+
+### IMP-120: The chapters stage 8 changes revised for clarity
+- **Priority**: medium
+- **Epic**: EPIC-016
+- **Status**: open
+- **Found**: 2026-12-30, owner's request to review how the book teaches the language
+- **Plan**: -
+- **Description**: Batch 7 of the revision, after the changes of stage 8 to these chapters are in `dev`: Chapters 12, 26, 30, 31 and 33 and Appendices B to E. Chapter 12: lâmpada, a leftover of an older example (as brilho in Chapter 9); the example of `defer` uses `wave.busy` and `parse_command`, which do not exist; `std.fs` holds the chapter and is presented only in Chapter 21; contracts (`where`) and types with a range are a subsection made of fragments. Chapter 26, 984 lines: the tour of the library (network, HTTP, processes, serial port) stays where it is, with subtitles, and points to the new appendix (owner's decision of 2026-12-30); three defects remain possible, it says, over a table of seven lines; the atomics in one sentence; `@pure`, whose message suggests a fix that is never shown; no example after its section 4 becomes a case. Chapter 30: the interrupt handler keeps `ref Uart uart` in a field of a struct, which rule 1 of Chapter 6 forbids and the compiler refuses with E0103; 20 of its 22 blocks are fragments. Chapters 31 and 33 show an output of `grizzly test` the compiler does not write (`test name ... ok`, where Chapters 19 and 27 and the compiler have `  name ... ok`). Chapter 33: `wire` was an experiment, it says, and the library is born only there, and `grizzly run probe --target esp32s3` runs a package the reader never created. Appendix C: the descriptions of E0201 and E0205 do not tell one from the other (see also ADJ-006). These findings were given on 2026-12-30 to the work of stage 8, which is changing these chapters.
+
 ### IMP-124: Tasks on the two processors of the ESP32-S3
 - **Priority**: low
 - **Epic**: EPIC-008
@@ -905,6 +968,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-27, owner's decisions on the public launch
 - **Description**: The language is announced once, after v1.0.0 and a closed beta, and nobody answers live (owner's decisions of 2026-12-26). The launch is built to run alone: every claim of the message (ADR-0049) has a piece that proves it (ADR-0050), and every question has a written answer. This epic holds the pieces that belong to no stage. The others are already items: the specification (FEAT-107, FEAT-108), the guide for people who come from C (FEAT-111), the side-by-side page (FEAT-113), the playground (FEAT-114), grizzly port (FEAT-112), the migration of a C project (IMP-085), the study of agent-written programs (IMP-048), the agent tool server (IMP-050) and the v1.0.0 performance report (IMP-024).
+
+### EPIC-016: The book teaches a reader who opens it on any page
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2026-12-30, owner's request to review how the book teaches the language
+- **Description**: The book explains the language well to a reader who follows it from the first page, and loses the one who opens it in the middle. Measured on the text of v0.7.0: the project of the book (the instrument `probe`, its conductor `ranger` and the protocol `wire`) is defined once, in a table of Chapter 5, and 14 practices use its words as known; in the concept chapters, 261 of the 339 blocks of Grizzly code are fragments a reader cannot run, and 22 complete programs of the book leave out their import; 94 examples are marked as not compiling and the suite checks the error of 32; chapters are mentioned 401 times and none of the mentions is a link; at least eighteen features of the language are presented in one sentence, one line of a table or one fragment; the five parts exist only inside the Introduction. The revision gives the book parts with a page each, a page for the project, a glossary, a box at the top of every page that says where the reader is in the book and in the project, complete programs with the compiler's real messages in the concept chapters, one word for each concept, links between chapters and written rules checked by a tool, so that a revised chapter stays coherent with the ones before it. It changes how the language is explained and never the language (ADR-0004); where the book and the compiler disagree, the case becomes an item of its own. It is done in batches, one plan and one pull request each, and the chapters stage 8 is changing come last. The owner agreed the diagnosis, the format and the order of the batches on 2026-12-30, before the first one. With the approval of the first plan, on the same day, the owner chose "aparelho" for the piece the book called "instrumento", a word that is not usual for a programmer: the new pages and the revised chapters use it, a chapter takes it when a batch gives it its box or revises it, whichever comes first (75 uses of the old word in 14 pages of v0.7.0), and until the last one the glossary says the two words name one piece. In the translations the piece is the device, l'appareil and el aparato.
 
 ## Closed
 
@@ -2861,6 +2930,15 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Closed**: 2026-12-30, this pull request
 - **Description**: Found by the owner on 2026-12-30: in VS Code, the is of while (bytes.pop() is some value) was almost white, like + and ==, next to a blue some. The TextMate grammar gave it the scope keyword.operator.word, which the themes of VS Code color as a symbol. It now has keyword.operator.expression.is, of the family C# uses for its is, which Dark+ and Light+ color blue, as the book already did.
 
+### IMP-113: The book gets its parts, the page of its project and a pilot pair of chapters
+- **Priority**: medium
+- **Epic**: EPIC-016
+- **Status**: done
+- **Found**: 2026-12-30, owner's request to review how the book teaches the language
+- **Plan**: grizzly_book_parts_and_pilot
+- **Closed**: 2026-12-31, plan grizzly_book_parts_and_pilot
+- **Description**: Batch 0 of the revision, the foundation the other batches build on. The table of contents shows the five parts the Introduction names, each with a page that opens it (its subject, what the reader already knows, what each chapter of the part brings, the state of the project at its end and the terms it presents), and the number of each chapter is written in its title. A page for the project of the book: the system when it is ready, the three pieces, the path practice by practice and the commands of the device at each phase. The start of the glossary. The box at the top of a page that says where the reader is. The writing rules in docs/architecture/book.md and the continuity sheet of the chapters, checked by a tool at every pull request. In the translation tool: the title of a page translated once, footnote marks kept, and one translation in each language for the words of the project (the conductor is a driver in 37 of the 46 English sentences, the word of the UART driver of Chapter 29, and has four words in French and four in Spanish; the board is also a plate, a card, a sign and a license plate). Chapters 9 and 10 are revised in full as the pilot of the format: the practice says what the project has and what it gains, and every section of the concept chapter has a program the reader runs, its output and the compiler's real message for what it refuses. Approved by the owner on 2026-12-30, with "aparelho" in the place of "instrumento" for the piece `probe` (the device, in English): the new pages and Chapters 9 and 10 use the new word, and the glossary has both while the other chapters wait for their batch.
+
 ### FEAT-041: unsafe and std.hardware
 - **Priority**: medium
 - **Epic**: EPIC-008
@@ -2922,7 +3000,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Closed**: 2026-12-30, plan grizzly_chip_tasks
 - **Description**: Inside a function that receives ref u8[] xs, a view taken from xs did not stop xs[0] = 1, reading xs[0], or giving xs to another function, against Chapter 6; only a value that ends was checked. The same through an array was E0501. Two parts taken directly with &xs[a..b] from a local slice that is itself a view stay as they are.
 
-### BUG-088: A pool that grows does not compile where a usize has 32 bits
+### BUG-091: A pool that grows does not compile where a usize has 32 bits
 - **Severity**: medium
 - **Epic**: EPIC-008
 - **Status**: done

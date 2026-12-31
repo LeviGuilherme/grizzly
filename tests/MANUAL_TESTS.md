@@ -66,6 +66,24 @@ The tests that once lived here and a program decides now run in the Candidate wo
 - **Result** (v0.7.0-rc.1): [x] Pass [ ] Fail [ ] Blocked
 - **Notes**: code-server 4.151.0 (the VS Code editor in a browser), run by an ordinary user, with the published `.vsix` and Linux archive: a missing `;` underlined after 320 ms with E0002 at line 9, column 15, without saving; the quick fix that inserts it and clears the error; the lists after `io.` and after a `str` on the last line of a `for`, with `len`; the hover `u32 twice(u32 n)`; the definition at line 3 and `io.grz` of the standard library for `println`, a file with mode 444 that the editor refuses to save (`File is read-only`); the rename of `count` to `total` in its three places; the format on save, in the editor and on disk.
 
+## The book
+
+### MT-BOOK-001: The pages of the book read well
+
+- **Covers**: `docs/src/SUMMARY.md`, `docs/src/projeto.md`, `docs/src/parte-1.md` to `parte-5.md`, `docs/src/glossario.md`, the box under the title of a revised chapter, `docs/theme/grizzly-pages.css`, `docs/theme/grizzly-pages.js`
+- **Prerequisites**: a clone at the candidate's tag with the tools of the book installed (`cargo install mdbook mdbook-i18n-helpers`, `pip install -r docs/tools/requirements.txt`); a browser that can take screenshots (Chromium through Playwright)
+- **Steps**:
+  1. Run `python docs/tools/book.py build` and serve `docs/site` with `python -m http.server --directory docs/site`.
+  2. In Portuguese and in English, open the page of the project of the book, the page of Part II, the glossary and Chapter 10, which opens with the box.
+  3. Take a screenshot of each page at a width of 1280 pixels and at 390 pixels, in the light theme and in a dark one.
+- **Expected**:
+  - The sidebar shows the five parts, each with its chapters under it, and every chapter with its number.
+  - No page is wider than the window at 390 pixels: a wide table or a long line of code scrolls inside its own frame.
+  - The box under the title of Chapter 10 and the drawing of the system on the page of the project are readable in both themes.
+  - The glossary is in alphabetical order in each language, and each term has the link to the page that explains it.
+- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
 ## Performance
 
 ### MT-PERF-001: Measure a release candidate against C, Rust, Go and Blood

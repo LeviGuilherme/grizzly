@@ -1,0 +1,29 @@
+// Extracted from the fr book, docs/src/ch10-enums.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// touche 55
+// c'est un chiffre
+// touche 97
+
+import std.io;
+
+void main() {
+    look(Event.Key('7'));
+    look(Event.Key('a'));
+    look(Event.Tick);
+}
+
+void look(Event event) {
+    if (event is Event.Key(code)) {
+        io.println("touche {code}");
+    }
+    if (event is Event.Key(code) && code >= '0' && code <= '9') {
+        io.println("c'est un chiffre");
+    }
+}
+
+enum Event {
+    Tick,
+    Key(u8 code),
+    Move(i16 dx, i16 dy),
+}

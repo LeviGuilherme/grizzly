@@ -13,6 +13,18 @@ en = "introduction"
 fr = "introduction"
 es = "introduccion"
 
+[projeto]
+pt = "projeto"
+en = "project"
+fr = "projet"
+es = "proyecto"
+
+[parte-1]
+pt = "parte-1"
+en = "part-1"
+fr = "partie-1"
+es = "parte-1"
+
 [ch01-hello-world]
 pt = "ch01-ola-mundo"
 en = "ch01-hello-world"
@@ -36,6 +48,12 @@ pt = "ch04-conceitos-comuns"
 en = "ch04-common-concepts"
 fr = "ch04-concepts-communs"
 es = "ch04-conceptos-comunes"
+
+[parte-2]
+pt = "parte-2"
+en = "part-2"
+fr = "partie-2"
+es = "parte-2"
 
 [ch05-palavras]
 pt = "ch05-palavras"
@@ -84,6 +102,12 @@ pt = "ch12-erros"
 en = "ch12-errors"
 fr = "ch12-erreurs"
 es = "ch12-errores"
+
+[parte-3]
+pt = "parte-3"
+en = "part-3"
+fr = "partie-3"
+es = "parte-3"
 
 [ch13-modulos-pratica]
 pt = "ch13-modulos-na-pratica"
@@ -157,6 +181,12 @@ en = "ch24-pools"
 fr = "ch24-pools"
 es = "ch24-pools"
 
+[parte-4]
+pt = "parte-4"
+en = "part-4"
+fr = "partie-4"
+es = "parte-4"
+
 [ch25-sensor-pipeline]
 pt = "ch25-produtor-e-consumidor"
 en = "ch25-sensor-pipeline"
@@ -180,6 +210,12 @@ pt = "ch28-desenho"
 en = "ch28-design"
 fr = "ch28-conception"
 es = "ch28-diseno"
+
+[parte-5]
+pt = "parte-5"
+en = "part-5"
+fr = "partie-5"
+es = "parte-5"
 
 [ch29-uart-driver]
 pt = "ch29-driver-uart"
@@ -258,3 +294,9 @@ pt = "apendice-f-vindo-do-c"
 en = "appendix-f-coming-from-c"
 fr = "annexe-f-venir-du-c"
 es = "apendice-f-viniendo-de-c"
+
+[glossario]
+pt = "glossario"
+en = "glossary"
+fr = "glossaire"
+es = "glosario"

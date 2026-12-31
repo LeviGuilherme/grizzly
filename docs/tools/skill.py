@@ -43,6 +43,10 @@ Entry = namedtuple("Entry", "msgid msgstr")
 LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 SEPARATOR = re.compile(r"^\|[\s|:-]+\|$")
 BLOCK = re.compile(r"^(\s*)(#+ |- |\d+\. |> )(.*)$")
+CHAPTER = re.compile(r"^\s*- \[(?:\d+\. )?(.+)\]\((ch(\d+)-[^)]+)\)$", re.M)
+# A heading may end with its fixed id, which is not part of its text.
+FIXED_ID = re.compile(r"^(.*?)( \{#[\w-]+\})$")
+SUMMARY_HEADING = re.compile(r"\n## Resumo(?: \{#[\w-]+\})?\n")
 
 
 class Missing(Exception):
@@ -50,11 +54,17 @@ class Missing(Exception):
 
 
 class Book:
-    def __init__(self):
-        self.en = explain.catalog()
-        entries = [Entry(k, v) for k, v in self.en.items()]
-        self.strings = code_i18n.literal_map(entries)
-        self.lines = code_i18n.load_lines("en")
+    def __init__(self, english=None):
+        """The book in English: the catalog of docs/po/en.po and the strings
+        of its programs, or `english`, a small catalog of Portuguese ->
+        English with no strings of programs (the tests give one)."""
+        if english is None:
+            self.en = explain.catalog()
+            entries = [Entry(k, v) for k, v in self.en.items()]
+            self.strings = code_i18n.literal_map(entries)
+            self.lines = code_i18n.load_lines("en")
+        else:
+            self.en, self.strings, self.lines = english, {}, {}
         self.pages = {page: target for target, page in PAGES.items()}
 
     def text(self, source, page):
@@ -112,7 +122,11 @@ class Book:
                 continue
             m = BLOCK.match(line)
             if m:
-                out.append(m.group(1) + m.group(2) + self.text(m.group(3), name))
+                words, fixed_id = m.group(3), ""
+                heading = FIXED_ID.match(words) if m.group(2).startswith("#") else None
+                if heading:
+                    words, fixed_id = heading.groups()
+                out.append(m.group(1) + m.group(2) + self.text(words, name) + fixed_id)
             elif line.startswith("|"):
                 out.append(line if SEPARATOR.match(line) else self.cells(line, name))
             else:
@@ -121,9 +135,13 @@ class Book:
 
 
 def chapters():
-    """(number, page, title) of each chapter, from SUMMARY.md."""
+    """(number, page, title) of each chapter, from SUMMARY.md, where a
+    chapter is listed under its part with its number typed before its title.
+    The title is the one of the page, without the number."""
     with open(os.path.join(BOOK, "SUMMARY.md"), encoding="utf-8") as f:
-        found = re.findall(r"^- \[(.+)\]\((ch(\d+)-[^)]+)\)$", f.read(), re.M)
+        found = CHAPTER.findall(f.read())
+    if not found:
+        raise Missing("SUMMARY.md: no chapter is listed")
     return [(int(num), page, title) for title, page, num in found]
 
 
@@ -131,7 +149,7 @@ def summary_of(page):
     """The lines of the chapter's `## Resumo` list."""
     with open(os.path.join(BOOK, page), encoding="utf-8") as f:
         text = f.read()
-    part = text.split("\n## Resumo\n", 1)
+    part = SUMMARY_HEADING.split(text, 1)
     if len(part) < 2:
         return None
     body = part[1].split("\n## ", 1)[0].strip("\n").split("\n")

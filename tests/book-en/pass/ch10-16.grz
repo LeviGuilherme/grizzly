@@ -1,0 +1,51 @@
+// Extracted from the en book, docs/src/ch10-enums.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// off
+// heating
+// cooling
+
+import std.io;
+
+void main() {
+    Mode mode = Mode.Off;
+    io.println("{}", mode.label());
+
+    mode = mode.next();
+    io.println("{}", mode.label());
+
+    if (Mode.parse("cool") is some wanted) {
+        io.println("{}", wanted.label());
+    }
+}
+
+enum Mode {
+    Off,
+    Heat,
+    Cool,
+
+    str label(Mode mode) {
+        switch (mode) {
+            case Mode.Off: return "off";
+            case Mode.Heat: return "heating";
+            case Mode.Cool: return "cooling";
+        }
+    }
+
+    Mode next(Mode mode) {
+        switch (mode) {
+            case Mode.Off: return Mode.Heat;
+            case Mode.Heat: return Mode.Cool;
+            case Mode.Cool: return Mode.Off;
+        }
+    }
+
+    Mode? parse(str text) {
+        switch (text) {
+            case "off": return Mode.Off;
+            case "heat": return Mode.Heat;
+            case "cool": return Mode.Cool;
+            default: return none;
+        }
+    }
+}

@@ -1,0 +1,25 @@
+// Extracted from the fr book, docs/src/ch10-enums.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// chauffe
+// il démarre éteint
+
+import std.io;
+
+void main() {
+    Mode mode = Mode.Heat;
+    if (mode == Mode.Heat) {
+        io.println("chauffe");
+    }
+
+    Mode start = {};
+    if (start == Mode.Off) {
+        io.println("il démarre éteint");
+    }
+}
+
+enum Mode {
+    Off,
+    Heat,
+    Cool,
+}

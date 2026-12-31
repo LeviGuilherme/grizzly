@@ -1,0 +1,74 @@
+/* The pages the book adds to its chapters: the box under the title of a
+   page, the pages of the parts in the sidebar and the glossary. Only the
+   variables of the mdBook themes are used, so every theme has its colours. */
+
+/* The box "Onde estamos": the quote right under the title of a page. */
+.content main > h1 + blockquote {
+    border: 1px solid var(--table-border-color);
+    border-inline-start: 4px solid var(--links);
+    border-radius: 6px;
+    background: var(--quote-bg);
+    color: var(--fg);
+    padding: 0.2em 1.1em;
+    margin: 1.2em 0 2.2em 0;
+    font-size: 0.95em;
+}
+
+.content main > h1 + blockquote p {
+    margin: 0.55em 0;
+}
+
+/* In the sidebar, a part and the pages outside the parts stand out from the
+   chapters nested under a part. */
+.sidebar ol.chapter > li.chapter-item > .chapter-link-wrapper > a {
+    font-weight: 600;
+}
+
+/* The glossary: a term stays on one line, and the meaning takes the room. */
+.content main .glossary table {
+    width: 100%;
+}
+
+.content main .glossary td:first-child {
+    white-space: nowrap;
+}
+
+/* On a phone, a table keeps cells one can read: the room between the columns
+   of a wide page would leave a few letters a line, so the cells get closer,
+   and a table of four columns or more keeps its width and scrolls sideways. */
+@media (max-width: 620px) {
+    .content main table th,
+    .content main table td {
+        padding: 3px 8px;
+    }
+
+    .content main table:has(th:nth-child(4)) {
+        min-width: 36em;
+    }
+
+    /* The glossary becomes a list: the term, what it means and where it is
+       explained, one under the other. */
+    .content main .glossary table,
+    .content main .glossary tbody,
+    .content main .glossary tr,
+    .content main .glossary td {
+        display: block;
+    }
+
+    .content main .glossary thead {
+        display: none;
+    }
+
+    .content main .glossary tr {
+        padding: 0.5em 0;
+    }
+
+    .content main .glossary td {
+        border: 0;
+        padding: 1px 10px;
+    }
+
+    .content main .glossary td:first-child {
+        white-space: normal;
+    }
+}
