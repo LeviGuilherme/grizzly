@@ -725,12 +725,18 @@ static grz_lock_t grz_stacks_lock;
  * touched. What is below it is never given: touching it is trap `stack`. A
  * function with a large array steps over a page, so it is as large as a
  * whole stack. */
+/* Prototype: stacks whose memory went back; their addresses are listed apart,
+ * so nothing is written in them. */
+static unsigned char **grz_cold;
+static size_t grz_cold_len, grz_cold_cap;
 static unsigned char *grz_stack_new(void) {
     grz_lock(&grz_stacks_lock);
     unsigned char *s = grz_stacks;
     if (s) {
         memcpy(&grz_stacks, s + GRZ_STACK - sizeof(void *), sizeof(void *));
         grz_stacks_kept--;
+    } else if (grz_cold_len) {
+        s = grz_cold[--grz_cold_len];
     }
     grz_unlock(&grz_stacks_lock);
     if (s) return s;
@@ -738,12 +744,24 @@ static unsigned char *grz_stack_new(void) {
 #if defined(MAP_NORESERVE)
     flags |= MAP_NORESERVE;
 #endif
-    s = mmap(NULL, GRZ_GUARD + GRZ_STACK, PROT_NONE, flags, -1, 0);
-    if (s == MAP_FAILED) return NULL;
-    if (mprotect(s + GRZ_GUARD, GRZ_STACK, PROT_READ | PROT_WRITE) != 0) {
-        munmap(s, GRZ_GUARD + GRZ_STACK);
-        return NULL;
+    /* Prototype: the addresses of 64 stacks are asked at once. */
+    static unsigned char *slab;
+    static int slab_left;
+    grz_lock(&grz_stacks_lock);
+    if (slab_left == 0) {
+        slab = mmap(NULL, 64 * (GRZ_GUARD + GRZ_STACK), getenv("GRZ_X_NOGUARD") ? PROT_READ | PROT_WRITE : PROT_NONE, flags, -1, 0);
+        if (slab == MAP_FAILED) {
+            grz_unlock(&grz_stacks_lock);
+            return NULL;
+        }
+        slab_left = 64;
+        if (!getenv("GRZ_X_NOBATCH")) for (int k = 0; k < 64; k++) mprotect(slab + k * (GRZ_GUARD + GRZ_STACK) + GRZ_GUARD, GRZ_STACK, PROT_READ | PROT_WRITE);
     }
+    s = slab;
+    slab += GRZ_GUARD + GRZ_STACK;
+    slab_left--;
+    grz_unlock(&grz_stacks_lock);
+    if (!getenv("GRZ_X_NOGUARD") && !!getenv("GRZ_X_NOBATCH") && mprotect(s + GRZ_GUARD, GRZ_STACK, PROT_READ | PROT_WRITE) != 0) return NULL;
     return s + GRZ_GUARD;
 }
 static void grz_stack_free(unsigned char *s) {
@@ -759,7 +777,17 @@ static void grz_stack_free(unsigned char *s) {
         grz_stacks_kept++;
     }
     grz_unlock(&grz_stacks_lock);
-    if (!keep) munmap(s - GRZ_GUARD, GRZ_GUARD + GRZ_STACK);
+    if (!keep) {
+        /* Prototype: its memory goes back, its addresses stay for the next. */
+        if (!getenv("GRZ_X_NOADVISE")) madvise(s, GRZ_STACK, MADV_DONTNEED);
+        grz_lock(&grz_stacks_lock);
+        if (grz_cold_len == grz_cold_cap) {
+            grz_cold_cap = grz_cold_cap ? grz_cold_cap * 2 : 256;
+            grz_cold = realloc(grz_cold, grz_cold_cap * sizeof *grz_cold);
+        }
+        grz_cold[grz_cold_len++] = s;
+        grz_unlock(&grz_stacks_lock);
+    }
 }
 static bool grz_make(grz_context_t *c, unsigned char **stack) {
     unsigned char *s = grz_stack_new();
