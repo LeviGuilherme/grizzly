@@ -11,7 +11,7 @@ Um atributo é escrito antes de uma declaração, com `@`, e muda como o compila
 | `@bits(start, width)` | Num campo de uma struct `@as` | Põe o campo numa faixa de bits | 30 |
 | `@named("texto")` | Num campo | O nome que `field.label` dá a quem percorre a struct | 32 |
 | `@skip` | Num campo | Diz a quem percorre a struct, com `field.skip`, que o campo fica de fora | 32 |
-| `@export("nome")` | Numa função | Oferece a função ao C, com aquele nome | 30 |
+| `@export("nome")` | Numa função | Oferece a função ao C, com aquele nome, e deixa usá-la onde o C pede um ponteiro para função | 30 |
 | `@pure` | Num campo que guarda uma `fn` ou numa função de interface | Promete que a função não altera pools, não pega travas e não espera | 24 e 26 |
 | `@changes(A, B)` | Num campo que guarda uma `fn` ou numa função de interface | Promete que a função só altera os pools da lista | 24 |
 | `@deprecated("texto")` | Num item público | Avisa a quem usa que o item vai sair | 33 |

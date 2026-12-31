@@ -1,0 +1,9 @@
+// expect-trap: contract @ 8
+import std.io;
+import c "box.h" as box;
+
+void main() {
+    i32[3] a = { 1, 2, 3 };
+    i32[2] b = { 1, 2 };
+    io.println("{}", box.box_dot(a, b));
+}

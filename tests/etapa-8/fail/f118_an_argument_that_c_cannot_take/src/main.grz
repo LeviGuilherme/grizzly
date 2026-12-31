@@ -1,0 +1,13 @@
+// expect-error: E0805 @ 10
+// expect-error: E0805 @ 11
+// expect-error: E0205 @ 12
+// expect-errors: 3
+import std.pointer: Ptr;
+import c "odd.h" as odd;
+
+void main() {
+    const u8[] few = "a\0";
+    _ = unsafe odd.odd_more(Ptr.to(few), few);
+    _ = unsafe odd.odd_more(Ptr.to(few), "text");
+    _ = unsafe odd.odd_one(few);
+}

@@ -1,0 +1,11 @@
+import std.pointer: Ptr;
+
+u32 first(Ptr<const void> data) {
+    return unsafe data.read();
+}
+
+void main() {
+    u32 value = 1;
+    Ptr<const u32> at = Ptr.to(value);
+    _ = first(at.cast<const void>());
+}

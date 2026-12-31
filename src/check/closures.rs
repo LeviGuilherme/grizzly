@@ -343,6 +343,8 @@ impl Checker<'_> {
             contract: Vec::new(),
             test: None,
             inline: false,
+            c: None,
+            export: None,
             is_unsafe: false,
             inst: around.and_then(|f| f.inst),
             iface: None,
@@ -522,6 +524,9 @@ impl Checker<'_> {
                     return None;
                 };
                 let item = self.sigs.lookup(m, name)?;
+                if matches!(item, ItemRef::Fn(f) if self.sigs.is_c_var(f)) {
+                    return None;
+                }
                 if m != self.module && !self.sigs.item_is_pub(item) {
                     match item {
                         ItemRef::Fn(f) => self.private_fn(f, name, &alias, *at),

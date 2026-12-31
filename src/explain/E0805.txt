@@ -1,0 +1,31 @@
+E0805: What does not cross the border with C: a header with an error, something of it that has no form in Grizzly, an exported function with a type that C does not have, or a function that is not exported in place of one that C will call
+
+The Grizzly Language, Chapter 30, and Appendix C.
+
+An example of the error:
+
+    import std.pointer: Ptr;
+
+    u32 first(Ptr<const void> data) {
+        return unsafe data.read();
+    }
+
+    void main() {
+        u32 value = 1;
+        Ptr<const u32> at = Ptr.to(value);
+        _ = first(at.cast<const void>());
+    }
+
+The same program, fixed:
+
+    import std.pointer: Ptr;
+
+    u32 first(Ptr<const void> data) {
+        return unsafe data.cast<const u32>().read();
+    }
+
+    void main() {
+        u32 value = 1;
+        Ptr<const u32> at = Ptr.to(value);
+        _ = first(at.cast<const void>());
+    }

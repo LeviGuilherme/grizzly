@@ -1,0 +1,8 @@
+// expect-trap: contract @ 7
+import std.io;
+import std.pointer: Ptr;
+
+void main() {
+    usize zero = 0;
+    io.println("{}", Ptr<u8>.at(zero).address());
+}

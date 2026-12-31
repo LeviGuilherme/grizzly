@@ -52,7 +52,7 @@
 use crate::ast::{ArithMode, BinOp, UnOp};
 use crate::changes::{Changes as Pools, Level, Set};
 use crate::fields::{FieldKey, FieldRanges};
-use crate::sigs::{ConstVal, Sigs};
+use crate::sigs::{ConstVal, Sigs, Wild};
 use crate::tast::*;
 use crate::types::{IntTy, ParamMode, StructId, Ty};
 use std::cell::RefCell;
@@ -60,12 +60,16 @@ use std::cell::RefCell;
 /// Marks the checks that cannot fail, knowing the proven ranges of fields.
 pub fn prove(sigs: &Sigs, fns: &mut [TFn], fields: &FieldRanges) {
     let pools = Pools::find(sigs, fns);
+    sigs.wild.replace(Wild::find(sigs, fns));
     run(sigs, fns, fields, &pools, None);
 }
 
 /// The ranges fields may have: for each private field compared with a
 /// constant or given a remainder, from zero to the largest constant.
 pub fn candidates(sigs: &Sigs, fns: &[TFn]) -> FieldRanges {
+    let wild = Wild::find(sigs, fns);
+    let reached = wild.structs(sigs);
+    sigs.wild.replace(wild);
     let audit = RefCell::new(Audit {
         collecting: true,
         ..Audit::default()
@@ -82,7 +86,7 @@ pub fn candidates(sigs: &Sigs, fns: &[TFn]) -> FieldRanges {
         .seen
         .into_iter()
         // A range must hold zero, the value every field starts from.
-        .filter(|&(_, hi)| hi >= 0)
+        .filter(|&(k, hi)| hi >= 0 && !reached.contains(&k.0))
         .map(|(k, hi)| (k, (0, hi)))
         .collect()
 }
@@ -182,6 +186,8 @@ fn run(
             elems: Default::default(),
             stores: None,
             promises: &promises,
+            reached: sigs.wild.borrow().reached(sigs, f),
+            wild_ends: sigs.wild.borrow().of_ends(f.id),
             joined: RefCell::new(Vec::new()),
         };
         let arrays = local_arrays(sigs, pools, f);
@@ -217,7 +223,7 @@ fn stored_array(s: &TStmt) -> Option<LocalId> {
     };
     // Whatever the base is written as, the variable it is in.
     let mut found = None;
-    locals_in(base, &mut |a| found = found.or(Some(a)));
+    named_in(base, &mut |a| found = found.or(Some(a)));
     found
 }
 
@@ -515,6 +521,8 @@ struct Changes<'a> {
     passed: Vec<LocalId>,
     /// Whether the variables of a pattern count as changed.
     bound: bool,
+    /// Whether something may have been written through a raw pointer.
+    wild: bool,
 }
 
 impl<'a> Changes<'a> {
@@ -526,6 +534,7 @@ impl<'a> Changes<'a> {
             places: Vec::new(),
             passed: Vec::new(),
             bound: true,
+            wild: false,
         }
     }
 
@@ -556,7 +565,7 @@ impl<'a> Changes<'a> {
     fn place(&mut self, p: &TExpr) {
         match subject_of(p) {
             Some(s) => self.places.push(s),
-            None => locals_in(p, &mut |id| self.places.push(Subject::local(id))),
+            None => named_in(p, &mut |id| self.places.push(Subject::local(id))),
         }
     }
 
@@ -572,7 +581,7 @@ impl<'a> Changes<'a> {
 
     fn args(&mut self, a: &[TExpr]) {
         for x in a {
-            locals_in(x, &mut |id| self.passed.push(id));
+            named_in(x, &mut |id| self.passed.push(id));
             self.expr(x);
         }
     }
@@ -603,6 +612,7 @@ impl<'a> Changes<'a> {
     fn expr(&mut self, e: &TExpr) {
         use TExprKind as K;
         self.call(e);
+        self.wild = self.wild || self.sigs.wild.borrow().of(self.sigs, e);
         match &e.kind {
             K::Borrow(b) | K::ToDyn(b) | K::Take(b) => {
                 self.place(b);
@@ -793,19 +803,6 @@ fn pool_of(sigs: &Sigs, e: &TExpr) -> Option<StructId> {
     }
 }
 
-/// Every variable an expression names.
-fn locals_in(e: &TExpr, f: &mut dyn FnMut(LocalId)) {
-    match &e.kind {
-        TExprKind::Local(id) | TExprKind::Move(id) => f(*id),
-        TExprKind::Field(b, _)
-        | TExprKind::Widen(b)
-        | TExprKind::Borrow(b)
-        | TExprKind::ToDyn(b) => locals_in(b, f),
-        TExprKind::Index { base, .. } | TExprKind::SliceOf { base, .. } => locals_in(base, f),
-        _ => {}
-    }
-}
-
 /// How many turns of a loop run with no overflow check on its sums, once
 /// there is room for all of them.
 pub const TURNS: i128 = 4096;
@@ -827,6 +824,9 @@ pub fn sums(sigs: &Sigs, body: &[TStmt]) -> Vec<Sum> {
     let mut adds = Vec::new();
     let mut size = 0;
     if !find_adds(sigs, body, &mut adds, &mut size) || size > LONGEST {
+        return Vec::new();
+    }
+    if sigs.wild.borrow().in_any(sigs, body) {
         return Vec::new();
     }
     let pools = Pools::default();
@@ -854,6 +854,9 @@ pub fn sums(sigs: &Sigs, body: &[TStmt]) -> Vec<Sum> {
 /// turns needs the test once.
 pub fn left<'a>(sigs: &Sigs, body: &'a [TStmt]) -> Option<&'a TExpr> {
     let (first, rest) = body.split_first()?;
+    if sigs.wild.borrow().in_any(sigs, body) {
+        return None;
+    }
     let TStmt::If(test, then, els, _) = first else {
         return None;
     };
@@ -978,6 +981,10 @@ struct Prover<'a> {
     stores: Option<&'a RefCell<Stores>>,
     /// What the functions of the library say holds when they return.
     promises: &'a Promises,
+    /// The variables that a raw pointer may reach, and whether the end of a
+    /// value of the function may write through one.
+    reached: std::collections::HashSet<LocalId>,
+    wild_ends: bool,
     /// The room both branches of the last `if` leave, for what follows it.
     joined: RefCell<Vec<Fact>>,
 }
@@ -1080,7 +1087,7 @@ impl Prover<'_> {
             let others = args.iter().enumerate().filter(|(i, _)| *i != p.need);
             let mut reached = false;
             for (_, a) in others {
-                locals_in(a, &mut |id| reached |= id == x.root);
+                named_in(a, &mut |id| reached |= id == x.root);
             }
             !reached
         };
@@ -1089,13 +1096,26 @@ impl Prover<'_> {
         safe.then_some(Fact::Room(slice, x, c))
     }
 
+    /// Whether a fact holds after the changes: a write through a raw pointer
+    /// may be to any variable that one may reach.
+    fn stays(&self, changes: &Changes, fact: &Fact) -> bool {
+        let reached = |id: LocalId| self.reached.contains(&id);
+        let other = match fact {
+            Fact::Range(..) | Fact::Holds(..) => false,
+            Fact::BelowLen(_, l) => reached(*l),
+            Fact::BelowCount(_, s) | Fact::Room(_, s, _) => reached(s.root),
+        };
+        let wild = (changes.wild || self.wild_ends) && (other || reached(fact_root(fact)));
+        !wild && !changes.kills(fact)
+    }
+
     /// Facts that still hold inside `body`: the ones about subjects the body
     /// never changes.
     fn kept(&self, body: &[TStmt], facts: &[Fact]) -> Vec<Fact> {
         let changes = Changes::of(self.sigs, self.pools, body);
         facts
             .iter()
-            .filter(|f| !changes.kills(f))
+            .filter(|f| self.stays(&changes, f))
             .cloned()
             .collect()
     }
@@ -1106,7 +1126,7 @@ impl Prover<'_> {
         exprs.iter().for_each(|e| changes.expr(e));
         facts
             .iter()
-            .filter(|f| !changes.kills(f))
+            .filter(|f| self.stays(&changes, f))
             .cloned()
             .collect()
     }
@@ -1367,7 +1387,10 @@ impl Prover<'_> {
         // say anything about it.
         changes.bound = false;
         changes.expr(c);
-        facts.into_iter().filter(|f| !changes.kills(f)).collect()
+        facts
+            .into_iter()
+            .filter(|f| self.stays(&changes, f))
+            .collect()
     }
 
     /// The subject an expression reads, if a fact may be kept about it: a

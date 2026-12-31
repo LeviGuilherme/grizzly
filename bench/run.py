@@ -191,12 +191,13 @@ EXACT = "exact.grz"  # the source of the row `grizzly-exact`, beside the program
 def sources(program: Path, version: Version) -> list[Path]:
     """What is handed to the compiler: the program's file, then the other files
     of its language in the folder, for C, C++ and Go; the folder itself for a
-    Grizzly program with a `main.grz`."""
+    Grizzly program with a `main.grz`, or that is a package."""
     main = program / f"{program.name}.{version.source}"
     if version.source == "grz":
-        return [program] if (program / "main.grz").exists() else [main]
+        whole = (program / "main.grz").exists() or (program / "grizzly.toml").exists()
+        return [program] if whole else [main]
     if version.source in ("c", "cpp", "go", "blood"):
-        rest = sorted(p for p in program.glob(f"*.{version.source}") if p != main)
+        rest = sorted(p for p in program.glob(f"*.{version.source}") if p not in (main, program / "package.blood"))
         return [main] + rest
     return [main]
 
@@ -210,7 +211,8 @@ def code_files(program: Path, version: Version) -> list[Path]:
     if version.source == EXACT:
         return sources(program, version)
     if version.source in ("rs", "grz"):
-        return sorted(p for p in program.glob(f"*.{version.source}") if not p.name.endswith(f".{EXACT}"))
+        folder = program / "src" if version.source == "grz" and (program / "src").is_dir() else program
+        return sorted(p for p in folder.glob(f"*.{version.source}") if not p.name.endswith(f".{EXACT}"))
     files = sources(program, version)
     for ext in CODE_EXTRA.get(version.source, ()):
         files += sorted(program.glob(f"*.{ext}"))
@@ -261,6 +263,23 @@ def code_lines(text: str) -> int:
     return count
 
 
+FOREIGN = "foreign"  # the folder with the C that every version of a program calls
+
+
+def foreign_object(program: Path, tools: dict[str, list[str]], out: Path) -> list[str]:
+    """The C of `foreign/part.c` as an object file, for the languages whose
+    compiler does not build C by itself: the same code for each of them."""
+    folder = program / FOREIGN
+    if not folder.is_dir():
+        return []
+    made = out / "part.o"
+    cmd = tools["cc"] + ["-std=c11", "-O2", "-c", str(folder / "part.c"), "-o", str(made)]
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise BuildError(f"{program.name}: its C did not build:\n{result.stderr}", result.stderr)
+    return [str(made)]
+
+
 class BuildError(RuntimeError):
     """A build that failed, with what the compiler printed."""
 
@@ -274,25 +293,36 @@ def build(program: Path, version: Version, tools: dict[str, list[str]], out: Pat
     cwd = None
     exe = out / f"{program.name}-{version.lang}{'.exe' if os.name == 'nt' else ''}"
     env = dict(os.environ)
+    foreign = program / FOREIGN
+    start = time.perf_counter()
     if version.lang.startswith("grizzly"):
         env["CC"] = tools["cc"][0]
         cmd = tools["grizzly"] + ["build", "--release", *srcs, "-o", str(exe)]
     elif version.lang == "c":
-        cmd = tools["cc"] + ["-std=c11", "-O2", *srcs, "-o", str(exe)]
+        part = foreign_object(program, tools, out)
+        cmd = tools["cc"] + ["-std=c11", "-O2", f"-I{foreign}", *srcs, *part, "-o", str(exe)]
     elif version.lang == "cpp":
-        cmd = tools["cxx"] + ["-std=c++20", "-O2", *srcs, "-o", str(exe)]
+        cmd = tools["cxx"] + ["-std=c++20", "-O2", f"-I{foreign}", *srcs, *foreign_object(program, tools, out),
+                              "-o", str(exe)]
     elif version.lang.startswith("rust"):
         checks = "on" if version.lang == "rust-checked" else "off"
         cmd = tools["rustc"] + ["-C", "opt-level=3", "-C", f"overflow-checks={checks}",
                                 "--edition", "2021", *srcs, "-o", str(exe)]
+        for part in foreign_object(program, tools, out):
+            cmd += ["-C", f"link-arg={part}"]
     elif version.lang == "blood":
         # Blood builds a package, not a file: the program becomes the `main`
         # of a package made here. The same CPU as the C compiler's default,
         # not Blood's own (x86-64-v3), and a cache of its own, as Go's.
         package = out / "blood-package"
         package.mkdir()
-        (package / "package.blood").write_text(
-            f'Package {{\n    name: "{program.name}"\n    entry: "{program.name}.main"\n}}\n', encoding="utf-8")
+        if foreign.is_dir():
+            # What it may call in C is in a file of the program.
+            shutil.copy(program / "package.blood", package)
+            shutil.copytree(foreign, package / FOREIGN)
+        else:
+            (package / "package.blood").write_text(
+                f'Package {{\n    name: "{program.name}"\n    entry: "{program.name}.main"\n}}\n', encoding="utf-8")
         for src in srcs:
             shutil.copy(src, package)  # under its own name, which the diagnostics show
         env["BLOOD_CPU"] = "generic"
@@ -303,7 +333,14 @@ def build(program: Path, version: Version, tools: dict[str, list[str]], out: Pat
         env["GOCACHE"] = str(out / "gocache")  # a clean cache: the build time of a first build
         env["GO111MODULE"] = "off"
         cmd = tools["go"] + ["build", "-o", str(exe), *srcs]
-    start = time.perf_counter()
+        if foreign.is_dir():
+            # Go builds C only from the folder of the package.
+            package = out / "go-package"
+            package.mkdir()
+            for src in [*srcs, *foreign.iterdir()]:
+                shutil.copy(src, package)
+            env.update(CGO_ENABLED="1", CC=tools["cc"][0])
+            cmd, cwd = tools["go"] + ["build", "-o", str(exe)], package
     result = subprocess.run(cmd, capture_output=True, text=True, env=env, cwd=cwd)
     elapsed = time.perf_counter() - start
     if result.returncode != 0:

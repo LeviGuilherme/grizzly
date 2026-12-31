@@ -2,12 +2,14 @@
 
 use std::collections::HashSet;
 use std::ffi::OsString;
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use crate::json::Json;
 
+use crate::csources::CSources;
 use crate::deps::{self, Graph};
 use crate::diag::Diags;
 use crate::emit::{self, CFile, Stacks, SIZES, STACK_RUNTIME, TASK_RUNTIME};
@@ -15,8 +17,8 @@ use crate::span::SourceMap;
 use crate::stacks::{Measured, Stop};
 use crate::target::Target;
 use crate::{
-    boards, borrow, bounds, cache, check, doc, fields, fix, manage, modules, project, sigs, stacks,
-    temps, toolchain, watch,
+    boards, borrow, bounds, cache, check, doc, fields, fix, library_c, manage, modules, project,
+    sigs, stacks, temps, toolchain, watch,
 };
 use toolchain::{CCompiler, Origin};
 
@@ -25,6 +27,7 @@ usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
                          [--format json] [--watch] [--target <name>]
                          [--option <name>=<value>]
        grizzly build [file.grz | folder] --stacks
+       grizzly build [folder] --lib [--release]
        grizzly run [file.grz | folder] [argument]... [-- <argument>...]
        grizzly run [file.grz | folder] --port <name>
        grizzly check [file.grz | folder] --traps | --unsafe
@@ -34,6 +37,7 @@ usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
        grizzly doc [folder] [--list] [--open]
        grizzly test [file.grz | folder] [text] [--list] [--release]
        grizzly test [file.grz | folder] [text] --schedules <n> | --seed <n>
+       grizzly test [file.grz | folder] [text] --checked
        grizzly test [file.grz | folder] --fuzz <test> [--seconds n] [--max-len n]
        grizzly fmt <file.grz | folder>... [--check]
        grizzly lsp
@@ -52,7 +56,9 @@ folder: the nearest folder, going up, with a grizzly.toml.
 commands:
   build    compile the program: a package into its build folder, a program
            of one file into an executable next to it; --stacks lists the
-           stack calculated for each task and for main
+           stack calculated for each task and for main; --lib writes, from
+           src/lib.grz, a library with the functions marked @export and its
+           header, for C and for the languages that call it
   run      compile and run the program, with the arguments after the file or
            folder; every argument after -- goes to the program as it is, an
            option too; for a chip, in its emulator, or in the board at the
@@ -76,7 +82,9 @@ commands:
            a text, only those whose full name contains it; --list shows the
            names without running them; --schedules runs each one that uses
            tasks in n orders chosen at random, with a clock that does not
-           wait, and --seed repeats the order that a failure showed
+           wait, and --seed repeats the order that a failure showed; --checked
+           says where a raw pointer, or the C of the package, used memory
+           that is not its own
   fmt      rewrite .grz files, or every .grz file in folders, in the one
            style of the language; --check changes nothing and exits with 1
            when a file is out of style
@@ -107,7 +115,7 @@ a folder dependency is written.
 
 --target names what the program is for, instead of the target of
 grizzly.toml: host, which is the computer, esp32s3 or atmega328p, the chip of
-the Arduino Uno. The tests always run on the computer.
+the Arduino Uno, or a dependency that describes a chip. The tests always run on the computer.
 
 --option gives a value to an option of the package, declared under [options]
 in grizzly.toml; it may be written many times, and goes with test too.
@@ -244,6 +252,7 @@ fn run_program(exe: &Path, args: &[OsString]) -> i32 {
 /// The whole command: reads the arguments of the process, runs what they
 /// say and gives the exit code.
 pub fn main() -> i32 {
+    crate::cheader::set_compiler(header_compiler);
     let args = match Args::split(std::env::args_os().skip(1).collect()) {
         Ok(a) => a,
         Err(msg) => {
@@ -404,6 +413,7 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     let mut show = false;
     let mut filter = None;
     let mut list = false;
+    let mut checked = false;
     let mut traps = false;
     let mut signed = false;
     let mut dry_run = false;
@@ -414,7 +424,8 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     let mut seconds: Option<u64> = None;
     let mut max_len: Option<usize> = None;
     let mut orders: Option<Orders> = None;
-    let mut target: Option<Target> = None;
+    let mut target_name: Option<&str> = None;
+    let mut for_c = false;
     let mut port: Option<String> = None;
     let mut options: Vec<(&str, &str)> = Vec::new();
     let mut every = Every::default();
@@ -425,12 +436,8 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
                 Some(o) => output = Some(PathBuf::from(o)),
                 None => return usage_error("`-o` needs a path"),
             },
-            "--target" => match it.next().map(|t| (t, Target::from_name(t))) {
-                Some((_, Some(t))) => target = Some(t),
-                Some((t, None)) => {
-                    let names = Target::names();
-                    return usage_error(&format!("`{t}` is not a target: it is {names}"));
-                }
+            "--target" => match it.next() {
+                Some(t) => target_name = Some(t),
                 None => return usage_error("`--target` needs the name of a target"),
             },
             "--option" => match it.next().and_then(|o| o.split_once('=')) {
@@ -445,6 +452,7 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
             },
             "--release" => release = true,
             "--stacks" => show = true,
+            "--lib" => for_c = true,
             "--fuzz" => match it.next() {
                 Some(t) => fuzz = Some(t.clone()),
                 None => return usage_error("`--fuzz` needs the name of a test"),
@@ -469,6 +477,7 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
                 None => return usage_error("`--seed` needs the number that a failure showed"),
             },
             "--list" => list = true,
+            "--checked" => checked = true,
             "--traps" => traps = true,
             "--unsafe" => signed = true,
             "--dry-run" => dry_run = true,
@@ -503,7 +512,7 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     ) {
         return usage_error(&format!("unknown command `{command}`"));
     }
-    if target.is_some() && !matches!(command.as_str(), "build" | "run" | "check" | "emit-c") {
+    if target_name.is_some() && !matches!(command.as_str(), "build" | "run" | "check" | "emit-c") {
         return usage_error("`--target` goes with build, run, check and emit-c");
     }
     if !options.is_empty()
@@ -517,7 +526,7 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     if (every.target || every.option) && command != "check" {
         return usage_error("`--all-targets` and `--all-options` go with `check`");
     }
-    if every.target && target.is_some() {
+    if every.target && target_name.is_some() {
         return usage_error("`--all-targets` and `--target` are used one at a time");
     }
     if port.is_some() && command != "run" {
@@ -529,6 +538,11 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     if fuzz.is_some() && (command != "test" || list) {
         return usage_error("`--fuzz` goes with `test`, without `--list`");
     }
+    if checked && (command != "test" || list || fuzz.is_some()) {
+        return usage_error(
+            "`--checked` goes with `grizzly test`, and not with `--list` or `--fuzz`",
+        );
+    }
     if orders.is_some() && (command != "test" || list || fuzz.is_some()) {
         return usage_error(
             "`--schedules` and `--seed` go with `test`, without `--list` or `--fuzz`",
@@ -539,6 +553,9 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     }
     if show && command != "build" {
         return usage_error("`--stacks` goes with `build`");
+    }
+    if for_c && (command != "build" || show || output.is_some()) {
+        return usage_error("`--lib` goes with `build`, without `--stacks` or `-o`");
     }
     if open && command != "doc" {
         return usage_error("`--open` goes with `doc`");
@@ -591,6 +608,15 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
             return usage_error(&msg);
         }
     }
+    let target = match target_name.map(|n| (n, graph.target_named(n))) {
+        Some((name, None)) => {
+            let names = Target::names();
+            return usage_error(&format!(
+                "`{name}` is not a target: it is {names}, or a dependency that describes a chip"
+            ));
+        }
+        found => found.and_then(|(_, t)| t),
+    };
     let targets = graph
         .root()
         .project
@@ -643,6 +669,18 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     } else {
         (input.clone(), false)
     };
+    let has_library = graph.root().src.join("lib.grz");
+    if for_c && !(input.is_dir() && graph.root().project.is_some() && has_library.is_file()) {
+        error_line("`--lib` is for a package with `src/lib.grz`, where a library starts");
+        return 1;
+    }
+    if for_c {
+        crate::target::set_build(crate::target::Build {
+            release,
+            test: false,
+        });
+        return build_library(&graph, &has_library, &mut sources, release);
+    }
     if input.is_dir() && !entry.is_file() {
         let command = if traps { "check --traps" } else { &command };
         error_line(&no_entry(&input, &graph, command));
@@ -749,7 +787,15 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
                     &told,
                 );
             }
-            run_tests(&made, &tests, release, &graph.root().root, orders, &told)
+            if checked && cfg!(windows) {
+                error_line(
+                    "`--checked` uses the detectors of a wrong use of memory of the C compiler, \
+                     and there are none for this system",
+                );
+                return 1;
+            }
+            let root = &graph.root().root;
+            run_tests(&made, &tests, (release, checked), root, orders, &told)
         }
         "emit-c" => {
             for f in &made.files {
@@ -1652,6 +1698,10 @@ enum Failure {
 struct Emitted {
     files: Vec<CFile>,
     stacks: Stacks,
+    /// The C of the packages, compiled beside it.
+    c: CSources,
+    /// The header of a library.
+    header: String,
 }
 
 /// What a compilation is for.
@@ -1661,6 +1711,8 @@ enum Mode {
     Check,
     /// The program, without its tests.
     Build,
+    /// A library for C, which has no `main`.
+    Library,
     /// The test program of `grizzly test`.
     Test,
 }
@@ -1801,6 +1853,19 @@ fn compile_saving(
             kept.clear();
         }
     };
+    if let Some((_, at)) = graph.describes() {
+        let none = || Err("the package has no `src/lib.grz`, where its `Chip` is".to_string());
+        match program.chip.map_or_else(none, |m| table.find_chip(m)) {
+            Ok(chip) => *table.own_chip.borrow_mut() = Some(chip),
+            Err(why) => {
+                let msg = format!(
+                    "the target `{}` has no `hardware.Chip`",
+                    graph.target.name()
+                );
+                diags.push(crate::diag::Diagnostic::new("E0305", at, msg).label(why));
+            }
+        }
+    }
     let mut left = crate::absent::Left::of(&table);
     if absent {
         crate::uses::note(&table, &program, sources);
@@ -1867,17 +1932,28 @@ fn compile_saving(
     if mode == Mode::Check {
         crate::changes::keep(crate::changes::notes(&table, &fns));
         let stacks = Stacks {
+            called: Vec::new(),
             packed: false,
             tasks: Vec::new(),
             main: None,
             on_trap: None,
         };
         let files = Vec::new();
-        return Ok((Emitted { files, stacks }, tests));
+        let c = CSources::default();
+        let header = String::new();
+        return Ok((
+            Emitted {
+                files,
+                stacks,
+                c,
+                header,
+            },
+            tests,
+        ));
     }
     // The tests are checked with the program, but a build leaves them out,
     // and the tests of the dependencies are theirs to run.
-    if mode == Mode::Build {
+    if mode != Mode::Test {
         fns.retain(|f| table.fns[f.id].test.is_none());
     } else {
         fns.retain(|f| {
@@ -1897,8 +1973,32 @@ fn compile_saving(
         cache::save_summaries(dir, &program, sources, &table, &notes, release)
             .map_err(Failure::Io)?;
     }
+    let mut header = String::new();
+    if mode == Mode::Library {
+        let diags = library_c::without_tasks(&program);
+        if !diags.is_empty() {
+            return Err(Failure::Diagnostics(diags));
+        }
+        if table.exported().next().is_none() {
+            return Err(Failure::Io(
+                "the library offers nothing to C: write `@export(\"name\")` before a `pub` function"
+                    .into(),
+            ));
+        }
+        table.library.set(true);
+        header = library_c::header(&table, &program, sources, &graph.root().name);
+    }
     let (files, stacks) = emit::emit_program(&table, &fns, &ranges, sources, mode == Mode::Test);
-    Ok((Emitted { files, stacks }, tests))
+    let c = CSources::of(graph, &table, emit::outward(&table, &fns));
+    Ok((
+        Emitted {
+            files,
+            stacks,
+            c,
+            header,
+        },
+        tests,
+    ))
 }
 
 /// How many rounds of instances a program may need: a template used inside
@@ -1932,7 +2032,7 @@ const SANITIZERS: [&str; 3] = [
 fn run_tests(
     made: &Emitted,
     tests: &[TestCase],
-    release: bool,
+    (release, checked): (bool, bool),
     root: &Path,
     orders: Option<Orders>,
     told: &dyn Fn(Failure) -> i32,
@@ -1944,6 +2044,10 @@ fn run_tests(
     } else {
         SANITIZERS.to_vec()
     };
+    if checked {
+        // The places of a wrong use, in a release build too.
+        extra.push("-g");
+    }
     // A program without tasks has only one order.
     let orders = orders.filter(|_| uses_tasks(&made.files));
     if orders.is_some() {
@@ -1982,6 +2086,8 @@ fn run_tests(
         match r {
             Ok(()) => outln!("  {} ... ok", t.name),
             Err(why) => {
+                let short = checked.then(|| wrong_use(&why, root)).flatten();
+                let why = short.unwrap_or(why);
                 failed += 1;
                 outln!("  {} ... FAILED", t.name);
                 for line in why.lines() {
@@ -1996,6 +2102,83 @@ fn run_tests(
     }
     outln!("{} passed, {failed} failed", n - failed);
     i32::from(failed > 0)
+}
+
+/// What the detectors said of a wrong use of memory, in the lines that a
+/// person needs: what it was and the places of the package that were running.
+fn wrong_use(said: &str, root: &Path) -> Option<String> {
+    // The package of the current folder has an empty path.
+    let root = Path::new(".").join(root).canonicalize().ok()?;
+    let own = |place: &str| -> Option<String> {
+        let (name, rest) = place.split_once(':')?;
+        // The place of a library of the system has an address, not a line.
+        let line = rest.split(':').next()?;
+        line.parse::<u32>().ok()?;
+        // GCC says the place as the program was given, Clang the whole, and
+        // what reads the places in macOS only the name of the file.
+        let mut file = root.join(name);
+        if !name.contains('/') && !file.is_file() {
+            file = file_named(&root, name)?;
+        }
+        let inside = file.strip_prefix(&root).ok()?;
+        let of_library = inside.starts_with("std") && !file.is_file();
+        (!of_library).then(|| format!("{}:{line}", inside.display()))
+    };
+    let mut lines = said.lines();
+    let what = lines.find_map(|l| {
+        let ub = l.split_once(": runtime error: ");
+        let memory = l.split_once("ERROR: AddressSanitizer: ");
+        ub.or(memory).map(|(at, what)| (own(at), what))
+    });
+    let (at, what) = what?;
+    let what = what.split(" on ").next().unwrap_or(what);
+    let mut out = format!("wrong use of memory: {what}");
+    if let Some(at) = at {
+        return Some(format!("{out} at {at}"));
+    }
+    let mut first = true;
+    for l in lines {
+        let l = l.trim();
+        if let Some((how, size)) = l.split_once(" of size ").filter(|_| first) {
+            let size = size.split(' ').next().unwrap_or(size);
+            let _ = write!(out, ", a {} of {size} bytes", how.to_lowercase());
+        }
+        if !l.starts_with('#') {
+            // The first list is the one of the use.
+            if !first {
+                break;
+            }
+            continue;
+        }
+        let place = l.rsplit(' ').next().and_then(own);
+        if let Some(place) = place {
+            let _ = write!(
+                out,
+                "{} {place}",
+                if first { " at" } else { "\n  called at" }
+            );
+            first = false;
+        }
+    }
+    (!first).then_some(out)
+}
+
+/// The file with this name in a package, the first in the order of the paths,
+/// out of what a build made.
+fn file_named(dir: &Path, name: &str) -> Option<PathBuf> {
+    let list = std::fs::read_dir(dir).ok()?;
+    let mut all: Vec<PathBuf> = list.flatten().map(|e| e.path()).collect();
+    all.sort();
+    let is = |p: &&PathBuf| p.file_name().is_some_and(|n| n == name) && p.is_file();
+    if let Some(file) = all.iter().find(is) {
+        return Some(file.clone());
+    }
+    let made = |p: &Path| {
+        let name = p.file_name().unwrap_or_default().to_string_lossy();
+        name == "build" || name.starts_with('.')
+    };
+    let mut dirs = all.iter().filter(|p| p.is_dir() && !made(p));
+    dirs.find_map(|d| file_named(d, name))
 }
 
 /// `grizzly test --fuzz` (Chapter 20): the test that receives bytes named
@@ -2294,7 +2477,14 @@ fn build_for_a_board(
     dir: &Path,
     say: bool,
 ) -> Result<(), Failure> {
-    let said = boards::build(target, &made.files, &made.stacks, out, release, dir);
+    let said = boards::build(
+        target,
+        (&made.files, &made.c),
+        &made.stacks,
+        out,
+        release,
+        dir,
+    );
     let said = said.map_err(|e| match e {
         boards::Failure::Io(msg) => Failure::Io(msg),
         boards::Failure::Diagnostic(d) => {
@@ -2361,7 +2551,9 @@ fn build_with(made: &Emitted, out: &Path, release: bool, extra: &[&str]) -> Resu
         }
         false => None,
     };
+    let base = c_base(&cc, release, &made.files, extra);
     let write = || {
+        let (objects, _) = made.c.objects(&base, &dir)?;
         let mut sources = Vec::new();
         for f in made.files.iter().chain(&sizes) {
             let p = dir.join(&f.name);
@@ -2384,9 +2576,9 @@ fn build_with(made: &Emitted, out: &Path, release: bool, extra: &[&str]) -> Resu
         cmd.args(c_flags(&cc, release, &made.files, extra));
         cmd.args(link_flags(&made.stacks));
         cmd.arg("-I").arg(&dir);
-        cmd.args(&sources);
-        cmd.arg("-o").arg(out);
-        c_result(&cc, cmd.output())
+        cmd.args(&sources).args(objects);
+        cmd.arg("-o").arg(out).args(&made.c.libraries);
+        linked(&cc, cmd.output(), &made.c)
     };
     let result = write();
     let _ = std::fs::remove_dir_all(&dir);
@@ -2484,6 +2676,40 @@ fn c_flags(cc: &CCompiler, release: bool, files: &[CFile], extra: &[&str]) -> Ve
     args
 }
 
+/// The compiler and its arguments for the C of the packages.
+fn c_base(cc: &CCompiler, release: bool, files: &[CFile], extra: &[&str]) -> Vec<String> {
+    let mut out = vec![cc.cmd[0].clone()];
+    out.extend(c_flags(cc, release, files, extra));
+    out
+}
+
+/// [`c_result`] for the call that makes the program: a name of C that no file
+/// has is an error of the package.
+fn linked(
+    cc: &CCompiler,
+    result: std::io::Result<std::process::Output>,
+    c: &CSources,
+) -> Result<(), String> {
+    if let Ok(out) = &result {
+        // The linker of Windows writes its errors to standard output.
+        let said = [&out.stdout, &out.stderr].map(|b| String::from_utf8_lossy(b));
+        if let (false, Some(msg)) = (out.status.success(), c.missing(&said.join("\n"))) {
+            return Err(msg);
+        }
+    }
+    c_result(cc, result)
+}
+
+/// What reads the headers of C: always the Clang of Grizzly.
+fn header_compiler(target: Target) -> Result<(PathBuf, Vec<String>), String> {
+    if target.is_board() {
+        let tools = boards::tools::for_a_build(target)?;
+        return Ok((tools.clang, boards::flags(target, true)));
+    }
+    let clang = toolchain::clang().ok_or("no Clang was found to read a header of C")?;
+    Ok(((&clang.cmd[0]).into(), system_flags(&clang.origin)))
+}
+
 fn c_result(cc: &CCompiler, result: std::io::Result<std::process::Output>) -> Result<(), String> {
     let output = result.map_err(|e| {
         let from = if cc.origin == Origin::Cc {
@@ -2533,7 +2759,7 @@ fn build_package(
         target.name(),
         graph.options_text(),
     );
-    let print = cache::fingerprint(graph, &how);
+    let print = cache::fingerprint(graph, &how, &dir);
     let whole = !target.is_board() || boards::for_the_board(target, &out).is_file();
     if show || !whole || !cache::up_to_date(&dir, &print, &out) {
         let made = match compile_saving(entry, graph, sources, mode, false, Some((&dir, release))) {
@@ -2549,6 +2775,14 @@ fn build_package(
         } else {
             build_cached(&made, &out, release, &dir, show)
         };
+        let read = match toolchain::find() {
+            Ok(cc) => made.c.files(&c_base(&cc, release, &made.files, &[]), &dir),
+            Err(_) => Vec::new(),
+        };
+        let print = match cache::save_read(&dir, &read) {
+            true => cache::fingerprint(graph, &how, &dir),
+            false => print,
+        };
         let built =
             built.and_then(|()| cache::save_fingerprint(&dir, &print, &out).map_err(Failure::Io));
         if let Err(e) = built {
@@ -2560,6 +2794,137 @@ fn build_package(
         Some((args, _)) => run_program(&out, args),
         None => 0,
     }
+}
+
+/// `grizzly build --lib` (Chapter 30): the header, the archive and, on a
+/// system, the library that a program loads, in the folder `build`.
+fn build_library(graph: &Graph, entry: &Path, sources: &mut SourceMap, release: bool) -> i32 {
+    let made = match compile(entry, graph, sources, Mode::Library, true) {
+        Ok((made, _)) => made,
+        Err(Failure::Diagnostics(d)) => return report(&d, sources, entry),
+        Err(Failure::Io(msg)) => {
+            error_line(&msg);
+            return 1;
+        }
+    };
+    let name = &graph.root().name;
+    let mut out = graph.root().root.join("build");
+    if graph.target.is_board() {
+        out = out.join(graph.target.name());
+    }
+    let dir = cache::dir(graph, release).join("lib");
+    match library_files(&made, graph.target, name, release, &out, &dir) {
+        Ok(()) => 0,
+        Err(e) => failed(e, sources, entry),
+    }
+}
+
+fn library_files(
+    made: &Emitted,
+    target: Target,
+    name: &str,
+    release: bool,
+    out: &Path,
+    dir: &Path,
+) -> Result<(), Failure> {
+    let mkdir = |d: &Path| {
+        std::fs::create_dir_all(d)
+            .map_err(|e| Failure::Io(format!("cannot create `{}`: {e}", d.display())))
+    };
+    let write = |p: &Path, bytes: &[u8]| {
+        std::fs::write(p, bytes)
+            .map_err(|e| Failure::Io(format!("cannot write `{}`: {e}", p.display())))
+    };
+    mkdir(out)?;
+    let c_dir = dir.join("c");
+    mkdir(&c_dir)?;
+    // One unit: what the program does not offer stays inside it.
+    cache::write_changed(&c_dir, &made.files).map_err(Failure::Io)?;
+    let unit = emit::single_unit(&made.files);
+    let mut sources = vec![unit.name.clone()];
+    cache::write_changed(&c_dir, &[unit]).map_err(Failure::Io)?;
+    let own = made.files.iter().filter(|f| emit::of_the_runtime(&f.name));
+    sources.extend(own.map(|f| f.name.clone()));
+    let system = !target.is_board();
+    let cc = match system {
+        true => Some(toolchain::for_a_build(!json_mode()).map_err(Failure::Io)?),
+        false => None,
+    };
+    let base = match &cc {
+        Some(cc) => {
+            if let Some(msg) = cc.warning() {
+                warning_line(&msg);
+            }
+            let hidden: &[&str] = match cfg!(windows) {
+                true => &[],
+                false => &["-fPIC", "-fvisibility=hidden"],
+            };
+            c_base(cc, release, &made.files, hidden)
+        }
+        None => boards::compiler(target, release).map_err(Failure::Io)?,
+    };
+    let result = |r| match &cc {
+        Some(cc) => c_result(cc, r).map_err(Failure::Io),
+        None => boards::done(Path::new(&base[0]), r)
+            .map(|_| ())
+            .map_err(Failure::Io),
+    };
+    let mut objects = Vec::new();
+    for s in &sources {
+        let object = dir.join(s).with_extension("o");
+        let mut cmd = Command::new(&base[0]);
+        cmd.args(&base[1..]).arg("-I").arg(&c_dir).arg("-c");
+        cmd.arg(c_dir.join(s)).arg("-o").arg(&object);
+        result(cmd.output())?;
+        objects.push(object);
+    }
+    // The C of the packages has other options here, so another place.
+    let (more, _) = made.c.objects(&base, dir).map_err(Failure::Io)?;
+    objects.extend(more);
+    let mut members = Vec::new();
+    for o in &objects {
+        let bytes = std::fs::read(o)
+            .map_err(|e| Failure::Io(format!("cannot read `{}`: {e}", o.display())))?;
+        let file = o.file_name().unwrap_or_default().to_string_lossy();
+        members.push((format!("{name}_{file}"), bytes));
+    }
+    let windows = system && cfg!(windows);
+    let archive = match windows {
+        true => format!("{name}.lib"),
+        false => format!("lib{name}.a"),
+    };
+    // An archive cannot say what it needs.
+    let mut header = made.header.clone();
+    if !made.c.libraries.is_empty() {
+        let needs = made.c.libraries.join(" ");
+        header = format!("/* A program with the archive also takes: {needs} */\n{header}");
+    }
+    write(&out.join(format!("{name}.h")), header.as_bytes())?;
+    let archive = out.join(archive);
+    let Some(cc) = cc else {
+        return write(&archive, &library_c::archive(&members));
+    };
+    let file = match windows {
+        true => format!("{name}.dll"),
+        false => format!("lib{name}{}", std::env::consts::DLL_SUFFIX),
+    };
+    let mut link = Command::new(&cc.cmd[0]);
+    link.args(c_flags(&cc, release, &made.files, &["-shared"]));
+    if cfg!(target_os = "linux") {
+        link.arg("-Wl,-z,defs");
+    }
+    if cfg!(target_os = "macos") {
+        link.arg(format!("-Wl,-install_name,@rpath/{file}"));
+    }
+    link.args(&objects).arg("-o").arg(out.join(&file));
+    link.args(&made.c.libraries);
+    linked(&cc, link.output(), &made.c).map_err(Failure::Io)?;
+    // The linker of Visual Studio writes two more files beside a `.dll`, one
+    // of them with the name of the archive, which is why this one is the last.
+    if windows {
+        let _ = std::fs::remove_file(out.join(format!("{name}.exp")));
+    }
+    write(&archive, &library_c::archive(&members))
 }
 
 /// The build of a package's program through its cache (research.md R7):
@@ -2584,7 +2949,9 @@ fn build_cached(
         // what follows refuses them.
         let _ = std::fs::remove_file(out);
     }
-    let done = built.fresh && out.is_file() && cache::own_program(dir);
+    let base = c_base(&cc, release, &made.files, &[]);
+    let (outside, same) = made.c.objects(&base, dir).map_err(Failure::Io)?;
+    let done = same && built.fresh && out.is_file() && cache::own_program(dir);
     let mut sizes = None;
     if show || made.stacks.packed {
         let measured = measured(&cc, made, release, dir, &built.units)?;
@@ -2608,9 +2975,9 @@ fn build_cached(
     link.args(c_flags(&cc, release, &made.files, &[]));
     link.args(link_flags(&made.stacks));
     link.args(built.units.iter().map(|u| &u.object));
-    link.args(sizes);
-    link.arg("-o").arg(out);
-    c_result(&cc, link.output()).map_err(Failure::Io)
+    link.args(sizes).args(outside);
+    link.arg("-o").arg(out).args(&made.c.libraries);
+    linked(&cc, link.output(), &made.c).map_err(Failure::Io)
 }
 
 /// The objects of a program.
@@ -2730,7 +3097,7 @@ fn keep_report(written: &Path, object: &Path) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
-    use super::Args;
+    use super::{wrong_use, Args};
     use std::ffi::OsString;
 
     /// The arguments of the command and those of the program.
@@ -2738,6 +3105,32 @@ mod tests {
         let a = Args::split(line.split_whitespace().map(OsString::from).collect())?;
         let program: Vec<_> = a.program.iter().map(|a| a.to_str().unwrap()).collect();
         Ok((a.own.join(" "), program.join(" ")))
+    }
+
+    /// What the detector of memory writes in macOS, where a place has only the
+    /// name of its file, and the library of the detector is the first one.
+    #[test]
+    fn a_wrong_use_with_only_the_names_of_the_files() {
+        let root = std::env::temp_dir().join(format!("grizzly-names-{}", std::process::id()));
+        for (file, dir) in [
+            ("src/main.grz", "src"),
+            ("c/one.c", "c"),
+            ("build/main.c", "build"),
+        ] {
+            std::fs::create_dir_all(root.join(dir)).unwrap();
+            std::fs::write(root.join(file), "").unwrap();
+        }
+        let said = "==1==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x1\n\
+                    READ of size 4 at 0x1 thread T0\n    \
+                    #0 0x1 in __asan_memcpy (libclang_rt.asan_osx_dynamic.dylib:arm64e+0x3ec80)\n    \
+                    #1 0x2 in read pointer.grz:41\n    #2 0x3 in one one.c:3\n    \
+                    #3 0x4 in f main.grz:9\n    #4 0x5 in main main.c:181\n    \
+                    #5 0x6 in start+0x1 (dyld:arm64e+0x204e0)\n\nAddress 0x1\n";
+        let got = wrong_use(said, &root).unwrap().replace('\\', "/");
+        let _ = std::fs::remove_dir_all(&root);
+        let want = "wrong use of memory: stack-buffer-overflow, a read of 4 bytes at c/one.c:3\n  \
+                    called at src/main.grz:9";
+        assert_eq!(got, want);
     }
 
     #[test]

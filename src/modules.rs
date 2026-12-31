@@ -4,11 +4,14 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
+mod headers;
+
 use crate::ast;
+use crate::cheader;
 use crate::deps::Graph;
 use crate::diag::{Diagnostic, Diags};
 use crate::lexer::{lex, Tok};
-use crate::parser::parse;
+use crate::parser::{parse, parse_header};
 use crate::span::{FileId, SourceMap, Span};
 
 /// What an `import` refers to.
@@ -33,6 +36,11 @@ pub struct LoadedModule {
     pub ast: ast::Module,
     /// The name each import is reachable by (its last segment), and its target.
     pub imports: Vec<(String, Target, Span)>,
+    /// Of a module made of a header of C, what its text does not say.
+    pub c: Option<std::rc::Rc<cheader::Side>>,
+    /// Each line of the file that describes the header, which signs what the
+    /// header does not say.
+    pub signed: Vec<Span>,
 }
 
 pub struct Program {
@@ -44,12 +52,17 @@ pub struct Program {
     /// The file of the text the types of the pools come from, in a program
     /// that has one.
     pub pool_file: Option<FileId>,
+    /// The `lib.grz` of the package that describes the target.
+    pub chip: Option<usize>,
 }
 
 /// The modules of the standard library written in Grizzly, embedded in the
 /// compiler (R9 of `specs/015-generics-and-collections`): `std.<name>`.
 pub const STD_MODULES: &[(&str, &str)] = &[
     ("build", include_str!("std/build.grz")),
+    ("c", include_str!("std/c.grz")),
+    ("c_bind", include_str!("std/c_bind.grz")),
+    ("c_copy", include_str!("std/c_copy.grz")),
     ("closure", include_str!("std/closure.grz")),
     ("hardware", include_str!("std/hardware.grz")),
     ("iter", include_str!("std/iter.grz")),
@@ -60,6 +73,7 @@ pub const STD_MODULES: &[(&str, &str)] = &[
     ("letters", include_str!("std/letters.grz")),
     ("map", include_str!("std/map.grz")),
     ("mem", include_str!("std/mem.grz")),
+    ("pointer", include_str!("std/pointer.grz")),
     ("process", include_str!("std/process.grz")),
     ("slice", include_str!("std/slice.grz")),
     ("sync", include_str!("std/sync.grz")),
@@ -413,6 +427,8 @@ pub fn load_package(
         kind_used: false,
         letters_used: Default::default(),
         pool: None,
+        headers: Vec::new(),
+        reading_c: None,
     };
     let display = entry.display().to_string();
     loader.options_have_names();
@@ -420,6 +436,7 @@ pub fn load_package(
     if INTEGRATION_TESTS.load(std::sync::atomic::Ordering::Relaxed) {
         loader.add_integration_tests();
     }
+    let chip = loader.of_the_target();
     let mut next = 0;
     loop {
         while next < loader.modules.len() {
@@ -441,6 +458,7 @@ pub fn load_package(
             let letters = loader.letters_used.iter();
             match letters.copied().find(|m| missing(&loader, m)) {
                 Some(m) => m,
+                None if loader.read_headers() => continue,
                 None => break,
             }
         };
@@ -463,6 +481,7 @@ pub fn load_package(
         entry: first,
         options: graph.packages.iter().map(|p| p.options.clone()).collect(),
         pool_file: loader.pool.map(|(f, _)| f),
+        chip,
     })
 }
 
@@ -531,6 +550,10 @@ struct Loader<'a> {
     letters_used: std::collections::BTreeSet<&'static str>,
     /// The file and the text of the types of a pool, once a module has one.
     pool: Option<(FileId, Vec<crate::lexer::Token>)>,
+    /// The headers of C that the modules ask for.
+    headers: Vec<headers::Wanted>,
+    /// What comes with the module being added, when it is made of one.
+    reading_c: Option<std::rc::Rc<cheader::Side>>,
 }
 
 impl Loader<'_> {
@@ -555,13 +578,20 @@ impl Loader<'_> {
         self.prefixes.insert(c_prefix.clone());
         // `grizzly test` runs the examples of the package's documentation
         // as tests of their modules (Chapter 33).
+        let c = self.reading_c.take();
         let (text, map) = if package == 0
+            && c.is_none()
             && !key.starts_with("std.")
             && DOC_TESTS.load(std::sync::atomic::Ordering::Relaxed)
         {
             with_doc_tests(text)
         } else {
             (text, None)
+        };
+        // The names of `std.c` are of the types that C has in the target.
+        let text = match key.as_str() {
+            "std.c" => cheader::Widths::of(crate::target::current()).names(text),
+            _ => text,
         };
         let file = match map {
             Some((from, map)) => self.sources.add_mapped(display, text, from, map),
@@ -593,7 +623,10 @@ impl Loader<'_> {
                     (Tok::Dot, Tok::Ident(n), Tok::LParen) if n == "iter")
         });
         let kinds = asks_kind(&toks);
-        let mut ast = parse(toks, self.diags);
+        let mut ast = match c.is_some() || key == "std.c" {
+            true => parse_header(toks, self.diags),
+            false => parse(toks, self.diags),
+        };
         self.kind_used |= kinds.iter().any(|n| names_type(&ast, n));
         if key.starts_with("std.") {
             second_forms(&mut ast);
@@ -607,6 +640,8 @@ impl Loader<'_> {
             package,
             ast,
             imports: Vec::new(),
+            c,
+            signed: Vec::new(),
         });
         let id = self.modules.len() - 1;
         self.by_key.insert((package, path), id);
@@ -819,6 +854,22 @@ impl Loader<'_> {
         }
     }
 
+    /// The module of the chip that a package describes, which every program
+    /// for it has.
+    fn of_the_target(&mut self) -> Option<usize> {
+        let (k, _) = self.graph.describes()?;
+        let p = &self.graph.packages[k];
+        let name = p.module();
+        let path = if k == 0 { name.clone() } else { String::new() };
+        if let Some(&m) = self.by_key.get(&(k, path.clone())) {
+            return Some(m);
+        }
+        let file = p.src.join("lib.grz");
+        let text = crate::span::read_source(&file).ok()?;
+        let display = file.display().to_string();
+        Some(self.add(k, path, name.clone(), name, display, text))
+    }
+
     /// `import esp32s3;`: a name kept for the module of the chip.
     fn chip_has_the_name(&mut self, imp: &ast::Import, package: usize) {
         let src = self.graph.packages.get(package).map(|p| p.src.clone());
@@ -857,6 +908,10 @@ impl Loader<'_> {
             }
             if imp.path == ["std", "fs"] {
                 resolved.push((alias, Target::StdFs, imp.span));
+                continue;
+            }
+            if imp.c.is_some() {
+                self.wants_header(id, &imp);
                 continue;
             }
             let package = self.modules[id].package;
@@ -987,7 +1042,7 @@ impl Loader<'_> {
                 ),
             }
         }
-        self.modules[id].imports = resolved;
+        self.modules[id].imports.extend(resolved);
     }
 
     /// `a.b` is `a/b.grz`; a module name with underscores may be a file name

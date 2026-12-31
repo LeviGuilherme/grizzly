@@ -1,0 +1,7 @@
+[package]
+name = "squeeze"
+version = "0.1.0"
+unsafe = true
+
+[build]
+libraries = ["z"]

@@ -1,0 +1,8 @@
+[package]
+name = "chips"
+version = "0.1.0"
+unsafe = true
+
+[build]
+c_sources = ["c/mix.c"]
+c_include = ["c"]

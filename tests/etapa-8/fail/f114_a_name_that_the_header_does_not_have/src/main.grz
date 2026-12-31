@@ -1,0 +1,9 @@
+// expect-error: E0101 @ 5
+// expect-error: E0101 @ 8
+// expect-errors: 2
+import std.io;
+import c "odd.h" as odd: odd_none;
+
+void main() {
+    _ = unsafe odd.odd_less(1);
+}

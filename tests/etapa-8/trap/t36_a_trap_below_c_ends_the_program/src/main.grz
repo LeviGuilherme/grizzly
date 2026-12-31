@@ -1,0 +1,31 @@
+// A trap that ends one task does not leave C in the middle of its call.
+// target: host
+// expect-trap: div @ 30
+import std.io;
+import std.pointer: Ptr;
+import std.task;
+import c "back.h" as back;
+
+struct Share : task.Job {
+    i32 of;
+
+    void run(Self job) {
+        io.println("{}", unsafe back.back_run(share, job.of));
+    }
+}
+
+void main() {
+    task.Supervised some_work = task.supervised();
+    Share none_left = { .of = 0 };
+    some_work.start(none_left);
+    if (some_work.failed() is some failure) {
+        io.println("{failure.kind}");
+    }
+    some_work.join();
+    io.println("over");
+}
+
+@export("app_share")
+pub i32 share(Ptr<const i32> n) {
+    return 10 / unsafe n.read();
+}

@@ -188,13 +188,14 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 - `Ptr<T>` is the raw, library pointer. It is never null, and only reading and writing through it requires `unsafe`.
 - `@as` and `@bits` describe bit fields with fixed position. Each field has its own width range, which is why there are no types like `u3`. `@packed`, `@align` and `@at` control the format of a struct, and `T.size` and `T.align` tell it.
 - An interrupt handler is a value with `task.Handler`, handed to a group. He follows the rules of the tasks and can never wait. When all tasks wait, the processor sleeps.
-- `Critical<T>` protects data split with a handler.
+- `Critical<T>` protects data shared with a handler.
 - A hardware wait has a limit, with `hardware.wait_until`, and the watchdog is the last defense.
 - `hardware.Loan` lends a buffer to the chip. While the loan exists the buffer cannot be used, and it must end in `wait` or `cancel`.
-- A target packet carries the starter, memory map, interrupts, and peripherals of a chip, and fulfills the `hardware.Chip` interface.
+- A target package brings the start, the memory map, the interrupts and the peripherals of a chip, and fulfils the interfaces that the library asks of a chip, beginning with `hardware.Chip`.
 - `std.vector` does the same calculation on several numbers at once, in a portable way.
 - `forbid` in the project file prohibits the package from recursion, allocator, `panic` or any trap, and the compiler checks.
-- `import c "arquivo.h"` reads a C header, and its functions are `unsafe`. A `.bind.toml` file describes what the header doesn't say, and the compiler generates safe functions. `@export` offers a function to C.
+- `import c "file.h"` reads a C header, and its functions are `unsafe`. A `.bind.toml` file describes what the header does not say, and the compiler generates safe functions.
+- `@export` offers a function to C, also as the function that C calls back. `grizzly build --lib` generates the library and the header, for C and for the other languages.
 
 ## Chapter 32: At compile time
 

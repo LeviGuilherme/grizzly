@@ -5,6 +5,78 @@
 //! `boards.rs`.
 
 use std::cell::Cell;
+use std::path::PathBuf;
+use std::sync::Mutex;
+
+/// A chip that a package describes, in the `[target]` of its project file
+/// (Chapter 30, `specs/040-c-both-ways`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Described {
+    /// The one of the package.
+    pub name: String,
+    pub processor: &'static Processor,
+    pub cpu: String,
+    /// What every C file of a program takes.
+    pub flags: Vec<String>,
+    /// Where the memory is, for the linker.
+    pub script: PathBuf,
+    /// What runs a program.
+    pub run: Option<PathBuf>,
+}
+
+/// A kind of processor that a compiler of Grizzly makes programs for, with no
+/// operating system.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Processor {
+    /// The one of `target.Arch`, and after `arch` in small letters.
+    pub arch: &'static str,
+    pub pointer_bits: u32,
+    /// How the C compiler names it.
+    pub triple: &'static str,
+    /// The most that an interrupt keeps in the stack of who was running: every
+    /// register, the ones of the numbers with a point too.
+    pub registers: u64,
+}
+
+const fn processor(
+    arch: &'static str,
+    pointer_bits: u32,
+    triple: &'static str,
+    registers: u64,
+) -> Processor {
+    Processor {
+        arch,
+        pointer_bits,
+        triple,
+        registers,
+    }
+}
+
+pub const PROCESSORS: [Processor; 6] = [
+    processor("Arm32", 32, "arm-none-eabi", 256),
+    processor("Arm64", 64, "aarch64-none-elf", 1024),
+    processor("RiscV32", 32, "riscv32-none-elf", 512),
+    processor("RiscV64", 64, "riscv64-none-elf", 1024),
+    processor("X64", 64, "x86_64-none-elf", 1024),
+    processor("Xtensa", 32, "xtensa-esp-elf", 256),
+];
+
+impl Processor {
+    pub fn from_name(name: &str) -> Option<&'static Processor> {
+        static ALL: [Processor; 6] = PROCESSORS;
+        ALL.iter().find(|p| p.arch.to_lowercase() == name)
+    }
+
+    /// The names, for a message.
+    pub fn names() -> String {
+        let names = PROCESSORS.map(|p| format!("`{}`", p.arch.to_lowercase()));
+        format!("{} or {}", names[..5].join(", "), names[5])
+    }
+}
+
+/// The described ones of this process. The language server reads the same
+/// project file many times, and each chip is here once.
+static DESCRIBED: Mutex<Vec<&'static Described>> = Mutex::new(Vec::new());
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Target {
@@ -13,8 +85,10 @@ pub enum Target {
     Host,
     Esp32s3,
     Atmega328p,
+    Described(&'static Described),
 }
 
+/// The ones that come with the compiler.
 pub const ALL: [Target; 3] = [Target::Host, Target::Esp32s3, Target::Atmega328p];
 
 impl Target {
@@ -24,6 +98,24 @@ impl Target {
             Target::Host => "host",
             Target::Esp32s3 => "esp32s3",
             Target::Atmega328p => "atmega328p",
+            Target::Described(d) => &d.name,
+        }
+    }
+
+    pub fn of(chip: Described) -> Target {
+        let mut all = DESCRIBED.lock().unwrap_or_else(|e| e.into_inner());
+        let known = all.iter().find(|d| ***d == chip).copied();
+        Target::Described(known.unwrap_or_else(|| {
+            let d: &'static Described = Box::leak(Box::new(chip));
+            all.push(d);
+            d
+        }))
+    }
+
+    pub fn described(self) -> Option<&'static Described> {
+        match self {
+            Target::Described(d) => Some(d),
+            _ => None,
         }
     }
 
@@ -53,6 +145,7 @@ impl Target {
             Target::Host => 64,
             Target::Esp32s3 => 32,
             Target::Atmega328p => 16,
+            Target::Described(d) => d.processor.pointer_bits,
         }
     }
 }
@@ -89,6 +182,7 @@ pub fn given(module: &str, name: &str) -> Option<Given> {
         ("std.target", "arch") => Given::Variant(match target {
             Target::Esp32s3 => "Xtensa",
             Target::Atmega328p => "Avr",
+            Target::Described(d) => d.processor.arch,
             Target::Host if cfg!(target_arch = "aarch64") => "Arm64",
             Target::Host if cfg!(target_arch = "riscv64") => "RiscV64",
             Target::Host => "X64",

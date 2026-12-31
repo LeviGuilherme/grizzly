@@ -1,0 +1,24 @@
+[box_gone]
+data = "slice(len)"
+
+[box_sum]
+bytes = "slice(len)"
+len = "not_null"
+data = "slice(size)"
+
+[box_log]
+format = "text"
+
+[box_open]
+name = "texto"
+return = "owned(box_end)"
+
+[box_apply]
+f = "not_null"
+at = "slice(size)"
+
+[box_close]
+b = "owned(box_close)"
+
+[box_other]
+return = "slice(len)"

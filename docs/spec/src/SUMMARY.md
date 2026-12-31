@@ -18,9 +18,12 @@
 
 - [Targets](targets.md)
 - [`unsafe`](unsafe.md)
+- [Raw pointers](pointers.md)
+- [Calling C](calling-c.md)
 - [Registers](registers.md)
 - [Bits and the form of a struct](bits.md)
 - [Tasks and interrupts on a chip](interrupts.md)
+- [Chips that a package describes](chips.md)
 - [Memory lent to the hardware](loans.md)
 - [What happens at a trap](traps.md)
 

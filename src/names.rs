@@ -30,6 +30,8 @@ pub enum Def {
     Range(RangeId),
     /// A generic struct or function.
     Template(usize),
+    /// Another name of a type, `c.int`: the module that gives it.
+    Alias(usize, String),
     /// A parameter of a template, by where it is declared.
     Generic(Span),
     Iface(usize),

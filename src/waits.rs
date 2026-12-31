@@ -20,6 +20,10 @@ enum Never {
     Handler,
     Critical,
     OnTrap,
+    /// A function that C calls.
+    OfC,
+    /// A function of the chip, which the library calls.
+    OfChip,
 }
 
 /// Whether an expression waits, or lets another task run, in the function
@@ -51,6 +55,12 @@ fn roots(sigs: &Sigs, fns: &[TFn]) -> BTreeMap<usize, (Never, Option<Span>)> {
         .any(|m| m.key == "std.sync" || m.key == "std.task")
     {
         out.extend(sigs.on_trap().map(|f| (f, (Never::OnTrap, None))));
+        out.extend(sigs.exported().map(|f| (f, (Never::OfC, None))));
+        out.extend(
+            sigs.chip_fns()
+                .into_iter()
+                .map(|f| (f, (Never::OfChip, None))),
+        );
         return out;
     }
     for f in fns {
@@ -74,6 +84,12 @@ fn roots(sigs: &Sigs, fns: &[TFn]) -> BTreeMap<usize, (Never, Option<Span>)> {
         });
     }
     out.extend(sigs.on_trap().map(|f| (f, (Never::OnTrap, None))));
+    out.extend(sigs.exported().map(|f| (f, (Never::OfC, None))));
+    out.extend(
+        sigs.chip_fns()
+            .into_iter()
+            .map(|f| (f, (Never::OfChip, None))),
+    );
     out
 }
 
@@ -276,6 +292,8 @@ impl Wait {
             Never::Handler => "an interrupt handler",
             Never::Critical => "a function given to the `lock` of a `Critical`",
             Never::OnTrap => "`on_trap`",
+            Never::OfC => "a function that C calls",
+            Never::OfChip => "a function of the chip",
         };
         let msg = format!("{} can wait, and {who} must never wait", self.name);
         let full = self.label.ends_with("is full");
@@ -289,6 +307,8 @@ impl Wait {
             Never::Critical => {
                 "it runs with the interrupts off, and nothing else runs until it returns"
             }
+            Never::OfC => "C is in the middle of its own call, and cannot leave it to another task",
+            Never::OfChip => "the library calls it with the interrupts off, to run the tasks",
             Never::OnTrap => "the program is over, and nothing else runs any more",
         };
         let mut d = Diagnostic::new("E0803", at, msg);

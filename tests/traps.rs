@@ -108,7 +108,12 @@ fn the_counts_equal_those_of_the_evaluation() {
         .collect();
     dirs.sort();
     assert!(dirs.len() > 5);
+    let clang = grizzly::toolchain::find_clang().is_some();
     for d in dirs {
+        // Only Clang reads a header of C.
+        if !clang && d.join("foreign").is_dir() {
+            continue;
+        }
         let p = program(&d);
         assert_eq!(listed(&p), evaluated(py, &p), "{}", p.display());
     }

@@ -1,6 +1,6 @@
 E0306: A field or a value of `grizzly.toml` or of `grizzly.lock` that is not valid
 
-The Grizzly Language, Chapters 14 and 34, and Appendix C.
+The Grizzly Language, Chapters 14, 30 and 34, and Appendix C.
 
 An example of the error:
 

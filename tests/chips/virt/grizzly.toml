@@ -1,0 +1,19 @@
+# The machine `virt` of QEMU with a RISC-V of 64 bits: another processor, and
+# another size of address, described with no change in the compiler.
+[package]
+name = "virt"
+version = "0.1.0"
+unsafe = true
+
+[build]
+c_include = ["c"]
+
+[target]
+arch = "riscv64"
+cpu = "sifive-s51"
+os = "none"
+pointer_bits = 64
+c_flags = ["-mcmodel=medany"]
+c_sources = ["c/start.c"]
+link_script = "memory.ld"
+run = "tools/run"

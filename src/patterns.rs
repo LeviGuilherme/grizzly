@@ -284,10 +284,12 @@ mod tests {
             value: 0,
         };
         Sigs {
+            own_chip: Default::default(),
             pool_file: None,
             pool_values: Vec::new(),
             chip: Default::default(),
             direct: Default::default(),
+            wild: Default::default(),
             ifaces: Default::default(),
             iface_index: Default::default(),
             ifaces_known: Default::default(),
@@ -331,6 +333,7 @@ mod tests {
             consts: Vec::new(),
             entry: 0,
             main_fn: None,
+            library: std::cell::Cell::new(false),
             trap_fn: None,
         }
     }

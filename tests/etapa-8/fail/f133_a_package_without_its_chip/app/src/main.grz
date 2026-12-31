@@ -1,0 +1,6 @@
+// expect-error: E0305 @ grizzly.toml:5
+//
+// Rule 32: every program needs a `hardware.Chip`.
+void main() {
+    while (true) {}
+}

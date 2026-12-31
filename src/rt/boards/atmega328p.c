@@ -6,6 +6,8 @@
 #include <stdint.h>
 #include "grz_board.h"
 
+#if !defined(GRZ_LIBRARY)
+
 /* What the emulator reads: 0 while the program runs. */
 volatile uint16_t grz_board_state __attribute__((section(".noinit")));
 
@@ -118,3 +120,4 @@ void *memchr(const void *s, int byte, size_t n) {
     }
     return NULL;
 }
+#endif

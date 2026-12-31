@@ -1,0 +1,17 @@
+# What `zlib.h` does not say: which pointer and which number are one buffer.
+
+[zlibVersion]
+return = "text, not_null"
+
+[compressBound]
+
+[crc32]
+buf = "slice(len)"
+
+[compress]
+source = "slice(sourceLen)"
+destLen = "not_null"
+
+[uncompress]
+source = "slice(sourceLen)"
+destLen = "not_null"

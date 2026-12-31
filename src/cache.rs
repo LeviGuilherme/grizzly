@@ -45,9 +45,21 @@ fn sources_of(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
+/// Keeps the names of the files of C that the build read, for the next
+/// fingerprint. Whether there is one, or was.
+pub fn save_read(dir: &Path, files: &[PathBuf]) -> bool {
+    let list = dir.join("c-files");
+    if files.is_empty() {
+        return std::fs::remove_file(list).is_ok();
+    }
+    let text: String = files.iter().map(|f| format!("{}\n", f.display())).collect();
+    write(&list, &text).is_ok()
+}
+
 /// A hash of everything a build reads: the compiler, how it was asked, the
-/// project files, the lock and every file of every package's `src`.
-pub fn fingerprint(graph: &Graph, how: &str) -> String {
+/// project files, the lock, every file of every package's `src` and the C
+/// that the last build in `dir` read.
+pub fn fingerprint(graph: &Graph, how: &str, dir: &Path) -> String {
     let mut h = Sha256::default();
     let mut add = |label: &str, data: &[u8]| {
         h.update(label.as_bytes());
@@ -74,6 +86,10 @@ pub fn fingerprint(graph: &Graph, how: &str) -> String {
                 &std::fs::read(&f).unwrap_or_default(),
             );
         }
+    }
+    let read = std::fs::read_to_string(dir.join("c-files")).unwrap_or_default();
+    for f in read.lines() {
+        add(f, &std::fs::read(f).unwrap_or_default());
     }
     format!("sha256:{}", sha256::to_hex(&h.finish()))
 }

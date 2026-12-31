@@ -142,6 +142,20 @@ pub struct StructInfo {
     pub own_blocks: bool,
     /// `@as`, `@packed` and `@align` (Chapter 30).
     pub form: Form,
+    /// Of a type that a header of C declares.
+    pub c: Option<Box<CShape>>,
+}
+
+/// What a type of a header has that its fields do not say.
+#[derive(Debug, Clone, Default)]
+pub struct CShape {
+    /// The header does not have its fields.
+    pub blind: bool,
+    /// It stands for a function that C receives; `true` when it takes more
+    /// arguments after its parameters.
+    pub call: Option<bool>,
+    /// The fields that have no form in Grizzly, and why.
+    pub refused: HashMap<String, String>,
 }
 
 /// The part of a C name that a name of the compiler gives: `List#1` is
@@ -205,6 +219,7 @@ pub fn closure_struct(
         lender: None,
         own_blocks: false,
         form: Form::default(),
+        c: None,
     }
 }
 
@@ -315,6 +330,9 @@ impl StructInfo {
 
     /// E0207 for a field that the struct does not have, naming the ones it has.
     pub fn no_field(&self, field: &str, span: Span) -> Diagnostic {
+        if let Some(why) = self.c.as_ref().and_then(|c| c.refused.get(field)) {
+            return no_form(field, why, span);
+        }
         let names: Vec<String> = self
             .fields
             .iter()
@@ -482,6 +500,11 @@ pub struct FnInfo {
     /// The library marked it `@inline`: the C compiler places it in every
     /// caller (ADR-0061).
     pub inline: bool,
+    /// What it is in C, for one that a header declares (Chapter 30): it has
+    /// no body here.
+    pub c: Option<Box<Outside>>,
+    /// The name that `@export` gives it in C (Chapter 30).
+    pub export: Option<String>,
     /// `unsafe`: who calls it signs the call (Chapter 30).
     pub is_unsafe: bool,
     pub params: Vec<ParamInfo>,
@@ -506,6 +529,15 @@ pub struct FnInfo {
     /// its fields (Chapter 18).
     pub from_decl: Option<ast::Origins>,
     pub from: Option<FromInfo>,
+}
+
+/// What a module made of a header of C has under a name.
+#[derive(Debug, Clone)]
+pub enum Outside {
+    Fn(crate::cheader::Crossing),
+    /// The address of a variable, by its name in the object file: read as a
+    /// value, and never called.
+    Var(String),
 }
 
 /// `from(...)` of a function, by the positions of its parameters
@@ -766,4 +798,18 @@ pub struct ModSigs {
     /// The items imported by name, as `Queue` in `import queue: Queue;`, and
     /// the module that declares each (Chapter 13).
     pub named: HashMap<String, usize>,
+    /// `pub type int = i32;`, only in the library and in the modules made of
+    /// a header of C.
+    pub aliases: HashMap<String, ast::Alias>,
+    /// The names of a header that have no form in Grizzly, and why.
+    pub refused: HashMap<String, String>,
+    /// Of a module made of a header of C, what its text does not say.
+    pub side: Option<std::rc::Rc<crate::cheader::Side>>,
+}
+
+/// `E0805` for a name of a header of C that Grizzly has no form for.
+pub(super) fn no_form(name: &str, why: &str, span: Span) -> Diagnostic {
+    Diagnostic::new("E0805", span, format!("`{name}` has no form in Grizzly"))
+        .label(format!("it is {why}"))
+        .help("write a function in C that does this work, and call it")
 }

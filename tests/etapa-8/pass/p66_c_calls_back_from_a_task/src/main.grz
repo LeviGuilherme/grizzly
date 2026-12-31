@@ -1,0 +1,36 @@
+// C that a task with a stack of its own calls runs on the stack of the
+// thread, and so does what it calls back.
+// target: host
+// expect-stdout:
+// sum 5050
+// 20100
+import std.io;
+import std.pointer: Ptr;
+import std.task;
+import c "back.h" as back;
+
+void main() {
+    task.Group workers = task.group();
+    workers.spawn_sized(4096, () => {
+        assert(unsafe back.back_run(sum_to, 100) == 5050);
+    });
+    workers.join();
+    io.println("{}", unsafe back.back_run(sum_to, 200));
+}
+
+@export("app_sum")
+pub i32 sum_to(Ptr<const i32> n) {
+    i32 all = add_up(unsafe n.read());
+    if (all == 5050) {
+        io.println("sum {}", all);
+    }
+    return all;
+}
+
+i32 add_up(i32 n) {
+    u8[200] room = {};
+    if (n == 0) {
+        return i32(room[0]);
+    }
+    return n + add_up(n - 1);
+}

@@ -1,0 +1,32 @@
+// A task calls C, and nobody here can say how much of a stack that takes.
+// target: host
+// expect-stdout:
+// 9 7 12
+// 3
+import std.io;
+import std.task;
+import c "deep.h" as deep: deep_sum, deep_pair;
+
+i32 one() {
+    unsafe deep.deep_nothing();
+    return unsafe deep_sum(100);
+}
+
+void main() {
+    task.Group workers = task.group();
+    workers.spawn_sized(8192, () => {
+        assert(one() == 5050);
+        unsafe deep.deep_nothing();
+        i32 four = 4;
+        assert(unsafe deep.deep_more(1, four) == 4);
+    });
+    workers.spawn(() => {
+        assert(one() == 5050);
+    });
+    workers.join();
+    deep_pair p = unsafe deep.deep_swap({ .a = 7, .b = 6.5 }, 3);
+    i32 a = 3;
+    i32 b = 9;
+    io.println("{} {} {}", p.a, p.b, unsafe deep.deep_more(2, a, b));
+    io.println("{}", unsafe deep.deep_calls.read());
+}

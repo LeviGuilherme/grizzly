@@ -1,0 +1,11 @@
+// expect-error: E0805 @ 8
+// expect-error: E0805 @ 9
+import std.pointer: Ptr;
+
+void main() {
+    u32 value = 1;
+    Ptr<void> at = Ptr<u32>.at(4096).cast<void>();
+    _ = unsafe at.read();
+    _ = at.offset(1);
+    value = 2;
+}

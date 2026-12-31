@@ -1,0 +1,62 @@
+//! The machine `virt` of QEMU, with one processor RISC-V of 64 bits.
+
+import c "chip.h" as c;
+import std.hardware;
+import std.pointer: Ptr;
+
+/// The clock counts 10 times in a microsecond.
+const u64 NS_OF_A_TICK = 100;
+
+/// What the library asks of the chip.
+pub struct Chip : hardware.Chip, hardware.Scheduler {
+    pub void write(ref Self chip, const u8[] bytes) {
+        // SAFETY: the serial port is at this address, and nobody else asks
+        // for it.
+        ref hardware.Reg<u8> port = unsafe hardware.at(0x1000_0000);
+        for (b in bytes) {
+            port.write(b);
+        }
+    }
+
+    pub void end(ref Self chip, u8 code) {
+        // SAFETY: a number in this register ends QEMU with it.
+        ref hardware.Reg<u32> end = unsafe hardware.at(0x10_0000);
+        end.write((u32(code) << 16) | 0x3333);
+    }
+
+    pub u64 now(ref Self chip) {
+        // SAFETY: the functions of `start.c` take numbers, and keep nothing.
+        return unsafe c.chip_ticks() * NS_OF_A_TICK;
+    }
+
+    pub void alarm(ref Self chip, u64 instant) {
+        // SAFETY: as above.
+        unsafe c.chip_alarm(instant / NS_OF_A_TICK + 1);
+    }
+
+    pub void rest(ref Self chip) {
+        // SAFETY: as above.
+        unsafe c.chip_rest();
+    }
+
+    /// Where the task starts, and the state it starts in, at the places that
+    /// `vector` keeps them.
+    pub usize stack(ref Self chip, ref u8[] memory, usize start) {
+        usize first = memory.len() - 272;
+        Ptr<u64> words = Ptr.to(memory[first..memory.len()]).cast<u64>();
+        for (i in 0..memory.len() - first) {
+            memory[first + i] = 0;
+        }
+        // SAFETY: the memory of a stack begins at a multiple of 16, and these
+        // are inside its last 272 bytes.
+        unsafe words.write(u64(start));
+        unsafe words.offset(32).write(0x1880);
+        return words.address();
+    }
+
+    pub void turn(ref Self chip) {
+        // SAFETY: the interrupt that a program asks for is at this address.
+        ref hardware.Reg<u32> asked = unsafe hardware.at(0x200_0000);
+        asked.write(1);
+    }
+}

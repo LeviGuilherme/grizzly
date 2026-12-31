@@ -1,0 +1,26 @@
+// expect-error: E0803 @ 15
+// expect-error: E0803 @ 20
+// expect-errors: 2
+// target: host
+import std.sync: Mutex;
+import std.task;
+import std.time;
+
+void main() {
+    nap();
+}
+
+@export("app_nap")
+pub void nap() {
+    task.sleep(time.ms(1));
+}
+
+@export("app_far")
+pub i32 far() {
+    return give_way();
+}
+
+i32 give_way() {
+    task.yield();
+    return 1;
+}

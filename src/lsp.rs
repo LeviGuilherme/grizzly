@@ -293,6 +293,10 @@ fn tell(sigs: &Sigs, prog: &Program, sources: &SourceMap, def: &Def) -> Option<T
             let (base, lo, end) = (r.base.name(), r.lo, r.max + 1);
             told(r.span, format!("type {} = {base} in {lo}..{end}", r.name))
         }
+        Def::Alias(m, name) => {
+            let a = sigs.modules[*m].aliases.get(name)?;
+            told(a.name_span, format!("type {name} = {}", text_of(a.ty.span)))
+        }
         Def::Template(t) => {
             let info = &sigs.templates[*t];
             let own = sigs.fns.all();
@@ -406,6 +410,7 @@ fn tell(sigs: &Sigs, prog: &Program, sources: &SourceMap, def: &Def) -> Option<T
             let mut list = complete::of_part(*variant);
             list.extend(complete::with_parts());
             list.extend(complete::of_list());
+            list.extend(complete::of_pointer());
             listed(list, name, "language", true)?
         }
         Def::Trap(kind) => Told {
@@ -528,6 +533,59 @@ fn keep_type(members: &mut HashMap<String, Vec<Item>>, sigs: &Sigs, m: usize, na
     members.insert(format!("f{m}:{name}"), rest);
 }
 
+/// The headers of C where a name was declared, with their numbers in the
+/// index.
+#[derive(Default)]
+struct Headers {
+    read: HashMap<PathBuf, Option<usize>>,
+}
+
+impl Headers {
+    /// Where the header, or one that it includes, has the name written at a
+    /// place of the module made of it.
+    fn find(
+        &mut self,
+        ix: &mut Index,
+        sigs: &Sigs,
+        module: usize,
+        (file, lo, hi): (usize, usize, usize),
+        sources: &SourceMap,
+    ) -> Option<(usize, usize, usize)> {
+        let f = sources.file(FileId(file as u32));
+        let name = f.text.get(lo..hi).filter(|n| !n.is_empty());
+        let package = sigs.modules[module].package;
+        let same = sigs.modules.iter().filter(|m| m.package == package);
+        let brought = same.filter_map(|m| m.side.as_ref()).flat_map(|s| &s.files);
+        let all: Vec<PathBuf> = full_path(&f.display)
+            .into_iter()
+            .chain(brought.cloned())
+            .collect();
+        let mut first = None;
+        for path in all {
+            let n = *self.read.entry(path.clone()).or_insert_with(|| {
+                let text = std::fs::read_to_string(&path).ok()?;
+                ix.paths.push(Some(path));
+                ix.library.push(false);
+                ix.texts.push(text);
+                Some(ix.texts.len() - 1)
+            });
+            let Some(n) = n else { continue };
+            let Some(name) = name else {
+                return Some((n, 0, 0));
+            };
+            // `box_owned`, the resource of a `box *` that a file describes.
+            let owned = name.strip_suffix("_owned");
+            for c in crate::cheader::c_names(name).chain(owned) {
+                if let Some(at) = crate::cheader::place_of(&ix.texts[n], c) {
+                    return Some((n, at, at + c.len()));
+                }
+            }
+            first.get_or_insert((n, 0, 0));
+        }
+        first
+    }
+}
+
 /// Called by the checks when names are recorded: keeps what the requests
 /// need from the signatures and the names.
 pub fn keep(
@@ -556,8 +614,16 @@ pub fn keep(
             key.strip_prefix("std.").or(chip)
         });
         ix.library.push(std.is_some());
-        ix.paths
-            .push(std.map_or_else(|| full_path(&f.display), |n| Some(library::path(n))));
+        // The text of a header is not the one of its module: `Headers` finds
+        // a name in it.
+        let of_c = module_in
+            .get(&id)
+            .is_some_and(|m| sigs.modules[*m].side.is_some());
+        ix.paths.push(match std {
+            Some(n) => Some(library::path(n)),
+            None if of_c => None,
+            None => full_path(&f.display),
+        });
         ix.texts.push(f.text.clone());
     }
     let given: HashMap<&str, usize> = library::declared()
@@ -576,6 +642,7 @@ pub fn keep(
         crate::docs::comment_before(&sources.file(s.file).text, s.lo as usize)
     };
     let shared = shared_decls(sigs, prog);
+    let mut headers = Headers::default();
     for (span, def) in records {
         let Some(told) = tell(sigs, prog, sources, &def) else {
             continue;
@@ -593,6 +660,12 @@ pub fn keep(
             } else if let Some((lo, hi)) = library::find(&ix.texts[f], name, *member) {
                 decl = Some((f, lo, hi));
                 doc = crate::docs::comment_before(&ix.texts[f], lo);
+            }
+        }
+        if let Some((f, lo, hi)) = decl.filter(|(f, ..)| *f < sources.len()) {
+            let module = module_in.get(&FileId(f as u32));
+            if let Some(m) = module.filter(|m| sigs.modules[**m].side.is_some()) {
+                decl = headers.find(&mut ix, sigs, *m, (f, lo, hi), sources);
             }
         }
         let mut hover = format!("```grizzly\n{}", told.text);
@@ -654,6 +727,14 @@ pub fn keep(
                 complete::of_type(sigs, i, &ty),
             );
         }
+        let pointer = |m: usize, name: &str| match sigs.lookup(m, name) {
+            Some(ItemRef::Template(t)) => sigs.pointer_template(t).is_some(),
+            _ => false,
+        };
+        for name in here.iter().map(|x| &x.label).filter(|n| pointer(i, n)) {
+            let list = complete::of_pointer();
+            ix.members.insert(format!("t{i}:{name}"), list);
+        }
         for (alias, target) in &m.imports {
             ix.members.insert(
                 format!("m{i}:{alias}"),
@@ -662,6 +743,10 @@ pub fn keep(
             let Target::Module(t) = target else {
                 continue;
             };
+            if pointer(*t, "Ptr") {
+                let list = complete::of_pointer();
+                ix.members.insert(format!("t{i}:{alias}.Ptr"), list);
+            }
             for (name, item) in &sigs.modules[*t].items {
                 let ty = match item {
                     ItemRef::Struct(s) => Ty::Struct(*s),

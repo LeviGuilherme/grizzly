@@ -422,7 +422,7 @@ fn size_in_c(name: &str, dir: &Path) -> u64 {
             .args(["--gc-sections", "-T"])
             .arg(boards.join("atmega328p.ld"))
             .args(objects)
-            .arg(&tools.builtins)
+            .arg(tools.builtins.as_ref().unwrap())
             .arg("-o")
             .arg(&out),
     );

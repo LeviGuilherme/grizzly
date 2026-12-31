@@ -123,7 +123,8 @@ def main(argv: list[str]) -> int:
         names = AGAINST
         tools["previous"] = [str(Path(args.against).resolve())]
     programs = [p for p in sorted(run.PROGRAMS.iterdir())
-                if p.is_dir() and p.name != "startup" and (not args.only or p.name in args.only)]
+                if p.is_dir() and p.name != "startup" and not (p / run.FOREIGN).is_dir()
+                and (not args.only or p.name in args.only)]
     new = [p.name for p in programs if args.against and not builds_with(p, tools)]
     programs = [p for p in programs if p.name not in new]
     if not programs:

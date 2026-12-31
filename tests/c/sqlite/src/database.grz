@@ -1,0 +1,93 @@
+//! A database of SQLite that closes itself, and its statements.
+
+import std.pointer: Ptr;
+import std.text: Text;
+import c "sqlite3.h" as sql: sqlite3, sqlite3_stmt;
+
+/// What SQLite answered.
+pub enum Error {
+    /// The number of the error, one of `SQLITE_...`.
+    Refused(i32 code),
+}
+
+pub struct Database : Drop {
+    Ptr<sqlite3> at;
+
+    pub Self!Error open(str path) {
+        Ptr<sqlite3>? made = none;
+        i32 code = unsafe sql.sqlite3_open(path, Ptr.to(&made));
+        // SQLite makes the value even when it cannot open the file.
+        Ptr<sqlite3> at = made else {
+            return Error.Refused(code);
+        }
+        Database db = { .at = at };
+        if (code != sql.SQLITE_OK) {
+            return Error.Refused(code);
+        }
+        return db;
+    }
+
+    /// Prepares a statement, whose `?` receive their values later.
+    pub Statement!Error prepare(const ref Self db, str text) {
+        Ptr<sqlite3_stmt>? made = none;
+        i32 code = unsafe sql.sqlite3_prepare_v2(db.at, text, -1, Ptr.to(&made), none);
+        Ptr<sqlite3_stmt> at = made else {
+            return Error.Refused(code);
+        }
+        return { .at = at };
+    }
+
+    /// Runs a statement that gives no rows.
+    pub void!Error run(const ref Self db, str text) {
+        Statement one = try db.prepare(text);
+        assert(!try one.next());
+    }
+
+    void drop(ref Self db) {
+        _ = unsafe sql.sqlite3_close(db.at);
+    }
+}
+
+pub struct Statement : Drop {
+    Ptr<sqlite3_stmt> at;
+
+    /// Goes to the next row, and says whether there is one.
+    pub bool!Error next(ref Self statement) {
+        i32 code = unsafe sql.sqlite3_step(statement.at);
+        if (code == sql.SQLITE_ROW) {
+            return true;
+        }
+        if (code == sql.SQLITE_DONE) {
+            return false;
+        }
+        return Error.Refused(code);
+    }
+
+    /// Gives a number to the `?` number `place`, from 1.
+    pub void bind(ref Self statement, i32 place, i64 value) {
+        _ = unsafe sql.sqlite3_bind_int64(statement.at, place, value);
+    }
+
+    pub i64 number(const ref Self statement, i32 column) {
+        return unsafe sql.sqlite3_column_int64(statement.at, column);
+    }
+
+    /// The text of a column, copied: SQLite keeps its own only until the next
+    /// row.
+    pub Text<64> text(const ref Self statement, i32 column) {
+        u8[64] copy = {};
+        usize size = usize(unsafe sql.sqlite3_column_bytes(statement.at, column));
+        if (unsafe sql.sqlite3_column_text(statement.at, column) is some start) {
+            for (i in 0..size) {
+                copy[i] = unsafe start.offset(i).read();
+            }
+        }
+        Text<64> out = {};
+        _ = out.set_lossy(copy[0..size]);
+        return out;
+    }
+
+    void drop(ref Self statement) {
+        _ = unsafe sql.sqlite3_finalize(statement.at);
+    }
+}

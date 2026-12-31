@@ -317,6 +317,7 @@ struct grz_task {
 #if defined(GRZ_SUPERVISED)
     grz_failure_t failure; /* the trap being told, or that ended it */
     bool failing;
+    int below_c; /* the functions that C called and that did not return */
     unsigned locks; /* the ones it took since it failed, and still has */
 #endif
 };
@@ -535,7 +536,7 @@ static bool grz_is(const char *a, const char *b) {
 static grz_sched_t *grz_fails(const char *kind) {
     grz_worker_t *w = grz_me();
     grz_sched_t *t = w ? w->task : NULL;
-    if (!t || !t->group || !t->group->supervised || t->failing) return NULL;
+    if (!t || !t->group || !t->group->supervised || t->failing || t->below_c) return NULL;
     return grz_is(kind, "stack") || grz_is(kind, "deadlock") ? NULL : t;
 }
 void grz_sched_telling(const char *kind, const char *file, int line) {
@@ -589,6 +590,17 @@ _Noreturn GRZ_APART void grz_sched_trap(const char *kind, const char *file, int 
 }
 
 void *grz_sched_own(void) { return grz_me()->task->own; }
+
+#if defined(GRZ_EXPORTS)
+void grz_sched_called(int n, const char *file, int line) {
+    grz_worker_t *w = grz_me();
+    if (!w || !w->task) grz_sched_trap("contract", file, line);
+#if defined(GRZ_SUPERVISED)
+    w->task->below_c += n;
+#endif
+    (void)n;
+}
+#endif
 
 /* ---- the change from one stack to another ---- */
 
@@ -2056,7 +2068,8 @@ void grz_group_start_in(grz_group_t *g, void (*run)(void *), const void *env, si
 bool grz_sched_short(const void *frame, size_t need) {
     const grz_sched_t *t = grz_me()->task;
 #if defined(GRZ_ROOMS)
-    return t->room && (size_t)((const unsigned char *)frame - t->stack) < need;
+    /* C may call the program back on the stack of the thread. */
+    return t->room && !grz_me()->outside && (size_t)((const unsigned char *)frame - t->stack) < need;
 #elif defined(_WIN32)
     return (void)frame, (void)need, (void)t, false;
 #else

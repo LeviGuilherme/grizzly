@@ -263,6 +263,13 @@ impl Reach {
                         .map(|c| c.f),
                 );
             }
+            // C may call back any function that the program gives it. On a
+            // computer it does so on the stack of the thread.
+            TExprKind::Call(f, _) | TExprKind::CallSwap(f, _)
+                if sigs.fns[*f].c.is_some() && crate::target::current().is_board() =>
+            {
+                all.extend(sigs.exported());
+            }
             TExprKind::DynCall(i, k, ..) => {
                 let asked = &sigs.table_fns(*i)[*k];
                 for (ty, _) in self.tables.iter().filter(|(_, t)| t == i) {

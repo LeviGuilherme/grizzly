@@ -78,16 +78,39 @@ Uma referência tem garantias: aponta para um valor que existe, e respeita as du
 
 | Operação | O que faz | Exige `unsafe` |
 | --- | --- | --- |
-| `Ptr.to(place)` | Um ponteiro para uma variável, ou para o começo de um slice | Não |
+| `Ptr.to(&place)` | Um ponteiro para uma variável, ou para o começo de um slice | Não |
+| `Ptr.to(place)` | O mesmo, só para ler: um `Ptr<const T>` | Não |
 | `Ptr.at(address)` | Um ponteiro para um endereço | Não |
 | `p.address()` | O endereço, como `usize` | Não |
 | `p.offset(n)` | Um ponteiro `n` elementos adiante | Não |
+| `p.cast<U>()` | O mesmo endereço, como um `Ptr<U>` | Não |
 | `p.read()` | O valor apontado | Sim |
 | `p.write(value)` | Grava no lugar apontado | Sim |
 
 Criar e mover um ponteiro é inofensivo. O risco está em seguir o ponteiro, e é só ali que a assinatura é exigida.
 
-Um `Ptr<T>` nunca é nulo. Um ponteiro que pode faltar é um `Ptr<T>?`, e o compilador exige a conferência antes do uso, como para qualquer opcional. O ponteiro nulo do C chega a Grizzly como `none`.
+O `&` diz o mesmo que numa chamada: quem o recebe pode alterar o lugar. Um `Ptr<const T>` não tem `write`, e um `Ptr<T>` serve onde se pede um `Ptr<const T>`.
+
+```c,grizzly
+import std.io;
+import std.pointer: Ptr;
+
+void main() {
+    u32[3] numbers = { 10, 20, 30 };
+    Ptr<u32> first = Ptr.to(&numbers);
+    unsafe first.offset(2).write(99);
+    io.println("{} {}", unsafe first.read(), numbers[2]);
+}
+```
+
+```console
+$ grizzly run pointer.grz
+10 99
+```
+
+Um ponteiro não é um empréstimo. O compilador deixa de acompanhar o lugar a partir dali, e cabe a quem escreve `unsafe` saber que a variável ainda existe, que o endereço está dentro dela e que ninguém mais a altera ao mesmo tempo. `first.offset(3)` é uma conta como as outras, e o que não pode é ler o que está lá.
+
+Um `Ptr<T>` nunca é nulo. Um ponteiro que pode faltar é um `Ptr<T>?`, e o compilador exige a conferência antes do uso, como para qualquer opcional. O ponteiro nulo do C chega a Grizzly como `none`, e o `Ptr<T>?` ocupa o mesmo que um endereço. `Ptr.at(0)` é um trap `contract`, e um `offset` que passa do último endereço é um trap `overflow`.
 
 Você raramente vai escrever `Ptr` num programa. Ele aparece em três lugares: na conversa com código C, dentro da biblioteca, onde as coleções e os alocadores são construídos, e em drivers que recebem endereços do hardware.
 
@@ -596,11 +619,13 @@ run = "tools/flash"
 | Peça | O que é |
 | --- | --- |
 | `[target]` | O que o compilador C precisa saber do processador, e o que `std.target` informa ao programa |
-| `start.c` | A partida: prepara a memória, desliga os cães de guarda que o chip liga sozinho e chama o programa. É C ou assembly, porque roda antes de existir pilha |
-| `memory.ld` | O mapa de memória do chip: onde fica o código, e onde ficam os dados |
+| `start.c` | A partida: prepara a memória, desliga os cães de guarda que o chip liga sozinho e chama o programa, que para ela é a função `grz_board_main`. É C ou assembly, porque roda antes de existir pilha |
+| `memory.ld` | O mapa de memória do chip: onde fica o código, e onde ficam os dados. Ele define dois símbolos, `grz_stack_low` e `grz_stack_top`, entre os quais fica a pilha da `main` |
 | `run` | O programa que `grizzly run` chama para gravar na placa ou para emular |
 | `irq.grz` | A lista das interrupções do chip |
 | `uart.grz` e os outros | As structs de registradores dos periféricos, como a do Capítulo 29, e o endereço de cada um |
+
+Os campos `arch`, `cpu`, `os`, `pointer_bits` e `link_script` são obrigatórios, e `os` vale sempre `"none"`. Os valores de `arch` são os nomes de `target.Arch` em letras minúsculas: `arm32`, `arm64`, `riscv32`, `riscv64`, `x64` e `xtensa`. O `avr` do Arduino Uno fica de fora, porque um chip com endereços de 16 bits precisa de mais do que um pacote descreve. Um pacote sem `run` compila, e o `grizzly run` avisa que não sabe onde rodar.
 
 Os pinos de uso geral têm o mesmo tratamento. O pacote traz o tipo `Gpio`, que a seção das interrupções usou para inverter um LED:
 
@@ -628,17 +653,70 @@ pub enum Irq : u8 {
 
 É por isso que `workers.interrupt` não aceita uma interrupção que o chip não tem: ela não está no enum.
 
-Falta o contrato com a biblioteca padrão. As tarefas, o tempo e as esperas são os mesmos em todo alvo, e para isso a biblioteca pede três coisas ao pacote, pela interface `hardware.Chip`:
+Falta o contrato com a biblioteca padrão. As tarefas, o tempo e as esperas são os mesmos em todo alvo, e para isso a biblioteca pede algumas funções ao pacote. O `lib.grz` declara uma struct de nome `Chip`, com as interfaces de `std.hardware` que o pacote cumpre:
 
-| Função | O que a biblioteca faz com ela |
-| --- | --- |
-| Trocar de uma tarefa para outra | O escalonador a chama a cada troca. São poucas instruções do processador, escritas em assembly |
-| Dizer quanto tempo passou | `task.sleep`, `time.now` e os limites de espera contam com ela |
-| Esperar por uma interrupção | É a função de espera da seção das interrupções, chamada quando ninguém tem o que fazer |
+| Interface | Quem precisa dela | As funções |
+| --- | --- | --- |
+| `hardware.Chip` | Todo programa | `write` escreve os bytes de uma mensagem, e `end` encerra o programa, ou para o chip |
+| `hardware.Scheduler` | Um programa com tempo ou tarefas | `now` diz quanto tempo passou, `alarm` marca a próxima interrupção do relógio e `rest` espera por uma interrupção. `stack` prepara a pilha de uma tarefa nova, e `turn` pede a troca da tarefa que está rodando |
+| `hardware.Interrupts` | Um programa com tratadores | `listen` liga uma interrupção do chip, e `mute` a desliga |
 
-Com essas três, tudo o que este livro mostrou sobre tarefas, canais e travas funciona no chip novo, sem mudar a biblioteca. Como Grizzly gera C, o único requisito do chip é ter um compilador C.
+```c,grizzly
+import std.hardware;
 
-Um chip com mais de um processador, como o ESP32-S3, que tem dois, pede uma quarta função: a que acorda os outros processadores. Sem ela, o programa roda num só, e os demais ficam parados. Com ela, as tarefas de um grupo se dividem entre todos, e as regras do Capítulo 26 já valiam para esse caso. O pacote `esp32s3` que vem com o Grizzly ainda não a tem.
+pub struct Chip : hardware.Chip {
+    pub void write(ref Self chip, const u8[] bytes) {
+        ...
+    }
+
+    pub void end(ref Self chip, u8 code) {
+        ...
+    }
+}
+```
+
+Estas são as funções das outras duas, como `std.hardware` as declara:
+
+```c,grizzly
+pub interface Scheduler {
+    u64 now(ref Self chip);
+    void alarm(ref Self chip, u64 instant);
+    void rest(ref Self chip);
+    usize stack(ref Self chip, ref u8[] memory, usize start);
+    void turn(ref Self chip);
+}
+
+pub interface Interrupts {
+    void listen(ref Self chip, u8 number);
+    void mute(ref Self chip, u8 number);
+}
+```
+
+O instante de `now` e de `alarm` é em nanossegundos, contados de um momento qualquer. `stack` recebe a memória da pilha nova e o endereço da função em que a tarefa começa, e devolve o endereço do topo, depois de escrever ali o que a volta de uma interrupção espera encontrar.
+
+A biblioteca guarda um valor de `Chip`, que começa com todos os campos em zero, e chama essas funções com as interrupções desligadas. Nenhuma delas pode esperar: `task.sleep` ou `receive` dentro de `Chip` é o erro `E0803`.
+
+Um pacote pode começar só com a primeira. Um programa que usa tarefas num chip cujo pacote não tem `hardware.Scheduler` é o erro `E0305`, com o nome do que falta.
+
+A troca de tarefas em si são poucas instruções do processador, que o `start.c` escreve em assembly. Cada interrupção chega a ele, que guarda os registradores na pilha de quem foi interrompido e chama a função `grz_interrupt`, da biblioteca, com o número da interrupção e o endereço dessa pilha. Ela roda o tratador e devolve a pilha com que o processador deve continuar, que pode ser a de outra tarefa.
+
+Com isso, tudo o que este livro mostrou sobre tarefas, canais e travas funciona no chip novo, sem mudar a biblioteca. Como Grizzly gera C, o único requisito do chip é ter um compilador C. O Clang que vem com o Grizzly conhece os processadores ARM e RISC-V, além dos do computador.
+
+Falta uma última coisa em alguns chips. Um processador de 32 bits pode não ter a instrução que divide um `u64`, e um sem unidade de ponto flutuante não soma dois `f32`. O compilador C chama então uma função com um nome combinado, como `__aeabi_uldivmod` no ARM, e quem a traz é o pacote, num arquivo de `c_sources`. Só um programa que faz a conta precisa dela, e o `grizzly build` diz o nome da que faltou.
+
+O programa que usa o chip declara o pacote como uma dependência, e o nome dela é o alvo:
+
+```toml
+[build]
+target = "lm3s6965"
+
+[dependencies]
+lm3s6965 = { path = "../lm3s6965" }
+```
+
+O `grizzly run` chama o programa do campo `run` com o caminho do executável, e mostra o que ele escreve. No Windows, ele procura primeiro um arquivo com o mesmo nome e o fim `.exe`, `.cmd` ou `.bat`, e o mesmo pacote serve nos três sistemas.
+
+Um chip com mais de um processador, como o ESP32-S3, que tem dois, por enquanto roda o programa num só, e os demais ficam parados. As regras do Capítulo 26 já valem para o caso em que as tarefas de um grupo se dividem entre todos.
 
 ### Chips pequenos
 
@@ -669,11 +747,16 @@ Um cabeçalho C é importado com a forma de sempre, com `c` e o nome do arquivo 
 import c "crc.h" as crc: crc32_update;
 ```
 
-O compilador lê o cabeçalho e torna as declarações disponíveis. Não se escreve tradução à mão, que em outras linguagens é uma fonte de enganos por si só. Toda chamada é `unsafe`:
+O compilador lê o cabeçalho e torna as declarações disponíveis. Não se escreve tradução à mão, que em outras linguagens é uma fonte de enganos por si só. Quem lê é o Clang que vem com o Grizzly, para o alvo da compilação: um `long` tem o tamanho que tem naquele chip ou naquele sistema.
+
+O arquivo é procurado na pasta do módulo, depois nas pastas do campo `c_include`, e por fim onde o compilador C procura os do sistema. Sem a lista de nomes, tudo o que o cabeçalho declara é usado pelo nome do módulo, como `crc.crc32_update`.
+
+Toda chamada é `unsafe`:
 
 **Não compila**
 
 ```c,grizzly
+import std.pointer: Ptr;
 import c "crc.h" as crc: crc32_update;
 
 pub u32 checksum(const u8[] data) {
@@ -683,9 +766,9 @@ pub u32 checksum(const u8[] data) {
 
 ```console
 error[E0801]: `crc32_update` is a C function, and this call is not marked
- --> checksum.grz:4:12
+ --> checksum.grz:5:12
   |
-4 |     return crc32_update(0, Ptr.to(data), data.len());
+5 |     return crc32_update(0, Ptr.to(data), data.len());
   |            ^^^^^^^^^^^^ the compiler cannot check what a C function does with its arguments
   help: write `unsafe crc32_update(...)`, after reading what the function requires
 ```
@@ -703,18 +786,46 @@ Todo ponteiro que vem do C chega como `Ptr<T>?`. O cabeçalho não diz se um pon
 | Em C | Em Grizzly |
 | --- | --- |
 | `uint8_t`, `int32_t`, ... | `u8`, `i32`, ... |
+| `char` | `u8` |
 | `int`, `long`, `size_t` | `c.int`, `c.long`, `usize` |
 | `T *` | `Ptr<T>?` |
+| `const T *` | `Ptr<const T>?` |
+| `void *` | `Ptr<void>?` |
 | `struct` | Uma struct com os mesmos campos |
+| Uma `struct` sem os campos no cabeçalho | Um tipo que só existe atrás de um ponteiro |
+| `union` | Um tipo com o tamanho certo, lido com `cast` |
 | `enum` | Constantes do tipo `c.int` |
+| `#define MAX 10` | Uma constante, quando o valor é um número ou um texto |
 | Uma função | Uma função `unsafe` |
+| Uma função com `...` | O mesmo, e depois dos parâmetros vêm números, `bool` e ponteiros |
+| Uma variável | Um `Ptr` para ela |
 
-Os arquivos C do projeto são listados no `grizzly.toml`, e compilados junto:
+`c.int`, `c.uint`, `c.long` e `c.ulong` são do módulo `std.c`, e cada um é outro nome para o tipo que tem aquele tamanho no alvo. Num computador, `c.int` é o `i32`. No Arduino Uno, é o `i16`. Um nome do C que em Grizzly é uma palavra da linguagem, como `ref`, ganha um traço no fim: `ref_`.
+
+Algumas coisas do C não têm uma forma em Grizzly: campos de bits, `long double`, números complexos e macros com parâmetros. Um cabeçalho que as tem é importado assim mesmo, e o erro `E0805` só aparece se o programa usa uma delas. Para essas, escreva uma função em C que faça o serviço, e chame a função.
+
+### Os arquivos do projeto
+
+Os arquivos C do pacote são listados no `grizzly.toml`, e compilados junto:
 
 ```toml
 [build]
 c_sources = ["vendor/crc.c"]
+c_include = ["vendor"]
+c_flags = ["-DCRC_SMALL"]
+libraries = ["m"]
 ```
+
+| Campo | O que é |
+| --- | --- |
+| `c_sources` | Os arquivos C que são compilados com o pacote |
+| `c_include` | As pastas onde os cabeçalhos são procurados |
+| `c_flags` | Opções para o compilador C, só para estes arquivos e cabeçalhos |
+| `libraries` | Bibliotecas do sistema, pelo nome: `m` para a `libm` |
+
+Uma dependência compila o próprio C com as próprias opções, e por isso duas delas não atrapalham uma à outra. Os arquivos ficam dentro do pacote, e `c_flags` só aceita opções que definem nomes, ligam avisos, otimizam ou escolhem o processador. Qualquer outra é o erro `E0306`, porque há opções que fazem o compilador C rodar um programa, e baixar uma dependência não pode dar a ela esse poder.
+
+Se a função está no cabeçalho e em nenhum arquivo, o erro diz qual nome falta, em qual `import` ele está, e lembra dos dois campos que resolvem: `c_sources` e `libraries`.
 
 ### Descrevendo o que o cabeçalho não diz
 
@@ -737,10 +848,14 @@ return = "text, not_null"
 
 | Descrição | O que afirma | O que a função passa a receber ou devolver |
 | --- | --- | --- |
-| `slice(len)` | O ponteiro e o parâmetro `len` formam um buffer | Um slice, no lugar dos dois |
-| `not_null` | O ponteiro nunca é nulo | `Ptr<T>`, sem o opcional |
+| `slice(len)` | O ponteiro e o parâmetro `len` formam um buffer | Um slice no lugar dos dois, `const T[]` se o C tem `const` |
+| `not_null` | O ponteiro nunca é nulo | Num parâmetro, `ref T` ou `const ref T`. No resultado, `Ptr<T>`, sem o opcional |
 | `text` | O ponteiro é um texto terminado em zero | `str` |
 | `owned(f)` | Quem recebe o valor precisa entregá-lo a `f` | Um recurso com `Drop`, que chama `f` |
+
+O que uma descrição afirma é conferido quando dá para conferir. Um tamanho que não cabe no tipo de `len` é um trap `convert`. Um nulo que chega onde o arquivo disse `not_null`, ou um `text` que não é UTF-8 válido, é um trap `contract`. Um texto que o programa entrega ao C ganha uma cópia com o zero no fim, que existe durante a chamada, e um texto devolvido pelo C precisa existir até o fim do programa.
+
+O recurso de um `owned` tem o nome do tipo do C com `_owned` no fim. Se `crc_open` devolve um `crc_state *`, o programa recebe um `crc_state_owned?`, opcional porque o arquivo não disse `not_null`. As outras funções que pedem um `crc_state *`, com `not_null`, recebem o recurso por referência, e assim ninguém usa um valor que já foi liberado.
 
 Com a descrição, o compilador gera a função segura, e o `import` a entrega pronta:
 
@@ -754,7 +869,7 @@ pub u32 checksum(const u8[] data) {
 
 Não há `unsafe` na chamada. A afirmação mudou de lugar: cada linha do arquivo de descrição é uma assinatura sua, do mesmo valor de um `unsafe`, e aparece em `grizzly check --unsafe`. A diferença é que ela é feita uma vez por função, e não uma vez por chamada, e quem usa a biblioteca não tem como passar um tamanho errado ou esquecer de liberar.
 
-Uma função sem descrição continua disponível, como função `unsafe`.
+Uma função sem descrição continua disponível, como função `unsafe`, e também uma em que sobrou um ponteiro sem descrição. Uma descrição de uma função ou de um parâmetro que o cabeçalho não tem é o erro `E0306`, na linha dela. É o que avisa quando uma versão nova da biblioteca mudou a função.
 
 Vale saber o limite. A descrição torna segura a fronteira, e não o interior. Um defeito dentro da biblioteca C continua sendo um defeito de C. As conferências de Grizzly dependem de informações que o código C não tem, sobre donos, tamanhos e tempos de vida, e por isso nenhuma ferramenta transforma sozinha uma biblioteca C em código conferido. O que os testes oferecem é rodar o C com os detectores de erro de memória ligados, como no Capítulo 20.
 
@@ -769,9 +884,95 @@ pub u32 checksum_for_c(Ptr<u8> data, usize len) {
 }
 ```
 
-`grizzly build --lib` gera a biblioteca e o cabeçalho com as declarações exportadas. É assim que Grizzly entra num projeto C que já existe: um módulo de cada vez, a começar pelo que mais dá defeito.
+O nome precisa ser um nome válido em C, e um só no programa inteiro.
 
-Uma função exportada só pode usar nos parâmetros tipos que o C entende. Slices, opcionais de structs e erros não atravessam a fronteira, e o compilador avisa.
+Uma função exportada só usa, nos parâmetros e no resultado, o que o C entende: números, `bool`, `Ptr<T>`, `Ptr<T>?` e structs feitas deles. Slices, opcionais de structs e erros não atravessam a fronteira, e o compilador avisa:
+
+**Não compila**
+
+```c,grizzly
+@export("grz_checksum")
+pub u32 checksum(const u8[] data) {
+    ...
+}
+```
+
+```console
+error[E0805]: `const u8[]` does not exist in C
+ --> checksum.grz:2:18
+  |
+2 | pub u32 checksum(const u8[] data) {
+  |                  ^^^^^^^^^^^^^^^
+  help: receive a `Ptr<const u8>` and a `usize`
+```
+
+Um nulo que o C entrega a um parâmetro `Ptr<T>` é um trap `contract`. Se o nulo é um valor esperado, o parâmetro é um `Ptr<T>?`.
+
+O nome de uma função exportada também serve onde uma função C pede um ponteiro para função. É o caso de `qsort`, que chama de volta quem sabe comparar:
+
+```c,grizzly
+import std.c;
+import std.io;
+import std.pointer: Ptr;
+import c "stdlib.h" as stdlib;
+
+void main() {
+    u32[4] numbers = { 30, 10, 40, 20 };
+    unsafe stdlib.qsort(Ptr.to(&numbers).cast<void>(), numbers.len(), u32.size, by_value);
+    io.println("{} {} {} {}", numbers[0], numbers[1], numbers[2], numbers[3]);
+}
+
+@export("by_value")
+pub c.int by_value(Ptr<const void> a, Ptr<const void> b) {
+    u32 left = unsafe a.cast<const u32>().read();
+    u32 right = unsafe b.cast<const u32>().read();
+    if (left == right) {
+        return 0;
+    }
+    if (left < right) {
+        return -1;
+    }
+    return 1;
+}
+```
+
+```console
+$ grizzly run sort.grz
+10 20 30 40
+```
+
+A `by_value` tem os tipos que o C usa na chamada. Dar outra função é o erro `E0201`, e dar uma que não é exportada, ou uma closure, é o `E0805`.
+
+O C está no meio da própria chamada enquanto a função exportada roda, e isso traz três regras. Ela não pode esperar por uma tarefa, um canal ou um tempo, como a `on_trap` do Capítulo 12: é o erro `E0803`. E um trap dentro dela encerra o programa inteiro, mesmo numa tarefa de um grupo de `task.supervised`, porque não há como tirar o C do meio do que ele fazia. A terceira é sobre threads: algumas bibliotecas em C criam as suas, e chamam de volta a partir delas. O que o seu programa guarda não é protegido contra uma thread que ele não conhece, e por isso essa chamada é um trap `contract`.
+
+### Uma biblioteca para outros programas
+
+`grizzly build --lib`, num pacote com `src/lib.grz`, escreve três arquivos na pasta `build`:
+
+| Arquivo | Para quem |
+| --- | --- |
+| `checksum.h` | O cabeçalho, com as funções exportadas e a documentação de cada uma |
+| `libchecksum.a`, ou `checksum.lib` no Windows | Um projeto em C, que a junta ao programa |
+| `libchecksum.so`, `.dylib` no macOS ou `checksum.dll` no Windows | Python e as outras linguagens, que a abrem enquanto rodam |
+
+É assim que Grizzly entra num projeto C que já existe: um módulo de cada vez, a começar pelo que mais dá defeito. No Makefile, a biblioteca entra como qualquer outra. Em Python, bastam duas linhas:
+
+```python
+import ctypes
+
+lib = ctypes.CDLL("build/libchecksum.so")
+print(lib.grz_checksum(b"hello", ctypes.c_size_t(5)))
+```
+
+Só os nomes exportados são visíveis de fora. Um pacote sem nenhum `@export` não tem o que oferecer, e o comando termina com um erro.
+
+Para um chip, o comando gera o cabeçalho e o `.a`, em `build/esp32s3` ou na pasta com o nome do seu chip. Quem dá a partida no chip é o programa em C, e é ele quem sabe para onde vai uma mensagem. Por isso, ali um trap para o chip em silêncio, a não ser que o programa defina as duas funções que o cabeçalho declara no final: `grz_board_write`, que recebe os bytes da mensagem, e `grz_board_halt`, que decide o que fazer depois dela. No ATmega328P, em que um trap é só um número, existe apenas a segunda.
+
+Uma biblioteca vive no processo de outro programa, e três regras vêm daí:
+
+- **Um trap encerra o processo inteiro**, depois da mensagem, como num programa seu. Continuar com uma conferência que falhou seria pior. A função `on_trap`, em `src/lib.grz`, roda antes. Uma falha que quem chama pode tratar deve ser um valor devolvido, e não um trap.
+- **Uma thread de cada vez.** Uma segunda que entra na biblioteca enquanto a primeira está dentro é um trap `contract`. Se o programa em C tem várias threads, a trava fica com ele.
+- **Sem tarefas.** O escalonador do Capítulo 26 pertence à `main`, e uma biblioteca não tem uma. Usar `std.task`, `std.sync` ou `std.time` nela é o erro `E0305`.
 
 ## Resumo
 
@@ -784,9 +985,10 @@ Uma função exportada só pode usar nos parâmetros tipos que o C entende. Slic
 - `Critical<T>` protege dados divididos com um tratador.
 - Uma espera por hardware tem limite, com `hardware.wait_until`, e o cão de guarda é a última defesa.
 - `hardware.Loan` empresta um buffer ao chip. Enquanto o empréstimo existe o buffer não pode ser usado, e ele precisa terminar em `wait` ou `cancel`.
-- Um pacote de alvo traz a partida, o mapa de memória, as interrupções e os periféricos de um chip, e cumpre a interface `hardware.Chip`.
+- Um pacote de alvo traz a partida, o mapa de memória, as interrupções e os periféricos de um chip, e cumpre as interfaces que a biblioteca pede a um chip, a começar por `hardware.Chip`.
 - `std.vector` faz a mesma conta sobre vários números de uma vez, de forma portátil.
 - `forbid` no arquivo de projeto proíbe ao pacote recursão, alocador, `panic` ou qualquer trap, e o compilador confere.
-- `import c "arquivo.h"` lê um cabeçalho C, e as funções dele são `unsafe`. Um arquivo `.bind.toml` descreve o que o cabeçalho não diz, e o compilador gera funções seguras. `@export` oferece uma função ao C.
+- `import c "arquivo.h"` lê um cabeçalho C, e as funções dele são `unsafe`. Um arquivo `.bind.toml` descreve o que o cabeçalho não diz, e o compilador gera funções seguras.
+- `@export` oferece uma função ao C, também como a função que o C chama de volta. `grizzly build --lib` gera a biblioteca e o cabeçalho, para C e para as outras linguagens.
 
 O Capítulo 31 volta à prática: um mesmo programa que roda no computador e no microcontrolador, com as partes que mudam de um para o outro escolhidas na compilação.

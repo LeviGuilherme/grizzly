@@ -1,0 +1,9 @@
+import c "area.h" as a: area_of, area_side;
+
+pub i32 of(i32 n) {
+    return unsafe area_of(n);
+}
+
+pub f64 side(f64 n) {
+    return unsafe area_side(n);
+}

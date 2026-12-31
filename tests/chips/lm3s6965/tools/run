@@ -1,0 +1,5 @@
+#!/bin/sh
+# What `grizzly run` calls with the program: QEMU, whose end is the one of the
+# program.
+exec qemu-system-arm -M lm3s6965evb -display none -monitor none -serial stdio \
+    -semihosting-config enable=on,target=native -kernel "$1"

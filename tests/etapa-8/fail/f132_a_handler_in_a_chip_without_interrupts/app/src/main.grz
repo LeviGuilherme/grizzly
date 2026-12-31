@@ -1,0 +1,25 @@
+// expect-error: E0305 @ 22
+//
+// Rule 32: the `Chip` of the package has no `hardware.Interrupts`.
+import std.mem;
+import std.task;
+
+enum Irq : u8 { Pin = 16 }
+
+extend Irq : task.Interrupt {
+    u8 number(Self irq) { return u8(irq); }
+}
+
+struct Nothing : task.Handler {
+    void handle(ref Self handler) {}
+}
+
+void main() {
+    u8[256] room = {};
+    mem.Arena arena = mem.arena(&room);
+    task.Group g = task.group_in(arena);
+    Nothing nothing = {};
+    g.interrupt(Irq.Pin, nothing);
+    g.join();
+    while (true) {}
+}
