@@ -687,7 +687,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-28, plan grizzly_measures, task_idle
 - **Plan**: -
-- **Description**: Starting 20,000 tasks that sleep takes 0.66 to 0.96 s against 0.54 s in Go, and 92 MB against 57 MB: each stack is mapped by the system one at a time, and a task holds at least one page of its stack and one of what the system keeps for the mapping. To map several at once, or to keep the ones that ended for the next tasks, is what to measure first.
+- **Description**: Starting 20,000 tasks that sleep takes 0.66 to 0.96 s against 0.54 s in Go, and 92 MB against 57 MB: each stack is mapped by the system one at a time, and a task holds at least one page of its stack and one of what the system keeps for the mapping. To map several at once, or to keep the ones that ended for the next tasks, is what to measure first. Measured on 2026-12-30 on an Intel Xeon of 4 processors, the three on the same machine: with task.group() 1.09 s, 92.7 MiB and an executable of 54 KiB; the same program with task.group_in(mem.heap), where each stack has the exact size of the sum (ADR-0058), 0.53 s, 27.2 MiB and 55 KiB; Go 0.545 s, 56.2 to 57.6 MiB and 2391 KiB. The memory of task.group() is one page of stack and a record of 552 bytes for each task, 21,000 page faults for 20,000 tasks, and a page is the least the system gives, so mapping several stacks at once can gain time and not memory: against Go in memory, only the exact size wins, which task.group() does not use by decision (ADR-0058: a mistake in the sum would write over another task, with nothing below the stack to stop it). The whole difference of time is the stacks: the program with exact sizes spends 0.03 s over the half second of sleep.
 
 ### IMP-106: A block of 128 KiB or more goes back to the system at every use
 - **Priority**: medium
@@ -2916,6 +2916,23 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_replace_searches_the_text_once
 - **Closed**: 2026-12-30, perf/replace-one-search: room, change in src/std/text.grz
 - **Description**: Part of what is left of text_parts against C (IMP-104, measured by parts on 2026-12-30): set and replace cost 0.101 s against 0.057 s in C over the walk of the lines. replace on a Text of a fixed size searched the text twice, once in growth to know the size and once in change, and a text without the word was searched twice too. Now room takes the most the text can grow when that fits in the capacity, with no search; change looks for the first word before it moves the text, returns at once when there is none, and does not look for that one again. What replace promises does not change: a result that does not fit is Full with nothing changed.
+
+### IMP-121: The record of a task that ended serves the next one
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-30, 2026-12-30, the performance suite against Blood, task_start
+- **Plan**: IMP-121
+- **Closed**: 2026-12-30, plan grizzly_the_record_of_a_task_that_ended_serves_the_next_one
+- **Description**: task_start (a thousand tasks that do almost nothing, started and joined, a thousand times) has a peak of memory of 4256 to 4766 KiB on hosted runners where Blood has 2372 KiB, the one loss to Blood that repeats on every machine of the suite of 2026-12-30. The record of a task (536 bytes here) comes from calloc when the task starts and goes back with free when its group is joined, both done by the task that owns the group, on whichever thread runs it; the C library keeps a reserve of memory for each thread, so the reserve of every thread grows until a whole batch of records fits in it (six reserves of about 540 KiB in the running program, where one is in use). The stacks are not the cause: four to seven are mapped in all. Proposal: the records of the tasks of a group that was joined go to a pile of the program with a limit, and a task that starts takes one of its size from it; off under the detectors of memory. A scratch runtime with one size takes the peak to 2210 KiB on two AMD processors, below Blood, with 4 KiB more in the executable and the same time and memory in task_ping, task_workers and task_idle.
+
+### BUG-080: The editor gives is the color of a symbol
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-30
+- **Plan**: -
+- **Closed**: 2026-12-30, this pull request
+- **Description**: Found by the owner on 2026-12-30: in VS Code, the is of while (bytes.pop() is some value) was almost white, like + and ==, next to a blue some. The TextMate grammar gave it the scope keyword.operator.word, which the themes of VS Code color as a symbol. It now has keyword.operator.expression.is, of the family C# uses for its is, which Dark+ and Light+ color blue, as the book already did.
 
 ### IMP-113: The book gets its parts, the page of its project and a pilot pair of chapters
 - **Priority**: medium
