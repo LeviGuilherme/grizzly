@@ -62,6 +62,7 @@ A page of the book written or revised follows them, and has its entry in the she
 - **Only formats the translation keeps**: a quote, a table, a footnote, a link, a fixed section id and a table inside `<div class="glossary">`. An alert (`> [!NOTE]`) and a definition list break in the translated books.
 - **What a program prints is translated with the program.** A word a program prints goes alone on its line or inside its own string, never through a value of another string, and the prose names it with its quotes (`"fim"`). A string a program compares, or whose letters decide what it prints, is kept as written in every language (`docs/po/code-keep.txt`).
 - **A new sentence goes in a paragraph of its own** when the paragraph beside it is not being revised: an edited paragraph loses its translations.
+- **The translations of a page are read when the page is written or revised.** `sync` translates by machine, and no check sees a word that means another thing: each new message is read in English, French and Spanish beside the Portuguese and corrected by hand. A term the glossary has keeps, in each language, the word the glossary of that language gives it.
 
 ## Interfaces
 

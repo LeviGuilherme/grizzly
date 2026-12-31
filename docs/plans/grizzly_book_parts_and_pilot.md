@@ -426,3 +426,19 @@ The commits that answered the review and the checks of the pull request were rea
 - **Smaller points**: the italics of the line "Termos." are read with asterisks or with underscores, alone or in bold too; the tests of the skill build its book as the tool does; the check of the highlighters finds the sections of Appendix A when their headings get a fixed id, and has its tests; the comment at the head of the Book workflow was wrapped again when it gained the continuity check, which the commit did not say.
 
 Each of the 90 kinds of problem the continuity check reports, and each of the 17 of the table of fixed words, is provoked by a test.
+
+### What the reading of the translations found
+
+Criterion 5 asks that every new message be read and say what the Portuguese says. The branch adds 683 messages to each language. Each was read in English, French and Spanish beside the Portuguese, with the 110 older sentences of Chapters 9 and 10, and 1,257 translations were written again: 376 in English, 442 in French and 439 in Spanish. What it found, and what was done:
+
+- **Words that meant another thing, which no check sees**: a mold as mildew ("moho"), the stack as a battery ("batería", "battery"), a lock as hair ("cabellos") and as a door lock ("serrures"), a pin as a sewing pin ("alfiler"), a register as a clerk ("greffier", "registrar"), a driver as a "conducteur", a type as "taper", the headings of patterns and optionals as "Standards" and "Options", a borrow as a "loan". Each is corrected.
+- **One word for each term in the new pages and in the two chapters**, the one the glossary of each language has. The reader is "vous" in French and "tú" in Spanish, and a thing is "it" in English.
+- **The titles of the 35 chapters** are corrected in the three languages, since the sidebar and every link to a chapter repeat them.
+- **The strings of the programs of the two chapters** are translated by hand, and the sentence that names a string names the translated one. The transcripts of the two chapters were compared in each language with what the compiler writes for the translated program: 27 in each, none different.
+- **The drawing of the system** says "petición" in Spanish, as the text beside it (`docs/po/code-lines.toml`).
+
+Left for the batches of the chapters, and for the owner where it is a decision:
+
+- **The chapters not yet revised keep their machine translation**, with errors of the same kinds: the closing list of a practice, for one, mixes three forms of the verb in French and in Spanish. Each batch reads the translations of its chapters, as the writing rules now say.
+- **Three words are translated in two ways until then**: a generic is a mold in the new pages and a "template", "modèle" or "plantilla" in about 30 older sentences; `struct` and `enum` stay as in the code in the new pages, and in French and in Spanish they are "structure" and "estructura" in about 180 older sentences and "énumération" and "enumeración" in about 30; a borrow is "borrow" and "emprunt" in the new pages and "loan" and "prêt" in about 17 older sentences. `docs/po/terms.toml` holds only the words of the project. Whether these words of the language enter it, and `struct` and `enum` enter `docs/po/glossary.txt`, is for the owner.
+- **The drawing of Chapter 6 says "dueño"** in Spanish, where the new pages say "propietario". It is for the batch of that chapter.
