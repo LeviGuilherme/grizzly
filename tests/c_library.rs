@@ -38,7 +38,8 @@ impl Folder {
         let mut cmd = Command::new(&cc.cmd[0]);
         cmd.args(&cc.cmd[1..])
             .args(["-std=c11", "-Wall", "-Wextra"]);
-        cmd.args(["-Werror", "-o", name]).args(args);
+        let name = format!("{name}{}", std::env::consts::EXE_SUFFIX);
+        cmd.args(["-Werror", "-o", &name]).args(args);
         let out = cmd.current_dir(&self.0).output().unwrap();
         assert!(out.status.success(), "{}", said(&out));
     }
@@ -56,7 +57,7 @@ impl Folder {
 
 fn said(out: &Output) -> String {
     let text = |b: &[u8]| String::from_utf8_lossy(b).replace('\r', "");
-    text(&out.stdout) + &text(&out.stderr)
+    (text(&out.stdout) + &text(&out.stderr)).replace('\\', "/")
 }
 
 /// The archive of a package, from its folder.
@@ -215,11 +216,11 @@ fn a_program_in_c_takes_the_library() {
         assert_eq!(header, HEADER);
         let archive = archive("sums");
         let shared = format!("build/{}", loaded("sums"));
-        for library in [&archive, &shared] {
+        // In Windows a program is not linked with a `.dll`, which others open
+        // while they run (`python_loads_the_library`).
+        let last = if cfg!(windows) { &archive } else { &shared };
+        for library in [&archive, last] {
             p.program("uses", &["-Ibuild", "uses.c", library]);
-            if *library == shared && cfg!(windows) {
-                std::fs::copy(p.0.join(&shared), p.0.join(loaded("sums"))).unwrap();
-            }
             let run = |args: &[&str]| {
                 let mut cmd =
                     Command::new(p.0.join(format!("uses{}", std::env::consts::EXE_SUFFIX)));

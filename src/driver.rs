@@ -2900,8 +2900,10 @@ fn library_files(
         header = format!("/* A program with the archive also takes: {needs} */\n{header}");
     }
     write(&out.join(format!("{name}.h")), header.as_bytes())?;
-    write(&out.join(archive), &library_c::archive(&members))?;
-    let Some(cc) = cc else { return Ok(()) };
+    let archive = out.join(archive);
+    let Some(cc) = cc else {
+        return write(&archive, &library_c::archive(&members));
+    };
     let file = match windows {
         true => format!("{name}.dll"),
         false => format!("lib{name}{}", std::env::consts::DLL_SUFFIX),
@@ -2916,7 +2918,13 @@ fn library_files(
     }
     link.args(&objects).arg("-o").arg(out.join(&file));
     link.args(&made.c.libraries);
-    linked(&cc, link.output(), &made.c).map_err(Failure::Io)
+    linked(&cc, link.output(), &made.c).map_err(Failure::Io)?;
+    // The linker of Visual Studio writes two more files beside a `.dll`, one
+    // of them with the name of the archive, which is why this one is the last.
+    if windows {
+        let _ = std::fs::remove_file(out.join(format!("{name}.exp")));
+    }
+    write(&archive, &library_c::archive(&members))
 }
 
 /// The build of a package's program through its cache (research.md R7):

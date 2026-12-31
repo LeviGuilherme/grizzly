@@ -122,7 +122,9 @@ def ggml():
         f"-DCMAKE_RUNTIME_OUTPUT_DIRECTORY={libraries}",
         stdout=subprocess.DEVNULL,
     )
-    run("cmake", "--build", build, "--parallel", stdout=subprocess.DEVNULL)
+    made = subprocess.run(["cmake", "--build", build, "--parallel"], stdout=subprocess.PIPE, text=True)
+    if made.returncode != 0:
+        sys.exit("\n".join(made.stdout.splitlines()[-60:]))
 
     package = HERE / "layer"
     shutil.rmtree(package, ignore_errors=True)
