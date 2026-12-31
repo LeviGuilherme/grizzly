@@ -44,8 +44,11 @@ static __attribute__((naked)) void clock(void) {
 }
 static void fault(void) { chip_end(102); }
 
-/* `main` and the tasks use one stack register, and the interrupts the other. */
+/* `main` and the tasks use one stack register, and the interrupts the other.
+ * An interrupt keeps the registers with the first, so none comes before it
+ * has its stack. */
 __attribute__((noreturn)) void start(void) {
+    __asm__ volatile("cpsid i" : : : "memory");
     const uint32_t *from = data_from;
     for (uint32_t *p = data_start; p < data_end; p++) *p = *from++;
     for (uint32_t *p = bss_start; p < bss_end; p++) *p = 0;
@@ -55,6 +58,7 @@ __attribute__((noreturn)) void start(void) {
                      "movs r0, #2\n\t"
                      "msr control, r0\n\t"
                      "isb\n\t"
+                     "cpsie i\n\t"
                      "bl grz_board_main"
                      : : "r"(grz_stack_top) : "r0", "memory");
     __builtin_unreachable();
