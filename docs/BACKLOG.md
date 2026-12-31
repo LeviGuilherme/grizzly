@@ -2960,3 +2960,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_chip_tasks
 - **Closed**: 2026-12-30, plan grizzly_chip_tasks
 - **Description**: Inside a function that receives ref u8[] xs, a view taken from xs did not stop xs[0] = 1, reading xs[0], or giving xs to another function, against Chapter 6; only a value that ends was checked. The same through an array was E0501. Two parts taken directly with &xs[a..b] from a local slice that is itself a view stay as they are.
+
+### BUG-088: A pool that grows does not compile where a usize has 32 bits
+- **Severity**: medium
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-31, plan 040, the suite on a chip of a package
+- **Plan**: -
+- **Closed**: 2026-12-31, plan grizzly_c_both_ways
+- **Description**: pool Nodes : Node[] in from; with an arena, for the ESP32-S3, gave E0214 inside std/pool.grz: the limit of the pool was written as a usize. And pool Nodes : Node[] in mem.heap; for a chip passed the check and failed in the C, in place of E0305.

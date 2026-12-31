@@ -619,11 +619,13 @@ run = "tools/flash"
 | Peça | O que é |
 | --- | --- |
 | `[target]` | O que o compilador C precisa saber do processador, e o que `std.target` informa ao programa |
-| `start.c` | A partida: prepara a memória, desliga os cães de guarda que o chip liga sozinho e chama o programa. É C ou assembly, porque roda antes de existir pilha |
-| `memory.ld` | O mapa de memória do chip: onde fica o código, e onde ficam os dados |
+| `start.c` | A partida: prepara a memória, desliga os cães de guarda que o chip liga sozinho e chama o programa, que para ela é a função `grz_board_main`. É C ou assembly, porque roda antes de existir pilha |
+| `memory.ld` | O mapa de memória do chip: onde fica o código, e onde ficam os dados. Ele define dois símbolos, `grz_stack_low` e `grz_stack_top`, entre os quais fica a pilha da `main` |
 | `run` | O programa que `grizzly run` chama para gravar na placa ou para emular |
 | `irq.grz` | A lista das interrupções do chip |
 | `uart.grz` e os outros | As structs de registradores dos periféricos, como a do Capítulo 29, e o endereço de cada um |
+
+Os campos `arch`, `cpu`, `os`, `pointer_bits` e `link_script` são obrigatórios, e `os` vale sempre `"none"`. Os valores de `arch` são os nomes de `target.Arch` em letras minúsculas: `arm32`, `arm64`, `riscv32`, `riscv64`, `x64` e `xtensa`. O `avr` do Arduino Uno fica de fora, porque um chip com endereços de 16 bits precisa de mais do que um pacote descreve. Um pacote sem `run` compila, e o `grizzly run` avisa que não sabe onde rodar.
 
 Os pinos de uso geral têm o mesmo tratamento. O pacote traz o tipo `Gpio`, que a seção das interrupções usou para inverter um LED:
 
@@ -673,11 +675,34 @@ pub struct Chip : hardware.Chip {
 }
 ```
 
+Estas são as funções das outras duas, como `std.hardware` as declara:
+
+```c,grizzly
+pub interface Scheduler {
+    u64 now(ref Self chip);
+    void alarm(ref Self chip, u64 instant);
+    void rest(ref Self chip);
+    usize stack(ref Self chip, ref u8[] memory, usize start);
+    void turn(ref Self chip);
+}
+
+pub interface Interrupts {
+    void listen(ref Self chip, u8 number);
+    void mute(ref Self chip, u8 number);
+}
+```
+
+O instante de `now` e de `alarm` é em nanossegundos, contados de um momento qualquer. `stack` recebe a memória da pilha nova e o endereço da função em que a tarefa começa, e devolve o endereço do topo, depois de escrever ali o que a volta de uma interrupção espera encontrar.
+
+A biblioteca guarda um valor de `Chip`, que começa com todos os campos em zero, e chama essas funções com as interrupções desligadas. Nenhuma delas pode esperar: `task.sleep` ou `receive` dentro de `Chip` é o erro `E0803`.
+
 Um pacote pode começar só com a primeira. Um programa que usa tarefas num chip cujo pacote não tem `hardware.Scheduler` é o erro `E0305`, com o nome do que falta.
 
 A troca de tarefas em si são poucas instruções do processador, que o `start.c` escreve em assembly. Cada interrupção chega a ele, que guarda os registradores na pilha de quem foi interrompido e chama a função `grz_interrupt`, da biblioteca, com o número da interrupção e o endereço dessa pilha. Ela roda o tratador e devolve a pilha com que o processador deve continuar, que pode ser a de outra tarefa.
 
-Com isso, tudo o que este livro mostrou sobre tarefas, canais e travas funciona no chip novo, sem mudar a biblioteca. Como Grizzly gera C, o único requisito do chip é ter um compilador C. O Clang que vem com o Grizzly conhece os processadores ARM e RISC-V, além dos do computador, e os nomes aceitos em `arch` são os de `target.Arch`.
+Com isso, tudo o que este livro mostrou sobre tarefas, canais e travas funciona no chip novo, sem mudar a biblioteca. Como Grizzly gera C, o único requisito do chip é ter um compilador C. O Clang que vem com o Grizzly conhece os processadores ARM e RISC-V, além dos do computador.
+
+Falta uma última coisa em alguns chips. Um processador de 32 bits pode não ter a instrução que divide um `u64`, e um sem unidade de ponto flutuante não soma dois `f32`. O compilador C chama então uma função com um nome combinado, como `__aeabi_uldivmod` no ARM, e quem a traz é o pacote, num arquivo de `c_sources`. Só um programa que faz a conta precisa dela, e o `grizzly build` diz o nome da que faltou.
 
 O programa que usa o chip declara o pacote como uma dependência, e o nome dela é o alvo:
 

@@ -51,8 +51,8 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0302` | Um item privado de outro módulo | 13 |
 | `E0303` | Um campo privado de outro módulo | 14 |
 | `E0304` | Uma struct de campos privados criada fora do módulo, sem `Zero` | 14 |
-| `E0305` | Um módulo, ou uma parte dele, que não existe para o alvo, ou que precisa de tarefas numa biblioteca para o C | 31 |
-| `E0306` | Um campo ou um valor do `grizzly.toml` ou do `grizzly.lock` que não vale | 14 e 34 |
+| `E0305` | Um módulo, ou uma parte dele, que não existe para o alvo, ou que precisa de tarefas numa biblioteca para o C, ou do que o pacote de um chip não tem | 30 e 31 |
+| `E0306` | Um campo ou um valor do `grizzly.toml` ou do `grizzly.lock` que não vale | 14, 30 e 34 |
 | `E0307` | Uma dependência que não pode ser usada: a pasta não existe, não é uma biblioteca, tem outro nome, os pacotes dependem um do outro, ou não há como baixá-la | 14 |
 | `E0308` | Pedidos de versão que nenhuma tag atende | 14 |
 | `E0309` | Arquivos de uma dependência que não batem com o `grizzly.lock` | 14 |

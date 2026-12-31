@@ -1,8 +1,8 @@
+// A pool that asks an arena for memory, where a `usize` has 32 bits (rule 8
+// of specs/027-pools-and-drop).
 // target: esp32s3
 // expect-stdout:
 // 20 190
-// A pool that asks an arena for memory, where a `usize` has 32 bits (rule 8
-// of specs/027-pools-and-drop).
 import std.io;
 import std.mem;
 

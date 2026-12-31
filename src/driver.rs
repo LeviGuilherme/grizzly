@@ -115,7 +115,7 @@ a folder dependency is written.
 
 --target names what the program is for, instead of the target of
 grizzly.toml: host, which is the computer, esp32s3 or atmega328p, the chip of
-the Arduino Uno. The tests always run on the computer.
+the Arduino Uno, or a dependency that describes a chip. The tests always run on the computer.
 
 --option gives a value to an option of the package, declared under [options]
 in grizzly.toml; it may be written many times, and goes with test too.

@@ -77,7 +77,11 @@ pub fn flags(target: Target, release: bool) -> Vec<String> {
         Target::Atmega328p => vec!["--target=avr", "-mmcu=atmega328p", "-mdouble=64", "-Os"],
         Target::Described(d) => {
             own.push(format!("--target={}", d.processor.triple));
-            own.push(format!("-mcpu={}", d.cpu));
+            let cpu = match d.processor.arch {
+                "X64" => "march",
+                _ => "mcpu",
+            };
+            own.push(format!("-{cpu}={}", d.cpu));
             own.extend(d.flags.iter().cloned());
             // An interrupt writes below the stack of who was running.
             if d.processor.arch == "X64" {

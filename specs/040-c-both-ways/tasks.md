@@ -33,10 +33,10 @@
 - [x] T019 Python, and the C project with one module replaced (SC-008)
 
 ## Phase 6: Chips by others (M6)
-- [ ] T020 Cases of rules 30 to 35, seen failing
-- [ ] T021 `src/target.rs`, `src/project.rs`, `src/boards/`: a target read from a package (rules 30, 31, 34, 35)
-- [ ] T022 `src/std/hardware.grz`, `src/rt/grz_sched_board.c`: the interfaces of the chip and `grz_interrupt` (rules 32, 33)
-- [ ] T023 The package of the Cortex-M3, and the cases of stage 7 on it (SC-006)
+- [x] T020 Cases of rules 30 to 35, seen failing
+- [x] T021 `src/target.rs`, `src/project.rs`, `src/boards/`: a target read from a package (rules 30, 31, 34, 35)
+- [x] T022 `src/std/hardware.grz`, `src/rt/grz_sched_board.c`: the interfaces of the chip and `grz_interrupt` (rules 32, 33)
+- [x] T023 The package of the Cortex-M3, and the cases of stage 7 on it (SC-006)
 
 ## Phase 7: Docs and close (M7)
 - [ ] T024 ggml, OpenCL and HIP (SC-001, SC-002), and the cost of the calls (SC-004)

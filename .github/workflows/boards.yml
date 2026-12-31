@@ -18,6 +18,8 @@ on:
       - src/std/**
       - src/target.rs
       - tests/boards.rs
+      - tests/chips.rs
+      - tests/chips/**
       - tests/suite.rs
       - tests/etapa-8/**
   push:
@@ -34,6 +36,8 @@ on:
       - src/std/**
       - src/target.rs
       - tests/boards.rs
+      - tests/chips.rs
+      - tests/chips/**
       - tests/suite.rs
       - tests/etapa-8/**
   workflow_dispatch:
@@ -123,7 +127,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq qemu-system-misc libsdl2-2.0-0 libpixman-1-0 libslirp0 libpulse0
+          sudo apt-get install -y -qq qemu-system-misc qemu-system-arm libsdl2-2.0-0 libpixman-1-0 libslirp0 libpulse0
       - name: The emulator of the Arduino Uno, and what the other one needs (macOS)
         if: runner.os == 'macOS'
         run: |
@@ -159,6 +163,7 @@ jobs:
           GRIZZLY_SKIP_SANITIZERS: 1
         run: |
           cargo test --test boards -- --nocapture
+          cargo test --test chips
           cargo test --test suite -- etapa-8
       - name: The programs of the computer, on the ESP32-S3
         env:
@@ -168,6 +173,11 @@ jobs:
         env:
           GRIZZLY_SUITE_TARGET: atmega328p
         run: cargo test --test suite
+      - name: The programs of the computer, on two chips that packages describe
+        if: runner.os == 'Linux'
+        run: |
+          GRIZZLY_SUITE_TARGET=lm3s6965 cargo test --test suite
+          GRIZZLY_SUITE_TARGET=virt cargo test --test suite
       - name: Ten minutes of tasks and interrupts, on both chips
         if: runner.os == 'Linux'
         run: python3 tests/boards/long.py
