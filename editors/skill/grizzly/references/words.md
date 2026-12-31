@@ -21,7 +21,7 @@ These words have their own meaning, and cannot be used as the name of a variable
 | `ref` | Declare a reference, or a `ref struct` | 6 and 14 |
 | `dyn` | Use a templateless interface | 18 |
 | `where` | Require something from the arguments of a function, or the parameters of a template | 12 and 18 |
-| `from` | Tell where a returned referral comes from | 18 |
+| `from` | Say where a returned reference comes from. After the name of a type and a dot, it is the conversion from a number, as in `Baud.from(9600)` | 10 and 18 |
 | `unsafe` | Mark an operation that the compiler does not check | 30 |
 
 ### Control
@@ -74,7 +74,7 @@ These words have their own meaning, and cannot be used as the name of a variable
 
 ## Type shapes
 
-| Shape | What is it | Chapter |
+| Shape | What it is | Chapter |
 | --- | --- | --- |
 | `T[N]` | An array of `N` values | 4 |
 | `T[]` | A slice | 5 |
@@ -87,7 +87,7 @@ These words have their own meaning, and cannot be used as the name of a variable
 
 ## Constants of all kinds
 
-| Constant | What is it | Chapter |
+| Constant | What it is | Chapter |
 | --- | --- | --- |
 | `T.min`, `T.max` | The smallest and largest value, in numeric types | 4 |
 | `T.size`, `T.align` | The size and alignment, in bytes | 30 |

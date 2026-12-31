@@ -1003,7 +1003,7 @@ A diferença para o C escrito à mão não está no resultado, e sim em quem con
 
 ## Resumo {#resumo}
 
-- Um `enum` é um tipo cujo valor é uma entre várias variantes. Ele não é um número. Quando você declara o tipo do número, como em `enum Baud : u32`, cada variante tem um valor, e a conversão é sempre escrita: `u32(Baud.Fast)` para o número e `Baud.from(9600)` para a variante.
+- Um `enum` é um tipo cujo valor é uma entre várias variantes. Ele não é um número. Quando você declara o tipo do número, como em `enum Baud : u32`, cada variante tem um valor, e a conversão é sempre escrita: `u32(Baud.Fast)` para o número e `Baud.from(9600)` para a variante, que vem num `Baud?` porque nem todo número tem variante.
 - Uma variante pode carregar dados, que só existem quando o valor é aquela variante.
 - O `switch` executa um único caso, exige que todos os valores sejam tratados e entrega os dados da variante em variáveis.
 - Um padrão pode ter nomes, valores fixos e `_`. Os casos são testados em ordem.

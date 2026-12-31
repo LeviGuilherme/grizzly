@@ -25813,5 +25813,5 @@ msgid "O que não existe é o opcional de um opcional: `u8??` não compila."
 msgstr "Ce qui n'existe pas, c'est l'optionnel d'un facultatif : `u8??` ne compile pas."
 
 #: src/ch10-enums.md
-msgid "Um `enum` é um tipo cujo valor é uma entre várias variantes. Ele não é um número. Quando você declara o tipo do número, como em `enum Baud : u32`, cada variante tem um valor, e a conversão é sempre escrita: `u32(Baud.Fast)` para o número e `Baud.from(9600)` para a variante."
-msgstr "Un `enum` est un type dont la valeur est l'une de plusieurs variantes. Ce n'est pas un numéro. Lorsque vous déclarez le type de nombre, comme dans `enum Baud : u32`, chaque variante a une valeur, et la conversion s'écrit toujours : `u32(Baud.Fast)` pour le nombre et `Baud.from(9600)` pour la variante."
+msgid "Um `enum` é um tipo cujo valor é uma entre várias variantes. Ele não é um número. Quando você declara o tipo do número, como em `enum Baud : u32`, cada variante tem um valor, e a conversão é sempre escrita: `u32(Baud.Fast)` para o número e `Baud.from(9600)` para a variante, que vem num `Baud?` porque nem todo número tem variante."
+msgstr "Un `enum` est un type dont la valeur est une variante parmi plusieurs. Ce n'est pas un nombre. Quand vous déclarez le type du nombre, comme dans `enum Baud : u32`, chaque variante a une valeur, et la conversion est toujours écrite : `u32(Baud.Fast)` pour le nombre et `Baud.from(9600)` pour la variante, qui arrive dans un `Baud?` parce que tous les nombres n'ont pas de variante."

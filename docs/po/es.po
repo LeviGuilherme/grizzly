@@ -24600,7 +24600,7 @@ msgstr "**Necesitas:** las estructuras y métodos del [Capítulo 8](ch08-structs
 
 #: src/ch10-enums.md
 msgid "**Neste capítulo.** O `enum`, o `switch`, os padrões e o opcional `T?`. Cada exemplo é um programa inteiro, que você pode copiar para um arquivo e rodar. Nenhum deles precisa dos arquivos do projeto."
-msgstr ""
+msgstr "**En este capítulo.** El `enum`, el `switch`, los patrones y el opcional `T?`. Cada ejemplo es un programa entero, que puedes copiar a un archivo y ejecutar. Ninguno de ellos necesita los archivos del proyecto."
 
 #: src/ch10-enums.md
 msgid "**Depois.** O [Capítulo 11](ch11-config-reader.md) usa um `enum` para dar nome aos erros de um programa, e o [Capítulo 12](ch12-erros.md) explica como um erro é devolvido e tratado."
@@ -25813,5 +25813,5 @@ msgid "O que não existe é o opcional de um opcional: `u8??` não compila."
 msgstr "Lo que no existe es el opcional de un opcional: `u8??` no compila."
 
 #: src/ch10-enums.md
-msgid "Um `enum` é um tipo cujo valor é uma entre várias variantes. Ele não é um número. Quando você declara o tipo do número, como em `enum Baud : u32`, cada variante tem um valor, e a conversão é sempre escrita: `u32(Baud.Fast)` para o número e `Baud.from(9600)` para a variante."
-msgstr "Un `enum` es un tipo cuyo valor es una de varias variantes. Él no es un número. Cuando declaras el tipo de número, como en `enum Baud : u32`, cada variante tiene un valor y la conversión siempre se escribe: `u32(Baud.Fast)` para el número y `Baud.from(9600)` para la variante."
+msgid "Um `enum` é um tipo cujo valor é uma entre várias variantes. Ele não é um número. Quando você declara o tipo do número, como em `enum Baud : u32`, cada variante tem um valor, e a conversão é sempre escrita: `u32(Baud.Fast)` para o número e `Baud.from(9600)` para a variante, que vem num `Baud?` porque nem todo número tem variante."
+msgstr "Un `enum` es un tipo cuyo valor es una entre varias variantes. No es un número. Cuando declaras el tipo del número, como en `enum Baud : u32`, cada variante tiene un valor, y la conversión siempre se escribe: `u32(Baud.Fast)` para el número y `Baud.from(9600)` para la variante, que llega en un `Baud?` porque no todo número tiene variante."

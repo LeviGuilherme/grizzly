@@ -48,7 +48,7 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 
 ## Chapter 10: Enums, `switch` and optional
 
-- A `enum` is a type whose value is one of several variants. It is not a number unless you declare the type and values, as in `enum Baud : u32`.
+- An `enum` is a type whose value is one of several variants. It is not a number. When you declare the type of the number, as in `enum Baud : u32`, each variant has a value, and the conversion is always written: `u32(Baud.Fast)` for the number and `Baud.from(9600)` for the variant, which comes in a `Baud?` because not every number has a variant.
 - A variant can carry data, which only exists when the value is that variant.
 - `switch` performs a single case, requires all values to be handled, and delivers the variant data into variables.
 - A pattern can have names, fixed values, and `_`. The cases are tested in order.
