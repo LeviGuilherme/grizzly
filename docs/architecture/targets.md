@@ -70,3 +70,5 @@ flowchart LR
 - [ADR-0072](../adr/0072-a-chip-has-a-scheduler-of-its-own-and-an-interrupt-is-a-hand.md): a scheduler for the chips, and interrupts as handlers.
 - [ADR-0073](../adr/0073-the-form-of-a-struct-is-written-and-memory-given-to-the-hard.md): the form of a struct, and memory lent to the hardware.
 - [ADR-0074](../adr/0074-a-function-of-the-main-module-runs-after-the-message-of-a-tr.md): `on_trap`.
+- [ADR-0077](../adr/0077-a-package-becomes-a-library-for-c-that-one-thread-uses-at-a-t.md): a library on a chip.
+- [ADR-0078](../adr/0078-a-package-describes-a-chip-and-the-library-asks-it-for-a-few.md): the chips that packages describe.

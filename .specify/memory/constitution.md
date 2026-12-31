@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 2681b2acca4b7ab6960c0afd99c65f9edec10771409f22fa378c3d6cae2e9315
-content-sha256: d9cffd94b3694b6d7253342dbd468d96181b1fd8f1ffe7c2176096f2e14c81d5
+sources-sha256: 89b42b3275cdbc858c0869a8affaa7e5dce1aef8b6b917089ba19f1a893621d5
+content-sha256: fde39bb6fe7e8a8a916d971505a3b30ef289969c8c2f7e9fa110b3d92ca919ae
 -->
 # grizzly Constitution
 
@@ -244,6 +244,9 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0072: A chip has a scheduler of its own, and an interrupt is a handler given to a group (`docs/adr/0072-a-chip-has-a-scheduler-of-its-own-and-an-interrupt-is-a-hand.md`)
 - ADR-0073: The form of a struct is written, and memory given to the hardware is a loan (`docs/adr/0073-the-form-of-a-struct-is-written-and-memory-given-to-the-hard.md`)
 - ADR-0074: A function of the main module runs after the message of a trap, and never returns (`docs/adr/0074-a-function-of-the-main-module-runs-after-the-message-of-a-tr.md`)
+- ADR-0076: A header of C is read by Clang, and a file beside it says the rest (`docs/adr/0076-a-header-of-c-is-read-by-clang-and-a-file-beside-it-says-the.md`)
+- ADR-0077: A package becomes a library for C that one thread uses at a time (`docs/adr/0077-a-package-becomes-a-library-for-c-that-one-thread-uses-at-a-t.md`)
+- ADR-0078: A package describes a chip, and the library asks it for a few functions (`docs/adr/0078-a-package-describes-a-chip-and-the-library-asks-it-for-a-few.md`)
 
 ## Governance
 
@@ -251,4 +254,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.44.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-30
+**Version**: 1.45.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-31

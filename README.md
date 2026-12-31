@@ -4,7 +4,7 @@
 
 Grizzly is a C-like systems programming language, as fast and light as C and as safe and robust as Rust, for people who want C's control without its undefined behaviour. If you write C, C++, C#, Java, Go or JavaScript, you already read Grizzly: declarations, operators, control flow, structs and functions are written as in C, with no macros and no headers, and the new rules are few.
 
-The compiler translates Grizzly to C11 and calls a C compiler, so a program runs wherever C runs. Every integer calculation, index and conversion is checked: a mistake stops the program with a message that names the Grizzly file and line, instead of silently producing a wrong result.
+The compiler translates Grizzly to C11 and calls a C compiler, so a program runs wherever C runs. A project in C moves to Grizzly one module at a time: each side calls the other directly. Every integer calculation, index and conversion is checked: a mistake stops the program with a message that names the Grizzly file and line, instead of silently producing a wrong result.
 
 **Documentation**: [*The Grizzly Language*](https://leviguilherme.github.io/grizzly/), the book that teaches and defines the language, in Portuguese, English, French and Spanish ([book being written](https://leviguilherme.github.io/grizzly/dev/)), and the [specification](https://leviguilherme.github.io/grizzly/dev/spec/), its rules one by one with the tests that prove them, written stage by stage.
 
@@ -44,12 +44,16 @@ The compiler translates Grizzly to C11 and calls a C compiler, so a program runs
 - `on_trap`, the function a program writes to say what happens at a trap: on a computer it receives the kind, the file and the line, and on the Arduino Uno a number that `grizzly` translates.
 - Structs with an exact form: named bits (`@as(u32)`, `@bits(8, 1)`), `@packed`, `@align(n)`, and `to_be` and `from_be` for the order of the bytes.
 - Registers described by a struct (`@at(0x14) Reg<u32> divider;`) and reached by a signed line, `unsafe hardware.at(0x6000_0000)`: `unsafe` turns no check off, and `grizzly check --unsafe` lists every one in the program and in its dependencies.
+- Raw pointers (`Ptr<T>`, never null, and `Ptr<T>?` where one may be missing), read and written only under `unsafe`, and `grizzly test --checked`, which says where one used memory that is not its own.
+- Calls to C with nothing written again by hand: `import c "sqlite3.h" as sqlite;` reads the header, and a small file beside it (`sqlite3.bind.toml`) says what a header cannot, so that a pointer and its length become a slice and `unsafe` leaves the call.
+- Functions for C and for any language that calls it: `@export("name")`, also for the ones that C calls back, and `grizzly build --lib`, which writes a header, a static library and a shared one.
+- Chips that Grizzly does not know: a package with the start, the memory map and a few functions of the chip is a target like the others, with tasks and interrupts; the two of `tests/chips/`, an ARM Cortex-M3 and a RISC-V of 64 bits, run the acceptance suite.
 - Debug information that points to the Grizzly lines, so `gdb` and `lldb` stop on them, and scripts for both that show `str`, slices, optionals, errors, enums, letters and closures as Grizzly writes them.
 - Tests in the language: functions marked `@test`, `assert(cond, "text {x}")`, `@trap(bounds)` for a test that must stop with a trap, and `grizzly test`, which runs each test in its own process, in parallel, with the sanitizers on Linux and macOS; tests never reach the executable. The files of a package's `tests/` folder are integration tests that import the package by its name, and a test that receives bytes (`const u8[] data`) runs with its saved inputs; `grizzly test --fuzz <test>` searches, guided by the paths the code takes, for an input that makes it trap, reduces it and saves it.
 - `grizzly fmt`, the one style of the language, which keeps comments and the author's line breaks.
 - Tools that read the compiler: diagnostics and traps as JSON Lines with the edits that fix them (`--format json`), `grizzly help <code>` for every error code, `grizzly fix`, `--watch`, `check --traps` (the checks the compiler could not prove), `grizzly doc` with examples that run as tests, and `grizzly lsp`, the language server.
 
-The language is being built stage by stage, following the book; today the compiler covers Chapters 1 to 18, 21 to 27, 29 and 32, Chapter 30 but for the target packages written by others, the packages of Chapter 14, the tests of Chapter 20 that a single program can use, `grizzly fmt` and the tools of Chapter 34. See `docs/ROADMAP.md`.
+The language is being built stage by stage, following the book; today the compiler covers Chapters 1 to 18, 21 to 27, 29, 30 and 32, the packages of Chapter 14, the tests of Chapter 20 that a single program can use, `grizzly fmt` and the tools of Chapter 34. See `docs/ROADMAP.md`.
 
 ## How Grizzly compares
 
@@ -103,6 +107,32 @@ What happens to a program with a classic defect (`compile`: refused by the compi
 | use_after_free | silent | compile | run | compile | compile | silent | compile |
 
 To run it again: `python3 bench/evaluate.py` ([bench/README.md](bench/README.md)).
+
+### One module at a time
+
+A project in C does not have to be written again to use Grizzly. This is the whole of `crc.c`, one module of a project, in Grizzly:
+
+```c
+import std.pointer: Ptr;
+
+@export("crc32_update")
+pub u32 crc32_update(u32 crc, Ptr<const u8> data, usize len) {
+    u32 rest = ~crc;
+    for (i in 0..len) {
+        rest ^= u32(unsafe data.offset(i).read());
+        for (_ in 0..8) {
+            bool low = rest.bit(0);
+            rest >>= 1;
+            if (low) {
+                rest ^= 0xEDB88320;
+            }
+        }
+    }
+    return ~rest;
+}
+```
+
+`grizzly build crc --lib --release` writes `libcrc.a` and `crc.h`, and the Makefile of the project takes the library in the place of `crc.c`. Nothing else changes, and the tests of the project are the same ([tests/c/project](tests/c/project)). Calling C from Grizzly costs what it costs in C, and a call from C adds a check of the thread (`c_calls` and `c_callbacks` in [bench](bench/README.md)).
 
 ## Requirements
 

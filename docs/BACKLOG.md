@@ -406,6 +406,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_c_both_ways
 - **Description**: A package with [target] in its project file describes a chip that does not come with Grizzly: the start, the memory map, the vectors and the functions of hardware.Chip (Chapter 30). Moved from plan 3 to plan 4 of stage 8 on 2026-12-30, because it calls C.
 
+### FEAT-121: Tasks and several threads in a library for C
+- **Priority**: medium
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-31, plan 040, ADR-0077
+- **Plan**: -
+- **Description**: A library made with build --lib has no tasks (E0305) and one thread at a time (a second one is the trap contract), ADR-0077. To lift it: what a program keeps outside its functions becomes of each thread, or of the library, and a scheduler exists without main, started by a function that the header declares. Decide with a real program that needs it.
+
 ## Improvements
 
 ### IMP-001: Code-sign the Windows setup.exe
@@ -2969,3 +2977,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-31, plan grizzly_c_both_ways
 - **Description**: pool Nodes : Node[] in from; with an arena, for the ESP32-S3, gave E0214 inside std/pool.grz: the limit of the pool was written as a usize. And pool Nodes : Node[] in mem.heap; for a chip passed the check and failed in the C, in place of E0305.
+
+### BUG-089: A number with a fraction beside an f32 is an f64
+- **Severity**: medium
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-31, plan 040, the program of ggml
+- **Plan**: -
+- **Closed**: 2026-12-31, plan grizzly_c_both_ways
+- **Description**: f32 b = x * 2.0; with x an f32 is E0201, mismatched types f32 and f64, against Chapter 4, where a number written in the program takes the type the place asks for. With integers it works.

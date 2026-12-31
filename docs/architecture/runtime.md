@@ -97,3 +97,5 @@ Included by the C that the [compiler](compiler.md) emits. Calls only the C stand
 - [ADR-0066](../adr/0066-a-program-for-a-chip-is-one-unit-of-c-with-a-start-of-its-ow.md): the runtime of a program for a chip.
 - [ADR-0072](../adr/0072-a-chip-has-a-scheduler-of-its-own-and-an-interrupt-is-a-hand.md): the scheduler of a chip.
 - [ADR-0074](../adr/0074-a-function-of-the-main-module-runs-after-the-message-of-a-tr.md): what runs after the message of a trap.
+- [ADR-0077](../adr/0077-a-package-becomes-a-library-for-c-that-one-thread-uses-at-a-t.md): one thread at a time in a library, and what a trap does there.
+- [ADR-0078](../adr/0078-a-package-describes-a-chip-and-the-library-asks-it-for-a-few.md): `grz_interrupt`, and what the scheduler asks of the chip.

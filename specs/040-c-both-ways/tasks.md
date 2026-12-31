@@ -39,10 +39,10 @@
 - [x] T023 The package of the Cortex-M3, and the cases of stage 7 on it (SC-006)
 
 ## Phase 7: Docs and close (M7)
-- [ ] T024 ggml, OpenCL and HIP (SC-001, SC-002), and the cost of the calls (SC-004)
-- [ ] T025 `src/fmt.rs`, `src/complete.rs`, `src/lsp.rs`, `src/explain.rs`, `editors/`: what is new
-- [ ] T026 The three translations and the paragraphs of `docs/spec/` (SC-007)
-- [ ] T027 The three ADRs, `docs/architecture/`, README (ADJ-020), the backlog item
+- [x] T024 ggml, OpenCL and HIP (SC-001, SC-002), and the cost of the calls (SC-004)
+- [x] T025 `src/fmt.rs`, `src/complete.rs`, `src/lsp.rs`, `src/explain.rs`, `editors/`: what is new
+- [x] T026 The three translations and the paragraphs of `docs/spec/` (SC-007)
+- [x] T027 The three ADRs, `docs/architecture/`, README (ADJ-020), the backlog item
 - [ ] T028 The integration round, the checks of the protocol, the performance table against `dev`, the pull request
 
 ## Order

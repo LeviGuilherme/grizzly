@@ -197,3 +197,6 @@ A module uses only modules of its own phase or of an earlier one (`span`, `diag`
 - [ADR-0073](../adr/0073-the-form-of-a-struct-is-written-and-memory-given-to-the-hard.md): the form of a struct, and memory lent to the hardware.
 - [ADR-0074](../adr/0074-a-function-of-the-main-module-runs-after-the-message-of-a-tr.md): `on_trap`.
 - [ADR-0067](../adr/0067-the-word-unsafe-signs-calls-and-turns-no-check-off-and-a-reg.md): `unsafe` signs calls and turns no check off, and a register is a type the program cannot make.
+- [ADR-0076](../adr/0076-a-header-of-c-is-read-by-clang-and-a-file-beside-it-says-the.md): who reads a header of C, and what the file beside it says.
+- [ADR-0077](../adr/0077-a-package-becomes-a-library-for-c-that-one-thread-uses-at-a-t.md): what a function gives to C, and a library.
+- [ADR-0078](../adr/0078-a-package-describes-a-chip-and-the-library-asks-it-for-a-few.md): a chip that a package describes.

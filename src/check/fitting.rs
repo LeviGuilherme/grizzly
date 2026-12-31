@@ -48,11 +48,11 @@ impl Checker<'_> {
         }
     }
 
-    /// An expression made only of integer literals and operators takes its type
-    /// from the context (D5).
+    /// An expression made only of literals of numbers and operators takes its
+    /// type from the context (D5).
     pub(super) fn flexible(&self, e: &Expr) -> bool {
         match &e.kind {
-            ExprKind::Int(_) => true,
+            ExprKind::Int(_) | ExprKind::Float(_) => true,
             ExprKind::Unary(UnOp::Neg | UnOp::BitNot, x) => self.flexible(x),
             ExprKind::Binary(op, l, r, _) if op.is_arith() || op.is_bitwise() => {
                 if op.is_shift() {

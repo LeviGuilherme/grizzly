@@ -11,15 +11,12 @@ const usize INPUTS = 64;
 const usize OUTPUTS = 8;
 const usize BATCH = 2;
 
-const f32 STEPS = 65536.0;
-const f32 HALF = 0.5;
-
 /// Numbers that look like weights, the same in every run.
 void fill(ref f32[] values, u32 seed) {
     u32 state = seed;
     for (i in 0..values.len()) {
         state = wrap(state * 1_664_525 + 1_013_904_223);
-        values[i] = f32(state >> 16) / STEPS - HALF;
+        values[i] = f32(state >> 16) / 65536.0 - 0.5;
     }
 }
 
