@@ -102,6 +102,9 @@ impl Checker<'_> {
                         self.args_only(args);
                         return b;
                     }
+                    if name == "cast" && self.sigs.pointer(&b.ty).is_some() {
+                        return self.cast(b, targs, args, span);
+                    }
                     if let Some(t) = self.owned_call(&b, (name, *mspan), Some(targs), args, span) {
                         return t;
                     }
@@ -272,6 +275,9 @@ impl Checker<'_> {
                         }
                     }
                 }
+                if let Some(t) = self.pointer_made(base, (method, *mspan), args, span) {
+                    return t;
+                }
                 match self.type_of_module(base) {
                     Some(Ty::Enum(e)) => return self.enum_call(e, method, *mspan, args, span),
                     Some(Ty::Ranged(r)) => return self.range_call(r, method, *mspan, args, span),
@@ -363,6 +369,10 @@ impl Checker<'_> {
                     }
                 }
                 let b = self.expr(base, None);
+                if self.pointer_blind(&b.ty, method, *mspan) {
+                    self.args_only(args);
+                    return error_expr(span);
+                }
                 if self.inner_pool(&b.ty) {
                     return self.pool_call(b, base, (method, *mspan), args, span);
                 }
@@ -1411,6 +1421,7 @@ impl Checker<'_> {
         if t.ty != p.ty {
             // A number for a type with a range: `coerce` checks the range.
             let ok = matches!(p.ty, Ty::Ranged(_))
+                || self.pointer_narrows(&t.ty, &p.ty)
                 || matches!((&t.ty, &p.ty), (Ty::Int(x), Ty::Int(y)) if x.widens_to(*y))
                 || matches!((&t.ty, &p.ty), (Ty::Array(a, _) | Ty::Slice(a, _), Ty::Slice(b, View::Const)) if a == b)
                 || (p.ty == Ty::str() && (self.is_text(&t.ty) || self.is_bytes(&t.ty)))

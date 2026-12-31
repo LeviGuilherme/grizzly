@@ -208,6 +208,53 @@ impl Sigs {
         }
     }
 
+    /// Whether a template is `Ptr` (`true`) or `ConstPtr` of `std.pointer`,
+    /// or neither.
+    pub fn pointer_template(&self, t: usize) -> Option<bool> {
+        let info = &self.templates[t];
+        if self.modules[info.module].key != "std.pointer" {
+            return None;
+        }
+        match info.name.as_str() {
+            "Ptr" => Some(true),
+            "ConstPtr" => Some(false),
+            _ => None,
+        }
+    }
+
+    /// What a raw pointer reaches, and whether it writes there: `T` of
+    /// `Ptr<T>` and of `Ptr<const T>` (Chapter 30).
+    pub fn pointer(&self, ty: &Ty) -> Option<(&Ty, bool)> {
+        let Ty::Struct(s) = ty else { return None };
+        let inst = &self.instances[self.structs[s.0].inst?];
+        let write = self.pointer_template(inst.template)?;
+        match inst.args.first() {
+            Some(GenArg::Ty(t)) => Some((t, write)),
+            _ => None,
+        }
+    }
+
+    /// The number of `Ptr`, or of the one that only reads.
+    pub fn pointer_to(&self, write: bool) -> Option<usize> {
+        (0..self.templates.len()).find(|t| self.pointer_template(*t) == Some(write))
+    }
+
+    /// The type that `void` is for a pointer.
+    pub fn is_void(&self, ty: &Ty) -> bool {
+        matches!(ty, Ty::Struct(s) if self.structs[s.0].name == "Void"
+            && self.modules[self.structs[s.0].module].key == "std.pointer")
+    }
+
+    /// `E0205`: a pointer reaches a value that has no loan of its own.
+    pub fn pointer_arg(&self, t: usize, ty: &Ty, at: Span) -> Option<Diagnostic> {
+        self.pointer_template(t)?;
+        self.holds_refs(ty).then(|| {
+            let tn = self.type_name(ty);
+            Diagnostic::new("E0205", at, format!("a `Ptr` does not reach a `{tn}`"))
+                .label("this type refers to another value, and a pointer has no loan")
+        })
+    }
+
     /// `E0205`: a register has the size of one access to the hardware.
     pub fn register_arg(&self, t: usize, ty: &Ty, at: Span) -> Option<Diagnostic> {
         let info = &self.templates[t];
@@ -638,7 +685,12 @@ impl Sigs {
             Ty::Bool => "bool".into(),
             Ty::Rune => "rune".into(),
             Ty::Void => "void".into(),
-            Ty::Struct(s) => self.structs[s.0].name.clone(),
+            Ty::Struct(s) => match self.pointer(ty) {
+                Some((t, true)) => format!("Ptr<{}>", self.type_name(t)),
+                Some((t, false)) => format!("Ptr<const {}>", self.type_name(t)),
+                None if self.is_void(ty) => "void".into(),
+                None => self.structs[s.0].name.clone(),
+            },
             Ty::Array(t, n) if crate::types::is_unknown_len(*n) => {
                 match crate::types::param_of_len(*n) {
                     Some((tp, i)) => format!(

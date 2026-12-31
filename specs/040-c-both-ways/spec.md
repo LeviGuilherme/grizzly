@@ -45,7 +45,7 @@ Confirmed by the owner with the approval, on 2026-12-31.
 ### Pointers
 
 1. `Ptr<T>` of `std.pointer` has `to`, `at`, `address`, `offset`, `read` and `write` as in the table of Chapter 30, and `cast<U>()`, which gives the same address as a `Ptr<U>` and needs no `unsafe`. `read` and `write` without `unsafe` are `E0801`.
-2. `Ptr.at(0)` and an `offset` that reaches address zero are the trap `contract`. `Ptr<T>?` has the size of an address, and its `none` is the null of C.
+2. `Ptr.at(0)` is the trap `contract`. `offset` goes ahead, by a `usize`, and one that passes the last address is the trap `overflow`. `Ptr<T>?` has the size of an address, and its `none` is the null of C.
 3. `Ptr.to(&place)` gives a `Ptr<T>`, and `Ptr.to(place)` a `Ptr<const T>`, which has no `write`. A `Ptr<T>` serves where a `Ptr<const T>` is asked. Neither is a loan: from there on, what the pointer reaches is the responsibility of who writes `unsafe`. A place whose pointer was taken is read again after a call to C and after `write`.
 
 ### Reading a header
@@ -94,6 +94,10 @@ Confirmed by the owner with the approval, on 2026-12-31.
 33. The vectors of the package call `grz_interrupt` with the number of the interrupt and the stack that was running, and go on with the stack that it gives back.
 34. `grizzly run` calls the program of `run` with the path of the executable. A trap ends it with the code 101, as in the emulators.
 35. `std.target`, the cost of `usize`, the calculated stacks and every check are the ones of the target described.
+
+### Tests
+
+36. `grizzly test --checked` builds the tests, and the C of the package, with the detectors of the C compiler for a wrong use of memory. A wrong `read` or `write` of a `Ptr`, and one inside the C, end the test with the place where it happened. On a system or a chip with no detectors, it is an error that says so. It was in the list of this plan (`specs/037-boards/spec.md`) and in the book, and the first text of this specification left it out.
 
 ## User Scenarios & Testing
 

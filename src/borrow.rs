@@ -3019,6 +3019,11 @@ impl Checker<'_> {
                     Builtin::SysFree => ("system_free", Vec::new()),
                     Builtin::ProgramFile => ("program_file", Vec::new()),
                     Builtin::MemAt => ("at_address", Vec::new()),
+                    Builtin::MemAddress(true) => ("to", vec![ParamMode::Ref]),
+                    Builtin::MemAddress(false) => ("to", vec![ParamMode::ConstRef]),
+                    Builtin::MemPointerRead => ("read", Vec::new()),
+                    Builtin::MemPointerWrite => ("write", Vec::new()),
+                    Builtin::MemPointerAs => ("to", Vec::new()),
                     Builtin::Task(TaskFn::Send | TaskFn::Receive) => {
                         ("channel", vec![ParamMode::Value, ParamMode::Ref])
                     }

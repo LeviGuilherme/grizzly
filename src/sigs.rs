@@ -207,6 +207,17 @@ pub struct ChipUses {
     pub traps: bool,
 }
 
+/// What a program may change through a raw pointer, as the file `wild.rs` finds it.
+#[derive(Default)]
+pub struct Wild {
+    /// Whether the program has a raw pointer.
+    pub any: bool,
+    /// The functions that may write through one.
+    pub fns: std::collections::HashSet<usize>,
+    /// The functions with a value whose end may do it.
+    pub ends: std::collections::HashSet<usize>,
+}
+
 pub struct Sigs {
     /// The library interfaces first, in the order of `ifaces::CORE`.
     pub ifaces: Table<crate::ifaces::IfaceInfo>,
@@ -245,6 +256,8 @@ pub struct Sigs {
     /// What a program for a chip uses of the tasks, found before its C.
     pub chip: std::cell::Cell<ChipUses>,
     pub direct: RefCell<Vec<Direct>>,
+    /// What the program may change through a raw pointer, found by `bounds`.
+    pub wild: RefCell<Wild>,
     /// The modules that only sides left out use: nothing of them is in the
     /// program.
     pub left_out: std::collections::HashSet<usize>,
@@ -298,6 +311,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
         sides: RefCell::new(Sides::default()),
         chip: Default::default(),
         direct: Default::default(),
+        wild: Default::default(),
         left_out: Default::default(),
         copies: RefCell::new(Vec::new()),
         modules: Vec::new(),

@@ -6,7 +6,7 @@ version: v0.8.0
 status: in_progress
 author: LeviGuilherme
 created_at: '2026-12-31T01:08:07'
-updated_at: '2026-12-31T01:34:03'
+updated_at: '2026-12-31T02:01:07'
 session_id: null
 tags: []
 supersedes: null
@@ -24,7 +24,9 @@ milestones:
   done_at: '2026-12-31'
   by: LeviGuilherme
 - name: Pointers
-  done: false
+  done: true
+  done_at: '2026-12-31'
+  by: LeviGuilherme
 - name: Calling C
   done: false
 - name: Descriptions
@@ -43,6 +45,9 @@ status_log:
 - at: '2026-12-31T01:34:03'
   by: LeviGuilherme
   note: Milestone 'Book' completed
+- at: '2026-12-31T02:01:07'
+  by: LeviGuilherme
+  note: Milestone 'Pointers' completed
 ---
 
 The complete detail lives in `specs/040-c-both-ways/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.

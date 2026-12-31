@@ -246,7 +246,7 @@ pub struct Found {
     /// The functions that a task made here runs, on a stack of its own.
     pub started: HashSet<usize>,
     /// The `drop` functions among `calls` that run where a value ends.
-    ended: HashSet<usize>,
+    pub ended: HashSet<usize>,
     pub end_unknown: bool,
 }
 

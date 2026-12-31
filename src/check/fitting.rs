@@ -81,6 +81,10 @@ impl Checker<'_> {
             e.ty = target.clone();
             return e;
         }
+        if self.pointer_narrows(&e.ty, target) {
+            let narrow = TExprKind::Builtin(Builtin::MemPointerAs, vec![e]);
+            return texpr(narrow, target.clone(), span);
+        }
         if let Some(t) = self.text_literal(&e, target) {
             return t;
         }

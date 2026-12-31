@@ -1309,6 +1309,18 @@ impl Parser<'_> {
                         span,
                     });
                 }
+                // `Ptr<const u8>`: which templates take it is not known here.
+                Tok::Const if self.peek_at(1) != &Tok::Ref => {
+                    self.bump();
+                    let inner = self.type_expr()?;
+                    out.push(match slice_at_top(&inner) {
+                        true => self.read_only(span, inner)?,
+                        false => TypeExpr {
+                            span: span.to(inner.span),
+                            kind: TypeKind::Const(Box::new(inner)),
+                        },
+                    });
+                }
                 _ => out.push(self.type_expr()?),
             }
             if !self.eat(&Tok::Comma) {

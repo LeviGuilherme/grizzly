@@ -624,7 +624,7 @@ pub(super) fn make_instance(
                 closure: None,
                 kept: sigs.kept_args(t, &args),
                 pool: false,
-                handle: false,
+                handle: sigs.pointer_template(t).is_some(),
                 inner: false,
                 lender: None,
                 own_blocks: false,

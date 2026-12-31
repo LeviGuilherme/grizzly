@@ -1,0 +1,31 @@
+E0805: O que não atravessa a fronteira com o C: um cabeçalho com erro, algo dele que não tem forma em Grizzly, ou uma função exportada com um tipo que o C não tem
+
+The Grizzly Language, Chapter 30, and Appendix C.
+
+An example of the error:
+
+    import std.pointer: Ptr;
+
+    u32 first(Ptr<const void> data) {
+        return unsafe data.read();
+    }
+
+    void main() {
+        u32 value = 1;
+        Ptr<const u32> at = Ptr.to(value);
+        _ = first(at.cast<const void>());
+    }
+
+The same program, fixed:
+
+    import std.pointer: Ptr;
+
+    u32 first(Ptr<const void> data) {
+        return unsafe data.cast<const u32>().read();
+    }
+
+    void main() {
+        u32 value = 1;
+        Ptr<const u32> at = Ptr.to(value);
+        _ = first(at.cast<const void>());
+    }

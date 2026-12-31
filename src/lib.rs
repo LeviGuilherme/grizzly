@@ -62,3 +62,4 @@ pub mod types;
 pub mod uses;
 pub mod waits;
 pub mod watch;
+pub mod wild;

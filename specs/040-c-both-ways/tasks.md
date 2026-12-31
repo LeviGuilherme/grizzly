@@ -8,9 +8,9 @@
 - [x] T003 `docs/src/ch34-comando.md` and Appendices B, C, D, E and F, where they differ from the rules
 
 ## Phase 2: Pointers (M2)
-- [ ] T004 Keep the C and the time of every case of the suite, to compare (SC-005)
-- [ ] T005 Cases of rules 1 to 3, seen failing
-- [ ] T006 `src/std/pointer.grz`, `src/check/`, `src/emit/`: `Ptr` and `Ptr?`
+- [x] T004 Keep the C and the time of every case of the suite, to compare (SC-005)
+- [x] T005 Cases of rules 1 to 3, seen failing
+- [x] T006 `src/std/pointer.grz`, `src/check/`, `src/emit/`: `Ptr` and `Ptr?`
 
 ## Phase 3: Calling C (M3)
 - [ ] T007 Cases of rules 4 to 15, seen failing
@@ -19,6 +19,7 @@
 - [ ] T010 `src/sigs/`: types, structs, functions and variables of C, and `E0805` (rules 7 to 10)
 - [ ] T011 `src/check/`, `src/emit/`: the calls, and the file that holds the header (rules 9, 11, 12, R3)
 - [ ] T012 `src/project.rs`, `src/cache.rs`, `src/driver.rs`: `c_sources` and the other fields (rules 13 to 15)
+- [ ] T012b `src/driver.rs`: `grizzly test --checked` (rule 36)
 
 ## Phase 4: Descriptions (M4)
 - [ ] T013 Cases of rules 16 to 21, seen failing

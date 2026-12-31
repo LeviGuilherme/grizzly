@@ -288,6 +288,7 @@ mod tests {
             pool_values: Vec::new(),
             chip: Default::default(),
             direct: Default::default(),
+            wild: Default::default(),
             ifaces: Default::default(),
             iface_index: Default::default(),
             ifaces_known: Default::default(),

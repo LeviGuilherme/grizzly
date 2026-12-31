@@ -104,6 +104,13 @@ option.give
 option.module
 option.read
 option.value
+pointers.checks
+pointers.const
+pointers.loan
+pointers.make
+pointers.missing
+pointers.unsafe
+pointers.void
 register.access
 register.address
 register.address.once

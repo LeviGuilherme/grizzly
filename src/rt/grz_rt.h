@@ -66,6 +66,13 @@
 #include <stddef.h>
 #include <stdint.h>
 
+/* A value read and written through a raw pointer (Chapter 30): the bytes are
+ * copied, so what C keeps there may have any type of the same form. */
+#define GRZ_FROM(t, v, at) \
+    __builtin_memcpy(&(v), __builtin_assume_aligned((const void *)(uintptr_t)(at), _Alignof(t)), sizeof(t))
+#define GRZ_TO(t, at, v) \
+    __builtin_memcpy(__builtin_assume_aligned((void *)(uintptr_t)(at), _Alignof(t)), &(v), sizeof(t))
+
 /* The `u8` and `i8` of Grizzly, by their own names: a debugger shows them as
    numbers, not as characters. */
 typedef uint8_t grz_u8;

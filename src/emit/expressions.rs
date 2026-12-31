@@ -810,6 +810,43 @@ impl FnEmitter<'_> {
                     Builtin::MemAt => {
                         format!("(({})(uintptr_t){})", c_type(self.sigs, &e.ty), vals[0])
                     }
+                    Builtin::MemAddress(_) => {
+                        let at = match args[0].ty.is_slice() {
+                            true => format!("{}.ptr", self.temp(&args[0].ty, &vals[0])),
+                            false => vals[0].clone(),
+                        };
+                        let t = c_type(self.sigs, &e.ty);
+                        let number = handle_bits(self.sigs, &e.ty);
+                        format!("(({t}){{ .{number} = (size_t)(uintptr_t){at} }})")
+                    }
+                    Builtin::MemPointerRead => {
+                        let t = c_type(self.sigs, &e.ty);
+                        let v = self.temp(&e.ty, &self.zero_value(&e.ty));
+                        self.line(&format!("GRZ_FROM({t}, {v}, {});", vals[0]));
+                        v
+                    }
+                    Builtin::MemPointerWrite => {
+                        let t = c_type(self.sigs, &args[1].ty);
+                        let v = self.temp(&args[1].ty, &vals[1]);
+                        self.line(&format!("GRZ_TO({t}, {}, {v});", vals[0]));
+                        return String::new();
+                    }
+                    Builtin::MemPointerAs => {
+                        let v = self.temp(&args[0].ty, &vals[0]);
+                        let t = c_type(self.sigs, &e.ty);
+                        match (&e.ty, &args[0].ty) {
+                            (Ty::Opt(to), Ty::Opt(from)) => format!(
+                                "(({t}){{ .value = {{ .{} = {v}.value.{} }} }})",
+                                handle_bits(self.sigs, to),
+                                handle_bits(self.sigs, from)
+                            ),
+                            (to, from) => format!(
+                                "(({t}){{ .{} = {v}.{} }})",
+                                handle_bits(self.sigs, to),
+                                handle_bits(self.sigs, from)
+                            ),
+                        }
+                    }
                     Builtin::MemPoolNumber => "grz_pool_number()".into(),
                     Builtin::MemPad => format!("grz_pad({}, {})", vals[0], vals[1]),
                     Builtin::SysAlloc => format!("grz_sys_alloc({}, {})", vals[0], vals[1]),

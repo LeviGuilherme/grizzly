@@ -82,7 +82,7 @@ Uma referência tem garantias: aponta para um valor que existe, e respeita as du
 | `Ptr.to(place)` | O mesmo, só para ler: um `Ptr<const T>` | Não |
 | `Ptr.at(address)` | Um ponteiro para um endereço | Não |
 | `p.address()` | O endereço, como `usize` | Não |
-| `p.offset(n)` | Um ponteiro `n` elementos adiante, ou atrás, com `n` negativo | Não |
+| `p.offset(n)` | Um ponteiro `n` elementos adiante | Não |
 | `p.cast<U>()` | O mesmo endereço, como um `Ptr<U>` | Não |
 | `p.read()` | O valor apontado | Sim |
 | `p.write(value)` | Grava no lugar apontado | Sim |
@@ -110,7 +110,7 @@ $ grizzly run pointer.grz
 
 Um ponteiro não é um empréstimo. O compilador deixa de acompanhar o lugar a partir dali, e cabe a quem escreve `unsafe` saber que a variável ainda existe, que o endereço está dentro dela e que ninguém mais a altera ao mesmo tempo. `first.offset(3)` é uma conta como as outras, e o que não pode é ler o que está lá.
 
-Um `Ptr<T>` nunca é nulo. Um ponteiro que pode faltar é um `Ptr<T>?`, e o compilador exige a conferência antes do uso, como para qualquer opcional. O ponteiro nulo do C chega a Grizzly como `none`, e o `Ptr<T>?` ocupa o mesmo que um endereço. Chegar ao endereço zero por outro caminho, com `Ptr.at(0)` ou um `offset`, é um trap `contract`.
+Um `Ptr<T>` nunca é nulo. Um ponteiro que pode faltar é um `Ptr<T>?`, e o compilador exige a conferência antes do uso, como para qualquer opcional. O ponteiro nulo do C chega a Grizzly como `none`, e o `Ptr<T>?` ocupa o mesmo que um endereço. `Ptr.at(0)` é um trap `contract`, e um `offset` que passa do último endereço é um trap `overflow`.
 
 Você raramente vai escrever `Ptr` num programa. Ele aparece em três lugares: na conversa com código C, dentro da biblioteca, onde as coleções e os alocadores são construídos, e em drivers que recebem endereços do hardware.
 

@@ -1,0 +1,10 @@
+// expect-error: E0205 @ 4
+import std.pointer: Ptr;
+
+usize where_is(Ptr<const u8[]> at) {
+    return at.address();
+}
+
+void main() {
+    _ = where_is(Ptr.at(4096));
+}

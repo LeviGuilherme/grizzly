@@ -27,6 +27,8 @@ pub(super) fn is_mem_builtin(name: &str) -> bool {
             | "system_free"
             | "program_file"
             | "at_address"
+            | "pointer_read"
+            | "pointer_write"
     ) || TaskFn::from_name(name).is_some()
 }
 
@@ -78,6 +80,10 @@ pub(super) fn builtin_name(b: Builtin) -> &'static str {
         Builtin::SysFree => "mem.system_free",
         Builtin::ProgramFile => "mem.program_file",
         Builtin::MemAt => "mem.at_address",
+        Builtin::MemAddress(_) => "Ptr.to",
+        Builtin::MemPointerRead => "mem.pointer_read",
+        Builtin::MemPointerWrite => "mem.pointer_write",
+        Builtin::MemPointerAs => "Ptr",
         Builtin::Task(_) => "mem.task",
     }
 }
@@ -756,6 +762,22 @@ impl Checker<'_> {
                 let ret = Ty::Ref(Box::new(to.clone()), true);
                 let at = self.builtin(Builtin::MemAt, "mem.at_address", &params, ret, args, span);
                 return texpr(TExprKind::Deref(Box::new(at)), to, span);
+            }
+            "pointer_read" => {
+                let ret = self.want.clone().unwrap_or(Ty::Error);
+                let params = [param("address", usize_ty, ParamMode::Value)];
+                let (b, name) = (Builtin::MemPointerRead, "mem.pointer_read");
+                return self.builtin(b, name, &params, ret, args, span);
+            }
+            "pointer_write" => {
+                // The library gives the value of a parameter.
+                let ty = args.get(1).map(|a| self.expr(a, None).ty);
+                let params = [
+                    param("address", usize_ty, ParamMode::Value),
+                    param("value", ty.unwrap_or(Ty::Error), ParamMode::Value),
+                ];
+                let (b, name) = (Builtin::MemPointerWrite, "mem.pointer_write");
+                return self.builtin(b, name, &params, Ty::Void, args, span);
             }
             "drop_each" | "clear_each" | "slide_down" | "slide_up" => {
                 let b = match args {

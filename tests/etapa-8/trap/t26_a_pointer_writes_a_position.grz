@@ -1,0 +1,17 @@
+// expect-trap: bounds @ 13
+import std.io;
+import std.pointer: Ptr;
+
+void main() {
+    u32[4] a = { 1, 2, 3, 4 };
+    usize i = 0;
+    Ptr<usize> at = Ptr.to(&i);
+    while (i < 4) {
+        a[i] += 1;
+        if (a[i] > 2) {
+            unsafe at.write(9);
+            io.println("{}", a[i]);
+        }
+        i += 1;
+    }
+}
