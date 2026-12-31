@@ -10,7 +10,7 @@ use crate::json::Json;
 
 use crate::deps::{self, Graph};
 use crate::diag::Diags;
-use crate::emit::{self, CFile, Stacks, SIZES, TASK_RUNTIME};
+use crate::emit::{self, CFile, Stacks, SIZES, STACK_RUNTIME, TASK_RUNTIME};
 use crate::span::SourceMap;
 use crate::stacks::{Measured, Stop};
 use crate::target::Target;
@@ -2381,7 +2381,7 @@ fn build_with(made: &Emitted, out: &Path, release: bool, extra: &[&str]) -> Resu
             sources.push(p);
         }
         let mut cmd = Command::new(&cc.cmd[0]);
-        cmd.args(c_flags(&cc, release, uses_tasks(&made.files), extra));
+        cmd.args(c_flags(&cc, release, &made.files, extra));
         cmd.args(link_flags(&made.stacks));
         cmd.arg("-I").arg(&dir);
         cmd.args(&sources);
@@ -2416,7 +2416,7 @@ fn measured(
     let mut reports = String::new();
     for u in units {
         let mut cmd = Command::new(&cc.cmd[0]);
-        cmd.args(c_flags(cc, release, true, &["-E", "-P"]))
+        cmd.args(c_flags(cc, release, &made.files, &["-E", "-P"]))
             .arg("-I")
             .arg(dir.join("c"))
             .arg(&u.source);
@@ -2448,7 +2448,7 @@ fn uses_tasks(files: &[CFile]) -> bool {
 }
 
 /// The arguments of every call of the C compiler, before the files.
-fn c_flags(cc: &CCompiler, release: bool, tasks: bool, extra: &[&str]) -> Vec<String> {
+fn c_flags(cc: &CCompiler, release: bool, files: &[CFile], extra: &[&str]) -> Vec<String> {
     let mut args: Vec<String> = cc.cmd[1..].to_vec();
     args.extend(system_flags(&cc.origin));
     let own: &[&str] = if release {
@@ -2465,13 +2465,18 @@ fn c_flags(cc: &CCompiler, release: bool, tasks: bool, extra: &[&str]) -> Vec<St
         &["-std=c11", "-g", "-O0", "-DGRZ_ERROR_PATH", "-DGRZ_DEBUG"]
     };
     // A task that ends its stack is found by touching what is below it: a
-    // large array does not step over it (ADR-0052).
-    let of_tasks: &[&str] = match tasks {
-        true if cfg!(target_os = "linux") => &["-pthread", "-fstack-clash-protection"],
-        true if cfg!(unix) => &["-pthread"],
-        _ => &[],
-    };
-    let all = own.iter().chain(of_tasks).chain(extra);
+    // large array does not step over it (ADR-0052). So is `main`, where its
+    // stack may end.
+    let tasks = uses_tasks(files);
+    let ends = tasks || files.iter().any(|f| f.name == STACK_RUNTIME);
+    let mut of_stack: Vec<&str> = Vec::new();
+    if tasks && cfg!(unix) {
+        of_stack.push("-pthread");
+    }
+    if ends && cfg!(target_os = "linux") {
+        of_stack.push("-fstack-clash-protection");
+    }
+    let all = own.iter().chain(&of_stack).chain(extra);
     args.extend(all.map(|s| s.to_string()));
     if let Ok(extra) = std::env::var("GRIZZLY_CFLAGS") {
         args.extend(extra.split_whitespace().map(String::from));
@@ -2600,7 +2605,7 @@ fn build_cached(
             .map_err(|e| Failure::Io(format!("cannot create `{}`: {e}", d.display())))?;
     }
     let mut link = Command::new(&cc.cmd[0]);
-    link.args(c_flags(&cc, release, uses_tasks(&made.files), &[]));
+    link.args(c_flags(&cc, release, &made.files, &[]));
     link.args(link_flags(&made.stacks));
     link.args(built.units.iter().map(|u| &u.object));
     link.args(sizes);
@@ -2631,7 +2636,7 @@ fn objects(cc: &CCompiler, files: &[CFile], release: bool, dir: &Path) -> Result
     } else {
         &[]
     };
-    let flags = c_flags(cc, release, uses_tasks(files), report);
+    let flags = c_flags(cc, release, files, report);
     let headers: String = files
         .iter()
         .filter(|f| f.name.ends_with(".h"))

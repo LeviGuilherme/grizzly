@@ -43,7 +43,7 @@ use indirect::*;
 pub use names::*;
 use statements::*;
 use tasks::*;
-pub use tasks::{sizes_file, Stacks, Task, NEED, ROOM, SIZES, TASK_RUNTIME};
+pub use tasks::{sizes_file, Stacks, Task, NEED, ROOM, SIZES, STACK_RUNTIME, TASK_RUNTIME};
 use values::*;
 
 pub const RUNTIME: &str = include_str!("rt/grz_rt.h");
@@ -64,7 +64,7 @@ fn uses_process(sigs: &Sigs) -> bool {
 
 /// Whether the C file is one of the runtime, and no part of the program.
 pub fn of_the_runtime(name: &str) -> bool {
-    name == TASK_RUNTIME || name == PROGRAM_FILE || name == BOARD
+    name == TASK_RUNTIME || name == STACK_RUNTIME || name == PROGRAM_FILE || name == BOARD
 }
 
 pub const PROGRAM_HEADER: &str = "grz_program.h";
@@ -111,6 +111,7 @@ pub fn emit_program(
     } else {
         sigs.chip.set(crate::sigs::ChipUses {
             traps: sigs.on_trap().is_some() && !tests,
+            deep: crate::depth::may_end(sigs, fns),
             ..Default::default()
         });
     }
@@ -125,6 +126,9 @@ pub fn emit_program(
     }];
     let target = crate::target::current();
     files.extend(board::files(target, sigs.chip.get(), &sigs.direct.borrow()));
+    if tasks::tells_end(sigs) {
+        files.push(tasks::stack_file());
+    }
     if uses_tasks(sigs) && !target.is_board() {
         files.extend(runtime_files(packed, live, sigs.chip.get().traps));
     }
@@ -845,6 +849,13 @@ fn function(
         let of = tasks::stack_size(&format!("{need}{name}"));
         e.line(&format!("GRZ_ROOM({of}, {loc});"));
         kind = "__attribute__((noinline)) ";
+    }
+    let size = crate::depth::size_of_locals(sigs, f);
+    if size > crate::depth::PART && !crate::target::current().is_board() {
+        e.line(&format!("GRZ_TOUCH(UINT64_C({size}));"));
+        if kind.is_empty() {
+            kind = "GRZ_LARGE ";
+        }
     }
     if e.here {
         e.line("(void)grz_here;");

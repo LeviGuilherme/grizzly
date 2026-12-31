@@ -66,6 +66,21 @@
 #include <stddef.h>
 #include <stdint.h>
 
+/* A function whose variables pass the guard below a stack. The C compiler
+ * touches each page of them in Linux and in Windows, so that the end of the
+ * stack is found; in macOS it does not, and the function does. */
+#if defined(__APPLE__) && !defined(GRZ_BOARD)
+#define GRZ_LARGE __attribute__((noinline))
+static __attribute__((noinline, unused, no_sanitize("address", "thread"))) void grz_touch(size_t n) {
+    const volatile char *at = (const volatile char *)__builtin_frame_address(0);
+    for (size_t i = 0; i < n; i += 4096) (void)at[-(ptrdiff_t)i];
+}
+#define GRZ_TOUCH(n) grz_touch(n)
+#else
+#define GRZ_LARGE
+#define GRZ_TOUCH(n) ((void)0)
+#endif
+
 /* The `u8` and `i8` of Grizzly, by their own names: a debugger shows them as
    numbers, not as characters. */
 typedef uint8_t grz_u8;

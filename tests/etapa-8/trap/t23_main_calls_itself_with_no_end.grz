@@ -1,0 +1,27 @@
+// The end of the stack of `main` in a program with no task is the trap of the
+// tasks, at the line of `main`, and `on_trap` has no stack to run on (BUG-084).
+//
+// expect-trap: stack @ 24
+// expect-stdout:
+// start
+import std.io;
+import std.trap;
+
+u32 deep(u32 n) {
+    if (n == u32.max) {
+        return 0;
+    }
+    return deep((n + 1) % 1_000_000) + n % 7;
+}
+
+void on_trap(trap.Info info) {
+    if (info.line > 0) {
+        io.println("on_trap");
+    }
+    trap.end();
+}
+
+void main() {
+    io.println("start");
+    io.println("{}", deep(0));
+}

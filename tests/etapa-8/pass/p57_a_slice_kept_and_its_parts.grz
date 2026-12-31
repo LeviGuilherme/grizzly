@@ -1,0 +1,60 @@
+// The parts of a slice that a variable keeps, each one until its last use, and
+// a variable that names other elements (BUG-083).
+// expect-stdout:
+// 97 98 99 0
+// 2 4 1 9
+// 3 7
+import std.io;
+import std.slice;
+
+struct Holder {
+    u8[] items;
+    u32 count;
+}
+
+// The variable goes on to the rest.
+void filled() {
+    u8[4] data = {};
+    u8[] rest = &data[0..4];
+    for (byte in "abc") {
+        rest[0] = byte;
+        rest = &rest[1..rest.len()];
+    }
+    rest[0] = 0;
+    io.println("{} {} {} {}", data[0], data[1], data[2], data[3]);
+}
+
+// A reference that is not used again leaves the slice free, and two parts that
+// `split` gives change in turns.
+void in_turns() {
+    u8[4] data = {};
+    u8[] part = &data[0..4];
+    ref u8 first = &part[0];
+    first += 1;
+    part[0] += 1;
+    slice.split(&part, 2, (low, high) => {
+        low[1] = 4;
+        high[0] = 1;
+        low[1] += high[0] - 1;
+        high[1] = 9;
+    });
+    io.println("{} {} {} {}", part[0], part[1], part[2], part[3]);
+}
+
+// The reference is of the elements that the variable named before.
+void renamed() {
+    u8[2] a = {};
+    u8[2] b = {};
+    Holder holder = { .items = &a[0..2], .count = 0 };
+    ref u8 first = &holder.items[0];
+    holder.items = &b[0..2];
+    holder.items[0] = 7;
+    first = 3;
+    io.println("{} {}", a[0], b[0]);
+}
+
+void main() {
+    filled();
+    in_turns();
+    renamed();
+}

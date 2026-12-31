@@ -13,6 +13,22 @@ pub const TASK_RUNTIME: &str = "grz_sched.c";
 
 const HEADER: &str = include_str!("../rt/grz_sched.h");
 const SOURCE: &str = include_str!("../rt/grz_sched.c");
+/// What tells the end of the stack of `main` where there is no scheduler.
+pub const STACK_RUNTIME: &str = "grz_stack.c";
+
+/// Whether the program needs `grz_stack.c`: the stack of `main` may end, and
+/// no scheduler tells it.
+pub(super) fn tells_end(sigs: &Sigs) -> bool {
+    sigs.chip.get().deep && !uses_tasks(sigs)
+}
+
+pub(super) fn stack_file() -> CFile {
+    CFile {
+        name: STACK_RUNTIME.into(),
+        text: include_str!("../rt/grz_stack.c").into(),
+    }
+}
+
 const OUTSIDE: &str = include_str!("../rt/grz_out.h");
 
 /// Whether the program loads `std.task`, `std.sync` or `std.time`. On a chip,
@@ -273,11 +289,14 @@ pub(super) fn board_main_task(sources: &SourceMap, at: Span) -> String {
 /// The start of the C `main`: it becomes a task, and the one that waits when
 /// the program stops with every task waiting.
 pub(super) fn main_task(sigs: &Sigs, sources: &SourceMap, at: Span, live: bool) -> String {
+    let file = c_string(sources.file(at.file).display.as_bytes());
+    let line = sources.line_col(at.file, at.lo).0;
+    if tells_end(sigs) {
+        return format!("    grz_stack_starts({file}, {line});\n");
+    }
     if !uses_tasks(sigs) {
         return String::new();
     }
-    let file = c_string(sources.file(at.file).display.as_bytes());
-    let line = sources.line_col(at.file, at.lo).0;
     let ends = match live {
         true => "    grz_sched_ends_with(grz_own_end);\n",
         false => "",
