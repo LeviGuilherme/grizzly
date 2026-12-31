@@ -215,6 +215,10 @@ struct Loan {
     /// slice parameter: it ends after the function and this function does
     /// not change it by other means.
     external: bool,
+    /// The elements of a slice that a variable of the function holds, and
+    /// not the variable: only a use of the elements through the variable
+    /// conflicts with it (`elements`). It is `external` too.
+    part: bool,
     /// Where the variable that holds it took it, for the notes.
     since: (u32, u32),
 }
@@ -1552,6 +1556,7 @@ impl Checker<'_> {
                 place,
                 write: false,
                 external: false,
+                part: false,
                 since,
             };
             (Vec::new(), loan)
@@ -1593,6 +1598,7 @@ impl Checker<'_> {
                         place: p,
                         write,
                         external: false,
+                        part: false,
                         since: (span.lo, span.hi),
                     },
                 ));
@@ -1686,6 +1692,7 @@ impl Checker<'_> {
                                 },
                                 write,
                                 external: true,
+                                part: false,
                                 since: (l.span.lo, l.span.hi),
                             };
                             st.loans.entry(p).or_default().insert((path, loan));
@@ -1860,6 +1867,14 @@ impl Checker<'_> {
         sp: Span,
         whole: bool,
     ) {
+        // The variable names other elements from here on.
+        if !self.f.params.contains(&id) {
+            for held in st.loans.values_mut() {
+                held.retain(|(_, l)| {
+                    !l.part || l.place.root != id || !l.place.path.starts_with(&path)
+                });
+            }
+        }
         if !self.holds(id) {
             st.loans.remove(&id);
             return;
@@ -1871,13 +1886,38 @@ impl Checker<'_> {
             entry.retain(|(p, _)| !p.starts_with(&path));
         }
         for (p, mut l) in held {
-            if !l.external {
+            if l.part && l.place.root == id {
+                continue;
+            }
+            if !l.external || l.part {
                 l.since = (sp.lo, sp.hi);
             }
             let mut full = path.clone();
             full.extend(p);
             entry.insert((full, l));
         }
+    }
+
+    /// The loan of the elements of a slice that changes them, held by a
+    /// variable of the function: what is made from the variable refers to
+    /// them until the variable names others (BUG-083). A slice that the
+    /// function received has it from the start, and the block of a collection
+    /// is lent by `slice_storage`.
+    fn part_of(&self, e: &TExpr, p: &Place) -> Option<(Vec<usize>, Loan)> {
+        let own = matches!(e.ty, Ty::Slice(_, View::Mut))
+            && !self.f.params.contains(&p.root)
+            && !self.f.locals[p.root].global
+            && self.owned_block(e).is_none();
+        own.then(|| {
+            let loan = Loan {
+                place: p.clone(),
+                write: true,
+                external: true,
+                part: true,
+                since: (e.span.lo, e.span.hi),
+            };
+            (Vec::new(), loan)
+        })
     }
 
     /// The loans a variable's part holds.
@@ -2535,6 +2575,7 @@ impl Checker<'_> {
                 place,
                 write: false,
                 external: false,
+                part: false,
                 since: (v.span.lo, v.span.hi),
             };
             return Held::from([(Vec::new(), loan)]);
@@ -2606,6 +2647,7 @@ impl Checker<'_> {
             let reborrow = self.sigs.copy_reborrows(&e.ty);
             self.access(st, &p, reborrow, e.span, false);
             let mut h = self.held_at(st, &p);
+            h.extend(self.part_of(e, &p));
             if reborrow {
                 h.insert((
                     Vec::new(),
@@ -2613,6 +2655,7 @@ impl Checker<'_> {
                         place: p,
                         write: true,
                         external: false,
+                        part: false,
                         since: (e.span.lo, e.span.hi),
                     },
                 ));
@@ -2707,6 +2750,7 @@ impl Checker<'_> {
                                 place: p,
                                 write: *mutable,
                                 external: false,
+                                part: false,
                                 since: (e.span.lo, e.span.hi),
                             },
                         ));
@@ -2758,6 +2802,7 @@ impl Checker<'_> {
                         place: p,
                         write,
                         external: false,
+                        part: false,
                         since: (e.span.lo, e.span.hi),
                     },
                 ));
@@ -2790,6 +2835,7 @@ impl Checker<'_> {
                                 place: p,
                                 write,
                                 external: false,
+                                part: false,
                                 since: (e.span.lo, e.span.hi),
                             },
                         ));
@@ -2894,6 +2940,7 @@ impl Checker<'_> {
                             place,
                             write: false,
                             external: false,
+                            part: false,
                             since: (e.span.lo, e.span.hi),
                         },
                     ));
@@ -3226,7 +3273,8 @@ impl Checker<'_> {
         let Some(p) = place_of(slice).filter(|_| slice.ty.is_slice()) else {
             return;
         };
-        if self.f.params.contains(&p.root) {
+        let local = self.owned_block(slice).is_none() && !self.f.locals[p.root].global;
+        if self.f.params.contains(&p.root) || local {
             self.through_caller = true;
             self.access(st, &p, write, span, false);
             self.through_caller = false;
@@ -3348,6 +3396,7 @@ impl Checker<'_> {
                                     place: p,
                                     write,
                                     external: false,
+                                    part: false,
                                     since: (a.span.lo, a.span.hi),
                                 },
                             ));
@@ -3633,6 +3682,7 @@ impl Checker<'_> {
                         place: p,
                         write,
                         external: false,
+                        part: false,
                         since,
                     };
                     result.insert((Vec::new(), loan));

@@ -303,6 +303,7 @@ fn watch(
         )
     };
     let mut asks = question(state.at);
+    let mut last = 0;
     let mut first: Option<(u32, Instant)> = None;
     loop {
         // `{"return": "3fc8c004: 0x00000000\r\n"}`
@@ -316,6 +317,13 @@ fn watch(
             let n: String = n.chars().take_while(char::is_ascii_hexdigit).collect();
             u32::from_str_radix(&n, 16).unwrap_or_default()
         });
+        // The Uno writes the number in two steps, and the question may come
+        // between them: it is read until it stays (BUG-087).
+        if let Some(n) = number.filter(|n| *n != std::mem::replace(&mut last, *n)) {
+            if n != 0 {
+                continue;
+            }
+        }
         match (number, first) {
             (Some(n), Some((trap, _))) if n != 0 => return Ok((trap, Some(n))),
             (Some(_), Some((trap, since))) if since.elapsed() >= AFTER => return Ok((trap, None)),
@@ -325,6 +333,7 @@ fn watch(
                 Some(then) if n & 0xFF00 != 0x100 => {
                     first = Some((n, Instant::now()));
                     asks = question(then);
+                    last = 0;
                 }
                 _ => return Ok((n, None)),
             },

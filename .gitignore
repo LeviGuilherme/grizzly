@@ -10,3 +10,4 @@ editors/vscode/LICENSE
 /tests/etapa-*/**/build/esp32s3/
 /tests/etapa-*/**/build/atmega328p/
 /bench/programs/*/build/
+/tests/etapa-*/**/build/heartbeat

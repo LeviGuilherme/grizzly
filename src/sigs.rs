@@ -229,6 +229,8 @@ pub struct ChipUses {
     pub late: bool,
     /// It has an `on_trap`.
     pub traps: bool,
+    /// On the computer: the stack of `main` may end.
+    pub deep: bool,
 }
 
 /// What a program may change through a raw pointer, as the file `wild.rs` finds it.

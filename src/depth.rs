@@ -156,6 +156,28 @@ pub fn packed(sigs: &Sigs, fns: &[TFn]) -> bool {
     found
 }
 
+/// A part of the smallest stack that a system gives a program, 1 MiB.
+pub const PART: u64 = 1 << 18;
+
+/// The bytes of the variables of a function.
+pub fn size_of_locals(sigs: &Sigs, f: &TFn) -> u64 {
+    let size = |ty: &Ty| sigs.layout(ty).map_or(0, |l| l.0);
+    let sizes = f
+        .locals
+        .iter()
+        .map(|l| if l.by_ref { 8 } else { size(&l.ty) });
+    sizes.fold(0, u64::saturating_add)
+}
+
+/// Whether the stack of `main` may end: a function may reach itself, or the
+/// variables of all the functions together, which no path of calls passes,
+/// are more than `PART`.
+pub fn may_end(sigs: &Sigs, fns: &[TFn]) -> bool {
+    let sizes = fns.iter().map(|f| size_of_locals(sigs, f));
+    let sum = sizes.fold(0, u64::saturating_add);
+    sum > PART || !turns(&calls(sigs, fns)).is_empty()
+}
+
 /// Whether the program makes a supervised group: a trap may end one task, and
 /// what each task owns has a list (Chapter 26).
 pub fn supervised(sigs: &Sigs, fns: &[TFn]) -> bool {
