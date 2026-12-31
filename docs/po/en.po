@@ -60,7 +60,7 @@ msgstr "'9'"
 msgid "Comando"
 msgstr "Command"
 
-#: src/ch06-dono-unico.md src/ch16-colecoes.md src/ch30-baixo-nivel.md src/ap-a-palavras.md
+#: src/ch06-dono-unico.md src/ch16-colecoes.md src/ap-a-palavras.md
 msgid "Função"
 msgstr "Function"
 
@@ -1268,7 +1268,7 @@ msgstr "8-bit"
 msgid "`i8`"
 msgstr "`i8`"
 
-#: src/ch04-conceitos-comuns.md
+#: src/ch04-conceitos-comuns.md src/ch30-baixo-nivel.md
 msgid "`u8`"
 msgstr "`u8`"
 
@@ -2016,7 +2016,7 @@ msgstr "Simple data is copied"
 msgid "Números, booleanos e os arrays feitos deles são **dados simples**: o valor é só o conjunto dos seus bytes. Atribuir um dado simples faz uma cópia, e as duas variáveis seguem independentes, cada uma dona da sua."
 msgstr "Numbers, booleans and the arrays made from them are **simple data**: the value is just the set of their bytes. Assigning a simple piece of data makes a copy, and the two variables remain independent, each one owns its own."
 
-#: src/ch06-dono-unico.md src/ch10-enums.md src/ch16-colecoes.md
+#: src/ch06-dono-unico.md src/ch10-enums.md src/ch16-colecoes.md src/ch30-baixo-nivel.md
 msgid "\"{} {}\""
 msgstr "\"{} {}\""
 
@@ -5730,7 +5730,7 @@ msgstr "The library interfaces"
 msgid "Estas interfaces vêm com a linguagem, e os operadores e as coleções se apoiam nelas:"
 msgstr "These interfaces come with the language, and operators and collections rely on them:"
 
-#: src/ch18-generics.md
+#: src/ch18-generics.md src/ch30-baixo-nivel.md
 msgid "Interface"
 msgstr "Interface"
 
@@ -10551,10 +10551,6 @@ msgid "Criar e mover um ponteiro é inofensivo. O risco está em seguir o pontei
 msgstr "Creating and moving a pointer is harmless. The risk is in following the needle, and it is only there that the signature is required."
 
 #: src/ch30-baixo-nivel.md
-msgid "Um `Ptr<T>` nunca é nulo. Um ponteiro que pode faltar é um `Ptr<T>?`, e o compilador exige a conferência antes do uso, como para qualquer opcional. O ponteiro nulo do C chega a Grizzly como `none`."
-msgstr "A `Ptr<T>` is never null. A pointer that may be missing is `Ptr<T>?`, and the compiler requires verification before use, as for any optional. C's null pointer arrives at Grizzly as `none`."
-
-#: src/ch30-baixo-nivel.md
 msgid "Você raramente vai escrever `Ptr` num programa. Ele aparece em três lugares: na conversa com código C, dentro da biblioteca, onde as coleções e os alocadores são construídos, e em drivers que recebem endereços do hardware."
 msgstr "You will rarely write `Ptr` in a program. It appears in three places: in conversation with C code, inside the library where collections and allocators are built, and in drivers that receive addresses from hardware."
 
@@ -10636,7 +10632,7 @@ msgstr "A handler is a value declaring `task.Handler`, handed to a group:"
 
 #: src/ch30-baixo-nivel.md
 msgid "Acompanhe quem é dono de quê, como no Capítulo 28. A referência `serial` foi entregue ao tratador, e a `main` não pode mais usá-la: a porta serial tem um dono só. O LED fica com a `main`. Entre os dois há um canal. É o desenho do `counter-server`, e o compilador o confere do mesmo jeito."
-msgstr "Keep track of who owns what, as in Chapter 28. The reference `serial` was handed over to the handler, and `main` can no longer use it: the serial port has only one owner. The LED is `main`. Between the two there is a canal. It is the design of `counter-server`, and the compiler checks it the same way."
+msgstr "Keep track of who owns what, as in Chapter 28. The reference `serial` was handed over to the handler, and `main` can no longer use it: the serial port has only one owner. The LED is `main`. Between the two there is a channel. It is the design of `counter-server`, and the compiler checks it the same way."
 
 #: src/ch30-baixo-nivel.md
 msgid "`input.receive()` espera, e esperar num microcontrolador é pôr o processador para dormir até a próxima interrupção. O laço que girava sem parar no Capítulo 29 virou um programa que consome energia só quando há trabalho."
@@ -10644,7 +10640,7 @@ msgstr "`input.receive()` wait, and waiting in a microcontroller is putting the 
 
 #: src/ch30-baixo-nivel.md
 msgid "Um tratador nunca espera"
-msgstr "A zookeeper never waits"
+msgstr "A handler never waits"
 
 #: src/ch30-baixo-nivel.md
 msgid "`try_send` não espera. Se o canal está cheio, ele devolve o byte, e o `_ =` deixa escrito que este programa escolheu descartá-lo."
@@ -10695,10 +10691,6 @@ msgid "\"crc.h\""
 msgstr "\"crc.h\""
 
 #: src/ch30-baixo-nivel.md
-msgid "O compilador lê o cabeçalho e torna as declarações disponíveis. Não se escreve tradução à mão, que em outras linguagens é uma fonte de enganos por si só. Toda chamada é `unsafe`:"
-msgstr "The compiler reads the header and makes the declarations available. Translations are not written by hand, which in other languages is a source of error in itself. Every call is `unsafe`:"
-
-#: src/ch30-baixo-nivel.md
 msgid "Esta é a forma que vale a pena repetir: uma função pequena e segura em volta da chamada. `checksum` recebe um slice, que carrega o próprio tamanho, e entrega à função C o ponteiro e o tamanho certos. O resto do programa chama `checksum` sem `unsafe` e sem chance de passar um tamanho errado."
 msgstr "This is the form worth repeating: a small, safe function around the call. `checksum` receives a slice, which carries its own size, and gives the C function the right pointer and size. The rest of the program calls `checksum` without `unsafe` and no chance of passing a wrong size."
 
@@ -10747,22 +10739,6 @@ msgid "Uma função `unsafe`"
 msgstr "A function `unsafe`"
 
 #: src/ch30-baixo-nivel.md
-msgid "Os arquivos C do projeto são listados no `grizzly.toml`, e compilados junto:"
-msgstr "The project's C files are listed in `grizzly.toml`, and compiled together:"
-
-#: src/ch30-baixo-nivel.md
-msgid ""
-"```toml\n"
-"[build]\n"
-"c_sources = [\"vendor/crc.c\"]\n"
-"```"
-msgstr ""
-"```toml\n"
-"[build]\n"
-"c_sources = [\"vendor/crc.c\"]\n"
-"```"
-
-#: src/ch30-baixo-nivel.md
 msgid "Sendo chamado por C"
 msgstr "Being called by C"
 
@@ -10773,14 +10749,6 @@ msgstr "The opposite way uses an attribute. `@export` gives a function the name 
 #: src/ch30-baixo-nivel.md
 msgid "\"grz_checksum\""
 msgstr "\"grz_checksum\""
-
-#: src/ch30-baixo-nivel.md
-msgid "`grizzly build --lib` gera a biblioteca e o cabeçalho com as declarações exportadas. É assim que Grizzly entra num projeto C que já existe: um módulo de cada vez, a começar pelo que mais dá defeito."
-msgstr "`grizzly build --lib` generates the library and header with the exported declarations. This is how Grizzly enters into a C project that already exists: one module at a time, starting with the one that fails the most."
-
-#: src/ch30-baixo-nivel.md
-msgid "Uma função exportada só pode usar nos parâmetros tipos que o C entende. Slices, opcionais de structs e erros não atravessam a fronteira, e o compilador avisa."
-msgstr "An exported function can only use types that C understands in its parameters. Slices, optional structs and errors do not cross the boundary, and the compiler warns."
 
 #: src/ch30-baixo-nivel.md
 msgid "`unsafe` vai antes de uma expressão e é a sua assinatura para um fato que o compilador não pode conferir. Ele permite chamar funções `unsafe`, seguir ponteiros crus e chamar C, e não desliga nenhuma conferência."
@@ -10796,7 +10764,7 @@ msgstr "`Ptr<T>` is the raw, library pointer. It is never null, and only reading
 
 #: src/ch30-baixo-nivel.md
 msgid "`Critical<T>` protege dados divididos com um tratador."
-msgstr "`Critical<T>` protects data split with a handler."
+msgstr "`Critical<T>` protects data shared with a handler."
 
 #: src/ch30-baixo-nivel.md
 msgid "O Capítulo 31 volta à prática: um mesmo programa que roda no computador e no microcontrolador, com as partes que mudam de um para o outro escolhidas na compilação."
@@ -11755,20 +11723,12 @@ msgid "O ponteiro e o parâmetro `len` formam um buffer"
 msgstr "The pointer and parameter `len` form a buffer"
 
 #: src/ch30-baixo-nivel.md
-msgid "Um slice, no lugar dos dois"
-msgstr "One slice, instead of both"
-
-#: src/ch30-baixo-nivel.md
 msgid "`not_null`"
 msgstr "`not_null`"
 
 #: src/ch30-baixo-nivel.md
 msgid "O ponteiro nunca é nulo"
 msgstr "The pointer is never null"
-
-#: src/ch30-baixo-nivel.md
-msgid "`Ptr<T>`, sem o opcional"
-msgstr "`Ptr<T>`, without the optional"
 
 #: src/ch30-baixo-nivel.md
 msgid "`text`"
@@ -11799,16 +11759,8 @@ msgid "Não há `unsafe` na chamada. A afirmação mudou de lugar: cada linha do
 msgstr "There is no `unsafe` in the call. The statement has changed place: each line of the description file is your signature, with the same value as a `unsafe`, and appears in `grizzly check --unsafe`. The difference is that it is done once per function, not once per call, and whoever uses the library cannot pass the wrong size or forget to release it."
 
 #: src/ch30-baixo-nivel.md
-msgid "Uma função sem descrição continua disponível, como função `unsafe`."
-msgstr "A function without description is still available, such as function `unsafe`."
-
-#: src/ch30-baixo-nivel.md
 msgid "Vale saber o limite. A descrição torna segura a fronteira, e não o interior. Um defeito dentro da biblioteca C continua sendo um defeito de C. As conferências de Grizzly dependem de informações que o código C não tem, sobre donos, tamanhos e tempos de vida, e por isso nenhuma ferramenta transforma sozinha uma biblioteca C em código conferido. O que os testes oferecem é rodar o C com os detectores de erro de memória ligados, como no Capítulo 20."
 msgstr "It's worth knowing the limit. The description makes the border, not the interior, safe. A defect within the C library remains a C defect. Grizzly conferences depend on information that the C code does not have, about owners, sizes and lifetimes, and therefore no tool alone transforms a C library into checked code. What the tests offer is to run C with the memory error detectors turned on, as in Chapter 20."
-
-#: src/ch30-baixo-nivel.md
-msgid "`import c \"arquivo.h\"` lê um cabeçalho C, e as funções dele são `unsafe`. Um arquivo `.bind.toml` descreve o que o cabeçalho não diz, e o compilador gera funções seguras. `@export` oferece uma função ao C."
-msgstr "`import c \"arquivo.h\"` reads a C header, and its functions are `unsafe`. A `.bind.toml` file describes what the header doesn't say, and the compiler generates safe functions. `@export` offers a function to C."
 
 #: src/ch32-compilacao.md
 msgid "Olhando para dentro de um tipo"
@@ -12365,10 +12317,6 @@ msgid "Acrescenta a pasta `.devcontainer`, com um ambiente Linux pronto"
 msgstr "Adds the `.devcontainer` folder, with a ready Linux environment"
 
 #: src/ch34-comando.md
-msgid "Confere o programa e para. É o comando mais rápido, porque não chama o compilador C, e o que você mais vai rodar."
-msgstr "Check the program and stop. It's the fastest command, because it doesn't call the C compiler, and the one you'll run the most."
-
-#: src/ch34-comando.md
 msgid "`--all-targets`"
 msgstr "`--all-targets`"
 
@@ -12407,10 +12355,6 @@ msgstr "Compiles the package. The result goes to the `build` folder, in the root
 #: src/ch34-comando.md
 msgid "`--stacks`"
 msgstr "`--stacks`"
-
-#: src/ch34-comando.md
-msgid "Gera uma biblioteca e um cabeçalho C com as funções marcadas com `@export`"
-msgstr "Generates a library and a C header with functions marked with `@export`"
 
 #: src/ch34-comando.md
 msgid "O compilador guarda um resumo da interface pública de cada módulo. Uma mudança dentro de uma função recompila só o módulo dela, e os módulos são compilados ao mesmo tempo, um por núcleo do processador."
@@ -12512,7 +12456,7 @@ msgstr "With the name of a subcommand, shows its options. With an error code, it
 msgid "`[package]`"
 msgstr "`[package]`"
 
-#: src/ch26-concorrencia.md src/ch34-comando.md
+#: src/ch26-concorrencia.md src/ch30-baixo-nivel.md src/ch34-comando.md
 msgid "Campo"
 msgstr "Field"
 
@@ -12588,7 +12532,7 @@ msgstr "`targets`"
 msgid "A lista de alvos. O primeiro é o padrão"
 msgstr "The list of targets. The first is the default"
 
-#: src/ch34-comando.md
+#: src/ch30-baixo-nivel.md src/ch34-comando.md
 msgid "`c_sources`"
 msgstr "`c_sources`"
 
@@ -12640,7 +12584,7 @@ msgstr "`[options]`"
 msgid "Os outros arquivos"
 msgstr "The other files"
 
-#: src/ch34-comando.md
+#: src/ch30-baixo-nivel.md src/ch34-comando.md
 msgid "Arquivo"
 msgstr "File"
 
@@ -13805,10 +13749,6 @@ msgid "`E0305`"
 msgstr "`E0305`"
 
 #: src/ap-c-erros.md
-msgid "31"
-msgstr "31"
-
-#: src/ap-c-erros.md
 msgid "E04: posições conhecidas na compilação"
 msgstr "E04: known positions in the compilation"
 
@@ -14143,10 +14083,6 @@ msgstr "`@export(\"nome\")`"
 #: src/ap-d-atributos.md
 msgid "Numa função"
 msgstr "In a function"
-
-#: src/ap-d-atributos.md
-msgid "Oferece a função ao C, com aquele nome"
-msgstr "Offers the function to C, with that name"
 
 #: src/ap-d-atributos.md
 msgid "`@pure`"
@@ -16009,10 +15945,6 @@ msgid "`memory.ld`"
 msgstr "`memory.ld`"
 
 #: src/ch30-baixo-nivel.md
-msgid "O mapa de memória do chip: onde fica o código, e onde ficam os dados"
-msgstr "The chip's memory map: where the code is, and where the data is"
-
-#: src/ch30-baixo-nivel.md
 msgid "O programa que `grizzly run` chama para gravar na placa ou para emular"
 msgstr "The program that `grizzly run` calls to write to the board or to emulate"
 
@@ -16033,42 +15965,6 @@ msgid "É por isso que `workers.interrupt` não aceita uma interrupção que o c
 msgstr "This is why `workers.interrupt` does not accept an interrupt that the chip does not have: it is not in the enum."
 
 #: src/ch30-baixo-nivel.md
-msgid "Falta o contrato com a biblioteca padrão. As tarefas, o tempo e as esperas são os mesmos em todo alvo, e para isso a biblioteca pede três coisas ao pacote, pela interface `hardware.Chip`:"
-msgstr "The contract with the standard library is missing. The tasks, time and waits are the same in every target, and for this the library asks the package for three things, through the `hardware.Chip` interface:"
-
-#: src/ch30-baixo-nivel.md
-msgid "O que a biblioteca faz com ela"
-msgstr "What does the library do with it?"
-
-#: src/ch30-baixo-nivel.md
-msgid "Trocar de uma tarefa para outra"
-msgstr "Switch from one task to another"
-
-#: src/ch30-baixo-nivel.md
-msgid "O escalonador a chama a cada troca. São poucas instruções do processador, escritas em assembly"
-msgstr "The scheduler calls it at each exchange. There are few processor instructions, written in assembly"
-
-#: src/ch30-baixo-nivel.md
-msgid "Dizer quanto tempo passou"
-msgstr "Tell how much time has passed"
-
-#: src/ch30-baixo-nivel.md
-msgid "`task.sleep`, `time.now` e os limites de espera contam com ela"
-msgstr "`task.sleep`, `time.now` and wait limits count on it"
-
-#: src/ch30-baixo-nivel.md
-msgid "Esperar por uma interrupção"
-msgstr "Wait for an interruption"
-
-#: src/ch30-baixo-nivel.md
-msgid "É a função de espera da seção das interrupções, chamada quando ninguém tem o que fazer"
-msgstr "It is the waiting function of the interruptions section, called when no one has anything to do"
-
-#: src/ch30-baixo-nivel.md
-msgid "Com essas três, tudo o que este livro mostrou sobre tarefas, canais e travas funciona no chip novo, sem mudar a biblioteca. Como Grizzly gera C, o único requisito do chip é ter um compilador C."
-msgstr "With these three, everything that this book showed about tasks, channels and locks works on the new chip, without changing the library. Since Grizzly generates C, the chip's only requirement is to have a C compiler."
-
-#: src/ch30-baixo-nivel.md
 msgid "`@as` e `@bits` descrevem campos de bits com posição fixa. Cada campo tem a faixa da sua largura, e por isso não há tipos como `u3`. `@packed`, `@align` e `@at` controlam o formato de uma struct, e `T.size` e `T.align` o informam."
 msgstr "`@as` and `@bits` describe bit fields with fixed position. Each field has its own width range, which is why there are no types like `u3`. `@packed`, `@align` and `@at` control the format of a struct, and `T.size` and `T.align` tell it."
 
@@ -16079,10 +15975,6 @@ msgstr "An interrupt handler is a value with `task.Handler`, handed to a group. 
 #: src/ch30-baixo-nivel.md
 msgid "`hardware.Loan` empresta um buffer ao chip. Enquanto o empréstimo existe o buffer não pode ser usado, e ele precisa terminar em `wait` ou `cancel`."
 msgstr "`hardware.Loan` lends a buffer to the chip. While the loan exists the buffer cannot be used, and it must end in `wait` or `cancel`."
-
-#: src/ch30-baixo-nivel.md
-msgid "Um pacote de alvo traz a partida, o mapa de memória, as interrupções e os periféricos de um chip, e cumpre a interface `hardware.Chip`."
-msgstr "A target packet carries the starter, memory map, interrupts, and peripherals of a chip, and fulfills the `hardware.Chip` interface."
 
 #: src/ap-c-erros.md
 msgid "`E0804`"
@@ -16291,10 +16183,6 @@ msgstr "Delete the old C file, and repeat with the next module"
 #: src/ap-f-vindo-do-c.md
 msgid "Para o que o módulo novo precisa chamar em C, use `import c` com o cabeçalho que já existe. Um arquivo `.bind.toml` descreve uma vez o que o cabeçalho não diz, e as chamadas ficam sem `unsafe`."
 msgstr "For what the new module needs to call in C, use `import c` with the header that already exists. A file `.bind.toml` describes once what the header doesn't say, and calls are left without `unsafe`."
-
-#: src/ap-f-vindo-do-c.md
-msgid "Se o projeto precisa continuar compilando sem o comando `grizzly`, o caminho inverso também existe: `grizzly build --lib` gera uma biblioteca e um cabeçalho, que entram no Makefile como qualquer outra."
-msgstr "If the project needs to continue compiling without the `grizzly` command, the reverse path also exists: `grizzly build --lib` generates a library and a header, which enter the Makefile like any other."
 
 #: src/ap-f-vindo-do-c.md
 msgid "A ordem que costuma funcionar é de fora para dentro: primeiro o que recebe dados de fora, como analisadores e protocolos, que é onde um buffer estourado vira uma falha de segurança. Por último os drivers, que têm mais `unsafe` e ganham menos."
@@ -17033,10 +16921,6 @@ msgstr ""
 "link_script = \"memory.ld\"\n"
 "run = \"tools/flash\"\n"
 "```"
-
-#: src/ch30-baixo-nivel.md
-msgid "A partida: prepara a memória, desliga os cães de guarda que o chip liga sozinho e chama o programa. É C ou assembly, porque roda antes de existir pilha"
-msgstr "The start: prepares the memory, turns off the watchdogs that the chip turns on by itself and calls the program. It is C or assembly, because it runs before there is a stack"
 
 #: src/ch30-baixo-nivel.md
 msgid "`uart.grz` e os outros"
@@ -22307,10 +22191,6 @@ msgid "Com o nome de um chip, baixa o que falta para compilar para ele, com os m
 msgstr "With the name of a chip, downloads what is missing to compile for it, with the same care: a Clang that knows the chip, when the one of the installation does not, and the emulator of the ESP32-S3. The emulator of the Uno is the common QEMU, which comes from your system's package installer, and the message says how to get it. `grizzly build` and `grizzly run` also offer the download, when there is someone at the terminal to answer."
 
 #: src/ap-c-erros.md
-msgid "Um módulo, ou uma parte dele, que não existe para o alvo"
-msgstr "A module, or a part of it, that does not exist for the target"
-
-#: src/ap-c-erros.md
 msgid "Uma operação insegura sem a marca `unsafe`, uma marca sem nada a marcar, ou um pacote que não declara as que tem"
 msgstr "An unsafe operation without the `unsafe` mark, a mark with nothing to mark, or a package that does not declare the ones it has"
 
@@ -22643,16 +22523,8 @@ msgid "O limite de passos para calcular cada constante. O padrão é 10 milhões
 msgstr "The limit of steps to compute each constant. The default is 10 million"
 
 #: src/ch34-comando.md
-msgid "Sem `target` nem `targets`, o alvo é `host`, o computador em que o comando roda. Os dois juntos, uma lista vazia ou um alvo repetido são erros. `--target` aceita só um alvo do pacote."
-msgstr "With neither `target` nor `targets`, the target is `host`, the computer on which the command runs. Both together, an empty list or a repeated target are errors. `--target` accepts only a target of the package."
-
-#: src/ch34-comando.md
 msgid "As opções do próprio pacote, cada uma com o valor padrão, que também define o tipo. Os tipos aceitos são `bool`, inteiro e texto. Dois valores diferentes para a mesma dependência são um erro, a não ser que o próprio programa dê o seu."
 msgstr "The options of the package itself, each with its default value, which also defines the type. The accepted types are `bool`, integer and text. Two different values for the same dependency are an error, unless the program itself gives its own."
-
-#: src/ap-c-erros.md
-msgid "Um atributo fora do lugar, dois campos com o mesmo nome em `@named`, ou um teste com parâmetros ou resultado que um teste não tem"
-msgstr "A misplaced attribute, two fields with the same name in `@named`, or a test with parameters or a result that a test does not have"
 
 #: src/ap-c-erros.md
 msgid "Uma constante cuja conta termina em trap, ou passa do limite de passos"
@@ -23195,10 +23067,6 @@ msgid "O chip do Arduino Uno só tem o resistor que liga o pino ao nível alto, 
 msgstr "The chip of the Arduino Uno only has the resistor that ties the pin to the high level, and in its package `Pull.Down` does not exist."
 
 #: src/ch30-baixo-nivel.md
-msgid "Um chip com mais de um processador, como o ESP32-S3, que tem dois, pede uma quarta função: a que acorda os outros processadores. Sem ela, o programa roda num só, e os demais ficam parados. Com ela, as tarefas de um grupo se dividem entre todos, e as regras do Capítulo 26 já valiam para esse caso. O pacote `esp32s3` que vem com o Grizzly ainda não a tem."
-msgstr "A chip with more than one processor, like the ESP32-S3, which has two, asks for a fourth function: the one that wakes the other processors. Without it, the program runs on a single one, and the others stay stopped. With it, the tasks of a group are divided among all of them, and the rules of Chapter 26 already covered this case. The package `esp32s3` that comes with Grizzly does not have it yet."
-
-#: src/ch30-baixo-nivel.md
 msgid "O trap para o chip e guarda só um número na memória. No emulador, o `grizzly run` lê o número e mostra o tipo, o arquivo e a linha. A função `on_trap` recebe o tipo e esse número"
 msgstr "The trap stops the chip and keeps only a number in memory. In the emulator, `grizzly run` reads the number and shows the type, the file and the line. The function `on_trap` receives the type and this number"
 
@@ -23273,14 +23141,6 @@ msgid "Campos de registrador ou de bits que se sobrepõem, ou fora do alinhament
 msgstr "Fields of a register or of bits that overlap, or out of alignment, and a reference to one of them that cannot exist"
 
 #: src/ap-c-erros.md
-msgid "Uma espera dentro de um tratador de interrupção, de um `Critical` ou da `on_trap`"
-msgstr "A wait inside an interrupt handler, a `Critical` or `on_trap`"
-
-#: src/ap-c-erros.md
-msgid "Uma chamada que não cumpre o contrato da função, ou um segundo tratador para a mesma interrupção"
-msgstr "A call that does not fulfill the contract of the function, or a second handler for the same interrupt"
-
-#: src/ap-c-erros.md
 msgid "Um `assert` falso. A mensagem começa com `assert failed`, e não com `trap`"
 msgstr "A false `assert`. The message starts with `assert failed`, and not with `trap`"
 
@@ -23299,3 +23159,495 @@ msgstr "`input`"
 #: src/ap-c-erros.md
 msgid "A entrada que acabou antes da resposta de um `io.ask`"
 msgstr "The input that ended before the answer to an `io.ask`"
+
+#: src/ch30-baixo-nivel.md
+msgid "`Ptr.to(&place)`"
+msgstr "`Ptr.to(&place)`"
+
+#: src/ch30-baixo-nivel.md
+msgid "O mesmo, só para ler: um `Ptr<const T>`"
+msgstr "The same, only for reading: a `Ptr<const T>`"
+
+#: src/ch30-baixo-nivel.md
+msgid "`p.cast<U>()`"
+msgstr "`p.cast<U>()`"
+
+#: src/ch30-baixo-nivel.md
+msgid "O mesmo endereço, como um `Ptr<U>`"
+msgstr "The same address, as a `Ptr<U>`"
+
+#: src/ch30-baixo-nivel.md
+msgid "O `&` diz o mesmo que numa chamada: quem o recebe pode alterar o lugar. Um `Ptr<const T>` não tem `write`, e um `Ptr<T>` serve onde se pede um `Ptr<const T>`."
+msgstr "The `&` says the same as in a call: whoever receives it may change the place. A `Ptr<const T>` has no `write`, and a `Ptr<T>` serves where a `Ptr<const T>` is asked for."
+
+#: src/ch30-baixo-nivel.md
+msgid "Um ponteiro não é um empréstimo. O compilador deixa de acompanhar o lugar a partir dali, e cabe a quem escreve `unsafe` saber que a variável ainda existe, que o endereço está dentro dela e que ninguém mais a altera ao mesmo tempo. `first.offset(3)` é uma conta como as outras, e o que não pode é ler o que está lá."
+msgstr "A pointer is not a loan. From there on the compiler no longer follows the place, and it is up to whoever writes `unsafe` to know that the variable still exists, that the address is inside it and that nobody else changes it at the same time. `first.offset(3)` is a calculation like any other; what you may not do is read what is there."
+
+#: src/ch30-baixo-nivel.md
+msgid "Um `Ptr<T>` nunca é nulo. Um ponteiro que pode faltar é um `Ptr<T>?`, e o compilador exige a conferência antes do uso, como para qualquer opcional. O ponteiro nulo do C chega a Grizzly como `none`, e o `Ptr<T>?` ocupa o mesmo que um endereço. `Ptr.at(0)` é um trap `contract`, e um `offset` que passa do último endereço é um trap `overflow`."
+msgstr "A `Ptr<T>` is never null. A pointer that may be missing is a `Ptr<T>?`, and the compiler requires the check before the use, as for any optional. The null pointer of C reaches Grizzly as `none`, and a `Ptr<T>?` takes the same room as an address. `Ptr.at(0)` is a `contract` trap, and an `offset` that goes past the last address is an `overflow` trap."
+
+#: src/ch30-baixo-nivel.md
+msgid "A partida: prepara a memória, desliga os cães de guarda que o chip liga sozinho e chama o programa, que para ela é a função `grz_board_main`. É C ou assembly, porque roda antes de existir pilha"
+msgstr "The start: it prepares the memory, turns off the watchdogs that the chip turns on by itself and calls the program, which for it is the function `grz_board_main`. It is C or assembly, because it runs before there is a stack"
+
+#: src/ch30-baixo-nivel.md
+msgid "O mapa de memória do chip: onde fica o código, e onde ficam os dados. Ele define dois símbolos, `grz_stack_low` e `grz_stack_top`, entre os quais fica a pilha da `main`"
+msgstr "The memory map of the chip: where the code goes, and where the data goes. It defines two symbols, `grz_stack_low` and `grz_stack_top`, between which is the stack of `main`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Os campos `arch`, `cpu`, `os`, `pointer_bits` e `link_script` são obrigatórios, e `os` vale sempre `\"none\"`. Os valores de `arch` são os nomes de `target.Arch` em letras minúsculas: `arm32`, `arm64`, `riscv32`, `riscv64`, `x64` e `xtensa`. O `avr` do Arduino Uno fica de fora, porque um chip com endereços de 16 bits precisa de mais do que um pacote descreve. Um pacote sem `run` compila, e o `grizzly run` avisa que não sabe onde rodar."
+msgstr "The fields `arch`, `cpu`, `os`, `pointer_bits` and `link_script` are required, and `os` is always `\"none\"`. The values of `arch` are the names of `target.Arch` in lowercase: `arm32`, `arm64`, `riscv32`, `riscv64`, `x64` and `xtensa`. The `avr` of the Arduino Uno is left out, because a chip with 16-bit addresses needs more than a package describes. A package without `run` builds, and `grizzly run` says that it does not know where to run it."
+
+#: src/ch30-baixo-nivel.md
+msgid "Falta o contrato com a biblioteca padrão. As tarefas, o tempo e as esperas são os mesmos em todo alvo, e para isso a biblioteca pede algumas funções ao pacote. O `lib.grz` declara uma struct de nome `Chip`, com as interfaces de `std.hardware` que o pacote cumpre:"
+msgstr "What is missing is the contract with the standard library. Tasks, time and waits are the same on every target, and for that the library asks the package for a few functions. `lib.grz` declares a struct named `Chip`, with the interfaces of `std.hardware` that the package fulfils:"
+
+#: src/ch30-baixo-nivel.md
+msgid "Quem precisa dela"
+msgstr "Who needs it"
+
+#: src/ch30-baixo-nivel.md
+msgid "As funções"
+msgstr "The functions"
+
+#: src/ch30-baixo-nivel.md
+msgid "`hardware.Chip`"
+msgstr "`hardware.Chip`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Todo programa"
+msgstr "Every program"
+
+#: src/ch30-baixo-nivel.md
+msgid "`write` escreve os bytes de uma mensagem, e `end` encerra o programa, ou para o chip"
+msgstr "`write` writes the bytes of a message, and `end` ends the program, or stops the chip"
+
+#: src/ch30-baixo-nivel.md
+msgid "`hardware.Scheduler`"
+msgstr "`hardware.Scheduler`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Um programa com tempo ou tarefas"
+msgstr "A program with time or tasks"
+
+#: src/ch30-baixo-nivel.md
+msgid "`now` diz quanto tempo passou, `alarm` marca a próxima interrupção do relógio e `rest` espera por uma interrupção. `stack` prepara a pilha de uma tarefa nova, e `turn` pede a troca da tarefa que está rodando"
+msgstr "`now` says how much time has passed, `alarm` sets the next interrupt of the clock and `rest` waits for an interrupt. `stack` prepares the stack of a new task, and `turn` asks for the running task to be changed"
+
+#: src/ch30-baixo-nivel.md
+msgid "`hardware.Interrupts`"
+msgstr "`hardware.Interrupts`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Um programa com tratadores"
+msgstr "A program with handlers"
+
+#: src/ch30-baixo-nivel.md
+msgid "`listen` liga uma interrupção do chip, e `mute` a desliga"
+msgstr "`listen` turns on an interrupt of the chip, and `mute` turns it off"
+
+#: src/ch30-baixo-nivel.md
+msgid "Estas são as funções das outras duas, como `std.hardware` as declara:"
+msgstr "These are the functions of the other two, as `std.hardware` declares them:"
+
+#: src/ch30-baixo-nivel.md
+msgid "O instante de `now` e de `alarm` é em nanossegundos, contados de um momento qualquer. `stack` recebe a memória da pilha nova e o endereço da função em que a tarefa começa, e devolve o endereço do topo, depois de escrever ali o que a volta de uma interrupção espera encontrar."
+msgstr "The instant of `now` and of `alarm` is in nanoseconds, counted from any moment. `stack` receives the memory of the new stack and the address of the function where the task begins, and returns the address of the top, after writing there what the return of an interrupt expects to find."
+
+#: src/ch30-baixo-nivel.md
+msgid "A biblioteca guarda um valor de `Chip`, que começa com todos os campos em zero, e chama essas funções com as interrupções desligadas. Nenhuma delas pode esperar: `task.sleep` ou `receive` dentro de `Chip` é o erro `E0803`."
+msgstr "The library keeps one value of `Chip`, which starts with every field at zero, and calls these functions with the interrupts off. None of them may wait: `task.sleep` or `receive` inside `Chip` is the error `E0803`."
+
+#: src/ch30-baixo-nivel.md
+msgid "Um pacote pode começar só com a primeira. Um programa que usa tarefas num chip cujo pacote não tem `hardware.Scheduler` é o erro `E0305`, com o nome do que falta."
+msgstr "A package can start with only the first one. A program that uses tasks on a chip whose package has no `hardware.Scheduler` is the error `E0305`, with the name of what is missing."
+
+#: src/ch30-baixo-nivel.md
+msgid "A troca de tarefas em si são poucas instruções do processador, que o `start.c` escreve em assembly. Cada interrupção chega a ele, que guarda os registradores na pilha de quem foi interrompido e chama a função `grz_interrupt`, da biblioteca, com o número da interrupção e o endereço dessa pilha. Ela roda o tratador e devolve a pilha com que o processador deve continuar, que pode ser a de outra tarefa."
+msgstr "The change of task itself is a few instructions of the processor, which `start.c` writes in assembly. Each interrupt comes to it: it keeps the registers on the stack of whoever was interrupted and calls the function `grz_interrupt`, of the library, with the number of the interrupt and the address of that stack. The function runs the handler and returns the stack the processor should continue with, which may be the one of another task."
+
+#: src/ch30-baixo-nivel.md
+msgid "Com isso, tudo o que este livro mostrou sobre tarefas, canais e travas funciona no chip novo, sem mudar a biblioteca. Como Grizzly gera C, o único requisito do chip é ter um compilador C. O Clang que vem com o Grizzly conhece os processadores ARM e RISC-V, além dos do computador."
+msgstr "With this, everything this book has shown about tasks, channels and locks works on the new chip, without changing the library. Since Grizzly generates C, the only requirement of the chip is to have a C compiler. The Clang that comes with Grizzly knows the ARM and RISC-V processors, besides the ones of computers."
+
+#: src/ch30-baixo-nivel.md
+msgid "Falta uma última coisa em alguns chips. Um processador de 32 bits pode não ter a instrução que divide um `u64`, e um sem unidade de ponto flutuante não soma dois `f32`. O compilador C chama então uma função com um nome combinado, como `__aeabi_uldivmod` no ARM, e quem a traz é o pacote, num arquivo de `c_sources`. Só um programa que faz a conta precisa dela, e o `grizzly build` diz o nome da que faltou."
+msgstr "One last thing is missing on some chips. A 32-bit processor may not have the instruction that divides a `u64`, and one without a floating-point unit does not add two `f32`. The C compiler then calls a function with an agreed name, such as `__aeabi_uldivmod` on ARM, and it is the package that brings it, in a file of `c_sources`. Only a program that does the calculation needs it, and `grizzly build` says the name of the one that is missing."
+
+#: src/ch30-baixo-nivel.md
+msgid "O programa que usa o chip declara o pacote como uma dependência, e o nome dela é o alvo:"
+msgstr "The program that uses the chip declares the package as a dependency, and its name is the target:"
+
+#: src/ch30-baixo-nivel.md
+msgid ""
+"```toml\n"
+"[build]\n"
+"target = \"lm3s6965\"\n"
+"\n"
+"[dependencies]\n"
+"lm3s6965 = { path = \"../lm3s6965\" }\n"
+"```"
+msgstr ""
+"```toml\n"
+"[build]\n"
+"target = \"lm3s6965\"\n"
+"\n"
+"[dependencies]\n"
+"lm3s6965 = { path = \"../lm3s6965\" }\n"
+"```"
+
+#: src/ch30-baixo-nivel.md
+msgid "O `grizzly run` chama o programa do campo `run` com o caminho do executável, e mostra o que ele escreve. No Windows, ele procura primeiro um arquivo com o mesmo nome e o fim `.exe`, `.cmd` ou `.bat`, e o mesmo pacote serve nos três sistemas."
+msgstr "`grizzly run` calls the program of the field `run` with the path of the executable, and shows what it writes. On Windows it first looks for a file with the same name and the ending `.exe`, `.cmd` or `.bat`, so the same package serves on the three systems."
+
+#: src/ch30-baixo-nivel.md
+msgid "Um chip com mais de um processador, como o ESP32-S3, que tem dois, por enquanto roda o programa num só, e os demais ficam parados. As regras do Capítulo 26 já valem para o caso em que as tarefas de um grupo se dividem entre todos."
+msgstr "A chip with more than one processor, such as the ESP32-S3, which has two, for now runs the program on only one, and the others stay stopped. The rules of Chapter 26 already hold for the case where the tasks of a group are shared among all of them."
+
+#: src/ch30-baixo-nivel.md
+msgid "O compilador lê o cabeçalho e torna as declarações disponíveis. Não se escreve tradução à mão, que em outras linguagens é uma fonte de enganos por si só. Quem lê é o Clang que vem com o Grizzly, para o alvo da compilação: um `long` tem o tamanho que tem naquele chip ou naquele sistema."
+msgstr "The compiler reads the header and makes the declarations available. Nobody writes a translation by hand, which in other languages is a source of mistakes by itself. The reader is the Clang that comes with Grizzly, for the target of the compilation: a `long` has the size that it has on that chip or on that system."
+
+#: src/ch30-baixo-nivel.md
+msgid "O arquivo é procurado na pasta do módulo, depois nas pastas do campo `c_include`, e por fim onde o compilador C procura os do sistema. Sem a lista de nomes, tudo o que o cabeçalho declara é usado pelo nome do módulo, como `crc.crc32_update`."
+msgstr "The file is looked for in the folder of the module, then in the folders of the field `c_include`, and last where the C compiler looks for the ones of the system. Without the list of names, everything the header declares is used through the name of the module, as in `crc.crc32_update`."
+
+#: src/ch30-baixo-nivel.md
+msgid "Toda chamada é `unsafe`:"
+msgstr "Every call is `unsafe`:"
+
+#: src/ch30-baixo-nivel.md
+msgid "`char`"
+msgstr "`char`"
+
+#: src/ch30-baixo-nivel.md
+msgid "`const T *`"
+msgstr "`const T *`"
+
+#: src/ch30-baixo-nivel.md
+msgid "`Ptr<const T>?`"
+msgstr "`Ptr<const T>?`"
+
+#: src/ch30-baixo-nivel.md
+msgid "`void *`"
+msgstr "`void *`"
+
+#: src/ch30-baixo-nivel.md
+msgid "`Ptr<void>?`"
+msgstr "`Ptr<void>?`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Uma `struct` sem os campos no cabeçalho"
+msgstr "A `struct` whose fields are not in the header"
+
+#: src/ch30-baixo-nivel.md
+msgid "Um tipo que só existe atrás de um ponteiro"
+msgstr "A type that exists only behind a pointer"
+
+#: src/ch30-baixo-nivel.md
+msgid "`union`"
+msgstr "`union`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Um tipo com o tamanho certo, lido com `cast`"
+msgstr "A type with the right size, read with `cast`"
+
+#: src/ch30-baixo-nivel.md
+msgid "`#define MAX 10`"
+msgstr "`#define MAX 10`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Uma constante, quando o valor é um número ou um texto"
+msgstr "A constant, when the value is a number or a text"
+
+#: src/ch30-baixo-nivel.md
+msgid "Uma função com `...`"
+msgstr "A function with `...`"
+
+#: src/ch30-baixo-nivel.md
+msgid "O mesmo, e depois dos parâmetros vêm números, `bool` e ponteiros"
+msgstr "The same, and after the parameters come numbers, `bool` and pointers"
+
+#: src/ch30-baixo-nivel.md
+msgid "Uma variável"
+msgstr "A variable"
+
+#: src/ch30-baixo-nivel.md
+msgid "Um `Ptr` para ela"
+msgstr "A `Ptr` to it"
+
+#: src/ch30-baixo-nivel.md
+msgid "`c.int`, `c.uint`, `c.long` e `c.ulong` são do módulo `std.c`, e cada um é outro nome para o tipo que tem aquele tamanho no alvo. Num computador, `c.int` é o `i32`. No Arduino Uno, é o `i16`. Um nome do C que em Grizzly é uma palavra da linguagem, como `ref`, ganha um traço no fim: `ref_`."
+msgstr "`c.int`, `c.uint`, `c.long` and `c.ulong` are of the module `std.c`, and each is another name for the type that has that size on the target. On a computer, `c.int` is `i32`. On the Arduino Uno, it is `i16`. A name of C that is a word of the language in Grizzly, such as `ref`, gains an underscore at the end: `ref_`."
+
+#: src/ch30-baixo-nivel.md
+msgid "Algumas coisas do C não têm uma forma em Grizzly: campos de bits, `long double`, números complexos e macros com parâmetros. Um cabeçalho que as tem é importado assim mesmo, e o erro `E0805` só aparece se o programa usa uma delas. Para essas, escreva uma função em C que faça o serviço, e chame a função."
+msgstr "Some things of C have no form in Grizzly: bit fields, `long double`, complex numbers and macros with parameters. A header that has them is imported all the same, and the error `E0805` only appears if the program uses one of them. For those, write a function in C that does the job, and call the function."
+
+#: src/ch30-baixo-nivel.md
+msgid "Os arquivos do projeto"
+msgstr "The files of the project"
+
+#: src/ch30-baixo-nivel.md
+msgid "Os arquivos C do pacote são listados no `grizzly.toml`, e compilados junto:"
+msgstr "The C files of the package are listed in `grizzly.toml`, and compiled with it:"
+
+#: src/ch30-baixo-nivel.md
+msgid ""
+"```toml\n"
+"[build]\n"
+"c_sources = [\"vendor/crc.c\"]\n"
+"c_include = [\"vendor\"]\n"
+"c_flags = [\"-DCRC_SMALL\"]\n"
+"libraries = [\"m\"]\n"
+"```"
+msgstr ""
+"```toml\n"
+"[build]\n"
+"c_sources = [\"vendor/crc.c\"]\n"
+"c_include = [\"vendor\"]\n"
+"c_flags = [\"-DCRC_SMALL\"]\n"
+"libraries = [\"m\"]\n"
+"```"
+
+#: src/ch30-baixo-nivel.md
+msgid "Os arquivos C que são compilados com o pacote"
+msgstr "The C files that are compiled with the package"
+
+#: src/ch30-baixo-nivel.md src/ch34-comando.md
+msgid "`c_include`"
+msgstr "`c_include`"
+
+#: src/ch30-baixo-nivel.md
+msgid "As pastas onde os cabeçalhos são procurados"
+msgstr "The folders where the headers are looked for"
+
+#: src/ch30-baixo-nivel.md src/ch34-comando.md
+msgid "`c_flags`"
+msgstr "`c_flags`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Opções para o compilador C, só para estes arquivos e cabeçalhos"
+msgstr "Options for the C compiler, only for these files and headers"
+
+#: src/ch30-baixo-nivel.md src/ch34-comando.md
+msgid "`libraries`"
+msgstr "`libraries`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Bibliotecas do sistema, pelo nome: `m` para a `libm`"
+msgstr "Libraries of the system, by name: `m` for `libm`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Uma dependência compila o próprio C com as próprias opções, e por isso duas delas não atrapalham uma à outra. Os arquivos ficam dentro do pacote, e `c_flags` só aceita opções que definem nomes, ligam avisos, otimizam ou escolhem o processador. Qualquer outra é o erro `E0306`, porque há opções que fazem o compilador C rodar um programa, e baixar uma dependência não pode dar a ela esse poder."
+msgstr "A dependency compiles its own C with its own options, so two of them do not get in each other's way. The files stay inside the package, and `c_flags` accepts only options that define names, turn on warnings, optimize or choose the processor. Any other is the error `E0306`, because there are options that make the C compiler run a program, and downloading a dependency cannot give it that power."
+
+#: src/ch30-baixo-nivel.md
+msgid "Se a função está no cabeçalho e em nenhum arquivo, o erro diz qual nome falta, em qual `import` ele está, e lembra dos dois campos que resolvem: `c_sources` e `libraries`."
+msgstr "If the function is in the header and in no file, the error says which name is missing, in which `import` it is, and reminds you of the two fields that solve it: `c_sources` and `libraries`."
+
+#: src/ch30-baixo-nivel.md
+msgid "Um slice no lugar dos dois, `const T[]` se o C tem `const`"
+msgstr "A slice in place of the two, `const T[]` if the C has `const`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Num parâmetro, `ref T` ou `const ref T`. No resultado, `Ptr<T>`, sem o opcional"
+msgstr "In a parameter, `ref T` or `const ref T`. In the result, `Ptr<T>`, without the optional"
+
+#: src/ch30-baixo-nivel.md
+msgid "O que uma descrição afirma é conferido quando dá para conferir. Um tamanho que não cabe no tipo de `len` é um trap `convert`. Um nulo que chega onde o arquivo disse `not_null`, ou um `text` que não é UTF-8 válido, é um trap `contract`. Um texto que o programa entrega ao C ganha uma cópia com o zero no fim, que existe durante a chamada, e um texto devolvido pelo C precisa existir até o fim do programa."
+msgstr "What a description states is checked when it can be. A size that does not fit in the type of `len` is a `convert` trap. A null that arrives where the file said `not_null`, or a `text` that is not valid UTF-8, is a `contract` trap. A text that the program gives to C gains a copy with the zero at the end, which exists during the call, and a text returned by C has to exist until the end of the program."
+
+#: src/ch30-baixo-nivel.md
+msgid "O recurso de um `owned` tem o nome do tipo do C com `_owned` no fim. Se `crc_open` devolve um `crc_state *`, o programa recebe um `crc_state_owned?`, opcional porque o arquivo não disse `not_null`. As outras funções que pedem um `crc_state *`, com `not_null`, recebem o recurso por referência, e assim ninguém usa um valor que já foi liberado."
+msgstr "The resource of an `owned` has the name of the C type with `_owned` at the end. If `crc_open` returns a `crc_state *`, the program receives a `crc_state_owned?`, optional because the file did not say `not_null`. The other functions that ask for a `crc_state *`, with `not_null`, receive the resource by reference, and so nobody uses a value that has already been freed."
+
+#: src/ch30-baixo-nivel.md
+msgid "Uma função sem descrição continua disponível, como função `unsafe`, e também uma em que sobrou um ponteiro sem descrição. Uma descrição de uma função ou de um parâmetro que o cabeçalho não tem é o erro `E0306`, na linha dela. É o que avisa quando uma versão nova da biblioteca mudou a função."
+msgstr "A function without a description is still available, as an `unsafe` function, and so is one where some pointer was left without a description. A description of a function or of a parameter that the header does not have is the error `E0306`, on its line. It is what warns you when a new version of the library has changed the function."
+
+#: src/ch30-baixo-nivel.md
+msgid "O nome precisa ser um nome válido em C, e um só no programa inteiro."
+msgstr "The name has to be a valid name in C, and used only once in the whole program."
+
+#: src/ch30-baixo-nivel.md
+msgid "Uma função exportada só usa, nos parâmetros e no resultado, o que o C entende: números, `bool`, `Ptr<T>`, `Ptr<T>?` e structs feitas deles. Slices, opcionais de structs e erros não atravessam a fronteira, e o compilador avisa:"
+msgstr "An exported function uses, in its parameters and in its result, only what C understands: numbers, `bool`, `Ptr<T>`, `Ptr<T>?` and structs made of them. Slices, optional structs and errors do not cross the border, and the compiler says so:"
+
+#: src/ch30-baixo-nivel.md
+msgid "Um nulo que o C entrega a um parâmetro `Ptr<T>` é um trap `contract`. Se o nulo é um valor esperado, o parâmetro é um `Ptr<T>?`."
+msgstr "A null that C gives to a parameter `Ptr<T>` is a `contract` trap. If a null is an expected value, the parameter is a `Ptr<T>?`."
+
+#: src/ch30-baixo-nivel.md
+msgid "O nome de uma função exportada também serve onde uma função C pede um ponteiro para função. É o caso de `qsort`, que chama de volta quem sabe comparar:"
+msgstr "The name of an exported function also serves where a C function asks for a pointer to a function. It is the case of `qsort`, which calls back whoever knows how to compare:"
+
+#: src/ch30-baixo-nivel.md
+msgid "\"stdlib.h\""
+msgstr "\"stdlib.h\""
+
+#: src/ch30-baixo-nivel.md
+msgid "\"{} {} {} {}\""
+msgstr "\"{} {} {} {}\""
+
+#: src/ch30-baixo-nivel.md
+msgid "\"by_value\""
+msgstr "\"by_value\""
+
+#: src/ch30-baixo-nivel.md
+msgid "A `by_value` tem os tipos que o C usa na chamada. Dar outra função é o erro `E0201`, e dar uma que não é exportada, ou uma closure, é o `E0805`."
+msgstr "`by_value` has the types that C uses in the call. Giving another function is the error `E0201`, and giving one that is not exported, or a closure, is `E0805`."
+
+#: src/ch30-baixo-nivel.md
+msgid "O C está no meio da própria chamada enquanto a função exportada roda, e isso traz três regras. Ela não pode esperar por uma tarefa, um canal ou um tempo, como a `on_trap` do Capítulo 12: é o erro `E0803`. E um trap dentro dela encerra o programa inteiro, mesmo numa tarefa de um grupo de `task.supervised`, porque não há como tirar o C do meio do que ele fazia. A terceira é sobre threads: algumas bibliotecas em C criam as suas, e chamam de volta a partir delas. O que o seu programa guarda não é protegido contra uma thread que ele não conhece, e por isso essa chamada é um trap `contract`."
+msgstr "C is in the middle of its own call while the exported function runs, and three rules come from that. It cannot wait for a task, a channel or a time, like the `on_trap` of Chapter 12: it is the error `E0803`. A trap inside it ends the whole program, even in a task of a `task.supervised` group, because there is no way to take C out of the middle of what it was doing. The third is about threads: some C libraries create their own, and call back from them. What your program keeps is not protected from a thread it does not know, and so that call is a `contract` trap."
+
+#: src/ch30-baixo-nivel.md
+msgid "Uma biblioteca para outros programas"
+msgstr "A library for other programs"
+
+#: src/ch30-baixo-nivel.md
+msgid "`grizzly build --lib`, num pacote com `src/lib.grz`, escreve três arquivos na pasta `build`:"
+msgstr "`grizzly build --lib`, in a package with `src/lib.grz`, writes three files in the `build` folder:"
+
+#: src/ch30-baixo-nivel.md
+msgid "Para quem"
+msgstr "For whom"
+
+#: src/ch30-baixo-nivel.md
+msgid "`checksum.h`"
+msgstr "`checksum.h`"
+
+#: src/ch30-baixo-nivel.md
+msgid "O cabeçalho, com as funções exportadas e a documentação de cada uma"
+msgstr "The header, with the exported functions and the documentation of each one"
+
+#: src/ch30-baixo-nivel.md
+msgid "`libchecksum.a`, ou `checksum.lib` no Windows"
+msgstr "`libchecksum.a`, or `checksum.lib` on Windows"
+
+#: src/ch30-baixo-nivel.md
+msgid "Um projeto em C, que a junta ao programa"
+msgstr "A project in C, which joins it to the program"
+
+#: src/ch30-baixo-nivel.md
+msgid "`libchecksum.so`, `.dylib` no macOS ou `checksum.dll` no Windows"
+msgstr "`libchecksum.so`, `.dylib` on macOS or `checksum.dll` on Windows"
+
+#: src/ch30-baixo-nivel.md
+msgid "Python e as outras linguagens, que a abrem enquanto rodam"
+msgstr "Python and the other languages, which open it while they run"
+
+#: src/ch30-baixo-nivel.md
+msgid "É assim que Grizzly entra num projeto C que já existe: um módulo de cada vez, a começar pelo que mais dá defeito. No Makefile, a biblioteca entra como qualquer outra. Em Python, bastam duas linhas:"
+msgstr "This is how Grizzly enters a C project that already exists: one module at a time, starting with the one that gives the most defects. In the Makefile, the library goes in like any other. In Python, two lines are enough:"
+
+#: src/ch30-baixo-nivel.md
+msgid "\"build/libchecksum.so\""
+msgstr "\"build/libchecksum.so\""
+
+#: src/ch30-baixo-nivel.md
+msgid "\"hello\""
+msgstr "\"hello\""
+
+#: src/ch30-baixo-nivel.md
+msgid "Só os nomes exportados são visíveis de fora. Um pacote sem nenhum `@export` não tem o que oferecer, e o comando termina com um erro."
+msgstr "Only the exported names can be seen from outside. A package without any `@export` has nothing to offer, and the command ends with an error."
+
+#: src/ch30-baixo-nivel.md
+msgid "Para um chip, o comando gera o cabeçalho e o `.a`, em `build/esp32s3` ou na pasta com o nome do seu chip. Quem dá a partida no chip é o programa em C, e é ele quem sabe para onde vai uma mensagem. Por isso, ali um trap para o chip em silêncio, a não ser que o programa defina as duas funções que o cabeçalho declara no final: `grz_board_write`, que recebe os bytes da mensagem, e `grz_board_halt`, que decide o que fazer depois dela. No ATmega328P, em que um trap é só um número, existe apenas a segunda."
+msgstr "For a chip, the command generates the header and the `.a`, in `build/esp32s3` or in the folder with the name of your chip. It is the program in C that starts the chip, and it is the one that knows where a message goes. So there a trap stops the chip in silence, unless the program defines the two functions that the header declares at its end: `grz_board_write`, which receives the bytes of the message, and `grz_board_halt`, which decides what to do after it. On the ATmega328P, where a trap is just a number, only the second one exists."
+
+#: src/ch30-baixo-nivel.md
+msgid "Uma biblioteca vive no processo de outro programa, e três regras vêm daí:"
+msgstr "A library lives in the process of another program, and three rules come from that:"
+
+#: src/ch30-baixo-nivel.md
+msgid "**Um trap encerra o processo inteiro**, depois da mensagem, como num programa seu. Continuar com uma conferência que falhou seria pior. A função `on_trap`, em `src/lib.grz`, roda antes. Uma falha que quem chama pode tratar deve ser um valor devolvido, e não um trap."
+msgstr "**A trap ends the whole process**, after the message, as in a program of yours. Going on with a check that failed would be worse. The function `on_trap`, in `src/lib.grz`, runs before. A failure that the caller can handle should be a returned value, and not a trap."
+
+#: src/ch30-baixo-nivel.md
+msgid "**Uma thread de cada vez.** Uma segunda que entra na biblioteca enquanto a primeira está dentro é um trap `contract`. Se o programa em C tem várias threads, a trava fica com ele."
+msgstr "**One thread at a time.** A second one that enters the library while the first is inside is a `contract` trap. If the program in C has several threads, the lock is its own job."
+
+#: src/ch30-baixo-nivel.md
+msgid "**Sem tarefas.** O escalonador do Capítulo 26 pertence à `main`, e uma biblioteca não tem uma. Usar `std.task`, `std.sync` ou `std.time` nela é o erro `E0305`."
+msgstr "**No tasks.** The scheduler of Chapter 26 belongs to `main`, and a library does not have one. Using `std.task`, `std.sync` or `std.time` in it is the error `E0305`."
+
+#: src/ch30-baixo-nivel.md
+msgid "Um pacote de alvo traz a partida, o mapa de memória, as interrupções e os periféricos de um chip, e cumpre as interfaces que a biblioteca pede a um chip, a começar por `hardware.Chip`."
+msgstr "A target package brings the start, the memory map, the interrupts and the peripherals of a chip, and fulfils the interfaces that the library asks of a chip, beginning with `hardware.Chip`."
+
+#: src/ch30-baixo-nivel.md
+msgid "`import c \"arquivo.h\"` lê um cabeçalho C, e as funções dele são `unsafe`. Um arquivo `.bind.toml` descreve o que o cabeçalho não diz, e o compilador gera funções seguras."
+msgstr "`import c \"file.h\"` reads a C header, and its functions are `unsafe`. A `.bind.toml` file describes what the header does not say, and the compiler generates safe functions."
+
+#: src/ch30-baixo-nivel.md
+msgid "`@export` oferece uma função ao C, também como a função que o C chama de volta. `grizzly build --lib` gera a biblioteca e o cabeçalho, para C e para as outras linguagens."
+msgstr "`@export` offers a function to C, also as the function that C calls back. `grizzly build --lib` generates the library and the header, for C and for the other languages."
+
+#: src/ch34-comando.md
+msgid "Confere o programa e para. É o comando mais rápido, porque não chama o compilador C, e o que você mais vai rodar. Só um programa com `import c` precisa dele aqui, para ler cada cabeçalho uma vez."
+msgstr "Checks the program and stops. It is the fastest command, because it does not call the C compiler, and the one you will run the most. Only a program with `import c` needs it here, to read each header once."
+
+#: src/ch34-comando.md
+msgid "Gera uma biblioteca e um cabeçalho C com as funções marcadas com `@export`, para um pacote com `src/lib.grz`. A biblioteca sai em duas formas: a que se junta a um programa em C, e a que outras linguagens abrem enquanto rodam. Sem nenhum `@export`, é um erro"
+msgstr "Generates a library and a C header with the functions marked with `@export`, for a package with `src/lib.grz`. The library comes in two forms: the one that is joined to a program in C, and the one that other languages open while they run. Without any `@export`, it is an error"
+
+#: src/ch34-comando.md
+msgid "Pastas onde os cabeçalhos de `import c` são procurados"
+msgstr "Folders where the headers of `import c` are looked for"
+
+#: src/ch34-comando.md
+msgid "Opções do compilador C para os arquivos e cabeçalhos do pacote: `-D`, `-U`, `-W`, `-O`, `-std=`, `-m` e as de `-f` que mudam só o código gerado. Outra é um erro"
+msgstr "Options of the C compiler for the files and headers of the package: `-D`, `-U`, `-W`, `-O`, `-std=`, `-m` and the ones of `-f` that change only the generated code. Any other is an error"
+
+#: src/ch34-comando.md
+msgid "Bibliotecas do sistema com que o programa é ligado, pelo nome"
+msgstr "Libraries of the system that the program is linked with, by name"
+
+#: src/ch34-comando.md
+msgid "Sem `target` nem `targets`, o alvo é `host`, o computador em que o comando roda. Um alvo que não vem com o Grizzly é o nome de uma dependência que tem a seção `[target]`, como no Capítulo 30. Os dois juntos, uma lista vazia ou um alvo repetido são erros. `--target` aceita só um alvo do pacote."
+msgstr "Without `target` or `targets`, the target is `host`, the computer where the command runs. A target that does not come with Grizzly is the name of a dependency that has the section `[target]`, as in Chapter 30. Both together, an empty list or a repeated target are errors. `--target` accepts only a target of the package."
+
+#: src/ap-c-erros.md
+msgid "Um atributo fora do lugar, dois campos com o mesmo nome em `@named`, um teste com parâmetros ou resultado que um teste não tem, ou um `@export` sem nome ou numa função que não é `pub`"
+msgstr "An attribute out of place, two fields with the same name in `@named`, a test with parameters or a result that a test does not have, or an `@export` without a name or on a function that is not `pub`"
+
+#: src/ap-c-erros.md
+msgid "Um módulo, ou uma parte dele, que não existe para o alvo, ou que precisa de tarefas numa biblioteca para o C, ou do que o pacote de um chip não tem"
+msgstr "A module, or a part of it, that does not exist for the target, or that needs tasks in a library for C, or what the package of a chip does not have"
+
+#: src/ap-c-erros.md
+msgid "30 e 31"
+msgstr "30 and 31"
+
+#: src/ap-c-erros.md
+msgid "14, 30 e 34"
+msgstr "14, 30 and 34"
+
+#: src/ap-c-erros.md
+msgid "Uma espera dentro de um tratador de interrupção, de um `Critical`, da `on_trap` ou de uma função que o C chama"
+msgstr "A wait inside an interrupt handler, a `Critical`, `on_trap` or a function that C calls"
+
+#: src/ap-c-erros.md
+msgid "`E0805`"
+msgstr "`E0805`"
+
+#: src/ap-c-erros.md
+msgid "O que não atravessa a fronteira com o C: um cabeçalho com erro, algo dele que não tem forma em Grizzly, uma função exportada com um tipo que o C não tem, ou uma função que não é exportada no lugar de uma que o C vai chamar"
+msgstr "What does not cross the border with C: a header with an error, something of it that has no form in Grizzly, an exported function with a type that C does not have, or a function that is not exported in place of one that C will call"
+
+#: src/ap-c-erros.md
+msgid "Uma chamada que não cumpre o contrato da função, um segundo tratador para a mesma interrupção, ou um ponteiro nulo onde não pode haver um"
+msgstr "A call that does not fulfil the contract of the function, a second handler for the same interrupt, or a null pointer where there cannot be one"
+
+#: src/ap-d-atributos.md
+msgid "Oferece a função ao C, com aquele nome, e deixa usá-la onde o C pede um ponteiro para função"
+msgstr "Offers the function to C, with that name, and lets it be used where C asks for a pointer to a function"
+
+#: src/ap-f-vindo-do-c.md
+msgid "Se o projeto precisa continuar compilando sem o comando `grizzly`, o caminho inverso também existe: `grizzly build --lib` gera uma biblioteca e um cabeçalho, que entram no Makefile como qualquer outra. O passo 1 fica para depois, e os outros são os mesmos."
+msgstr "If the project has to go on compiling without the `grizzly` command, the opposite way exists too: `grizzly build --lib` generates a library and a header, which go into the Makefile like any other. Step 1 is left for later, and the others are the same."

@@ -62,7 +62,7 @@ $ grizzly new ranger
 
 ### `grizzly check`
 
-Check the program and stop. It's the fastest command, because it doesn't call the C compiler, and the one you'll run the most.
+Checks the program and stops. It is the fastest command, because it does not call the C compiler, and the one you will run the most. Only a program with `import c` needs it here, to read each header once.
 
 | Option | What it does |
 | --- | --- |
@@ -80,7 +80,7 @@ Compiles the package. The result goes to the `build` folder, in the root of the 
 | Option | What it does |
 | --- | --- |
 | `--stacks` | Shows the stack calculated for each task and for `main` |
-| `--lib` | Generates a library and a C header with functions marked with `@export` |
+| `--lib` | Generates a library and a C header with the functions marked with `@export`, for a package with `src/lib.grz`. The library comes in two forms: the one that is joined to a program in C, and the one that other languages open while they run. Without any `@export`, it is an error |
 
 The C compiler comes with the command. The one of each chip is downloaded the first time that chip is the target. The environment variable `CC` chooses another one for the computer. The section `grizzly toolchain` says what happens when it is missing.
 
@@ -266,9 +266,12 @@ The `grizzly.toml` file sits at the root of the package. A field name that the c
 | `target` | The target of the package, when it is just one |
 | `targets` | The list of targets. The first is the default |
 | `c_sources` | C files compiled along with the package |
+| `c_include` | Folders where the headers of `import c` are looked for |
+| `c_flags` | Options of the C compiler for the files and headers of the package: `-D`, `-U`, `-W`, `-O`, `-std=`, `-m` and the ones of `-f` that change only the generated code. Any other is an error |
+| `libraries` | Libraries of the system that the program is linked with, by name |
 | `const_steps` | The limit of steps to compute each constant. The default is 10 million |
 
-With neither `target` nor `targets`, the target is `host`, the computer on which the command runs. Both together, an empty list or a repeated target are errors. `--target` accepts only a target of the package.
+Without `target` or `targets`, the target is `host`, the computer where the command runs. A target that does not come with Grizzly is the name of a dependency that has the section `[target]`, as in Chapter 30. Both together, an empty list or a repeated target are errors. `--target` accepts only a target of the package.
 
 ### `[dependencies]`
 

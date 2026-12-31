@@ -1,4 +1,4 @@
-E0805: O que não atravessa a fronteira com o C: um cabeçalho com erro, algo dele que não tem forma em Grizzly, uma função exportada com um tipo que o C não tem, ou uma função que não é exportada no lugar de uma que o C vai chamar
+E0805: What does not cross the border with C: a header with an error, something of it that has no form in Grizzly, an exported function with a type that C does not have, or a function that is not exported in place of one that C will call
 
 The Grizzly Language, Chapter 30, and Appendix C.
 

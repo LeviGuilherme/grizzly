@@ -41,7 +41,7 @@ Each error message has a code. The first two digits tell the family. `grizzly he
 | `E0214` | A value that does not meet a contract or range | 12 |
 | `E0215` | A closure that carries more than its `Closure<F, N>` holds | 22 |
 | `E0216` | `auto` instead of a size, in a public item or in a field | 22 |
-| `E0217` | A misplaced attribute, two fields with the same name in `@named`, or a test with parameters or a result that a test does not have | 20 |
+| `E0217` | An attribute out of place, two fields with the same name in `@named`, a test with parameters or a result that a test does not have, or an `@export` without a name or on a function that is not `pub` | 20 |
 
 ### E03: modules and visibility
 
@@ -51,8 +51,8 @@ Each error message has a code. The first two digits tell the family. `grizzly he
 | `E0302` | A private item from another module | 13 |
 | `E0303` | A private field from another module | 14 |
 | `E0304` | A private fields struct created outside the module, without `Zero` | 14 |
-| `E0305` | A module, or a part of it, that does not exist for the target | 31 |
-| `E0306` | A field or a value of `grizzly.toml` or of `grizzly.lock` that is not valid | 14 and 34 |
+| `E0305` | A module, or a part of it, that does not exist for the target, or that needs tasks in a library for C, or what the package of a chip does not have | 30 and 31 |
+| `E0306` | A field or a value of `grizzly.toml` or of `grizzly.lock` that is not valid | 14, 30 and 34 |
 | `E0307` | A dependency that cannot be used: its folder does not exist, it is not a library, it has another name, the packages depend on each other, or there is no way to download it | 14 |
 | `E0308` | Version requests that no tag meets | 14 |
 | `E0309` | Files of a dependency that do not match `grizzly.lock` | 14 |
@@ -111,8 +111,9 @@ Each error message has a code. The first two digits tell the family. `grizzly he
 | --- | --- | --- |
 | `E0801` | An unsafe operation without the `unsafe` mark, a mark with nothing to mark, or a package that does not declare the ones it has | 29 |
 | `E0802` | Fields of a register or of bits that overlap, or out of alignment, and a reference to one of them that cannot exist | 29 |
-| `E0803` | A wait inside an interrupt handler, a `Critical` or `on_trap` | 30 |
+| `E0803` | A wait inside an interrupt handler, a `Critical`, `on_trap` or a function that C calls | 30 |
 | `E0804` | A bit field whose type does not fit in width | 30 |
+| `E0805` | What does not cross the border with C: a header with an error, something of it that has no form in Grizzly, an exported function with a type that C does not have, or a function that is not exported in place of one that C will call | 30 |
 
 ### E09: in compilation
 
@@ -149,7 +150,7 @@ A trap stops the program at the point where a defect was detected. On a computer
 | `stack` | A task that went past the limit of its stack, or for which there was no memory | 26 |
 | `deadlock` | Tasks waiting for each other | 26 |
 | `poisoned` | A crash marked by the failure of another task | 26 |
-| `contract` | A call that does not fulfill the contract of the function, or a second handler for the same interrupt | 12 |
+| `contract` | A call that does not fulfil the contract of the function, a second handler for the same interrupt, or a null pointer where there cannot be one | 12 |
 | `panic` | A request from the program itself | 12 |
 | `assert` | A false `assert`. The message starts with `assert failed`, and not with `trap` | 12 |
 | `io` | A write to a file that failed | 6 |

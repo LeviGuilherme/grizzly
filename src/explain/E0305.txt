@@ -1,6 +1,6 @@
-E0305: Um módulo, ou uma parte dele, que não existe para o alvo, ou que precisa de tarefas numa biblioteca para o C
+E0305: A module, or a part of it, that does not exist for the target, or that needs tasks in a library for C, or what the package of a chip does not have
 
-The Grizzly Language, Chapter 31, and Appendix C.
+The Grizzly Language, Chapters 30 and 31, and Appendix C.
 
 An example of the error:
 

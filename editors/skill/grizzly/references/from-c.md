@@ -16,7 +16,7 @@ Don't rewrite everything. Grizzly generates C and talks to C in both directions,
 
 For what the new module needs to call in C, use `import c` with the header that already exists. A file `.bind.toml` describes once what the header doesn't say, and calls are left without `unsafe`.
 
-If the project needs to continue compiling without the `grizzly` command, the reverse path also exists: `grizzly build --lib` generates a library and a header, which enter the Makefile like any other.
+If the project has to go on compiling without the `grizzly` command, the opposite way exists too: `grizzly build --lib` generates a library and a header, which go into the Makefile like any other. Step 1 is left for later, and the others are the same.
 
 The order that usually works is from the outside in: first, what receives data from the outside, such as analyzers and protocols, which is where an overflow buffer becomes a security breach. Lastly, the drivers, who have more `unsafe` and earn less.
 
