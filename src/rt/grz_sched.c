@@ -2444,9 +2444,26 @@ static grz_chan_t *grz_chan_next(const grz_case_t *cases, int n, grz_chan_t *las
     return best;
 }
 static void grz_chans_lock(const grz_case_t *cases, int n) {
+    /* Prototype: one channel beside times needs no order. */
+    if (n <= 2) {
+        grz_chan_t *a = cases[0].chan, *b = n == 2 ? cases[1].chan : NULL;
+        if (!a || !b || a == b) {
+            if (a) grz_lock(&a->lock);
+            else if (b) grz_lock(&b->lock);
+            return;
+        }
+    }
     for (grz_chan_t *c = grz_chan_next(cases, n, NULL); c; c = grz_chan_next(cases, n, c)) grz_lock(&c->lock);
 }
 static void grz_chans_unlock(const grz_case_t *cases, int n) {
+    if (n <= 2) {
+        grz_chan_t *a = cases[0].chan, *b = n == 2 ? cases[1].chan : NULL;
+        if (!a || !b || a == b) {
+            if (a) grz_unlock(&a->lock);
+            else if (b) grz_unlock(&b->lock);
+            return;
+        }
+    }
     for (int k = 0; k < n; k++) {
         bool again = false;
         for (int j = 0; j < k; j++) again |= cases[j].chan == cases[k].chan;
@@ -2481,7 +2498,8 @@ int grz_select(grz_case_t *cases, int n, bool has_default, bool *ok, const char 
         bool stale = false;
         (void)stale;
         for (int j = 0; j < n && found < 0; j++) {
-            int k = (int)((from + (unsigned)j) % (unsigned)n);
+            int k = (int)from + j;
+            if (k >= n) k -= n;
             grz_case_t *c = &cases[k];
             switch (c->kind) {
             case GRZ_WAIT_RECEIVE:
