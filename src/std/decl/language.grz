@@ -116,6 +116,9 @@ interface Linear {}
 /// two (Chapter 30).
 @align(n)
 
+/// Before a function: C calls it by this name (Chapter 30).
+@export(name)
+
 /// Before a field: the name it has outside the program, which who goes
 /// through the fields reads in `field.label` (Chapter 32).
 @named(text)

@@ -6,6 +6,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
+### BUG-090: The end of main's stack on Windows ends with the wrong code
+- **Severity**: medium
+- **Status**: open
+- **Found**: 2026-12-31, CI of pull request 215, etapa-8/trap/t23_main_calls_itself_with_no_end
+- **Plan**: -
+- **Description**: In a program without tasks, a main that calls itself with no end wrote the stack trap and then, now and then, ended with an access violation and not with the code 101. The handler called exit on what was left of the stack, and exit tells every library first; only 16 KiB were kept, 11 of them for the registers. The program now ends with TerminateProcess and keeps 32 KiB, as the scheduler already does for the stack of a task.
+
 ## Features
 
 ### FEAT-042: import c, .bind.toml and @export

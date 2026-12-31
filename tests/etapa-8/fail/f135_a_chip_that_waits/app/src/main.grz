@@ -3,5 +3,5 @@
 // Rule 32: the library calls the functions of the chip with the interrupts
 // off.
 void main() {
-    while (true) { }
+    while (true) {}
 }

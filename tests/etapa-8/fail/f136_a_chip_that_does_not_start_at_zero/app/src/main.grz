@@ -2,5 +2,5 @@
 //
 // Rule 32: the library keeps one value of `Chip`, with every field at zero.
 void main() {
-    while (true) { }
+    while (true) {}
 }

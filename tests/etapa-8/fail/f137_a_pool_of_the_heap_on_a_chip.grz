@@ -11,5 +11,5 @@ pool Nodes : Node[] in mem.heap;
 
 void main() {
     _ = Nodes.len();
-    while (true) { }
+    while (true) {}
 }

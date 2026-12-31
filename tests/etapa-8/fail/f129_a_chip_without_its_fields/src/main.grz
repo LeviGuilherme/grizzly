@@ -6,5 +6,5 @@
 // expect-error: E0306 @ grizzly.toml:5
 // expect-error: E0306 @ grizzly.toml:7
 void main() {
-    while (true) { }
+    while (true) {}
 }

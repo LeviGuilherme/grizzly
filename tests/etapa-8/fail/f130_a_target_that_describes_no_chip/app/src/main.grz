@@ -2,5 +2,5 @@
 //
 // Rule 30: the dependency is there, and has no `[target]`.
 void main() {
-    while (true) { }
+    while (true) {}
 }

@@ -123,6 +123,7 @@ pub fn attributes() -> Vec<Item> {
         ("align", "@align(n)"),
         ("named", "@named(\"text\")"),
         ("skip", "@skip"),
+        ("export", "@export(\"name\")"),
     ];
     all.iter()
         .map(|(n, d)| item(*n, kind::KEYWORD, *d))

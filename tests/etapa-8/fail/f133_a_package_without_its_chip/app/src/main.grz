@@ -2,5 +2,5 @@
 //
 // Rule 32: every program needs a `hardware.Chip`.
 void main() {
-    while (true) { }
+    while (true) {}
 }

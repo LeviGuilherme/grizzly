@@ -9,5 +9,5 @@
 // expect-error: E0306 @ grizzly.toml:13
 // expect-error: E0306 @ grizzly.toml:14
 void main() {
-    while (true) { }
+    while (true) {}
 }

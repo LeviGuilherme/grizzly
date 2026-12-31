@@ -46,7 +46,10 @@ static _Noreturn void grz_stack_ended(void) {
     grz_say("trap: stack at ", 15);
     grz_say(grz_main_file, strlen(grz_main_file));
     grz_say(line + at, sizeof line - at);
-    exit(101);
+    /* `exit` calls what each library left to do at the end, with more stack
+     * than there is here. */
+    TerminateProcess(GetCurrentProcess(), 101);
+    __builtin_unreachable();
 }
 
 static LONG CALLBACK grz_fault(EXCEPTION_POINTERS *e) {
@@ -56,9 +59,10 @@ static LONG CALLBACK grz_fault(EXCEPTION_POINTERS *e) {
 void grz_stack_starts(const char *file, int line) {
     grz_main_file = file;
     grz_main_line = line;
-    /* What the message needs is kept below the end. `main` loses it, out of
-     * the 1 MiB that it has, so it is small. */
-    ULONG room = 16384;
+    /* What the message needs is kept below the end, with the registers that
+     * the system puts there, up to 11 KiB. `main` loses it, out of the 1 MiB
+     * that it has, so it is small. */
+    ULONG room = 32768;
     SetThreadStackGuarantee(&room);
     AddVectoredExceptionHandler(1, grz_fault);
 }
