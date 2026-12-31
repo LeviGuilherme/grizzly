@@ -22428,7 +22428,7 @@ msgstr "Le dice a quien recorre la estructura, con `field.skip`, que el campo qu
 
 #: src/SUMMARY.md
 msgid "Introdução O projeto do livro"
-msgstr ""
+msgstr "Introducción El proyecto del libro."
 
 #: src/SUMMARY.md src/introducao.md src/parte-1.md
 msgid "Parte I: O começo"
@@ -22592,35 +22592,35 @@ msgstr "35. Donde seguir"
 
 #: src/SUMMARY.md
 msgid "Apêndice A: palavras e tipos Apêndice B: operadores e símbolos Apêndice C: erros e traps Apêndice D: atributos Apêndice E: a gramática Apêndice F: vindo do C Glossário"
-msgstr ""
+msgstr "Apéndice A: palabras y tipos Apéndice B: operadores y símbolos Apéndice C: errores y trampas Apéndice D: atributos Apéndice E: la gramática Apéndice F: viniendo de C Glosario"
 
 #: src/introducao.md
 msgid "Do [Capítulo 5](ch05-palavras.md) em diante, esses programas formam um sistema só. A página [O projeto do livro](projeto.md) mostra esse sistema pronto, as peças dele e o que cada prática acrescenta."
-msgstr ""
+msgstr "A partir del [Capítulo 5](ch05-palavras.md) en adelante, estos programas forman un solo sistema. La página [El proyecto del libro](projeto.md) muestra este sistema terminado, sus partes y lo que añade cada práctica."
 
 #: src/introducao.md
 msgid "Os capítulos estão reunidos em cinco partes. Cada parte abre com uma página que diz o que você já sabe ao chegar ali, o que cada capítulo traz, como fica o projeto no fim dela e os termos que ela apresenta."
-msgstr ""
+msgstr "Los capítulos se agrupan en cinco partes. Cada parte se abre con una página que te dice lo que ya sabes cuando llegas allí, qué trae cada capítulo, cómo luce el proyecto al final y los términos que presenta."
 
 #: src/introducao.md
 msgid "A [Parte I](parte-1.md) vem antes do projeto. São dois programas soltos, para você instalar Grizzly e conhecer a base da linguagem."
-msgstr ""
+msgstr "[Parte I](parte-1.md) viene antes del proyecto. Hay dos programas gratuitos para que instales Grizzly y conozcas las bases del lenguaje."
 
 #: src/introducao.md
 msgid "Na [Parte II](parte-2.md) começa o projeto do livro, com as primeiras peças, cada uma no seu arquivo."
-msgstr ""
+msgstr "En la [Parte II](parte-2.md) comienza el proyecto del libro, con las primeras piezas, cada una en su propio archivo."
 
 #: src/introducao.md
 msgid "Na [Parte III](parte-3.md) os arquivos soltos viram pacotes, e começa o `wire`, a biblioteca que os dois lados do sistema têm em comum."
-msgstr ""
+msgstr "En la [Parte III](parte-3.md) los archivos sueltos se convierten en paquetes, y comienza `wire`, la biblioteca que ambos lados del sistema tienen en común."
 
 #: src/introducao.md
 msgid "Na [Parte V](parte-5.md) o `probe` vai para a placa, e as três peças do projeto trabalham juntas."
-msgstr ""
+msgstr "En la [Parte V](parte-5.md) el `probe` va a la placa y las tres piezas del proyecto trabajan juntas."
 
 #: src/introducao.md
 msgid "Depois dos apêndices, o [Glossário](glossario.md) reúne os termos do livro em ordem alfabética."
-msgstr ""
+msgstr "Después de los apéndices, el [Glosario](glossario.md) reúne los términos del libro en orden alfabético."
 
 #: src/projeto.md
 msgid "O projeto do livro"
@@ -22628,79 +22628,79 @@ msgstr "El proyecto del libro"
 
 #: src/projeto.md
 msgid "Do [Capítulo 5](ch05-palavras.md) em diante, as práticas deste livro constroem um sistema só. Esta página mostra o sistema pronto, as três peças dele, o que cada prática acrescenta e os comandos que valem em cada fase. Volte a ela sempre que quiser saber onde está."
-msgstr ""
+msgstr "A partir del [Capítulo 5](ch05-palavras.md) en adelante, las prácticas de este libro construyen un sistema único. Esta página muestra el sistema terminado, sus tres partes, lo que añade cada práctica y los comandos que son válidos en cada fase. Vuelve a él cuando quieras saber dónde está."
 
 #: src/projeto.md
 msgid "O sistema pronto"
-msgstr ""
+msgstr "El sistema listo"
 
 #: src/projeto.md
 msgid "Quem monta um circuito eletrônico precisa testá-lo: pôr tensão num ponto e ver se ela chega a outro. Para isso existem os aparelhos de medida, e o mais conhecido é o multímetro. O livro constrói um **aparelho de medida** pequeno, que obedece a comandos de texto no lugar de botões. O comando `write 4 1` põe o pino 4 em nível alto, e `read 6` responde como está o pino 6."
-msgstr ""
+msgstr "Cualquiera que monte un circuito electrónico necesita probarlo: poner voltaje en un punto y ver si llega a otro. Existen aparatos de medición para ello, y el más conocido es el multímetro. El libro construye un pequeño **aparato de medición**, que obedece comandos de texto en lugar de botones. El comando `write 4 1` pone el pin 4 en alto y `read 6` responde como lo está el pin 6."
 
 #: src/projeto.md
 msgid "Um **pino** é um contato de metal onde se liga um fio do circuito. Um pino em nível alto está com tensão, e vale `1`. Em nível baixo ele está sem tensão, e vale `0`."
-msgstr ""
+msgstr "Un **pin** es un contacto metálico donde se conecta un cable de circuito. Un pin en nivel alto tiene voltaje y vale `1`. En nivel bajo queda sin tensión, y vale `0`."
 
 #: src/projeto.md
 msgid "O aparelho roda numa **placa**: uma placa de desenvolvimento com um microcontrolador, que é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. O livro usa um ESP32-S3. Quem não tem a placa roda os mesmos programas num emulador."
-msgstr ""
+msgstr "El aparato funciona sobre una **placa**: una placa de desarrollo con un microcontrolador, que es una computadora completa en un solo chip, sin pantalla, sin teclado y sin sistema operativo. El libro utiliza un ESP32-S3. Quienes no tienen la placa ejecutan los mismos programas en un emulador."
 
 #: src/projeto.md
 msgid "Quem dá os comandos não é uma pessoa. É um **modelo de linguagem**, o tipo de programa que recebe um texto e escreve a continuação dele, e que aqui decide o que medir. Entre o modelo e o aparelho fica um programa que roda no computador. Ele recebe cada pedido do modelo, confere se o pedido é permitido e só então manda o comando para a placa. Um modelo que decide os passos e um programa que os executa formam um agente de IA.[^agente]"
-msgstr ""
+msgstr "Quien da las órdenes no es una persona. Es un **modelo de lenguaje**, el tipo de programa que recibe un texto y escribe su continuación, y aquí decide qué medir. Entre el modelo y el aparato hay un programa que se ejecuta en la computadora. Recibe cada solicitud del modelo, verifica si la solicitud está permitida y solo entonces envía el comando a la placa. Un modelo que decide los pasos y un programa que los ejecuta forman un agente de IA.[^agente]"
 
 #: src/projeto.md
 msgid "O computador e a placa se falam pela **porta serial**, uma ligação por onde passa um byte de cada vez. Hoje ela chega ao computador pelo cabo USB da placa."
-msgstr ""
+msgstr "La computadora y la placa se comunican entre sí a través del **puerto serie**, una conexión a través de la cual pasa un byte a la vez. Hoy llega al ordenador a través del cable USB de la placa."
 
 #: src/projeto.md
 msgid "As três peças"
-msgstr ""
+msgstr "Las tres piezas"
 
 #: src/projeto.md
 msgid "O aparelho de medida: o programa que recebe um comando de texto, lê ou escreve um pino e responde"
-msgstr ""
+msgstr "El aparato de medición: el programa que recibe un comando de texto, lee o escribe un pin y responde"
 
 #: src/projeto.md
 msgid "Primeiro no computador, onde é escrito e testado. Do [Capítulo 29](ch29-uart-driver.md) em diante, na placa"
-msgstr ""
+msgstr "Primero en la computadora, donde se escribe y se prueba. Desde el [Capítulo 29](ch29-uart-driver.md) en adelante, en la placa"
 
 #: src/projeto.md
 msgid "A biblioteca com o código que os dois lados têm em comum. Neste livro ela tem um módulo só: a fila em que bytes e comandos esperam a vez"
-msgstr ""
+msgstr "La biblioteca con el código que ambas partes tienen en común. En este libro tiene un solo módulo: la cola en la que los bytes y los comandos esperan su turno."
 
 #: src/projeto.md
 msgid "Dentro dos programas que a usam"
-msgstr ""
+msgstr "Dentro de los programas que lo utilizan"
 
 #: src/projeto.md
 msgid "O programa que fica entre o modelo e o aparelho: recebe o pedido do modelo, confere se é permitido e manda o comando"
-msgstr ""
+msgstr "El programa que se encuentra entre el modelo y el aparato: recibe la solicitud del modelo, comprueba si está permitido y envía el comando"
 
 #: src/projeto.md
 msgid "O livro usa sempre estas três palavras: **aparelho**, **protocolo** e **condutor**. Quando uma delas aparece, o texto está falando de uma destas peças."
-msgstr ""
+msgstr "El libro siempre utiliza estas tres palabras: **aparato**, **protocolo** y **conductor**. Cuando aparece uno de ellos, el texto habla de una de estas piezas."
 
 #: src/projeto.md
 msgid "O aparelho não é a placa. A placa é o hardware: o chip, os pinos e o cabo. O aparelho é o programa que roda nela e a faz obedecer a comandos. Por isso ele é escrito e testado no computador muito antes de a placa aparecer."
-msgstr ""
+msgstr "El aparato no es la placa. La placa es el hardware: el chip, los pines y el cable. El aparato es el programa que se ejecuta en él y le hace obedecer órdenes. Es por eso que se escribe y se prueba en la computadora mucho antes de que aparezca la placa."
 
 #: src/projeto.md
 msgid "Alguns capítulos ainda chamam o aparelho de **instrumento**, o nome que a eletrônica dá a um aparelho de medida. As duas palavras falam da mesma peça, o `probe`."
-msgstr ""
+msgstr "Algunos capítulos todavía llaman al dispositivo **instrumento**, el nombre que la electrónica le da a un dispositivo de medición. Las dos palabras hablan de la misma pieza, el `probe`."
 
 #: src/projeto.md
 msgid "O projeto passa pelos três tipos de programa para os quais Grizzly foi feito. O aparelho é um programa num chip pequeno, sem sistema operacional. O condutor é um programa de computador que fala com a rede, roda outros programas e não pode confiar no que recebe. O protocolo é uma biblioteca, escrita para ser usada por programas que você nunca vai ver. É a mesma linguagem nos três."
-msgstr ""
+msgstr "El proyecto recorre los tres tipos de programas para los que se realizó Grizzly. El aparato es un programa en un pequeño chip, sin sistema operativo. El conductor es un programa informático que se comunica con la red, ejecuta otros programas y no puede confiar en lo que recibe. El protocolo es una biblioteca, escrita para ser utilizada por programas que nunca verás. Es el mismo idioma en los tres."
 
 #: src/projeto.md
 msgid "O caminho, prática a prática"
-msgstr ""
+msgstr "El camino, práctica a práctica"
 
 #: src/projeto.md
 msgid "O livro tem cinco partes, e o projeto tem uma fase em cada uma."
-msgstr ""
+msgstr "El libro tiene cinco partes y el proyecto tiene una fase en cada una."
 
 #: src/projeto.md
 msgid "Fase do projeto"
@@ -22712,7 +22712,7 @@ msgstr "[Parte I: El comienzo](parte-1.md)"
 
 #: src/projeto.md
 msgid "Antes do projeto: dois programas soltos"
-msgstr ""
+msgstr "Antes del proyecto: dos programas sueltos"
 
 #: src/projeto.md
 msgid "[Parte II: Memória e tipos](parte-2.md)"
@@ -22720,11 +22720,11 @@ msgstr "[Parte II: Memoria y tipos](parte-2.md)"
 
 #: src/projeto.md
 msgid "5 a 12"
-msgstr ""
+msgstr "5 a 12"
 
 #: src/projeto.md
 msgid "As primeiras peças, cada uma no seu arquivo"
-msgstr ""
+msgstr "Las primeras piezas, cada una en su propio archivo"
 
 #: src/projeto.md
 msgid "[Parte III: Programas maiores](parte-3.md)"
@@ -22732,11 +22732,11 @@ msgstr "[Parte III: Programas más grandes](parte-3.md)"
 
 #: src/projeto.md
 msgid "13 a 24"
-msgstr ""
+msgstr "13 al 24"
 
 #: src/projeto.md
 msgid "Das peças soltas aos pacotes, e o começo do protocolo"
-msgstr ""
+msgstr "De piezas sueltas a paquetes, y el inicio del protocolo"
 
 #: src/projeto.md
 msgid "[Parte IV: Concorrência](parte-4.md)"
@@ -22744,7 +22744,7 @@ msgstr "[Parte IV: Concurrencia](parte-4.md)"
 
 #: src/projeto.md
 msgid "O aparelho atende a comandos, e o condutor o opera"
-msgstr ""
+msgstr "El aparato responde a los comandos y el conductor lo opera."
 
 #: src/projeto.md
 msgid "[Parte V: Até o metal](parte-5.md)"
@@ -22752,15 +22752,15 @@ msgstr "[Parte V: Hasta el metal](parte-5.md)"
 
 #: src/projeto.md
 msgid "29 a 35"
-msgstr ""
+msgstr "29 a 35"
 
 #: src/projeto.md
 msgid "O aparelho vai para a placa, e as três peças trabalham juntas"
-msgstr ""
+msgstr "El aparato va a la placa y las tres partes trabajan juntas."
 
 #: src/projeto.md
 msgid "Os capítulos de número ímpar são as práticas, e cada prática escreve um programa. Alguns desses programas entram nas peças e seguem adiante. Os outros são **estudos**: resolvem em pequeno um problema que uma peça vai ter, e o código deles fica para trás quando o capítulo termina. A última coluna diz o que acontece com o código de cada prática."
-msgstr ""
+msgstr "Los capítulos impares son las prácticas, y cada práctica escribe un programa. Algunos de estos programas llegan a las obras y siguen adelante. Los demás son **estudios**: resuelven un pequeño problema que tendrá una pieza, y su código queda atrás cuando termina el capítulo. La última columna dice qué sucede con el código de cada práctica."
 
 #: src/projeto.md
 msgid "O código segue?"
@@ -22768,11 +22768,11 @@ msgstr "¿El código sigue?"
 
 #: src/projeto.md
 msgid "[5](ch05-palavras.md)"
-msgstr ""
+msgstr "[5](ch05-palavras.md)"
 
 #: src/projeto.md
 msgid "Aparelho"
-msgstr ""
+msgstr "Aparato"
 
 #: src/projeto.md
 msgid "Estudo"
@@ -22780,107 +22780,107 @@ msgstr "Estudio"
 
 #: src/projeto.md
 msgid "[7](ch07-ring-buffer.md)"
-msgstr ""
+msgstr "[7](ch07-ring-buffer.md)"
 
 #: src/projeto.md
 msgid "[9](ch09-command-parser.md)"
-msgstr ""
+msgstr "[9](ch09-command-parser.md)"
 
 #: src/projeto.md
 msgid "Sim, até o [Capítulo 13](ch13-modulos-pratica.md), que o divide em módulos"
-msgstr ""
+msgstr "Sí, hasta el [Capítulo 13](ch13-modulos-pratica.md), que lo divide en módulos"
 
 #: src/projeto.md
 msgid "[11](ch11-config-reader.md)"
-msgstr ""
+msgstr "[11](ch11-config-reader.md)"
 
 #: src/projeto.md
 msgid "Condutor"
-msgstr ""
+msgstr "Conductor"
 
 #: src/projeto.md
 msgid "[13](ch13-modulos-pratica.md)"
-msgstr ""
+msgstr "[13](ch13-modulos-pratica.md)"
 
 #: src/projeto.md
 msgid "[15](ch15-registry.md)"
-msgstr ""
+msgstr "[15](ch15-registry.md)"
 
 #: src/projeto.md
 msgid "[17](ch17-generic-queue.md)"
-msgstr ""
+msgstr "[17](ch17-generic-queue.md)"
 
 #: src/projeto.md
 msgid "Protocolo"
-msgstr ""
+msgstr "Protocolo"
 
 #: src/projeto.md
 msgid "Sim, até o [Capítulo 33](ch33-biblioteca.md)"
-msgstr ""
+msgstr "Sí, hasta el [Capítulo 33](ch33-biblioteca.md)"
 
 #: src/projeto.md
 msgid "[19](ch19-testes-pratica.md)"
-msgstr ""
+msgstr "[19](ch19-testes-pratica.md)"
 
 #: src/projeto.md
 msgid "[21](ch21-hex-dump.md)"
-msgstr ""
+msgstr "[21](ch21-hex-dump.md)"
 
 #: src/projeto.md
 msgid "Sim: o condutor a oferece ao modelo no [Capítulo 27](ch27-counter-server.md)"
-msgstr ""
+msgstr "Sí: el conductor se lo ofrece al modelo en el [Capítulo 27](ch27-counter-server.md)"
 
 #: src/projeto.md
 msgid "[23](ch23-task-graph.md)"
-msgstr ""
+msgstr "[23](ch23-task-graph.md)"
 
 #: src/projeto.md
 msgid "[25](ch25-sensor-pipeline.md)"
-msgstr ""
+msgstr "[25](ch25-sensor-pipeline.md)"
 
 #: src/projeto.md
 msgid "[27](ch27-counter-server.md)"
-msgstr ""
+msgstr "[27](ch27-counter-server.md)"
 
 #: src/projeto.md
 msgid "Aparelho e condutor"
-msgstr ""
+msgstr "Aparato y conductor"
 
 #: src/projeto.md
 msgid "O `ranger` segue até o [Capítulo 33](ch33-biblioteca.md). O `counter-server` é um estudo"
-msgstr ""
+msgstr "El `ranger` continúa en el [Capítulo 33](ch33-biblioteca.md). `counter-server` es un estudio"
 
 #: src/projeto.md
 msgid "[29](ch29-uart-driver.md)"
-msgstr ""
+msgstr "[29](ch29-uart-driver.md)"
 
 #: src/projeto.md
 msgid "Sim: o aparelho do [Capítulo 33](ch33-biblioteca.md) parte dele"
-msgstr ""
+msgstr "Sí: el aparato del [Capítulo 33](ch33-biblioteca.md) es parte de él"
 
 #: src/projeto.md
 msgid "[31](ch31-heartbeat.md)"
-msgstr ""
+msgstr "[31](ch31-heartbeat.md)"
 
 #: src/projeto.md
 msgid "[33](ch33-biblioteca.md)"
-msgstr ""
+msgstr "[33](ch33-biblioteca.md)"
 
 #: src/projeto.md
 msgid "As três"
-msgstr ""
+msgstr "Los tres"
 
 #: src/projeto.md
 msgid "É o sistema pronto"
-msgstr ""
+msgstr "Ya esta el sistema listo"
 
 #: src/projeto.md
 msgid "Os comandos do aparelho"
-msgstr ""
+msgstr "El aparato controla"
 
 #: src/projeto.md
 msgid "O aparelho não é um programa só, que cresce do começo ao fim do livro. Ele é escrito três vezes, cada vez com o que a linguagem já ensinou, e os comandos mudam de uma para a outra. Esta tabela diz quais valem em cada capítulo."
-msgstr ""
+msgstr "El aparato no es sólo un programa, que crece desde el principio hasta el final del libro. Se escribe tres veces, cada vez con lo que el lenguaje ya ha enseñado, y los comandos cambian de uno a otro. Esta tabla te indica cuáles son válidos en cada capítulo."
 
 #: src/projeto.md
 msgid "O que o aparelho faz"
@@ -22888,35 +22888,35 @@ msgstr "Lo que hace el aparato"
 
 #: src/projeto.md
 msgid "Qualquer texto, como `read 4` e `write 5 1`"
-msgstr ""
+msgstr "Cualquier texto, como `read 4` y `write 5 1`"
 
 #: src/projeto.md
 msgid "[9](ch09-command-parser.md) e [13](ch13-modulos-pratica.md)"
-msgstr ""
+msgstr "[9](ch09-command-parser.md) y [13](ch13-modulos-pratica.md)"
 
 #: src/projeto.md
 msgid "`on`, `off`, `toggle`, `level 40` e `status`"
-msgstr ""
+msgstr "`on`, `off`, `toggle`, `level 40` y `status`"
 
 #: src/projeto.md
 msgid "`set pulsos 10`, `add pulsos 5`, `get pulsos`, `del pulsos` e `quit`"
-msgstr ""
+msgstr "`set pulsos 10`, `add pulsos 5`, `get pulsos`, `del pulsos` y `quit`"
 
 #: src/projeto.md
 msgid "`read 6`, que responde `0` ou `1`, e `write 4 1`, que responde `ok`. Qualquer outro texto recebe `?`"
-msgstr ""
+msgstr "`read 6`, que responde a `0` o `1`, y `write 4 1`, que responde a `ok`. Cualquier otro texto recibe `?`"
 
 #: src/projeto.md
 msgid "O [Capítulo 27](ch27-counter-server.md) escreve o programa que executa os passos, o condutor, e mostra como ele trabalha sem confiar no que o modelo escreve."
-msgstr ""
+msgstr "[Capítulo 27](ch27-counter-server.md) escribe el programa que realiza los pasos, el conductor y muestra cómo funciona sin depender de lo que escribe el modelo."
 
 #: src/parte-1.md
 msgid "_Capítulos 1 a 4 · fase do projeto: antes do projeto, dois programas soltos_"
-msgstr ""
+msgstr "_Capítulos 1 a 4 · fase del proyecto: antes del proyecto, dos programas sueltos_"
 
 #: src/parte-1.md
 msgid "Esta parte põe Grizzly para funcionar no seu computador e apresenta a base da linguagem: variáveis, tipos, contas, funções, decisões e repetições. Quase tudo aqui existe em outras linguagens. O que muda é o que Grizzly não deixa passar em silêncio: uma conta que não cabe no tipo, uma posição fora de um array, uma variável sem valor."
-msgstr ""
+msgstr "Esta parte pone a Grizzly a trabajar en su computadora y presenta las bases del lenguaje: variables, tipos, cuentas, funciones, decisiones y repeticiones. Casi todo aquí existe en otros idiomas. Lo que cambia es lo que Grizzly no deja pasar en silencio: un conteo que no se ajusta al tipo, una posición fuera de un array, una variable sin valor."
 
 #: src/parte-1.md src/parte-2.md src/parte-3.md src/parte-4.md src/parte-5.md
 msgid "O que você já sabe"
@@ -22924,11 +22924,11 @@ msgstr "Lo que ya sabes"
 
 #: src/parte-1.md
 msgid "O livro supõe que você já programou em alguma linguagem, qualquer uma. Nada de Grizzly é necessário para começar."
-msgstr ""
+msgstr "El libro asume que ya has programado en algún idioma, cualquier idioma. No se necesita Grizzly para comenzar."
 
 #: src/parte-1.md
 msgid "Se você vem do C, a sintaxe vai parecer conhecida desde a primeira página. O [Apêndice F: vindo do C](ap-f-vindo-do-c.md) lista o que muda, construção por construção."
-msgstr ""
+msgstr "Si vienes de C, la sintaxis te resultará familiar desde la primera página. [Apéndice F: procedente de C](ap-f-vindo-do-c.md) enumera los cambios, edificio por edificio."
 
 #: src/parte-1.md src/parte-2.md src/parte-3.md src/parte-4.md src/parte-5.md
 msgid "O que vem nesta parte"
@@ -22936,7 +22936,7 @@ msgstr "Lo que viene en esta parte"
 
 #: src/parte-1.md
 msgid "Os capítulos andam em pares. O capítulo de número ímpar é uma prática: você escreve um programa. O capítulo de número par é o conceito: ele explica o que apareceu no programa."
-msgstr ""
+msgstr "Los capítulos van por parejas. El capítulo impar es práctica: escribes un programa. El capítulo par es el concepto: explica lo que apareció en el programa."
 
 #: src/parte-1.md src/parte-2.md src/parte-3.md src/parte-4.md src/parte-5.md
 msgid "Na prática você escreve"
@@ -22948,31 +22948,31 @@ msgstr "El concepto explica"
 
 #: src/parte-1.md
 msgid "[1](ch01-hello-world.md) e [2](ch02-primeiros-passos.md)"
-msgstr ""
+msgstr "[1](ch01-hello-world.md) y [2](ch02-primeiros-passos.md)"
 
 #: src/parte-1.md
 msgid "O `hello-world`, que escreve uma linha na tela. Para isso você instala Grizzly, compila e roda"
-msgstr ""
+msgstr "El `hello-world`, que escribe una línea en la pantalla. Para hacer esto instala Grizzly, compila y ejecuta"
 
 #: src/parte-1.md
 msgid "O que a instalação pôs no computador, cada linha do programa, o caminho do texto ao executável e o comando `grizzly`"
-msgstr ""
+msgstr "Lo que puso la instalación en la computadora, cada línea del programa, la ruta del texto al ejecutable y el comando `grizzly`"
 
 #: src/parte-1.md
 msgid "[3](ch03-hailstone.md) e [4](ch04-conceitos-comuns.md)"
-msgstr ""
+msgstr "[3](ch03-hailstone.md) y [4](ch04-conceitos-comuns.md)"
 
 #: src/parte-1.md
 msgid "O `hailstone`, que recebe um número e calcula uma sequência. Nele aparece o primeiro trap"
-msgstr ""
+msgstr "El `hailstone`, que toma un número y calcula una secuencia. Aparece el primero trap"
 
 #: src/parte-1.md
 msgid "Variáveis, tipos, contas e overflow, conversões, arrays, funções, `if`, `while` e `for`"
-msgstr ""
+msgstr "Variables, tipos, cuentas y desbordamiento, conversiones, arrays, funciones, `if`, `while` y `for`"
 
 #: src/parte-1.md
 msgid "O [Capítulo 4](ch04-conceitos-comuns.md) é longo, e vale a leitura mesmo para quem já programa: é nos detalhes dele que Grizzly se separa do C."
-msgstr ""
+msgstr "[El Capítulo 4](ch04-conceitos-comuns.md) es largo y vale la pena leerlo incluso para aquellos que ya programan: es en sus detalles que Grizzly se separa de C."
 
 #: src/parte-1.md src/parte-2.md src/parte-3.md src/parte-4.md src/parte-5.md
 msgid "O projeto no fim desta parte"
@@ -22980,11 +22980,11 @@ msgstr "El proyecto al final de esta parte"
 
 #: src/parte-1.md
 msgid "O projeto do livro ainda não começou. O `hello-world` e o `hailstone` são programas soltos, e ficam para trás quando os capítulos deles terminam. O que segue adiante é o que você aprendeu com eles."
-msgstr ""
+msgstr "El proyecto del libro aún no ha comenzado. `hello-world` y `hailstone` son ​​programas sueltos y quedan atrás cuando terminan sus capítulos. Lo que sigue es lo que aprendió de ellos."
 
 #: src/parte-1.md
 msgid "O projeto começa no [Capítulo 5](ch05-palavras.md). A página [O projeto do livro](projeto.md) mostra aonde ele chega."
-msgstr ""
+msgstr "El proyecto comienza en el [Capítulo 5](ch05-palavras.md). La página [El proyecto del libro](projeto.md) muestra dónde termina."
 
 #: src/parte-1.md src/parte-2.md src/parte-3.md src/parte-4.md src/parte-5.md
 msgid "Termos desta parte"
@@ -22992,7 +22992,7 @@ msgstr "Términos de esta parte"
 
 #: src/parte-1.md src/parte-2.md src/parte-3.md src/parte-4.md src/parte-5.md
 msgid "Os termos estão na ordem em que aparecem."
-msgstr ""
+msgstr "Los términos están en el orden en que aparecen."
 
 #: src/parte-1.md src/parte-2.md src/parte-3.md src/parte-4.md src/parte-5.md src/glossario.md
 msgid "Termo"
@@ -23008,227 +23008,227 @@ msgstr "Dónde se explica"
 
 #: src/parte-1.md src/glossario.md
 msgid "**compilar**"
-msgstr ""
+msgstr "**compilar**"
 
 #: src/parte-1.md src/glossario.md
 msgid "Traduzir o texto de um programa para um arquivo que o computador sabe executar."
-msgstr ""
+msgstr "Traducir el texto de un programa a un archivo que la computadora sepa ejecutar."
 
 #: src/parte-1.md
 msgid "[Capítulo 1](ch01-hello-world.md)"
-msgstr ""
+msgstr "[Capítulo 1](ch01-hello-world.md)"
 
 #: src/parte-1.md src/glossario.md
 msgid "**executável**"
-msgstr ""
+msgstr "**ejecutable**"
 
 #: src/parte-1.md src/glossario.md
 msgid "O arquivo que a compilação produz. Ele roda sozinho, mesmo num computador em que Grizzly não está instalado."
-msgstr ""
+msgstr "El archivo que produce la compilación. Se ejecuta solo, incluso en una computadora donde Grizzly no está instalado."
 
 #: src/parte-1.md src/glossario.md
 msgid "**módulo**"
-msgstr ""
+msgstr "**módulo**"
 
 #: src/parte-1.md src/glossario.md
 msgid "Um conjunto de funções e tipos com um nome. Cada arquivo `.grz` é um módulo."
-msgstr ""
+msgstr "Un conjunto de funciones y tipos con un nombre. Cada archivo `.grz` es un módulo."
 
 #: src/parte-1.md
 msgid "[Capítulo 2](ch02-primeiros-passos.md) e [Capítulo 14](ch14-modulos.md)"
-msgstr ""
+msgstr "[Capítulo 2](ch02-primeiros-passos.md) y [Capítulo 14](ch14-modulos.md)"
 
 #: src/parte-1.md src/glossario.md
 msgid "**biblioteca padrão**"
-msgstr ""
+msgstr "**biblioteca estándar**"
 
 #: src/parte-1.md src/glossario.md
 msgid "O conjunto de módulos que vem com a linguagem. O nome de cada um começa com `std`."
-msgstr ""
+msgstr "El conjunto de módulos que vienen con el lenguaje. Cada nombre comienza con `std`."
 
 #: src/parte-1.md
 msgid "[Capítulo 2](ch02-primeiros-passos.md)"
-msgstr ""
+msgstr "[Capítulo 2](ch02-primeiros-passos.md)"
 
 #: src/parte-1.md src/glossario.md
 msgid "**função**"
-msgstr ""
+msgstr "**función**"
 
 #: src/parte-1.md src/glossario.md
 msgid "Um trecho de programa com nome, que recebe valores e pode devolver um."
-msgstr ""
+msgstr "Un fragmento de programa con nombre, que recibe valores y puede devolver uno."
 
 #: src/parte-1.md
 msgid "[Capítulo 4](ch04-conceitos-comuns.md)"
-msgstr ""
+msgstr "[Capítulo 4](ch04-conceitos-comuns.md)"
 
 #: src/parte-1.md src/glossario.md
 msgid "**instrução**"
-msgstr ""
+msgstr "**instrucción**"
 
 #: src/parte-1.md src/glossario.md
 msgid "Cada passo que o programa executa. Uma instrução termina com ponto e vírgula."
-msgstr ""
+msgstr "Cada paso que realiza el programa. Una declaración termina con un punto y coma."
 
 #: src/parte-1.md src/glossario.md
 msgid "**variável**"
-msgstr ""
+msgstr "**variable**"
 
 #: src/parte-1.md src/glossario.md
 msgid "Um lugar com nome onde o programa guarda um valor."
-msgstr ""
+msgstr "Un lugar con nombre donde el programa almacena un valor."
 
 #: src/parte-1.md src/glossario.md
 msgid "**tipo**"
-msgstr ""
+msgstr "**tipo**"
 
 #: src/parte-1.md src/glossario.md
 msgid "O que diz quanto espaço um valor ocupa e o que se pode fazer com ele. O compilador conhece o tipo de tudo antes de o programa rodar."
-msgstr ""
+msgstr "Lo que te indica cuánto espacio ocupa un valor y qué puedes hacer con él. El compilador conoce el tipo de todo antes de que se ejecute el programa."
 
 #: src/parte-1.md src/glossario.md
 msgid "**trap**"
-msgstr ""
+msgstr "**trap**"
 
 #: src/parte-1.md src/glossario.md
 msgid "A parada do programa no ponto em que ele detectou um defeito. A mensagem diz o tipo do defeito, o arquivo e a linha."
-msgstr ""
+msgstr "El programa se detiene en el punto en el que detecta un defecto. El mensaje dice el tipo de defecto, el archivo y la línea."
 
 #: src/parte-1.md
 msgid "[Capítulo 3](ch03-hailstone.md) e [Capítulo 12](ch12-erros.md)"
-msgstr ""
+msgstr "[Capítulo 3](ch03-hailstone.md) y [Capítulo 12](ch12-erros.md)"
 
 #: src/parte-1.md src/glossario.md
 msgid "**faixa**"
-msgstr ""
+msgstr "**rango**"
 
 #: src/parte-1.md src/glossario.md
 msgid "Uma sequência de números escrita como `a..b`. Ela começa em `a` e termina antes de `b`."
-msgstr ""
+msgstr "Una secuencia de números escrita como `a..b`. Comienza en `a` y termina antes de `b`."
 
 #: src/parte-1.md src/glossario.md
 msgid "**constante**"
-msgstr ""
+msgstr "**constante**"
 
 #: src/parte-1.md src/glossario.md
 msgid "Um valor com nome que não muda depois de criado, declarado com `const`."
-msgstr ""
+msgstr "Un valor con un nombre que no cambia después de su creación, declarado con `const`."
 
 #: src/parte-1.md
 msgid "[Capítulo 4](ch04-conceitos-comuns.md) e [Capítulo 32](ch32-compilacao.md)"
-msgstr ""
+msgstr "[Capítulo 4](ch04-conceitos-comuns.md) y [Capítulo 32](ch32-compilacao.md)"
 
 #: src/parte-1.md src/glossario.md
 msgid "**escopo**"
-msgstr ""
+msgstr "**alcance**"
 
 #: src/parte-1.md src/glossario.md
 msgid "O trecho em que uma variável existe: da linha em que é declarada até o fim do bloco."
-msgstr ""
+msgstr "El tramo en el que existe una variable: desde la línea donde se declara hasta el final del bloque."
 
 #: src/parte-1.md src/glossario.md
 msgid "**literal**"
-msgstr ""
+msgstr "**literal**"
 
 #: src/parte-1.md src/glossario.md
 msgid "Um número escrito no próprio programa, como `6`. Ele assume o tipo que o lugar pede."
-msgstr ""
+msgstr "Un número escrito en el propio programa, como `6`. Asume el tipo que el lugar requiere."
 
 #: src/parte-1.md src/glossario.md
 msgid "**array**"
-msgstr ""
+msgstr "**formación**"
 
 #: src/parte-1.md src/glossario.md
 msgid "**overflow**"
-msgstr ""
+msgstr "**rebosar**"
 
 #: src/parte-1.md src/glossario.md
 msgid "Uma conta cujo resultado não cabe no tipo. Em Grizzly, um overflow é um trap."
-msgstr ""
+msgstr "Una cuenta cuyo resultado no se ajusta al tipo. En Grizzly, un desbordamiento es un trap."
 
 #: src/parte-1.md src/glossario.md
 msgid "**assinatura**"
-msgstr ""
+msgstr "**firma**"
 
 #: src/parte-1.md src/glossario.md
 msgid "A primeira linha de uma função: o tipo do valor devolvido, o nome e os parâmetros."
-msgstr ""
+msgstr "La primera línea de una función: el tipo de valor devuelto, el nombre y los parámetros."
 
 #: src/parte-1.md src/glossario.md
 msgid "**parâmetro**"
-msgstr ""
+msgstr "**parámetro**"
 
 #: src/parte-1.md src/parte-2.md src/parte-3.md src/parte-4.md src/parte-5.md
 msgid "O [Glossário](glossario.md), no fim do livro, reúne os termos de todas as partes em ordem alfabética."
-msgstr ""
+msgstr "El [Glosario](glossario.md), al final del libro, reúne los términos de todas las partes en orden alfabético."
 
 #: src/parte-2.md
 msgid "_Capítulos 5 a 12 · fase do projeto: as primeiras peças, cada uma no seu arquivo_"
-msgstr ""
+msgstr "_Capítulos 5 al 12 · fase de proyecto: las primeras piezas, cada una en su archivo_"
 
 #: src/parte-2.md
 msgid "Nesta parte começa o projeto do livro, e com ele a ideia central de Grizzly: todo valor tem um dono, e só um. As quatro práticas escrevem os primeiros programas de duas peças do projeto. Uma é o aparelho de medida que o livro constrói, o `probe`. A outra é o condutor, o programa que mais adiante vai operar o aparelho. Os quatro conceitos explicam a memória e os tipos que esses programas usam."
-msgstr ""
+msgstr "En esta parte comienza el proyecto del libro, y con él la idea central de Grizzly: todo valor tiene un dueño, y solo uno. Las cuatro prácticas escriben los primeros programas de dos piezas del proyecto. Uno es el aparato de medición que construye el libro, el `probe`. El otro es el conductor, el programa que posteriormente hará funcionar el aparato. Los cuatro conceptos explican la memoria y los tipos que utilizan estos programas."
 
 #: src/parte-2.md
 msgid "A [Parte I: O começo](parte-1.md) ensinou a escrever, compilar e rodar um programa de um arquivo só, com variáveis, tipos inteiros, arrays, funções, `if`, `while` e `for`. Você também viu um trap: a conta que não cabe no tipo para o programa e diz a linha."
-msgstr ""
+msgstr "[Parte I: El comienzo](parte-1.md) enseñó cómo escribir, compilar y ejecutar un programa de un solo archivo, con variables, tipos de enteros, matrices, funciones, `if`, `while` y `for`. También viste un trap: la cuenta que no encaja en el tipo para el programa y dice la línea."
 
 #: src/parte-2.md src/parte-3.md src/parte-4.md src/parte-5.md
 msgid "Se você chegou direto a esta parte, leia antes [O projeto do livro](projeto.md). A página apresenta o sistema que as práticas constroem e as três peças dele."
-msgstr ""
+msgstr "Si llegaste a esta parte de inmediato, lee [El proyecto del libro](projeto.md) primero. La página presenta el sistema que practica la construcción y las tres partes del mismo."
 
 #: src/parte-2.md
 msgid "[5](ch05-palavras.md) e [6](ch06-dono-unico.md)"
-msgstr ""
+msgstr "[5](ch05-palavras.md) y [6](ch06-dono-unico.md)"
 
 #: src/parte-2.md
 msgid "O começo do aparelho: o `probe.grz` lê uma linha e separa as palavras do comando"
-msgstr ""
+msgstr "El comienzo del aparato: `probe.grz` lee una línea y separa las palabras del comando"
 
 #: src/parte-2.md
 msgid "O dono único, a cópia e o move, os empréstimos com `ref` e `const ref`, os slices e as referências"
-msgstr ""
+msgstr "El único propietario, la copia y la mudanza, los préstamos con `ref` y `const ref`, los slices y las referencias"
 
 #: src/parte-2.md
 msgid "[7](ch07-ring-buffer.md) e [8](ch08-structs.md)"
-msgstr ""
+msgstr "[7](ch07-ring-buffer.md) y [8](ch08-structs.md)"
 
 #: src/parte-2.md
 msgid "O `ring-buffer.grz`, a fila circular em que os bytes de um comando vão esperar"
-msgstr ""
+msgstr "El `ring-buffer.grz`, la cola circular en la que esperarán los bytes de un comando"
 
 #: src/parte-2.md
 msgid "Structs, métodos e argumentos com nome"
-msgstr ""
+msgstr "Estructuras, métodos y argumentos con nombre"
 
 #: src/parte-2.md
 msgid "[9](ch09-command-parser.md) e [10](ch10-enums.md)"
-msgstr ""
+msgstr "[9](ch09-command-parser.md) y [10](ch10-enums.md)"
 
 #: src/parte-2.md
 msgid "O `command-parser.grz`, com os comandos da saída de sinal do aparelho: ligar, desligar e ajustar o nível"
-msgstr ""
+msgstr "El `command-parser.grz`, con los comandos de salida de señal del aparato: encendido, apagado y ajuste de nivel"
 
 #: src/parte-2.md
 msgid "Enums, `switch`, padrões e opcionais"
-msgstr ""
+msgstr "Enumeraciones, `switch`, valores predeterminados y opcionales"
 
 #: src/parte-2.md
 msgid "[11](ch11-config-reader.md) e [12](ch12-erros.md)"
-msgstr ""
+msgstr "[11](ch11-config-reader.md) y [12](ch12-erros.md)"
 
 #: src/parte-2.md
 msgid "O `config-reader.grz`, o leitor de configuração do condutor, que diz o que há de errado em cada linha"
-msgstr ""
+msgstr "El `config-reader.grz`, el lector de configuración del conductor, que le indica qué está mal en cada línea"
 
 #: src/parte-2.md
 msgid "Os erros devolvidos como valores, `try`, `defer`, os traps e os contratos"
-msgstr ""
+msgstr "Errores devueltos como valores, `try`, `defer`, trampas y contratos."
 
 #: src/parte-2.md
 msgid "O [Capítulo 6](ch06-dono-unico.md) é o mais importante do livro. Tudo o que vem depois, das coleções às tarefas, se apoia nas três regras dele. Leia-o sem pressa, e rode cada exemplo."
-msgstr ""
+msgstr "[Capítulo 6](ch06-dono-unico.md) es el más importante del libro. Todo lo que viene después, desde las colecciones hasta las tareas, se basa en sus tres reglas. Léelo lentamente y repasa cada ejemplo."
 
 #: src/parte-2.md src/parte-3.md src/parte-4.md
 msgid "O que já existe"
@@ -23240,771 +23240,771 @@ msgstr "Lo que falta"
 
 #: src/parte-2.md src/parte-3.md src/parte-4.md src/parte-5.md
 msgid "Aparelho, `probe`"
-msgstr ""
+msgstr "Aparato, `probe`"
 
 #: src/parte-2.md
 msgid "Três arquivos soltos: `probe.grz`, `ring-buffer.grz` e `command-parser.grz`. O último controla a saída de sinal, que ainda é imaginária e mora numa struct"
-msgstr ""
+msgstr "Tres archivos sueltos: `probe.grz`, `ring-buffer.grz` y `command-parser.grz`. Este último controla la salida de la señal, que todavía es imaginaria y vive en una estructura."
 
 #: src/parte-2.md src/parte-3.md src/parte-4.md src/parte-5.md
 msgid "Protocolo, `wire`"
-msgstr ""
+msgstr "Protocolo, `wire`"
 
 #: src/parte-2.md
 msgid "Ele começa no [Capítulo 17](ch17-generic-queue.md)"
-msgstr ""
+msgstr "Comienza en el [Capítulo 17](ch17-generic-queue.md)"
 
 #: src/parte-2.md src/parte-3.md src/parte-4.md src/parte-5.md
 msgid "Condutor, `ranger`"
-msgstr ""
+msgstr "Conductor, `ranger`"
 
 #: src/parte-2.md
 msgid "Um estudo: o `config-reader.grz`, que lê a configuração da porta serial"
-msgstr ""
+msgstr "Un estudio: el `config-reader.grz`, que lee la configuración del puerto serie"
 
 #: src/parte-2.md src/parte-3.md
 msgid "O condutor é escrito no [Capítulo 27](ch27-counter-server.md)"
-msgstr ""
+msgstr "El conductor está escrito en el [Capítulo 27](ch27-counter-server.md)"
 
 #: src/parte-2.md src/glossario.md
 msgid "**dono**"
-msgstr ""
+msgstr "**dueño**"
 
 #: src/parte-2.md src/glossario.md
 msgid "A variável que guarda um valor. Todo valor tem um único dono, e deixa de existir quando o dono chega ao fim do escopo."
-msgstr ""
+msgstr "La variable que contiene un valor. Cada valor tiene un único propietario y deja de existir cuando el propietario llega al final del alcance."
 
 #: src/parte-2.md
 msgid "[Capítulo 6](ch06-dono-unico.md)"
-msgstr ""
+msgstr "[Capítulo 6](ch06-dono-unico.md)"
 
 #: src/parte-2.md src/glossario.md
 msgid "**dado simples**"
-msgstr ""
+msgstr "**datos simples**"
 
 #: src/parte-2.md src/glossario.md
 msgid "Um valor que é só o conjunto dos seus bytes, como um número. Atribuir um dado simples faz uma cópia."
-msgstr ""
+msgstr "Un valor que es sólo el conjunto de sus bytes, como un número. Asignar un dato simple hace una copia."
 
 #: src/parte-2.md src/glossario.md
 msgid "**recurso**"
-msgstr ""
+msgstr "**característica**"
 
 #: src/parte-2.md src/glossario.md
 msgid "Um valor que representa algo de fora do programa, como um arquivo aberto, e que precisa ser encerrado exatamente uma vez. Um recurso não é copiado."
-msgstr ""
+msgstr "Un valor que representa algo fuera del programa, como un archivo abierto, del que es necesario salir exactamente una vez. Un recurso no se copia."
 
 #: src/parte-2.md
 msgid "[Capítulo 6](ch06-dono-unico.md) e [Capítulo 24](ch24-pools.md)"
-msgstr ""
+msgstr "[Capítulo 6](ch06-dono-unico.md) y [Capítulo 24](ch24-pools.md)"
 
 #: src/parte-2.md src/glossario.md
 msgid "**mover**"
-msgstr ""
+msgstr "**mover**"
 
 #: src/parte-2.md src/glossario.md
 msgid "Passar um recurso para outro dono. A variável antiga deixa de valer."
-msgstr ""
+msgstr "Pasar un recurso a otro propietario. La antigua variable ya no es válida."
 
 #: src/parte-2.md src/glossario.md
 msgid "**empréstimo**"
-msgstr ""
+msgstr "**préstamo**"
 
 #: src/parte-2.md src/glossario.md
 msgid "O acesso que uma função recebe a um valor sem virar dona dele. Vários podem ler ao mesmo tempo, ou um só pode escrever."
-msgstr ""
+msgstr "El acceso que recibe una función a un valor sin convertirse en su propietario. Varios pueden leer al mismo tiempo, o sólo uno puede escribir."
 
 #: src/parte-2.md src/glossario.md
 msgid "**slice**"
-msgstr ""
+msgstr "**slice**"
 
 #: src/parte-2.md src/glossario.md
 msgid "**referência**"
-msgstr ""
+msgstr "**referencia**"
 
 #: src/parte-2.md src/glossario.md
 msgid "O nome comum de tudo o que dá acesso a um dado sem ser dono dele, como um slice ou um parâmetro `ref`."
-msgstr ""
+msgstr "El nombre común para cualquier cosa que dé acceso a datos sin poseerlos, como un parámetro slice o `ref`."
 
 #: src/parte-2.md src/glossario.md
 msgid "**origem**"
-msgstr ""
+msgstr "**origen**"
 
 #: src/parte-2.md src/glossario.md
 msgid "O lugar de onde uma referência veio. Uma referência nunca vive mais que a origem."
-msgstr ""
+msgstr "El lugar de donde vino una referencia. Una referencia nunca vive más que su origen."
 
 #: src/parte-2.md src/glossario.md
 msgid "**congelada**"
-msgstr ""
+msgstr "**congelado**"
 
 #: src/parte-2.md src/glossario.md
 msgid "Diz-se da origem de uma referência de leitura que ainda vai ser usada: ela pode ser lida, mas não alterada."
-msgstr ""
+msgstr "Del origen de una referencia de lectura se dice que seguirá utilizándose: se puede leer, pero no modificar."
 
 #: src/parte-2.md src/glossario.md
 msgid "**travada**"
-msgstr ""
+msgstr "**bloqueado**"
 
 #: src/parte-2.md src/glossario.md
 msgid "Diz-se da origem de uma referência de escrita que ainda vai ser usada: ninguém mais toca nela."
-msgstr ""
+msgstr "Se dice del origen de una referencia escrita que aún se utilizará: ya nadie la toca."
 
 #: src/parte-2.md src/glossario.md
 msgid "**fila circular**"
-msgstr ""
+msgstr "**cola circular**"
 
 #: src/parte-2.md src/glossario.md
 msgid "Uma fila que guarda um número fixo de valores e os devolve na ordem em que chegaram. Quando chega ao fim do seu array, ela volta a usar o começo."
-msgstr ""
+msgstr "Una cola que contiene una cantidad fija de valores y los devuelve en el orden en que llegaron. Cuando llega al final de su matriz, vuelve a utilizar el principio."
 
 #: src/parte-2.md
 msgid "[Capítulo 7](ch07-ring-buffer.md)"
-msgstr ""
+msgstr "[Capítulo 7](ch07-ring-buffer.md)"
 
 #: src/parte-2.md src/glossario.md
 msgid "**campo**"
-msgstr ""
+msgstr "**campo**"
 
 #: src/parte-2.md src/glossario.md
 msgid "Cada parte de uma struct, com o seu tipo e o seu nome."
-msgstr ""
+msgstr "Cada parte de una estructura, con su tipo y nombre."
 
 #: src/parte-2.md
 msgid "[Capítulo 8](ch08-structs.md)"
-msgstr ""
+msgstr "[Capítulo 8](ch08-structs.md)"
 
 #: src/parte-2.md src/glossario.md
 msgid "**método**"
-msgstr ""
+msgstr "**método**"
 
 #: src/parte-2.md src/glossario.md
 msgid "Uma função escrita dentro de um tipo, como uma struct, que recebe um valor desse tipo como primeiro parâmetro. Ela é chamada com um ponto depois do valor."
-msgstr ""
+msgstr "Una función escrita dentro de un tipo, como una estructura, que toma un valor de ese tipo como primer parámetro. Se llama con un punto después del valor."
 
 #: src/parte-2.md src/glossario.md
 msgid "**saída de sinal**"
-msgstr ""
+msgstr "**salida de señal**"
 
 #: src/parte-2.md src/glossario.md
 msgid "Um pino que pulsa numa proporção que você escolhe, de 0 a 100%. É a primeira coisa que o aparelho aprende a controlar."
-msgstr ""
+msgstr "Un pin que pulsa en la proporción que elijas, del 0 al 100%. Es lo primero que el aparato aprende a controlar."
 
 #: src/parte-2.md src/glossario.md
 msgid "[Capítulo 9](ch09-command-parser.md)"
-msgstr ""
+msgstr "[Capítulo 9](ch09-command-parser.md)"
 
 #: src/parte-2.md src/glossario.md
 msgid "**variante**"
-msgstr ""
+msgstr "**variante**"
 
 #: src/parte-2.md src/glossario.md
 msgid "Cada uma das possibilidades de um `enum`. Uma variante pode carregar dados, que só existem quando o valor é aquela variante."
-msgstr ""
+msgstr "Cada una de las posibilidades de un `enum`. Una variante puede transportar datos, que sólo existen cuando el valor es esa variante."
 
 #: src/parte-2.md
 msgid "[Capítulo 10](ch10-enums.md)"
-msgstr ""
+msgstr "[Capítulo 10](ch10-enums.md)"
 
 #: src/parte-2.md src/glossario.md
 msgid "**opcional**"
-msgstr ""
+msgstr "**opcional**"
 
 #: src/parte-2.md src/glossario.md
 msgid "O tipo `T?`, que contém um valor de `T` ou é `none`."
-msgstr ""
+msgstr "El tipo `T?`, que contiene un valor de `T` o es `none`."
 
 #: src/parte-2.md src/glossario.md
 msgid "**padrão**"
-msgstr ""
+msgstr "**estándar**"
 
 #: src/parte-2.md src/glossario.md
 msgid "O que vem depois de `case`: a descrição de um formato de valor, que pode ter nomes, valores fixos e `_`."
-msgstr ""
+msgstr "Lo que viene después de `case`: la descripción de un formato de valor, que puede tener nombres, valores fijos y `_`."
 
 #: src/parte-2.md src/glossario.md
 msgid "**falha esperada**"
-msgstr ""
+msgstr "**fallo esperado**"
 
 #: src/parte-2.md src/glossario.md
 msgid "Uma falha causada pelo mundo de fora, como um texto digitado errado. O programa a recebe como um erro, e a trata."
-msgstr ""
+msgstr "Una falla causada por el mundo exterior, como un texto mal escrito. El programa lo recibe como un error y lo trata."
 
 #: src/parte-2.md
 msgid "[Capítulo 12](ch12-erros.md)"
-msgstr ""
+msgstr "[Capítulo 12](ch12-erros.md)"
 
 #: src/parte-2.md src/glossario.md
 msgid "**defeito**"
-msgstr ""
+msgstr "**defecto**"
 
 #: src/parte-2.md src/glossario.md
 msgid "Uma falha causada por quem escreveu o programa, como uma posição fora do array. Um defeito termina num trap."
-msgstr ""
+msgstr "Una falla causada por quien escribió el programa, como una posición fuera de la matriz. Un defecto termina en trap."
 
 #: src/parte-2.md src/glossario.md
 msgid "**erro**"
-msgstr ""
+msgstr "**error**"
 
 #: src/parte-2.md src/glossario.md
 msgid "O valor que uma função devolve no lugar do resultado quando acontece uma falha esperada. O tipo `T!E` é um `T`, quando deu certo, ou um erro `E`."
-msgstr ""
+msgstr "El valor que devuelve una función en lugar del resultado cuando ocurre un error esperado. El tipo `T!E` es un `T`, cuando funcionó, o un error `E`."
 
 #: src/parte-2.md src/glossario.md
 msgid "**contrato**"
-msgstr ""
+msgstr "**contrato**"
 
 #: src/parte-2.md src/glossario.md
 msgid "Uma regra escrita na assinatura de uma função, com `where`, que diz o que a função exige de quem a chama."
-msgstr ""
+msgstr "Una regla escrita en la firma de una función, con `where`, que dice lo que la función requiere del llamador."
 
 #: src/parte-3.md
 msgid "_Capítulos 13 a 24 · fase do projeto: das peças soltas aos pacotes, e o começo do protocolo_"
-msgstr ""
+msgstr "_Capítulos 13 al 24 · fase del proyecto: de las piezas sueltas a los paquetes, y el inicio del protocolo_"
 
 #: src/parte-3.md
 msgid "Um programa de verdade não cabe num arquivo. Esta parte mostra como Grizzly organiza um programa que cresce: módulos e pacotes, coleções de tamanho variável, código escrito uma vez para muitos tipos, testes, closures, iteradores e pools. No projeto, os arquivos do aparelho de medida, o `probe`, viram uma pasta de módulos. O condutor, o programa que vai operar o aparelho, ganha três estudos. E nasce a terceira peça: o protocolo, a biblioteca que os dois têm em comum."
-msgstr ""
+msgstr "Un programa real no cabe en un archivo. Esta parte muestra cómo Grizzly organiza un programa en crecimiento: módulos y paquetes, colecciones de tamaño variable, código escrito una vez para muchos tipos, pruebas, closures, iteradores y pools. En el proyecto, los archivos del aparato de medición, `probe`, se convierten en una carpeta de módulos. El conductor, el programa que operará el aparato, gana tres estudios. Y nace la tercera pieza: el protocolo, la biblioteca que los dos tienen en común."
 
 #: src/parte-3.md
 msgid "A [Parte II: Memória e tipos](parte-2.md) ensinou a regra do dono único, as referências, as structs com os seus métodos, os enums, os opcionais e os erros devolvidos como valores. Os programas dela eram arquivos soltos."
-msgstr ""
+msgstr "[Parte II: Memoria y tipos](parte-2.md) enseñó la regla de propietario único, referencias, estructuras con sus métodos, enumeraciones, opciones y errores devueltos como valores. Sus programas eran archivos sueltos."
 
 #: src/parte-3.md
 msgid "[13](ch13-modulos-pratica.md) e [14](ch14-modulos.md)"
-msgstr ""
+msgstr "[13](ch13-modulos-pratica.md) y [14](ch14-modulos.md)"
 
 #: src/parte-3.md
 msgid "A pasta `probe`: os arquivos do aparelho divididos em módulos, cada um com o seu assunto"
-msgstr ""
+msgstr "La carpeta `probe`: los archivos del aparato divididos en módulos, cada uno con su propio asunto"
 
 #: src/parte-3.md
 msgid "Módulos, `import`, o que é público e o que é privado, pacotes e dependências"
-msgstr ""
+msgstr "Módulos, `import`, qué es público y qué es privado, paquetes y dependencias"
 
 #: src/parte-3.md
 msgid "[15](ch15-registry.md) e [16](ch16-colecoes.md)"
-msgstr ""
+msgstr "[15](ch15-registry.md) y [16](ch16-colecoes.md)"
 
 #: src/parte-3.md
 msgid "O `registry.grz`, o registro das ferramentas que o condutor oferece ao modelo de linguagem, com o limite de chamadas de cada uma"
-msgstr ""
+msgstr "El `registry.grz`, el registro de las herramientas que el conductor ofrece al modelo de lenguaje, con el límite de llamadas para cada una."
 
 #: src/parte-3.md
 msgid "As coleções `List`, `Text` e `Map`, os alocadores e a arena"
-msgstr ""
+msgstr "Las colecciones `List`, `Text` y `Map`, los asignadores y la arena."
 
 #: src/parte-3.md
 msgid "[17](ch17-generic-queue.md) e [18](ch18-generics.md)"
-msgstr ""
+msgstr "[17](ch17-generic-queue.md) y [18](ch18-generics.md)"
 
 #: src/parte-3.md
 msgid "A pasta `wire`, com a fila circular escrita uma vez para qualquer tipo e qualquer capacidade"
-msgstr ""
+msgstr "La carpeta `wire`, con la cola circular escrita una vez para cualquier tipo y cualquier capacidad."
 
 #: src/parte-3.md
 msgid "Generics, interfaces e a anotação `from`, que diz de onde vem uma referência devolvida"
-msgstr ""
+msgstr "Genéricos, interfaces y la anotación `from`, que indica de dónde proviene una referencia devuelta"
 
 #: src/parte-3.md
 msgid "[19](ch19-testes-pratica.md) e [20](ch20-testes.md)"
-msgstr ""
+msgstr "[19](ch19-testes-pratica.md) y [20](ch20-testes.md)"
 
 #: src/parte-3.md
 msgid "Os testes da fila do `wire`"
-msgstr ""
+msgstr "Las pruebas de cola `wire`"
 
 #: src/parte-3.md
 msgid "O que testar, onde ficam os testes e o comando `grizzly test`"
-msgstr ""
+msgstr "Qué probar, dónde están las pruebas y el comando `grizzly test`"
 
 #: src/parte-3.md
 msgid "[21](ch21-hex-dump.md) e [22](ch22-closures-iteradores.md)"
-msgstr ""
+msgstr "[21](ch21-hex-dump.md) y [22](ch22-closures-iteradores.md)"
 
 #: src/parte-3.md
 msgid "O `hex-dump.grz`, que mostra os bytes exatos de um arquivo"
-msgstr ""
+msgstr "El `hex-dump.grz`, que muestra los bytes exactos de un archivo."
 
 #: src/parte-3.md
 msgid "Funções como valores, closures e iteradores"
-msgstr ""
+msgstr "Funciones como valores, closures e iteradores."
 
 #: src/parte-3.md
 msgid "[23](ch23-task-graph.md) e [24](ch24-pools.md)"
-msgstr ""
+msgstr "[23](ch23-task-graph.md) y [24](ch24-pools.md)"
 
 #: src/parte-3.md
 msgid "O `task-graph.grz`, que guarda o plano de um teste de bancada e diz em que ordem fazer cada passo"
-msgstr ""
+msgstr "El `task-graph.grz`, que mantiene el plan de una prueba de banco y le indica en qué orden realizar cada paso"
 
 #: src/parte-3.md
 msgid "Pools, handles, estruturas ligadas e o que acontece quando um valor deixa de existir, com `Drop` e `Linear`"
-msgstr ""
+msgstr "Pools, handles, estructuras vinculadas y qué sucede cuando un valor deja de existir, con `Drop` y `Linear`"
 
 #: src/parte-3.md
 msgid "No [Capítulo 23](ch23-task-graph.md), **tarefa** quer dizer um passo de um plano de teste. A partir da [Parte IV: Concorrência](parte-4.md), a palavra tem o sentido que a linguagem dá a ela: um trecho do programa que roda ao mesmo tempo que os outros."
-msgstr ""
+msgstr "En el [Capítulo 23](ch23-task-graph.md), **tarea** significa un paso en un plan de prueba. De [Parte IV: Concurrencia](parte-4.md), la palabra tiene el significado que le da el lenguaje: una parte del programa que se ejecuta al mismo tiempo que las demás."
 
 #: src/parte-3.md
 msgid "A pasta `probe`, com os arquivos `main.grz`, `command.grz`, `wave.grz`, `ring.grz` e `util/text.grz`. Ela lê comandos do teclado e controla a saída de sinal"
-msgstr ""
+msgstr "La carpeta `probe`, con los archivos `main.grz`, `command.grz`, `wave.grz`, `ring.grz` y `util/text.grz`. Lee los comandos del teclado y controla la salida de señal."
 
 #: src/parte-3.md
 msgid "Atender a comandos enquanto faz outras coisas, na [Parte IV: Concorrência](parte-4.md), e ir para a placa, na [Parte V: Até o metal](parte-5.md)"
-msgstr ""
+msgstr "Responde a las órdenes mientras haces otras cosas en [Parte IV: Concurrencia](parte-4.md) y ve al plato en [Parte V: Hasta el metal](parte-5.md)"
 
 #: src/parte-3.md src/parte-4.md
 msgid "A pasta `wire`, com a fila genérica `Queue` e os testes dela"
-msgstr ""
+msgstr "La carpeta `wire`, con la cola genérica `Queue` y sus pruebas."
 
 #: src/parte-3.md src/parte-4.md
 msgid "Virar uma biblioteca publicada, no [Capítulo 33](ch33-biblioteca.md)"
-msgstr ""
+msgstr "Conviértase en una biblioteca publicada, en el [Capítulo 33](ch33-biblioteca.md)"
 
 #: src/parte-3.md
 msgid "Três estudos: o registro de ferramentas, o plano de um teste e o `hex-dump`, que o condutor vai oferecer como ferramenta"
-msgstr ""
+msgstr "Tres estudios: el registro de la herramienta, el plan de pruebas y el `hex-dump`, que el conductor ofrecerá como herramienta"
 
 #: src/parte-3.md src/glossario.md
 msgid "**privado**"
-msgstr ""
+msgstr "**privado**"
 
 #: src/parte-3.md src/glossario.md
 msgid "O que só o próprio módulo enxerga. Tudo o que um módulo declara é privado, a menos que seja marcado com `pub`."
-msgstr ""
+msgstr "Lo que sólo ve el propio módulo. Todo lo que declara un módulo es privado a menos que esté marcado con `pub`."
 
 #: src/parte-3.md
 msgid "[Capítulo 14](ch14-modulos.md)"
-msgstr ""
+msgstr "[Capítulo 14](ch14-modulos.md)"
 
 #: src/parte-3.md src/glossario.md
 msgid "**público**"
-msgstr ""
+msgstr "**público**"
 
 #: src/parte-3.md src/glossario.md
 msgid "O que um módulo oferece aos outros, marcado com `pub`. O conjunto do que é público forma a interface do módulo."
-msgstr ""
+msgstr "Lo que un módulo ofrece a otros, marcado con `pub`. El conjunto de lo público forma la interfaz del módulo."
 
 #: src/parte-3.md src/glossario.md
 msgid "**pacote**"
-msgstr ""
+msgstr "**paquete**"
 
 #: src/parte-3.md src/glossario.md
 msgid "Uma pasta de módulos que forma um programa, com um `main.grz`, ou uma biblioteca, com um `lib.grz`."
-msgstr ""
+msgstr "Una carpeta de módulos que forma un programa, con un `main.grz`, o una biblioteca, con un `lib.grz`."
 
 #: src/parte-3.md src/glossario.md
 msgid "**biblioteca**"
-msgstr ""
+msgstr "**biblioteca**"
 
 #: src/parte-3.md src/glossario.md
 msgid "Um pacote que existe para ser usado por outros pacotes. Ele tem um `lib.grz` no lugar do `main.grz`."
-msgstr ""
+msgstr "Un paquete que existe para que lo utilicen otros paquetes. Tiene un `lib.grz` en lugar de `main.grz`."
 
 #: src/parte-3.md
 msgid "[Capítulo 14](ch14-modulos.md) e [Capítulo 33](ch33-biblioteca.md)"
-msgstr ""
+msgstr "[Capítulo 14](ch14-modulos.md) y [Capítulo 33](ch33-biblioteca.md)"
 
 #: src/parte-3.md src/glossario.md
 msgid "**dependência**"
-msgstr ""
+msgstr "**dependencia**"
 
 #: src/parte-3.md src/glossario.md
 msgid "Um pacote que outro pacote usa."
-msgstr ""
+msgstr "Un paquete que utiliza otro paquete."
 
 #: src/parte-3.md src/glossario.md
 msgid "**ferramenta**"
-msgstr ""
+msgstr "**herramienta**"
 
 #: src/parte-3.md src/glossario.md
 msgid "Uma ação que o modelo pode pedir ao condutor, como ler um pino. O condutor só executa as que estão na lista dele."
-msgstr ""
+msgstr "Una acción que el modelo puede pedirle al conductor que realice, como leer un pin. El conductor sólo ejecuta aquellos que están en su lista."
 
 #: src/parte-3.md src/glossario.md
 msgid "[Capítulo 15](ch15-registry.md) e [Capítulo 27](ch27-counter-server.md)"
-msgstr ""
+msgstr "[Capítulo 15](ch15-registry.md) y [Capítulo 27](ch27-counter-server.md)"
 
 #: src/parte-3.md src/glossario.md
 msgid "**coleção**"
-msgstr ""
+msgstr "**recopilación**"
 
 #: src/parte-3.md src/glossario.md
 msgid "Um tipo que guarda uma quantidade variável de valores. As mais usadas são `List`, `Text` e `Map`."
-msgstr ""
+msgstr "Un tipo que almacena un número variable de valores. Los más utilizados son `List`, `Text` y `Map`."
 
 #: src/parte-3.md
 msgid "[Capítulo 16](ch16-colecoes.md)"
-msgstr ""
+msgstr "[Capítulo 16](ch16-colecoes.md)"
 
 #: src/parte-3.md src/glossario.md
 msgid "**capacidade**"
-msgstr ""
+msgstr "**capacidad**"
 
 #: src/parte-3.md src/glossario.md
 msgid "O número máximo de valores que uma coleção guarda. Ela é escrita no tipo, como em `List<u32, 32>`, ou depende da memória de um alocador."
-msgstr ""
+msgstr "El número máximo de valores que contiene una colección. Se escribe en el tipo, como en `List<u32, 32>`, o depende de la memoria de un asignador."
 
 #: src/parte-3.md src/glossario.md
 msgid "**alocador**"
-msgstr ""
+msgstr "**asignador**"
 
 #: src/parte-3.md src/glossario.md
 msgid "Um valor que administra um bloco de memória e entrega pedaços dele a quem pede. Ele é sempre entregue como argumento."
-msgstr ""
+msgstr "Un valor que gestiona un bloque de memoria y entrega trozos de ella a quien la pide. Siempre se presenta como argumento."
 
 #: src/parte-3.md src/glossario.md
 msgid "**arena**"
-msgstr ""
+msgstr "**arena**"
 
 #: src/parte-3.md src/glossario.md
 msgid "O alocador mais simples. Ela entrega os pedaços um depois do outro e devolve tudo de uma vez."
-msgstr ""
+msgstr "El asignador más simple. Ella entrega las piezas una tras otra y las devuelve todas a la vez."
 
 #: src/parte-3.md src/glossario.md
 msgid "**generic**"
-msgstr ""
+msgstr "**genérico**"
 
 #: src/parte-3.md src/glossario.md
 msgid "Uma struct ou uma função escrita uma vez para muitos tipos, com parâmetros entre `<` e `>`. Ela funciona como um molde: o compilador gera uma versão para cada uso."
-msgstr ""
+msgstr "Una estructura o función escrita una vez para muchos tipos, con parámetros entre `<` y `>`. Funciona como una plantilla: el compilador genera una versión para cada uso."
 
 #: src/parte-3.md
 msgid "[Capítulo 18](ch18-generics.md)"
-msgstr ""
+msgstr "[Capítulo 18](ch18-generics.md)"
 
 #: src/parte-3.md src/glossario.md
 msgid "**molde**"
-msgstr ""
+msgstr "**moho**"
 
 #: src/parte-3.md src/glossario.md
 msgid "A imagem que o livro usa para um generic. `Queue<T>` é o molde, e `Queue<u8>` é um tipo feito com ele."
-msgstr ""
+msgstr "La imagen que utiliza el libro como genérica. `Queue<T>` es la plantilla y `Queue<u8>` es un tipo creado a partir de ella."
 
 #: src/parte-3.md
 msgid "[Capítulo 17](ch17-generic-queue.md) e [Capítulo 18](ch18-generics.md)"
-msgstr ""
+msgstr "[Capítulo 17](ch17-generic-queue.md) y [Capítulo 18](ch18-generics.md)"
 
 #: src/parte-3.md src/glossario.md
 msgid "**parâmetro de tipo**"
-msgstr ""
+msgstr "**tipo parámetro**"
 
 #: src/parte-3.md src/glossario.md
 msgid "Um nome entre `<` e `>`, como `T`, que fica no lugar de um tipo que só é escolhido no uso."
-msgstr ""
+msgstr "Un nombre entre `<` y `>`, como `T`, que reemplaza un tipo que solo se elige en uso."
 
 #: src/parte-3.md src/glossario.md
 msgid "**interface**"
-msgstr ""
+msgstr "**interfaz**"
 
 #: src/parte-3.md src/glossario.md
 msgid "Uma lista de funções que um tipo precisa ter. Num generic, `T: Interface` só aceita os tipos que a têm. A palavra também nomeia o conjunto do que um módulo torna público."
-msgstr ""
+msgstr "Una lista de funciones que debe tener un tipo. De forma genérica, `T: Interface` solo acepta tipos que lo tengan. La palabra también nombra el conjunto de lo que un módulo hace público."
 
 #: src/parte-3.md src/glossario.md
 msgid "**teste**"
-msgstr ""
+msgstr "**prueba**"
 
 #: src/parte-3.md src/glossario.md
 msgid "Uma função marcada com `@test`, que usa o código e afirma com `assert` o que deve ser verdade."
-msgstr ""
+msgstr "Una función marcada con `@test`, que toma el código y afirma con `assert` lo que debe ser cierto."
 
 #: src/parte-3.md
 msgid "[Capítulo 20](ch20-testes.md)"
-msgstr ""
+msgstr "[Capítulo 20](ch20-testes.md)"
 
 #: src/parte-3.md src/glossario.md
 msgid "**hex dump**"
-msgstr ""
+msgstr "**volcado hexadecimal**"
 
 #: src/parte-3.md src/glossario.md
 msgid "Uma listagem que mostra cada byte de um arquivo como um número, dezesseis por linha."
-msgstr ""
+msgstr "Un listado que muestra cada byte de un archivo como un número, dieciséis por línea."
 
 #: src/parte-3.md
 msgid "[Capítulo 21](ch21-hex-dump.md)"
-msgstr ""
+msgstr "[Capítulo 21](ch21-hex-dump.md)"
 
 #: src/parte-3.md src/glossario.md
 msgid "**iterador**"
-msgstr ""
+msgstr "**iterador**"
 
 #: src/parte-3.md src/glossario.md
 msgid "Um valor que entrega outros valores, um de cada vez. O `for` sabe percorrê-lo."
-msgstr ""
+msgstr "Un valor que ofrece otros valores, uno a la vez. `for` sabe cómo navegar por él."
 
 #: src/parte-3.md
 msgid "[Capítulo 22](ch22-closures-iteradores.md)"
-msgstr ""
+msgstr "[Capítulo 22](ch22-closures-iteradores.md)"
 
 #: src/parte-3.md src/glossario.md
 msgid "**closure**"
-msgstr ""
+msgstr "**closure**"
 
 #: src/parte-3.md src/glossario.md
 msgid "Uma função sem nome, escrita no lugar em que é usada."
-msgstr ""
+msgstr "Una función sin nombre, escrita donde se usa."
 
 #: src/parte-3.md src/glossario.md
 msgid "**capturar**"
-msgstr ""
+msgstr "**captura**"
 
 #: src/parte-3.md src/glossario.md
 msgid "Usar, dentro de uma closure, uma variável da função em que ela foi escrita."
-msgstr ""
+msgstr "Utilice, dentro de un closure, una variable de la función en la que fue escrita."
 
 #: src/parte-3.md src/glossario.md
 msgid "**pool**"
-msgstr ""
+msgstr "**pool**"
 
 #: src/parte-3.md src/glossario.md
 msgid "Um conjunto de valores do mesmo tipo, em que cada valor tem um lugar que não muda."
-msgstr ""
+msgstr "Un conjunto de valores del mismo tipo, donde cada valor tiene un lugar que no cambia."
 
 #: src/parte-3.md
 msgid "[Capítulo 24](ch24-pools.md)"
-msgstr ""
+msgstr "[Capítulo 24](ch24-pools.md)"
 
 #: src/parte-3.md src/glossario.md
 msgid "**handle**"
-msgstr ""
+msgstr "**handle**"
 
 #: src/parte-3.md src/glossario.md
 msgid "O que um pool entrega quando guarda um valor. É a única forma de chegar ao valor."
-msgstr ""
+msgstr "¿Qué entrega un pool cuando almacena un valor? Es la única manera de obtener el valor."
 
 #: src/parte-4.md
 msgid "_Capítulos 25 a 28 · fase do projeto: o aparelho atende a comandos, e o condutor o opera_"
-msgstr ""
+msgstr "_Capítulos 25 a 28 · fase de proyecto: el aparato responde a comandos y el conductor lo opera_"
 
 #: src/parte-4.md
 msgid "Até aqui cada programa fez uma coisa de cada vez. Esta parte mostra como um programa Grizzly faz várias ao mesmo tempo, com tarefas e canais, e por que o defeito clássico desse tipo de programa, a corrida de dados, não compila. No projeto, o aparelho de medida ganha um servidor de comandos. E o condutor, o programa que opera o aparelho a pedido de um modelo de linguagem, é escrito e funciona pela primeira vez."
-msgstr ""
+msgstr "Until now, each program has done one thing at a time. Esta parte muestra cómo un programa Grizzly hace varias tareas al mismo tiempo, con tareas y canales, y por qué el defecto clásico de este tipo de programas, la carrera de datos, no compila. In the project, the measuring device gains a command server. And the conductor, the program that operates the device at the request of a language model, is written and works for the first time."
 
 #: src/parte-4.md
 msgid "A [Parte III: Programas maiores](parte-3.md) ensinou a dividir um programa em módulos e pacotes, a guardar quantidades variáveis de valores em coleções, a escrever generics e interfaces, a testar, e a usar closures, iteradores e pools. A regra das referências, do [Capítulo 6](ch06-dono-unico.md), continua sendo a base: é ela que o compilador aplica entre as tarefas."
-msgstr ""
+msgstr "[Parte III: Programas más grandes](parte-3.md) enseñó cómo dividir un programa en módulos y paquetes, cómo almacenar cantidades variables de valores en colecciones, cómo escribir genéricos e interfaces, cómo realizar pruebas y cómo usar closures, iteradores y pools. La regla de referencia, del [Capítulo 6](ch06-dono-unico.md), sigue siendo la base: es lo que el compilador aplica entre tareas."
 
 #: src/parte-4.md
 msgid "[25](ch25-sensor-pipeline.md) e [26](ch26-concorrencia.md)"
-msgstr ""
+msgstr "[25](ch25-sensor-pipeline.md) y [26](ch26-concorrencia.md)"
 
 #: src/parte-4.md
 msgid "O `sensor-pipeline.grz`: sensores produzem leituras, cada um na sua tarefa, e outra parte do programa as consome"
-msgstr ""
+msgstr "El `sensor-pipeline.grz`: los sensores producen lecturas, cada uno en su tarea, y otra parte del programa las consume"
 
 #: src/parte-4.md
 msgid "Tarefas e grupos, o que atravessa de uma tarefa para outra, canais, a rede e os outros programas, a pilha de cada tarefa, os atômicos e as travas"
-msgstr ""
+msgstr "Tareas y grupos, lo que cruza de una tarea a otra, canales, la red y otros programas, la pila de cada tarea, los atómicos y las cerraduras."
 
 #: src/parte-4.md
 msgid "[27](ch27-counter-server.md) e [28](ch28-desenho.md)"
-msgstr ""
+msgstr "[27](ch27-counter-server.md) y [28](ch28-desenho.md)"
 
 #: src/parte-4.md
 msgid "O `counter-server`, o servidor de comandos do aparelho no computador, e o `ranger`, o condutor que o opera"
-msgstr ""
+msgstr "`counter-server`, el servidor de comandos del aparato en la computadora, y `ranger`, el conductor que lo opera"
 
 #: src/parte-4.md
 msgid "Como desenhar um programa: quem é dono de cada dado, onde tratar cada erro e o que deixar público"
-msgstr ""
+msgstr "Cómo diseñar un programa: a quién pertenece cada dato, dónde manejar cada error y qué hacer público"
 
 #: src/parte-4.md
 msgid "O [Capítulo 28](ch28-desenho.md) não traz recurso novo da linguagem. Ele reúne as escolhas feitas até ali e as transforma em orientações."
-msgstr ""
+msgstr "[Capítulo 28](ch28-desenho.md) no trae nuevos recursos lingüísticos. Reúne las decisiones tomadas hasta ahora y las transforma en directrices."
 
 #: src/parte-4.md
 msgid "O `counter-server`: um programa de computador que guarda contadores com nome e atende aos comandos `set`, `add`, `get`, `del` e `quit`"
-msgstr ""
+msgstr "`counter-server`: un programa de computadora que almacena contadores con nombre y responde a los comandos `set`, `add`, `get`, `del` y `quit`"
 
 #: src/parte-4.md
 msgid "Rodar na placa e mexer em pinos de verdade, na [Parte V: Até o metal](parte-5.md)"
-msgstr ""
+msgstr "Gira en la placa y mueve pines reales, en [Parte V: Hasta el metal](parte-5.md)"
 
 #: src/parte-4.md
 msgid "O pacote `ranger`: ele inicia o aparelho como um processo, recebe os pedidos de um modelo, confere cada um e entrega o comando. O modelo é um arquivo de respostas gravadas ou um serviço HTTP"
-msgstr ""
+msgstr "El paquete `ranger`: inicia el aparato como un proceso, recibe solicitudes de un modelo, verifica cada una y entrega el comando. El modelo es un archivo de respuesta grabado o un servicio HTTP."
 
 #: src/parte-4.md
 msgid "Falar com a placa pela porta serial, no [Capítulo 33](ch33-biblioteca.md)"
-msgstr ""
+msgstr "Hable con la placa a través del puerto serie, en el [Capítulo 33](ch33-biblioteca.md)"
 
 #: src/parte-4.md src/glossario.md
 msgid "**tarefa**"
-msgstr ""
+msgstr "**tarea**"
 
 #: src/parte-4.md src/glossario.md
 msgid "Um trecho do programa que roda ao mesmo tempo que os outros: uma função com a sua própria pilha."
-msgstr ""
+msgstr "Una parte del programa que se ejecuta al mismo tiempo que las demás: una función con su propia pila."
 
 #: src/parte-4.md
 msgid "[Capítulo 26](ch26-concorrencia.md)"
-msgstr ""
+msgstr "[Capítulo 26](ch26-concorrencia.md)"
 
 #: src/parte-4.md src/glossario.md
 msgid "**grupo**"
-msgstr ""
+msgstr "**grupo**"
 
 #: src/parte-4.md src/glossario.md
 msgid "O valor que cria as tarefas. Toda tarefa pertence a um grupo, e o grupo precisa chegar ao `join`, que espera todas elas."
-msgstr ""
+msgstr "El valor que crea las tareas. Cada tarea pertenece a un grupo y el grupo debe llegar a `join`, que las espera a todas."
 
 #: src/parte-4.md src/glossario.md
 msgid "**corrida de dados**"
-msgstr ""
+msgstr "**carrera de datos**"
 
 #: src/parte-4.md src/glossario.md
 msgid "O defeito em que duas tarefas mexem no mesmo dado ao mesmo tempo, e o resultado muda de uma execução para outra. Em Grizzly, o programa que teria uma não compila."
-msgstr ""
+msgstr "El defecto en el que dos tareas tocan los mismos datos al mismo tiempo y el resultado cambia de una ejecución a otra. En Grizzly, el programa que tendría a no se compila."
 
 #: src/parte-4.md
 msgid "[Capítulo 25](ch25-sensor-pipeline.md) e [Capítulo 26](ch26-concorrencia.md)"
-msgstr ""
+msgstr "[Capítulo 25](ch25-sensor-pipeline.md) y [Capítulo 26](ch26-concorrencia.md)"
 
 #: src/parte-4.md src/glossario.md
 msgid "**canal**"
-msgstr ""
+msgstr "**canal**"
 
 #: src/parte-4.md src/glossario.md
 msgid "Uma fila em que uma tarefa põe valores e outra os retira. Quem retira espera quando ela está vazia, e quem põe espera quando ela está cheia."
-msgstr ""
+msgstr "Una cola en la que una tarea pone valores y otra los elimina. Quien la toma espera cuando está vacía, y quien la pone espera cuando está llena."
 
 #: src/parte-4.md src/glossario.md
 msgid "**pilha**"
-msgstr ""
+msgstr "**batería**"
 
 #: src/parte-4.md src/glossario.md
 msgid "A memória em que as funções de uma tarefa guardam as suas variáveis. O compilador calcula quanta pilha cada tarefa pode chegar a usar."
-msgstr ""
+msgstr "La memoria en la que las funciones de una tarea almacenan sus variables. El compilador calcula cuánta pila puede utilizar cada tarea."
 
 #: src/parte-4.md src/glossario.md
 msgid "**atômico**"
-msgstr ""
+msgstr "**atómico**"
 
 #: src/parte-4.md src/glossario.md
 msgid "Um número feito para ser alterado por várias tarefas, do tipo `Atomic<T>`."
-msgstr ""
+msgstr "Un número diseñado para ser modificado por múltiples tareas, de tipo `Atomic<T>`."
 
 #: src/parte-4.md src/glossario.md
 msgid "**trava**"
-msgstr ""
+msgstr "**cabellos**"
 
 #: src/parte-4.md src/glossario.md
 msgid "O tipo `Mutex<T>`, que protege um valor de qualquer tipo. O valor só é alcançado dentro de `lock`."
-msgstr ""
+msgstr "El tipo `Mutex<T>`, que protege un valor de cualquier tipo. El valor sólo se alcanza dentro de `lock`."
 
 #: src/parte-4.md src/glossario.md
 msgid "**deadlock**"
-msgstr ""
+msgstr "**punto muerto**"
 
 #: src/parte-4.md src/glossario.md
 msgid "O defeito em que tarefas esperam umas pelas outras para sempre. Em Grizzly, ele é um trap."
-msgstr ""
+msgstr "El defecto donde las tareas se esperan unas a otras para siempre. En Grizzly, él es un trap."
 
 #: src/parte-4.md src/glossario.md
 msgid "**processo**"
-msgstr ""
+msgstr "**proceso**"
 
 #: src/parte-4.md src/glossario.md
 msgid "Um programa em execução. Com o módulo `std.process`, um programa inicia outros, conversa com eles e os encerra."
-msgstr ""
+msgstr "Un programa en ejecución. Con el módulo `std.process`, un programa inicia otros, les habla y los finaliza."
 
 #: src/parte-4.md src/glossario.md
 msgid "**modelo de linguagem**"
-msgstr ""
+msgstr "**modelo de lenguaje**"
 
 #: src/parte-4.md src/glossario.md
 msgid "Um programa que recebe um texto e escreve a continuação dele. No projeto, é ele que decide o próximo comando."
-msgstr ""
+msgstr "Un programa que recibe un texto y escribe su continuación. En el proyecto, él es quien decide el siguiente comando."
 
 #: src/parte-4.md src/glossario.md
 msgid "[Capítulo 27](ch27-counter-server.md)"
-msgstr ""
+msgstr "[Capítulo 27](ch27-counter-server.md)"
 
 #: src/parte-4.md src/glossario.md
 msgid "**agente de IA**"
-msgstr ""
+msgstr "**Agente de IA**"
 
 #: src/parte-4.md src/glossario.md
 msgid "Um modelo de linguagem que decide os passos, junto com o programa que os executa. No projeto, esse programa é o condutor."
-msgstr ""
+msgstr "Un modelo de lenguaje que decide los pasos, junto con el programa que los ejecuta. En el proyecto, este programa es el conductor."
 
 #: src/parte-4.md src/glossario.md
 msgid "**harness**"
-msgstr ""
+msgstr "**aprovechar**"
 
 #: src/parte-4.md src/glossario.md
 msgid "O nome em inglês de um programa como o condutor: a estrutura que conduz um agente de IA."
-msgstr ""
+msgstr "El nombre en inglés de un programa como conductor: el marco que impulsa a un agente de IA."
 
 #: src/parte-5.md
 msgid "_Capítulos 29 a 35 · fase do projeto: o aparelho vai para a placa, e as três peças trabalham juntas_"
-msgstr ""
+msgstr "_Capítulos 29 al 35 · fase de proyecto: el aparato va a la placa y las tres partes trabajan juntas_"
 
 #: src/parte-5.md
 msgid "Nesta parte o programa sai do computador e vai para um microcontrolador, um computador inteiro num chip só, sem sistema operacional. Você escreve o código que fala direto com o chip, compila um programa para dois alvos e publica uma biblioteca. No fim, as três peças do projeto trabalham juntas: o aparelho de medida roda na placa, o condutor roda no computador e um modelo de linguagem decide o que medir."
-msgstr ""
+msgstr "En esta parte, el programa sale del ordenador y pasa a un microcontrolador, un ordenador completo en un solo chip, sin sistema operativo. Escribe código que se comunica directamente con el chip, compila un programa para dos objetivos y publica una biblioteca. Al final, las tres partes del proyecto funcionan juntas: el aparato de medición funciona en la placa, el conductor funciona en el ordenador y un modelo de lenguaje decide qué medir."
 
 #: src/parte-5.md
 msgid "A [Parte IV: Concorrência](parte-4.md) ensinou as tarefas, os canais e os dados divididos, e deixou o condutor operando o aparelho no computador. Tudo o que você escreveu até aqui foi conferido pelo compilador. Nesta parte aparece o que ele não tem como conferir, como o que existe num endereço do chip, e a palavra que marca esses lugares: `unsafe`."
-msgstr ""
+msgstr "[Parte IV: Concurrencia](parte-4.md) enseñó las tareas, canales y datos divididos, y dejó al conductor operando el aparato en la computadora. Todo lo que has escrito hasta ahora ha sido verificado por el compilador. Esta parte muestra lo que no puede verificar, como lo que existe en una dirección en el chip y la palabra que marca estos lugares: `unsafe`."
 
 #: src/parte-5.md
 msgid "Você não precisa ter a placa. Sem ela, o comando `grizzly` roda os programas num emulador."
-msgstr ""
+msgstr "No es necesario tener la matrícula. Sin él, el comando `grizzly` ejecuta programas en un emulador."
 
 #: src/parte-5.md
 msgid "[29](ch29-uart-driver.md) e [30](ch30-baixo-nivel.md)"
-msgstr ""
+msgstr "[29](ch29-uart-driver.md) y [30](ch30-baixo-nivel.md)"
 
 #: src/parte-5.md
 msgid "O `uart-driver`: o driver da porta serial de um ESP32-S3, por onde os comandos vão chegar"
-msgstr ""
+msgstr "El `uart-driver`: el controlador del puerto serie de un ESP32-S3, donde llegarán los comandos"
 
 #: src/parte-5.md
 msgid "O `unsafe`, os ponteiros crus, os bits com nome, o formato de uma struct, as interrupções e a convivência com código C"
-msgstr ""
+msgstr "El `unsafe`, punteros sin formato, bits con nombre, el formato de una estructura, interrupciones y familiaridad con el código C."
 
 #: src/parte-5.md
 msgid "[31](ch31-heartbeat.md) e [32](ch32-compilacao.md)"
-msgstr ""
+msgstr "[31](ch31-heartbeat.md) y [32](ch32-compilacao.md)"
 
 #: src/parte-5.md
 msgid "O `heartbeat`, o sinal de vida do aparelho: um programa só, que roda no computador e na placa"
-msgstr ""
+msgstr "El `heartbeat`, la señal de vida del aparato: un único programa, que se ejecuta en el ordenador y en la placa"
 
 #: src/parte-5.md
 msgid "O que o compilador resolve antes de o programa rodar: constantes, funções que rodam na compilação e o `if` com condição constante"
-msgstr ""
+msgstr "Lo que el compilador resuelve antes de ejecutar el programa: constantes, funciones que se ejecutan durante la compilación y `if` con condición constante"
 
 #: src/parte-5.md
 msgid "[33](ch33-biblioteca.md) e [34](ch34-comando.md)"
-msgstr ""
+msgstr "[33](ch33-biblioteca.md) y [34](ch34-comando.md)"
 
 #: src/parte-5.md
 msgid "O `wire` publicado como biblioteca, e as três peças juntas pela primeira vez"
-msgstr ""
+msgstr "El `wire` publicado como biblioteca, y las tres piezas juntas por primera vez"
 
 #: src/parte-5.md
 msgid "O comando `grizzly` inteiro e o arquivo de projeto, para consulta"
-msgstr ""
+msgstr "El comando `grizzly` completo y el archivo del proyecto, para consulta"
 
 #: src/parte-5.md
 msgid "[35](ch35-encerramento.md)"
-msgstr ""
+msgstr "[35](ch35-encerramento.md)"
 
 #: src/parte-5.md
 msgid "Nada: o capítulo encerra o livro"
-msgstr ""
+msgstr "Nada: el capítulo cierra el libro."
 
 #: src/parte-5.md
 msgid "O caminho percorrido, quando escolher Grizzly e por onde seguir"
-msgstr ""
+msgstr "El camino tomado, cuándo elegir Grizzly y hacia dónde seguir"
 
 #: src/parte-5.md
 msgid "As três peças estão prontas, e o sistema resolve o problema do [Capítulo 33](ch33-biblioteca.md): descobrir quais dois pinos da placa estão ligados por um fio."
-msgstr ""
+msgstr "Las tres piezas están listas y el sistema resuelve el problema del [Capítulo 33](ch33-biblioteca.md): averiguar qué dos pines de la placa están conectados por un cable."
 
 #: src/parte-5.md
 msgid "O que existe no fim do livro"
@@ -24012,163 +24012,163 @@ msgstr "Lo que existe al final del libro"
 
 #: src/parte-5.md
 msgid "O programa da placa. Ele junta os bytes que chegam pela porta serial, com o driver do [Capítulo 29](ch29-uart-driver.md), e atende a `read` e `write` nos quatro pinos livres"
-msgstr ""
+msgstr "El programa de la placa. Une los bytes que llegan por el puerto serie, con el driver del [Capítulo 29](ch29-uart-driver.md), y sirve `read` y `write` en los cuatro pines libres"
 
 #: src/parte-5.md
 msgid "A biblioteca publicada, com documentação, versão e testes"
-msgstr ""
+msgstr "La biblioteca publicada, con documentación, versiones y pruebas."
 
 #: src/parte-5.md
 msgid "O programa do computador. Ele recebe os pedidos do modelo, confere cada um e os envia à placa pela porta serial"
-msgstr ""
+msgstr "El programa informático. Recibe solicitudes de modelos, verifica cada una y las envía a la placa a través del puerto serie."
 
 #: src/parte-5.md src/glossario.md
 msgid "**placa**"
-msgstr ""
+msgstr "**lámina**"
 
 #: src/parte-5.md src/glossario.md
 msgid "A placa de desenvolvimento em que o aparelho roda: um microcontrolador, os pinos dele e a entrada do cabo. O livro usa um ESP32-S3."
-msgstr ""
+msgstr "La placa de desarrollo sobre la que corre el aparato: un microcontrolador, sus pines y la entrada del cable. El libro utiliza un ESP32-S3."
 
 #: src/parte-5.md src/glossario.md
 msgid "[Capítulo 29](ch29-uart-driver.md)"
-msgstr ""
+msgstr "[Capítulo 29](ch29-uart-driver.md)"
 
 #: src/parte-5.md src/glossario.md
 msgid "**microcontrolador**"
-msgstr ""
+msgstr "**microcontrolador**"
 
 #: src/parte-5.md src/glossario.md
 msgid "Um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional."
-msgstr ""
+msgstr "Un ordenador completo en un solo chip, sin pantalla, sin teclado y sin sistema operativo."
 
 #: src/parte-5.md src/glossario.md
 msgid "**porta serial**"
-msgstr ""
+msgstr "**puerto serie**"
 
 #: src/parte-5.md src/glossario.md
 msgid "A ligação por onde a placa e o computador trocam um byte de cada vez. O periférico do chip que cuida dela é a UART."
-msgstr ""
+msgstr "La conexión donde la placa y la computadora intercambian un byte a la vez. El chip periférico que se encarga de ello es el UART."
 
 #: src/parte-5.md src/glossario.md
 msgid "**driver**"
-msgstr ""
+msgstr "**conductor**"
 
 #: src/parte-5.md src/glossario.md
 msgid "O código que controla um periférico."
-msgstr ""
+msgstr "El código que controla un periférico."
 
 #: src/parte-5.md src/glossario.md
 msgid "**periférico**"
-msgstr ""
+msgstr "**periférico**"
 
 #: src/parte-5.md src/glossario.md
 msgid "Uma parte do chip que faz um trabalho, como enviar bytes pela porta serial. O programa a controla por registradores."
-msgstr ""
+msgstr "Una parte del chip que hace un trabajo, como enviar bytes a través del puerto serie. El programa lo controla mediante registros."
 
 #: src/parte-5.md src/glossario.md
 msgid "**UART**"
-msgstr ""
+msgstr "**UART**"
 
 #: src/parte-5.md src/glossario.md
 msgid "O periférico da porta serial. Ele envia e recebe bytes por dois fios."
-msgstr ""
+msgstr "El periférico del puerto serie. Envía y recibe bytes a través de dos cables."
 
 #: src/parte-5.md src/glossario.md
 msgid "**pacote de alvo**"
-msgstr ""
+msgstr "**paquete objetivo**"
 
 #: src/parte-5.md src/glossario.md
 msgid "O pacote que conhece um chip: o código de partida, a tabela de interrupções e a forma de carregar o programa. Os do ESP32-S3 e do Arduino Uno vêm com Grizzly."
-msgstr ""
+msgstr "El paquete que conoce un chip: el código de inicio, la tabla de interrupciones y la forma de cargar el programa. El ESP32-S3 y Arduino Uno vienen con Grizzly."
 
 #: src/parte-5.md
 msgid "[Capítulo 29](ch29-uart-driver.md) e [Capítulo 30](ch30-baixo-nivel.md)"
-msgstr ""
+msgstr "[Capítulo 29](ch29-uart-driver.md) y [Capítulo 30](ch30-baixo-nivel.md)"
 
 #: src/parte-5.md src/glossario.md
 msgid "**registrador**"
-msgstr ""
+msgstr "**registrador**"
 
 #: src/parte-5.md src/glossario.md
 msgid "Uma posição de memória num endereço fixo, que não guarda dados do programa. Escrever nela é dar uma ordem ao chip, e ler é perguntar algo a ele."
-msgstr ""
+msgstr "Una ubicación de memoria en una dirección fija, que no almacena datos del programa. Escribir en él es darle una orden al chip y leerlo es pedirle algo."
 
 #: src/parte-5.md src/glossario.md
 msgid "**atributo**"
-msgstr ""
+msgstr "**atributo**"
 
 #: src/parte-5.md src/glossario.md
 msgid "Uma anotação que começa com `@` e diz ao compilador algo sobre o que vem a seguir."
-msgstr ""
+msgstr "Una anotación que comienza con `@` y le dice al compilador algo sobre lo que viene a continuación."
 
 #: src/parte-5.md
 msgid "[Capítulo 29](ch29-uart-driver.md) e [Apêndice D](ap-d-atributos.md)"
-msgstr ""
+msgstr "[Capítulo 29](ch29-uart-driver.md) y [Apéndice D](ap-d-atributos.md)"
 
 #: src/parte-5.md src/glossario.md
 msgid "**`unsafe`**"
-msgstr ""
+msgstr "**`unsafe`**"
 
 #: src/parte-5.md src/glossario.md
 msgid "A palavra que você escreve antes de uma expressão para assinar um fato que o compilador não pode conferir. Ela não desliga nenhuma conferência."
-msgstr ""
+msgstr "La palabra que se escribe antes de una expresión para firmar un hecho que el compilador no puede verificar. Ella no apaga ninguna conferencia."
 
 #: src/parte-5.md
 msgid "[Capítulo 30](ch30-baixo-nivel.md)"
-msgstr ""
+msgstr "[Capítulo 30](ch30-baixo-nivel.md)"
 
 #: src/parte-5.md src/glossario.md
 msgid "**ponteiro cru**"
-msgstr ""
+msgstr "**puntero sin formato**"
 
 #: src/parte-5.md src/glossario.md
 msgid "Um endereço com um tipo, sem as garantias de uma referência. É o tipo `Ptr<T>`, da biblioteca padrão."
-msgstr ""
+msgstr "Una dirección con un tipo, sin las garantías de una referencia. Es del tipo `Ptr<T>`, de la biblioteca estándar."
 
 #: src/parte-5.md src/glossario.md
 msgid "**interrupção**"
-msgstr ""
+msgstr "**interrupción**"
 
 #: src/parte-5.md src/glossario.md
 msgid "O aviso com que o chip para o que o programa está fazendo, chama uma função dele e depois devolve o controle."
-msgstr ""
+msgstr "El chip le dice lo que está haciendo el programa, llama a una función y luego devuelve el control."
 
 #: src/parte-5.md src/glossario.md
 msgid "**cão de guarda**"
-msgstr ""
+msgstr "**perro guardián**"
 
 #: src/parte-5.md src/glossario.md
 msgid "**alvo**"
-msgstr ""
+msgstr "**objetivo**"
 
 #: src/parte-5.md src/glossario.md
 msgid "A máquina para a qual o programa é compilado. `host` é o computador em que você está, e os outros alvos são escolhidos com `--target`."
-msgstr ""
+msgstr "La máquina para la que se compila el programa. `host` es la computadora en la que estás y los otros objetivos se eligen con `--target`."
 
 #: src/parte-5.md src/glossario.md
 msgid "[Capítulo 31](ch31-heartbeat.md)"
-msgstr ""
+msgstr "[Capítulo 31](ch31-heartbeat.md)"
 
 #: src/parte-5.md src/glossario.md
 msgid "**sinal de vida**"
-msgstr ""
+msgstr "**señal de vida**"
 
 #: src/parte-5.md src/glossario.md
 msgid "A linha que o aparelho escreve a cada segundo, com o tempo que está ligado. É por ela que o condutor sabe que o aparelho continua do outro lado do fio."
-msgstr ""
+msgstr "La línea que escribe el aparato cada segundo, con el tiempo que está encendido. Por eso el conductor sabe que el aparato todavía está al otro lado del cable."
 
 #: src/parte-5.md src/glossario.md
 msgid "**pino**"
-msgstr ""
+msgstr "**alfiler**"
 
 #: src/parte-5.md src/glossario.md
 msgid "Um contato de metal da placa, onde se liga um fio do circuito. Em nível alto ele vale `1`, e em nível baixo, `0`."
-msgstr ""
+msgstr "Un contacto metálico en la placa, donde se conecta un cable de circuito. En un nivel alto vale `1`, y en un nivel bajo, `0`."
 
 #: src/parte-5.md
 msgid "[Capítulo 33](ch33-biblioteca.md)"
-msgstr ""
+msgstr "[Capítulo 33](ch33-biblioteca.md)"
 
 #: src/glossario.md
 msgid "Glossário"
@@ -24176,11 +24176,11 @@ msgstr "Glosario"
 
 #: src/glossario.md
 msgid "Os termos do livro, em ordem alfabética. Cada um aponta para a página que o apresenta e para o capítulo que o explica. As palavras da linguagem, como `struct` e `defer`, estão no [Apêndice A: palavras e tipos](ap-a-palavras.md)."
-msgstr ""
+msgstr "Los términos del libro, en orden alfabético. Cada uno señala la página que lo presenta y el capítulo que lo explica. Las palabras del lenguaje, como `struct` y `defer`, se encuentran en el [Apéndice A: Palabras y tipos](ap-a-palavras.md)."
 
 #: src/glossario.md
 msgid "O livro"
-msgstr ""
+msgstr "Biblia"
 
 #: src/glossario.md
 msgid "**conceito**"
@@ -24188,19 +24188,19 @@ msgstr "**concepto**"
 
 #: src/glossario.md
 msgid "Um capítulo de número par. Ele explica com calma o que apareceu na prática anterior."
-msgstr ""
+msgstr "Un capítulo par. Explica con calma lo que apareció en la práctica anterior."
 
 #: src/glossario.md
 msgid "[Introdução](introducao.md)"
-msgstr ""
+msgstr "[Introducción](introducao.md)"
 
 #: src/glossario.md
 msgid "**estudo**"
-msgstr ""
+msgstr "**estudiar**"
 
 #: src/glossario.md
 msgid "Uma prática cujo programa resolve em pequeno um problema do projeto, e cujo código não segue adiante."
-msgstr ""
+msgstr "Una práctica cuyo programa resuelve un problema de proyecto a pequeña escala y cuyo código no avanza."
 
 #: src/glossario.md
 msgid "[O projeto do livro](projeto.md#caminho)"
@@ -24208,11 +24208,11 @@ msgstr "[El proyecto del libro](projeto.md#caminho)"
 
 #: src/glossario.md
 msgid "**parte**"
-msgstr ""
+msgstr "**parte**"
 
 #: src/glossario.md
 msgid "Cada uma das cinco divisões do livro. Uma parte abre com uma página que diz o que ela ensina e em que fase o projeto está."
-msgstr ""
+msgstr "Cada una de las cinco divisiones del libro. Una parte se abre con una página que dice qué enseña y en qué etapa se encuentra el proyecto."
 
 #: src/glossario.md
 msgid "**prática**"
@@ -24220,35 +24220,35 @@ msgstr "**práctica**"
 
 #: src/glossario.md
 msgid "Um capítulo de número ímpar. Nele você digita, compila e roda um programa, guiado passo a passo."
-msgstr ""
+msgstr "Un capítulo impar. En él se escribe, se compila y se ejecuta un programa, guiado paso a paso."
 
 #: src/glossario.md
 msgid "As palavras do sistema que as práticas constroem. A página [O projeto do livro](projeto.md) mostra o sistema inteiro."
-msgstr ""
+msgstr "Las palabras del sistema que las prácticas construyen. La página [El proyecto del libro](projeto.md) muestra todo el sistema."
 
 #: src/glossario.md
 msgid "[O projeto do livro](projeto.md#sistema) e [Capítulo 27](ch27-counter-server.md)"
-msgstr ""
+msgstr "[El proyecto del libro](projeto.md#sistema) y [Capítulo 27](ch27-counter-server.md)"
 
 #: src/glossario.md
 msgid "**aparelho**"
-msgstr ""
+msgstr "**aparato**"
 
 #: src/glossario.md
 msgid "O aparelho de medida que o livro constrói: o programa `probe`, que recebe comandos de texto, lê e escreve pinos e responde. Alguns capítulos ainda o chamam de instrumento."
-msgstr ""
+msgstr "El dispositivo de medición que construye el libro: el programa `probe`, que recibe comandos de texto, lee y escribe pines y responde. Algunos capítulos incluso lo llaman instrumento."
 
 #: src/glossario.md
 msgid "[O projeto do livro](projeto.md#pecas) e [Capítulo 5](ch05-palavras.md)"
-msgstr ""
+msgstr "[El proyecto del libro](projeto.md#pecas) y [Capítulo 5](ch05-palavras.md)"
 
 #: src/glossario.md
 msgid "**bancada**"
-msgstr ""
+msgstr "**banco**"
 
 #: src/glossario.md
 msgid "A mesa em que se monta e se testa um circuito. Um teste de bancada é feito ali, com aparelhos de medida."
-msgstr ""
+msgstr "La mesa en la que se ensambla y prueba un circuito. Allí se realiza una prueba en banco, con aparatos de medición."
 
 #: src/glossario.md
 msgid "[O projeto do livro](projeto.md#sistema)"
@@ -24256,11 +24256,11 @@ msgstr "[El proyecto del libro](projeto.md#sistema)"
 
 #: src/glossario.md
 msgid "**comando**"
-msgstr ""
+msgstr "**dominio**"
 
 #: src/glossario.md
 msgid "Uma linha de texto que o aparelho recebe e executa, como `write 4 1`."
-msgstr ""
+msgstr "Una línea de texto que el aparato recibe y ejecuta, como `write 4 1`."
 
 #: src/glossario.md
 msgid "[O projeto do livro](projeto.md#comandos)"
@@ -24268,23 +24268,23 @@ msgstr "[El proyecto del libro](projeto.md#comandos)"
 
 #: src/glossario.md
 msgid "**condutor**"
-msgstr ""
+msgstr "**conductor**"
 
 #: src/glossario.md
 msgid "O programa `ranger`, que fica entre um modelo de linguagem e o aparelho. Ele recebe o pedido do modelo, confere se é permitido e manda o comando. Roda no computador."
-msgstr ""
+msgstr "El programa `ranger`, que se encuentra entre un modelo de lenguaje y el aparato. Recibe la solicitud del modelo, comprueba si está permitido y envía el comando. Se ejecuta en la computadora."
 
 #: src/glossario.md
 msgid "[O projeto do livro](projeto.md#pecas) e [Capítulo 27](ch27-counter-server.md)"
-msgstr ""
+msgstr "[El proyecto del libro](projeto.md#pecas) y [Capítulo 27](ch27-counter-server.md)"
 
 #: src/glossario.md
 msgid "**instrumento**"
-msgstr ""
+msgstr "**instrumento**"
 
 #: src/glossario.md
 msgid "O nome que alguns capítulos ainda dão ao aparelho. É a mesma peça, o programa `probe`."
-msgstr ""
+msgstr "El nombre que algunos capítulos aún le dan al aparato. Es la misma pieza, el programa `probe`."
 
 #: src/glossario.md
 msgid "[O projeto do livro](projeto.md#pecas)"
@@ -24292,143 +24292,143 @@ msgstr "[El proyecto del libro](projeto.md#pecas)"
 
 #: src/glossario.md
 msgid "**peça**"
-msgstr ""
+msgstr "**parte**"
 
 #: src/glossario.md
 msgid "Cada um dos três programas do projeto do livro: o aparelho, o protocolo e o condutor."
-msgstr ""
+msgstr "Cada uno de los tres programas del libro proyecta: el aparato, el protocolo y el conductor."
 
 #: src/glossario.md
 msgid "[O projeto do livro](projeto.md#sistema) e [Capítulo 33](ch33-biblioteca.md)"
-msgstr ""
+msgstr "[El proyecto del libro](projeto.md#sistema) y [Capítulo 33](ch33-biblioteca.md)"
 
 #: src/glossario.md
 msgid "[O projeto do livro](projeto.md#sistema) e [Capítulo 29](ch29-uart-driver.md)"
-msgstr ""
+msgstr "[El proyecto del libro](projeto.md#sistema) y [Capítulo 29](ch29-uart-driver.md)"
 
 #: src/glossario.md
 msgid "**protocolo**"
-msgstr ""
+msgstr "**protocolo**"
 
 #: src/glossario.md
 msgid "A biblioteca `wire`, com o código que o aparelho e o condutor têm em comum: a fila em que bytes e comandos esperam a vez."
-msgstr ""
+msgstr "La biblioteca `wire`, con el código que tienen en común el aparato y el conductor: la cola en la que bytes y comandos esperan su turno."
 
 #: src/glossario.md
 msgid "[O projeto do livro](projeto.md#pecas) e [Capítulo 17](ch17-generic-queue.md)"
-msgstr ""
+msgstr "[El proyecto del libro](projeto.md#pecas) y [Capítulo 17](ch17-generic-queue.md)"
 
 #: src/glossario.md
 msgid "[Parte III](parte-3.md), [Capítulo 16](ch16-colecoes.md)"
-msgstr ""
+msgstr "[Parte III](parte-3.md), [Capítulo 16](ch16-colecoes.md)"
 
 #: src/glossario.md
 msgid "[Parte V](parte-5.md), [Capítulo 31](ch31-heartbeat.md)"
-msgstr ""
+msgstr "[Parte V](parte-5.md), [Capítulo 31](ch31-heartbeat.md)"
 
 #: src/glossario.md
 msgid "[Parte I](parte-1.md), [Capítulo 4](ch04-conceitos-comuns.md)"
-msgstr ""
+msgstr "[Parte I](parte-1.md), [Capítulo 4](ch04-conceitos-comuns.md)"
 
 #: src/glossario.md
 msgid "[Parte IV](parte-4.md), [Capítulo 26](ch26-concorrencia.md)"
-msgstr ""
+msgstr "[Parte IV](parte-4.md), [Capítulo 26](ch26-concorrencia.md)"
 
 #: src/glossario.md
 msgid "[Parte V](parte-5.md), [Capítulo 29](ch29-uart-driver.md) e [Apêndice D](ap-d-atributos.md)"
-msgstr ""
+msgstr "[Parte V](parte-5.md), [Capítulo 29](ch29-uart-driver.md) y [Apéndice D](ap-d-atributos.md)"
 
 #: src/glossario.md
 msgid "[Parte III](parte-3.md), [Capítulo 14](ch14-modulos.md) e [Capítulo 33](ch33-biblioteca.md)"
-msgstr ""
+msgstr "[Parte III](parte-3.md), [Capítulo 14](ch14-modulos.md) y [Capítulo 33](ch33-biblioteca.md)"
 
 #: src/glossario.md
 msgid "[Parte I](parte-1.md), [Capítulo 2](ch02-primeiros-passos.md)"
-msgstr ""
+msgstr "[Parte I](parte-1.md), [Capítulo 2](ch02-primeiros-passos.md)"
 
 #: src/glossario.md
 msgid "[Parte II](parte-2.md), [Capítulo 8](ch08-structs.md)"
-msgstr ""
+msgstr "[Parte II](parte-2.md), [Capítulo 8](ch08-structs.md)"
 
 #: src/glossario.md
 msgid "[Parte V](parte-5.md), [Capítulo 30](ch30-baixo-nivel.md)"
-msgstr ""
+msgstr "[Parte V](parte-5.md), [Capítulo 30](ch30-baixo-nivel.md)"
 
 #: src/glossario.md
 msgid "[Parte III](parte-3.md), [Capítulo 22](ch22-closures-iteradores.md)"
-msgstr ""
+msgstr "[Parte III](parte-3.md), [Capítulo 22](ch22-closures-iteradores.md)"
 
 #: src/glossario.md
 msgid "[Parte I](parte-1.md), [Capítulo 1](ch01-hello-world.md)"
-msgstr ""
+msgstr "[Parte I](parte-1.md), [Capítulo 1](ch01-hello-world.md)"
 
 #: src/glossario.md
 msgid "[Parte II](parte-2.md), [Capítulo 6](ch06-dono-unico.md)"
-msgstr ""
+msgstr "[Parte II](parte-2.md), [Capítulo 6](ch06-dono-unico.md)"
 
 #: src/glossario.md
 msgid "[Parte I](parte-1.md), [Capítulo 4](ch04-conceitos-comuns.md) e [Capítulo 32](ch32-compilacao.md)"
-msgstr ""
+msgstr "[Parte I](parte-1.md), [Capítulo 4](ch04-conceitos-comuns.md) y [Capítulo 32](ch32-compilacao.md)"
 
 #: src/glossario.md
 msgid "[Parte II](parte-2.md), [Capítulo 12](ch12-erros.md)"
-msgstr ""
+msgstr "[Parte II](parte-2.md), [Capítulo 12](ch12-erros.md)"
 
 #: src/glossario.md
 msgid "[Parte IV](parte-4.md), [Capítulo 25](ch25-sensor-pipeline.md) e [Capítulo 26](ch26-concorrencia.md)"
-msgstr ""
+msgstr "[Parte IV](parte-4.md), [Capítulo 25](ch25-sensor-pipeline.md) y [Capítulo 26](ch26-concorrencia.md)"
 
 #: src/glossario.md
 msgid "[Parte III](parte-3.md), [Capítulo 14](ch14-modulos.md)"
-msgstr ""
+msgstr "[Parte III](parte-3.md), [Capítulo 14](ch14-modulos.md)"
 
 #: src/glossario.md
 msgid "[Parte V](parte-5.md), [Capítulo 29](ch29-uart-driver.md)"
-msgstr ""
+msgstr "[Parte V](parte-5.md), [Capítulo 29](ch29-uart-driver.md)"
 
 #: src/glossario.md
 msgid "[Parte II](parte-2.md), [Capítulo 7](ch07-ring-buffer.md)"
-msgstr ""
+msgstr "[Parte II](parte-2.md), [Capítulo 7](ch07-ring-buffer.md)"
 
 #: src/glossario.md
 msgid "[Parte III](parte-3.md), [Capítulo 18](ch18-generics.md)"
-msgstr ""
+msgstr "[Parte III](parte-3.md), [Capítulo 18](ch18-generics.md)"
 
 #: src/glossario.md
 msgid "[Parte III](parte-3.md), [Capítulo 24](ch24-pools.md)"
-msgstr ""
+msgstr "[Parte III](parte-3.md), [Capítulo 24](ch24-pools.md)"
 
 #: src/glossario.md
 msgid "[Parte III](parte-3.md), [Capítulo 21](ch21-hex-dump.md)"
-msgstr ""
+msgstr "[Parte III](parte-3.md), [Capítulo 21](ch21-hex-dump.md)"
 
 #: src/glossario.md
 msgid "[Parte I](parte-1.md), [Capítulo 2](ch02-primeiros-passos.md) e [Capítulo 14](ch14-modulos.md)"
-msgstr ""
+msgstr "[Parte I](parte-1.md), [Capítulo 2](ch02-primeiros-passos.md) y [Capítulo 14](ch14-modulos.md)"
 
 #: src/glossario.md
 msgid "[Parte III](parte-3.md), [Capítulo 17](ch17-generic-queue.md) e [Capítulo 18](ch18-generics.md)"
-msgstr ""
+msgstr "[Parte III](parte-3.md), [Capítulo 17](ch17-generic-queue.md) y [Capítulo 18](ch18-generics.md)"
 
 #: src/glossario.md
 msgid "[Parte II](parte-2.md), [Capítulo 10](ch10-enums.md)"
-msgstr ""
+msgstr "[Parte II](parte-2.md), [Capítulo 10](ch10-enums.md)"
 
 #: src/glossario.md
 msgid "[Parte V](parte-5.md), [Capítulo 29](ch29-uart-driver.md) e [Capítulo 30](ch30-baixo-nivel.md)"
-msgstr ""
+msgstr "[Parte V](parte-5.md), [Capítulo 29](ch29-uart-driver.md) y [Capítulo 30](ch30-baixo-nivel.md)"
 
 #: src/glossario.md
 msgid "[Parte II](parte-2.md), [Capítulo 6](ch06-dono-unico.md) e [Capítulo 24](ch24-pools.md)"
-msgstr ""
+msgstr "[Parte II](parte-2.md), [Capítulo 6](ch06-dono-unico.md) y [Capítulo 24](ch24-pools.md)"
 
 #: src/glossario.md
 msgid "[Parte III](parte-3.md), [Capítulo 20](ch20-testes.md)"
-msgstr ""
+msgstr "[Parte III](parte-3.md), [Capítulo 20](ch20-testes.md)"
 
 #: src/glossario.md
 msgid "[Parte I](parte-1.md), [Capítulo 3](ch03-hailstone.md) e [Capítulo 12](ch12-erros.md)"
-msgstr ""
+msgstr "[Parte I](parte-1.md), [Capítulo 3](ch03-hailstone.md) y [Capítulo 12](ch12-erros.md)"
 
 #: src/projeto.md
 msgid "O que a prática escreve"
@@ -24436,87 +24436,87 @@ msgstr "Lo que la práctica escribe"
 
 #: src/projeto.md
 msgid "`probe.grz`: ler uma linha digitada e separar as palavras do comando"
-msgstr ""
+msgstr "`probe.grz`: lee una línea escrita y separa las palabras del comando"
 
 #: src/projeto.md
 msgid "`ring-buffer.grz`: a fila circular, em que os bytes de um comando esperam"
-msgstr ""
+msgstr "`ring-buffer.grz`: la cola circular, en la que esperan los bytes de un comando"
 
 #: src/projeto.md
 msgid "`config-reader.grz`: a leitura da configuração da porta serial, com o motivo de cada erro"
-msgstr ""
+msgstr "`config-reader.grz`: lectura de la configuración del puerto serie, con el motivo de cada error"
 
 #: src/projeto.md
 msgid "`registry.grz`: o registro das ferramentas que o modelo pode pedir, com o limite de chamadas de cada uma"
-msgstr ""
+msgstr "`registry.grz`: el registro de las herramientas que el modelo puede solicitar, con el límite de llamadas para cada una"
 
 #: src/projeto.md
 msgid "A pasta `wire`: a fila escrita uma vez, para qualquer tipo e qualquer capacidade"
-msgstr ""
+msgstr "La carpeta `wire`: la cola escrita una vez, para cualquier tipo y cualquier capacidad"
 
 #: src/projeto.md
 msgid "`hex-dump.grz`: uma ferramenta que mostra os bytes exatos de um arquivo"
-msgstr ""
+msgstr "`hex-dump.grz`: una herramienta que muestra los bytes exactos de un archivo"
 
 #: src/projeto.md
 msgid "`task-graph.grz`: o plano de um teste de bancada, com passos que esperam por outros"
-msgstr ""
+msgstr "`task-graph.grz`: el plan para una prueba en banco, con pasos que esperan a otros"
 
 #: src/projeto.md
 msgid "`sensor-pipeline.grz`: medir em vários pontos ao mesmo tempo, com uma tarefa para cada sensor"
-msgstr ""
+msgstr "`sensor-pipeline.grz`: mide en múltiples puntos al mismo tiempo, con una tarea para cada sensor"
 
 #: src/projeto.md
 msgid "`counter-server`, o servidor de comandos do aparelho, e `ranger`, o condutor que o opera a pedido de um modelo"
-msgstr ""
+msgstr "`counter-server`, el servidor de comandos del aparato, y `ranger`, el conductor que lo opera a petición de un modelo"
 
 #: src/projeto.md
 msgid "`uart-driver`: o código que põe para funcionar a porta serial da placa"
-msgstr ""
+msgstr "`uart-driver`: el código que hace funcionar el puerto serie de la placa"
 
 #: src/projeto.md
 msgid "`heartbeat`: o sinal de vida, um programa só que roda no computador e na placa"
-msgstr ""
+msgstr "`heartbeat`: el signo de vida, un único programa que se ejecuta en el ordenador y en la placa"
 
 #: src/projeto.md
 msgid "`wire` publicado como biblioteca, `probe` na placa e `ranger` no computador"
-msgstr ""
+msgstr "`wire` publicado como biblioteca, `probe` a bordo y `ranger` en computadora"
 
 #: src/projeto.md
 msgid "Ainda nada: o `probe.grz` lê uma linha e reconhece as palavras"
-msgstr ""
+msgstr "Aún nada: `probe.grz` lee una línea y reconoce las palabras"
 
 #: src/projeto.md
 msgid "O `command-parser.grz`, e depois a pasta `probe`, controlam a saída de sinal: um pino que pulsa numa proporção de 0 a 100%. A saída ainda é imaginária, e mora numa struct"
-msgstr ""
+msgstr "El `command-parser.grz`, y luego la carpeta `probe`, controlan la salida de la señal: un pin que pulsa en una proporción de 0 a 100%. La salida sigue siendo imaginaria y vive en una estructura."
 
 #: src/projeto.md
 msgid "O `counter-server` guarda contadores com nome, como o de pulsos num pino, e atende aos comandos enquanto um relógio conta sozinho"
-msgstr ""
+msgstr "El `counter-server` almacena contadores con nombres, como pulsos en un pin, y responde a comandos mientras un reloj cuenta por sí solo."
 
 #: src/projeto.md
 msgid "O `probe` da placa lê e escreve os quatro pinos livres"
-msgstr ""
+msgstr "El `probe` de la placa lee y escribe los cuatro pines libres"
 
 #: src/projeto.md
 msgid "`command-parser.grz`: os comandos da saída de sinal, um pino que pulsa numa proporção de 0 a 100%"
-msgstr ""
+msgstr "`command-parser.grz`: comandos de salida de señal, un pin que pulsa en una proporción de 0 a 100%"
 
 #: src/parte-1.md src/glossario.md
 msgid "Uma sequência de valores do mesmo tipo, de tamanho fixo. O tamanho faz parte do tipo."
-msgstr ""
+msgstr "Una secuencia de valores del mismo tipo, de tamaño fijo. El tamaño es parte del tipo."
 
 #: src/parte-5.md src/glossario.md
 msgid "Um temporizador do chip que o programa precisa alimentar de tempos em tempos. Se o programa travar, o temporizador chega ao fim e o chip reinicia."
-msgstr ""
+msgstr "Un temporizador de chip que el programa necesita alimentar de vez en cuando. Si el programa falla, el cronómetro termina y el chip se reinicia."
 
 #: src/projeto.md
 msgid "Os testes da fila do `wire`: a ordem dos elementos, a fila cheia e a volta ao começo do array"
-msgstr ""
+msgstr "La cola `wire` prueba: el orden de los elementos, la cola está llena y el regreso al principio del array"
 
 #: src/projeto.md
 msgid "Sim: vão com a fila para a biblioteca do [Capítulo 33](ch33-biblioteca.md)"
-msgstr ""
+msgstr "Sí: ve con la línea a la biblioteca en el [Capítulo 33](ch33-biblioteca.md)"
 
 #: src/ch09-command-parser.md
 msgid "**Onde estamos** · [Parte II: Memória e tipos](parte-2.md) · Capítulo 9 de 35 · prática"
@@ -24524,67 +24524,67 @@ msgstr "**Dónde estamos** · [Parte II: Memoria y tipos](parte-2.md) · Capítu
 
 #: src/ch09-command-parser.md
 msgid "**Neste capítulo.** O aparelho passa a entender comandos. Você escreve o `command-parser.grz`, que controla a saída de sinal com cinco deles: `on`, `off`, `toggle`, `level 40` e `status`. Qualquer outro texto é recusado."
-msgstr ""
+msgstr "**En este capítulo.** El aparato ahora comprende los comandos. Escribes `command-parser.grz`, que controla la salida de señal con cinco de ellos: `on`, `off`, `toggle`, `level 40` y `status`. Cualquier otro texto se rechaza."
 
 #: src/ch09-command-parser.md
 msgid "**Depois.** O [Capítulo 10](ch10-enums.md) explica o `enum`, o `switch` e o opcional que aparecem aqui. No [Capítulo 13](ch13-modulos-pratica.md) este arquivo é dividido em módulos, na pasta do aparelho."
-msgstr ""
+msgstr "**Después.** [Capítulo 10](ch10-enums.md) explica los `enum`, `switch` y opcionales que aparecen aquí. En el [Capítulo 13](ch13-modulos-pratica.md) este archivo se divide en módulos, en la carpeta del aparato."
 
 #: src/ch09-command-parser.md
 msgid "No [Capítulo 5](ch05-palavras.md) o aparelho reconheceu as palavras de um comando. Agora ele vai entendê-las. Nesta prática você escreve o `command-parser`, que lê comandos digitados e controla a primeira função do aparelho: a **saída de sinal**, um pino que pulsa numa proporção que você escolhe. Quem testa um circuito a usa para acionar um motor mais devagar ou um LED mais fraco. Os comandos ligam a saída, desligam e ajustam o nível, de 0 a 100%."
-msgstr ""
+msgstr "En el [Capítulo 5](ch05-palavras.md) el aparato reconoció las palabras de un comando. Ahora los entenderá. En esta práctica escribes `command-parser`, que lee los comandos escritos y controla la primera función del aparato: la **salida de señal**, un pin que pulsa en la proporción que elijas. Quien prueba un circuito lo utiliza para accionar un motor más lento o un LED más tenue. Los controles encienden, apagan la salida y ajustan el nivel, de 0 a 100%."
 
 #: src/ch09-command-parser.md
 msgid "A saída ainda é imaginária, e mora numa struct: o programa roda no seu computador, e nenhum pino pulsa de verdade. O código, porém, é do tipo que existe em quase todo equipamento com uma porta serial, onde alguém digita `status` num terminal e o equipamento responde."
-msgstr ""
+msgstr "La salida sigue siendo imaginaria y vive en una estructura: el programa se ejecuta en su computadora y ningún pin pulsa. El código, sin embargo, es del tipo que existe en casi todos los dispositivos con un puerto serie, donde alguien escribe `status` en una terminal y el dispositivo responde."
 
 #: src/ch09-command-parser.md
 msgid "Como representar um valor que é **uma coisa ou outra**, como um comando que pode ser \"ligar\", \"desligar\" ou \"ajustar o nível para 40\"?"
-msgstr ""
+msgstr "¿Cómo representar un valor que es **una cosa u otra**, como un comando que podría estar \"encendido\", \"apagado\" o \"ajustar nivel a 40\"?"
 
 #: src/ch09-command-parser.md
 msgid "O [Capítulo 10](ch10-enums.md) explica as duas respostas em detalhe."
-msgstr ""
+msgstr "[Capítulo 10](ch10-enums.md) explica ambas respuestas en detalle."
 
 #: src/ch09-command-parser.md
 msgid "A struct `Wave` é a saída de sinal: `on` diz se ela está ligada, e `level` guarda o nível, de 0 a 100. A `main` cria uma saída desligada, com o nível em 100, e aplica quatro comandos a ela."
-msgstr ""
+msgstr "La estructura `Wave` es la salida de señal: `on` dice si está encendida y `level` almacena el nivel, de 0 a 100. `main` crea una salida apagada, con el nivel en 100, y le aplica cuatro comandos."
 
 #: src/ch09-command-parser.md
 msgid "Uma variável do tipo `Command` vale `Command.On`, `Command.Off` ou `Command.Status`, e nada além disso. Cada um desses valores se chama **variante**, e o [Capítulo 10](ch10-enums.md#enums) mostra tudo o que uma variante pode ter."
-msgstr ""
+msgstr "Una variable de tipo `Command` vale `Command.On`, `Command.Off` o `Command.Status`, y nada más. Cada uno de estos valores se denomina **variante** y el [Capítulo 10](ch10-enums.md#enums) muestra todo lo que puede tener una variante."
 
 #: src/ch09-command-parser.md
 msgid "O `switch` olha para um valor e executa o `case` que corresponde a ele, e só esse. Depois dos dois-pontos vem uma única instrução, e em seguida o programa continua depois do `switch`. Quem vem do C pode esquecer o `break`: aqui um caso nunca cai no seguinte."
-msgstr ""
+msgstr "`switch` mira un valor y ejecuta el `case` que le corresponde, y solo ese. Después de los dos puntos viene una única instrucción y luego el programa continúa después de `switch`. Los que vienen de C pueden olvidar `break`: aquí un caso nunca lleva al siguiente."
 
 #: src/ch09-command-parser.md
 msgid "A função `io.ask_str` apareceu de passagem no [Capítulo 5](ch05-palavras.md): ela escreve a pergunta e lê a resposta para dentro do `buffer`. Uma linha vazia termina o programa."
-msgstr ""
+msgstr "La función `io.ask_str` apareció de pasada en el [Capítulo 5](ch05-palavras.md): escribe la pregunta y lee la respuesta en `buffer`. Una línea vacía finaliza el programa."
 
 #: src/ch09-command-parser.md
 msgid "Cada caractere é um número, como você viu no [Capítulo 4](ch04-conceitos-comuns.md), e `ch - '0'` transforma o código do caractere `'7'` no número 7. O limite de três caracteres garante que a conta nunca passa de 999."
-msgstr ""
+msgstr "Cada carácter es un número, como vio en el [Capítulo 4](ch04-conceitos-comuns.md), y `ch - '0'` convierte el código de carácter `'7'` en el número 7. El límite de tres caracteres garantiza que el recuento nunca exceda 999."
 
 #: src/ch09-command-parser.md
 msgid "O caso `\"level\"` precisa de mais de uma instrução, e por isso usa chaves no lugar dos dois-pontos. Se a linha acabou junto com a palavra, falta o número, e não há comando. Senão, o que vem depois do espaço é entregue a `parse_percent`. Só quando ela devolve um número é que nasce um `Command.Level` com ele dentro."
-msgstr ""
+msgstr "El caso `\"level\"` necesita más de una instrucción y, por lo tanto, utiliza llaves en lugar de dos puntos. Si la línea termina con la palabra, falta el número y no hay ningún comando. De lo contrario, lo que viene después del espacio se le da a `parse_percent`. Sólo cuando devuelve un número nace un `Command.Level` con él dentro."
 
 #: src/ch09-command-parser.md
 msgid "Acrescente o comando `dim`, que diminui o nível em 10 e para em zero. O `sat` do [Capítulo 4](ch04-conceitos-comuns.md) ajuda."
-msgstr ""
+msgstr "Agregue el comando `dim`, que disminuye el nivel en 10 y se detiene en cero. El `sat` en el [Capítulo 4](ch04-conceitos-comuns.md) ayuda."
 
 #: src/ch09-command-parser.md
 msgid "Volte ao `ring-buffer` do [Capítulo 7](ch07-ring-buffer.md) e reescreva `pop` para devolver `u8?`, sem o parâmetro `ref`. Como fica o laço que esvazia a fila?"
-msgstr ""
+msgstr "Vuelva a `ring-buffer` del [Capítulo 7](ch07-ring-buffer.md) y reescriba `pop` para devolver `u8?`, sin el parámetro `ref`. ¿Cómo se ve el bucle que vacía la cola?"
 
 #: src/ch09-command-parser.md
 msgid "ensinou ao aparelho os cinco comandos da saída de sinal;"
-msgstr ""
+msgstr "enseñó al aparato los cinco comandos de salida de señal;"
 
 #: src/ch09-command-parser.md
 msgid "O [Capítulo 10](ch10-enums.md) explica o que há por trás: como um `enum` é guardado na memória, tudo o que um `case` sabe reconhecer e as outras formas de trabalhar com um opcional."
-msgstr ""
+msgstr "[Capítulo 10](ch10-enums.md) explica lo que hay detrás de esto: cómo un `enum` se almacena en la memoria, todo lo que un `case` sabe reconocer y las otras formas de trabajar con un opcional."
 
 #: src/ch10-enums.md
 msgid "**Onde estamos** · [Parte II: Memória e tipos](parte-2.md) · Capítulo 10 de 35 · conceito"
@@ -24592,11 +24592,11 @@ msgstr "**Dónde estamos** · [Parte II: Memoria y tipos](parte-2.md) · Capítu
 
 #: src/ch10-enums.md
 msgid "**Explica a prática.** No [Capítulo 9](ch09-command-parser.md) o aparelho passou a entender comandos, com um `enum`, um `switch` e um opcional."
-msgstr ""
+msgstr "**Explica la práctica.** En el [Capítulo 9](ch09-command-parser.md) el aparato comenzó a comprender comandos, con un `enum`, un `switch` y un opcional."
 
 #: src/ch10-enums.md
 msgid "**Você precisa de:** as structs e os métodos do [Capítulo 8](ch08-structs.md) e as referências do [Capítulo 6](ch06-dono-unico.md)."
-msgstr ""
+msgstr "**Necesitas:** las estructuras y métodos del [Capítulo 8](ch08-structs.md) y las referencias del [Capítulo 6](ch06-dono-unico.md)."
 
 #: src/ch10-enums.md
 msgid "**Neste capítulo.** O `enum`, o `switch`, os padrões e o opcional `T?`. Cada exemplo é um programa inteiro, que você pode copiar para um arquivo e rodar. Nenhum deles precisa dos arquivos do projeto."
@@ -24604,15 +24604,15 @@ msgstr ""
 
 #: src/ch10-enums.md
 msgid "**Depois.** O [Capítulo 11](ch11-config-reader.md) usa um `enum` para dar nome aos erros de um programa, e o [Capítulo 12](ch12-erros.md) explica como um erro é devolvido e tratado."
-msgstr ""
+msgstr "**Después.** [Capítulo 11](ch11-config-reader.md) usa un `enum` para nombrar errores en un programa, y ​​[Capítulo 12](ch12-erros.md) explica cómo se devuelve y maneja un error."
 
 #: src/ch10-enums.md
 msgid "No [Capítulo 9](ch09-command-parser.md) você usou três coisas novas: o `enum`, para um valor que é uma coisa ou outra, o `switch`, para decidir o que fazer com ele, e o opcional `T?`, para um valor que pode não existir. Este capítulo explica cada uma, e mostra que as três se apoiam numa ideia só: um dado só fica ao seu alcance no lugar em que ele com certeza existe."
-msgstr ""
+msgstr "En el [Capítulo 9](ch09-command-parser.md) usaste tres cosas nuevas: el `enum`, para un valor que es una cosa u otra, el `switch`, para decidir qué hacer con él, y el `T?` opcional, para un valor que podría no existir. Este capítulo explica cada uno de ellos y muestra que los tres se basan en una única idea: un dato sólo está disponible para usted en el lugar donde ciertamente existe."
 
 #: src/ch10-enums.md
 msgid "O exemplo é um ar-condicionado, que está desligado, aquecendo ou resfriando. Crie o arquivo `mode.grz`:"
-msgstr ""
+msgstr "El ejemplo es un aire acondicionado, que está apagado, calienta o enfría. Crear archivo `mode.grz`:"
 
 #: src/ch10-enums.md
 msgid "\"começa desligado\""
@@ -24620,31 +24620,31 @@ msgstr "\"empieza apagado\""
 
 #: src/ch10-enums.md
 msgid "O programa mostra três coisas:"
-msgstr ""
+msgstr "El programa muestra tres cosas:"
 
 #: src/ch10-enums.md
 msgid "Uma variante se escreve com o nome do tipo, um ponto e o nome dela, como em `Mode.Heat`."
-msgstr ""
+msgstr "Una variante se escribe con el nombre del tipo, un punto y su nombre, como en `Mode.Heat`."
 
 #: src/ch10-enums.md
 msgid "Dois valores do mesmo `enum` são comparados com `==`, como em `mode == Mode.Heat`."
-msgstr ""
+msgstr "Se comparan dos valores del mismo `enum` con `==`, como en `mode == Mode.Heat`."
 
 #: src/ch10-enums.md
 msgid "Uma variável de um tipo `enum` precisa de um valor inicial, como todas. As chaves vazias dão a ela a primeira variante da lista, e por isso `Mode start = {};` deixa `start` valendo `Mode.Off`."
-msgstr ""
+msgstr "Una variable de tipo `enum` necesita un valor inicial, como todas las variables. Las llaves vacías le dan la primera variante de la lista, por lo que `Mode start = {};` deja `start` como `Mode.Off`."
 
 #: src/ch10-enums.md
 msgid "Um `enum` não é um número. Você não pode somar duas variantes nem guardar um 7 numa variável do tipo `Mode`. Troque a primeira linha da `main` e rode de novo:"
-msgstr ""
+msgstr "Un `enum` no es un número. No se pueden agregar dos variantes ni almacenar un 7 en una variable de tipo `Mode`. Cambie la primera línea de `main` y ejecute nuevamente:"
 
 #: src/ch10-enums.md
 msgid "O compilador esperava um `Mode` e encontrou um número. É essa recusa que garante que um `Mode` é sempre um dos três valores da lista. Em C, um `enum` é um inteiro com apelidos, e nada impede que ele carregue um valor que não está na lista."
-msgstr ""
+msgstr "El compilador esperaba un `Mode` y encontró un número. Es este rechazo el que garantiza que un `Mode` sea siempre uno de los tres valores de la lista. En C, un `enum` es un número entero con alias y nada le impide llevar un valor que no está en la lista."
 
 #: src/ch10-enums.md
 msgid "Às vezes a variante corresponde a um número que vem de fora do programa, e que precisa ser exatamente aquele. Nesse caso você declara o tipo do número e o valor de cada variante. O arquivo `baud.grz` faz isso com as velocidades de uma porta serial, em bits por segundo:"
-msgstr ""
+msgstr "A veces la variante corresponde a un número que viene desde fuera del programa y tiene que ser exactamente ese número. En este caso declaras el tipo de número y el valor de cada variante. El archivo `baud.grz` hace esto con las velocidades de un puerto serie, en bits por segundo:"
 
 #: src/ch10-enums.md
 msgid "\"Fast vale {rate}\""
@@ -24660,47 +24660,47 @@ msgstr "\"1200 no es una velocidad aceptada\""
 
 #: src/ch10-enums.md
 msgid "As duas conversões são diferentes, e o programa mostra por quê:"
-msgstr ""
+msgstr "Las dos conversiones son diferentes y el programa muestra por qué:"
 
 #: src/ch10-enums.md
 msgid "**Da variante para o número**, a conversão nunca falha: `u32(Baud.Fast)` é 115200."
-msgstr ""
+msgstr "**De variante a número**, la conversión nunca falla: `u32(Baud.Fast)` es 115200."
 
 #: src/ch10-enums.md
 msgid "**Do número para a variante**, ela pode falhar, porque a maior parte dos números não corresponde a variante nenhuma. Por isso `Baud.from(9600)` não devolve um `Baud`. Devolve um `Baud?`, um valor que pode não existir."
-msgstr ""
+msgstr "**De número a variante**, puede fallar, porque la mayoría de números no corresponden a ninguna variante. Por lo tanto `Baud.from(9600)` no devuelve un `Baud`. Devuelve un `Baud?`, un valor que puede no existir."
 
 #: src/ch10-enums.md
 msgid "O `Baud?` é um opcional. O `is some` e a comparação com `none` são duas formas de olhar dentro dele, e a seção [Opcionais](#opcionais), mais adiante, explica as duas."
-msgstr ""
+msgstr "El `Baud?` es opcional. `is some` y la comparación con `none` son ​​dos formas de mirar dentro, y la sección [Opcional](#opcionais) explica ambas más adelante."
 
 #: src/ch10-enums.md
 msgid "A conversão para o número nunca falha, mas precisa ser escrita. Tire o `u32(...)` da primeira linha da `main`:"
-msgstr ""
+msgstr "La conversión a número nunca falla, pero es necesario anotarla. Elimine el `u32(...)` de la primera línea de `main`:"
 
 #: src/ch10-enums.md
 msgid "Um `enum` declarado sem o tipo do número, como o `Mode`, não tem valor numérico nenhum, e `u32(Mode.Heat)` também é recusado."
-msgstr ""
+msgstr "Un `enum` declarado sin el tipo de número, como `Mode`, no tiene ningún valor numérico y `u32(Mode.Heat)` también se rechaza."
 
 #: src/ch10-enums.md
 msgid "Uma variante pode levar dados consigo. Os dados são declarados entre parênteses, com tipo e nome, como os parâmetros de uma função. O arquivo `events.grz` descreve o que um programa com tela pode receber: um tique do relógio, uma tecla apertada ou um movimento do mouse."
-msgstr ""
+msgstr "Una variante puede transportar datos consigo. Los datos se declaran entre paréntesis, con tipo y nombre, como los parámetros de una función. El archivo `events.grz` describe lo que puede recibir un programa con pantalla: un tic de reloj, una pulsación de tecla o un movimiento del ratón."
 
 #: src/ch10-enums.md
 msgid "Um `Event` é um `Tick`, sem nada dentro, ou um `Key` com um código, ou um `Move` com dois deslocamentos."
-msgstr ""
+msgstr "Un `Event` es un `Tick`, sin nada dentro, o un `Key` con un código, o un `Move` con dos desplazamientos."
 
 #: src/ch10-enums.md
 msgid "Um valor se escreve com o nome da variante e os dados entre parênteses, como em `Event.Key(65)` e `Event.Move(-3, 12)`."
-msgstr ""
+msgstr "Se escribe un valor con el nombre de la variante y los datos entre paréntesis, como en `Event.Key(65)` y `Event.Move(-3, 12)`."
 
 #: src/ch10-enums.md
 msgid "As variáveis `a`, `b` e `c` têm o mesmo tipo, `Event`, e a mesma função `handle` recebe qualquer uma delas."
-msgstr ""
+msgstr "Las variables `a`, `b` y `c` son ​​del mismo tipo, `Event`, y la misma función `handle` recibe cualquiera de ellas."
 
 #: src/ch10-enums.md
 msgid "Os dados de uma variante só existem quando o valor é aquela variante. Não há como perguntar o `code` de um `Event` qualquer, porque ele pode ser um `Tick` ou um `Move`. Troque o `handle` por este, que tenta ler o dado direto, como se `Event` fosse uma struct:"
-msgstr ""
+msgstr "Los datos de una variante solo existen cuando el valor es esa variante. No hay forma de preguntar el `code` de ningún `Event`, porque puede ser un `Tick` o un `Move`. Reemplace el `handle` con este, que intenta leer los datos directamente, como si `Event` fuera una estructura:"
 
 #: src/ch10-enums.md
 msgid "\"tecla {}\""
@@ -24728,31 +24728,31 @@ msgstr ""
 
 #: src/ch10-enums.md
 msgid "Para chegar aos dados você precisa primeiro verificar qual é a variante. É isso que o `switch` do primeiro `handle` faz, e ele é o assunto da próxima seção."
-msgstr ""
+msgstr "Para acceder a los datos, primero debe comprobar de qué variante se trata. Esto es lo que hace el `switch` del primer `handle`, y es el tema de la siguiente sección."
 
 #: src/ch10-enums.md
 msgid "Ponha de volta em `events.grz` o primeiro `handle`, que é um `switch` sobre um `Event`:"
-msgstr ""
+msgstr "Vuelva a colocar en `events.grz` el primer `handle`, que es un `switch` sobre un `Event`:"
 
 #: src/ch10-enums.md
 msgid "**Um caso nunca cai no seguinte.** Depois dos dois-pontos cabe uma única instrução, e em seguida o programa continua depois do `switch`. Por isso não se escreve `break`. A saída do programa confirma: cada chamada de `handle` escreveu uma linha só."
-msgstr ""
+msgstr "**Un caso nunca lleva al siguiente.** Después de los dos puntos hay una única instrucción y luego el programa continúa después de `switch`. Por eso no escribes `break`. La salida del programa lo confirma: cada llamada de `handle` escribió una sola línea."
 
 #: src/ch10-enums.md
 msgid "**Todos os valores precisam ser tratados.** Se faltar uma variante, o programa não compila."
-msgstr ""
+msgstr "**Todos los valores deben ser tratados.** Si falta una variante, el programa no compila."
 
 #: src/ch10-enums.md
 msgid "Para ver a segunda regra, apague a linha do `case Event.Move`:"
-msgstr ""
+msgstr "Para ver la segunda regla, elimine la línea `case Event.Move`:"
 
 #: src/ch10-enums.md
 msgid "A mensagem aponta o `switch` e diz qual variante ficou sem caso. Em `Event.Move(_, _)`, cada `_` está no lugar de um dado, e quer dizer qualquer valor. É o erro `E0601`, o mesmo que você viu no [Capítulo 9](ch09-command-parser.md) ao acrescentar um comando à lista."
-msgstr ""
+msgstr "El mensaje apunta a `switch` y dice qué variante quedó sin caso. En `Event.Move(_, _)`, cada `_` está en lugar de un dato y significa cualquier valor. Es el error `E0601`, el mismo que viste en el [Capítulo 9](ch09-command-parser.md) al agregar un comando a la lista."
 
 #: src/ch10-enums.md
 msgid "Quando um caso precisa de mais de uma instrução, ele usa chaves no lugar dos dois-pontos, como um `if`. O arquivo `cursor.grz` guarda a posição de um cursor e a muda a cada `Move`:"
-msgstr ""
+msgstr "Cuando un caso requiere más de una declaración, utiliza llaves en lugar de dos puntos, como `if`. El archivo `cursor.grz` almacena la posición de un cursor y la cambia cada `Move`:"
 
 #: src/ch10-enums.md
 msgid "\"o cursor está em {cursor.x}, {cursor.y}\""
@@ -24760,35 +24760,35 @@ msgstr "\"el cursor está en {cursor.x}, {cursor.y}\""
 
 #: src/ch10-enums.md
 msgid "O programa mostra duas coisas:"
-msgstr ""
+msgstr "El programa muestra dos cosas:"
 
 #: src/ch10-enums.md
 msgid "O caso de `Event.Move(dx, dy)` tem duas instruções, e por isso usa chaves."
-msgstr ""
+msgstr "El caso de `Event.Move(dx, dy)` tiene dos instrucciones y, por lo tanto, utiliza llaves."
 
 #: src/ch10-enums.md
 msgid "Um caso que não faz nada se escreve com um bloco vazio, como o de `Event.Tick`. Ele não pode simplesmente faltar, porque todos os valores precisam ser tratados."
-msgstr ""
+msgstr "Un caso que no hace nada se escribe con un bloque vacío, como `Event.Tick`. No puede simplemente faltar, porque es necesario abordar todos los valores."
 
 #: src/ch10-enums.md
 msgid "Quando dois valores pedem o mesmo tratamento, eles dividem um `case`, separados por vírgula. O arquivo `power.grz` só quer saber se o ar-condicionado está ligado:"
-msgstr ""
+msgstr "Cuando dos valores solicitan el mismo tratamiento, se dividen por un `case`, separados por una coma. El archivo `power.grz` solo quiere saber si el aire acondicionado está encendido:"
 
 #: src/ch10-enums.md
 msgid "`Mode.Heat` e `Mode.Cool` escrevem a mesma linha. O `switch` continua completo, porque as três variantes aparecem em algum `case`."
-msgstr ""
+msgstr "`Mode.Heat` y `Mode.Cool` escriben la misma línea. El `switch` queda completo, porque las tres variantes aparecen en algunos `case`."
 
 #: src/ch10-enums.md
 msgid "O 503 não está em nenhum `case`, e quem o trata é o `default`. Sem essa linha o programa não compila. O erro é o mesmo `E0601`, e a mensagem diz que o `switch` não trata todos os valores de um `u16`."
-msgstr ""
+msgstr "El 503 no está en ningún `case`, y la persona que lo trata es `default`. Sin esta línea el programa no se compilará. El error es el mismo `E0601`, y el mensaje dice que `switch` no trata todos los valores de un `u16`."
 
 #: src/ch10-enums.md
 msgid "O `switch` também trabalha com texto, e ali o `default` é igualmente necessário. A função `parse` do [Capítulo 9](ch09-command-parser.md) é um exemplo."
-msgstr ""
+msgstr "`switch` también funciona con texto, y `default` es igualmente necesario. La función `parse` del [Capítulo 9](ch09-command-parser.md) es un ejemplo."
 
 #: src/ch10-enums.md
 msgid "O que vem depois de `case` se chama **padrão**. Um padrão descreve um formato de valor, e pode ser mais exigente do que só o nome da variante. No lugar de um nome de variável, você pode escrever um valor fixo. O arquivo `keys.grz` trata de um jeito a tecla Esc, que tem o código 27, e de outro um movimento que é só na horizontal:"
-msgstr ""
+msgstr "Lo que viene después de `case` se llama **patrón**. Un patrón describe un formato de valor y puede ser más exigente que solo el nombre de la variante. En lugar de un nombre de variable, puede escribir un valor fijo. El archivo `keys.grz` trata de una manera la tecla Esc, que tiene el código 27, y de otra manera, un movimiento que es solo horizontal:"
 
 #: src/ch10-enums.md
 msgid "\"tecla Esc\""
@@ -24800,15 +24800,15 @@ msgstr "\"movió en otra dirección\""
 
 #: src/ch10-enums.md
 msgid "`case Event.Key(27)` só corresponde a um `Key` cujo código é 27. O caso seguinte, `case Event.Key(code)`, fica com todas as outras teclas."
-msgstr ""
+msgstr "`case Event.Key(27)` solo corresponde a un `Key` cuyo código es 27. El siguiente caso, `case Event.Key(code)`, tiene todas las demás claves."
 
 #: src/ch10-enums.md
 msgid "Nomes e valores fixos se misturam. `case Event.Move(dx, 0)` exige que o segundo dado seja zero, e entrega o primeiro em `dx`."
-msgstr ""
+msgstr "Se mezclan nombres y valores fijos. `case Event.Move(dx, 0)` requiere que el segundo dado sea cero y entrega el primero en `dx`."
 
 #: src/ch10-enums.md
 msgid "Os casos são testados na ordem em que foram escritos, e por isso o mais específico vem antes. Troque de lugar os dois primeiros casos de `describe`:"
-msgstr ""
+msgstr "Los casos se prueban en el orden en que fueron escritos, por lo que el más específico va primero. Intercambie los dos primeros casos de `describe`:"
 
 #: src/ch10-enums.md
 msgid ""
@@ -24834,19 +24834,19 @@ msgstr ""
 
 #: src/ch10-enums.md
 msgid "Nesta ordem, `case Event.Key(code)` fica com todas as teclas, e o caso da tecla 27 nunca seria executado. O compilador recusa um caso assim, em vez de deixá-lo no programa sem efeito. Pelo mesmo motivo, o `default` é sempre o último: um `case` escrito depois dele é recusado com este erro."
-msgstr ""
+msgstr "En este orden, `case Event.Key(code)` obtiene todas las claves y el caso de la clave 27 nunca se ejecutaría. El compilador rechaza tal caso, en lugar de dejarlo en el programa sin efecto. Por lo mismo, el `default` siempre es el último: un `case` escrito después es rechazado con este error."
 
 #: src/ch10-enums.md
 msgid "Um valor fixo não dispensa o caso geral. Sem o `case Event.Key(code)`, o `switch` trataria só a tecla 27, e o compilador avisaria que falta um caso para `Event.Key(_)`."
-msgstr ""
+msgstr "Un valor fijo no renuncia al caso general. Sin `case Event.Key(code)`, `switch` solo trataría la clave 27 y el compilador advertiría que falta un caso para `Event.Key(_)`."
 
 #: src/ch10-enums.md
 msgid "Quando só uma possibilidade interessa, um `switch` inteiro é muito. O operador `is` testa um valor contra um único padrão, e serve em qualquer condição."
-msgstr ""
+msgstr "Cuando solo importa una posibilidad, un `switch` entero es mucho. El operador `is` prueba un valor con un único patrón y funciona en cualquier condición."
 
 #: src/ch10-enums.md
 msgid "O arquivo `digits.grz` procura as teclas e, entre elas, as que são dígitos:"
-msgstr ""
+msgstr "El archivo `digits.grz` busca claves y, entre ellas, las que son dígitos:"
 
 #: src/ch10-enums.md
 msgid "'7'"
@@ -24858,23 +24858,23 @@ msgstr "\"es un dígito\""
 
 #: src/ch10-enums.md
 msgid "Se o valor corresponde ao padrão, a condição é verdadeira e as variáveis do padrão passam a existir dentro do bloco. Em `if (event is Event.Key(code))`, o bloco usa `code`."
-msgstr ""
+msgstr "Si el valor coincide con el patrón, la condición es verdadera y las variables del patrón comienzan a existir dentro del bloque. En `if (event is Event.Key(code))`, el bloque usa `code`."
 
 #: src/ch10-enums.md
 msgid "As variáveis já podem ser usadas no restante da própria condição, depois de um `&&`. A segunda condição só compara `code` quando o evento é mesmo um `Key`."
-msgstr ""
+msgstr "Las variables ahora se pueden usar en el resto de la condición, después de un `&&`. La segunda condición sólo compara `code` cuando el evento es realmente un `Key`."
 
 #: src/ch10-enums.md
 msgid "Para `Event.Tick`, as duas condições são falsas, e a terceira chamada de `look` não escreve nada."
-msgstr ""
+msgstr "Para `Event.Tick`, ambas condiciones son falsas y la tercera llamada a `look` no escribe nada."
 
 #: src/ch10-enums.md
 msgid "A tecla `'7'` aparece como 55 porque um caractere é um número, o código dele, como você viu no [Capítulo 4](ch04-conceitos-comuns.md)."
-msgstr ""
+msgstr "La tecla `'7'` aparece como 55 porque un carácter es un número, su código, como viste en el [Capítulo 4](ch04-conceitos-comuns.md)."
 
 #: src/ch10-enums.md
 msgid "Um nome de padrão só tem valor quando o padrão correspondeu. Por isso uma condição com nomes não aceita o `||`, que a deixaria ser verdadeira sem isso. Troque o `look` por este:"
-msgstr ""
+msgstr "El nombre de un patrón solo tiene valor cuando el patrón coincide. Es por eso que una condición con nombres no acepta `||`, lo que permitiría que fuera verdadera sin él. Reemplace el `look` con esto:"
 
 #: src/ch10-enums.md
 msgid "\"tecla {code} ou tique\""
@@ -24882,15 +24882,15 @@ msgstr "\"tecla {code} o tic\""
 
 #: src/ch10-enums.md
 msgid "Se o evento fosse um `Tick`, a condição seria verdadeira e `code` não teria valor nenhum. Um padrão sem nomes não tem esse problema: `event is Event.Key(_) || event is Event.Tick` compila."
-msgstr ""
+msgstr "Si el evento fuera un `Tick`, la condición sería verdadera y `code` no tendría valor. Un patrón sin nombres no tiene este problema: `event is Event.Key(_) || event is Event.Tick` compila."
 
 #: src/ch10-enums.md
 msgid "**No projeto.** O `Command` do [Capítulo 9](ch09-command-parser.md) é um `enum` em que uma variante leva um dado, `Level(u8 percent)`. O método `apply` é um `switch` sobre ele, e é o caso `case Command.Level(percent)` que entrega o número."
-msgstr ""
+msgstr "**En el proyecto.** El `Command` del [Capítulo 9](ch09-command-parser.md) es un `enum` en el que una variante toma un dado, `Level(u8 percent)`. El método `apply` es un `switch` al respecto, y es el caso `case Command.Level(percent)` el que entrega el número."
 
 #: src/ch10-enums.md
 msgid "Um enum tem métodos como uma struct. Eles vêm dentro das chaves, depois das variantes, e seguem as mesmas regras do [Capítulo 8](ch08-structs.md). O arquivo `thermostat.grz` dá três funções ao `Mode` do ar-condicionado:"
-msgstr ""
+msgstr "Una enumeración tiene métodos como una estructura. Vienen dentro de las claves, después de las variantes, y siguen las mismas reglas que en el [Capítulo 8](ch08-structs.md). El archivo `thermostat.grz` le da tres funciones al `Mode` del aire acondicionado:"
 
 #: src/ch10-enums.md
 msgid "\"cool\""
@@ -24906,27 +24906,27 @@ msgstr "\"heat\""
 
 #: src/ch10-enums.md
 msgid "O programa mostra quatro coisas:"
-msgstr ""
+msgstr "El programa muestra cuatro cosas:"
 
 #: src/ch10-enums.md
 msgid "`label` e `next` recebem um `Mode` como primeiro parâmetro. Elas são métodos, e são chamadas com ponto num valor: `mode.label()` e `mode.next()`."
-msgstr ""
+msgstr "`label` y `next` toman un `Mode` como primer parámetro. Son métodos y se llaman con un valor de punto: `mode.label()` y `mode.next()`."
 
 #: src/ch10-enums.md
 msgid "`parse` não recebe um `Mode`. Ela é chamada no tipo: `Mode.parse(\"cool\")`."
-msgstr ""
+msgstr "`parse` no recibe un `Mode`. Se llama en tipo: `Mode.parse(\"cool\")`."
 
 #: src/ch10-enums.md
 msgid "`label` e `next` não têm `return` depois do `switch`, e não precisam. O `switch` trata as três variantes, e todo caso devolve um valor. Em `parse`, quem fecha a lista é o `default`."
-msgstr ""
+msgstr "`label` y `next` no tienen `return` después de `switch` y no es necesario. `switch` maneja las tres variantes y cada caso devuelve un valor. En `parse`, quien cierra la lista es `default`."
 
 #: src/ch10-enums.md
 msgid "`parse` devolve um `Mode?`, porque a maior parte dos textos não é o nome de modo nenhum."
-msgstr ""
+msgstr "`parse` devuelve `Mode?`, porque la mayor parte del texto no es el nombre en absoluto."
 
 #: src/ch10-enums.md
 msgid "O arquivo `find.grz` procura um caractere num texto. A resposta é uma posição, ou nada:"
-msgstr ""
+msgstr "El archivo `find.grz` busca un carácter en un texto. La respuesta es una posición, o nada:"
 
 #: src/ch10-enums.md
 msgid "\"o primeiro espaço está na posição {at}\""
@@ -24938,23 +24938,23 @@ msgstr "\"no hay espacio\""
 
 #: src/ch10-enums.md
 msgid "`find` devolve um `usize?`: uma posição, ou `none`. Em C, a mesma função devolveria −1 para dizer que não achou."
-msgstr ""
+msgstr "`find` devuelve un `usize?`: una posición, o `none`. En C, la misma función devolvería −1 para decir que no lo encontró."
 
 #: src/ch10-enums.md
 msgid "Um valor comum é aceito onde se espera um opcional. É por isso que `return i;` funciona numa função que devolve `usize?`."
-msgstr ""
+msgstr "Se acepta un valor común cuando se espera uno opcional. Es por eso que `return i;` funciona en una función que devuelve `usize?`."
 
 #: src/ch10-enums.md
 msgid "`first is some at` pergunta se há um valor e, quando há, o entrega na variável `at`."
-msgstr ""
+msgstr "`first is some at` pregunta si hay un valor y, cuando lo hay, lo entrega a la variable `at`."
 
 #: src/ch10-enums.md
 msgid "`second == none` pergunta só se o valor falta."
-msgstr ""
+msgstr "`second == none` solo pregunta si falta el valor."
 
 #: src/ch10-enums.md
 msgid "O contrário não vale. Um `usize?` não é um `usize`, e não pode ser usado como se fosse. Troque a `main` por esta, que faz uma conta com o resultado sem conferir:"
-msgstr ""
+msgstr "Lo contrario no es válido. Un `usize?` no es un `usize` y no se puede utilizar como si lo fuera. Reemplace `main` con este, que calcula el resultado sin verificar:"
 
 #: src/ch10-enums.md
 msgid "\"depois do espaço vem a posição {next}\""
@@ -24962,27 +24962,27 @@ msgstr "\"después del espacio viene la posición {next}\""
 
 #: src/ch10-enums.md
 msgid "E um tipo sem o ponto de interrogação nunca é `none`. Um `str` sempre aponta para um texto, e um `Mode` sempre é uma das três variantes. Não existe referência nula em Grizzly."
-msgstr ""
+msgstr "Y un tipo sin el signo de interrogación nunca es `none`. Un `str` siempre apunta a un texto y un `Mode` es siempre una de las tres variantes. No hay ninguna referencia nula en Grizzly."
 
 #: src/ch10-enums.md
 msgid "A primeira você usou no [Capítulo 9](ch09-command-parser.md), e ela está no `find.grz`. O padrão `some nome` corresponde a um opcional que tem valor, e entrega o valor na variável. Em `if (first is some at)`, a variável `at` é um `usize` comum, e existe só dentro do bloco do `if`."
-msgstr ""
+msgstr "El primero que usaste en el [Capítulo 9](ch09-command-parser.md), y está en `find.grz`. El patrón `some nome` corresponde a un opcional que tiene un valor y entrega el valor a la variable. En `if (first is some at)`, la variable `at` es un `usize` común y existe solo dentro del bloque `if`."
 
 #: src/ch10-enums.md
 msgid "Ele funciona em qualquer condição, inclusive na de um `while`. É o que faltava para a função `pop` do [Capítulo 7](ch07-ring-buffer.md), que devolvia um `bool` e entregava o valor por um parâmetro `ref`. Com um opcional, o método devolve as duas informações de uma vez. O arquivo `queue.grz` é a fila daquele capítulo com o novo `pop`:"
-msgstr ""
+msgstr "Funciona bajo cualquier condición, incluida la de un `while`. Esto es lo que le faltaba a la función `pop` del [Capítulo 7](ch07-ring-buffer.md), que devolvía un `bool` y entregaba el valor a través de un parámetro `ref`. Con una opción opcional, el método devuelve ambas informaciones a la vez. El archivo `queue.grz` es la cola para ese capítulo con el nuevo `pop`:"
 
 #: src/ch10-enums.md
 msgid "`pop` devolve `none` quando a fila está vazia, com `return none;`, e o valor nos outros casos, com `return value;`."
-msgstr ""
+msgstr "`pop` devuelve `none` cuando la cola está vacía, con `return none;`, y el valor en otros casos, con `return value;`."
 
 #: src/ch10-enums.md
 msgid "O `while` roda enquanto `pop` devolver um valor, e cada volta recebe esse valor em `value`. Quando a fila esvazia, `pop` devolve `none`, a condição fica falsa e o laço termina."
-msgstr ""
+msgstr "`while` se ejecuta siempre que `pop` devuelva un valor, y cada giro recibe ese valor en `value`. Cuando la cola se vacía, `pop` devuelve `none`, la condición se vuelve falsa y el ciclo finaliza."
 
 #: src/ch10-enums.md
 msgid "Muitas vezes existe um valor razoável para usar quando o opcional está vazio. O `else` depois de um opcional fornece esse valor. O arquivo `words.grz` usa o `find` de antes e as duas formas do `else`:"
-msgstr ""
+msgstr "A menudo hay un valor razonable para usar cuando el opcional está vacío. El `else` después de un opcional proporciona este valor. El archivo `words.grz` usa el `find` de antes y ambas formas de `else`:"
 
 #: src/ch10-enums.md
 msgid "\"baud=9600\""
@@ -24990,35 +24990,35 @@ msgstr "\"baud=9600\""
 
 #: src/ch10-enums.md
 msgid "Em `first_word`, o `else` dá um valor. Se `find` achar um espaço, a posição vai para `end`. Se devolver `none`, `end` recebe `line.len()`, e a palavra vai até o fim da linha. Em qualquer dos casos, `end` é um `usize` comum."
-msgstr ""
+msgstr "En `first_word`, `else` da un valor. Si `find` encuentra un espacio, la posición pasa a `end`. Si devuelve `none`, `end` recibe `line.len()` y la palabra va al final de la línea. En cualquier caso, `end` es un `usize` común."
 
 #: src/ch10-enums.md
 msgid "Em `value_of` não há valor razoável: sem o sinal de igual, não existe o que mostrar. O `else` leva então um bloco, que avisa e sai da função. Depois dele, `at` é um `usize` comum, e a função segue sem `if` nenhum."
-msgstr ""
+msgstr "En `value_of` no hay ningún valor razonable: sin el signo igual, no hay nada que mostrar. El `else` luego toma un bloque, que advierte y sale de la función. Después, `at` es un `usize` ordinario, y la función sigue sin `if` ninguno."
 
 #: src/ch10-enums.md
 msgid "O bloco precisa sair dali: com `return`, `break` ou `continue`. Apague o `return` de `value_of`:"
-msgstr ""
+msgstr "El bloque debe salir de ahí: con `return`, `break` o `continue`. Eliminar el `return` de `value_of`:"
 
 #: src/ch10-enums.md
 msgid "Se o bloco chegasse ao fim, a linha seguinte usaria um `at` que não recebeu valor. A mensagem cita também o `panic`, que encerra o programa e é assunto do [Capítulo 12](ch12-erros.md)."
-msgstr ""
+msgstr "Si el bloque llegara al final, la siguiente línea usaría un `at` que no recibió ningún valor. El mensaje también menciona `panic`, que finaliza el programa y es el tema del [Capítulo 12](ch12-erros.md)."
 
 #: src/ch10-enums.md
 msgid "Um opcional também pode ser examinado num `switch`, com os padrões `some nome` e `none`. O arquivo `spaces.grz` responde aos dois casos:"
-msgstr ""
+msgstr "Un opcional también se puede examinar en un `switch`, con los patrones `some nome` y `none`. El archivo `spaces.grz` responde a ambos casos:"
 
 #: src/ch10-enums.md
 msgid "Este `switch` também precisa tratar todos os valores. Sem o `case none`, o compilador avisa que `none` ficou sem caso."
-msgstr ""
+msgstr "Este `switch` también necesita manejar todos los valores. Sin `case none`, el compilador advierte que `none` está fuera de caso."
 
 #: src/ch10-enums.md
 msgid "Para saber apenas se há valor, sem usá-lo, compare com `none`, como o `find.grz` fez em `second == none`."
-msgstr ""
+msgstr "Para saber simplemente si hay valor, sin usarlo, compárelo con `none`, como lo hizo `find.grz` en `second == none`."
 
 #: src/ch10-enums.md
 msgid "O [Capítulo 6](ch06-dono-unico.md) mostrou que uma função pode devolver uma referência a um valor, um `const ref T` ou um `ref T`. Quando o valor pode não existir, como numa busca, o resultado é uma referência opcional, escrita `const ref? T` ou `ref? T`. O arquivo `sensors.grz` procura um sensor pelo número dele:"
-msgstr ""
+msgstr "El [Capítulo 6](ch06-dono-unico.md) mostró que una función puede devolver una referencia a un valor, un `const ref T` o un `ref T`. Cuando el valor puede no existir, como en una búsqueda, el resultado es una referencia opcional, escrita `const ref? T` o `ref? T`. El archivo `sensors.grz` busca un sensor por su número:"
 
 #: src/ch10-enums.md
 msgid "\"não há sensor 9\""
@@ -25026,23 +25026,23 @@ msgstr "\"no hay sensor 9\""
 
 #: src/ch10-enums.md
 msgid "`is some s` entrega `s` como um `ref Sensor`, e `s.count += 1` altera o sensor 7, que está no array."
-msgstr ""
+msgstr "`is some s` entrega `s` como `ref Sensor`, y `s.count += 1` cambia el sensor 7, que está en la matriz."
 
 #: src/ch10-enums.md
 msgid "O `else` entrega a referência ou sai do bloco. Depois dele, `first` é um `ref Sensor`, e `first.count = 10` altera o sensor 3."
-msgstr ""
+msgstr "El `else` da la referencia o sale del bloque. Después, `first` es un `ref Sensor`, y `first.count = 10` cambia el sensor 3."
 
 #: src/ch10-enums.md
 msgid "O `switch` tem os casos `some` e `none`. Não há sensor 9, e o programa escreve o aviso."
-msgstr ""
+msgstr "`switch` tiene los casos `some` y `none`. No hay sensor 9 y el programa escribe la advertencia."
 
 #: src/ch10-enums.md
 msgid "Enquanto a referência estiver em uso, valem as regras do [Capítulo 6](ch06-dono-unico.md): o array fica travado até a última linha que usa `s` ou `first`."
-msgstr ""
+msgstr "Mientras la referencia está en uso, se aplican las reglas del [Capítulo 6](ch06-dono-unico.md): la matriz está bloqueada hasta la última línea que usa `s` o `first`."
 
 #: src/ch10-enums.md
 msgid "O `?` fica logo depois do `ref`, e não no fim, porque `ref T?` já tem outro sentido: uma referência a um opcional. O arquivo `level.grz` usa essa segunda forma, para esvaziar um opcional que pertence a quem chamou:"
-msgstr ""
+msgstr "`?` está justo después de `ref`, y no al final, porque `ref T?` ya tiene otro significado: una referencia a un opcional. El archivo `level.grz` usa esta segunda forma, para vaciar un opcional que pertenece al llamador:"
 
 #: src/ch10-enums.md
 msgid "\"sem nível\""
@@ -25050,31 +25050,31 @@ msgstr "\"sin nivel\""
 
 #: src/ch10-enums.md
 msgid "A função `clear` recebe uma referência à variável `level` da `main`, que é um `u8?`, e escreve `none` nela. O lugar do `?` diz o que pode faltar:"
-msgstr ""
+msgstr "La función `clear` recibe una referencia a la variable `level` de `main`, que es un `u8?`, y escribe `none` en ella. El lugar de `?` te indica lo que podría faltar:"
 
 #: src/ch10-enums.md
 msgid "O que pode faltar"
-msgstr ""
+msgstr "¿Qué podría faltar?"
 
 #: src/ch10-enums.md
 msgid "`ref? Sensor`"
-msgstr ""
+msgstr "`ref? Sensor`"
 
 #: src/ch10-enums.md
 msgid "A referência. Quando ela existe, aponta para um `Sensor`"
-msgstr ""
+msgstr "La referencia. Cuando existe, apunta a un `Sensor`"
 
 #: src/ch10-enums.md
 msgid "`ref u8?`"
-msgstr ""
+msgstr "`ref u8?`"
 
 #: src/ch10-enums.md
 msgid "O número. A referência existe sempre, e aponta para um `u8?`"
-msgstr ""
+msgstr "El número. La referencia siempre existe y apunta a un `u8?`"
 
 #: src/ch10-enums.md
 msgid "Um opcional é um tipo como os outros, e pode ser campo de uma struct, elemento de um array ou dado de uma variante. O arquivo `alarm.grz` tem um despertador com uma soneca, que pode não estar marcada:"
-msgstr ""
+msgstr "Un opcional es un tipo como los demás y puede ser un campo en una estructura, un elemento en una matriz o datos en una variante. El archivo `alarm.grz` tiene un despertador con función de repetición, que no se puede comprobar:"
 
 #: src/ch10-enums.md
 msgid "\"sem soneca\""
@@ -25086,43 +25086,43 @@ msgstr "\"pospuesta hasta las {}:{}\""
 
 #: src/ch10-enums.md
 msgid "Atribuir um `Time` a `alarm.snooze` preenche o campo, porque um valor comum é aceito onde se espera um opcional."
-msgstr ""
+msgstr "Asignar un `Time` a `alarm.snooze` llena el campo, porque se acepta un valor común donde se espera uno opcional."
 
 #: src/ch10-enums.md
 msgid "**No projeto.** A função `parse` do [Capítulo 9](ch09-command-parser.md) devolve um `Command?`, e a `main` separa com `is some` o comando entendido do texto que não é comando nenhum. O `pop` do `queue.grz` é o da fila que o [Capítulo 17](ch17-generic-queue.md) escreve para qualquer tipo."
-msgstr ""
+msgstr "**En el proyecto.** La función `parse` del [Capítulo 9](ch09-command-parser.md) devuelve un `Command?`, y `main` separa con `is some` el comando entendido del texto que no es un comando en absoluto. El `pop` de `queue.grz` es la cola que el [Capítulo 17](ch17-generic-queue.md) escribe en cualquier tipo."
 
 #: src/ch10-enums.md
 msgid "Você pode conferir com o comando `grizzly emit-c`, do [Capítulo 1](ch01-hello-world.md), que mostra o C de um programa:"
-msgstr ""
+msgstr "Puedes comprobar con el comando `grizzly emit-c`, del [Capítulo 1](ch01-hello-world.md), que muestra el C de un programa:"
 
 #: src/ch10-enums.md
 msgid "A resposta é longa, porque traz junto o código de apoio que todo programa leva. Procure nela por `events_Event`, que é o `Event` do arquivo `events.grz`:"
-msgstr ""
+msgstr "La respuesta es larga, porque trae consigo el código de soporte que lleva todo programa. Búscalo `events_Event`, que es el `Event` del archivo `events.grz`:"
 
 #: src/ch10-enums.md
 msgid "O `grz_u8` é o nome que o C gerado dá ao `u8`. Um `Event` ocupa seis bytes: a etiqueta, um byte de alinhamento e os quatro bytes de um `Move`, que é a maior variante. O `switch` vira um `switch` de C sobre a etiqueta."
-msgstr ""
+msgstr "El `grz_u8` es el nombre que la C generada le da al `u8`. Un `Event` ocupa seis bytes: la etiqueta, un byte de alineación y los cuatro bytes de un `Move`, que es la variante más grande. El `switch` se convierte en un `switch` de C en la etiqueta."
 
 #: src/ch10-enums.md
 msgid "Um opcional diz que algo pode faltar, mas não diz por quê. Para o `find` isso basta: se a resposta é `none`, o caractere não está no texto. Já quando a função `parse_percent` do [Capítulo 9](ch09-command-parser.md) devolve `none`, o programa não sabe se o texto estava vazio, tinha uma letra ou passava de 100. No [Capítulo 11](ch11-config-reader.md) você vai escrever um leitor de configurações, o `config-reader`, em que o motivo da falha importa."
-msgstr ""
+msgstr "Una opción opcional dice que podría faltar algo, pero no dice por qué. Para `find` esto es suficiente: si la respuesta es `none`, el carácter no está en el texto. Cuando la función `parse_percent` en el [Capítulo 9](ch09-command-parser.md) devuelve `none`, el programa no sabe si el texto estaba vacío, tenía una letra o superó las 100. En el [Capítulo 11](ch11-config-reader.md) escribirás un lector de configuración, el `config-reader`, en el que importa el motivo del fallo."
 
 #: src/ch10-enums.md
 msgid "Ponha a linha de volta. O `events.grz` inteiro volta a ser usado no fim do capítulo, na seção [No C gerado](#c-gerado)."
-msgstr ""
+msgstr "Vuelve a poner la línea. El `events.grz` completo se utiliza nuevamente al final del capítulo, en la sección [No C generado](#c-gerado)."
 
 #: src/ch10-enums.md
 msgid "O `default` trata tudo o que nenhum `case` tratou. Ele é necessário quando os valores possíveis não podem ser listados, como acontece com números e textos. O arquivo `codes.grz` percorre uma lista de códigos de resposta, em que um zero marca o fim:"
-msgstr ""
+msgstr "`default` trata todo lo que ningún `case` ha tratado. Es necesario cuando no se pueden enumerar los valores posibles, como ocurre con los números y el texto. El archivo `codes.grz` recorre una lista de códigos de respuesta, donde un cero marca el final:"
 
 #: src/ch10-enums.md
 msgid "O `case 0` usa um `break`. Como um caso nunca cai no seguinte, o `break` não tem papel dentro do `switch`, e continua sendo o `break` dos laços: ele encerra o `for`. Por isso o último 200 da lista não chega a ser lido, e o programa segue para a linha que escreve `\"fim\"`. Em C, esse mesmo `break` sairia só do `switch`."
-msgstr ""
+msgstr "El `case 0` usa un `break`. Como un caso nunca cae en el siguiente, `break` no tiene papel dentro de `switch`, y sigue siendo el `break` de los vínculos: termina en `for`. Por lo tanto, los últimos 200 de la lista no se leen y el programa pasa a la línea que escribe `\"fim\"`. En C, este mismo `break` solo vendría de `switch`."
 
 #: src/ch10-enums.md
 msgid "As três formas são as mesmas de qualquer opcional:"
-msgstr ""
+msgstr "Las tres formas son iguales a cualquier opcional:"
 
 #: src/ap-a-palavras.md
 msgid "Dizer de onde vem uma referência devolvida. Depois do nome de um tipo e de um ponto, é a conversão de um número, como em `Baud.from(9600)`"
@@ -25762,56 +25762,56 @@ msgstr "La entrada que terminó antes de la respuesta de un `io.ask`"
 
 #: src/introducao.md
 msgid "Na [Parte IV](parte-4.md) os programas passam a fazer várias coisas ao mesmo tempo, e o `ranger` opera pela primeira vez um servidor de comandos, o `counter-server`."
-msgstr ""
+msgstr "En la [Parte IV](parte-4.md) los programas comienzan a hacer varias cosas al mismo tiempo, y `ranger` opera un servidor de comandos por primera vez, `counter-server`."
 
 #: src/projeto.md
 msgid "No [Capítulo 33](ch33-biblioteca.md) o sistema resolve um problema de bancada, que é a mesa em que se monta e se testa um circuito. Quatro pinos da placa estão livres, do 4 ao 7, e um fio liga dois deles. Qual par? Uma pessoa descobriria com um multímetro. O modelo descobre com dois comandos, `write` e `read`: pede `write 4 1`, depois `read 5` e `read 6`, e vê qual pino acompanha o pino 4."
-msgstr ""
+msgstr "En el [Capítulo 33](ch33-biblioteca.md) el sistema resuelve un problema de banco, que es la mesa sobre la cual se ensambla y prueba un circuito. Cuatro pines de la placa están libres, del 4 al 7, y un cable conecta dos de ellos. ¿Qué par? Una persona lo descubriría con un multímetro. El modelo lo averigua con dos comandos, `write` y `read`: pide `write 4 1`, luego `read 5` y `read 6`, y ve qué pin va con el pin 4."
 
 #: src/projeto.md
 msgid "Sim: o [Capítulo 13](ch13-modulos-pratica.md) a leva para a pasta do aparelho, e ela é o ponto de partida da fila do [Capítulo 17](ch17-generic-queue.md)"
-msgstr ""
+msgstr "Sí: [Capítulo 13](ch13-modulos-pratica.md) lo lleva a la carpeta del aparato y es el punto de partida de la cola [Capítulo 17](ch17-generic-queue.md)."
 
 #: src/projeto.md
 msgid "A pasta `probe`: o `command-parser.grz` dividido em módulos, com a fila do `ring-buffer.grz` ao lado deles"
-msgstr ""
+msgstr "La carpeta `probe`: la `command-parser.grz` dividida en módulos, con la cola `ring-buffer.grz` al lado de ellos"
 
 #: src/parte-1.md src/glossario.md
 msgid "Cada valor que uma função recebe, declarado na assinatura com o seu tipo e o seu nome. A função recebe uma cópia do valor entregue na chamada, a menos que o parâmetro seja `ref` ou `const ref`."
-msgstr ""
+msgstr "Cada valor que recibe una función, declarado en la firma con su tipo y nombre. La función recibe una copia del valor entregado en la llamada, a menos que el parámetro sea `ref` o `const ref`."
 
 #: src/parte-2.md
 msgid "Um programa só: o [Capítulo 13](ch13-modulos-pratica.md) divide o `command-parser.grz` em módulos, na pasta `probe`, e leva a fila para lá. A placa só entra no [Capítulo 29](ch29-uart-driver.md)"
-msgstr ""
+msgstr "Un solo programa: [Capítulo 13](ch13-modulos-pratica.md) divide `command-parser.grz` en módulos, en la carpeta `probe`, y lleva la cola allí. La placa solo ingresa al [Capítulo 29](ch29-uart-driver.md)"
 
 #: src/parte-2.md src/glossario.md
 msgid "Um pedaço de um array que tem outro dono. Ele guarda só onde o pedaço começa e quantos elementos tem. O tipo `str` é um slice de texto."
-msgstr ""
+msgstr "Una pieza de una matriz que tiene otro propietario. Sólo almacena dónde empieza la pieza y cuántos elementos tiene. El tipo `str` es un slice de texto."
 
 #: src/ch09-command-parser.md
 msgid "**O projeto até aqui.** O aparelho lê uma linha e separa as palavras de um comando ([Capítulo 5](ch05-palavras.md)), e tem a fila em que os bytes vão esperar ([Capítulo 7](ch07-ring-buffer.md)). Ele ainda não entende o que as palavras pedem: aceita qualquer texto, como `read 4` e `write 5 1`, mostra a primeira palavra de cada linha e conta as palavras."
-msgstr ""
+msgstr "**El proyecto hasta aquí.** El aparato lee una línea y separa las palabras de un comando ([Capítulo 5](ch05-palavras.md)), y tiene la cola en la que esperarán los bytes ([Capítulo 7](ch07-ring-buffer.md)). Todavía no entiende lo que requieren las palabras: acepta cualquier texto, como `read 4` y `write 5 1`, muestra la primera palabra de cada línea y cuenta las palabras."
 
 #: src/ch09-command-parser.md
 msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`, que os capítulos anteriores ainda chamam de instrumento. A _placa_ é a placa de desenvolvimento em que ele vai rodar. Um _pino_ é um contato de metal da placa, onde se liga um fio do circuito. Uma _porta serial_ é a ligação por onde a placa e o computador trocam um byte de cada vez. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte II](parte-2.md)."
-msgstr ""
+msgstr "**Términos.** El _aparato_ es el dispositivo de medición que construye el libro, el programa `probe`, que los capítulos anteriores todavía llaman instrumento. El _board_ es la placa de desarrollo en la que se ejecutará. Un _pin_ es un contacto metálico en la placa, donde se conecta un cable de circuito. Un _puerto serie_ es la conexión a través de la cual la placa y la computadora intercambian un byte a la vez. Los otros términos están en [El proyecto del libro](projeto.md) y en la apertura de la [Parte II](parte-2.md)."
 
 #: src/ch10-enums.md
 msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. Uma _porta serial_ é a ligação por onde a placa do aparelho e o computador trocam um byte de cada vez. As outras palavras do projeto estão em [O projeto do livro](projeto.md) e no [Glossário](glossario.md)."
-msgstr ""
+msgstr "**Términos.** El _aparato_ es el aparato de medición que construye el libro, el programa `probe`: recibe comandos de texto y responde. Un _puerto serie_ es la conexión a través de la cual la placa del aparato y la computadora intercambian un byte a la vez. Las otras palabras del proyecto están en [El proyecto del libro](projeto.md) y en el [Glosario](glossario.md)."
 
 #: src/ch10-enums.md
 msgid "Quando um dado não interessa, um `_` no lugar do nome o ignora, como você faz com a resposta de uma função desde o [Capítulo 7](ch07-ring-buffer.md). `case Event.Move(_, _)` aceita qualquer `Move` e não cria variável nenhuma."
-msgstr ""
+msgstr "Cuando un dato no es interesante, un `_` en lugar del nombre lo ignora, como se hace con la respuesta de una función desde el [Capítulo 7](ch07-ring-buffer.md). `case Event.Move(_, _)` acepta cualquier `Move` y no crea ninguna variable."
 
 #: src/ch10-enums.md
 msgid "O `alarm` foi criado sem o campo `snooze`, e o campo vale `none`. O valor zerado de qualquer opcional é `none`, e um `Alarm` criado com `{}` também teria `snooze` igual a `none`."
-msgstr ""
+msgstr "`alarm` se creó sin el campo `snooze` y el campo vale `none`. El valor cero de cualquier opcional es `none`, y un `Alarm` creado con `{}` también tendría `snooze` igual a `none`."
 
 #: src/ch10-enums.md
 msgid "O que não existe é o opcional de um opcional: `u8??` não compila."
-msgstr ""
+msgstr "Lo que no existe es el opcional de un opcional: `u8??` no compila."
 
 #: src/ch10-enums.md
 msgid "Um `enum` é um tipo cujo valor é uma entre várias variantes. Ele não é um número. Quando você declara o tipo do número, como em `enum Baud : u32`, cada variante tem um valor, e a conversão é sempre escrita: `u32(Baud.Fast)` para o número e `Baud.from(9600)` para a variante."
-msgstr ""
+msgstr "Un `enum` es un tipo cuyo valor es una de varias variantes. Él no es un número. Cuando declaras el tipo de número, como en `enum Baud : u32`, cada variante tiene un valor y la conversión siempre se escribe: `u32(Baud.Fast)` para el número y `Baud.from(9600)` para la variante."
