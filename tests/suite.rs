@@ -520,12 +520,14 @@ const OF_64_BITS: [&str; 1] = ["p34_parse_every_type_at_its_limits.grz"];
 
 /// The cases of a chip that need what only a computer has: a stack that grows,
 /// the memory of thousands of tasks, or the search for a group that is stuck
-/// while others run (`docs/architecture/runtime.md`).
-const OF_A_COMPUTER: [&str; 7] = [
+/// while others run (`docs/architecture/runtime.md`). Out of the suite a chip
+/// refuses a `main` that calls itself (`E0512`).
+const OF_A_COMPUTER: [&str; 8] = [
     "p04_ten_thousand_tasks.grz",
     "p09_a_stack_grows_on_demand.grz",
     "p30_groups_inside_groups_stop.grz",
     "t03_main_calls_itself_with_no_end.grz",
+    "t23_main_calls_itself_with_no_end.grz",
     "t17_two_tasks_wait_while_another_works.grz",
     "t18_the_line_that_made_the_group.grz",
     "t19_a_group_inside_a_task.grz",
