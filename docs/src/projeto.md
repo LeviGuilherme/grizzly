@@ -24,7 +24,7 @@ Quem dá os comandos não é uma pessoa. É um **modelo de linguagem**, o tipo d
 
 O computador e a placa se falam pela **porta serial**, uma ligação por onde passa um byte de cada vez. Hoje ela chega ao computador pelo cabo USB da placa.
 
-No [Capítulo 33](ch33-biblioteca.md) o sistema resolve um problema de bancada, que é a mesa em que se monta e se testa um circuito. Quatro pinos da placa estão livres, do 4 ao 7, e um fio liga dois deles. Qual par? Uma pessoa descobriria com um multímetro. O modelo descobre com dois comandos: pede `write 4 1`, depois `read 5` e `read 6`, e vê qual pino acompanha o pino 4.
+No [Capítulo 33](ch33-biblioteca.md) o sistema resolve um problema de bancada, que é a mesa em que se monta e se testa um circuito. Quatro pinos da placa estão livres, do 4 ao 7, e um fio liga dois deles. Qual par? Uma pessoa descobriria com um multímetro. O modelo descobre com dois comandos, `write` e `read`: pede `write 4 1`, depois `read 5` e `read 6`, e vê qual pino acompanha o pino 4.
 
 ## As três peças {#pecas}
 
@@ -59,10 +59,10 @@ Os capítulos de número ímpar são as práticas, e cada prática escreve um pr
 | Capítulo | Peça | O que a prática escreve | O código segue? |
 | --- | --- | --- | --- |
 | [5](ch05-palavras.md) | Aparelho | `probe.grz`: ler uma linha digitada e separar as palavras do comando | Estudo |
-| [7](ch07-ring-buffer.md) | Aparelho | `ring-buffer.grz`: a fila circular, em que os bytes de um comando esperam | Sim: é o ponto de partida da fila do [Capítulo 17](ch17-generic-queue.md) |
+| [7](ch07-ring-buffer.md) | Aparelho | `ring-buffer.grz`: a fila circular, em que os bytes de um comando esperam | Sim: o [Capítulo 13](ch13-modulos-pratica.md) a leva para a pasta do aparelho, e ela é o ponto de partida da fila do [Capítulo 17](ch17-generic-queue.md) |
 | [9](ch09-command-parser.md) | Aparelho | `command-parser.grz`: os comandos da saída de sinal, um pino que pulsa numa proporção de 0 a 100% | Sim, até o [Capítulo 13](ch13-modulos-pratica.md), que o divide em módulos |
 | [11](ch11-config-reader.md) | Condutor | `config-reader.grz`: a leitura da configuração da porta serial, com o motivo de cada erro | Estudo |
-| [13](ch13-modulos-pratica.md) | Aparelho | A pasta `probe`: os arquivos soltos viram os módulos de um programa só | Estudo |
+| [13](ch13-modulos-pratica.md) | Aparelho | A pasta `probe`: o `command-parser.grz` dividido em módulos, com a fila do `ring-buffer.grz` ao lado deles | Estudo |
 | [15](ch15-registry.md) | Condutor | `registry.grz`: o registro das ferramentas que o modelo pode pedir, com o limite de chamadas de cada uma | Estudo |
 | [17](ch17-generic-queue.md) | Protocolo | A pasta `wire`: a fila escrita uma vez, para qualquer tipo e qualquer capacidade | Sim, até o [Capítulo 33](ch33-biblioteca.md) |
 | [19](ch19-testes-pratica.md) | Protocolo | Os testes da fila do `wire`: a ordem dos elementos, a fila cheia e a volta ao começo do array | Sim: vão com a fila para a biblioteca do [Capítulo 33](ch33-biblioteca.md) |

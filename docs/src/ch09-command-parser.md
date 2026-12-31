@@ -2,13 +2,13 @@
 
 > **Onde estamos** · [Parte II: Memória e tipos](parte-2.md) · Capítulo 9 de 35 · prática
 >
-> **O projeto até aqui.** O aparelho lê uma linha e separa as palavras de um comando ([Capítulo 5](ch05-palavras.md)), e tem a fila em que os bytes vão esperar ([Capítulo 7](ch07-ring-buffer.md)). Ele ainda não entende o que as palavras pedem: aceita qualquer texto, como `read 4` e `write 5 1`, e só mostra as palavras.
+> **O projeto até aqui.** O aparelho lê uma linha e separa as palavras de um comando ([Capítulo 5](ch05-palavras.md)), e tem a fila em que os bytes vão esperar ([Capítulo 7](ch07-ring-buffer.md)). Ele ainda não entende o que as palavras pedem: aceita qualquer texto, como `read 4` e `write 5 1`, mostra a primeira palavra de cada linha e conta as palavras.
 >
 > **Neste capítulo.** O aparelho passa a entender comandos. Você escreve o `command-parser.grz`, que controla a saída de sinal com cinco deles: `on`, `off`, `toggle`, `level 40` e `status`. Qualquer outro texto é recusado.
 >
 > **Depois.** O [Capítulo 10](ch10-enums.md) explica o `enum`, o `switch` e o opcional que aparecem aqui. No [Capítulo 13](ch13-modulos-pratica.md) este arquivo é dividido em módulos, na pasta do aparelho.
 >
-> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`, que os capítulos anteriores ainda chamam de instrumento. Um *pino* é um contato de metal da placa em que o aparelho roda, onde se liga um fio do circuito. Uma *porta serial* é a ligação por onde o aparelho e o computador trocam um byte de cada vez. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte II](parte-2.md).
+> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`, que os capítulos anteriores ainda chamam de instrumento. A *placa* é a placa de desenvolvimento em que ele vai rodar. Um *pino* é um contato de metal da placa, onde se liga um fio do circuito. Uma *porta serial* é a ligação por onde a placa e o computador trocam um byte de cada vez. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte II](parte-2.md).
 
 No [Capítulo 5](ch05-palavras.md) o aparelho reconheceu as palavras de um comando. Agora ele vai entendê-las. Nesta prática você escreve o `command-parser`, que lê comandos digitados e controla a primeira função do aparelho: a **saída de sinal**, um pino que pulsa numa proporção que você escolhe. Quem testa um circuito a usa para acionar um motor mais devagar ou um LED mais fraco. Os comandos ligam a saída, desligam e ajustam o nível, de 0 a 100%.
 
@@ -109,7 +109,7 @@ Você mudou só a lista, e o compilador apontou o lugar que ficou para trás. Um
 Acrescente o caso que falta:
 
 ```c,grizzly
-        case Command.Toggle: wave.on = !wave.on;
+            case Command.Toggle: wave.on = !wave.on;
 ```
 
 ## Do texto ao comando {#texto}
@@ -193,7 +193,7 @@ Agora um `Command` é `On`, ou `Off`, ou `Toggle`, ou `Status`, ou um `Level` ac
 Rode o programa e o compilador volta a apontar o `switch` de `apply`, que não trata a nova variante. O caso que falta mostra como chegar ao número:
 
 ```c,grizzly
-        case Command.Level(percent): wave.level = percent;
+            case Command.Level(percent): wave.level = percent;
 ```
 
 O `case` confere se o comando é um `Level` e, se for, cria a variável `percent` com o número que veio dentro dele. Como no `is some`, o dado só fica ao seu alcance no lugar em que ele com certeza existe.

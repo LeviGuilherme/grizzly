@@ -3169,10 +3169,6 @@ msgid "A diferença para o C escrito à mão não está no resultado, e sim em q
 msgstr "La différence pour le C manuscrit ne réside pas dans le résultat, mais dans la personne qui le vérifie. La règle consistant à regarder l'étiquette avant de lire le `union` et le `bool` avant de lire la valeur ne vous concerne plus et est devenue une vérification du compilateur."
 
 #: src/ch10-enums.md
-msgid "Um `enum` é um tipo cujo valor é uma entre várias variantes. Ele não é um número, a menos que você declare o tipo e os valores, como em `enum Baud : u32`."
-msgstr "Un `enum` est un type dont la valeur est l'une de plusieurs variantes. Ce n'est pas un nombre sauf si vous déclarez le type et les valeurs, comme dans `enum Baud : u32`."
-
-#: src/ch10-enums.md
 msgid "Uma variante pode carregar dados, que só existem quando o valor é aquela variante."
 msgstr "Une variante peut transporter des données, qui n'existent que lorsque la valeur correspond à cette variante."
 
@@ -22619,10 +22615,6 @@ msgid "Na [Parte III](parte-3.md) os arquivos soltos viram pacotes, e começa o 
 msgstr ""
 
 #: src/introducao.md
-msgid "Na [Parte IV](parte-4.md) os programas passam a fazer várias coisas ao mesmo tempo, e o `ranger` opera o `probe` pela primeira vez."
-msgstr ""
-
-#: src/introducao.md
 msgid "Na [Parte V](parte-5.md) o `probe` vai para a placa, e as três peças do projeto trabalham juntas."
 msgstr ""
 
@@ -22660,10 +22652,6 @@ msgstr ""
 
 #: src/projeto.md
 msgid "O computador e a placa se falam pela **porta serial**, uma ligação por onde passa um byte de cada vez. Hoje ela chega ao computador pelo cabo USB da placa."
-msgstr ""
-
-#: src/projeto.md
-msgid "No [Capítulo 33](ch33-biblioteca.md) o sistema resolve um problema de bancada, que é a mesa em que se monta e se testa um circuito. Quatro pinos da placa estão livres, do 4 ao 7, e um fio liga dois deles. Qual par? Uma pessoa descobriria com um multímetro. O modelo descobre com dois comandos: pede `write 4 1`, depois `read 5` e `read 6`, e vê qual pino acompanha o pino 4."
 msgstr ""
 
 #: src/projeto.md
@@ -22792,10 +22780,6 @@ msgstr "Étude"
 
 #: src/projeto.md
 msgid "[7](ch07-ring-buffer.md)"
-msgstr ""
-
-#: src/projeto.md
-msgid "Sim: é o ponto de partida da fila do [Capítulo 17](ch17-generic-queue.md)"
 msgstr ""
 
 #: src/projeto.md
@@ -23174,10 +23158,6 @@ msgstr ""
 msgid "**parâmetro**"
 msgstr ""
 
-#: src/parte-1.md src/glossario.md
-msgid "Cada valor que uma função recebe, declarado na assinatura com o seu tipo e o seu nome. A função recebe uma cópia do valor entregue na chamada."
-msgstr ""
-
 #: src/parte-1.md src/parte-2.md src/parte-3.md src/parte-4.md src/parte-5.md
 msgid "O [Glossário](glossario.md), no fim do livro, reúne os termos de todas as partes em ordem alfabética."
 msgstr ""
@@ -23266,10 +23246,6 @@ msgstr ""
 msgid "Três arquivos soltos: `probe.grz`, `ring-buffer.grz` e `command-parser.grz`. O último controla a saída de sinal, que ainda é imaginária e mora numa struct"
 msgstr ""
 
-#: src/parte-2.md
-msgid "Juntar os arquivos num programa só, no [Capítulo 13](ch13-modulos-pratica.md). A placa só entra no [Capítulo 29](ch29-uart-driver.md)"
-msgstr ""
-
 #: src/parte-2.md src/parte-3.md src/parte-4.md src/parte-5.md
 msgid "Protocolo, `wire`"
 msgstr ""
@@ -23340,10 +23316,6 @@ msgstr ""
 
 #: src/parte-2.md src/glossario.md
 msgid "**slice**"
-msgstr ""
-
-#: src/parte-2.md src/glossario.md
-msgid "Um pedaço de um array que pertence a outro. Ele guarda só onde o pedaço começa e quantos elementos tem. O tipo `str` é um slice de texto."
 msgstr ""
 
 #: src/parte-2.md src/glossario.md
@@ -24232,7 +24204,7 @@ msgstr ""
 
 #: src/glossario.md
 msgid "[O projeto do livro](projeto.md#caminho)"
-msgstr ""
+msgstr "[Le projet du livre](projeto.md#caminho)"
 
 #: src/glossario.md
 msgid "**parte**"
@@ -24280,7 +24252,7 @@ msgstr ""
 
 #: src/glossario.md
 msgid "[O projeto do livro](projeto.md#sistema)"
-msgstr ""
+msgstr "[Le projet du livre](projeto.md#sistema)"
 
 #: src/glossario.md
 msgid "**comando**"
@@ -24292,7 +24264,7 @@ msgstr ""
 
 #: src/glossario.md
 msgid "[O projeto do livro](projeto.md#comandos)"
-msgstr ""
+msgstr "[Le projet du livre](projeto.md#comandos)"
 
 #: src/glossario.md
 msgid "**condutor**"
@@ -24316,7 +24288,7 @@ msgstr ""
 
 #: src/glossario.md
 msgid "[O projeto do livro](projeto.md#pecas)"
-msgstr ""
+msgstr "[Le projet du livre](projeto.md#pecas)"
 
 #: src/glossario.md
 msgid "**peça**"
@@ -24475,10 +24447,6 @@ msgid "`config-reader.grz`: a leitura da configuração da porta serial, com o m
 msgstr ""
 
 #: src/projeto.md
-msgid "A pasta `probe`: os arquivos soltos viram os módulos de um programa só"
-msgstr ""
-
-#: src/projeto.md
 msgid "`registry.grz`: o registro das ferramentas que o modelo pode pedir, com o limite de chamadas de cada uma"
 msgstr ""
 
@@ -24555,19 +24523,11 @@ msgid "**Onde estamos** · [Parte II: Memória e tipos](parte-2.md) · Capítulo
 msgstr "**Où nous en sommes** · [Partie II : Mémoire et types](parte-2.md) · Chapitre 9 sur 35 · pratique"
 
 #: src/ch09-command-parser.md
-msgid "**O projeto até aqui.** O aparelho lê uma linha e separa as palavras de um comando ([Capítulo 5](ch05-palavras.md)), e tem a fila em que os bytes vão esperar ([Capítulo 7](ch07-ring-buffer.md)). Ele ainda não entende o que as palavras pedem: aceita qualquer texto, como `read 4` e `write 5 1`, e só mostra as palavras."
-msgstr ""
-
-#: src/ch09-command-parser.md
 msgid "**Neste capítulo.** O aparelho passa a entender comandos. Você escreve o `command-parser.grz`, que controla a saída de sinal com cinco deles: `on`, `off`, `toggle`, `level 40` e `status`. Qualquer outro texto é recusado."
 msgstr ""
 
 #: src/ch09-command-parser.md
 msgid "**Depois.** O [Capítulo 10](ch10-enums.md) explica o `enum`, o `switch` e o opcional que aparecem aqui. No [Capítulo 13](ch13-modulos-pratica.md) este arquivo é dividido em módulos, na pasta do aparelho."
-msgstr ""
-
-#: src/ch09-command-parser.md
-msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`, que os capítulos anteriores ainda chamam de instrumento. Um _pino_ é um contato de metal da placa em que o aparelho roda, onde se liga um fio do circuito. Uma _porta serial_ é a ligação por onde o aparelho e o computador trocam um byte de cada vez. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte II](parte-2.md)."
 msgstr ""
 
 #: src/ch09-command-parser.md
@@ -24644,10 +24604,6 @@ msgstr ""
 
 #: src/ch10-enums.md
 msgid "**Depois.** O [Capítulo 11](ch11-config-reader.md) usa um `enum` para dar nome aos erros de um programa, e o [Capítulo 12](ch12-erros.md) explica como um erro é devolvido e tratado."
-msgstr ""
-
-#: src/ch10-enums.md
-msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. Uma _porta serial_ é a ligação por onde o aparelho e o computador trocam um byte de cada vez. As outras palavras do projeto estão em [O projeto do livro](projeto.md) e no [Glossário](glossario.md)."
 msgstr ""
 
 #: src/ch10-enums.md
@@ -24848,10 +24804,6 @@ msgstr ""
 
 #: src/ch10-enums.md
 msgid "Nomes e valores fixos se misturam. `case Event.Move(dx, 0)` exige que o segundo dado seja zero, e entrega o primeiro em `dx`."
-msgstr ""
-
-#: src/ch10-enums.md
-msgid "Quando um dado não interessa, um `_` no lugar do nome o ignora, como você já fez com a resposta de uma função no [Capítulo 8](ch08-structs.md). `case Event.Move(_, _)` aceita qualquer `Move` e não cria variável nenhuma."
 msgstr ""
 
 #: src/ch10-enums.md
@@ -25131,10 +25083,6 @@ msgstr "\"pas de report\""
 #: src/ch10-enums.md
 msgid "\"soneca até {}:{}\""
 msgstr "\"report jusqu'à {}:{}\""
-
-#: src/ch10-enums.md
-msgid "O `alarm` foi criado sem o campo `snooze`, e o campo vale `none`. O valor zero de qualquer opcional é `none`, e um `Alarm` criado com `{}` também teria `snooze` igual a `none`."
-msgstr ""
 
 #: src/ch10-enums.md
 msgid "Atribuir um `Time` a `alarm.snooze` preenche o campo, porque um valor comum é aceito onde se espera um opcional."
@@ -25811,3 +25759,59 @@ msgstr "`input`"
 #: src/ap-c-erros.md
 msgid "A entrada que acabou antes da resposta de um `io.ask`"
 msgstr "L'entrée qui s'est terminée avant la réponse à un `io.ask`"
+
+#: src/introducao.md
+msgid "Na [Parte IV](parte-4.md) os programas passam a fazer várias coisas ao mesmo tempo, e o `ranger` opera pela primeira vez um servidor de comandos, o `counter-server`."
+msgstr ""
+
+#: src/projeto.md
+msgid "No [Capítulo 33](ch33-biblioteca.md) o sistema resolve um problema de bancada, que é a mesa em que se monta e se testa um circuito. Quatro pinos da placa estão livres, do 4 ao 7, e um fio liga dois deles. Qual par? Uma pessoa descobriria com um multímetro. O modelo descobre com dois comandos, `write` e `read`: pede `write 4 1`, depois `read 5` e `read 6`, e vê qual pino acompanha o pino 4."
+msgstr ""
+
+#: src/projeto.md
+msgid "Sim: o [Capítulo 13](ch13-modulos-pratica.md) a leva para a pasta do aparelho, e ela é o ponto de partida da fila do [Capítulo 17](ch17-generic-queue.md)"
+msgstr ""
+
+#: src/projeto.md
+msgid "A pasta `probe`: o `command-parser.grz` dividido em módulos, com a fila do `ring-buffer.grz` ao lado deles"
+msgstr ""
+
+#: src/parte-1.md src/glossario.md
+msgid "Cada valor que uma função recebe, declarado na assinatura com o seu tipo e o seu nome. A função recebe uma cópia do valor entregue na chamada, a menos que o parâmetro seja `ref` ou `const ref`."
+msgstr ""
+
+#: src/parte-2.md
+msgid "Um programa só: o [Capítulo 13](ch13-modulos-pratica.md) divide o `command-parser.grz` em módulos, na pasta `probe`, e leva a fila para lá. A placa só entra no [Capítulo 29](ch29-uart-driver.md)"
+msgstr ""
+
+#: src/parte-2.md src/glossario.md
+msgid "Um pedaço de um array que tem outro dono. Ele guarda só onde o pedaço começa e quantos elementos tem. O tipo `str` é um slice de texto."
+msgstr ""
+
+#: src/ch09-command-parser.md
+msgid "**O projeto até aqui.** O aparelho lê uma linha e separa as palavras de um comando ([Capítulo 5](ch05-palavras.md)), e tem a fila em que os bytes vão esperar ([Capítulo 7](ch07-ring-buffer.md)). Ele ainda não entende o que as palavras pedem: aceita qualquer texto, como `read 4` e `write 5 1`, mostra a primeira palavra de cada linha e conta as palavras."
+msgstr ""
+
+#: src/ch09-command-parser.md
+msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`, que os capítulos anteriores ainda chamam de instrumento. A _placa_ é a placa de desenvolvimento em que ele vai rodar. Um _pino_ é um contato de metal da placa, onde se liga um fio do circuito. Uma _porta serial_ é a ligação por onde a placa e o computador trocam um byte de cada vez. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte II](parte-2.md)."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. Uma _porta serial_ é a ligação por onde a placa do aparelho e o computador trocam um byte de cada vez. As outras palavras do projeto estão em [O projeto do livro](projeto.md) e no [Glossário](glossario.md)."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Quando um dado não interessa, um `_` no lugar do nome o ignora, como você faz com a resposta de uma função desde o [Capítulo 7](ch07-ring-buffer.md). `case Event.Move(_, _)` aceita qualquer `Move` e não cria variável nenhuma."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "O `alarm` foi criado sem o campo `snooze`, e o campo vale `none`. O valor zerado de qualquer opcional é `none`, e um `Alarm` criado com `{}` também teria `snooze` igual a `none`."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "O que não existe é o opcional de um opcional: `u8??` não compila."
+msgstr ""
+
+#: src/ch10-enums.md
+msgid "Um `enum` é um tipo cujo valor é uma entre várias variantes. Ele não é um número. Quando você declara o tipo do número, como em `enum Baud : u32`, cada variante tem um valor, e a conversão é sempre escrita: `u32(Baud.Fast)` para o número e `Baud.from(9600)` para a variante."
+msgstr ""

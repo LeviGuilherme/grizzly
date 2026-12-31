@@ -103,7 +103,7 @@ As palavras do sistema que as práticas constroem. A página [O projeto do livro
 | **pacote** | Uma pasta de módulos que forma um programa, com um `main.grz`, ou uma biblioteca, com um `lib.grz`. | [Parte III](parte-3.md), [Capítulo 14](ch14-modulos.md) |
 | **pacote de alvo** | O pacote que conhece um chip: o código de partida, a tabela de interrupções e a forma de carregar o programa. Os do ESP32-S3 e do Arduino Uno vêm com Grizzly. | [Parte V](parte-5.md), [Capítulo 29](ch29-uart-driver.md) e [Capítulo 30](ch30-baixo-nivel.md) |
 | **padrão** | O que vem depois de `case`: a descrição de um formato de valor, que pode ter nomes, valores fixos e `_`. | [Parte II](parte-2.md), [Capítulo 10](ch10-enums.md) |
-| **parâmetro** | Cada valor que uma função recebe, declarado na assinatura com o seu tipo e o seu nome. A função recebe uma cópia do valor entregue na chamada. | [Parte I](parte-1.md), [Capítulo 4](ch04-conceitos-comuns.md) |
+| **parâmetro** | Cada valor que uma função recebe, declarado na assinatura com o seu tipo e o seu nome. A função recebe uma cópia do valor entregue na chamada, a menos que o parâmetro seja `ref` ou `const ref`. | [Parte I](parte-1.md), [Capítulo 4](ch04-conceitos-comuns.md) |
 | **parâmetro de tipo** | Um nome entre `<` e `>`, como `T`, que fica no lugar de um tipo que só é escolhido no uso. | [Parte III](parte-3.md), [Capítulo 18](ch18-generics.md) |
 | **periférico** | Uma parte do chip que faz um trabalho, como enviar bytes pela porta serial. O programa a controla por registradores. | [Parte V](parte-5.md), [Capítulo 29](ch29-uart-driver.md) |
 | **pilha** | A memória em que as funções de uma tarefa guardam as suas variáveis. O compilador calcula quanta pilha cada tarefa pode chegar a usar. | [Parte IV](parte-4.md), [Capítulo 26](ch26-concorrencia.md) |
@@ -115,7 +115,7 @@ As palavras do sistema que as práticas constroem. A página [O projeto do livro
 | **recurso** | Um valor que representa algo de fora do programa, como um arquivo aberto, e que precisa ser encerrado exatamente uma vez. Um recurso não é copiado. | [Parte II](parte-2.md), [Capítulo 6](ch06-dono-unico.md) e [Capítulo 24](ch24-pools.md) |
 | **referência** | O nome comum de tudo o que dá acesso a um dado sem ser dono dele, como um slice ou um parâmetro `ref`. | [Parte II](parte-2.md), [Capítulo 6](ch06-dono-unico.md) |
 | **registrador** | Uma posição de memória num endereço fixo, que não guarda dados do programa. Escrever nela é dar uma ordem ao chip, e ler é perguntar algo a ele. | [Parte V](parte-5.md), [Capítulo 29](ch29-uart-driver.md) |
-| **slice** | Um pedaço de um array que pertence a outro. Ele guarda só onde o pedaço começa e quantos elementos tem. O tipo `str` é um slice de texto. | [Parte II](parte-2.md), [Capítulo 6](ch06-dono-unico.md) |
+| **slice** | Um pedaço de um array que tem outro dono. Ele guarda só onde o pedaço começa e quantos elementos tem. O tipo `str` é um slice de texto. | [Parte II](parte-2.md), [Capítulo 6](ch06-dono-unico.md) |
 | **tarefa** | Um trecho do programa que roda ao mesmo tempo que os outros: uma função com a sua própria pilha. | [Parte IV](parte-4.md), [Capítulo 26](ch26-concorrencia.md) |
 | **teste** | Uma função marcada com `@test`, que usa o código e afirma com `assert` o que deve ser verdade. | [Parte III](parte-3.md), [Capítulo 20](ch20-testes.md) |
 | **tipo** | O que diz quanto espaço um valor ocupa e o que se pode fazer com ele. O compilador conhece o tipo de tudo antes de o programa rodar. | [Parte I](parte-1.md), [Capítulo 4](ch04-conceitos-comuns.md) |

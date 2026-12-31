@@ -10,7 +10,7 @@
 >
 > **Depois.** O [Capítulo 11](ch11-config-reader.md) usa um `enum` para dar nome aos erros de um programa, e o [Capítulo 12](ch12-erros.md) explica como um erro é devolvido e tratado.
 >
-> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. Uma *porta serial* é a ligação por onde o aparelho e o computador trocam um byte de cada vez. As outras palavras do projeto estão em [O projeto do livro](projeto.md) e no [Glossário](glossario.md).
+> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. Uma *porta serial* é a ligação por onde a placa do aparelho e o computador trocam um byte de cada vez. As outras palavras do projeto estão em [O projeto do livro](projeto.md) e no [Glossário](glossario.md).
 
 No [Capítulo 9](ch09-command-parser.md) você usou três coisas novas: o `enum`, para um valor que é uma coisa ou outra, o `switch`, para decidir o que fazer com ele, e o opcional `T?`, para um valor que pode não existir. Este capítulo explica cada uma, e mostra que as três se apoiam numa ideia só: um dado só fica ao seu alcance no lugar em que ele com certeza existe.
 
@@ -423,7 +423,7 @@ O programa mostra três coisas:
 
 - `case Event.Key(27)` só corresponde a um `Key` cujo código é 27. O caso seguinte, `case Event.Key(code)`, fica com todas as outras teclas.
 - Nomes e valores fixos se misturam. `case Event.Move(dx, 0)` exige que o segundo dado seja zero, e entrega o primeiro em `dx`.
-- Quando um dado não interessa, um `_` no lugar do nome o ignora, como você já fez com a resposta de uma função no [Capítulo 8](ch08-structs.md). `case Event.Move(_, _)` aceita qualquer `Move` e não cria variável nenhuma.
+- Quando um dado não interessa, um `_` no lugar do nome o ignora, como você faz com a resposta de uma função desde o [Capítulo 7](ch07-ring-buffer.md). `case Event.Move(_, _)` aceita qualquer `Move` e não cria variável nenhuma.
 
 Os casos são testados na ordem em que foram escritos, e por isso o mais específico vem antes. Troque de lugar os dois primeiros casos de `describe`:
 
@@ -966,8 +966,10 @@ soneca até 7:40
 
 O programa mostra duas coisas:
 
-- O `alarm` foi criado sem o campo `snooze`, e o campo vale `none`. O valor zero de qualquer opcional é `none`, e um `Alarm` criado com `{}` também teria `snooze` igual a `none`.
+- O `alarm` foi criado sem o campo `snooze`, e o campo vale `none`. O valor zerado de qualquer opcional é `none`, e um `Alarm` criado com `{}` também teria `snooze` igual a `none`.
 - Atribuir um `Time` a `alarm.snooze` preenche o campo, porque um valor comum é aceito onde se espera um opcional.
+
+O que não existe é o opcional de um opcional: `u8??` não compila.
 
 **No projeto.** A função `parse` do [Capítulo 9](ch09-command-parser.md) devolve um `Command?`, e a `main` separa com `is some` o comando entendido do texto que não é comando nenhum. O `pop` do `queue.grz` é o da fila que o [Capítulo 17](ch17-generic-queue.md) escreve para qualquer tipo.
 
@@ -1001,7 +1003,7 @@ A diferença para o C escrito à mão não está no resultado, e sim em quem con
 
 ## Resumo {#resumo}
 
-- Um `enum` é um tipo cujo valor é uma entre várias variantes. Ele não é um número, a menos que você declare o tipo e os valores, como em `enum Baud : u32`.
+- Um `enum` é um tipo cujo valor é uma entre várias variantes. Ele não é um número. Quando você declara o tipo do número, como em `enum Baud : u32`, cada variante tem um valor, e a conversão é sempre escrita: `u32(Baud.Fast)` para o número e `Baud.from(9600)` para a variante.
 - Uma variante pode carregar dados, que só existem quando o valor é aquela variante.
 - O `switch` executa um único caso, exige que todos os valores sejam tratados e entrega os dados da variante em variáveis.
 - Um padrão pode ter nomes, valores fixos e `_`. Os casos são testados em ordem.

@@ -2,12 +2,12 @@ name: Book
 
 # Checks every code block of the book against the grammar and the pages
 # against the continuity sheet, and builds the book in every language. On a
-# pull request it first translates the
-# Portuguese text that is new or has changed and commits the updated catalogs
-# (docs/po), with the book's programs of every language (tests/book-<lang>),
-# to the pull request branch. A push to `main` or `dev` also
-# publishes the book on GitHub Pages: `main` (the released book) at the root
-# of the site and `dev` (the book being written) under `/dev/`.
+# pull request it first translates the Portuguese text that is new or has
+# changed and commits the updated catalogs (docs/po), with the book's
+# programs of every language (tests/book-<lang>), to the pull request branch.
+# A push to `main` or `dev` also publishes the book on GitHub Pages: `main`
+# (the released book) at the root of the site and `dev` (the book being
+# written) under `/dev/`.
 
 on:
   pull_request:

@@ -105,7 +105,7 @@ No **Capítulo 23** você guarda o plano de um teste de bancada, uma lista de ta
 
 ### Parte IV: Concorrência
 
-Na [Parte IV](parte-4.md) os programas passam a fazer várias coisas ao mesmo tempo, e o `ranger` opera o `probe` pela primeira vez.
+Na [Parte IV](parte-4.md) os programas passam a fazer várias coisas ao mesmo tempo, e o `ranger` opera pela primeira vez um servidor de comandos, o `counter-server`.
 
 No **Capítulo 25** o instrumento passa a medir em vários pontos ao mesmo tempo, cada um na sua tarefa, no `sensor-pipeline`. O **Capítulo 26** explica as tarefas, os canais e os dados divididos, e mostra a parte da biblioteca que fala com a rede e com outros programas.
 

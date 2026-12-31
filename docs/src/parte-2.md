@@ -25,7 +25,7 @@ O [Capítulo 6](ch06-dono-unico.md) é o mais importante do livro. Tudo o que ve
 
 | Peça | O que já existe | O que falta |
 | --- | --- | --- |
-| Aparelho, `probe` | Três arquivos soltos: `probe.grz`, `ring-buffer.grz` e `command-parser.grz`. O último controla a saída de sinal, que ainda é imaginária e mora numa struct | Juntar os arquivos num programa só, no [Capítulo 13](ch13-modulos-pratica.md). A placa só entra no [Capítulo 29](ch29-uart-driver.md) |
+| Aparelho, `probe` | Três arquivos soltos: `probe.grz`, `ring-buffer.grz` e `command-parser.grz`. O último controla a saída de sinal, que ainda é imaginária e mora numa struct | Um programa só: o [Capítulo 13](ch13-modulos-pratica.md) divide o `command-parser.grz` em módulos, na pasta `probe`, e leva a fila para lá. A placa só entra no [Capítulo 29](ch29-uart-driver.md) |
 | Protocolo, `wire` | Nada | Ele começa no [Capítulo 17](ch17-generic-queue.md) |
 | Condutor, `ranger` | Um estudo: o `config-reader.grz`, que lê a configuração da porta serial | O condutor é escrito no [Capítulo 27](ch27-counter-server.md) |
 
@@ -40,7 +40,7 @@ Os termos estão na ordem em que aparecem.
 | **recurso** | Um valor que representa algo de fora do programa, como um arquivo aberto, e que precisa ser encerrado exatamente uma vez. Um recurso não é copiado. | [Capítulo 6](ch06-dono-unico.md) e [Capítulo 24](ch24-pools.md) |
 | **mover** | Passar um recurso para outro dono. A variável antiga deixa de valer. | [Capítulo 6](ch06-dono-unico.md) |
 | **empréstimo** | O acesso que uma função recebe a um valor sem virar dona dele. Vários podem ler ao mesmo tempo, ou um só pode escrever. | [Capítulo 6](ch06-dono-unico.md) |
-| **slice** | Um pedaço de um array que pertence a outro. Ele guarda só onde o pedaço começa e quantos elementos tem. O tipo `str` é um slice de texto. | [Capítulo 6](ch06-dono-unico.md) |
+| **slice** | Um pedaço de um array que tem outro dono. Ele guarda só onde o pedaço começa e quantos elementos tem. O tipo `str` é um slice de texto. | [Capítulo 6](ch06-dono-unico.md) |
 | **referência** | O nome comum de tudo o que dá acesso a um dado sem ser dono dele, como um slice ou um parâmetro `ref`. | [Capítulo 6](ch06-dono-unico.md) |
 | **origem** | O lugar de onde uma referência veio. Uma referência nunca vive mais que a origem. | [Capítulo 6](ch06-dono-unico.md) |
 | **congelada** | Diz-se da origem de uma referência de leitura que ainda vai ser usada: ela pode ser lida, mas não alterada. | [Capítulo 6](ch06-dono-unico.md) |
