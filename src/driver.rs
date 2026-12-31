@@ -2110,11 +2110,18 @@ fn wrong_use(said: &str, root: &Path) -> Option<String> {
     // The package of the current folder has an empty path.
     let root = Path::new(".").join(root).canonicalize().ok()?;
     let own = |place: &str| -> Option<String> {
-        // GCC says the place as the program was given, and Clang the whole.
-        let file = root.join(place.split(':').next()?);
+        let (name, rest) = place.split_once(':')?;
+        // The place of a library of the system has an address, not a line.
+        let line = rest.split(':').next()?;
+        line.parse::<u32>().ok()?;
+        // GCC says the place as the program was given, Clang the whole, and
+        // what reads the places in macOS only the name of the file.
+        let mut file = root.join(name);
+        if !name.contains('/') && !file.is_file() {
+            file = file_named(&root, name)?;
+        }
         let inside = file.strip_prefix(&root).ok()?;
         let of_library = inside.starts_with("std") && !file.is_file();
-        let line = place.split(':').nth(1)?;
         (!of_library).then(|| format!("{}:{line}", inside.display()))
     };
     let mut lines = said.lines();
@@ -2154,6 +2161,24 @@ fn wrong_use(said: &str, root: &Path) -> Option<String> {
         }
     }
     (!first).then_some(out)
+}
+
+/// The file with this name in a package, the first in the order of the paths,
+/// out of what a build made.
+fn file_named(dir: &Path, name: &str) -> Option<PathBuf> {
+    let list = std::fs::read_dir(dir).ok()?;
+    let mut all: Vec<PathBuf> = list.flatten().map(|e| e.path()).collect();
+    all.sort();
+    let is = |p: &&PathBuf| p.file_name().is_some_and(|n| n == name) && p.is_file();
+    if let Some(file) = all.iter().find(is) {
+        return Some(file.clone());
+    }
+    let made = |p: &Path| {
+        let name = p.file_name().unwrap_or_default().to_string_lossy();
+        name == "build" || name.starts_with('.')
+    };
+    let mut dirs = all.iter().filter(|p| p.is_dir() && !made(p));
+    dirs.find_map(|d| file_named(d, name))
 }
 
 /// `grizzly test --fuzz` (Chapter 20): the test that receives bytes named
@@ -2666,8 +2691,9 @@ fn linked(
     c: &CSources,
 ) -> Result<(), String> {
     if let Ok(out) = &result {
-        let said = String::from_utf8_lossy(&out.stderr);
-        if let (false, Some(msg)) = (out.status.success(), c.missing(&said)) {
+        // The linker of Windows writes its errors to standard output.
+        let said = [&out.stdout, &out.stderr].map(|b| String::from_utf8_lossy(b));
+        if let (false, Some(msg)) = (out.status.success(), c.missing(&said.join("\n"))) {
             return Err(msg);
         }
     }
@@ -3063,7 +3089,7 @@ fn keep_report(written: &Path, object: &Path) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
-    use super::Args;
+    use super::{wrong_use, Args};
     use std::ffi::OsString;
 
     /// The arguments of the command and those of the program.
@@ -3071,6 +3097,32 @@ mod tests {
         let a = Args::split(line.split_whitespace().map(OsString::from).collect())?;
         let program: Vec<_> = a.program.iter().map(|a| a.to_str().unwrap()).collect();
         Ok((a.own.join(" "), program.join(" ")))
+    }
+
+    /// What the detector of memory writes in macOS, where a place has only the
+    /// name of its file, and the library of the detector is the first one.
+    #[test]
+    fn a_wrong_use_with_only_the_names_of_the_files() {
+        let root = std::env::temp_dir().join(format!("grizzly-names-{}", std::process::id()));
+        for (file, dir) in [
+            ("src/main.grz", "src"),
+            ("c/one.c", "c"),
+            ("build/main.c", "build"),
+        ] {
+            std::fs::create_dir_all(root.join(dir)).unwrap();
+            std::fs::write(root.join(file), "").unwrap();
+        }
+        let said = "==1==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x1\n\
+                    READ of size 4 at 0x1 thread T0\n    \
+                    #0 0x1 in __asan_memcpy (libclang_rt.asan_osx_dynamic.dylib:arm64e+0x3ec80)\n    \
+                    #1 0x2 in read pointer.grz:41\n    #2 0x3 in one one.c:3\n    \
+                    #3 0x4 in f main.grz:9\n    #4 0x5 in main main.c:181\n    \
+                    #5 0x6 in start+0x1 (dyld:arm64e+0x204e0)\n\nAddress 0x1\n";
+        let got = wrong_use(said, &root).unwrap().replace('\\', "/");
+        let _ = std::fs::remove_dir_all(&root);
+        let want = "wrong use of memory: stack-buffer-overflow, a read of 4 bytes at c/one.c:3\n  \
+                    called at src/main.grz:9";
+        assert_eq!(got, want);
     }
 
     #[test]

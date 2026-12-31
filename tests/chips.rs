@@ -62,6 +62,7 @@ impl Folder {
         for how in [&["run"][..], &["run", "--release"]] {
             let out = self.grizzly(how);
             let text = String::from_utf8_lossy(&out.stdout).replace('\r', "");
+            let text = text.replace('\\', "/");
             assert_eq!(
                 (text.as_str(), out.status.code()),
                 (want, Some(code)),
@@ -81,7 +82,7 @@ impl Folder {
 
 fn said(out: &Output) -> String {
     let text = |b: &[u8]| String::from_utf8_lossy(b).replace('\r', "");
-    text(&out.stdout) + &text(&out.stderr)
+    (text(&out.stdout) + &text(&out.stderr)).replace('\\', "/")
 }
 
 fn has(program: &str) -> bool {
@@ -412,7 +413,7 @@ fn no_file_of_the_compiler_has_their_names() {
 /// a `long` has 64 bits there also when Windows, where it has 32, compiles.
 #[test]
 fn a_long_has_the_size_of_the_chip() {
-    if grizzly::toolchain::find_clang().is_none() {
+    if !builds() {
         return;
     }
     for (chip, bits) in [("virt", "u64"), ("lm3s6965", "u32")] {

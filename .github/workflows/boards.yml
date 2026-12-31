@@ -127,7 +127,9 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq qemu-system-misc qemu-system-arm libsdl2-2.0-0 libpixman-1-0 libslirp0 libpulse0
+          # In newer versions of Ubuntu, RISC-V has a package of its own.
+          riscv=$(apt-cache show qemu-system-riscv > /dev/null 2>&1 && echo qemu-system-riscv || true)
+          sudo apt-get install -y -qq qemu-system-misc qemu-system-arm $riscv libsdl2-2.0-0 libpixman-1-0 libslirp0 libpulse0
       - name: The emulator of the Arduino Uno, and what the other one needs (macOS)
         if: runner.os == 'macOS'
         run: |
