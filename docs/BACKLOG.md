@@ -687,7 +687,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-28, plan grizzly_measures, task_idle
 - **Plan**: -
-- **Description**: Starting 20,000 tasks that sleep takes 0.66 to 0.96 s against 0.54 s in Go, and 92 MB against 57 MB: each stack is mapped by the system one at a time, and a task holds at least one page of its stack and one of what the system keeps for the mapping. To map several at once, or to keep the ones that ended for the next tasks, is what to measure first.
+- **Description**: Starting 20,000 tasks that sleep takes 0.66 to 0.96 s against 0.54 s in Go, and 92 MB against 57 MB: each stack is mapped by the system one at a time, and a task holds at least one page of its stack and one of what the system keeps for the mapping. To map several at once, or to keep the ones that ended for the next tasks, is what to measure first. Measured on 2026-12-30 on an Intel Xeon of 4 processors, the three on the same machine: with task.group() 1.09 s, 92.7 MiB and an executable of 54 KiB; the same program with task.group_in(mem.heap), where each stack has the exact size of the sum (ADR-0058), 0.53 s, 27.2 MiB and 55 KiB; Go 0.545 s, 56.2 to 57.6 MiB and 2391 KiB. The memory of task.group() is one page of stack and a record of 552 bytes for each task, 21,000 page faults for 20,000 tasks, and a page is the least the system gives, so mapping several stacks at once can gain time and not memory: against Go in memory, only the exact size wins, which task.group() does not use by decision (ADR-0058: a mistake in the sum would write over another task, with nothing below the stack to stop it). The whole difference of time is the stacks: the program with exact sizes spends 0.03 s over the half second of sleep.
 
 ### IMP-106: A block of 128 KiB or more goes back to the system at every use
 - **Priority**: medium
@@ -2872,3 +2872,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_task_idle_shows_both_kinds_of_group
 - **Closed**: 2026-12-30, plan grizzly_task_idle_shows_both_kinds_of_group
 - **Description**: The suite measures many sleeping tasks only with task.group(), where each task has a stack that grows and so a page at least: 0.66 to 0.85 s and 92 MiB on hosted runners against 0.54 s and 56 MiB of Go. The same program with task.group_in(mem.heap), where each stack has the size the compiler added up (ADR-0058, Chapter 26), takes 0.53 s and 27.2 MiB where Go takes 0.545 s and 56.2 to 57.6 MiB on the same machine. A second Grizzly row in task_idle, grizzly-exact, shows it beside the row of today, which stays; task.group() does not change, and its time stays in IMP-100.
+
+### BUG-080: The editor gives is the color of a symbol
+- **Severity**: low
+- **Status**: done
+- **Found**: 2026-12-30
+- **Plan**: -
+- **Closed**: 2026-12-30, this pull request
+- **Description**: Found by the owner on 2026-12-30: in VS Code, the is of while (bytes.pop() is some value) was almost white, like + and ==, next to a blue some. The TextMate grammar gave it the scope keyword.operator.word, which the themes of VS Code color as a symbol. It now has keyword.operator.expression.is, of the family C# uses for its is, which Dark+ and Light+ color blue, as the book already did.
