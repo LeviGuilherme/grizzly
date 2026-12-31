@@ -2954,3 +2954,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-31, branch `fix/local-slice-and-main-stack`
 - **Description**: Chapter 26 says that a recursion of main with no end stops at the trap stack. It does in a program that starts a task or opens a channel, whose scheduler handles the fault. In any other program the operating system stops it at the guard of the stack: the program ends by a signal with nothing written, and grizzly run gives 101 with no message. No memory is written out of the stack. Not of plan 039: `dev` before it does the same. The same for one function whose own values are too large for any stack, such as a list of gigabytes: the compiler says nothing and the program ends the same way.
+
+### BUG-087: The emulator of the Uno may show a trap at an unknown line
+- **Severity**: low
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-31, the Boards workflow on Windows
+- **Plan**: -
+- **Closed**: 2026-12-31, branch `fix/local-slice-and-main-stack`
+- **Description**: The Uno writes the number of a trap in two steps of one byte, and grizzly run may read it between them: trap: panic at an unknown line. Seen once, in the case t21 of stage 8. The number is now read until two readings agree. The moment cannot be repeated by a test; the cases of traps of the two chips hold the rest.
