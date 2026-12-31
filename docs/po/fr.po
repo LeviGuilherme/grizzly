@@ -17344,7 +17344,7 @@ msgstr "Les mots d'une commande"
 
 #: src/introducao.md
 msgid "No **Capítulo 5** você começa o `probe`, um aparelho de medida que obedece a comandos de texto, e passa texto de uma função para outra. O **Capítulo 6** explica a regra do dono único, que é o centro da linguagem: o move, os empréstimos com `ref` e `const ref`, os slices e as referências."
-msgstr "Dans le **Chapitre 5**, vous obtenez `probe`, un appareil de table qui obéit aux commandes de texte et transmet le texte d'une fonction à une autre. **Le chapitre 6** explique la règle du propriétaire unique, qui est le cœur du langage : le déplacement, les emprunts avec `ref` et `const ref`, les slices et les références."
+msgstr "Dans le **Chapitre 5**, vous commencez `probe`, un appareil de mesure qui obéit à des commandes de texte, et vous passez du texte d'une fonction à une autre. **Le chapitre 6** explique la règle du propriétaire unique, qui est le cœur du langage : le déplacement, les emprunts avec `ref` et `const ref`, les slices et les références."
 
 #: src/ch05-palavras.md
 msgid "O sistema tem três peças, e cada prática trabalha numa delas:"
@@ -17432,7 +17432,7 @@ msgstr "Diverses commandes"
 
 #: src/ch05-palavras.md
 msgid "Um aparelho recebe um comando depois do outro. Faça o programa ler até receber uma linha vazia, somando os totais numa função própria:"
-msgstr "Un appareil reçoit une commande après l'autre. Faites lire le programme jusqu'à ce qu'il reçoive une ligne vide, en ajoutant les totaux dans sa propre fonction :"
+msgstr "Un appareil reçoit une commande après l'autre. Faites lire le programme jusqu'à ce qu'il reçoive une ligne vide, en additionnant les totaux dans une fonction à part :"
 
 #: src/ch05-palavras.md
 msgid "\"Digite os comandos. Uma linha vazia termina.\""
@@ -17572,7 +17572,7 @@ msgstr "Dans le **Chapitre 7**, vous construisez la file d'attente circulaire da
 
 #: src/introducao.md
 msgid "No **Capítulo 9** o aparelho passa a entender comandos, com o `command-parser`. O **Capítulo 10** cobre enums, o `switch` exaustivo, os tipos opcionais `T?` e os padrões."
-msgstr "Au **Chapitre 9**, l'appareil commence à comprendre les commandes, avec `command-parser`. **Le chapitre 10** couvre les énumérations, les types `switch` exhaustifs, facultatifs `T?` et les modèles."
+msgstr "Au **Chapitre 9**, l'appareil commence à comprendre les commandes, avec `command-parser`. **Le chapitre 10** couvre les enums, le `switch` exhaustif, les types optionnels `T?` et les motifs."
 
 #: src/ch07-ring-buffer.md
 msgid "O `probe` do Capítulo 5 lia uma linha inteira de cada vez, porque o teclado e o sistema operacional a entregavam pronta. Na placa não vai ser assim. Os comandos chegam pela porta serial, um byte por vez, na hora em que o outro lado quiser, e precisam esperar em algum lugar até o aparelho ter tempo de tratá-los."
@@ -17580,7 +17580,7 @@ msgstr "Le `probe` du chapitre 5 lisait une ligne entière à la fois, car le cl
 
 #: src/ch07-ring-buffer.md
 msgid "Esse lugar é uma **fila circular**, conhecida em inglês como _ring buffer_, e nesta prática você vai construir a do aparelho. É uma das estruturas mais usadas em programas que conversam com o mundo de fora: bytes de uma porta serial, teclas apertadas e leituras de um sensor costumam esperar numa fila dessas."
-msgstr "Cet endroit est une **file d'attente circulaire**, connue en anglais sous le nom de _ring buffer_, et dans cet exercice pratique, vous allez construire l'appareil. C'est l'une des structures les plus utilisées dans les programmes qui communiquent avec le monde extérieur : les octets d'un port série, les pressions sur les touches et les lectures des capteurs attendent généralement dans une telle file d'attente."
+msgstr "Cet endroit est une **file d'attente circulaire**, connue en anglais sous le nom de _ring buffer_, et dans cette pratique, vous allez construire celle de l'appareil. C'est l'une des structures les plus utilisées dans les programmes qui communiquent avec le monde extérieur : les octets d'un port série, les pressions sur les touches et les lectures des capteurs attendent généralement dans une telle file d'attente."
 
 #: src/ch07-ring-buffer.md
 msgid "Para terminar, uma simulação do que vai acontecer na placa. A porta serial entrega três bytes por rodada, e o aparelho só consegue tratar dois. A fila absorve a diferença enquanto pode."
@@ -17588,7 +17588,7 @@ msgstr "Enfin, une simulation de ce qui va se passer sur la carte. Le port séri
 
 #: src/ch07-ring-buffer.md
 msgid "A fila cresce um valor por rodada até a sexta. Na sétima, ela tem seis valores e chegam três: dois entram e o terceiro, o byte 21, é recusado. Veja que o 21 não aparece na última linha. Daí em diante a fila perde um byte por rodada. Num aparelho, um byte perdido é um comando estragado, e por isso o Capítulo 30 vai tratar a chegada de cada byte na hora, com uma interrupção."
-msgstr "La file d'attente augmente d'un montant par tour jusqu'à vendredi. Dans le septième, il a six valeurs et trois arrivent : deux entrent et le troisième, l'octet 21, est rejeté. Notez que 21 n'apparaît pas sur la dernière ligne. A partir de là, la file d'attente perd un octet par tour. Dans un appareil, un octet perdu est une commande bâclée, c'est pourquoi le chapitre 30 traitera de l'arrivée de chaque octet à temps, avec une interruption."
+msgstr "La file d'attente augmente d'une valeur par tour jusqu'au sixième. Au septième, elle a six valeurs et trois arrivent : deux entrent et le troisième, l'octet 21, est rejeté. Notez que 21 n'apparaît pas sur la dernière ligne. A partir de là, la file d'attente perd un octet par tour. Dans un appareil, un octet perdu est une commande gâchée, c'est pourquoi le chapitre 30 traitera l'arrivée de chaque octet sur-le-champ, avec une interruption."
 
 #: src/ch07-ring-buffer.md
 msgid "O `wrap` em `byte = wrap(byte + 1)` faz a numeração dos bytes voltar a zero depois de 255, em vez de gerar um trap numa simulação longa."
@@ -17688,7 +17688,7 @@ msgstr "Dans le **Chapitre 11**, vous écrivez le lecteur de configuration du co
 
 #: src/introducao.md
 msgid "No **Capítulo 13** você junta os arquivos do aparelho numa pasta, a `probe`, e a divide em módulos. O **Capítulo 14** apresenta pacotes e módulos, e as regras de visibilidade que organizam o código e a sua interface pública."
-msgstr "Dans le **Chapitre 13**, vous combinez les fichiers d'appareils dans un dossier, `probe`, et le divisez en modules. **Le chapitre 14** présente les packages et modules, ainsi que les règles de visibilité qui organisent le code et son interface publique."
+msgstr "Dans le **Chapitre 13**, vous réunissez les fichiers de l'appareil dans un dossier, `probe`, et le divisez en modules. **Le chapitre 14** présente les packages et modules, ainsi que les règles de visibilité qui organisent le code et son interface publique."
 
 #: src/ch07-ring-buffer.md
 msgid "Crie o arquivo `ring-buffer.grz` na sua pasta de práticas, ao lado do `probe.grz`. Por enquanto os dois são programas separados. No Capítulo 13 eles se juntam numa pasta só."
@@ -17696,7 +17696,7 @@ msgstr "Créez le fichier `ring-buffer.grz` dans votre dossier pratiques, à cô
 
 #: src/ch11-config-reader.md
 msgid "Até aqui você trabalhou no aparelho. Esta prática começa a outra ponta do sistema, o condutor, que mais adiante se chama `ranger`. Antes de mandar o primeiro comando, ele precisa saber como falar com o aparelho: a que velocidade, com quantos bits por byte, com eco ou sem. Essas escolhas ficam num arquivo de configuração, escrito por uma pessoa."
-msgstr "Jusqu’à présent, vous avez travaillé sur l’appareil. Cette pratique commence à l'autre extrémité du système, le conducteur, appelé plus tard `ranger`. Before sending the first command, he needs to know how to speak to the appareil: at what speed, with how many bits per byte, with echo or without. Ces choix se trouvent dans un fichier de configuration, écrit par une personne."
+msgstr "Jusqu’à présent, vous avez travaillé sur l’appareil. Cette pratique commence l'autre bout du système, le conducteur, appelé plus loin `ranger`. Avant d'envoyer la première commande, il doit savoir comment parler à l'appareil : à quelle vitesse, avec combien de bits par octet, avec écho ou sans. Ces choix se trouvent dans un fichier de configuration, écrit par une personne."
 
 #: src/ch11-config-reader.md
 msgid "Você vai escrever o `config-reader`, que lê linhas no formato `chave=valor` e monta com elas a configuração da porta serial que liga o condutor ao aparelho. O programa vai encontrar dois tipos de falha bem diferentes, e parte do trabalho é aprender a separá-los:"
@@ -17704,7 +17704,7 @@ msgstr "Vous écrirez `config-reader`, qui lit les lignes au format `chave=valor
 
 #: src/ch11-config-reader.md
 msgid "leu a configuração da porta serial que liga o condutor ao aparelho;"
-msgstr "lire la configuration du port série qui connecte le conducteur à l'appareil ;"
+msgstr "lu la configuration du port série qui relie le conducteur à l'appareil ;"
 
 #: src/ch13-modulos-pratica.md
 msgid "O aparelho está espalhado por arquivos soltos. O maior deles, o `command-parser` do Capítulo 9, cabe num arquivo, mas já mistura três assuntos: a saída de sinal, os comandos e a leitura de texto. Num programa de verdade cada um deles cresce, e um arquivo só vira um lugar em que tudo enxerga tudo e qualquer mudança pode quebrar qualquer coisa."
@@ -17724,7 +17724,7 @@ msgstr "La file d'attente entre dans le dossier"
 
 #: src/ch13-modulos-pratica.md
 msgid "Falta trazer a fila do Capítulo 7, que vai guardar os bytes dos comandos quando o aparelho for para a placa. Copie o `ring-buffer.grz` para dentro da pasta com o nome `ring.grz`, apague a `main` dele e marque o que é público:"
-msgstr "Il reste à ramener la file d'attente du chapitre 7, qui stockera les octets de commande lorsque l'appareil entrera sur la carte. Copiez `ring-buffer.grz` dans le dossier nommé `ring.grz`, supprimez `main` et marquez ce qui est public :"
+msgstr "Il reste à ramener la file d'attente du chapitre 7, qui stockera les octets de commande lorsque l'appareil ira sur la carte. Copiez `ring-buffer.grz` dans le dossier sous le nom `ring.grz`, supprimez son `main` et marquez ce qui est public :"
 
 #: src/ch13-modulos-pratica.md
 msgid "Desta vez os campos ficaram sem `pub`, de propósito. A fila só funciona se `head` e `count` forem alterados pelos métodos, e nenhum outro módulo tem motivo para tocar neles. O Capítulo 14 volta a essa escolha."
@@ -17732,7 +17732,7 @@ msgstr "Cette fois, les champs ont été laissés sans `pub`, volontairement. La
 
 #: src/ch13-modulos-pratica.md
 msgid "Olhe a pasta com os olhos do sistema inteiro. A saída de sinal e a fila são do aparelho. Já a forma dos comandos, em `command.grz` e `util/text.grz`, é o que o aparelho e o condutor precisam ter em comum. É o começo do protocolo, o `wire`, e mais adiante ele sai daqui para um pacote próprio, que os dois lados usam."
-msgstr "Regardez le dossier avec les yeux de tout le système. La sortie du signal et la file d'attente proviennent de l'appareil. La forme des commandes, dans `command.grz` et `util/text.grz`, est ce que l'appareil et le conducteur doivent avoir en commun. C'est le début du protocole, `wire`, et plus tard, il passe à son propre package, que les deux parties utilisent."
+msgstr "Regardez le dossier avec les yeux de tout le système. La sortie de signal et la file d'attente sont à l'appareil. La forme des commandes, dans `command.grz` et `util/text.grz`, est ce que l'appareil et le conducteur doivent avoir en commun. C'est le début du protocole, `wire`, et plus tard, il part d'ici pour un paquet à lui, que les deux parties utilisent."
 
 #: src/ch13-modulos-pratica.md
 msgid "Peça o C gerado com `grizzly emit-c probe`. Como ficaram os nomes das funções de cada módulo?"
@@ -17740,7 +17740,7 @@ msgstr "Demandez le C généré avec `grizzly emit-c probe`. Quels sont les noms
 
 #: src/ch13-modulos-pratica.md
 msgid "transformou o aparelho, de arquivos soltos, numa pasta com um `main.grz`;"
-msgstr "transformé l'appareil, à partir de fichiers libres, en un dossier avec un `main.grz` ;"
+msgstr "transformé l'appareil, fait de fichiers séparés, en un dossier avec un `main.grz` ;"
 
 #: src/ch14-modulos.md
 msgid "Aqui há cinco módulos: `main`, `command`, `ring`, `wave` e `util.text`."
@@ -17904,11 +17904,11 @@ msgstr "`List` accepte tout type d'élément, et vous l'avez utilisé sans savoi
 
 #: src/ch17-generic-queue.md
 msgid "A fila circular do Capítulo 7 guardava bytes, e exatamente oito. O sistema precisa de mais do que isso. O aparelho enfileira os bytes que chegam e as medidas que faz. O condutor enfileira os comandos que ainda vai mandar. Cada fila tem o seu tipo e o seu tamanho. Copiar a struct e as funções para cada caso funciona, e deixa o mesmo defeito para ser corrigido em cinco lugares."
-msgstr "La file d'attente circulaire du chapitre 7 contenait des octets, et exactement huit. Le système a besoin de plus que cela. L'appareil met en file d'attente les octets qui arrivent et les mesures qu'il prend. Le conducteur liste les commandes qu'il n'a pas encore envoyées. Chaque file d'attente a son type et sa taille. Copier la structure et les fonctions pour chaque cas fonctionne et laisse le même défaut à corriger à cinq endroits."
+msgstr "La file d'attente circulaire du chapitre 7 contenait des octets, et exactement huit. Le système a besoin de plus que cela. L'appareil met en file d'attente les octets qui arrivent et les mesures qu'il prend. Le conducteur met en file les commandes qu'il n'a pas encore envoyées. Chaque file d'attente a son type et sa taille. Copier la structure et les fonctions pour chaque cas fonctionne et laisse le même défaut à corriger à cinq endroits."
 
 #: src/ch17-generic-queue.md
 msgid "A `List` do Capítulo 15 mostrou que há outro caminho: `List<Entry, 32>` e `List<u32, 8>` são o mesmo código, escrito uma vez. Nesta prática você vai fazer o mesmo com a fila. O resultado é o primeiro módulo do `wire`, o protocolo que o aparelho e o condutor têm em comum. É um módulo que você vai testar no Capítulo 19 e publicar como biblioteca no Capítulo 33. O Capítulo 18 explica as regras em detalhe."
-msgstr "Le `List` du chapitre 15 a montré qu'il existe une autre manière : `List<Entry, 32>` et `List<u32, 8>` sont le même code, écrit une seule fois. Dans cet exercice pratique, vous ferez de même avec la file d'attente. Le résultat est le premier module de `wire`, le protocole que l'appareil et le conducteur ont en commun. C'est un module que vous testerez au chapitre 19 et publierez sous forme de bibliothèque au chapitre 33. Le chapitre 18 explique les règles en détail."
+msgstr "Le `List` du chapitre 15 a montré qu'il existe une autre manière : `List<Entry, 32>` et `List<u32, 8>` sont le même code, écrit une seule fois. Dans cette pratique, vous ferez de même avec la file d'attente. Le résultat est le premier module de `wire`, le protocole que l'appareil et le conducteur ont en commun. C'est un module que vous testerez au chapitre 19 et publierez sous forme de bibliothèque au chapitre 33. Le chapitre 18 explique les règles en détail."
 
 #: src/ch17-generic-queue.md
 msgid "Crie a pasta `wire`, com um `main.grz` vazio por enquanto e um módulo `queue.grz`. Comece pela fila do Capítulo 7, com três melhorias que os capítulos seguintes ensinaram: `push` devolve um erro, `pop` devolve um opcional, e os campos da struct são privados, para que só o módulo mexa neles."
@@ -17928,7 +17928,7 @@ msgstr "La file d'attente `wire` est écrite et le compilateur garantit beaucoup
 
 #: src/ch19-testes-pratica.md
 msgid "A fila do `wire`, do Capítulo 17, compila, e isso já quer dizer muito: nenhuma posição fora do array, nenhum tipo trocado, nenhum erro ignorado. Não quer dizer que ela esteja certa. O compilador não sabe que uma fila deve devolver os elementos na ordem em que entraram. Se `pop` devolvesse sempre o último, o programa compilaria do mesmo jeito. E um defeito desses estragaria os comandos nos dois lados do sistema, porque o aparelho e o condutor usam a mesma fila."
-msgstr "La file d'attente `wire` du chapitre 17 se compile, et cela signifie beaucoup : aucune position en dehors du tableau, aucun type modifié, aucune erreur ignorée. Cela ne veut pas dire qu'elle a raison. Le compilateur ne sait pas qu'une file d'attente doit renvoyer les éléments dans l'ordre dans lequel ils sont entrés. Si `pop` renvoyait toujours le dernier, le programme serait compilé de la même manière. Et un tel défaut ruinerait les contrôles des deux côtés du système, car l'appareil et le conducteur utilisent la même file d'attente."
+msgstr "La file d'attente `wire` du chapitre 17 se compile, et cela signifie beaucoup : aucune position en dehors du tableau, aucun type confondu, aucune erreur ignorée. Cela ne veut pas dire qu'elle est juste. Le compilateur ne sait pas qu'une file d'attente doit renvoyer les éléments dans l'ordre dans lequel ils sont entrés. Si `pop` renvoyait toujours le dernier, le programme serait compilé de la même manière. Et un tel défaut gâcherait les commandes des deux côtés du système, car l'appareil et le conducteur utilisent la même file d'attente."
 
 #: src/ch19-testes-pratica.md
 msgid "O que o compilador não sabe, você confere com **testes**: pequenos trechos de código que usam a fila e verificam o resultado. Nesta prática você vai escrever os testes dela e ver um deles pegar um defeito. O Capítulo 20 explica o assunto em detalhe."
@@ -18024,19 +18024,19 @@ msgstr "enregistré le plan pour un test au banc, avec des tâches en attente po
 
 #: src/ch25-sensor-pipeline.md
 msgid "Todos os programas do livro, até aqui, fizeram uma coisa de cada vez. O aparelho não pode ser assim. Ele mede em vários pontos do circuito enquanto atende aos comandos que chegam, e um computador tem vários núcleos esperando trabalho. Em Grizzly, um trecho do programa que roda ao mesmo tempo que os outros é uma **tarefa**."
-msgstr "Jusqu'à présent, chaque programme du livre a fait une chose à la fois. L’appareil ne peut pas être ainsi. Il mesure à différents points du circuit lorsqu'il répond aux commandes entrantes, et un ordinateur dispose de plusieurs cœurs en attente de travail. Dans Grizzly, une partie du programme qui s'exécute en même temps que les autres est une **tâche**."
+msgstr "Jusqu'à présent, chaque programme du livre a fait une chose à la fois. L’appareil ne peut pas être ainsi. Il mesure à différents points du circuit pendant qu'il répond aux commandes entrantes, et un ordinateur dispose de plusieurs cœurs en attente de travail. Dans Grizzly, une partie du programme qui s'exécute en même temps que les autres est une **tâche**."
 
 #: src/ch25-sensor-pipeline.md
 msgid "fez o aparelho medir em vários pontos ao mesmo tempo, cada um na sua tarefa;"
-msgstr "faire mesurer l'appareil en plusieurs points à la fois, chacun dans sa tâche propre ;"
+msgstr "fait mesurer l'appareil en plusieurs points à la fois, chacun dans sa propre tâche ;"
 
 #: src/ch29-uart-driver.md
 msgid "Chegou a hora de o aparelho ir para a placa. Até aqui os seus programas rodaram sobre um sistema operacional, que cuidou do teclado, da tela e dos arquivos. Num microcontrolador não há nada disso. O programa é a única coisa rodando, e para escrever uma letra ele precisa conversar diretamente com o chip."
-msgstr "Le moment est venu pour l’appareil d’entrer sur la carte. Jusqu'à présent, vos programmes fonctionnaient sur un système d'exploitation qui s'occupait du clavier, de l'écran et des fichiers. Dans un microcontrôleur, il n'y a rien de tel. Le programme est la seule chose qui fonctionne, et pour écrire une lettre, il doit parler directement à la puce."
+msgstr "Le moment est venu pour l’appareil d’aller sur la carte. Jusqu'à présent, vos programmes fonctionnaient sur un système d'exploitation qui s'occupait du clavier, de l'écran et des fichiers. Dans un microcontrôleur, il n'y a rien de tel. Le programme est la seule chose qui fonctionne, et pour écrire une lettre, il doit parler directement à la puce."
 
 #: src/ch29-uart-driver.md
 msgid "Nesta prática você vai escrever um **driver**: o código que controla um periférico. O periférico é a UART, a porta serial, que envia e recebe bytes por dois fios. É o `println` do mundo embarcado, e costuma ser a primeira coisa que se põe para funcionar numa placa nova. Para o aparelho ela é mais do que isso: é por esses dois fios que os comandos do condutor chegam e as respostas voltam."
-msgstr "Dans cet exercice pratique, vous écrirez un **driver** : le code qui contrôle un périphérique. Le périphérique est l'UART, le port série, qui envoie et reçoit des octets sur deux fils. C'est le `println` du monde embarqué, et c'est généralement la première chose à faire pour commencer à travailler sur une nouvelle carte. Pour l'appareil, c'est bien plus que cela : c'est par ces deux fils qu'arrivent les commandes du conducteur et que reviennent les réponses."
+msgstr "Dans cette pratique, vous écrirez un **pilote** : le code qui contrôle un périphérique. Le périphérique est l'UART, le port série, qui envoie et reçoit des octets sur deux fils. C'est le `println` du monde embarqué, et c'est généralement la première chose que l'on fait marcher sur une nouvelle carte. Pour l'appareil, c'est bien plus que cela : c'est par ces deux fils qu'arrivent les commandes du conducteur et que reviennent les réponses."
 
 #: src/ch29-uart-driver.md
 msgid "pôs para funcionar a porta serial por onde o aparelho vai receber os comandos;"
@@ -18044,11 +18044,11 @@ msgstr "démarré le port série à travers lequel l'appareil recevra les comman
 
 #: src/ch31-heartbeat.md
 msgid "O driver do Capítulo 29 só roda no microcontrolador, e os programas anteriores só rodam no computador. Na prática os dois mundos se misturam. A lógica de um equipamento é testada no computador, onde tudo é mais rápido, e depois roda no chip. É o caso do aparelho: os comandos foram escritos e testados no computador, e a placa só entrou no Capítulo 29. Uma biblioteca útil serve aos dois."
-msgstr "Le pilote du chapitre 29 ne fonctionne que sur le microcontrôleur et les programmes précédents ne fonctionnent que sur l'ordinateur. En pratique, les deux mondes se mélangent. La logique d'un appareil est testée sur l'ordinateur, où tout est plus rapide, puis s'exécute sur la puce. C'est le cas de l'appareil : les commandes ont été écrites et testées sur l'ordinateur, et la carte n'est entrée que dans le chapitre 29. Une bibliothèque utile sert les deux."
+msgstr "Le pilote du chapitre 29 ne fonctionne que sur le microcontrôleur et les programmes précédents ne fonctionnent que sur l'ordinateur. En pratique, les deux mondes se mélangent. La logique d'un appareil est testée sur l'ordinateur, où tout est plus rapide, puis s'exécute sur la puce. C'est le cas de l'appareil : les commandes ont été écrites et testées sur l'ordinateur, et la carte n'est arrivée qu'au chapitre 29. Une bibliothèque utile sert les deux."
 
 #: src/ch31-heartbeat.md
 msgid "Nesta prática você vai escrever o `heartbeat`, o sinal de vida do aparelho: um programa que a cada segundo escreve há quanto tempo está ligado. É por ele que o condutor sabe que o aparelho continua do outro lado do fio. No computador ele escreve na tela. No ESP32-S3 do Capítulo 29, na porta serial. É um programa só, com um código-fonte só."
-msgstr "Dans cette pratique, vous écrirez le `heartbeat`, le signe de vie de l'appareil : un programme qui écrit chaque seconde depuis combien de temps il est allumé. C'est pourquoi le conducteur sait que l'appareil est toujours de l'autre côté du fil. Sur l'ordinateur, il écrit sur l'écran. Sur l'ESP32-S3 du chapitre 29, sur le port série. Il s'agit d'un seul programme, avec un seul code source."
+msgstr "Dans cette pratique, vous écrirez le `heartbeat`, le signe de vie de l'appareil : un programme qui écrit chaque seconde depuis combien de temps il est allumé. C'est par lui que le conducteur sait que l'appareil est toujours de l'autre côté du fil. Sur l'ordinateur, il écrit sur l'écran. Sur l'ESP32-S3 du chapitre 29, sur le port série. Il s'agit d'un seul programme, avec un seul code source."
 
 #: src/ch31-heartbeat.md
 msgid "escreveu o sinal de vida do aparelho, que roda igual no computador e na placa;"
@@ -18056,7 +18056,7 @@ msgstr "écrit le signe de vie de l'appareil, qui fonctionne de la même manièr
 
 #: src/ch33-biblioteca.md
 msgid "No Capítulo 17 você começou o `wire` com uma fila genérica, e nos Capítulos 19 e 20 a cobriu de testes. O aparelho e o condutor dependem dela, e cada um vive no seu pacote. Ela está pronta para um passo que muda a natureza do código: ser usada por outras pessoas, em programas que você nunca vai ver."
-msgstr "Au chapitre 17, vous avez démarré `wire` avec une file d'attente générique, et aux chapitres 19 et 20 vous l'avez couvert avec des tests. L'appareil et le conducteur en dépendent, et chacun vit dans son propre package. Il est prêt à franchir une étape qui changera la nature du code : être utilisé par d'autres personnes, dans des programmes que vous ne verrez jamais."
+msgstr "Au chapitre 17, vous avez démarré `wire` avec une file d'attente générique, et aux chapitres 19 et 20 vous l'avez couvert avec des tests. L'appareil et le conducteur en dépendent, et chacun vit dans son propre paquet. Elle est prête à franchir une étape qui changera la nature du code : être utilisée par d'autres personnes, dans des programmes que vous ne verrez jamais."
 
 #: src/ch33-biblioteca.md
 msgid "A pasta `wire` do Capítulo 17 era um programa de experiência, com uma `main`. Mude o nome dela para `wire-draft` e crie o pacote de verdade com `--lib`:"
@@ -18122,7 +18122,7 @@ msgstr ""
 
 #: src/ch33-biblioteca.md
 msgid "publicou o `wire`, a peça que o aparelho e o condutor têm em comum;"
-msgstr "publié le `wire`, la partie que l'appareil et le conducteur ont en commun ;"
+msgstr "publié le `wire`, la pièce que l'appareil et le conducteur ont en commun ;"
 
 #: src/ch34-comando.md
 msgid "`grizzly test wire`"
@@ -18148,7 +18148,7 @@ msgstr "Le serveur de commandes et le conducteur"
 
 #: src/introducao.md
 msgid "No **Capítulo 25** o aparelho passa a medir em vários pontos ao mesmo tempo, cada um na sua tarefa, no `sensor-pipeline`. O **Capítulo 26** explica as tarefas, os canais e os dados divididos, e mostra a parte da biblioteca que fala com a rede e com outros programas."
-msgstr "Dans le **Chapitre 25**, l'appareil commence à mesurer en plusieurs points en même temps, chacun dans sa propre tâche, à `sensor-pipeline`. **Le chapitre 26** explique les tâches, les canaux et les données fractionnées, et montre la partie de la bibliothèque qui communique avec le réseau et d'autres programmes."
+msgstr "Dans le **Chapitre 25**, l'appareil commence à mesurer en plusieurs points en même temps, chacun dans sa propre tâche, dans `sensor-pipeline`. **Le chapitre 26** explique les tâches, les canaux et les données partagées, et montre la partie de la bibliothèque qui communique avec le réseau et d'autres programmes."
 
 #: src/introducao.md
 msgid "No **Capítulo 27** você escreve o servidor de comandos do aparelho, o `counter-server`, e a primeira versão do condutor, o `ranger`, que opera o aparelho a pedido de um modelo de linguagem. O **Capítulo 28** transforma as escolhas feitas até ali em orientações de desenho."
@@ -18160,7 +18160,7 @@ msgstr "Dans le **Chapitre 29**, l'appareil va à la carte : vous écrivez le p
 
 #: src/introducao.md
 msgid "No **Capítulo 31** você escreve o sinal de vida do aparelho, o `heartbeat`, um programa só que roda no computador e na placa. O **Capítulo 32** explica o que o compilador faz antes de o programa rodar."
-msgstr "Dans le **Chapitre 31**, vous écrivez le signe de vie de l'appareil, le `heartbeat`, un programme unique qui s'exécute sur l'ordinateur et sur la carte. **Chapitre 32** explique ce que fait le compilateur avant l'exécution du programme."
+msgstr "Dans le **Chapitre 31**, vous écrivez le signe de vie de l'appareil, le `heartbeat`, un programme unique qui s'exécute sur l'ordinateur et sur la carte. **Le chapitre 32** explique ce que fait le compilateur avant l'exécution du programme."
 
 #: src/introducao.md
 msgid "O **Capítulo 35** encerra o livro: diz quando escolher Grizzly e por onde seguir."
@@ -18168,7 +18168,7 @@ msgstr "**Le chapitre 35** clôt le livre : il vous indique quand choisir Grizz
 
 #: src/ch27-counter-server.md
 msgid "Esta prática junta o que você viu desde o Capítulo 13: módulos, erros, coleções, testes e tarefas. Você vai escrever o `counter-server`, o servidor de comandos do aparelho na forma em que ele roda no computador. Uma das funções de um aparelho de medida é contar: pulsos num pino, leituras feitas, erros vistos. O servidor guarda contadores com nome e atende a comandos, enquanto um relógio interno segue contando sozinho:"
-msgstr "Cette pratique rassemble ce que vous avez vu depuis le chapitre 13 : modules, erreurs, collections, tests et tâches. Vous écrirez `counter-server`, le serveur de commandes de l'appareil tel qu'il s'exécute sur l'ordinateur. L'une des fonctions d'un appareil de table est de compter : les impulsions sur une broche, les lectures effectuées, les erreurs constatées. Le serveur stocke les compteurs nommés et répond aux commandes, tandis qu'une horloge interne continue de compter toute seule :"
+msgstr "Cette pratique rassemble ce que vous avez vu depuis le chapitre 13 : modules, erreurs, collections, tests et tâches. Vous écrirez `counter-server`, le serveur de commandes de l'appareil tel qu'il s'exécute sur l'ordinateur. L'une des fonctions d'un appareil de mesure est de compter : les impulsions sur une broche, les lectures effectuées, les erreurs constatées. Le serveur stocke les compteurs nommés et répond aux commandes, tandis qu'une horloge interne continue de compter toute seule :"
 
 #: src/ch27-counter-server.md
 msgid "No fim do capítulo, quem digita os comandos deixa de ser você. Entra em cena o condutor, que opera o aparelho a pedido de um modelo de linguagem."
@@ -18204,7 +18204,7 @@ msgstr "s'il s'agit d'un outil, vérifiez si la demande est autorisée ;"
 
 #: src/ch27-counter-server.md
 msgid "entrega o comando ao aparelho e lê o que ele responde;"
-msgstr "donne la commande à l'appareil et lit ce à quoi il répond ;"
+msgstr "donne la commande à l'appareil et lit ce qu'il répond ;"
 
 #: src/ch27-counter-server.md
 msgid "volta ao primeiro item, até a resposta final ou até o limite de passos."
@@ -18300,7 +18300,7 @@ msgstr "**Aucun processus n'est laissé de côté.** Si un `try` renvoie une err
 
 #: src/ch27-counter-server.md
 msgid "Repare que `relay` não transforma em texto o que o aparelho responde. O que chega são bytes, em pedaços, e eles são escritos como vieram, com `io.write`. Com um modelo de verdade, esses mesmos bytes iriam no corpo do pedido seguinte, enviado com o cliente de `std.http` do Capítulo 26. O laço não muda."
-msgstr "Notez que `relay` ne transforme pas ce que l'appareil répond en texte. Ce qui arrive, ce sont des octets, par morceaux, et ils sont écrits tels qu'ils sont arrivés, avec `io.write`. Avec un modèle réel, ces mêmes octets iraient dans le corps de la requête suivante, envoyée avec le client à partir du `std.http` du chapitre 26. La boucle ne change pas."
+msgstr "Notez que `relay` ne transforme pas ce que l'appareil répond en texte. Ce qui arrive, ce sont des octets, par morceaux, et ils sont écrits tels qu'ils sont arrivés, avec `io.write`. Avec un modèle réel, ces mêmes octets iraient dans le corps de la requête suivante, envoyée avec le client de `std.http` du chapitre 26. La boucle ne change pas."
 
 #: src/ch27-counter-server.md
 msgid "Troque `Text<16>` por `Text<4>` em tudo e tente `set pulsos 1`. Qual mensagem aparece, e de qual módulo ela vem?"
@@ -18308,7 +18308,7 @@ msgstr "Remplacez `Text<16>` par `Text<4>` dans tout et essayez `set pulsos 1`. 
 
 #: src/ch27-counter-server.md
 msgid "No `ranger`, acrescente ao arquivo de respostas uma linha que não é JSON. O que o programa escreve, e o aparelho continua rodando depois?"
-msgstr "À `ranger`, ajoutez une ligne qui n'est pas JSON au fichier de réponses. Qu'écrit le programme et l'appareil continue-t-il à fonctionner ensuite ?"
+msgstr "Dans `ranger`, ajoutez une ligne qui n'est pas du JSON au fichier de réponses. Qu'écrit le programme et l'appareil continue-t-il à fonctionner ensuite ?"
 
 #: src/ch27-counter-server.md
 msgid "Faça o condutor contar quantas vezes cada verbo foi pedido, e recusar o pedido que passar de um limite. O registro do Capítulo 15 serve."
@@ -18396,7 +18396,7 @@ msgstr "Trois choses à noter."
 
 #: src/ch27-counter-server.md
 msgid "A função `drive` não sabe com quem fala. As conferências do pedido, o limite de passos e a entrega ao aparelho estão escritos uma vez, e valem para os dois modelos. O arquivo de respostas deixou de ser um quebra-galho e virou a forma de testar o condutor: um teste monta um `Recorded` com as respostas difíceis e confere o que `drive` faz com cada uma."
-msgstr "La fonction `drive` ne sait pas à qui elle s'adresse. Les contrôles de commande, la limite de pas et la livraison à l'appareil sont rédigés une seule fois et sont valables pour les deux modèles. Le fichier de réponses n'est plus une solution miracle et est devenu un moyen de tester le conducteur : un test crée un `Recorded` avec les réponses difficiles et vérifie ce que `drive` fait avec chacune d'elles."
+msgstr "La fonction `drive` ne sait pas à qui elle s'adresse. Les vérifications de la demande, la limite d'étapes et la remise à l'appareil sont rédigés une seule fois et sont valables pour les deux modèles. Le fichier de réponses n'est plus un pis-aller et est devenu un moyen de tester le conducteur : un test crée un `Recorded` avec les réponses difficiles et vérifie ce que `drive` fait avec chacune d'elles."
 
 #: src/ch27-counter-server.md
 msgid "Cada serviço de modelo tem o seu formato de pedido, que costuma levar a conversa inteira e uma chave de acesso. Tudo isso mora dentro de `Remote.next`. Trocar de serviço é reescrever um método, e nada mais no programa fica sabendo."
@@ -18404,7 +18404,7 @@ msgstr "Chaque service modèle possède son propre format de requête, qui prend
 
 #: src/ch27-counter-server.md
 msgid "A chave de acesso fica no condutor, e só nele. O aparelho foi iniciado com a lista de permissões vazia, e por isso não herda nenhuma variável de ambiente. Uma ferramenta nunca enxerga o segredo de quem a chamou."
-msgstr "La clé d'accès reste chez le conducteur, et uniquement chez lui. L'appareil a été démarré avec une liste blanche vide et n'hérite donc d'aucune variable d'environnement. Un outil ne découvre jamais le secret de celui qui l'a appelé."
+msgstr "La clé d'accès reste chez le conducteur, et uniquement chez lui. L'appareil a été démarré avec une liste d'autorisations vide et n'hérite donc d'aucune variable d'environnement. Un outil ne voit jamais le secret de celui qui l'a appelé."
 
 #: src/ch27-counter-server.md
 msgid "Várias ferramentas ao mesmo tempo"
@@ -18442,7 +18442,7 @@ msgstr "\"dump\""
 
 #: src/ch27-counter-server.md
 msgid "O segundo arquivo terminou antes do primeiro, e a ordem pode mudar de uma execução para outra. O número de cada resultado diz a que pedido ele pertence. A saída, aliás, mostra por que um aparelho recusaria o comando de `command.txt`: depois de `read 4` há um `0d` antes do `0a`, a quebra de linha de outro sistema."
-msgstr "Le deuxième fichier s'est terminé avant le premier et l'ordre peut changer d'une exécution à l'autre. Le numéro de chaque résultat vous indique à quel ordre il appartient. Le résultat montre en fait pourquoi un appareil refuserait la commande `command.txt` : après `read 4` il y a un `0d` avant `0a`, le saut de ligne d'un autre système."
+msgstr "Le deuxième fichier s'est terminé avant le premier et l'ordre peut changer d'une exécution à l'autre. Le numéro de chaque résultat vous indique à quelle demande il appartient. Le résultat montre en fait pourquoi un appareil refuserait la commande de `command.txt` : après `read 4` il y a un `0d` avant `0a`, le saut de ligne d'un autre système."
 
 #: src/ch27-counter-server.md
 msgid "Leia o programa procurando o que protege o condutor."
@@ -18486,7 +18486,7 @@ msgstr "Commandez cinq fichiers en une seule commande. Qu'arrive-t-il au cinqui�
 
 #: src/ch27-counter-server.md
 msgid "escreveu o condutor, que opera o aparelho a pedido de um modelo, sem confiar no que o modelo escreve;"
-msgstr "» a écrit le conducteur, qui manie l'appareil à la demande d'un modèle, sans se fier à ce qu'écrit le modèle ;"
+msgstr "écrit le conducteur, qui pilote l'appareil à la demande d'un modèle, sans se fier à ce qu'écrit le modèle ;"
 
 #: src/ch27-counter-server.md
 msgid "pôs o modelo atrás de uma interface, cumprida por um arquivo de respostas gravadas e por um serviço HTTP;"
@@ -18690,7 +18690,7 @@ msgstr "\"?\\n\""
 
 #: src/ch33-biblioteca.md
 msgid "O aparelho também não confia em quem está do outro lado. Só os pinos da lista `FREE` são aceitos. Os pinos 43 e 44 são os da própria porta serial, e outros estão ligados à memória da placa. Um comando que mexesse neles derrubaria o aparelho, e por isso ele responde `?` e não toca em nada. Uma linha longa demais é cortada, e também termina em `?`."
-msgstr "L’appareil ne fait pas non plus confiance à celui qui se trouve de l’autre côté. Seules les épingles de la liste `FREE` sont acceptées. Les broches 43 et 44 sont celles du port série lui-même, et les autres sont connectées à la mémoire de la carte. Une commande qui les déplace ferait tomber l'appareil, et c'est pourquoi il répond `?` et ne touche rien. Une ligne trop longue est coupée et elle se termine également par `?`."
+msgstr "L’appareil ne fait pas non plus confiance à celui qui se trouve de l’autre côté. Seules les broches de la liste `FREE` sont acceptées. Les broches 43 et 44 sont celles du port série lui-même, et les autres sont connectées à la mémoire de la carte. Une commande qui y toucherait ferait planter l'appareil, et c'est pourquoi il répond `?` et ne touche rien. Une ligne trop longue est coupée et elle se termine également par `?`."
 
 #: src/ch33-biblioteca.md
 msgid "A leitura usa `Pull.Down`. Um pino solto lê zero, e só lê um quando um fio o liga a um pino em nível alto."
@@ -18702,7 +18702,7 @@ msgstr "Le conducteur, sur l'ordinateur"
 
 #: src/ch33-biblioteca.md
 msgid "No Capítulo 27 o condutor falava com o aparelho por um processo. Agora há uma segunda forma de chegar a ele, e a saída é a mesma que serviu para o modelo: uma interface."
-msgstr "Au chapitre 27, le conducteur parlait à l'appareil à travers un processus. Il existe désormais une deuxième façon d'y accéder, et le résultat est le même que celui utilisé pour le modèle : une interface."
+msgstr "Au chapitre 27, le conducteur parlait à l'appareil à travers un processus. Il existe désormais une deuxième façon d'y accéder, et la solution est la même que pour le modèle : une interface."
 
 #: src/ch33-biblioteca.md
 msgid "A função `relay` do Capítulo 27 vira o método `exchange` de um tipo `Local`, que guarda o `process.Child`. A placa ganha o seu:"
@@ -18714,7 +18714,7 @@ msgstr "Le corps est celui de `relay`, avec la porte à la place du processus. L
 
 #: src/ch33-biblioteca.md
 msgid "Na `main`, a placa é aberta com a velocidade que o aparelho usa:"
-msgstr "À `main`, la carte est ouverte à la vitesse utilisée par l'appareil :"
+msgstr "Dans `main`, la carte est ouverte à la vitesse utilisée par l'appareil :"
 
 #: src/ch33-biblioteca.md
 msgid "Se a placa não responder em dois segundos, `read` devolve `serial.Error.Timeout`, o `try` o leva até a `main`, e o condutor termina dizendo o que houve. Um cabo solto não deixa o programa parado."
@@ -18726,7 +18726,7 @@ msgstr "La démonstration"
 
 #: src/ch33-biblioteca.md
 msgid "Ligue um fio entre dois dos quatro pinos, grave o aparelho na placa e rode o condutor. Com o modelo gravado, as respostas ficam em `wire-hunt.txt`:"
-msgstr "Connectez un fil entre deux des quatre broches, gravez l'appareil sur la carte et faites tourner le conducteur. Une fois le modèle enregistré, les réponses sont `wire-hunt.txt` :"
+msgstr "Connectez un fil entre deux des quatre broches, chargez l'appareil sur la carte et exécutez le conducteur. Avec le modèle enregistré, les réponses sont dans `wire-hunt.txt` :"
 
 #: src/ch33-biblioteca.md
 msgid ""
@@ -18810,7 +18810,7 @@ msgstr "a vu un changement radical rejeté et l'a remplacé par une fonction mar
 
 #: src/ch33-biblioteca.md
 msgid "pôs as três peças para funcionar juntas: o aparelho na placa, o condutor no computador e um modelo decidindo o que medir."
-msgstr "faites fonctionner les trois pièces ensemble : l'appareil sur la carte, le conducteur sur l'ordinateur et un modèle qui décide ce qu'il faut mesurer."
+msgstr "fait fonctionner les trois pièces ensemble : l'appareil sur la carte, le conducteur sur l'ordinateur et un modèle qui décide ce qu'il faut mesurer."
 
 #: src/ch04-conceitos-comuns.md
 msgid "\"Nível: \""
@@ -24574,7 +24574,7 @@ msgstr "**Où nous en sommes** · [Partie II : Mémoire et types](parte-2.md) ·
 msgid "**Explica a prática.** No [Capítulo 9](ch09-command-parser.md) o aparelho passou a entender comandos, com um `enum`, um `switch` e um opcional."
 msgstr "**Il explique la pratique.** Au [Chapitre 9](ch09-command-parser.md), l'appareil s'est mis à comprendre des commandes, avec un `enum`, un `switch` et un optionnel."
 
-#: src/ch10-enums.md
+#: src/ch10-enums.md src/ch18-generics.md
 msgid "**Você precisa de:** as structs e os métodos do [Capítulo 8](ch08-structs.md) e as referências do [Capítulo 6](ch06-dono-unico.md)."
 msgstr "**Il vous faut :** les structs et les méthodes du [Chapitre 8](ch08-structs.md) et les références du [Chapitre 6](ch06-dono-unico.md)."
 
@@ -25798,204 +25798,916 @@ msgstr "**Termes.** L'_appareil_ est l'appareil de mesure que le livre construit
 
 #: src/ch05-palavras.md
 msgid "Até aqui os programas trabalharam com números soltos, e cada um foi deixado para trás ao fim do seu capítulo. A partir desta prática o livro constrói uma coisa só: um aparelho de medida, do tipo que quem faz eletrônica usa para testar um circuito. Ele lê e escreve pinos, mede tensão e conta pulsos, e obedece a comandos de texto, como `read 4` e `write 5 1`. Mais adiante ele vai rodar numa placa, e quem vai dar os comandos é um agente de IA."
-msgstr ""
+msgstr "Jusqu'ici, les programmes ont travaillé avec des nombres isolés, et chacun a été laissé de côté à la fin de son chapitre. À partir de cette pratique, le livre construit une seule chose : un appareil de mesure, du genre qu'utilisent ceux qui font de l'électronique pour tester un circuit. Il lit et écrit des broches, mesure une tension et compte des impulsions, et il obéit à des commandes de texte, comme `read 4` et `write 5 1`. Plus loin, il s'exécutera sur une carte, et c'est un agent d'IA qui donnera les commandes."
 
 #: src/ch05-palavras.md
 msgid "Por enquanto, cada peça é um único arquivo, rodado com `grizzly run` como nos capítulos anteriores, e não há projeto para criar. O programa desta prática é um estudo, e o código dele não segue adiante. O que segue é o nome: no Capítulo 13 o `probe` vira uma pasta com vários arquivos, e no Capítulo 14 você conhece os pacotes e o comando `grizzly new`, que cria um projeto completo."
-msgstr ""
+msgstr "Pour l'instant, chaque pièce est un seul fichier, exécuté avec `grizzly run` comme dans les chapitres précédents, et il n'y a pas de projet à créer. Le programme de cette pratique est une étude, et son code ne va pas plus loin. Ce qui continue, c'est le nom : au Chapitre 13, `probe` devient un dossier avec plusieurs fichiers, et au Chapitre 14 vous découvrez les paquets et la commande `grizzly new`, qui crée un projet complet."
 
 #: src/glossario.md
 msgid "Três nomes ainda mudam de um capítulo para outro. Nos Capítulos [5](ch05-palavras.md), [6](ch06-dono-unico.md) e [22](ch22-closures-iteradores.md), uma _janela_ é um slice, e no [Capítulo 8](ch08-structs.md) uma _fatia_ também é. No [Capítulo 23](ch23-task-graph.md), uma _tarefa_ é um passo do plano de um teste, e não um trecho do programa que roda ao mesmo tempo que os outros."
-msgstr ""
+msgstr "Deux noms changent encore d'un chapitre à l'autre. Dans les Chapitres [5](ch05-palavras.md), [6](ch06-dono-unico.md) et [22](ch22-closures-iteradores.md), une _fenêtre_ est ce que le [Chapitre 8](ch08-structs.md) et les autres appellent un _slice_. Au [Chapitre 23](ch23-task-graph.md), une _tâche_ est une étape du plan d'un test, et non une partie du programme qui s'exécute en même temps que les autres."
 
 #: src/glossario.md
 msgid "Palavras de computação"
-msgstr ""
+msgstr "Mots de l'informatique"
 
 #: src/glossario.md
 msgid "As palavras que um livro de programação costuma dar por sabidas. Elas aparecem em muitos capítulos, e a terceira coluna aponta para um em que a palavra é usada de perto."
-msgstr ""
+msgstr "Les mots qu'un livre de programmation tient d'habitude pour connus. Ils apparaissent dans beaucoup de chapitres, et la troisième colonne indique un chapitre où le mot est utilisé de près."
 
 #: src/glossario.md
 msgid "**bit**"
-msgstr ""
+msgstr "**bit**"
 
 #: src/glossario.md
 msgid "A menor unidade de informação: vale 0 ou 1."
-msgstr ""
+msgstr "La plus petite unité d'information : elle vaut 0 ou 1."
 
 #: src/glossario.md
 msgid "**bloco**"
-msgstr ""
+msgstr "**bloc**"
 
 #: src/glossario.md
 msgid "As linhas entre `{` e `}`. Uma variável existe até o fim do bloco em que foi declarada. Um bloco de memória, ou de um arquivo, é outra coisa: um pedaço de bytes seguidos."
-msgstr ""
+msgstr "Les lignes entre `{` et `}`. Une variable existe jusqu'à la fin du bloc où elle a été déclarée. Un bloc de mémoire, ou d'un fichier, est autre chose : une suite d'octets qui se suivent."
 
 #: src/glossario.md
 msgid "[Capítulo 2](ch02-primeiros-passos.md) e [Capítulo 4](ch04-conceitos-comuns.md)"
-msgstr ""
+msgstr "[Chapitre 2](ch02-primeiros-passos.md) et [Chapitre 4](ch04-conceitos-comuns.md)"
 
 #: src/glossario.md
 msgid "**buffer**"
-msgstr ""
+msgstr "**buffer**"
 
 #: src/glossario.md
 msgid "Um lugar da memória em que os bytes esperam enquanto são lidos ou escritos. Nos programas do livro ele costuma ser um array de `u8`."
-msgstr ""
+msgstr "Un endroit de la mémoire où les octets attendent pendant qu'on les lit ou qu'on les écrit. Dans les programmes du livre, c'est le plus souvent un tableau de `u8`."
 
 #: src/glossario.md
 msgid "[Capítulo 6](ch06-dono-unico.md) e [Capítulo 21](ch21-hex-dump.md)"
-msgstr ""
+msgstr "[Chapitre 6](ch06-dono-unico.md) et [Chapitre 21](ch21-hex-dump.md)"
 
 #: src/glossario.md
 msgid "**byte**"
-msgstr ""
+msgstr "**octet**"
 
 #: src/glossario.md
 msgid "Um grupo de 8 bits, que guarda um número de 0 a 255. É a unidade em que se mede a memória."
-msgstr ""
+msgstr "Un groupe de 8 bits, qui contient un nombre de 0 à 255. C'est l'unité dans laquelle on mesure la mémoire."
 
 #: src/glossario.md
 msgid "**chip**"
-msgstr ""
+msgstr "**puce**"
 
 #: src/glossario.md
 msgid "O circuito fechado numa peça só que executa o programa. Quando o livro diz o chip, ele fala do microcontrolador da placa."
-msgstr ""
+msgstr "Le circuit enfermé dans un seul composant qui exécute le programme. Quand le livre dit la puce, il parle du microcontrôleur de la carte."
 
 #: src/glossario.md
 msgid "**emulador**"
-msgstr ""
+msgstr "**émulateur**"
 
 #: src/glossario.md
 msgid "Um programa que imita a placa no computador. Com ele, os programas para a placa rodam sem ela."
-msgstr ""
+msgstr "Un programme qui imite la carte sur l'ordinateur. Grâce à lui, les programmes pour la carte s'exécutent sans elle."
 
 #: src/glossario.md
 msgid "**endereço**"
-msgstr ""
+msgstr "**adresse**"
 
 #: src/glossario.md
 msgid "O número que diz em que lugar da memória está um valor."
-msgstr ""
+msgstr "Le nombre qui dit à quel endroit de la mémoire se trouve une valeur."
 
 #: src/glossario.md
 msgid "[Capítulo 4](ch04-conceitos-comuns.md) e [Capítulo 6](ch06-dono-unico.md)"
-msgstr ""
+msgstr "[Chapitre 4](ch04-conceitos-comuns.md) et [Chapitre 6](ch06-dono-unico.md)"
 
 #: src/glossario.md
 msgid "**escalonador**"
-msgstr ""
+msgstr "**planificateur**"
 
 #: src/glossario.md
 msgid "A parte que decide qual tarefa roda em cada momento. Num microcontrolador, é um pedaço pequeno da biblioteca."
-msgstr ""
+msgstr "La partie qui décide quelle tâche s'exécute à chaque instant. Sur un microcontrôleur, c'est un petit morceau de la bibliothèque."
 
 #: src/glossario.md
 msgid "**hash**"
-msgstr ""
+msgstr "**hash**"
 
 #: src/glossario.md
 msgid "Um resumo de tamanho fixo calculado a partir do conteúdo de um arquivo. Se o conteúdo muda, o resumo também muda."
-msgstr ""
+msgstr "Un résumé de taille fixe calculé à partir du contenu d'un fichier. Si le contenu change, le résumé change aussi."
 
 #: src/glossario.md
 msgid "**hexadecimal**"
-msgstr ""
+msgstr "**hexadécimal**"
 
 #: src/glossario.md
 msgid "A escrita dos números em base 16, com os algarismos de `0` a `9` e as letras de `a` a `f`. Dois algarismos bastam para um byte."
-msgstr ""
+msgstr "L'écriture des nombres en base 16, avec les chiffres de `0` à `9` et les lettres de `a` à `f`. Deux chiffres suffisent pour un octet."
 
 #: src/glossario.md
 msgid "**JSON**"
-msgstr ""
+msgstr "**JSON**"
 
 #: src/glossario.md
 msgid "Um formato de texto para trocar dados entre programas, com nomes e valores entre chaves."
-msgstr ""
+msgstr "Un format de texte pour échanger des données entre programmes, avec des noms et des valeurs entre accolades."
 
 #: src/glossario.md
 msgid "[Capítulo 24](ch24-pools.md) e [Capítulo 27](ch27-counter-server.md)"
-msgstr ""
+msgstr "[Chapitre 24](ch24-pools.md) et [Chapitre 27](ch27-counter-server.md)"
 
 #: src/glossario.md
 msgid "**memória**"
-msgstr ""
+msgstr "**mémoire**"
 
 #: src/glossario.md
 msgid "O lugar em que os valores ficam enquanto o programa roda. Ela é medida em bytes, e cada byte tem um endereço."
-msgstr ""
+msgstr "L'endroit où les valeurs restent pendant que le programme s'exécute. Elle se mesure en octets, et chaque octet a une adresse."
 
 #: src/glossario.md
 msgid "**núcleo**"
-msgstr ""
+msgstr "**cœur**"
 
 #: src/glossario.md
 msgid "Cada uma das partes de um processador que executam instruções ao mesmo tempo que as outras."
-msgstr ""
+msgstr "Chacune des parties d'un processeur qui exécutent des instructions en même temps que les autres."
 
 #: src/glossario.md
 msgid "**ponteiro**"
-msgstr ""
+msgstr "**pointeur**"
 
 #: src/glossario.md
 msgid "Um valor que guarda um endereço de memória. É a forma de um programa em C chegar a um dado que está em outro lugar."
-msgstr ""
+msgstr "Une valeur qui contient une adresse mémoire. C'est ainsi qu'un programme en C atteint une donnée qui se trouve ailleurs."
 
 #: src/glossario.md
 msgid "**processador**"
-msgstr ""
+msgstr "**processeur**"
 
 #: src/glossario.md
 msgid "A parte do computador ou do chip que executa as instruções de um programa."
-msgstr ""
+msgstr "La partie de l'ordinateur ou de la puce qui exécute les instructions d'un programme."
 
 #: src/glossario.md
 msgid "**servidor**"
-msgstr ""
+msgstr "**serveur**"
 
 #: src/glossario.md
 msgid "Um programa que fica à espera de pedidos e responde a cada um."
-msgstr ""
+msgstr "Un programme qui attend des demandes et répond à chacune."
 
 #: src/glossario.md
 msgid "[Capítulo 26](ch26-concorrencia.md) e [Capítulo 27](ch27-counter-server.md)"
-msgstr ""
+msgstr "[Chapitre 26](ch26-concorrencia.md) et [Chapitre 27](ch27-counter-server.md)"
 
 #: src/glossario.md
 msgid "**sistema operacional**"
-msgstr ""
+msgstr "**système d'exploitation**"
 
 #: src/glossario.md
 msgid "O programa que administra o computador, como o Linux, o macOS e o Windows. Ele cuida do teclado, da tela, dos arquivos e dos outros programas. Um microcontrolador não tem um."
-msgstr ""
+msgstr "Le programme qui gère l'ordinateur, comme Linux, macOS et Windows. Il s'occupe du clavier, de l'écran, des fichiers et des autres programmes. Un microcontrôleur n'en a pas."
 
 #: src/glossario.md
 msgid "**terminal**"
-msgstr ""
+msgstr "**terminal**"
 
 #: src/glossario.md
 msgid "A tela de texto em que você digita comandos e lê as respostas."
-msgstr ""
+msgstr "L'écran de texte dans lequel vous tapez des commandes et lisez les réponses."
 
 #: src/glossario.md
 msgid "**thread**"
-msgstr ""
+msgstr "**thread**"
 
 #: src/glossario.md
 msgid "A linha de execução que o sistema operacional oferece a um programa. Num computador, as tarefas de Grizzly são distribuídas entre threads."
-msgstr ""
+msgstr "Le fil d'exécution que le système d'exploitation offre à un programme. Sur un ordinateur, les tâches de Grizzly sont réparties entre des threads."
 
 #: src/glossario.md
 msgid "**UTF-8**"
-msgstr ""
+msgstr "**UTF-8**"
 
 #: src/glossario.md
 msgid "A forma de guardar texto em bytes que Grizzly usa. Uma letra sem acento ocupa um byte, e uma letra com acento, dois."
-msgstr ""
+msgstr "La façon de garder du texte en octets que Grizzly utilise. Une lettre sans accent occupe un octet, et une lettre avec accent, deux."
 
 #: src/glossario.md
 msgid "[Capítulo 2](ch02-primeiros-passos.md) e [Capítulo 21](ch21-hex-dump.md)"
-msgstr ""
+msgstr "[Chapitre 2](ch02-primeiros-passos.md) et [Chapitre 21](ch21-hex-dump.md)"
+
+#: src/ch01-hello-world.md
+msgid "**Onde estamos** · [Parte I: O começo](parte-1.md) · Capítulo 1 de 35 · prática"
+msgstr "**Où nous en sommes** · [Partie I : Le début](parte-1.md) · Chapitre 1 sur 35 · pratique"
+
+#: src/ch01-hello-world.md
+msgid "**O projeto até aqui.** O projeto do livro ainda não começou. Esta parte prepara as ferramentas, com dois programas soltos. O projeto começa no [Capítulo 5](ch05-palavras.md)."
+msgstr "**Le projet jusqu'ici.** Le projet du livre n'a pas encore commencé. Cette partie prépare les outils, avec deux programmes isolés. Le projet commence au [Chapitre 5](ch05-palavras.md)."
+
+#: src/ch01-hello-world.md
+msgid "**Neste capítulo.** Você instala Grizzly, escreve o `hello-world`, um programa de quatro linhas, e o vê rodar. Ele é um programa solto, e fica para trás quando o capítulo termina."
+msgstr "**Dans ce chapitre.** Vous installez Grizzly, écrivez `hello-world`, un programme de quatre lignes, et le voyez s'exécuter. C'est un programme isolé, qui reste derrière à la fin du chapitre."
+
+#: src/ch01-hello-world.md
+msgid "**Depois.** O [Capítulo 2](ch02-primeiros-passos.md) explica cada linha do programa e o que a instalação pôs no computador."
+msgstr "**Ensuite.** Le [Chapitre 2](ch02-primeiros-passos.md) explique chaque ligne du programme et ce que l'installation a mis sur l'ordinateur."
+
+#: src/ch01-hello-world.md
+msgid "**Termos.** _Compilar_ é traduzir o texto do programa para um arquivo que o computador sabe executar, e esse arquivo é o _executável_. O _terminal_ é a tela de texto em que você digita comandos. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte I](parte-1.md)."
+msgstr "**Termes.** _Compiler_, c'est traduire le texte du programme en un fichier que l'ordinateur sait exécuter, et ce fichier est l'_exécutable_. Le _terminal_ est l'écran de texte dans lequel vous tapez des commandes. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie I](parte-1.md)."
+
+#: src/ch02-primeiros-passos.md
+msgid "**Onde estamos** · [Parte I: O começo](parte-1.md) · Capítulo 2 de 35 · conceito"
+msgstr "**Où nous en sommes** · [Partie I : Le début](parte-1.md) · Chapitre 2 sur 35 · concept"
+
+#: src/ch02-primeiros-passos.md
+msgid "**Explica a prática.** No [Capítulo 1](ch01-hello-world.md) você instalou Grizzly e rodou o `hello-world`, sem parar para entender cada parte."
+msgstr "**Il explique la pratique.** Au [Chapitre 1](ch01-hello-world.md), vous avez installé Grizzly et exécuté `hello-world`, sans vous arrêter pour comprendre chaque partie."
+
+#: src/ch02-primeiros-passos.md
+msgid "**Você precisa de:** nada além do [Capítulo 1](ch01-hello-world.md)."
+msgstr "**Il vous faut :** rien d'autre que le [Chapitre 1](ch01-hello-world.md)."
+
+#: src/ch02-primeiros-passos.md
+msgid "**Neste capítulo.** O que a instalação pôs no computador, cada linha do programa, o caminho do texto ao executável e o comando `grizzly`."
+msgstr "**Dans ce chapitre.** Ce que l'installation a mis sur l'ordinateur, chaque ligne du programme, le chemin du texte à l'exécutable et la commande `grizzly`."
+
+#: src/ch02-primeiros-passos.md
+msgid "**Depois.** O [Capítulo 3](ch03-hailstone.md) escreve um programa que faz contas, e o [Capítulo 14](ch14-modulos.md) volta aos módulos e apresenta os pacotes."
+msgstr "**Ensuite.** Le [Chapitre 3](ch03-hailstone.md) écrit un programme qui fait des calculs, et le [Chapitre 14](ch14-modulos.md) revient aux modules et présente les paquets."
+
+#: src/ch02-primeiros-passos.md
+msgid "**Termos.** Um _microcontrolador_ é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. O _UTF-8_ é a forma de guardar texto em bytes que Grizzly usa. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte I](parte-1.md)."
+msgstr "**Termes.** Un _microcontrôleur_ est un ordinateur entier dans une seule puce, sans écran, sans clavier et sans système d'exploitation. L'_UTF-8_ est la façon de garder du texte en octets que Grizzly utilise. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie I](parte-1.md)."
+
+#: src/ch03-hailstone.md
+msgid "**Onde estamos** · [Parte I: O começo](parte-1.md) · Capítulo 3 de 35 · prática"
+msgstr "**Où nous en sommes** · [Partie I : Le début](parte-1.md) · Chapitre 3 sur 35 · pratique"
+
+#: src/ch03-hailstone.md
+msgid "**O projeto até aqui.** O projeto do livro ainda não começou. Você já sabe escrever, compilar e rodar um programa ([Capítulo 1](ch01-hello-world.md))."
+msgstr "**Le projet jusqu'ici.** Le projet du livre n'a pas encore commencé. Vous savez déjà écrire, compiler et exécuter un programme ([Chapitre 1](ch01-hello-world.md))."
+
+#: src/ch03-hailstone.md
+msgid "**Neste capítulo.** Você escreve o `hailstone`, que recebe um número e calcula uma sequência. Nele aparece o primeiro trap. É um programa solto, e fica para trás quando o capítulo termina."
+msgstr "**Dans ce chapitre.** Vous écrivez `hailstone`, qui reçoit un nombre et calcule une suite. Le premier trap y apparaît. C'est un programme isolé, qui reste derrière à la fin du chapitre."
+
+#: src/ch03-hailstone.md
+msgid "**Depois.** O [Capítulo 4](ch04-conceitos-comuns.md) explica as variáveis, os tipos, as contas e os laços que aparecem aqui. O projeto começa no [Capítulo 5](ch05-palavras.md)."
+msgstr "**Ensuite.** Le [Chapitre 4](ch04-conceitos-comuns.md) explique les variables, les types, les calculs et les boucles qui apparaissent ici. Le projet commence au [Chapitre 5](ch05-palavras.md)."
+
+#: src/ch03-hailstone.md
+msgid "**Termos.** Um _trap_ é a parada do programa no ponto em que ele detectou um defeito. Um _bit_ vale 0 ou 1, e é a unidade em que se mede o tamanho de um número. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte I](parte-1.md)."
+msgstr "**Termes.** Un _trap_ est l'arrêt du programme à l'endroit où il a détecté un défaut. Un _bit_ vaut 0 ou 1, et c'est l'unité dans laquelle on mesure la taille d'un nombre. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie I](parte-1.md)."
+
+#: src/ch04-conceitos-comuns.md
+msgid "**Onde estamos** · [Parte I: O começo](parte-1.md) · Capítulo 4 de 35 · conceito"
+msgstr "**Où nous en sommes** · [Partie I : Le début](parte-1.md) · Chapitre 4 sur 35 · concept"
+
+#: src/ch04-conceitos-comuns.md
+msgid "**Explica a prática.** No [Capítulo 3](ch03-hailstone.md) você escreveu o `hailstone` com variáveis, tipos, funções, decisões e repetições."
+msgstr "**Il explique la pratique.** Au [Chapitre 3](ch03-hailstone.md), vous avez écrit `hailstone` avec des variables, des types, des fonctions, des décisions et des répétitions."
+
+#: src/ch04-conceitos-comuns.md
+msgid "**Você precisa de:** o programa do [Capítulo 3](ch03-hailstone.md), e saber rodar um arquivo, como no [Capítulo 1](ch01-hello-world.md)."
+msgstr "**Il vous faut :** le programme du [Chapitre 3](ch03-hailstone.md), et savoir exécuter un fichier, comme au [Chapitre 1](ch01-hello-world.md)."
+
+#: src/ch04-conceitos-comuns.md
+msgid "**Neste capítulo.** As variáveis, os tipos, as contas, os arrays, as funções e as formas de decidir e de repetir. É um capítulo longo, para ler com calma e consultar depois."
+msgstr "**Dans ce chapitre.** Les variables, les types, les calculs, les tableaux, les fonctions et les façons de décider et de répéter. C'est un chapitre long, à lire calmement et à consulter ensuite."
+
+#: src/ch04-conceitos-comuns.md
+msgid "**Depois.** O [Capítulo 5](ch05-palavras.md) começa o projeto do livro e usa quase tudo o que está aqui. O [Capítulo 12](ch12-erros.md) explica os traps por inteiro."
+msgstr "**Ensuite.** Le [Chapitre 5](ch05-palavras.md) commence le projet du livre et utilise presque tout ce qui se trouve ici. Le [Chapitre 12](ch12-erros.md) explique les traps en entier."
+
+#: src/ch04-conceitos-comuns.md
+msgid "**Termos.** Um _microcontrolador_ é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Uma _placa_ de desenvolvimento é um chip pequeno já montado com a entrada do cabo, pronto para ser programado. Um _registrador_ é um endereço fixo por onde o programa dá ordens ao chip. Uma _interrupção_ é o aviso com que o chip para o programa, chama uma função dele e depois devolve o controle. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte I](parte-1.md)."
+msgstr "**Termes.** Un _microcontrôleur_ est un ordinateur entier dans une seule puce, sans écran, sans clavier et sans système d'exploitation. Une _carte_ de développement est une petite puce déjà montée avec la prise de son câble, prête à être programmée. Un _registre_ est une adresse fixe par laquelle le programme donne des ordres à la puce. Une _interruption_ est le signal par lequel la puce arrête le programme, appelle une de ses fonctions, puis lui rend la main. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie I](parte-1.md)."
+
+#: src/ch05-palavras.md
+msgid "**Onde estamos** · [Parte II: Memória e tipos](parte-2.md) · Capítulo 5 de 35 · prática"
+msgstr "**Où nous en sommes** · [Partie II : Mémoire et types](parte-2.md) · Chapitre 5 sur 35 · pratique"
+
+#: src/ch05-palavras.md
+msgid "**O projeto até aqui.** Até aqui os programas eram soltos. O projeto começa agora: um aparelho de medida que obedece a comandos de texto."
+msgstr "**Le projet jusqu'ici.** Jusqu'ici, les programmes étaient isolés. Le projet commence maintenant : un appareil de mesure qui obéit à des commandes de texte."
+
+#: src/ch05-palavras.md
+msgid "**Neste capítulo.** Você escreve o `probe.grz`, que lê uma linha digitada e separa as palavras do comando. Ele ainda não obedece a nenhum. O programa é um estudo: o código dele não segue para os outros capítulos."
+msgstr "**Dans ce chapitre.** Vous écrivez `probe.grz`, qui lit une ligne tapée et sépare les mots de la commande. Il n'obéit encore à aucune. Le programme est une étude : son code ne passe pas aux autres chapitres."
+
+#: src/ch05-palavras.md
+msgid "**Depois.** O [Capítulo 6](ch06-dono-unico.md) explica de quem é a memória em que o texto está. No [Capítulo 9](ch09-command-parser.md) o aparelho passa a entender comandos."
+msgstr "**Ensuite.** Le [Chapitre 6](ch06-dono-unico.md) explique à qui appartient la mémoire où se trouve le texte. Au [Chapitre 9](ch09-command-parser.md), l'appareil se met à comprendre des commandes."
+
+#: src/ch05-palavras.md
+msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. A _placa_ é a placa de desenvolvimento em que ele vai rodar. Um _pino_ é um contato de metal da placa, onde se liga um fio do circuito. O _condutor_ é o programa `ranger`, que manda comandos ao aparelho a pedido de um _modelo de linguagem_, um programa que lê um texto e escreve a continuação dele. O _protocolo_ é a biblioteca `wire`, com o código que o aparelho e o condutor têm em comum. Um _agente de IA_ é um modelo de linguagem que decide os passos, junto com o programa que os executa. Uma _bancada_ é a mesa em que se monta e se testa um circuito. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte II](parte-2.md)."
+msgstr "**Termes.** L'_appareil_ est l'appareil de mesure que le livre construit, le programme `probe` : il reçoit des commandes de texte et répond. La _carte_ est la carte de développement sur laquelle il s'exécutera. Une _broche_ est un contact de métal de la carte, où l'on branche un fil du circuit. Le _conducteur_ est le programme `ranger`, qui envoie des commandes à l'appareil à la demande d'un _modèle de langage_, un programme qui lit un texte et en écrit la suite. Le _protocole_ est la bibliothèque `wire`, avec le code que l'appareil et le conducteur ont en commun. Un _agent d'IA_ est un modèle de langage qui décide des étapes, avec le programme qui les exécute. Un _banc_ est la table sur laquelle on monte et teste un circuit. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie II](parte-2.md)."
+
+#: src/ch06-dono-unico.md
+msgid "**Onde estamos** · [Parte II: Memória e tipos](parte-2.md) · Capítulo 6 de 35 · conceito"
+msgstr "**Où nous en sommes** · [Partie II : Mémoire et types](parte-2.md) · Chapitre 6 sur 35 · concept"
+
+#: src/ch06-dono-unico.md
+msgid "**Explica a prática.** No [Capítulo 5](ch05-palavras.md) o compilador recusou um programa em que a variável `last` apontava para um texto que ia ser reescrito."
+msgstr "**Il explique la pratique.** Au [Chapitre 5](ch05-palavras.md), le compilateur a refusé un programme où la variable `last` pointait vers un texte qui allait être réécrit."
+
+#: src/ch06-dono-unico.md
+msgid "**Você precisa de:** as variáveis, os arrays e as funções do [Capítulo 4](ch04-conceitos-comuns.md)."
+msgstr "**Il vous faut :** les variables, les tableaux et les fonctions du [Chapitre 4](ch04-conceitos-comuns.md)."
+
+#: src/ch06-dono-unico.md
+msgid "**Neste capítulo.** O dono único, a cópia e o move, os empréstimos com `ref` e `const ref`, os slices e as referências. É o capítulo mais importante do livro, e tudo o que vem depois se apoia nele."
+msgstr "**Dans ce chapitre.** Le propriétaire unique, la copie et le déplacement, les emprunts avec `ref` et `const ref`, les slices et les références. C'est le chapitre le plus important du livre, et tout ce qui vient après s'appuie sur lui."
+
+#: src/ch06-dono-unico.md
+msgid "**Depois.** O [Capítulo 7](ch07-ring-buffer.md) usa `ref` e `const ref` para trabalhar com uma struct, e o [Capítulo 25](ch25-sensor-pipeline.md) mostra as mesmas regras entre tarefas."
+msgstr "**Ensuite.** Le [Chapitre 7](ch07-ring-buffer.md) utilise `ref` et `const ref` pour travailler avec une struct, et le [Chapitre 25](ch25-sensor-pipeline.md) montre les mêmes règles entre des tâches."
+
+#: src/ch06-dono-unico.md
+msgid "**Termos.** Um _microcontrolador_ é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Uma _fila circular_ guarda um número fixo de valores e os devolve na ordem em que chegaram. Um _generic_ é um tipo ou uma função escritos uma vez para muitos tipos. Um _ponteiro_ é um valor que guarda um endereço de memória. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte II](parte-2.md)."
+msgstr "**Termes.** Un _microcontrôleur_ est un ordinateur entier dans une seule puce, sans écran, sans clavier et sans système d'exploitation. Une _file circulaire_ garde un nombre fixe de valeurs et les rend dans l'ordre où elles sont arrivées. Un _générique_ est un type ou une fonction écrits une seule fois pour beaucoup de types. Un _pointeur_ est une valeur qui contient une adresse mémoire. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie II](parte-2.md)."
+
+#: src/ch07-ring-buffer.md
+msgid "**Onde estamos** · [Parte II: Memória e tipos](parte-2.md) · Capítulo 7 de 35 · prática"
+msgstr "**Où nous en sommes** · [Partie II : Mémoire et types](parte-2.md) · Chapitre 7 sur 35 · pratique"
+
+#: src/ch07-ring-buffer.md
+msgid "**O projeto até aqui.** O aparelho lê uma linha inteira e separa as palavras de um comando ([Capítulo 5](ch05-palavras.md)). Na placa os bytes vão chegar um a um, e ele ainda não tem onde guardá-los."
+msgstr "**Le projet jusqu'ici.** L'appareil lit une ligne entière et sépare les mots d'une commande ([Chapitre 5](ch05-palavras.md)). Sur la carte, les octets arriveront un par un, et il n'a pas encore d'endroit où les garder."
+
+#: src/ch07-ring-buffer.md
+msgid "**Neste capítulo.** Você escreve o `ring-buffer.grz`, a fila circular em que os bytes de um comando vão esperar."
+msgstr "**Dans ce chapitre.** Vous écrivez `ring-buffer.grz`, la file circulaire dans laquelle les octets d'une commande vont attendre."
+
+#: src/ch07-ring-buffer.md
+msgid "**Depois.** O [Capítulo 8](ch08-structs.md) explica as structs e os métodos que aparecem aqui. No [Capítulo 13](ch13-modulos-pratica.md) a fila entra na pasta do aparelho, e no [Capítulo 17](ch17-generic-queue.md) ela é o ponto de partida da fila do protocolo."
+msgstr "**Ensuite.** Le [Chapitre 8](ch08-structs.md) explique les structs et les méthodes qui apparaissent ici. Au [Chapitre 13](ch13-modulos-pratica.md), la file entre dans le dossier de l'appareil, et au [Chapitre 17](ch17-generic-queue.md) elle est le point de départ de la file du protocole."
+
+#: src/ch07-ring-buffer.md
+msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. A _placa_ é a placa de desenvolvimento em que ele vai rodar. Uma _porta serial_ é a ligação por onde a placa e o computador trocam um byte de cada vez. O _protocolo_ é a biblioteca com o código que os dois lados do projeto têm em comum. Uma _interrupção_ é o aviso com que o chip para o programa, chama uma função dele e depois devolve o controle. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte II](parte-2.md)."
+msgstr "**Termes.** L'_appareil_ est l'appareil de mesure que le livre construit, le programme `probe` : il reçoit des commandes de texte et répond. La _carte_ est la carte de développement sur laquelle il s'exécutera. Un _port série_ est la liaison par laquelle la carte et l'ordinateur échangent un octet à la fois. Le _protocole_ est la bibliothèque avec le code que les deux côtés du projet ont en commun. Une _interruption_ est le signal par lequel la puce arrête le programme, appelle une de ses fonctions, puis lui rend la main. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie II](parte-2.md)."
+
+#: src/ch08-structs.md
+msgid "**Onde estamos** · [Parte II: Memória e tipos](parte-2.md) · Capítulo 8 de 35 · conceito"
+msgstr "**Où nous en sommes** · [Partie II : Mémoire et types](parte-2.md) · Chapitre 8 sur 35 · concept"
+
+#: src/ch08-structs.md
+msgid "**Explica a prática.** No [Capítulo 7](ch07-ring-buffer.md) você juntou os dados de uma fila circular numa struct chamada `Ring` e escreveu os métodos dela."
+msgstr "**Il explique la pratique.** Au [Chapitre 7](ch07-ring-buffer.md), vous avez réuni les données d'une file circulaire dans une struct appelée `Ring` et écrit ses méthodes."
+
+#: src/ch08-structs.md
+msgid "**Você precisa de:** os tipos e as funções do [Capítulo 4](ch04-conceitos-comuns.md), e o dono, a cópia e os empréstimos do [Capítulo 6](ch06-dono-unico.md)."
+msgstr "**Il vous faut :** les types et les fonctions du [Chapitre 4](ch04-conceitos-comuns.md), et le propriétaire, la copie et les emprunts du [Chapitre 6](ch06-dono-unico.md)."
+
+#: src/ch08-structs.md
+msgid "**Neste capítulo.** Como se declara uma struct, como se cria um valor dela, o que acontece quando ela é copiada ou emprestada, os métodos e os argumentos com nome. Os exemplos não precisam dos arquivos do projeto."
+msgstr "**Dans ce chapitre.** Comment on déclare une struct, comment on en crée une valeur, ce qui se passe quand elle est copiée ou empruntée, les méthodes et les arguments nommés. Les exemples n'ont pas besoin des fichiers du projet."
+
+#: src/ch08-structs.md
+msgid "**Depois.** O [Capítulo 9](ch09-command-parser.md) usa structs e métodos para controlar a primeira função do aparelho, e o [Capítulo 14](ch14-modulos.md) mostra como esconder os campos de uma struct."
+msgstr "**Ensuite.** Le [Chapitre 9](ch09-command-parser.md) utilise des structs et des méthodes pour contrôler la première fonction de l'appareil, et le [Chapitre 14](ch14-modulos.md) montre comment cacher les champs d'une struct."
+
+#: src/ch08-structs.md
+msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. Um _microcontrolador_ é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Um _handle_ é o valor que dá acesso a algo guardado em outro lugar, como o [Capítulo 24](ch24-pools.md) explica. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte II](parte-2.md)."
+msgstr "**Termes.** L'_appareil_ est l'appareil de mesure que le livre construit, le programme `probe` : il reçoit des commandes de texte et répond. Un _microcontrôleur_ est un ordinateur entier dans une seule puce, sans écran, sans clavier et sans système d'exploitation. Un _handle_ est la valeur qui donne accès à quelque chose de gardé ailleurs, comme l'explique le [Chapitre 24](ch24-pools.md). Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie II](parte-2.md)."
+
+#: src/ch11-config-reader.md
+msgid "**Onde estamos** · [Parte II: Memória e tipos](parte-2.md) · Capítulo 11 de 35 · prática"
+msgstr "**Où nous en sommes** · [Partie II : Mémoire et types](parte-2.md) · Chapitre 11 sur 35 · pratique"
+
+#: src/ch11-config-reader.md
+msgid "**O projeto até aqui.** O aparelho entende cinco comandos ([Capítulo 9](ch09-command-parser.md)) e tem uma fila para os bytes ([Capítulo 7](ch07-ring-buffer.md)). O condutor, o programa que vai operá-lo, ainda não existe."
+msgstr "**Le projet jusqu'ici.** L'appareil comprend cinq commandes ([Chapitre 9](ch09-command-parser.md)) et a une file pour les octets ([Chapitre 7](ch07-ring-buffer.md)). Le conducteur, le programme qui va le piloter, n'existe pas encore."
+
+#: src/ch11-config-reader.md
+msgid "**Neste capítulo.** Você começa o lado do condutor, com o `config-reader.grz`, que lê a configuração da porta serial e diz o que há de errado em cada linha. O programa é um estudo: o código dele não segue para os outros capítulos."
+msgstr "**Dans ce chapitre.** Vous commencez le côté du conducteur, avec `config-reader.grz`, qui lit la configuration du port série et dit ce qui ne va pas dans chaque ligne. Le programme est une étude : son code ne passe pas aux autres chapitres."
+
+#: src/ch11-config-reader.md
+msgid "**Depois.** O [Capítulo 12](ch12-erros.md) explica os erros e os traps que aparecem aqui. O condutor é escrito no [Capítulo 27](ch27-counter-server.md)."
+msgstr "**Ensuite.** Le [Chapitre 12](ch12-erros.md) explique les erreurs et les traps qui apparaissent ici. Le conducteur est écrit au [Chapitre 27](ch27-counter-server.md)."
+
+#: src/ch11-config-reader.md
+msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O _condutor_ é o programa `ranger`, que manda comandos ao aparelho a pedido de um _modelo de linguagem_, um programa que lê um texto e escreve a continuação dele. A _placa_ é a placa de desenvolvimento em que o aparelho vai rodar. Uma _porta serial_ é a ligação por onde a placa e o computador trocam um byte de cada vez. Uma _falha esperada_ é causada pelo mundo de fora, como um texto digitado errado. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte II](parte-2.md)."
+msgstr "**Termes.** L'_appareil_ est l'appareil de mesure que le livre construit, le programme `probe` : il reçoit des commandes de texte et répond. Le _conducteur_ est le programme `ranger`, qui envoie des commandes à l'appareil à la demande d'un _modèle de langage_, un programme qui lit un texte et en écrit la suite. La _carte_ est la carte de développement sur laquelle l'appareil s'exécutera. Un _port série_ est la liaison par laquelle la carte et l'ordinateur échangent un octet à la fois. Un _échec attendu_ est causé par le monde extérieur, comme un texte mal tapé. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie II](parte-2.md)."
+
+#: src/ch12-erros.md
+msgid "**Onde estamos** · [Parte II: Memória e tipos](parte-2.md) · Capítulo 12 de 35 · conceito"
+msgstr "**Où nous en sommes** · [Partie II : Mémoire et types](parte-2.md) · Chapitre 12 sur 35 · concept"
+
+#: src/ch12-erros.md
+msgid "**Explica a prática.** No [Capítulo 11](ch11-config-reader.md) um número digitado errado virou um erro devolvido, e uma conta que não coube virou um trap."
+msgstr "**Il explique la pratique.** Au [Chapitre 11](ch11-config-reader.md), un nombre mal tapé est devenu une erreur renvoyée, et un calcul qui ne tenait pas dans son type est devenu un trap."
+
+#: src/ch12-erros.md
+msgid "**Você precisa de:** os enums, o `switch` e os opcionais do [Capítulo 10](ch10-enums.md)."
+msgstr "**Il vous faut :** les enums, le `switch` et les optionnels du [Chapitre 10](ch10-enums.md)."
+
+#: src/ch12-erros.md
+msgid "**Neste capítulo.** Quando devolver um erro e quando parar num trap, o `try`, o `defer`, os contratos e a lista dos lugares em que um programa ainda pode parar."
+msgstr "**Dans ce chapitre.** Quand renvoyer une erreur et quand s'arrêter dans un trap, `try`, `defer`, les contrats et la liste des endroits où un programme peut encore s'arrêter."
+
+#: src/ch12-erros.md
+msgid "**Depois.** O [Capítulo 13](ch13-modulos-pratica.md) volta ao aparelho e o divide em módulos. O [Capítulo 26](ch26-concorrencia.md) mostra o que acontece com um trap numa tarefa."
+msgstr "**Ensuite.** Le [Chapitre 13](ch13-modulos-pratica.md) revient à l'appareil et le divise en modules. Le [Chapitre 26](ch26-concorrencia.md) montre ce qui arrive à un trap dans une tâche."
+
+#: src/ch12-erros.md
+msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. Um _microcontrolador_ é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Um _pool_ é um conjunto de valores do mesmo tipo em que cada um tem um lugar que não muda, e um _handle_ é o que o pool entrega para chegar a um deles. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte II](parte-2.md)."
+msgstr "**Termes.** L'_appareil_ est l'appareil de mesure que le livre construit, le programme `probe` : il reçoit des commandes de texte et répond. Un _microcontrôleur_ est un ordinateur entier dans une seule puce, sans écran, sans clavier et sans système d'exploitation. Un _pool_ est un ensemble de valeurs du même type où chacune a une place qui ne change pas, et un _handle_ est ce que le pool donne pour atteindre l'une d'elles. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie II](parte-2.md)."
+
+#: src/ch13-modulos-pratica.md
+msgid "**Onde estamos** · [Parte III: Programas maiores](parte-3.md) · Capítulo 13 de 35 · prática"
+msgstr "**Où nous en sommes** · [Partie III : Des programmes plus grands](parte-3.md) · Chapitre 13 sur 35 · pratique"
+
+#: src/ch13-modulos-pratica.md
+msgid "**O projeto até aqui.** O aparelho está em arquivos soltos: a fila dos bytes ([Capítulo 7](ch07-ring-buffer.md)) e os cinco comandos da saída de sinal ([Capítulo 9](ch09-command-parser.md))."
+msgstr "**Le projet jusqu'ici.** L'appareil est dans des fichiers séparés : la file des octets ([Chapitre 7](ch07-ring-buffer.md)) et les cinq commandes de la sortie de signal ([Chapitre 9](ch09-command-parser.md))."
+
+#: src/ch13-modulos-pratica.md
+msgid "**Neste capítulo.** Você reúne os dois na pasta `probe` e divide o `command-parser.grz` em módulos, um para cada assunto. O programa faz o mesmo que antes. A pasta é um estudo: no [Capítulo 27](ch27-counter-server.md) o aparelho é escrito de novo, também em módulos."
+msgstr "**Dans ce chapitre.** Vous réunissez les deux dans le dossier `probe` et divisez `command-parser.grz` en modules, un par sujet. Le programme fait la même chose qu'avant. Le dossier est une étude : au [Chapitre 27](ch27-counter-server.md), l'appareil est réécrit, en modules lui aussi."
+
+#: src/ch13-modulos-pratica.md
+msgid "**Depois.** O [Capítulo 14](ch14-modulos.md) explica os módulos e os pacotes. No [Capítulo 17](ch17-generic-queue.md) a fila é escrita de novo, para qualquer tipo, e começa o protocolo."
+msgstr "**Ensuite.** Le [Chapitre 14](ch14-modulos.md) explique les modules et les paquets. Au [Chapitre 17](ch17-generic-queue.md), la file est réécrite, pour n'importe quel type, et le protocole commence."
+
+#: src/ch13-modulos-pratica.md
+msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. A _saída de sinal_ é um pino que pulsa numa proporção que você escolhe, de 0 a 100%. Um _pino_ é um contato de metal da placa, onde se liga um fio do circuito. A _placa_ é a placa de desenvolvimento em que ele vai rodar. O _condutor_ é o programa `ranger`, que manda comandos ao aparelho a pedido de um _modelo de linguagem_, um programa que lê um texto e escreve a continuação dele. O _protocolo_ é a biblioteca `wire`, com o código que o aparelho e o condutor têm em comum. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte III](parte-3.md)."
+msgstr "**Termes.** L'_appareil_ est l'appareil de mesure que le livre construit, le programme `probe` : il reçoit des commandes de texte et répond. La _sortie de signal_ est une broche qui émet des impulsions dans une proportion que vous choisissez, de 0 à 100 %. Une _broche_ est un contact de métal de la carte, où l'on branche un fil du circuit. La _carte_ est la carte de développement sur laquelle il s'exécutera. Le _conducteur_ est le programme `ranger`, qui envoie des commandes à l'appareil à la demande d'un _modèle de langage_, un programme qui lit un texte et en écrit la suite. Le _protocole_ est la bibliothèque `wire`, avec le code que l'appareil et le conducteur ont en commun. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie III](parte-3.md)."
+
+#: src/ch14-modulos.md
+msgid "**Onde estamos** · [Parte III: Programas maiores](parte-3.md) · Capítulo 14 de 35 · conceito"
+msgstr "**Où nous en sommes** · [Partie III : Des programmes plus grands](parte-3.md) · Chapitre 14 sur 35 · concept"
+
+#: src/ch14-modulos.md
+msgid "**Explica a prática.** No [Capítulo 13](ch13-modulos-pratica.md) você dividiu o aparelho em módulos, e a palavra `pub` separou o que cada um oferece do que ele guarda."
+msgstr "**Il explique la pratique.** Au [Chapitre 13](ch13-modulos-pratica.md), vous avez divisé l'appareil en modules, et le mot `pub` a séparé ce que chacun offre de ce qu'il garde pour lui."
+
+#: src/ch14-modulos.md
+msgid "**Você precisa de:** as structs e os métodos do [Capítulo 8](ch08-structs.md)."
+msgstr "**Il vous faut :** les structs et les méthodes du [Chapitre 8](ch08-structs.md)."
+
+#: src/ch14-modulos.md
+msgid "**Neste capítulo.** Como um `import` encontra o que procura, o que pode ser público, como esconder o interior de um tipo, e como um pacote usa outro."
+msgstr "**Dans ce chapitre.** Comment un `import` trouve ce qu'il cherche, ce qui peut être public, comment cacher l'intérieur d'un type, et comment un paquet en utilise un autre."
+
+#: src/ch14-modulos.md
+msgid "**Depois.** O [Capítulo 15](ch15-registry.md) escreve o registro de ferramentas do condutor, e o [Capítulo 33](ch33-biblioteca.md) publica uma biblioteca."
+msgstr "**Ensuite.** Le [Chapitre 15](ch15-registry.md) écrit le registre des outils du conducteur, et le [Chapitre 33](ch33-biblioteca.md) publie une bibliothèque."
+
+#: src/ch14-modulos.md
+msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O _condutor_ é o programa `ranger`, que manda comandos ao aparelho a pedido de um _modelo de linguagem_, um programa que lê um texto e escreve a continuação dele. Um _microcontrolador_ é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte III](parte-3.md)."
+msgstr "**Termes.** L'_appareil_ est l'appareil de mesure que le livre construit, le programme `probe` : il reçoit des commandes de texte et répond. Le _conducteur_ est le programme `ranger`, qui envoie des commandes à l'appareil à la demande d'un _modèle de langage_, un programme qui lit un texte et en écrit la suite. Un _microcontrôleur_ est un ordinateur entier dans une seule puce, sans écran, sans clavier et sans système d'exploitation. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie III](parte-3.md)."
+
+#: src/ch15-registry.md
+msgid "**Onde estamos** · [Parte III: Programas maiores](parte-3.md) · Capítulo 15 de 35 · prática"
+msgstr "**Où nous en sommes** · [Partie III : Des programmes plus grands](parte-3.md) · Chapitre 15 sur 35 · pratique"
+
+#: src/ch15-registry.md
+msgid "**O projeto até aqui.** O aparelho atende a cinco comandos, e está dividido em módulos ([Capítulo 13](ch13-modulos-pratica.md)). Do condutor só existe um estudo, o leitor de configuração ([Capítulo 11](ch11-config-reader.md))."
+msgstr "**Le projet jusqu'ici.** L'appareil répond à cinq commandes, et il est divisé en modules ([Chapitre 13](ch13-modulos-pratica.md)). Du conducteur, il n'existe qu'une étude, le lecteur de configuration ([Chapitre 11](ch11-config-reader.md))."
+
+#: src/ch15-registry.md
+msgid "**Neste capítulo.** Você escreve o `registry.grz`, o registro das ferramentas que o modelo de linguagem pode pedir ao condutor, com o limite de chamadas de cada uma. O programa também é um estudo: o código dele não segue para os outros capítulos."
+msgstr "**Dans ce chapitre.** Vous écrivez `registry.grz`, le registre des outils que le modèle de langage peut demander au conducteur, avec la limite d'appels de chacun. Le programme est lui aussi une étude : son code ne passe pas aux autres chapitres."
+
+#: src/ch15-registry.md
+msgid "**Depois.** O [Capítulo 16](ch16-colecoes.md) explica as listas, os textos e a arena que aparecem aqui. O condutor é escrito no [Capítulo 27](ch27-counter-server.md), com as ferramentas dele."
+msgstr "**Ensuite.** Le [Chapitre 16](ch16-colecoes.md) explique les listes, les textes et l'arène qui apparaissent ici. Le conducteur est écrit au [Chapitre 27](ch27-counter-server.md), avec ses outils."
+
+#: src/ch15-registry.md
+msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O _condutor_ é o programa `ranger`, que manda comandos ao aparelho a pedido de um _modelo de linguagem_, um programa que lê um texto e escreve a continuação dele. Um _pino_ é um contato de metal da placa, onde se liga um fio do circuito. A _placa_ é a placa de desenvolvimento em que o aparelho vai rodar. Um _microcontrolador_ é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Um _alocador_ é um valor que entrega memória a quem pede, e a _arena_ é o mais simples deles. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte III](parte-3.md)."
+msgstr "**Termes.** L'_appareil_ est l'appareil de mesure que le livre construit, le programme `probe` : il reçoit des commandes de texte et répond. Le _conducteur_ est le programme `ranger`, qui envoie des commandes à l'appareil à la demande d'un _modèle de langage_, un programme qui lit un texte et en écrit la suite. Une _broche_ est un contact de métal de la carte, où l'on branche un fil du circuit. La _carte_ est la carte de développement sur laquelle l'appareil s'exécutera. Un _microcontrôleur_ est un ordinateur entier dans une seule puce, sans écran, sans clavier et sans système d'exploitation. Un _allocateur_ est une valeur qui donne de la mémoire à qui en demande, et l'_arène_ est le plus simple d'entre eux. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie III](parte-3.md)."
+
+#: src/ch16-colecoes.md
+msgid "**Onde estamos** · [Parte III: Programas maiores](parte-3.md) · Capítulo 16 de 35 · conceito"
+msgstr "**Où nous en sommes** · [Partie III : Des programmes plus grands](parte-3.md) · Chapitre 16 sur 35 · concept"
+
+#: src/ch16-colecoes.md
+msgid "**Explica a prática.** No [Capítulo 15](ch15-registry.md) você guardou o registro de ferramentas numa `List`, e o nome de cada uma num `Text`."
+msgstr "**Il explique la pratique.** Au [Chapitre 15](ch15-registry.md), vous avez gardé le registre des outils dans une `List`, et le nom de chacun dans un `Text`."
+
+#: src/ch16-colecoes.md
+msgid "**Você precisa de:** as referências do [Capítulo 6](ch06-dono-unico.md) e os erros do [Capítulo 12](ch12-erros.md)."
+msgstr "**Il vous faut :** les références du [Chapitre 6](ch06-dono-unico.md) et les erreurs du [Chapitre 12](ch12-erros.md)."
+
+#: src/ch16-colecoes.md
+msgid "**Neste capítulo.** As coleções `List`, `Text` e `Map`, a capacidade fixa, os alocadores e a arena, e como escolher entre eles."
+msgstr "**Dans ce chapitre.** Les collections `List`, `Text` et `Map`, la capacité fixe, les allocateurs et l'arène, et comment choisir entre eux."
+
+#: src/ch16-colecoes.md
+msgid "**Depois.** O [Capítulo 17](ch17-generic-queue.md) escreve uma coleção nova, a fila do protocolo, e o [Capítulo 24](ch24-pools.md) apresenta os pools, para valores que apontam uns para os outros."
+msgstr "**Ensuite.** Le [Chapitre 17](ch17-generic-queue.md) écrit une nouvelle collection, la file du protocole, et le [Chapitre 24](ch24-pools.md) présente les pools, pour des valeurs qui pointent les unes vers les autres."
+
+#: src/ch16-colecoes.md
+msgid "**Termos.** O _protocolo_ é a biblioteca `wire`, com o código que o aparelho e o condutor têm em comum. O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O _condutor_ é o programa `ranger`, que manda comandos ao aparelho a pedido de um _modelo de linguagem_, um programa que lê um texto e escreve a continuação dele. A _placa_ é a placa de desenvolvimento em que o aparelho vai rodar. Um _microcontrolador_ é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Um _pool_ é um conjunto de valores do mesmo tipo em que cada um tem um lugar que não muda. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte III](parte-3.md)."
+msgstr "**Termes.** Le _protocole_ est la bibliothèque `wire`, avec le code que l'appareil et le conducteur ont en commun. L'_appareil_ est l'appareil de mesure que le livre construit, le programme `probe` : il reçoit des commandes de texte et répond. Le _conducteur_ est le programme `ranger`, qui envoie des commandes à l'appareil à la demande d'un _modèle de langage_, un programme qui lit un texte et en écrit la suite. La _carte_ est la carte de développement sur laquelle l'appareil s'exécutera. Un _microcontrôleur_ est un ordinateur entier dans une seule puce, sans écran, sans clavier et sans système d'exploitation. Un _pool_ est un ensemble de valeurs du même type où chacune a une place qui ne change pas. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie III](parte-3.md)."
+
+#: src/ch17-generic-queue.md
+msgid "**Onde estamos** · [Parte III: Programas maiores](parte-3.md) · Capítulo 17 de 35 · prática"
+msgstr "**Où nous en sommes** · [Partie III : Des programmes plus grands](parte-3.md) · Chapitre 17 sur 35 · pratique"
+
+#: src/ch17-generic-queue.md
+msgid "**O projeto até aqui.** O aparelho entende comandos no computador e está dividido em módulos ([Capítulo 13](ch13-modulos-pratica.md)). A fila dele guarda só bytes, e exatamente oito ([Capítulo 7](ch07-ring-buffer.md)). O protocolo ainda não existe."
+msgstr "**Le projet jusqu'ici.** L'appareil comprend des commandes sur l'ordinateur et il est divisé en modules ([Chapitre 13](ch13-modulos-pratica.md)). Sa file ne garde que des octets, et exactement huit ([Chapitre 7](ch07-ring-buffer.md)). Le protocole n'existe pas encore."
+
+#: src/ch17-generic-queue.md
+msgid "**Neste capítulo.** Você começa o protocolo, a pasta `wire`, com uma fila escrita uma vez para qualquer tipo e qualquer capacidade. O aparelho e o condutor precisam de filas diferentes, e as duas saem deste código, que segue até o fim do livro."
+msgstr "**Dans ce chapitre.** Vous commencez le protocole, le dossier `wire`, avec une file écrite une seule fois pour n'importe quel type et n'importe quelle capacité. L'appareil et le conducteur ont besoin de files différentes, et les deux sortent de ce code, qui continue jusqu'à la fin du livre."
+
+#: src/ch17-generic-queue.md
+msgid "**Depois.** O [Capítulo 18](ch18-generics.md) explica as regras. O [Capítulo 19](ch19-testes-pratica.md) testa a fila, e o [Capítulo 33](ch33-biblioteca.md) a publica como biblioteca."
+msgstr "**Ensuite.** Le [Chapitre 18](ch18-generics.md) explique les règles. Le [Chapitre 19](ch19-testes-pratica.md) teste la file, et le [Chapitre 33](ch33-biblioteca.md) la publie comme bibliothèque."
+
+#: src/ch17-generic-queue.md
+msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O _condutor_ é o programa `ranger`, que manda comandos ao aparelho a pedido de um _modelo de linguagem_, um programa que lê um texto e escreve a continuação dele. O _protocolo_ é a biblioteca `wire`, com o código que o aparelho e o condutor têm em comum. Um _generic_ é um tipo ou uma função escritos uma vez para muitos tipos, e um _parâmetro de tipo_ é o nome, como `T`, que fica no lugar do tipo escolhido no uso. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte III](parte-3.md)."
+msgstr "**Termes.** L'_appareil_ est l'appareil de mesure que le livre construit, le programme `probe` : il reçoit des commandes de texte et répond. Le _conducteur_ est le programme `ranger`, qui envoie des commandes à l'appareil à la demande d'un _modèle de langage_, un programme qui lit un texte et en écrit la suite. Le _protocole_ est la bibliothèque `wire`, avec le code que l'appareil et le conducteur ont en commun. Un _générique_ est un type ou une fonction écrits une seule fois pour beaucoup de types, et un _paramètre de type_ est le nom, comme `T`, qui tient la place du type choisi à l'utilisation. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie III](parte-3.md)."
+
+#: src/ch18-generics.md
+msgid "**Onde estamos** · [Parte III: Programas maiores](parte-3.md) · Capítulo 18 de 35 · conceito"
+msgstr "**Où nous en sommes** · [Partie III : Des programmes plus grands](parte-3.md) · Chapitre 18 sur 35 · concept"
+
+#: src/ch18-generics.md
+msgid "**Explica a prática.** No [Capítulo 17](ch17-generic-queue.md) você escreveu a fila do protocolo, que serve para qualquer tipo e qualquer capacidade."
+msgstr "**Il explique la pratique.** Au [Chapitre 17](ch17-generic-queue.md), vous avez écrit la file du protocole, qui sert à n'importe quel type et à n'importe quelle capacité."
+
+#: src/ch18-generics.md
+msgid "**Neste capítulo.** Os generics, que são os moldes, as interfaces, que dizem o que um molde exige, e a anotação `from`, que diz de onde vem uma referência devolvida."
+msgstr "**Dans ce chapitre.** Les génériques, qui sont les moules, les interfaces, qui disent ce qu'un moule exige, et l'annotation `from`, qui dit d'où vient une référence renvoyée."
+
+#: src/ch18-generics.md
+msgid "**Depois.** O [Capítulo 19](ch19-testes-pratica.md) escreve os testes da fila, e o [Capítulo 22](ch22-closures-iteradores.md) mostra a interface dos iteradores."
+msgstr "**Ensuite.** Le [Chapitre 19](ch19-testes-pratica.md) écrit les tests de la file, et le [Chapitre 22](ch22-closures-iteradores.md) montre l'interface des itérateurs."
+
+#: src/ch18-generics.md
+msgid "**Termos.** O _protocolo_ é a biblioteca `wire`, com o código que o aparelho e o condutor têm em comum. O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O _condutor_ é o programa `ranger`, que manda comandos ao aparelho a pedido de um _modelo de linguagem_, um programa que lê um texto e escreve a continuação dele. Um _microcontrolador_ é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Um _iterador_ é um valor que entrega outros, um de cada vez. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte III](parte-3.md)."
+msgstr "**Termes.** Le _protocole_ est la bibliothèque `wire`, avec le code que l'appareil et le conducteur ont en commun. L'_appareil_ est l'appareil de mesure que le livre construit, le programme `probe` : il reçoit des commandes de texte et répond. Le _conducteur_ est le programme `ranger`, qui envoie des commandes à l'appareil à la demande d'un _modèle de langage_, un programme qui lit un texte et en écrit la suite. Un _microcontrôleur_ est un ordinateur entier dans une seule puce, sans écran, sans clavier et sans système d'exploitation. Un _itérateur_ est une valeur qui en donne d'autres, une à la fois. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie III](parte-3.md)."
+
+#: src/ch19-testes-pratica.md
+msgid "**Onde estamos** · [Parte III: Programas maiores](parte-3.md) · Capítulo 19 de 35 · prática"
+msgstr "**Où nous en sommes** · [Partie III : Des programmes plus grands](parte-3.md) · Chapitre 19 sur 35 · pratique"
+
+#: src/ch19-testes-pratica.md
+msgid "**O projeto até aqui.** O protocolo tem a primeira parte pronta, a fila do [Capítulo 17](ch17-generic-queue.md). Ela compila, e ninguém conferiu ainda se devolve os valores na ordem certa."
+msgstr "**Le projet jusqu'ici.** La première partie du protocole est prête, la file du [Chapitre 17](ch17-generic-queue.md). Elle compile, et personne n'a encore vérifié si elle rend les valeurs dans le bon ordre."
+
+#: src/ch19-testes-pratica.md
+msgid "**Neste capítulo.** Você escreve os testes da fila, no mesmo arquivo dela, e vê dois deles pegarem defeitos."
+msgstr "**Dans ce chapitre.** Vous écrivez les tests de la file, dans le même fichier qu'elle, et voyez deux d'entre eux attraper des défauts."
+
+#: src/ch19-testes-pratica.md
+msgid "**Depois.** O [Capítulo 20](ch20-testes.md) explica os testes por inteiro. A fila e os testes seguem juntos para a biblioteca publicada no [Capítulo 33](ch33-biblioteca.md)."
+msgstr "**Ensuite.** Le [Chapitre 20](ch20-testes.md) explique les tests en entier. La file et les tests vont ensemble dans la bibliothèque publiée au [Chapitre 33](ch33-biblioteca.md)."
+
+#: src/ch19-testes-pratica.md
+msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O _condutor_ é o programa `ranger`, que manda comandos ao aparelho a pedido de um _modelo de linguagem_, um programa que lê um texto e escreve a continuação dele. O _protocolo_ é a biblioteca `wire`, com o código que o aparelho e o condutor têm em comum. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte III](parte-3.md)."
+msgstr "**Termes.** L'_appareil_ est l'appareil de mesure que le livre construit, le programme `probe` : il reçoit des commandes de texte et répond. Le _conducteur_ est le programme `ranger`, qui envoie des commandes à l'appareil à la demande d'un _modèle de langage_, un programme qui lit un texte et en écrit la suite. Le _protocole_ est la bibliothèque `wire`, avec le code que l'appareil et le conducteur ont en commun. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie III](parte-3.md)."
+
+#: src/ch20-testes.md
+msgid "**Onde estamos** · [Parte III: Programas maiores](parte-3.md) · Capítulo 20 de 35 · conceito"
+msgstr "**Où nous en sommes** · [Partie III : Des programmes plus grands](parte-3.md) · Chapitre 20 sur 35 · concept"
+
+#: src/ch20-testes.md
+msgid "**Explica a prática.** No [Capítulo 19](ch19-testes-pratica.md) você escreveu os testes da fila do protocolo e viu dois deles pegarem defeitos que o compilador aceitou."
+msgstr "**Il explique la pratique.** Au [Chapitre 19](ch19-testes-pratica.md), vous avez écrit les tests de la file du protocole et vu deux d'entre eux attraper des défauts que le compilateur avait acceptés."
+
+#: src/ch20-testes.md
+msgid "**Você precisa de:** os erros e os traps do [Capítulo 12](ch12-erros.md) e os módulos do [Capítulo 14](ch14-modulos.md)."
+msgstr "**Il vous faut :** les erreurs et les traps du [Chapitre 12](ch12-erros.md) et les modules du [Chapitre 14](ch14-modulos.md)."
+
+#: src/ch20-testes.md
+msgid "**Neste capítulo.** O que vale a pena testar, onde ficam os testes, a busca de entradas que ninguém pensou, a medida de tempo e o comando `grizzly test`."
+msgstr "**Dans ce chapitre.** Ce qui vaut la peine d'être testé, où vont les tests, la recherche d'entrées auxquelles personne n'a pensé, la mesure du temps et la commande `grizzly test`."
+
+#: src/ch20-testes.md
+msgid "**Depois.** O [Capítulo 21](ch21-hex-dump.md) escreve uma ferramenta que o condutor vai oferecer, e o [Capítulo 26](ch26-concorrencia.md) mostra os testes de um programa com tarefas."
+msgstr "**Ensuite.** Le [Chapitre 21](ch21-hex-dump.md) écrit un outil que le conducteur offrira, et le [Chapitre 26](ch26-concorrencia.md) montre les tests d'un programme avec des tâches."
+
+#: src/ch20-testes.md
+msgid "**Termos.** O _protocolo_ é a biblioteca `wire`, com o código que o aparelho e o condutor têm em comum. O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O _condutor_ é o programa `ranger`, que manda comandos ao aparelho a pedido de um _modelo de linguagem_, um programa que lê um texto e escreve a continuação dele. Uma _closure_ é uma função sem nome, escrita no lugar em que é usada, e um _iterador_ é um valor que entrega outros, um de cada vez. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte III](parte-3.md)."
+msgstr "**Termes.** Le _protocole_ est la bibliothèque `wire`, avec le code que l'appareil et le conducteur ont en commun. L'_appareil_ est l'appareil de mesure que le livre construit, le programme `probe` : il reçoit des commandes de texte et répond. Le _conducteur_ est le programme `ranger`, qui envoie des commandes à l'appareil à la demande d'un _modèle de langage_, un programme qui lit un texte et en écrit la suite. Une _closure_ est une fonction sans nom, écrite à l'endroit où elle est utilisée, et un _itérateur_ est une valeur qui en donne d'autres, une à la fois. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie III](parte-3.md)."
+
+#: src/ch21-hex-dump.md
+msgid "**Onde estamos** · [Parte III: Programas maiores](parte-3.md) · Capítulo 21 de 35 · prática"
+msgstr "**Où nous en sommes** · [Partie III : Des programmes plus grands](parte-3.md) · Chapitre 21 sur 35 · pratique"
+
+#: src/ch21-hex-dump.md
+msgid "**O projeto até aqui.** O protocolo tem a fila, com os testes dela ([Capítulo 19](ch19-testes-pratica.md)). Do condutor existem dois estudos, o leitor de configuração ([Capítulo 11](ch11-config-reader.md)) e o registro de ferramentas ([Capítulo 15](ch15-registry.md))."
+msgstr "**Le projet jusqu'ici.** Le protocole a la file, avec ses tests ([Chapitre 19](ch19-testes-pratica.md)). Du conducteur, il existe deux études, le lecteur de configuration ([Chapitre 11](ch11-config-reader.md)) et le registre des outils ([Chapitre 15](ch15-registry.md))."
+
+#: src/ch21-hex-dump.md
+msgid "**Neste capítulo.** Você escreve o `hex-dump.grz`, que mostra os bytes exatos de um arquivo. É a primeira ferramenta do condutor: serve para descobrir por que um comando que parece certo não é entendido."
+msgstr "**Dans ce chapitre.** Vous écrivez `hex-dump.grz`, qui montre les octets exacts d'un fichier. C'est le premier outil du conducteur : il sert à découvrir pourquoi une commande qui semble correcte n'est pas comprise."
+
+#: src/ch21-hex-dump.md
+msgid "**Depois.** O [Capítulo 22](ch22-closures-iteradores.md) explica as closures e os iteradores que aparecem aqui. No [Capítulo 27](ch27-counter-server.md) o condutor oferece esta ferramenta ao modelo de linguagem."
+msgstr "**Ensuite.** Le [Chapitre 22](ch22-closures-iteradores.md) explique les closures et les itérateurs qui apparaissent ici. Au [Chapitre 27](ch27-counter-server.md), le conducteur offre cet outil au modèle de langage."
+
+#: src/ch21-hex-dump.md
+msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O _condutor_ é o programa `ranger`, que manda comandos ao aparelho a pedido de um _modelo de linguagem_, um programa que lê um texto e escreve a continuação dele. O _protocolo_ é a biblioteca `wire`, com o código que o aparelho e o condutor têm em comum. Uma _closure_ é uma função sem nome, escrita no lugar em que é usada, e um _iterador_ é um valor que entrega outros, um de cada vez. Um número _hexadecimal_ é escrito em base 16, com os algarismos de `0` a `9` e as letras de `a` a `f`. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte III](parte-3.md)."
+msgstr "**Termes.** L'_appareil_ est l'appareil de mesure que le livre construit, le programme `probe` : il reçoit des commandes de texte et répond. Le _conducteur_ est le programme `ranger`, qui envoie des commandes à l'appareil à la demande d'un _modèle de langage_, un programme qui lit un texte et en écrit la suite. Le _protocole_ est la bibliothèque `wire`, avec le code que l'appareil et le conducteur ont en commun. Une _closure_ est une fonction sans nom, écrite à l'endroit où elle est utilisée, et un _itérateur_ est une valeur qui en donne d'autres, une à la fois. Un nombre _hexadécimal_ s'écrit en base 16, avec les chiffres de `0` à `9` et les lettres de `a` à `f`. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie III](parte-3.md)."
+
+#: src/ch22-closures-iteradores.md
+msgid "**Onde estamos** · [Parte III: Programas maiores](parte-3.md) · Capítulo 22 de 35 · conceito"
+msgstr "**Où nous en sommes** · [Partie III : Des programmes plus grands](parte-3.md) · Chapitre 22 sur 35 · concept"
+
+#: src/ch22-closures-iteradores.md
+msgid "**Explica a prática.** No [Capítulo 21](ch21-hex-dump.md) você passou uma função como argumento, escreveu uma closure e criou um tipo que o `for` sabe percorrer."
+msgstr "**Il explique la pratique.** Au [Chapitre 21](ch21-hex-dump.md), vous avez passé une fonction en argument, écrit une closure et créé un type que le `for` sait parcourir."
+
+#: src/ch22-closures-iteradores.md
+msgid "**Você precisa de:** as referências do [Capítulo 6](ch06-dono-unico.md) e as interfaces do [Capítulo 18](ch18-generics.md)."
+msgstr "**Il vous faut :** les références du [Chapitre 6](ch06-dono-unico.md) et les interfaces du [Chapitre 18](ch18-generics.md)."
+
+#: src/ch22-closures-iteradores.md
+msgid "**Neste capítulo.** As funções como valores, o que uma closure captura e quanto tempo ela vive, os iteradores e os métodos prontos deles."
+msgstr "**Dans ce chapitre.** Les fonctions comme valeurs, ce qu'une closure capture et combien de temps elle vit, les itérateurs et leurs méthodes toutes prêtes."
+
+#: src/ch22-closures-iteradores.md
+msgid "**Depois.** O [Capítulo 23](ch23-task-graph.md) guarda um plano em que cada passo espera por outros, e o [Capítulo 25](ch25-sensor-pipeline.md) usa closures para criar tarefas."
+msgstr "**Ensuite.** Le [Chapitre 23](ch23-task-graph.md) garde un plan où chaque étape en attend d'autres, et le [Chapitre 25](ch25-sensor-pipeline.md) utilise des closures pour créer des tâches."
+
+#: src/ch22-closures-iteradores.md
+msgid "**Termos.** Um _microcontrolador_ é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Um _pool_ é um conjunto de valores do mesmo tipo em que cada um tem um lugar que não muda. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte III](parte-3.md)."
+msgstr "**Termes.** Un _microcontrôleur_ est un ordinateur entier dans une seule puce, sans écran, sans clavier et sans système d'exploitation. Un _pool_ est un ensemble de valeurs du même type où chacune a une place qui ne change pas. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie III](parte-3.md)."
+
+#: src/ch23-task-graph.md
+msgid "**Onde estamos** · [Parte III: Programas maiores](parte-3.md) · Capítulo 23 de 35 · prática"
+msgstr "**Où nous en sommes** · [Partie III : Des programmes plus grands](parte-3.md) · Chapitre 23 sur 35 · pratique"
+
+#: src/ch23-task-graph.md
+msgid "**O projeto até aqui.** O condutor tem a primeira ferramenta, o `hex-dump` ([Capítulo 21](ch21-hex-dump.md)), e dois estudos ([Capítulo 11](ch11-config-reader.md) e [Capítulo 15](ch15-registry.md)). Falta saber como guardar os passos de um teste que um agente planeja."
+msgstr "**Le projet jusqu'ici.** Le conducteur a son premier outil, `hex-dump` ([Chapitre 21](ch21-hex-dump.md)), et deux études ([Chapitre 11](ch11-config-reader.md) et [Chapitre 15](ch15-registry.md)). Il lui manque encore un moyen de garder les étapes d'un test qu'un agent planifie."
+
+#: src/ch23-task-graph.md
+msgid "**Neste capítulo.** Você escreve o `task-graph.grz`, que guarda o plano de um teste de bancada e diz em que ordem fazer cada passo. Aqui uma tarefa é um passo do plano. O programa é um estudo: o código dele não segue para os outros capítulos."
+msgstr "**Dans ce chapitre.** Vous écrivez `task-graph.grz`, qui garde le plan d'un test sur banc et dit dans quel ordre faire chaque étape. Ici, une tâche est une étape du plan. Le programme est une étude : son code ne passe pas aux autres chapitres."
+
+#: src/ch23-task-graph.md
+msgid "**Depois.** O [Capítulo 24](ch24-pools.md) explica os pools e os handles que aparecem aqui. A [Parte IV](parte-4.md) usa a palavra tarefa em outro sentido, o de um trecho do programa que roda ao mesmo tempo que os outros."
+msgstr "**Ensuite.** Le [Chapitre 24](ch24-pools.md) explique les pools et les handles qui apparaissent ici. La [Partie IV](parte-4.md) utilise le mot tâche dans un autre sens, celui d'une partie du programme qui s'exécute en même temps que les autres."
+
+#: src/ch23-task-graph.md
+msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O _condutor_ é o programa `ranger`, que manda comandos ao aparelho a pedido de um _modelo de linguagem_, um programa que lê um texto e escreve a continuação dele. Uma _bancada_ é a mesa em que se monta e se testa um circuito. A _placa_ é a placa de desenvolvimento em que o aparelho vai rodar. Um _pool_ é um conjunto de valores do mesmo tipo em que cada um tem um lugar que não muda, e um _handle_ é o que o pool entrega para chegar a um deles. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte III](parte-3.md)."
+msgstr "**Termes.** L'_appareil_ est l'appareil de mesure que le livre construit, le programme `probe` : il reçoit des commandes de texte et répond. Le _conducteur_ est le programme `ranger`, qui envoie des commandes à l'appareil à la demande d'un _modèle de langage_, un programme qui lit un texte et en écrit la suite. Un _banc_ est la table sur laquelle on monte et teste un circuit. La _carte_ est la carte de développement sur laquelle l'appareil s'exécutera. Un _pool_ est un ensemble de valeurs du même type où chacune a une place qui ne change pas, et un _handle_ est ce que le pool donne pour atteindre l'une d'elles. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie III](parte-3.md)."
+
+#: src/ch24-pools.md
+msgid "**Onde estamos** · [Parte III: Programas maiores](parte-3.md) · Capítulo 24 de 35 · conceito"
+msgstr "**Où nous en sommes** · [Partie III : Des programmes plus grands](parte-3.md) · Chapitre 24 sur 35 · concept"
+
+#: src/ch24-pools.md
+msgid "**Explica a prática.** No [Capítulo 23](ch23-task-graph.md) você guardou tarefas num pool e chegou a elas por handles."
+msgstr "**Il explique la pratique.** Au [Chapitre 23](ch23-task-graph.md), vous avez gardé des tâches dans un pool et les avez atteintes par des handles."
+
+#: src/ch24-pools.md
+msgid "**Você precisa de:** as referências do [Capítulo 6](ch06-dono-unico.md) e as coleções e os alocadores do [Capítulo 16](ch16-colecoes.md)."
+msgstr "**Il vous faut :** les références du [Chapitre 6](ch06-dono-unico.md) et les collections et les allocateurs du [Chapitre 16](ch16-colecoes.md)."
+
+#: src/ch24-pools.md
+msgid "**Neste capítulo.** Os pools, os handles, as estruturas ligadas, e o que acontece quando um valor deixa de existir, com `Drop` e `Linear`."
+msgstr "**Dans ce chapitre.** Les pools, les handles, les structures liées, et ce qui se passe quand une valeur cesse d'exister, avec `Drop` et `Linear`."
+
+#: src/ch24-pools.md
+msgid "**Depois.** O [Capítulo 25](ch25-sensor-pipeline.md) cria as primeiras tarefas que rodam ao mesmo tempo, com um grupo que declara `Linear`."
+msgstr "**Ensuite.** Le [Chapitre 25](ch25-sensor-pipeline.md) crée les premières tâches qui s'exécutent en même temps, avec un groupe qui déclare `Linear`."
+
+#: src/ch24-pools.md
+msgid "**Termos.** Um _microcontrolador_ é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Um _modelo de linguagem_ é um programa que lê um texto e escreve a continuação dele. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte III](parte-3.md)."
+msgstr "**Termes.** Un _microcontrôleur_ est un ordinateur entier dans une seule puce, sans écran, sans clavier et sans système d'exploitation. Un _modèle de langage_ est un programme qui lit un texte et en écrit la suite. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie III](parte-3.md)."
+
+#: src/ch25-sensor-pipeline.md
+msgid "**Onde estamos** · [Parte IV: Concorrência](parte-4.md) · Capítulo 25 de 35 · prática"
+msgstr "**Où nous en sommes** · [Partie IV : Concurrence](parte-4.md) · Chapitre 25 sur 35 · pratique"
+
+#: src/ch25-sensor-pipeline.md
+msgid "**O projeto até aqui.** O aparelho atende a cinco comandos no computador ([Capítulo 13](ch13-modulos-pratica.md)), e faz uma coisa de cada vez."
+msgstr "**Le projet jusqu'ici.** L'appareil répond à cinq commandes sur l'ordinateur ([Chapitre 13](ch13-modulos-pratica.md)), et il fait une chose à la fois."
+
+#: src/ch25-sensor-pipeline.md
+msgid "**Neste capítulo.** Você escreve o `sensor-pipeline.grz`, em que vários sensores medem ao mesmo tempo, cada um na sua tarefa, e outra parte do programa recebe as leituras. O programa é um estudo: o código dele não segue para os outros capítulos."
+msgstr "**Dans ce chapitre.** Vous écrivez `sensor-pipeline.grz`, où plusieurs capteurs mesurent en même temps, chacun dans sa tâche, et où une autre partie du programme reçoit les mesures. Le programme est une étude : son code ne passe pas aux autres chapitres."
+
+#: src/ch25-sensor-pipeline.md
+msgid "**Depois.** O [Capítulo 26](ch26-concorrencia.md) explica as tarefas e os canais que aparecem aqui. No [Capítulo 27](ch27-counter-server.md) o aparelho atende a comandos enquanto conta o tempo."
+msgstr "**Ensuite.** Le [Chapitre 26](ch26-concorrencia.md) explique les tâches et les canaux qui apparaissent ici. Au [Chapitre 27](ch27-counter-server.md), l'appareil répond à des commandes pendant qu'il compte le temps."
+
+#: src/ch25-sensor-pipeline.md
+msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. Um _microcontrolador_ é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Uma _tarefa_ é um trecho do programa que roda ao mesmo tempo que os outros, e um _canal_ é a fila que leva valores de uma tarefa a outra. Um número _atômico_ é feito para ser alterado por várias tarefas. Uma _interrupção_ é o aviso com que o chip para o programa, chama uma função dele e depois devolve o controle. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte IV](parte-4.md)."
+msgstr "**Termes.** L'_appareil_ est l'appareil de mesure que le livre construit, le programme `probe` : il reçoit des commandes de texte et répond. Un _microcontrôleur_ est un ordinateur entier dans une seule puce, sans écran, sans clavier et sans système d'exploitation. Une _tâche_ est une partie du programme qui s'exécute en même temps que les autres, et un _canal_ est la file qui porte des valeurs d'une tâche à une autre. Un nombre _atomique_ est fait pour être modifié par plusieurs tâches. Une _interruption_ est le signal par lequel la puce arrête le programme, appelle une de ses fonctions, puis lui rend la main. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie IV](parte-4.md)."
+
+#: src/ch26-concorrencia.md
+msgid "**Onde estamos** · [Parte IV: Concorrência](parte-4.md) · Capítulo 26 de 35 · conceito"
+msgstr "**Où nous en sommes** · [Partie IV : Concurrence](parte-4.md) · Chapitre 26 sur 35 · concept"
+
+#: src/ch26-concorrencia.md
+msgid "**Explica a prática.** No [Capítulo 25](ch25-sensor-pipeline.md) você criou tarefas, ligou-as por um canal e viu o compilador recusar duas delas escrevendo na mesma variável."
+msgstr "**Il explique la pratique.** Au [Chapitre 25](ch25-sensor-pipeline.md), vous avez créé des tâches, les avez reliées par un canal et avez vu le compilateur en refuser deux qui écrivaient dans la même variable."
+
+#: src/ch26-concorrencia.md
+msgid "**Você precisa de:** as referências do [Capítulo 6](ch06-dono-unico.md), as closures do [Capítulo 22](ch22-closures-iteradores.md) e o `Drop` e o `Linear` do [Capítulo 24](ch24-pools.md)."
+msgstr "**Il vous faut :** les références du [Chapitre 6](ch06-dono-unico.md), les closures du [Chapitre 22](ch22-closures-iteradores.md) et le `Drop` et le `Linear` du [Chapitre 24](ch24-pools.md)."
+
+#: src/ch26-concorrencia.md
+msgid "**Neste capítulo.** As tarefas e os grupos, o que atravessa de uma tarefa para outra, os canais, a rede e os outros programas, a pilha de cada tarefa, os atômicos e as travas."
+msgstr "**Dans ce chapitre.** Les tâches et les groupes, ce qui passe d'une tâche à une autre, les canaux, le réseau et les autres programmes, la pile de chaque tâche, les atomiques et les verrous."
+
+#: src/ch26-concorrencia.md
+msgid "**Depois.** O [Capítulo 27](ch27-counter-server.md) usa tudo isso no aparelho e no condutor. O [Capítulo 30](ch30-baixo-nivel.md) leva as mesmas regras às interrupções."
+msgstr "**Ensuite.** Le [Chapitre 27](ch27-counter-server.md) utilise tout cela dans l'appareil et dans le conducteur. Le [Chapitre 30](ch30-baixo-nivel.md) étend les mêmes règles aux interruptions."
+
+#: src/ch26-concorrencia.md
+msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O _condutor_ é o programa `ranger`, que manda comandos ao aparelho a pedido de um _modelo de linguagem_, um programa que lê um texto e escreve a continuação dele. Um _agente de IA_ é um modelo de linguagem que decide os passos, junto com o programa que os executa. A _placa_ é a placa de desenvolvimento em que o aparelho vai rodar. Uma _porta serial_ é a ligação por onde a placa e o computador trocam um byte de cada vez. Um _microcontrolador_ é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Um _driver_ é o código que controla um _periférico_, que é uma parte do chip com um trabalho próprio. Uma _interrupção_ é o aviso com que o chip para o programa, chama uma função dele e depois devolve o controle. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte IV](parte-4.md)."
+msgstr "**Termes.** L'_appareil_ est l'appareil de mesure que le livre construit, le programme `probe` : il reçoit des commandes de texte et répond. Le _conducteur_ est le programme `ranger`, qui envoie des commandes à l'appareil à la demande d'un _modèle de langage_, un programme qui lit un texte et en écrit la suite. Un _agent d'IA_ est un modèle de langage qui décide des étapes, avec le programme qui les exécute. La _carte_ est la carte de développement sur laquelle l'appareil s'exécutera. Un _port série_ est la liaison par laquelle la carte et l'ordinateur échangent un octet à la fois. Un _microcontrôleur_ est un ordinateur entier dans une seule puce, sans écran, sans clavier et sans système d'exploitation. Un _pilote_ est le code qui contrôle un _périphérique_, c'est-à-dire une partie de la puce qui a son propre travail. Une _interruption_ est le signal par lequel la puce arrête le programme, appelle une de ses fonctions, puis lui rend la main. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie IV](parte-4.md)."
+
+#: src/ch27-counter-server.md
+msgid "**Onde estamos** · [Parte IV: Concorrência](parte-4.md) · Capítulo 27 de 35 · prática"
+msgstr "**Où nous en sommes** · [Partie IV : Concurrence](parte-4.md) · Chapitre 27 sur 35 · pratique"
+
+#: src/ch27-counter-server.md
+msgid "**O projeto até aqui.** O aparelho entende os comandos da saída de sinal ([Capítulo 13](ch13-modulos-pratica.md)). Do condutor existem estudos e uma ferramenta, o `hex-dump` ([Capítulo 21](ch21-hex-dump.md)). Os dois ainda não conversam."
+msgstr "**Le projet jusqu'ici.** L'appareil comprend les commandes de la sortie de signal ([Chapitre 13](ch13-modulos-pratica.md)). Du conducteur, il existe des études et un outil, `hex-dump` ([Chapitre 21](ch21-hex-dump.md)). Les deux ne se parlent pas encore."
+
+#: src/ch27-counter-server.md
+msgid "**Neste capítulo.** Você escreve o `counter-server`, o aparelho na forma de um servidor de comandos no computador, com contadores no lugar dos pinos. Depois escreve o `ranger`, o condutor, que opera esse servidor a pedido de um modelo de linguagem."
+msgstr "**Dans ce chapitre.** Vous écrivez `counter-server`, l'appareil sous la forme d'un serveur de commandes sur l'ordinateur, avec des compteurs à la place des broches. Ensuite, vous écrivez `ranger`, le conducteur, qui pilote ce serveur à la demande d'un modèle de langage."
+
+#: src/ch27-counter-server.md
+msgid "**Depois.** O [Capítulo 28](ch28-desenho.md) tira deste programa as orientações de desenho. O `ranger` segue até o [Capítulo 33](ch33-biblioteca.md), onde fala com a placa. O `counter-server` é um estudo, e fica para trás."
+msgstr "**Ensuite.** Le [Chapitre 28](ch28-desenho.md) tire de ce programme les conseils de conception. `ranger` continue jusqu'au [Chapitre 33](ch33-biblioteca.md), où il parle à la carte. `counter-server` est une étude, et il reste derrière."
+
+#: src/ch27-counter-server.md
+msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O _condutor_ é o programa `ranger`, que manda comandos ao aparelho a pedido de um _modelo de linguagem_, um programa que lê um texto e escreve a continuação dele. Um _agente de IA_ é um modelo de linguagem que decide os passos, junto com o programa que os executa. A _saída de sinal_ é um pino que pulsa numa proporção que você escolhe, de 0 a 100%. Um _pino_ é um contato de metal da placa, onde se liga um fio do circuito. A _placa_ é a placa de desenvolvimento em que o aparelho vai rodar. Uma _bancada_ é a mesa em que se monta e se testa um circuito. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte IV](parte-4.md)."
+msgstr "**Termes.** L'_appareil_ est l'appareil de mesure que le livre construit, le programme `probe` : il reçoit des commandes de texte et répond. Le _conducteur_ est le programme `ranger`, qui envoie des commandes à l'appareil à la demande d'un _modèle de langage_, un programme qui lit un texte et en écrit la suite. Un _agent d'IA_ est un modèle de langage qui décide des étapes, avec le programme qui les exécute. La _sortie de signal_ est une broche qui émet des impulsions dans une proportion que vous choisissez, de 0 à 100 %. Une _broche_ est un contact de métal de la carte, où l'on branche un fil du circuit. La _carte_ est la carte de développement sur laquelle l'appareil s'exécutera. Un _banc_ est la table sur laquelle on monte et teste un circuit. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie IV](parte-4.md)."
+
+#: src/ch28-desenho.md
+msgid "**Onde estamos** · [Parte IV: Concorrência](parte-4.md) · Capítulo 28 de 35 · conceito"
+msgstr "**Où nous en sommes** · [Partie IV : Concurrence](parte-4.md) · Chapitre 28 sur 35 · concept"
+
+#: src/ch28-desenho.md
+msgid "**Explica a prática.** No [Capítulo 27](ch27-counter-server.md) você escreveu o servidor de comandos e o condutor, e escolheu quem era o dono de cada dado."
+msgstr "**Il explique la pratique.** Au [Chapitre 27](ch27-counter-server.md), vous avez écrit le serveur de commandes et le conducteur, et choisi à qui appartenait chaque donnée."
+
+#: src/ch28-desenho.md
+msgid "**Você precisa de:** os erros do [Capítulo 12](ch12-erros.md), os módulos do [Capítulo 14](ch14-modulos.md), os pools do [Capítulo 24](ch24-pools.md) e as tarefas do [Capítulo 26](ch26-concorrencia.md)."
+msgstr "**Il vous faut :** les erreurs du [Chapitre 12](ch12-erros.md), les modules du [Chapitre 14](ch14-modulos.md), les pools du [Chapitre 24](ch24-pools.md) et les tâches du [Chapitre 26](ch26-concorrencia.md)."
+
+#: src/ch28-desenho.md
+msgid "**Neste capítulo.** Nenhum recurso novo da linguagem. As escolhas feitas até aqui viram orientações: quem é dono de cada dado, onde tratar cada erro e o que deixar público."
+msgstr "**Dans ce chapitre.** Aucune nouveauté du langage. Les choix faits jusqu'ici deviennent des conseils : à qui appartient chaque donnée, où traiter chaque erreur et quoi laisser public."
+
+#: src/ch28-desenho.md
+msgid "**Depois.** O [Capítulo 29](ch29-uart-driver.md) leva o aparelho para a placa, com o primeiro `unsafe` do livro."
+msgstr "**Ensuite.** Le [Chapitre 29](ch29-uart-driver.md) porte l'appareil sur la carte, avec le premier `unsafe` du livre."
+
+#: src/ch28-desenho.md
+msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O _condutor_ é o programa `ranger`, que manda comandos ao aparelho a pedido de um _modelo de linguagem_, um programa que lê um texto e escreve a continuação dele. A _placa_ é a placa de desenvolvimento em que o aparelho vai rodar. Um _driver_ é o código que controla um _periférico_, que é uma parte do chip com um trabalho próprio. Um _registrador_ é um endereço fixo por onde o programa dá ordens ao chip. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte IV](parte-4.md)."
+msgstr "**Termes.** L'_appareil_ est l'appareil de mesure que le livre construit, le programme `probe` : il reçoit des commandes de texte et répond. Le _conducteur_ est le programme `ranger`, qui envoie des commandes à l'appareil à la demande d'un _modèle de langage_, un programme qui lit un texte et en écrit la suite. La _carte_ est la carte de développement sur laquelle l'appareil s'exécutera. Un _pilote_ est le code qui contrôle un _périphérique_, c'est-à-dire une partie de la puce qui a son propre travail. Un _registre_ est une adresse fixe par laquelle le programme donne des ordres à la puce. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie IV](parte-4.md)."
+
+#: src/ch29-uart-driver.md
+msgid "**Onde estamos** · [Parte V: Até o metal](parte-5.md) · Capítulo 29 de 35 · prática"
+msgstr "**Où nous en sommes** · [Partie V : Jusqu'au métal](parte-5.md) · Chapitre 29 sur 35 · pratique"
+
+#: src/ch29-uart-driver.md
+msgid "**O projeto até aqui.** No computador, o condutor já opera o aparelho a pedido de um modelo de linguagem ([Capítulo 27](ch27-counter-server.md)). Nada rodou ainda na placa."
+msgstr "**Le projet jusqu'ici.** Sur l'ordinateur, le conducteur pilote déjà l'appareil à la demande d'un modèle de langage ([Chapitre 27](ch27-counter-server.md)). Rien ne s'est encore exécuté sur la carte."
+
+#: src/ch29-uart-driver.md
+msgid "**Neste capítulo.** Você escreve o `uart-driver`, o código que põe para funcionar a porta serial da placa. É por ela que os comandos vão chegar ao aparelho. Sem a placa, o programa roda num emulador."
+msgstr "**Dans ce chapitre.** Vous écrivez `uart-driver`, le code qui met en marche le port série de la carte. C'est par ce port que les commandes arriveront à l'appareil. Sans la carte, le programme s'exécute dans un émulateur."
+
+#: src/ch29-uart-driver.md
+msgid "**Depois.** O [Capítulo 30](ch30-baixo-nivel.md) explica o `unsafe`, os registradores e as interrupções. No [Capítulo 33](ch33-biblioteca.md) o aparelho parte deste driver para atender a comandos."
+msgstr "**Ensuite.** Le [Chapitre 30](ch30-baixo-nivel.md) explique `unsafe`, les registres et les interruptions. Au [Chapitre 33](ch33-biblioteca.md), l'appareil part de ce pilote pour répondre à des commandes."
+
+#: src/ch29-uart-driver.md
+msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O _condutor_ é o programa `ranger`, que manda comandos ao aparelho a pedido de um _modelo de linguagem_, um programa que lê um texto e escreve a continuação dele. Um _pino_ é um contato de metal da placa, onde se liga um fio do circuito. Uma _interrupção_ é o aviso com que o chip para o programa, chama uma função dele e depois devolve o controle. Um _emulador_ é um programa que imita a placa no computador. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte V](parte-5.md)."
+msgstr "**Termes.** L'_appareil_ est l'appareil de mesure que le livre construit, le programme `probe` : il reçoit des commandes de texte et répond. Le _conducteur_ est le programme `ranger`, qui envoie des commandes à l'appareil à la demande d'un _modèle de langage_, un programme qui lit un texte et en écrit la suite. Une _broche_ est un contact de métal de la carte, où l'on branche un fil du circuit. Une _interruption_ est le signal par lequel la puce arrête le programme, appelle une de ses fonctions, puis lui rend la main. Un _émulateur_ est un programme qui imite la carte sur l'ordinateur. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie V](parte-5.md)."
+
+#: src/ch30-baixo-nivel.md
+msgid "**Onde estamos** · [Parte V: Até o metal](parte-5.md) · Capítulo 30 de 35 · conceito"
+msgstr "**Où nous en sommes** · [Partie V : Jusqu'au métal](parte-5.md) · Chapitre 30 sur 35 · concept"
+
+#: src/ch30-baixo-nivel.md
+msgid "**Explica a prática.** No [Capítulo 29](ch29-uart-driver.md) você escreveu o driver da porta serial, com uma struct de registradores e três palavras `unsafe`."
+msgstr "**Il explique la pratique.** Au [Chapitre 29](ch29-uart-driver.md), vous avez écrit le pilote du port série, avec une struct de registres et trois mots `unsafe`."
+
+#: src/ch30-baixo-nivel.md
+msgid "**Você precisa de:** as structs do [Capítulo 8](ch08-structs.md), as referências do [Capítulo 6](ch06-dono-unico.md) e as tarefas do [Capítulo 26](ch26-concorrencia.md)."
+msgstr "**Il vous faut :** les structs du [Chapitre 8](ch08-structs.md), les références du [Chapitre 6](ch06-dono-unico.md) et les tâches du [Chapitre 26](ch26-concorrencia.md)."
+
+#: src/ch30-baixo-nivel.md
+msgid "**Neste capítulo.** O `unsafe`, os ponteiros crus, os bits com nome, o formato de uma struct, as interrupções e a convivência com código C."
+msgstr "**Dans ce chapitre.** `unsafe`, les pointeurs bruts, les bits avec un nom, le format d'une struct, les interruptions et la cohabitation avec du code C."
+
+#: src/ch30-baixo-nivel.md
+msgid "**Depois.** O [Capítulo 31](ch31-heartbeat.md) escreve um programa que roda no computador e na placa, e o [Capítulo 33](ch33-biblioteca.md) usa o driver no aparelho pronto."
+msgstr "**Ensuite.** Le [Chapitre 31](ch31-heartbeat.md) écrit un programme qui s'exécute sur l'ordinateur et sur la carte, et le [Chapitre 33](ch33-biblioteca.md) utilise le pilote dans l'appareil terminé."
+
+#: src/ch30-baixo-nivel.md
+msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. A _placa_ é a placa de desenvolvimento em que ele roda. Um _pino_ é um contato de metal da placa, onde se liga um fio do circuito. Uma _porta serial_ é a ligação por onde a placa e o computador trocam um byte de cada vez. Um _microcontrolador_ é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. O _sinal de vida_ é a linha que o aparelho escreve a cada segundo, para mostrar que continua ligado. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte V](parte-5.md)."
+msgstr "**Termes.** L'_appareil_ est l'appareil de mesure que le livre construit, le programme `probe` : il reçoit des commandes de texte et répond. La _carte_ est la carte de développement sur laquelle il s'exécute. Une _broche_ est un contact de métal de la carte, où l'on branche un fil du circuit. Un _port série_ est la liaison par laquelle la carte et l'ordinateur échangent un octet à la fois. Un _microcontrôleur_ est un ordinateur entier dans une seule puce, sans écran, sans clavier et sans système d'exploitation. Le _signe de vie_ est la ligne que l'appareil écrit chaque seconde, pour montrer qu'il est toujours allumé. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie V](parte-5.md)."
+
+#: src/ch31-heartbeat.md
+msgid "**Onde estamos** · [Parte V: Até o metal](parte-5.md) · Capítulo 31 de 35 · prática"
+msgstr "**Où nous en sommes** · [Partie V : Jusqu'au métal](parte-5.md) · Chapitre 31 sur 35 · pratique"
+
+#: src/ch31-heartbeat.md
+msgid "**O projeto até aqui.** A porta serial da placa funciona ([Capítulo 29](ch29-uart-driver.md)), e o servidor de comandos roda só no computador ([Capítulo 27](ch27-counter-server.md)). Cada programa serve a um lugar só."
+msgstr "**Le projet jusqu'ici.** Le port série de la carte fonctionne ([Chapitre 29](ch29-uart-driver.md)), et le serveur de commandes ne s'exécute que sur l'ordinateur ([Chapitre 27](ch27-counter-server.md)). Chaque programme ne sert qu'à un seul endroit."
+
+#: src/ch31-heartbeat.md
+msgid "**Neste capítulo.** Você escreve o `heartbeat`, o sinal de vida do aparelho: um programa só, que roda no computador e na placa. Ele é um estudo: o código dele não segue para os outros capítulos."
+msgstr "**Dans ce chapitre.** Vous écrivez `heartbeat`, le signe de vie de l'appareil : un seul programme, qui s'exécute sur l'ordinateur et sur la carte. C'est une étude : son code ne passe pas aux autres chapitres."
+
+#: src/ch31-heartbeat.md
+msgid "**Depois.** O [Capítulo 32](ch32-compilacao.md) explica o que o compilador resolve antes de o programa rodar. No [Capítulo 33](ch33-biblioteca.md) as três peças do projeto funcionam juntas."
+msgstr "**Ensuite.** Le [Chapitre 32](ch32-compilacao.md) explique ce que le compilateur résout avant que le programme s'exécute. Au [Chapitre 33](ch33-biblioteca.md), les trois pièces du projet fonctionnent ensemble."
+
+#: src/ch31-heartbeat.md
+msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. A _placa_ é a placa de desenvolvimento em que ele roda. Um _microcontrolador_ é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. O _condutor_ é o programa `ranger`, que manda comandos ao aparelho a pedido de um _modelo de linguagem_, um programa que lê um texto e escreve a continuação dele. Uma _porta serial_ é a ligação por onde a placa e o computador trocam um byte de cada vez. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte V](parte-5.md)."
+msgstr "**Termes.** L'_appareil_ est l'appareil de mesure que le livre construit, le programme `probe` : il reçoit des commandes de texte et répond. La _carte_ est la carte de développement sur laquelle il s'exécute. Un _microcontrôleur_ est un ordinateur entier dans une seule puce, sans écran, sans clavier et sans système d'exploitation. Le _conducteur_ est le programme `ranger`, qui envoie des commandes à l'appareil à la demande d'un _modèle de langage_, un programme qui lit un texte et en écrit la suite. Un _port série_ est la liaison par laquelle la carte et l'ordinateur échangent un octet à la fois. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie V](parte-5.md)."
+
+#: src/ch32-compilacao.md
+msgid "**Onde estamos** · [Parte V: Até o metal](parte-5.md) · Capítulo 32 de 35 · conceito"
+msgstr "**Où nous en sommes** · [Partie V : Jusqu'au métal](parte-5.md) · Chapitre 32 sur 35 · concept"
+
+#: src/ch32-compilacao.md
+msgid "**Explica a prática.** No [Capítulo 31](ch31-heartbeat.md) um `if` sobre uma constante escolheu o que entra no programa do computador e no da placa."
+msgstr "**Il explique la pratique.** Au [Chapitre 31](ch31-heartbeat.md), un `if` sur une constante a choisi ce qui entre dans le programme de l'ordinateur et dans celui de la carte."
+
+#: src/ch32-compilacao.md
+msgid "**Você precisa de:** as constantes e o `if` do [Capítulo 4](ch04-conceitos-comuns.md), os pacotes do [Capítulo 14](ch14-modulos.md) e os moldes do [Capítulo 18](ch18-generics.md)."
+msgstr "**Il vous faut :** les constantes et le `if` du [Chapitre 4](ch04-conceitos-comuns.md), les paquets du [Chapitre 14](ch14-modulos.md) et les moules du [Chapitre 18](ch18-generics.md)."
+
+#: src/ch32-compilacao.md
+msgid "**Neste capítulo.** As constantes, as funções que rodam na compilação, o `if` com condição constante, as opções de um pacote e como percorrer os campos de um tipo."
+msgstr "**Dans ce chapitre.** Les constantes, les fonctions qui s'exécutent à la compilation, le `if` avec une condition constante, les options d'un paquet et comment parcourir les champs d'un type."
+
+#: src/ch32-compilacao.md
+msgid "**Depois.** O [Capítulo 33](ch33-biblioteca.md) usa uma opção na biblioteca que publica."
+msgstr "**Ensuite.** Le [Chapitre 33](ch33-biblioteca.md) utilise une option dans la bibliothèque qu'il publie."
+
+#: src/ch32-compilacao.md
+msgid "**Termos.** Uma _placa_ de desenvolvimento é um chip pequeno já montado com a entrada do cabo, pronto para ser programado. Um _microcontrolador_ é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte V](parte-5.md)."
+msgstr "**Termes.** Une _carte_ de développement est une petite puce déjà montée avec la prise de son câble, prête à être programmée. Un _microcontrôleur_ est un ordinateur entier dans une seule puce, sans écran, sans clavier et sans système d'exploitation. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie V](parte-5.md)."
+
+#: src/ch33-biblioteca.md
+msgid "**Onde estamos** · [Parte V: Até o metal](parte-5.md) · Capítulo 33 de 35 · prática"
+msgstr "**Où nous en sommes** · [Partie V : Jusqu'au métal](parte-5.md) · Chapitre 33 sur 35 · pratique"
+
+#: src/ch33-biblioteca.md
+msgid "**O projeto até aqui.** O protocolo tem a fila e os testes dela ([Capítulo 19](ch19-testes-pratica.md)). O condutor opera o aparelho no computador ([Capítulo 27](ch27-counter-server.md)). A placa tem o driver da porta serial ([Capítulo 29](ch29-uart-driver.md)). As três peças ainda não funcionaram juntas."
+msgstr "**Le projet jusqu'ici.** Le protocole a la file et ses tests ([Chapitre 19](ch19-testes-pratica.md)). Le conducteur pilote l'appareil sur l'ordinateur ([Chapitre 27](ch27-counter-server.md)). La carte a le pilote du port série ([Chapitre 29](ch29-uart-driver.md)). Les trois pièces n'ont pas encore fonctionné ensemble."
+
+#: src/ch33-biblioteca.md
+msgid "**Neste capítulo.** Você publica o `wire` como biblioteca, escreve o aparelho que roda na placa e liga o condutor a ele. O sistema fica pronto, e descobre quais dois pinos estão ligados por um fio."
+msgstr "**Dans ce chapitre.** Vous publiez `wire` comme bibliothèque, écrivez l'appareil qui s'exécute sur la carte et y reliez le conducteur. Le système est prêt, et il découvre quelles sont les deux broches reliées par un fil."
+
+#: src/ch33-biblioteca.md
+msgid "**Depois.** O [Capítulo 34](ch34-comando.md) reúne o comando `grizzly` inteiro, para consulta, e o [Capítulo 35](ch35-encerramento.md) encerra o livro."
+msgstr "**Ensuite.** Le [Chapitre 34](ch34-comando.md) réunit toute la commande `grizzly`, pour consultation, et le [Chapitre 35](ch35-encerramento.md) conclut le livre."
+
+#: src/ch33-biblioteca.md
+msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. A _placa_ é a placa de desenvolvimento em que ele roda. Um _pino_ é um contato de metal da placa, onde se liga um fio do circuito. Uma _porta serial_ é a ligação por onde a placa e o computador trocam um byte de cada vez. O _condutor_ é o programa `ranger`, que manda comandos ao aparelho a pedido de um _modelo de linguagem_, um programa que lê um texto e escreve a continuação dele. O _protocolo_ é a biblioteca `wire`, com o código que o aparelho e o condutor têm em comum. Uma _bancada_ é a mesa em que se monta e se testa um circuito. Um _microcontrolador_ é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte V](parte-5.md)."
+msgstr "**Termes.** L'_appareil_ est l'appareil de mesure que le livre construit, le programme `probe` : il reçoit des commandes de texte et répond. La _carte_ est la carte de développement sur laquelle il s'exécute. Une _broche_ est un contact de métal de la carte, où l'on branche un fil du circuit. Un _port série_ est la liaison par laquelle la carte et l'ordinateur échangent un octet à la fois. Le _conducteur_ est le programme `ranger`, qui envoie des commandes à l'appareil à la demande d'un _modèle de langage_, un programme qui lit un texte et en écrit la suite. Le _protocole_ est la bibliothèque `wire`, avec le code que l'appareil et le conducteur ont en commun. Un _banc_ est la table sur laquelle on monte et teste un circuit. Un _microcontrôleur_ est un ordinateur entier dans une seule puce, sans écran, sans clavier et sans système d'exploitation. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie V](parte-5.md)."
+
+#: src/ch34-comando.md
+msgid "**Onde estamos** · [Parte V: Até o metal](parte-5.md) · Capítulo 34 de 35 · conceito"
+msgstr "**Où nous en sommes** · [Partie V : Jusqu'au métal](parte-5.md) · Chapitre 34 sur 35 · concept"
+
+#: src/ch34-comando.md
+msgid "**Explica a prática.** No [Capítulo 33](ch33-biblioteca.md) você criou, testou e publicou uma biblioteca, e rodou as três peças do projeto, sempre com o comando `grizzly`."
+msgstr "**Il explique la pratique.** Au [Chapitre 33](ch33-biblioteca.md), vous avez créé, testé et publié une bibliothèque, et exécuté les trois pièces du projet, toujours avec la commande `grizzly`."
+
+#: src/ch34-comando.md
+msgid "**Você precisa de:** os pacotes e o arquivo de projeto do [Capítulo 14](ch14-modulos.md), e os alvos do [Capítulo 31](ch31-heartbeat.md)."
+msgstr "**Il vous faut :** les paquets et le fichier de projet du [Chapitre 14](ch14-modulos.md), et les cibles du [Chapitre 31](ch31-heartbeat.md)."
+
+#: src/ch34-comando.md
+msgid "**Neste capítulo.** Todos os subcomandos, as opções de cada um e o arquivo de projeto, campo a campo. É um capítulo para consultar, e não para ler de uma vez."
+msgstr "**Dans ce chapitre.** Toutes les sous-commandes, les options de chacune et le fichier de projet, champ par champ. C'est un chapitre à consulter, et non à lire d'une traite."
+
+#: src/ch34-comando.md
+msgid "**Depois.** O [Capítulo 35](ch35-encerramento.md) encerra o livro."
+msgstr "**Ensuite.** Le [Chapitre 35](ch35-encerramento.md) conclut le livre."
+
+#: src/ch34-comando.md
+msgid "**Termos.** Uma _placa_ de desenvolvimento é um chip pequeno já montado com a entrada do cabo, pronto para ser programado. Uma _porta serial_ é a ligação por onde a placa e o computador trocam um byte de cada vez. Um _emulador_ é um programa que imita a placa no computador. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte V](parte-5.md)."
+msgstr "**Termes.** Une _carte_ de développement est une petite puce déjà montée avec la prise de son câble, prête à être programmée. Un _port série_ est la liaison par laquelle la carte et l'ordinateur échangent un octet à la fois. Un _émulateur_ est un programme qui imite la carte sur l'ordinateur. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie V](parte-5.md)."
+
+#: src/ch35-encerramento.md
+msgid "**Onde estamos** · [Parte V: Até o metal](parte-5.md) · Capítulo 35 de 35 · fechamento"
+msgstr "**Où nous en sommes** · [Partie V : Jusqu'au métal](parte-5.md) · Chapitre 35 sur 35 · conclusion"
+
+#: src/ch35-encerramento.md
+msgid "**Neste capítulo.** O livro termina aqui, com o sistema pronto: o aparelho na placa, o condutor no computador e o protocolo publicado ([Capítulo 33](ch33-biblioteca.md)). Este capítulo mostra o caminho percorrido, quando escolher Grizzly e por onde seguir."
+msgstr "**Dans ce chapitre.** Le livre se termine ici, avec le système prêt : l'appareil sur la carte, le conducteur sur l'ordinateur et le protocole publié ([Chapitre 33](ch33-biblioteca.md)). Ce chapitre montre le chemin parcouru, quand choisir Grizzly et par où continuer."
+
+#: src/ch35-encerramento.md
+msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. A _placa_ é a placa de desenvolvimento em que ele roda. O _condutor_ é o programa `ranger`, que manda comandos ao aparelho a pedido de um _modelo de linguagem_, um programa que lê um texto e escreve a continuação dele. O _protocolo_ é a biblioteca `wire`, com o código que o aparelho e o condutor têm em comum. Um _agente de IA_ é um modelo de linguagem que decide os passos, junto com o programa que os executa. Uma _bancada_ é a mesa em que se monta e se testa um circuito. Uma _porta serial_ é a ligação por onde a placa e o computador trocam um byte de cada vez. Um _microcontrolador_ é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte V](parte-5.md)."
+msgstr "**Termes.** L'_appareil_ est l'appareil de mesure que le livre construit, le programme `probe` : il reçoit des commandes de texte et répond. La _carte_ est la carte de développement sur laquelle il s'exécute. Le _conducteur_ est le programme `ranger`, qui envoie des commandes à l'appareil à la demande d'un _modèle de langage_, un programme qui lit un texte et en écrit la suite. Le _protocole_ est la bibliothèque `wire`, avec le code que l'appareil et le conducteur ont en commun. Un _agent d'IA_ est un modèle de langage qui décide des étapes, avec le programme qui les exécute. Un _banc_ est la table sur laquelle on monte et teste un circuit. Un _port série_ est la liaison par laquelle la carte et l'ordinateur échangent un octet à la fois. Un _microcontrôleur_ est un ordinateur entier dans une seule puce, sans écran, sans clavier et sans système d'exploitation. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie V](parte-5.md)."

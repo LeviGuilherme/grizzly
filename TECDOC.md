@@ -38,6 +38,7 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0079](docs/adr/0079-a-mention-of-a-chapter-becomes-a-link-when-the-book-is-built.md) | A mention of a chapter becomes a link when the book is built | accepted | v0.8.0 | 2026-12-31 |
 | [ADR-0075](docs/adr/0075-the-book-has-parts-with-a-page-each-and-a-page-says-where-th.md) | The book has parts with a page each, and a page says where the reader is | accepted | v0.8.0 | 2026-12-30 |
 | [ADR-0074](docs/adr/0074-a-function-of-the-main-module-runs-after-the-message-of-a-tr.md) | A function of the main module runs after the message of a trap, and never returns | accepted | v0.8.0 | 2026-12-30 |
 | [ADR-0073](docs/adr/0073-the-form-of-a-struct-is-written-and-memory-given-to-the-hard.md) | The form of a struct is written, and memory given to the hardware is a loan | accepted | v0.8.0 | 2026-12-30 |
