@@ -276,11 +276,9 @@ const HEARTBEAT: &str = "tests/etapa-8/build/b02_heartbeat";
 fn the_heartbeat_of_chapter_31_beats_on_both() {
     let beats = |n: u32| (0..n).fold(String::new(), |s, i| s + &format!("ligado h\u{e1} {i} s\n"));
     let start = Instant::now();
-    assert_eq!(
-        grizzly(&["run", HEARTBEAT]),
-        (0, beats(5), String::new()),
-        "the computer"
-    );
+    // What the driver says of a GCC in place of Clang is not of the program.
+    let (code, out, _) = grizzly(&["run", HEARTBEAT]);
+    assert_eq!((code, out), (0, beats(5)), "the computer");
     assert!(start.elapsed() >= Duration::from_secs(4));
     let (code, _, said) = grizzly(&["check", "--all-targets", HEARTBEAT]);
     assert_eq!(code, 0, "{said}");
