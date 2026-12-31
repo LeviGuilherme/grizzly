@@ -3681,10 +3681,6 @@ msgid "Um trap chama uma função, o **tratador de trap**. Num computador, o tra
 msgstr "Un trap appelle une fonction, le **gestionnaire de trap**. Sur un ordinateur, le gestionnaire par défaut est celui qui écrit le message et le ferme. Dans un microcontrôleur, il n'y a pas d'écran ni de système d'exploitation vers lequel revenir, et c'est le programme qui définit le gestionnaire :"
 
 #: src/ch12-erros.md
-msgid "Guardar o nome de cada arquivo ocupa espaço, e num microcontrolador pequeno esse espaço faz falta. Nesse caso o compilador pode trocar o arquivo e a linha por um número, e gerar à parte a tabela que traduz cada número de volta. O Capítulo 30 mostra como."
-msgstr "L'enregistrement du nom de chaque fichier prend de la place, et sur un petit microcontrôleur, cet espace est nécessaire. Dans ce cas, le compilateur peut remplacer le fichier et la ligne par un nombre et générer séparément le tableau qui traduit chaque nombre. Le chapitre 30 montre comment."
-
-#: src/ch12-erros.md
 msgid "Erros como valores"
 msgstr "Erreurs comme valeurs"
 
@@ -6182,7 +6178,7 @@ msgstr "`returned Error.Full`"
 msgid "O teste provoca um trap"
 msgstr "Le test provoque un trap"
 
-#: src/ch20-testes.md
+#: src/ch20-testes.md src/ap-c-erros.md
 msgid "`assert`"
 msgstr "`assert`"
 
@@ -6457,10 +6453,6 @@ msgstr "`take` supprime la valeur d'un emplacement et y laisse la valeur zéro d
 #: src/ch20-testes.md
 msgid "`trap: bounds at queue.grz:23`"
 msgstr "`trap: bounds at queue.grz:23`"
-
-#: src/ch12-erros.md
-msgid "O tratador é a função `on_trap` do módulo principal. O nome é uma convenção, como `main`: assim como o programa começa pela `main`, um trap chama a `on_trap`, se ela existir. Ela recebe o tipo do trap, o arquivo e a linha, e decide o que fazer: acender um LED, gravar a causa numa memória que sobrevive ao reinício, reiniciar o equipamento ou levá-lo a um estado seguro. A única coisa que ela não pode fazer é retornar."
-msgstr "Le gestionnaire est la fonction `on_trap` du module principal. Le nom est une convention, comme `main` : tout comme le programme commence par `main`, un trap appelle `on_trap`, s'il existe. Il reçoit le type de trap, le fichier et la ligne, et décide quoi faire : allumer une LED, enregistrer la cause dans une mémoire qui survit au redémarrage, redémarrer l'équipement ou le mettre dans un état sûr. La seule chose qu'elle ne peut pas faire, c'est revenir."
 
 #: src/ch12-erros.md
 msgid "Um `try` vale para a expressão inteira que vem depois dele. Em `try fs.open(path).read_line(&buffer)`, há duas chamadas que podem falhar, e um `try` só: a que falhar primeiro faz a função retornar com o erro."
@@ -8731,10 +8723,6 @@ msgid "Cede a vez às outras tarefas"
 msgstr "Cédez la place à d'autres tâches"
 
 #: src/ch26-concorrencia.md
-msgid "Num computador, as tarefas são distribuídas entre as threads do sistema operacional, e pode haver muito mais tarefas do que threads. Uma tarefa que espera, por um canal, por um temporizador ou pela rede, cede a thread a outra. Num microcontrolador, o mesmo papel é feito por um escalonador pequeno da biblioteca, e `task.group_in` é a única forma de criar um grupo, porque ali não há sistema operacional para fornecer pilhas."
-msgstr "Sur un ordinateur, les tâches sont réparties entre les threads du système d'exploitation, et il peut y avoir beaucoup plus de tâches que de threads. Une tâche qui attend, un canal, un timer ou le réseau, donne le fil à un autre. Sur un microcontrôleur, le même rôle est joué par un petit planificateur de la bibliothèque, et `task.group_in` est le seul moyen de créer un groupe, car il n'y a pas de système d'exploitation pour fournir des piles."
-
-#: src/ch26-concorrencia.md
 msgid "O que atravessa de uma tarefa para outra"
 msgstr "Ce qui passe d'une tâche à une autre"
 
@@ -10410,7 +10398,7 @@ msgstr "Supprimer les espaces entre les champs"
 msgid "`@align(n)` na struct ou num campo"
 msgstr "`@align(n)` dans une structure ou un champ"
 
-#: src/ch30-baixo-nivel.md src/ap-d-atributos.md
+#: src/ap-d-atributos.md
 msgid "Exige um alinhamento maior"
 msgstr "Nécessite un plus grand alignement"
 
@@ -10429,10 +10417,6 @@ msgstr "Chaque type a deux constantes, à côté de `min` et `max` : `T.size` e
 #: src/ch30-baixo-nivel.md
 msgid "// 5, e não 8\n"
 msgstr "// 5, pas 8\n"
-
-#: src/ch30-baixo-nivel.md
-msgid "Um formato vindo de fora tem também uma ordem de bytes. Os inteiros têm métodos para as duas: `value.to_be()` e `value.to_le()` convertem para a ordem de rede e para a contrária, e `u32.from_be(value)` e `u32.from_le(value)` fazem o caminho de volta. No processador em que a ordem já é a pedida, não geram código."
-msgstr "Un format venant de l'extérieur a également un ordre d'octets. Les entiers ont des méthodes pour les deux : `value.to_be()` et `value.to_le()` se convertissent en ordre de treillis et inversement, et `u32.from_be(value)` et `u32.from_le(value)` font le chemin du retour. Dans le processeur où la commande est déjà demandée, ils ne génèrent pas de code."
 
 #: src/ch30-baixo-nivel.md
 msgid "O eco do Capítulo 29 perguntava sem parar se havia chegado um byte. Uma **interrupção** inverte a relação: o chip para o que o programa está fazendo, chama uma função sua, e depois devolve o controle."
@@ -10457,10 +10441,6 @@ msgstr "`input.receive()` attendez, et attendre dans un microcontrôleur met le 
 #: src/ch30-baixo-nivel.md
 msgid "Um tratador nunca espera"
 msgstr "Un gardien de zoo n'attend jamais"
-
-#: src/ch30-baixo-nivel.md
-msgid "Enquanto o tratador roda, o resto do programa está parado. Se ele esperasse por algo que só o resto do programa pode fazer, o equipamento travaria. O compilador sabe quais funções podem esperar, da mesma forma que sabe quais alteram cada pool, e recusa:"
-msgstr "Pendant l'exécution du gestionnaire, le reste du programme est arrêté. S’il attendait quelque chose que seul le reste du programme pouvait faire, l’équipement tomberait en panne. Le compilateur sait quelles fonctions peuvent attendre, tout comme il sait lesquelles changent chacune pool, et refuse :"
 
 #: src/ch30-baixo-nivel.md
 msgid "`try_send` não espera. Se o canal está cheio, ele devolve o byte, e o `_ =` deixa escrito que este programa escolheu descartá-lo."
@@ -10489,10 +10469,6 @@ msgstr "Non : `lock` peut attendre"
 #: src/ch30-baixo-nivel.md
 msgid "`Critical<T>`"
 msgstr "`Critical<T>`"
-
-#: src/ch30-baixo-nivel.md
-msgid "`Critical<T>`, de `std.sync`, é a trava para dados divididos com um tratador. O método `lock` desliga as interrupções, roda a closure e as religa. Fora de um tratador isso impede que ele rode no meio da alteração, e dentro de um tratador não há o que desligar. Mantenha a closure curta: enquanto ela roda, o equipamento não responde a nada."
-msgstr "`Critical<T>`, à partir de `std.sync`, est le verrou pour le partage des données avec un gestionnaire. The method `lock` turns off the interrupts, runs closure and turns them back on. Outside a handler this prevents it from running in the middle of the change, and inside a handler there is nothing to turn off. Keep the closure short: while it runs, the equipment does not respond to anything."
 
 #: src/ch30-baixo-nivel.md
 msgid "Convivendo com C"
@@ -10870,7 +10846,7 @@ msgstr "Le matériel de programmation implique des éléments qui s'appliquent �
 msgid "Camada"
 msgstr "Couche"
 
-#: src/ch30-baixo-nivel.md
+#: src/ch12-erros.md src/ch30-baixo-nivel.md
 msgid "O que tem"
 msgstr "Qu'est-ce qui a"
 
@@ -10951,14 +10927,6 @@ msgid "`hardware.wait_until` espera por uma condição até um limite de tempo, 
 msgstr "`hardware.wait_until` attend une condition jusqu'à un délai imparti et indique si elle s'est produite :"
 
 #: src/ch30-baixo-nivel.md
-msgid "A falha do chip virou um erro como qualquer outro, que quem chama é obrigado a tratar."
-msgstr "La défaillance de la puce est devenue une erreur comme une autre, à laquelle l'appelant est obligé de remédier."
-
-#: src/ch30-baixo-nivel.md
-msgid "A última defesa é o **cão de guarda**, um temporizador do chip que reinicia o equipamento se o programa parar de dar sinal de vida. Os pacotes de alvo o oferecem, e todo equipamento que funciona sem alguém por perto deveria usá-lo."
-msgstr "La dernière défense est le **watchdog**, une minuterie à puce qui redémarre l'équipement si le programme cesse de montrer des signes de vie. Les packs Target le proposent, et tout équipement qui fonctionne sans personne devrait l’utiliser."
-
-#: src/ch30-baixo-nivel.md
 msgid "Todo ponteiro que vem do C chega como `Ptr<T>?`. O cabeçalho não diz se um ponteiro pode ser nulo, e o compilador não supõe que não. Um valor devolvido por uma função C precisa ser conferido antes do uso, como qualquer opcional."
 msgstr "Chaque pointeur provenant de C arrive sous la forme `Ptr<T>?`. L'en-tête ne dit pas si un pointeur peut être nul, et le compilateur ne suppose pas que ce n'est pas le cas. Une valeur renvoyée par une fonction C doit être vérifiée avant utilisation, comme toute fonction facultative."
 
@@ -11021,10 +10989,6 @@ msgstr "Uniquement au départ"
 #: src/ch31-heartbeat.md
 msgid "Crie o pacote e diga para quais alvos ele é feito:"
 msgstr "Créez le package et indiquez pour quelles cibles il est conçu :"
-
-#: src/ch31-heartbeat.md
-msgid "`host` é o computador em que você está. O primeiro alvo da lista é o padrão de `grizzly run` e `grizzly build`, e os outros são escolhidos com `--target`."
-msgstr "`host` est l'ordinateur sur lequel vous vous trouvez. La première cible de la liste est le modèle de `grizzly run` et `grizzly build`, et les autres sont choisies avec `--target`."
 
 #: src/ch31-heartbeat.md
 msgid "A parte que não depende de nada"
@@ -13541,10 +13505,6 @@ msgid "`E0206`"
 msgstr "`E0206`"
 
 #: src/ap-c-erros.md
-msgid "Uma função que não devolve valor em todos os caminhos"
-msgstr "Une fonction qui ne renvoie pas de valeur dans tous les chemins"
-
-#: src/ap-c-erros.md
 msgid "`E0207`"
 msgstr "`E0207`"
 
@@ -13853,10 +13813,6 @@ msgid "`E0803`"
 msgstr "`E0803`"
 
 #: src/ap-c-erros.md
-msgid "Uma espera dentro de um tratador de interrupção"
-msgstr "Une attente à l'intérieur d'un gestionnaire d'interruption"
-
-#: src/ap-c-erros.md
 msgid "E09: na compilação"
 msgstr "E09 : en compilation"
 
@@ -14020,7 +13976,7 @@ msgstr "`-x` `!x` `~x`"
 msgid "`*` `/` `%`"
 msgstr "`*` `/` `%`"
 
-#: src/ch04-conceitos-comuns.md src/ch34-comando.md src/ap-b-operadores.md src/ap-f-vindo-do-c.md
+#: src/ch04-conceitos-comuns.md src/ch34-comando.md src/ap-b-operadores.md src/ap-c-erros.md src/ap-f-vindo-do-c.md
 msgid "3"
 msgstr "3"
 
@@ -14511,10 +14467,6 @@ msgstr "`E0905`"
 #: src/ap-c-erros.md
 msgid "Algo que o pacote proibiu a si mesmo com `forbid`"
 msgstr "Quelque chose que le paquet s'est interdit avec `forbid`"
-
-#: src/ap-c-erros.md
-msgid "Uma chamada que não cumpre o contrato da função"
-msgstr "Un appel qui ne remplit pas le contrat de rôle"
 
 #: src/ch04-conceitos-comuns.md
 msgid "Cada elemento é alcançado pela sua posição, entre colchetes, contando a partir de zero. O tamanho do array é dado por `.len()`:"
@@ -15777,20 +15729,12 @@ msgid "Agora a conversão tem como ser escrita. `mode.speed = Speed(n);` convert
 msgstr "La conversion peut maintenant être écrite. `mode.speed = Speed(n);` convertit en vérifiant, et une valeur en dehors de la plage est un trap `convert`. `Speed.sat(n)` s'arrête à la limite."
 
 #: src/ch30-baixo-nivel.md
-msgid "O compilador confere que a faixa do tipo cabe nos bits do campo:"
-msgstr "Le compilateur vérifie que la plage de types correspond aux bits du champ :"
-
-#: src/ch30-baixo-nivel.md
 msgid "Quando ninguém tem o que fazer"
 msgstr "Quand personne n'a rien à faire"
 
 #: src/ch30-baixo-nivel.md
 msgid "O sono do processador não precisa ser pedido. O escalonador sabe quando todas as tarefas estão esperando, por um canal, por um temporizador ou por uma interrupção. Nesse momento ele chama a função de espera do pacote de alvo, que para o processador até a próxima interrupção. Um programa escrito com tarefas e canais já gasta o mínimo, sem uma linha a mais."
 msgstr "Il n'est pas nécessaire d'ordonner la mise en veille du processeur. Le planificateur sait quand toutes les tâches sont en attente, pour un canal, une minuterie ou une interruption. À ce stade, il appelle la fonction d'attente du paquet cible, qui arrête le processeur jusqu'à la prochaine interruption. Un programme écrit avec des tâches et des canaux utilise déjà le minimum, sans ligne supplémentaire."
-
-#: src/ch30-baixo-nivel.md
-msgid "O que a biblioteca padrão não decide é o sono profundo, que desliga relógios e periféricos e demora a acordar. Cada chip tem os seus modos, com custos diferentes, e é o pacote de alvo que os oferece. A escolha de quando usá-los é do programa, porque só ele sabe quanto tempo pode demorar para responder."
-msgstr "Ce que la bibliothèque standard ne décide pas, c'est le sommeil profond, qui éteint les horloges et les périphériques et met du temps à se réveiller. Chaque puce possède ses propres modes, avec des coûts différents, et c'est le package cible qui les propose. Le choix du moment de les utiliser appartient au programme, car lui seul sait combien de temps il peut prendre pour répondre."
 
 #: src/ch30-baixo-nivel.md
 msgid "Memória entregue ao hardware"
@@ -15871,10 +15815,6 @@ msgstr "`irq.grz`"
 #: src/ch30-baixo-nivel.md
 msgid "A lista das interrupções do chip"
 msgstr "La liste des interruptions de puce"
-
-#: src/ch30-baixo-nivel.md
-msgid "As structs de registradores dos periféricos, como a do Capítulo 29"
-msgstr "Structures de registre périphérique, comme celle du chapitre 29"
 
 #: src/ch30-baixo-nivel.md
 msgid "A lista de interrupções é um enum com os números que o fabricante definiu:"
@@ -16785,10 +16725,6 @@ msgid "O Capítulo 6 prometeu que toda referência aponta para um valor que exis
 msgstr "Le chapitre 6 promettait que chaque référence pointe vers une valeur qui existe. `hardware.at` est l'endroit où le compilateur ne peut pas remplir la promesse seul : il n'a aucun moyen de savoir ce qui se trouve à l'adresse `0x6000_0000`. Ces informations proviennent du manuel de la puce et vous seul pouvez les vérifier. Le mot `unsafe` est votre signature : **J'ai vérifié et j'en réponds.**"
 
 #: src/ch29-uart-driver.md
-msgid "Esta linha traz mais uma novidade. Até aqui, toda referência era criada com `&` e entregue na hora a uma função. `ref Uart serial` é uma variável local que guarda uma referência. Ela segue as regras de um parâmetro `ref`: enquanto estiver em uso, é o único caminho para alterar o valor."
-msgstr "Cette ligne apporte une autre nouveauté. Jusqu'à présent, chaque référence était créée avec `&` et immédiatement transmise à une fonction. `ref Uart serial` est une variable locale qui contient une référence. Il suit les règles d'un paramètre `ref` : pendant son utilisation, c'est le seul moyen de modifier la valeur."
-
-#: src/ch29-uart-driver.md
 msgid "As posições dos bits têm nome, em constantes, e os grupos de bits são lidos e alterados com os métodos do Capítulo 4, `field` e `with_field`."
 msgstr "Les positions des bits sont nommées, sous forme de constantes, et les groupes de bits sont lus et modifiés à l'aide des méthodes du chapitre 4, `field` et `with_field`."
 
@@ -16849,10 +16785,6 @@ msgid "No Capítulo 29, as posições dos bits eram constantes soltas, usadas co
 msgstr "Au chapitre 29, les positions des bits étaient des constantes lâches, utilisées avec `field` et `with_field`. Cela fonctionne et laisse une erreur possible : utiliser la constante d'un registre dans un autre. Un registre de bits peut être décrit comme une structure :"
 
 #: src/ch30-baixo-nivel.md
-msgid "`@as(u32)` diz que a struct inteira é guardada como um `u32`. `@bits(start, width)` põe um campo numa faixa de bits, com a mesma ordem de argumentos do método `field` do Capítulo 4: `@bits(8, 1)` é um `bool` no bit 8, e `@bits(16, 10) u16 tx_count` são dez bits a partir do bit 16. Os bits não citados ficam em zero. Por isso o registrador do relógio continua um `u32` alterado com `with_field`: os outros bits dele precisam ser mantidos."
-msgstr "`@as(u32)` indique que la structure entière est enregistrée en tant que `u32`. `@bits(start, width)` place un champ dans une plage de bits, avec le même ordre d'arguments que la méthode `field` du chapitre 4 : `@bits(8, 1)` est un `bool` dans le bit 8, et `@bits(16, 10) u16 tx_count` sont dix bits du bit 16. Les bits non cités sont mis à zéro. C'est pourquoi le registre d'horloge reste un `u32` modifié par `with_field` : ses autres bits doivent être conservés."
-
-#: src/ch30-baixo-nivel.md
 msgid "`workers.interrupt` é da biblioteca padrão, e funciona igual em todo alvo. O que muda de um chip para outro é o primeiro argumento. `esp32s3.Irq.Uart0` vem do pacote de alvo, que sabe como aquele chip leva a interrupção até o tratador. Um número de interrupção que o chip não tem não pode ser escrito."
 msgstr "`workers.interrupt` provient de la bibliothèque standard et fonctionne de la même manière sur chaque cible. Ce qui change d’une puce à l’autre, c’est le premier argument. `esp32s3.Irq.Uart0` provient du package cible, qui sait comment cette puce transmet l'interruption au gestionnaire. Un numéro d'interruption que la puce ne possède pas ne peut pas être écrit."
 
@@ -16897,10 +16829,6 @@ msgstr "Le début : prépare la mémoire, désactive les chiens de garde que la 
 #: src/ch30-baixo-nivel.md
 msgid "`uart.grz` e os outros"
 msgstr "`uart.grz` et autres"
-
-#: src/ch30-baixo-nivel.md
-msgid "Um chip com mais de um processador, como o ESP32-S3, que tem dois, pede uma quarta função: a que acorda os outros processadores. Sem ela, o programa roda num só, e os demais ficam parados. Com ela, as tarefas de um grupo se dividem entre todos, e as regras do Capítulo 26 já valiam para esse caso."
-msgstr "Une puce dotée de plus d'un processeur, comme l'ESP32-S3, qui en possède deux, nécessite une quatrième fonction : celle qui réveille les autres processeurs. Sans cela, le programme ne fonctionne que sur un seul et les autres restent au point mort. Avec lui, les tâches d'un groupe sont réparties entre tous, et les règles du chapitre 26 étaient déjà valables dans ce cas."
 
 #: src/ch30-baixo-nivel.md
 msgid "Chips pequenos"
@@ -16963,56 +16891,8 @@ msgid "A linguagem e a biblioteca padrão servem a todo hardware. O que é de um
 msgstr "Le langage et la bibliothèque standard servent tout le matériel. Ce qui appartient à une puce reste dans le package cible, ce qui ajuste également la taille des garanties pour les petites puces."
 
 #: src/ch31-heartbeat.md
-msgid ""
-"```toml\n"
-"[package]\n"
-"name = \"heartbeat\"\n"
-"version = \"0.1.0\"\n"
-"\n"
-"[build]\n"
-"targets = [\"host\", \"esp32s3\"]\n"
-"```"
-msgstr ""
-"```toml\n"
-"[package]\n"
-"name = \"heartbeat\"\n"
-"version = \"0.1.0\"\n"
-"\n"
-"[build]\n"
-"targets = [\"host\", \"esp32s3\"]\n"
-"```"
-
-#: src/ch31-heartbeat.md
 msgid "No microcontrolador, é a porta serial. Copie `uart.grz` e `board.grz` do Capítulo 29, e faça a `Uart` declarar a interface, com mais um método:"
 msgstr "Dans le microcontrôleur, c'est le port série. Copiez `uart.grz` et `board.grz` du chapitre 29 et faites en sorte que `Uart` déclare l'interface, avec une autre méthode :"
-
-#: src/ch31-heartbeat.md
-msgid ""
-"```console\n"
-"$ grizzly check --all-targets\n"
-"host ... ok\n"
-"esp32s3 ...\n"
-"error[E0305]: `std.io` does not exist for the target `esp32s3`\n"
-" --> main.grz:20:9\n"
-"   |\n"
-"20 |         io.println(\"batida {seconds}\");\n"
-"   |         ^^ used here, in code that is kept for this target\n"
-"  note: this target has no operating system\n"
-"  help: move the call into an `if (target.os != target.Os.None)` block, or write through `out`\n"
-"```"
-msgstr ""
-"```console\n"
-"$ grizzly check --all-targets\n"
-"host ... ok\n"
-"esp32s3 ...\n"
-"error[E0305]: `std.io` does not exist for the target `esp32s3`\n"
-" --> main.grz:20:9\n"
-"   |\n"
-"20 |         io.println(\"batida {seconds}\");\n"
-"   |         ^^ used here, in code that is kept for this target\n"
-"  note: this target has no operating system\n"
-"  help: move the call into an `if (target.os != target.Os.None)` block, or write through `out`\n"
-"```"
 
 #: src/ch32-compilacao.md
 msgid "O nome do alvo, como `\"esp32s3\"`"
@@ -18717,10 +18597,6 @@ msgid "`std.serial` abre uma porta serial do computador. A leitura tem limite, e
 msgstr "`std.serial` ouvre un port série sur l'ordinateur. La lecture a une limite et le port est libéré par `Drop`."
 
 #: src/ch30-baixo-nivel.md
-msgid "O programa faz o eco de cada byte dentro do tratador, e a `main` inverte um LED a cada linha recebida. O LED é um comum, ligado a um pino livre da placa, que `board.LED_PIN` indica. O tipo `Gpio` vem do pacote de alvo, com `import esp32s3: Gpio;`."
-msgstr "Le programme fait écho à chaque octet dans le gestionnaire et `main` inverse une LED pour chaque ligne reçue. La LED est une LED commune, connectée à une broche libre sur la carte, ce que `board.LED_PIN` indique. Le type `Gpio` provient du package cible, avec `import esp32s3: Gpio;`."
-
-#: src/ch30-baixo-nivel.md
 msgid "Os pinos de uso geral têm o mesmo tratamento. O pacote traz o tipo `Gpio`, que a seção das interrupções usou para inverter um LED:"
 msgstr "Les épingles à usage général ont le même traitement. Le package a le type `Gpio`, que la section des interruptions a utilisé pour inverser une LED :"
 
@@ -19731,24 +19607,8 @@ msgid "`busiest` não devolve uma cópia do sensor. Devolve o lugar onde ele est
 msgstr "`busiest` ne renvoie pas de copie du capteur. Renvoie l'endroit où il se trouve, dans le tableau de l'appelant, et `top` devient cet endroit. Écrire dans `top.count`, c'est écrire dans `sensors[1].count`, comme avec un paramètre `ref`."
 
 #: src/ch06-dono-unico.md
-msgid "As regras são as que você já conhece, aplicadas a mais dois lugares:"
-msgstr "Les règles sont celles que vous connaissez déjà, appliquées à deux autres endroits :"
-
-#: src/ch06-dono-unico.md
-msgid "`const ref T` e `ref T` podem ser o resultado de uma função e o tipo de uma variável local. Num campo de struct, num elemento de array ou numa constante, não: ali continuam valendo os slices."
-msgstr "`const ref T` et `ref T` peuvent être le résultat d'une fonction et le type d'une variable locale. Dans un champ struct, dans un élément de tableau ou dans une constante, non : le slices s'y applique toujours."
-
-#: src/ch06-dono-unico.md
 msgid "A origem de uma referência devolvida segue a regra da seção anterior: são as referências e os empréstimos que a função recebeu. Devolver uma referência a uma variável da própria função é o erro `E0504`, como para um slice."
 msgstr "L'origine d'une référence renvoyée suit la règle de la section précédente : ce sont les références et les emprunts que la fonction a reçus. Renvoyer une référence à une variable à partir de la fonction elle-même est l'erreur `E0504`, comme pour un slice."
-
-#: src/ch06-dono-unico.md
-msgid "O `&` marca quem escreve, como nos argumentos. `return &all[best];` devolve um `ref`, e `return all[best];` devolveria um `const ref`. Uma variável `ref Sensor s = &sensors[0];` também leva o `&`, e uma `const ref Sensor s = sensors[0];` não leva."
-msgstr "Le `&` marque l'écrivain, comme dans les arguments. `return &all[best];` renvoie un `ref` et `return all[best];` renvoie un `const ref`. Une variable `ref Sensor s = &sensors[0];` prend également `&`, et un `const ref Sensor s = sensors[0];` non."
-
-#: src/ch06-dono-unico.md
-msgid "Uma variável referência aponta para um lugar só, a vida inteira. `top = other;` não faz `top` apontar para outro sensor: copia `other` para dentro do lugar, como faria com um parâmetro `ref`."
-msgstr "Une variable de référence pointe vers un seul lieu, tout au long de la vie. `top = other;` ne fait pas pointer `top` vers un autre capteur : il copie `other` à la place, comme il le ferait avec un paramètre `ref`."
 
 #: src/ch06-dono-unico.md
 msgid "Enquanto a referência ainda vai ser usada, a origem fica congelada, se a referência é `const ref`, ou travada, se é `ref`. E a referência não vive mais que a origem."
@@ -21503,10 +21363,6 @@ msgid "Uma tarefa não precisa ceder a vez para que as outras andem. Um laço lo
 msgstr "Il n’est pas nécessaire qu’une tâche abandonne son tour pour que les autres avancent. Une longue boucle dans une tâche retarde les autres, et ne les empêche pas de s'exécuter, sur chaque cible."
 
 #: src/ch26-concorrencia.md
-msgid "Num microcontrolador, um temporizador do chip troca as tarefas por tempo. Num computador, quem divide o processador é o sistema operacional. O escalonador começa com uma thread por núcleo. Se uma tarefa ocupa a sua por mais de 10 milissegundos, e há outras prontas à espera, ele põe mais uma thread para atendê-las, e o sistema reparte o tempo entre todas. O mesmo acontece com uma tarefa que espera dentro do sistema, como a que lê uma linha do teclado. Nada disso custa ao seu laço: o compilador não põe nenhuma conferência dentro dele."
-msgstr "Dans un microcontrôleur, une minuterie sur la puce change les tâches en fonction du temps. Dans un ordinateur, le système d'exploitation partage le processeur. Le planificateur démarre avec un thread par cœur. Si une tâche occupe la vôtre pendant plus de 10 millisecondes et que d'autres sont prêtes à attendre, elle ajoute un autre thread pour les servir et le système divise le temps entre elles toutes. La même chose se produit avec une tâche en attente dans le système, comme la lecture d'une ligne sur le clavier. Rien de tout cela ne coûte votre boucle : le compilateur n’y met aucune conférence."
-
-#: src/ch26-concorrencia.md
 msgid "O programa usa no máximo 512 threads. Só um programa com mais de 500 contas longas ao mesmo tempo chega a esse número, e nele uma tarefa pronta pode ter de esperar que uma das contas acabe."
 msgstr "Le programme utilise un maximum de 512 threads. Seul un programme avec plus de 500 comptes longs en même temps atteint ce nombre, et une tâche prête peut devoir attendre la fin de l'un des comptes."
 
@@ -22053,10 +21909,6 @@ msgid "A detecção é por grupo. Um grupo travado é encontrado mesmo que o res
 msgstr "La détection se fait par groupe. Un groupe bloqué est trouvé même si le reste du programme continue de travailler. Si celui qui a créé le groupe n'est pas dans le `join`, la ligne du trap est celle qui a créé le groupe."
 
 #: src/ch26-concorrencia.md
-msgid "O escalonador só acusa o que tem certeza de que não anda mais. Uma tarefa que ainda pode ser acordada por outra que roda, por um tempo ou por uma entrada não é um `deadlock`, e por isso alguns grupos travados só são encontrados quando o programa inteiro para. O caso mais comum é o de uma tarefa que espera uma trava."
-msgstr "L'ordonnanceur n'accuse que ce dont il est certain qu'il n'avancera plus. Une tâche qui peut encore être réveillée par une autre qui s'exécute, par un délai ou par une entrée n'est pas un `deadlock`, et c'est pourquoi certains groupes bloqués ne sont trouvés que lorsque le programme entier s'arrête. Le cas le plus courant est celui d'une tâche qui attend un verrou."
-
-#: src/ch26-concorrencia.md
 msgid "Cada execução do comando começa por outra semente, e assim a integração contínua procura em ordens novas a cada vez. Um teste que não usa tarefas roda uma vez só. As ordens são sorteadas: mil delas sem falha são uma boa notícia, e não uma prova."
 msgstr "Chaque exécution de la commande commence par une autre graine, et ainsi l'intégration continue cherche à chaque fois dans de nouveaux ordres. Un test qui n'utilise pas de tâches s'exécute une seule fois. Les ordres sont tirés au hasard : mille d'entre eux sans échec sont une bonne nouvelle, et non une preuve."
 
@@ -22167,10 +22019,6 @@ msgid "Põe o campo numa posição exata, que precisa respeitar o alinhamento de
 msgstr "Place le champ à une position exacte, qui doit respecter son alignement. Un champ sans `@at` vient juste après le précédent"
 
 #: src/ch30-baixo-nivel.md
-msgid "O trap para o chip e guarda só um número na memória. No emulador, o `grizzly run` lê o número e mostra o tipo, o arquivo e a linha"
-msgstr "Le trap arrête la puce et ne garde qu'un nombre en mémoire. Dans l'émulateur, `grizzly run` lit le nombre et montre le type, le fichier et la ligne"
-
-#: src/ch30-baixo-nivel.md
 msgid "Ficam na memória de programa, e não na de trabalho. Uma constante que o programa entrega como slice ou como texto, e não só lê por posição, ocupa também a de trabalho"
 msgstr "Elles restent dans la mémoire de programme, et non dans celle de travail. Une constante que le programme donne comme slice ou comme texte, et ne lit pas seulement par position, occupe aussi celle de travail"
 
@@ -22221,10 +22069,6 @@ msgstr "Un module, ou une partie de celui-ci, qui n'existe pas pour la cible"
 #: src/ap-c-erros.md
 msgid "Uma operação insegura sem a marca `unsafe`, uma marca sem nada a marcar, ou um pacote que não declara as que tem"
 msgstr "Une opération dangereuse sans la marque `unsafe`, une marque sans rien à marquer, ou un package qui ne déclare pas celles qu'il a"
-
-#: src/ap-c-erros.md
-msgid "Campos de registrador ou de bits que se sobrepõem, ou fora do alinhamento"
-msgstr "Champs de registre ou de bits qui se chevauchent, ou hors de l'alignement"
 
 #: src/ap-c-erros.md
 msgid "Um trap interrompe o programa no ponto em que um defeito foi detectado. Num computador, ele escreve o tipo, o arquivo e a linha, e encerra o programa com o código de saída 101. Num microcontrolador, ele para o chip (Capítulos 29 e 30)."
@@ -25633,3 +25477,337 @@ msgstr ""
 "%ignore WS\n"
 "%ignore COMMENT\n"
 "```"
+
+#: src/ch06-dono-unico.md
+msgid "As regras são as que você já conhece, aplicadas a mais lugares:"
+msgstr "Les règles sont celles que vous connaissez déjà, appliquées à davantage de lieux :"
+
+#: src/ch06-dono-unico.md
+msgid "`const ref T` e `ref T` podem ser o resultado de uma função, o tipo de uma variável local e o campo de uma struct. Num elemento de array ou numa constante, não: ali continuam valendo os slices. A struct com um campo assim guarda uma referência, como a que guarda um slice, e segue as mesmas regras. O campo precisa receber um valor quando a struct é criada: não existe referência zero."
+msgstr "`const ref T` et `ref T` peuvent être le résultat d'une fonction, le type d'une variable locale et le champ d'une struct. Ils ne peuvent pas être l'élément d'un tableau ni une constante : là, ce sont toujours les slices qui servent. Une struct avec un tel champ contient une référence, comme celle qui contient un slice, et suit les mêmes règles. Le champ doit recevoir une valeur à la création de la struct : il n'y a pas de référence zéro."
+
+#: src/ch06-dono-unico.md
+msgid "O `&` marca quem escreve, como nos argumentos. `return &all[best];` devolve um `ref`, e `return all[best];` devolveria um `const ref`. Uma variável `ref Sensor s = &sensors[0];` também leva o `&`, e uma `const ref Sensor s = sensors[0];` não leva. Num campo é igual: `{ .sensor = &sensors[0] }`."
+msgstr "Le `&` marque celui qui écrit, comme dans les arguments. `return &all[best];` renvoie un `ref`, et `return all[best];` renverrait un `const ref`. Une variable `ref Sensor s = &sensors[0];` prend aussi le `&`, et une `const ref Sensor s = sensors[0];` ne le prend pas. Dans un champ, c'est pareil : `{ .sensor = &sensors[0] }`."
+
+#: src/ch06-dono-unico.md
+msgid "Uma variável referência, ou um campo, aponta para um lugar só, a vida inteira. `top = other;` não faz `top` apontar para outro sensor: copia `other` para dentro do lugar, como faria com um parâmetro `ref`."
+msgstr "Une variable référence, ou un champ, désigne un seul endroit pendant toute sa vie. `top = other;` ne fait pas pointer `top` vers un autre capteur : il copie `other` dans cet endroit, comme il le ferait avec un paramètre `ref`."
+
+#: src/ch12-erros.md
+msgid "O tratador é a função `on_trap` do módulo principal. O nome é uma convenção, como `main`: assim como o programa começa pela `main`, um trap chama a `on_trap`, se ela existir. Ela recebe o tipo do trap, o arquivo e a linha, e decide o que fazer: acender um LED, gravar a causa numa memória que sobrevive ao reinício, reiniciar o equipamento ou levá-lo a um estado seguro."
+msgstr "Le gestionnaire est la fonction `on_trap` du module principal. Le nom est une convention, comme `main` : tout comme le programme commence par `main`, un trap appelle `on_trap`, si elle existe. Elle reçoit le type du trap, le fichier et la ligne, et décide quoi faire : allumer une LED, enregistrer la cause dans une mémoire qui survit au redémarrage, redémarrer l'équipement ou le mettre dans un état sûr."
+
+#: src/ch12-erros.md
+msgid "Campo de `trap.Info`"
+msgstr "Champ de `trap.Info`"
+
+#: src/ch12-erros.md
+msgid "`info.kind`"
+msgstr "`info.kind`"
+
+#: src/ch12-erros.md
+msgid "O tipo do trap, um `trap.Kind`, com uma variante para cada trap da tabela do Apêndice C: `Overflow`, `Bounds`, `Convert` e assim por diante"
+msgstr "Le type du trap, un `trap.Kind`, avec une variante pour chaque trap du tableau de l'annexe C : `Overflow`, `Bounds`, `Convert`, etc."
+
+#: src/ch12-erros.md
+msgid "`info.file`"
+msgstr "`info.file`"
+
+#: src/ch12-erros.md
+msgid "O nome do arquivo"
+msgstr "Le nom du fichier"
+
+#: src/ch12-erros.md
+msgid "`info.line`"
+msgstr "`info.line`"
+
+#: src/ch12-erros.md
+msgid "O número da linha"
+msgstr "Le numéro de ligne"
+
+#: src/ch12-erros.md
+msgid "A única coisa que a `on_trap` não pode fazer é retornar. Uma que pode chegar ao fim não compila, com o erro `E0206`. Ela termina num laço sem fim, como a de cima, ou chama `trap.end()`, que encerra o programa como ele se encerraria sem o tratador."
+msgstr "La seule chose que `on_trap` ne peut pas faire est de retourner. Une fonction qui peut arriver à sa fin ne compile pas, avec l'erreur `E0206`. Elle se termine par une boucle sans fin, comme celle ci-dessus, ou appelle `trap.end()`, qui termine le programme comme il se terminerait sans le gestionnaire."
+
+#: src/ch12-erros.md
+msgid "Ela também existe num computador, onde é chamada depois de a mensagem ser escrita. Serve para gravar a falha num arquivo, por exemplo:"
+msgstr "Elle existe aussi sur un ordinateur, où elle est appelée après l'écriture du message. Elle sert à enregistrer la panne dans un fichier, par exemple :"
+
+#: src/ch12-erros.md
+msgid "\"uma posição errada, na linha {info.line}\""
+msgstr "\"une mauvaise position, à la ligne {info.line}\""
+
+#: src/ch12-erros.md
+msgid "O resto do programa está parado enquanto ela roda, e por isso ela não pode esperar por uma tarefa, um canal ou uma trava: é o erro `E0803`. Se houver um trap dentro dela, o programa termina ali. Num grupo de `task.supervised`, do Capítulo 26, a falha de uma tarefa não para o programa, e não chama a `on_trap`."
+msgstr "Le reste du programme est arrêté pendant qu'elle s'exécute, elle ne peut donc pas attendre une tâche, un canal ou un verrou : c'est l'erreur `E0803`. S'il y a un trap à l'intérieur, le programme s'arrête là. Dans un groupe de `task.supervised`, du chapitre 26, l'échec d'une tâche n'arrête pas le programme et n'appelle pas `on_trap`."
+
+#: src/ch12-erros.md
+msgid "Num computador com vários processadores, uma tarefa que está rodando em outro deles para na próxima vez em que for esperar ou ceder a vez, e não no mesmo instante. E quando o trap é o fim de uma pilha, pode não haver onde a `on_trap` rodar: nesse caso o programa escreve a mensagem e termina."
+msgstr "Sur un ordinateur à plusieurs processeurs, une tâche en cours d'exécution sur un autre d'entre eux s'arrête la prochaine fois qu'elle attend ou cède son tour, et pas au même instant. Et lorsque le trap est la fin d'une pile, il se peut qu'il n'y ait pas de place pour exécuter `on_trap` : dans ce cas, le programme écrit le message et se termine."
+
+#: src/ch12-erros.md
+msgid "Guardar o nome de cada arquivo ocupa espaço, e num microcontrolador pequeno esse espaço faz falta. Nesse caso o compilador pode trocar o arquivo e a linha por um número, e gerar à parte a tabela que traduz cada número de volta. No lugar de `info.file` e `info.line`, a `trap.Info` desse chip tem `info.number`. O Capítulo 30 mostra como."
+msgstr "Conserver le nom de chaque fichier prend de la place, et sur un petit microcontrôleur cette place manque. Dans ce cas, le compilateur peut remplacer le fichier et la ligne par un nombre, et générer à part le tableau qui retraduit chaque nombre. Au lieu de `info.file` et `info.line`, le `trap.Info` de cette puce a `info.number`. Le chapitre 30 montre comment."
+
+#: src/ch26-concorrencia.md
+msgid "Num computador, as tarefas são distribuídas entre as threads do sistema operacional, e pode haver muito mais tarefas do que threads. Uma tarefa que espera, por um canal, por um temporizador ou pela rede, cede a thread a outra. Num microcontrolador, o mesmo papel é feito por um escalonador pequeno da biblioteca, e `task.group_in` é a única forma de criar um grupo, porque ali não há sistema operacional para fornecer pilhas. Usar `task.group` ou `task.supervised` num chip é o erro `E0305`."
+msgstr "Sur un ordinateur, les tâches sont réparties entre les threads du système d'exploitation, et il peut y avoir beaucoup plus de tâches que de threads. Une tâche qui attend un canal, un temporisateur ou le réseau cède son thread à une autre. Sur un microcontrôleur, le même rôle est joué par un petit ordonnanceur de la bibliothèque, et `task.group_in` est la seule façon de créer un groupe, car il n'y a pas là de système d'exploitation pour fournir des piles. Utiliser `task.group` ou `task.supervised` sur une puce est l'erreur `E0305`."
+
+#: src/ch26-concorrencia.md
+msgid "Num microcontrolador, um temporizador do chip troca as tarefas por tempo, a cada 10 milissegundos, e só quando há outra pronta com a mesma prioridade ou uma maior. Num computador, quem divide o processador é o sistema operacional. O escalonador começa com uma thread por núcleo. Se uma tarefa ocupa a sua por mais de 10 milissegundos, e há outras prontas à espera, ele põe mais uma thread para atendê-las, e o sistema reparte o tempo entre todas. O mesmo acontece com uma tarefa que espera dentro do sistema, como a que lê uma linha do teclado. Nada disso custa ao seu laço: o compilador não põe nenhuma conferência dentro dele."
+msgstr "Sur un microcontrôleur, un temporisateur de la puce change de tâche selon le temps, toutes les 10 millisecondes, et seulement s'il y en a une autre prête avec la même priorité ou une priorité plus haute. Sur un ordinateur, c'est le système d'exploitation qui partage le processeur. L'ordonnanceur démarre avec un thread par cœur. Si une tâche occupe le sien pendant plus de 10 millisecondes et que d'autres, prêtes, attendent, il ajoute un thread pour les servir, et le système répartit le temps entre toutes. Il en va de même pour une tâche qui attend dans le système, comme celle qui lit une ligne au clavier. Rien de tout cela ne coûte à votre boucle : le compilateur n'y met aucune vérification."
+
+#: src/ch26-concorrencia.md
+msgid "O escalonador só acusa o que tem certeza de que não anda mais. Uma tarefa que ainda pode ser acordada por outra que roda, por um tempo ou por uma entrada não é um `deadlock`, e por isso alguns grupos travados só são encontrados quando o programa inteiro para. O caso mais comum é o de uma tarefa que espera uma trava. Num microcontrolador o escalonador não procura grupos travados enquanto outras tarefas andam: o trap vem quando nenhuma tarefa pode mais andar."
+msgstr "L'ordonnanceur ne signale que ce dont il est sûr que rien ne bougera plus. Une tâche qui peut encore être réveillée par une autre qui s'exécute, par un délai ou par une entrée n'est pas un `deadlock`, et c'est pourquoi certains groupes bloqués ne sont trouvés que lorsque tout le programme s'arrête. Le cas le plus courant est celui d'une tâche qui attend un verrou. Sur un microcontrôleur, l'ordonnanceur ne cherche pas de groupes bloqués tant que d'autres tâches avancent : le trap vient quand plus aucune tâche ne peut avancer."
+
+#: src/ch29-uart-driver.md
+msgid "Quase todas as referências até aqui foram criadas com `&` e entregues na hora a uma função. `ref Uart serial` é uma variável local que guarda uma referência, como você viu no Capítulo 6. Ela segue as regras de um parâmetro `ref`: enquanto estiver em uso, é o único caminho para alterar o valor."
+msgstr "Presque toutes les références jusqu'ici ont été créées avec `&` et remises aussitôt à une fonction. `ref Uart serial` est une variable locale qui contient une référence, comme vous l'avez vu au chapitre 6. Elle suit les règles d'un paramètre `ref` : tant qu'elle est utilisée, elle est le seul chemin pour modifier la valeur."
+
+#: src/ch30-baixo-nivel.md
+msgid "`@as(u32)` diz que a struct inteira é guardada como um `u32`. `@bits(start, width)` põe um campo numa faixa de bits, com a mesma ordem de argumentos do método `field` do Capítulo 4: `@bits(8, 1)` é um `bool` no bit 8, e `@bits(16, 10) u16 tx_count` são dez bits a partir do bit 16. Os bits não citados ficam em zero. Por isso o registrador do relógio e o de controle continuam um `u32` alterado com `with_field`: os outros bits deles precisam ser mantidos."
+msgstr "`@as(u32)` dit que la struct entière est stockée comme un `u32`. `@bits(start, width)` place un champ dans une plage de bits, avec le même ordre d'arguments que la méthode `field` du chapitre 4 : `@bits(8, 1)` est un `bool` au bit 8, et `@bits(16, 10) u16 tx_count`, ce sont dix bits à partir du bit 16. Les bits non cités restent à zéro. C'est pourquoi le registre de l'horloge et celui de contrôle restent un `u32` modifié avec `with_field` : leurs autres bits doivent être conservés."
+
+#: src/ch30-baixo-nivel.md
+msgid "Uma struct `@as` pode ser guardada num `u8`, `u16`, `u32` ou `u64`, e todo campo dela tem `@bits`. Um campo é um inteiro, um `bool`, um tipo com faixa ou um enum sem dados."
+msgstr "Une struct `@as` peut être stockée dans un `u8`, `u16`, `u32` ou `u64`, et chacun de ses champs a `@bits`. Un champ est un entier, un `bool`, un type avec une plage ou un enum sans données."
+
+#: src/ch30-baixo-nivel.md
+msgid "Os dez bits de baixo do registrador de controle dizem quantos bytes precisam chegar para que a porta avise, e o driver pede um aviso a cada byte. `clear_interrupts` diz ao chip que o aviso foi atendido. Os dois métodos servem à seção das interrupções, mais adiante."
+msgstr "Les dix bits de poids faible du registre de contrôle disent combien d'octets doivent arriver pour que le port prévienne, et le pilote demande un avis à chaque octet. `clear_interrupts` dit à la puce que l'avis a été traité. Les deux méthodes servent à la section sur les interruptions, plus loin."
+
+#: src/ch30-baixo-nivel.md
+msgid "O mesmo vale para um enum: o número de cada variante precisa caber no campo. O compilador confere que a faixa do tipo cabe nos bits do campo:"
+msgstr "Il en va de même pour un enum : le numéro de chaque variante doit tenir dans le champ. Le compilateur vérifie que la plage du type tient dans les bits du champ :"
+
+#: src/ch30-baixo-nivel.md
+msgid "Um registrador guarda o que o chip quiser, inclusive um número que o tipo do campo não tem. Por isso uma struct lida de um registrador não aceita, também com o erro `E0804`, um tipo que não cobre todos os valores dos bits, como um enum de três variantes em dois bits. Guarde o número, e peça a variante com `Color.from(n)`, que devolve `none` para o valor que o manual não descreve."
+msgstr "Un registre contient ce que la puce veut, y compris un nombre que le type du champ n'a pas. C'est pourquoi une struct lue dans un registre n'accepte pas, avec la même erreur `E0804`, un type qui ne couvre pas toutes les valeurs des bits, comme un enum de trois variantes sur deux bits. Gardez le nombre, et demandez la variante avec `Color.from(n)`, qui renvoie `none` pour une valeur que le manuel ne décrit pas."
+
+#: src/ch30-baixo-nivel.md
+msgid "Um campo de bits não tem endereço próprio, porque divide os bytes com os vizinhos. Por isso não existe referência para ele: `&mode.speed` é o erro `E0802`. Leia o campo numa variável e entregue a variável."
+msgstr "Un champ de bits n'a pas d'adresse propre, car il partage ses octets avec ses voisins. C'est pourquoi il n'existe pas de référence vers lui : `&mode.speed` est l'erreur `E0802`. Lisez le champ dans une variable et passez la variable."
+
+#: src/ch30-baixo-nivel.md
+msgid "Exige um alinhamento maior. O `n` é uma potência de dois"
+msgstr "Exige un alignement plus grand. Le `n` est une puissance de deux"
+
+#: src/ch30-baixo-nivel.md
+msgid "Um campo de uma struct `@packed` pode ficar num endereço que o tipo dele não aceita, como o `length` acima. Ler e gravar o campo continua funcionando, em todo processador. Uma referência para ele seria um endereço que o resto do programa não espera, e é o erro `E0802`."
+msgstr "Un champ d'une struct `@packed` peut se trouver à une adresse que son type n'accepte pas, comme `length` ci-dessus. Lire et écrire le champ fonctionne toujours, sur tout processeur. Une référence vers lui serait une adresse que le reste du programme n'attend pas, et c'est l'erreur `E0802`."
+
+#: src/ch30-baixo-nivel.md
+msgid "Um formato vindo de fora tem também uma ordem de bytes. Os inteiros têm métodos para as duas: `value.to_be()` e `value.to_le()` convertem para a ordem de rede e para a contrária, e `u32.from_be(value)` e `u32.from_le(value)` fazem o caminho de volta. No processador em que a ordem já é a pedida, não geram código. Existem em todo inteiro de 16 bits ou mais."
+msgstr "Un format venu de l'extérieur a aussi un ordre d'octets. Les entiers ont des méthodes pour les deux : `value.to_be()` et `value.to_le()` convertissent vers l'ordre du réseau et vers l'ordre contraire, et `u32.from_be(value)` et `u32.from_le(value)` font le chemin inverse. Sur un processeur dont l'ordre est déjà celui demandé, elles ne génèrent pas de code. Elles existent sur tout entier de 16 bits ou plus."
+
+#: src/ch30-baixo-nivel.md
+msgid "O programa faz o eco de cada byte dentro do tratador, e a `main` inverte um LED a cada linha recebida. O LED é um comum, ligado a um pino livre da placa, que `board.LED_PIN` indica. O tipo `Gpio` vem do pacote de alvo, com `import esp32s3: Gpio;`, e o endereço dele, `esp32s3.GPIO`, também: `board.grz` ganha a linha `pub const usize GPIO = esp32s3.GPIO;`."
+msgstr "Le programme renvoie chaque octet dans le gestionnaire, et `main` inverse une LED à chaque ligne reçue. La LED est ordinaire, reliée à une broche libre de la carte, que `board.LED_PIN` indique. Le type `Gpio` vient du paquet cible, avec `import esp32s3: Gpio;`, et son adresse, `esp32s3.GPIO`, aussi : `board.grz` gagne la ligne `pub const usize GPIO = esp32s3.GPIO;`."
+
+#: src/ch30-baixo-nivel.md
+msgid "O tratador termina com `clear_interrupts`. O chip mantém o aviso de pé até o programa dizer que o atendeu. Sem essa linha, o tratador seria chamado de novo assim que retornasse, para sempre."
+msgstr "Le gestionnaire se termine par `clear_interrupts`. La puce maintient l'avis jusqu'à ce que le programme dise qu'il l'a traité. Sans cette ligne, le gestionnaire serait rappelé dès son retour, pour toujours."
+
+#: src/ch30-baixo-nivel.md
+msgid "Um grupo com um tratador não termina sozinho, porque a interrupção pode vir a qualquer hora. `workers.stop()` desliga a interrupção, e o `join` devolve o tratador ao fim. Cada interrupção tem um tratador só: entregar um segundo enquanto o primeiro está lá é o trap `contract`."
+msgstr "Un groupe avec un gestionnaire ne se termine pas tout seul, car l'interruption peut venir à tout moment. `workers.stop()` coupe l'interruption, et `join` libère le gestionnaire à la fin. Chaque interruption n'a qu'un gestionnaire : en remettre un second tant que le premier est là est le trap `contract`."
+
+#: src/ch30-baixo-nivel.md
+msgid "Para contar o tempo, a biblioteca ocupa um temporizador do chip: o `SYSTIMER` no ESP32-S3 e o temporizador 1 no Arduino Uno. Um programa que não usa tarefas nem tempo fica com ele livre."
+msgstr "Pour compter le temps, la bibliothèque occupe un temporisateur de la puce : le `SYSTIMER` sur l'ESP32-S3 et le temporisateur 1 sur l'Arduino Uno. Un programme qui n'utilise ni tâches ni temps le garde libre."
+
+#: src/ch30-baixo-nivel.md
+msgid "Se todas as tarefas esperam, nenhuma delas espera por um tempo e nenhum tratador está ligado, nada mais pode acontecer. É o trap `deadlock` do Capítulo 26, também no chip."
+msgstr "Si toutes les tâches attendent, qu'aucune n'attend un délai et qu'aucun gestionnaire n'est actif, plus rien ne peut se produire. C'est le trap `deadlock` du chapitre 26, sur la puce aussi."
+
+#: src/ch30-baixo-nivel.md
+msgid "O que a biblioteca padrão não decide é o sono profundo, que desliga relógios e periféricos e demora a acordar. Cada chip tem os seus modos, com custos diferentes, e é o pacote de alvo que os oferece. A escolha de quando usá-los é do programa, porque só ele sabe quanto tempo pode demorar para responder. Os dois pacotes que vêm com o Grizzly ainda não trazem o sono profundo."
+msgstr "Ce que la bibliothèque standard ne décide pas, c'est le sommeil profond, qui coupe horloges et périphériques et dont le réveil est lent. Chaque puce a ses modes, avec des coûts différents, et c'est le paquet cible qui les offre. Le choix du moment revient au programme, car lui seul sait combien de temps il peut mettre à répondre. Les deux paquets fournis avec Grizzly n'apportent pas encore le sommeil profond."
+
+#: src/ch30-baixo-nivel.md
+msgid "Enquanto o tratador roda, o resto do programa está parado. Se ele esperasse por algo que só o resto do programa pode fazer, o equipamento travaria. O compilador sabe quais funções podem esperar, da mesma forma que sabe quais alteram cada pool, e recusa a chamada, mesmo quando a espera está várias funções adiante:"
+msgstr "Pendant que le gestionnaire s'exécute, le reste du programme est arrêté. S'il attendait quelque chose que seul le reste du programme peut faire, l'équipement se bloquerait. Le compilateur sait quelles fonctions peuvent attendre, tout comme il sait lesquelles modifient chaque pool, et refuse l'appel, même quand l'attente est plusieurs fonctions plus loin :"
+
+#: src/ch30-baixo-nivel.md
+msgid "`Critical<T>`, de `std.sync`, é a trava para dados divididos com um tratador. O método `lock` desliga as interrupções, roda a closure e as religa. Fora de um tratador isso impede que ele rode no meio da alteração, e dentro de um tratador não há o que desligar:"
+msgstr "`Critical<T>`, de `std.sync`, est le verrou pour les données partagées avec un gestionnaire. La méthode `lock` coupe les interruptions, exécute la closure et les rétablit. Hors d'un gestionnaire, cela l'empêche de s'exécuter au milieu de la modification, et dans un gestionnaire il n'y a rien à couper :"
+
+#: src/ch30-baixo-nivel.md
+msgid "`count` pode ser chamada pelo tratador e pela `main`, e ninguém vê um total sem o outro. Mantenha a closure curta: enquanto ela roda, o equipamento não responde a nada. Uma closure que pode esperar é o mesmo erro `E0803`. `Critical` só existe num chip. Num computador não há interrupções a desligar, e a trava é o `Mutex`."
+msgstr "`count` peut être appelée par le gestionnaire et par `main`, et personne ne voit un total sans l'autre. Gardez la closure courte : pendant qu'elle s'exécute, l'équipement ne répond à rien. Une closure qui peut attendre est la même erreur `E0803`. `Critical` n'existe que sur une puce. Sur un ordinateur, il n'y a pas d'interruptions à couper, et le verrou est le `Mutex`."
+
+#: src/ch30-baixo-nivel.md
+msgid "A falha do chip virou um erro como qualquer outro, que quem chama é obrigado a tratar. Enquanto a condição não acontece, as outras tarefas rodam. Por isso `wait_until` é uma espera, e um tratador não pode chamar esta versão de `write_byte`."
+msgstr "La panne de la puce est devenue une erreur comme une autre, que l'appelant est obligé de traiter. Tant que la condition ne se produit pas, les autres tâches s'exécutent. C'est pourquoi `wait_until` est une attente, et un gestionnaire ne peut pas appeler cette version de `write_byte`."
+
+#: src/ch30-baixo-nivel.md
+msgid "A última defesa é o **cão de guarda**, um temporizador do chip que reinicia o equipamento se o programa parar de dar sinal de vida. Os pacotes de alvo o oferecem, e todo equipamento que funciona sem alguém por perto deveria usá-lo:"
+msgstr "La dernière défense est le **chien de garde**, un temporisateur de la puce qui redémarre l'équipement si le programme cesse de donner signe de vie. Les paquets cibles l'offrent, et tout équipement qui fonctionne sans personne à proximité devrait l'utiliser :"
+
+#: src/ch30-baixo-nivel.md
+msgid "Se `work` demorar mais de cinco segundos, o chip reinicia. O limite é arredondado para o próximo valor que o chip consegue contar. No Arduino Uno o maior é de 8 segundos, e pedir mais é o trap `contract`."
+msgstr "Si `work` prend plus de cinq secondes, la puce redémarre. La limite est arrondie à la valeur suivante que la puce sait compter. Sur l'Arduino Uno, la plus grande est de 8 secondes, et demander plus est le trap `contract`."
+
+#: src/ch30-baixo-nivel.md
+msgid "Escrevendo o driver de um controlador"
+msgstr "Écrire le pilote d'un contrôleur"
+
+#: src/ch30-baixo-nivel.md
+msgid "Quem escreve essa função entrega à biblioteca duas coisas: o buffer, e um valor que sabe conversar com o controlador. Esse valor declara `hardware.Transfer`:"
+msgstr "Celui qui écrit cette fonction remet deux choses à la bibliothèque : le buffer, et une valeur qui sait parler au contrôleur. Cette valeur déclare `hardware.Transfer` :"
+
+#: src/ch30-baixo-nivel.md
+msgid "Função de `hardware.Transfer`"
+msgstr "Fonction de `hardware.Transfer`"
+
+#: src/ch30-baixo-nivel.md
+msgid "O que responde"
+msgstr "Ce qu'elle répond"
+
+#: src/ch30-baixo-nivel.md
+msgid "`bool done(ref Self transfer)`"
+msgstr "`bool done(ref Self transfer)`"
+
+#: src/ch30-baixo-nivel.md
+msgid "A transferência terminou?"
+msgstr "Le transfert est-il terminé ?"
+
+#: src/ch30-baixo-nivel.md
+msgid "`usize count(ref Self transfer)`"
+msgstr "`usize count(ref Self transfer)`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Quantos bytes chegaram à memória"
+msgstr "Combien d'octets sont arrivés en mémoire"
+
+#: src/ch30-baixo-nivel.md
+msgid "`void stop(ref Self transfer)`"
+msgstr "`void stop(ref Self transfer)`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Manda parar, e só retorna quando o controlador parou"
+msgstr "Ordonne l'arrêt, et ne retourne que lorsque le contrôleur s'est arrêté"
+
+#: src/ch30-baixo-nivel.md
+msgid "`hardware.lend` é `unsafe` porque só o manual diz que `stop` para mesmo o controlador. O empréstimo guarda também a referência para o `dma`, e por isso uma segunda transferência não começa antes de a primeira terminar."
+msgstr "`hardware.lend` est `unsafe` car seul le manuel dit que `stop` arrête vraiment le contrôleur. Le prêt garde aussi la référence vers `dma`, et un second transfert ne commence donc pas avant la fin du premier."
+
+#: src/ch30-baixo-nivel.md
+msgid "O pacote `esp32s3` traz um `Dma` com a operação mais simples, a cópia de um lugar da memória para outro: `dma.copy(from, &to)`."
+msgstr "Le paquet `esp32s3` apporte un `Dma` avec l'opération la plus simple, la copie d'un endroit de la mémoire vers un autre : `dma.copy(from, &to)`."
+
+#: src/ch30-baixo-nivel.md
+msgid "As structs de registradores dos periféricos, como a do Capítulo 29, e o endereço de cada um"
+msgstr "Les structs de registres des périphériques, comme celle du chapitre 29, et l'adresse de chacune"
+
+#: src/ch30-baixo-nivel.md
+msgid "O chip do Arduino Uno só tem o resistor que liga o pino ao nível alto, e no pacote dele `Pull.Down` não existe."
+msgstr "La puce de l'Arduino Uno n'a que la résistance qui relie la broche au niveau haut, et `Pull.Down` n'existe pas dans son paquet."
+
+#: src/ch30-baixo-nivel.md
+msgid "Um chip com mais de um processador, como o ESP32-S3, que tem dois, pede uma quarta função: a que acorda os outros processadores. Sem ela, o programa roda num só, e os demais ficam parados. Com ela, as tarefas de um grupo se dividem entre todos, e as regras do Capítulo 26 já valiam para esse caso. O pacote `esp32s3` que vem com o Grizzly ainda não a tem."
+msgstr "Une puce à plus d'un processeur, comme l'ESP32-S3, qui en a deux, demande une quatrième fonction : celle qui réveille les autres processeurs. Sans elle, le programme s'exécute sur un seul, et les autres restent arrêtés. Avec elle, les tâches d'un groupe se répartissent entre tous, et les règles du chapitre 26 valaient déjà pour ce cas. Le paquet `esp32s3` fourni avec Grizzly ne l'a pas encore."
+
+#: src/ch30-baixo-nivel.md
+msgid "O trap para o chip e guarda só um número na memória. No emulador, o `grizzly run` lê o número e mostra o tipo, o arquivo e a linha. A função `on_trap` recebe o tipo e esse número"
+msgstr "Le trap arrête la puce et ne garde qu'un nombre en mémoire. Dans l'émulateur, `grizzly run` lit le nombre et montre le type, le fichier et la ligne. La fonction `on_trap` reçoit le type et ce nombre"
+
+#: src/ch30-baixo-nivel.md
+msgid "As pilhas"
+msgstr "Les piles"
+
+#: src/ch30-baixo-nivel.md
+msgid "Cada uma tem o tamanho exato, com o lugar para o maior tratador, que roda na pilha de quem foi interrompido. Em 2 KB cabem a `main` e duas ou três tarefas"
+msgstr "Chacune a la taille exacte, avec la place pour le plus grand gestionnaire, qui s'exécute sur la pile de celui qui a été interrompu. Dans 2 Ko tiennent `main` et deux ou trois tâches"
+
+#: src/ch31-heartbeat.md
+msgid ""
+"```toml\n"
+"[package]\n"
+"name = \"heartbeat\"\n"
+"version = \"0.1.0\"\n"
+"unsafe = true\n"
+"\n"
+"[build]\n"
+"targets = [\"host\", \"esp32s3\"]\n"
+"```"
+msgstr ""
+"```toml\n"
+"[package]\n"
+"name = \"heartbeat\"\n"
+"version = \"0.1.0\"\n"
+"unsafe = true\n"
+"\n"
+"[build]\n"
+"targets = [\"host\", \"esp32s3\"]\n"
+"```"
+
+#: src/ch31-heartbeat.md
+msgid "`host` é o computador em que você está. O primeiro alvo da lista é o padrão de `grizzly run` e `grizzly build`, e os outros são escolhidos com `--target`. O `unsafe = true` é o do Capítulo 29: a porta serial vem com ele."
+msgstr "`host` est l'ordinateur sur lequel vous êtes. La première cible de la liste est celle par défaut de `grizzly run` et `grizzly build`, et les autres se choisissent avec `--target`. Le `unsafe = true` est celui du chapitre 29 : le port série vient avec lui."
+
+#: src/ch31-heartbeat.md
+msgid ""
+"```console\n"
+"$ grizzly check --all-targets\n"
+"host ... ok\n"
+"esp32s3 ...\n"
+"error[E0305]: `std.io` does not exist for the target `esp32s3`\n"
+" --> main.grz:34:9\n"
+"   |\n"
+"34 |         io.println(\"batida {seconds}\");\n"
+"   |         ^^ used here\n"
+"  note: this target has no operating system\n"
+"  help: move the call into an `if (target.os != target.Os.None)` block\n"
+"```"
+msgstr ""
+"```console\n"
+"$ grizzly check --all-targets\n"
+"host ... ok\n"
+"esp32s3 ...\n"
+"error[E0305]: `std.io` does not exist for the target `esp32s3`\n"
+" --> main.grz:34:9\n"
+"   |\n"
+"34 |         io.println(\"batida {seconds}\");\n"
+"   |         ^^ used here\n"
+"  note: this target has no operating system\n"
+"  help: move the call into an `if (target.os != target.Os.None)` block\n"
+"```"
+
+#: src/ap-c-erros.md
+msgid "Uma função que não devolve valor em todos os caminhos, ou uma que nunca deveria retornar e retorna"
+msgstr "Une fonction qui ne renvoie pas de valeur sur tous les chemins, ou une qui ne devrait jamais retourner et qui retourne"
+
+#: src/ap-c-erros.md
+msgid "Campos de registrador ou de bits que se sobrepõem, ou fora do alinhamento, e uma referência para um deles que não pode existir"
+msgstr "Des champs de registre ou de bits qui se chevauchent, ou mal alignés, et une référence vers l'un d'eux qui ne peut pas exister"
+
+#: src/ap-c-erros.md
+msgid "Uma espera dentro de um tratador de interrupção, de um `Critical` ou da `on_trap`"
+msgstr "Une attente dans un gestionnaire d'interruption, un `Critical` ou `on_trap`"
+
+#: src/ap-c-erros.md
+msgid "Uma chamada que não cumpre o contrato da função, ou um segundo tratador para a mesma interrupção"
+msgstr "Un appel qui ne respecte pas le contrat de la fonction, ou un second gestionnaire pour la même interruption"
+
+#: src/ap-c-erros.md
+msgid "Um `assert` falso. A mensagem começa com `assert failed`, e não com `trap`"
+msgstr "Un `assert` faux. Le message commence par `assert failed`, et non par `trap`"
+
+#: src/ap-c-erros.md
+msgid "`io`"
+msgstr "`io`"
+
+#: src/ap-c-erros.md
+msgid "Uma escrita num arquivo que falhou"
+msgstr "Une écriture dans un fichier qui a échoué"
+
+#: src/ap-c-erros.md
+msgid "`input`"
+msgstr "`input`"
+
+#: src/ap-c-erros.md
+msgid "A entrada que acabou antes da resposta de um `io.ask`"
+msgstr "L'entrée qui s'est terminée avant la réponse à un `io.ask`"

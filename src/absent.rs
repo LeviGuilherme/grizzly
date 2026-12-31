@@ -16,12 +16,27 @@ use crate::tast::{TExprKind, TFn};
 
 /// Whether the names must be recorded: the program may use what its target
 /// does not have, or leave out a module.
-pub fn may_use(program: &Program, target: Target) -> bool {
-    let chooses = |m: &crate::modules::LoadedModule| {
-        matches!(m.key.as_str(), "std.hardware" | "std.target" | "std.build")
-            || m.imports.iter().any(|(_, t, _)| *t == Module::Options)
+pub fn may_use(program: &Program, sources: &SourceMap, target: Target) -> bool {
+    let chooses = |t: &Module| match t {
+        Module::Module(k) => {
+            let key = program.modules[*k].key.as_str();
+            matches!(
+                key,
+                "std.hardware" | "std.target" | "std.build" | "std.trap"
+            ) || crate::modules::is_chip(key)
+        }
+        t => *t == Module::Options,
     };
-    target.is_board() || program.modules.iter().any(chooses)
+    // What the library asks of the target leaves nothing out.
+    let mut own = program.modules.iter().filter(|m| m.package != STD);
+    target.is_board()
+        || own.any(|m| {
+            let text = &sources.file(m.file).text;
+            m.imports.iter().any(|(_, t, _)| chooses(t))
+                || ["Critical", "critical", "interrupt("]
+                    .iter()
+                    .any(|w| text.contains(w))
+        })
 }
 
 /// Whether the names must be recorded after all: a condition known while
@@ -99,6 +114,14 @@ impl Left {
             return false;
         }
         let of = |m: &usize| program.modules[*m].file == d.span.file;
+        // An address of one chip may not fit in another.
+        let mut chips = program
+            .modules
+            .iter()
+            .filter(|m| crate::modules::is_chip(&m.key));
+        if of_a_value(d) && chips.any(|m| m.file == d.span.file) {
+            return false;
+        }
         d.code.starts_with("E00") || d.code.starts_with("E01") || !self.modules.iter().any(of)
     }
 }
@@ -215,11 +238,11 @@ fn why(target: Target, module: &str) -> Option<&'static str> {
     match (target.is_board(), module) {
         (true, "std.io") if crate::target::in_the_suite() => None,
         (true, "std.io" | "std.fs" | "std.process") => Some("this target has no operating system"),
-        (true, "std.task" | "std.sync" | "std.time") => {
-            Some("tasks and time on a chip come in a later version of Grizzly")
-        }
         (false, "std.hardware") => {
             Some("the operating system does not let a program reach the hardware")
+        }
+        (_, chip) if crate::modules::is_chip(chip) && target.name() != chip => {
+            Some("it has the pins and the interrupts of another chip")
         }
         _ => None,
     }
@@ -254,6 +277,27 @@ pub fn uses(
         }
         let text = &sources.file(at.file).text;
         let key = match def {
+            // A trap has a message, or a number (Chapter 30).
+            Def::Field(s, k) => {
+                let info = &sigs.structs[s.0];
+                let Some(field) = info.fields.get(*k).map(|f| f.name.as_str()) else {
+                    continue;
+                };
+                let small = target.is_small();
+                let why = match (small, field) {
+                    (true, "file" | "line") => "here a trap has no message, only a number",
+                    (false, "number") => "here a trap has a message, with the file and the line",
+                    _ => continue,
+                };
+                if sigs.is_of_trap(info.module, &info.name, "Info") {
+                    let d = error(target, &format!("info.{field}"), *at, why);
+                    out.push(match small {
+                        true => d.help("use `info.number`"),
+                        false => d.help("use `info.file` and `info.line`"),
+                    });
+                }
+                continue;
+            }
             // A case of the suite writes to the serial port, and reads nothing.
             Def::InModule(_, _, f)
                 if crate::target::in_the_suite() && !matches!(f.as_str(), "print" | "println") =>
@@ -281,6 +325,36 @@ pub fn uses(
                     ));
                     continue;
                 }
+                let of_a_chip = match key.as_str() {
+                    "std.task" => name == "interrupt",
+                    "std.sync" => matches!(name, "Critical" | "critical"),
+                    _ => false,
+                };
+                if of_a_chip && !target.is_board() {
+                    let what = format!("{}.{name}", &key[4..]);
+                    let mut d = error(
+                        target,
+                        &what,
+                        *at,
+                        "the operating system handles the interrupts",
+                    );
+                    if key == "std.sync" {
+                        d = d.help("a `Mutex` protects what tasks share");
+                    }
+                    out.push(d);
+                    continue;
+                }
+                let grows = match name {
+                    "group" => !crate::target::in_the_suite(),
+                    name => name == "supervised",
+                };
+                if key == "std.task" && target.is_board() && grows {
+                    let what = format!("task.{name}");
+                    out.push(error(target, &what, *at, "this target has no operating system").help(
+                        "use `task.group_in`, with an arena over an array: each stack has the size its task needs",
+                    ));
+                    continue;
+                }
                 // Brought by its name; after a dot, the module is the use.
                 if text[..at.lo as usize].ends_with('.')
                     || !sigs.modules[m].named.contains_key(name)
@@ -291,7 +365,11 @@ pub fn uses(
             }
         };
         if let Some(why) = why(target, &key) {
-            out.push(error(target, &key, *at, why));
+            let mut d = error(target, &key, *at, why);
+            if key == "std.io" {
+                d = d.help("move the call into an `if (target.os != target.Os.None)` block");
+            }
+            out.push(d);
         }
     }
     out

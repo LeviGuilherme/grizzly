@@ -101,6 +101,21 @@ interface Linear {}
 /// struct (Chapter 29).
 @at(offset)
 
+/// Before a struct: all of it is kept in one integer of this type, and each
+/// field says its bits (Chapter 30).
+@as(T)
+
+/// Before a field of a struct with `@as`: its place, from the bit `start`,
+/// and how many bits it has (Chapter 30).
+@bits(start, width)
+
+/// Before a struct: no space between the fields (Chapter 30).
+@packed
+
+/// Before a struct or a field: its address is a multiple of this power of
+/// two (Chapter 30).
+@align(n)
+
 /// Before a field: the name it has outside the program, which who goes
 /// through the fields reads in `field.label` (Chapter 32).
 @named(text)
@@ -284,6 +299,20 @@ T field(start, width);
 
 /// The value with those bits replaced (Chapter 4).
 T with_field(start, width, value);
+
+/// The number whose bytes in the memory are the ones of this one from the
+/// highest to the lowest, the order of the network (Chapter 30).
+T to_be();
+
+/// The number whose bytes in the memory are the ones of this one from the
+/// lowest to the highest (Chapter 30).
+T to_le();
+
+/// The number of a value kept with its highest byte first (Chapter 30).
+T from_be(T value);
+
+/// The number of a value kept with its lowest byte first (Chapter 30).
+T from_le(T value);
 
 /// Turns the bits to the left: what leaves on one side enters on the other
 /// (Chapter 4).

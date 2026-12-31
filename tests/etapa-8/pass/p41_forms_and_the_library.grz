@@ -1,0 +1,77 @@
+// expect-exit: 0
+// expect-stdout:
+// kind 3
+// on true
+// level 9
+// 9 false
+// 2 2
+// 12 7
+// 7 12
+// 260
+
+import std.io;
+import std.map: Map;
+
+@as(u8)
+struct Mode {
+    @bits(0, 2) u8 kind;
+    @bits(2, 1) bool on;
+    @bits(3, 4) u8 level;
+}
+
+@packed
+struct Key : Eq, Hash {
+    u8 a;
+    u32 b;
+}
+
+@packed
+struct Entry<T> {
+    u8 tag;
+    T value;
+}
+
+void show<T: Show>(str name, T value) {
+    io.println("{name} {value}");
+}
+
+T first<T: Copy>(Entry<T> e) {
+    return e.value;
+}
+
+const Key ONE = { .a = 1, .b = 2 };
+
+u32 total(const Entry<u32>[] all) {
+    u32 sum = 0;
+    for (e in all) {
+        sum += e.value;
+    }
+    return sum;
+}
+
+void main() {
+    Mode mode = { .kind = 3, .on = true, .level = 9 };
+    for (field in Mode.fields) {
+        show(field.name, mode.get(field));
+    }
+    for (field in Mode.fields) {
+        if (field.name == "on") {
+            mode.set(field, false);
+        }
+    }
+    io.println("{mode.level} {mode.on}");
+
+    Map<Key, u32, 8> seen = {};
+    try seen.put(ONE, 1) else panic("full");
+    try seen.put({ .a = 1, .b = 3 }, 1) else panic("full");
+    try seen.put({ .a = 1, .b = 2 }, 2) else panic("full");
+    u32 found = seen.get(ONE) else 0;
+    io.println("{} {}", seen.len(), found);
+
+    Entry<u32> e = { .tag = 7, .value = 12 };
+    io.println("{} {}", first(e), e.tag);
+    Entry<Mode> small = { .value = mode, .tag = 1 };
+    io.println("{e.tag} {e.value}");
+    Entry<u32>[2] all = { e, { .tag = 0, .value = 239 } };
+    io.println("{}", total(all) + u32(small.value.level));
+}

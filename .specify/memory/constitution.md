@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 07db6d47cc2a97553e7177ddcbfcf1692cb61ada0422d5708f6241182ec3b479
-content-sha256: c86c644e4e1fc8968484ca7cc26f42e299a2ed922450d7edfa1bfad67de63d11
+sources-sha256: 869c5305d3c85a26967cb5524a06ff74252fa373e39e1288553ae2f0c9f03005
+content-sha256: 823c10eaf05dd28cb837cd541eb7444a2688dee94fd7d36a0ae7233a248a8d4b
 -->
 # grizzly Constitution
 
@@ -240,6 +240,10 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0068: A function of the library says what holds when it returns (`docs/adr/0068-a-function-of-the-library-says-what-holds-when-it-returns.md`)
 - ADR-0069: A constant is computed by walking the typed tree, and the C compiler holds the sizes (`docs/adr/0069-a-constant-is-computed-by-walking-the-typed-tree-and-the-c.md`)
 - ADR-0070: A side that is not kept is not in the program, and a template that looks at its type is written out for each use (`docs/adr/0070-a-side-that-is-not-kept-is-not-in-the-program-and-a-template.md`)
+- ADR-0071: A field can be a reference to one value (`docs/adr/0071-a-field-can-be-a-reference-to-one-value.md`)
+- ADR-0072: A chip has a scheduler of its own, and an interrupt is a handler given to a group (`docs/adr/0072-a-chip-has-a-scheduler-of-its-own-and-an-interrupt-is-a-hand.md`)
+- ADR-0073: The form of a struct is written, and memory given to the hardware is a loan (`docs/adr/0073-the-form-of-a-struct-is-written-and-memory-given-to-the-hard.md`)
+- ADR-0074: A function of the main module runs after the message of a trap, and never returns (`docs/adr/0074-a-function-of-the-main-module-runs-after-the-message-of-a-tr.md`)
 - ADR-0075: The book has parts with a page each, and a page says where the reader is (`docs/adr/0075-the-book-has-parts-with-a-page-each-and-a-page-says-where-th.md`)
 
 ## Governance
@@ -248,4 +252,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.43.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-30
+**Version**: 1.45.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-31

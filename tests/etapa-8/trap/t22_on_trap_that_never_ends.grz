@@ -1,0 +1,16 @@
+// target: esp32s3
+// expect-trap: bounds @ 15
+import std.trap;
+
+void on_trap(trap.Info info) {
+    // The emulator waits a second for it.
+    while (true) {
+    }
+}
+
+void main() {
+    u8[4] few = {};
+    usize at = few.len();
+
+    few[at] = 1;
+}

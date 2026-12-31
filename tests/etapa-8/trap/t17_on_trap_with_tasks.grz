@@ -1,0 +1,48 @@
+// expect-trap: assert
+// expect-stdout:
+// Kind.Assert true
+import std.io;
+import std.mem;
+import std.sync: Atomic;
+import std.task;
+import std.trap;
+
+Atomic<u32> turns = {};
+
+// In the task of a stack with a size, and with the others stopped.
+void on_trap(trap.Info info) {
+    u8[2000] more = {};
+    usize last = usize(info.line) * 10;
+    more[last] = 7;
+    io.println("{info.kind} {}", more[last] == 7);
+    trap.end();
+}
+
+struct Busy : task.Job {
+    void run(Self busy) {
+        while (true) {
+            _ = turns.add(1);
+            task.yield();
+        }
+    }
+}
+
+struct Wrong : task.Job {
+    u32 limit;
+
+    void run(Self wrong) {
+        while (turns.get() < wrong.limit) { task.yield(); }
+        assert(turns.get() < wrong.limit);
+    }
+}
+
+void main() {
+    u8[40000] space = {};
+    mem.Arena arena = mem.arena(&space);
+    task.Group group = task.group_in(arena);
+    Busy busy = {};
+    Wrong wrong = { .limit = 100 };
+    group.start(busy);
+    group.start(wrong);
+    group.join();
+}

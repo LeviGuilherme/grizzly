@@ -1,0 +1,44 @@
+// target: esp32s3
+// expect-trap: div @ 20
+import std.mem;
+import std.sync: Critical;
+import std.task;
+import std.trap;
+
+Critical<u32> times = {};
+
+// It runs at the top of the stack of `main`, whatever the trap left there,
+// and what does not wait works.
+void on_trap(trap.Info info) {
+    u8[3000] more = {};
+    more[usize(info.line)] = 1;
+    times.lock(n => { n += 1; });
+    bool once = false;
+    times.lock(n => { once = n == 1; });
+    if (info.kind == trap.Kind.Contract && info.line == 29 && once) {
+        // The serial port has the output too: this trap says that all is right.
+        _ = 1 / u32(more[0]);
+    }
+    trap.end();
+}
+
+struct Wrong : task.Job {
+    u32 value;
+
+    void run(Self wrong) {
+        _ = half(wrong.value);
+    }
+}
+
+void main() {
+    u8[6000] space = {};
+    mem.Arena arena = mem.arena(&space);
+    task.Group group = task.group_in(arena);
+    Wrong wrong = { .value = 7 };
+    group.start(wrong);
+    group.join();
+}
+
+u32 half(u32 n) where n % 2 == 0 {
+    return n / 2;
+}

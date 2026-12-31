@@ -81,18 +81,24 @@ impl Sigs {
                     let data = Some((k.room?.max(1), 8));
                     return run([Some(address), Some(address), data]);
                 }
-                if info.fields.iter().any(|f| f.at.is_some()) {
+                if let Some(n) = info.form.number {
+                    return self.laid(&Ty::Int(n), inside);
+                }
+                if info.form.packed || info.fields.iter().any(|f| f.at.is_some()) {
                     return self.shape(ty);
                 }
                 inside.push(ty.clone());
-                let fields = info.fields.iter().map(|f| self.laid(&f.ty, inside));
+                let fields = info.fields.iter().map(|f| {
+                    let own = self.laid(&f.ty, inside)?;
+                    Some(Self::in_struct(info, f, own))
+                });
                 // C has no empty struct.
                 let none = info.fields.is_empty().then_some(byte);
                 // Whether its `drop` is still to run.
                 let live = info.drops.then_some(byte);
                 let got = run(fields.chain(none).chain(live));
                 inside.pop();
-                got
+                got.and_then(|s| Self::whole(info, s))
             }
             Ty::Enum(e) => {
                 let info = &self.enums[e.0];
@@ -144,8 +150,11 @@ impl Sigs {
     pub fn gaps(&self, info: &StructInfo) -> Vec<Gap> {
         let mut out = Vec::new();
         let (mut end, mut most) = (0u64, 1u64);
-        // Those of a struct with `@at` were chosen.
-        if info.kept.is_some() || info.fields.iter().any(|f| f.at.is_some()) {
+        // Those of a struct with a form of its own were chosen.
+        let chosen = |f: &FieldInfo| f.at.is_some() || f.align.is_some();
+        let form = &info.form;
+        let formed = form.number.is_some() || form.packed || form.align.is_some();
+        if info.kept.is_some() || formed || info.fields.iter().any(chosen) {
             return out;
         }
         for (i, f) in info.fields.iter().enumerate() {
@@ -205,16 +214,68 @@ impl Sigs {
             Ty::Enum(e) if !self.enums[e.0].has_data() => of(self.enums[e.0].tag_ty().bits()),
             Ty::Struct(s) => {
                 let info = &self.structs[s.0];
+                if let Some(n) = info.form.number {
+                    return self.shape(&Ty::Int(n));
+                }
                 if info.drops || info.kept.is_some() || info.fields.is_empty() {
                     return None;
                 }
                 let places = self.places(info)?;
                 let align = places.iter().map(|p| p.1 .1).max()?;
                 let end = places.iter().map(|(at, (size, _))| at + size).max()?;
-                (end.checked_next_multiple_of(align)?, align)
+                return Self::whole(info, (end, align));
             }
             _ => return None,
         })
+    }
+
+    /// The shape of a field in its struct: `@packed` takes the alignment of
+    /// its type away, and `@align` gives one.
+    fn in_struct(info: &StructInfo, f: &FieldInfo, (size, align): Shape) -> Shape {
+        let own = if info.form.packed { 1 } else { align };
+        (size, own.max(f.align.map_or(1, |a| a.0)))
+    }
+
+    /// The shape of a struct, from the one of its fields together.
+    fn whole(info: &StructInfo, (size, align): Shape) -> Option<Shape> {
+        let align = align.max(info.form.align.unwrap_or(1));
+        Some((size.checked_next_multiple_of(align)?, align))
+    }
+
+    /// The least and the greatest number that so many bits of a type hold.
+    pub fn bits_hold(it: IntTy, width: u32) -> (i128, i128) {
+        let width = width.clamp(1, it.bits());
+        match it.signed() {
+            true => (-(1i128 << (width - 1)), (1i128 << (width - 1)) - 1),
+            false => (0, (1i128 << width) - 1),
+        }
+    }
+
+    /// The bits of the field `i` of a struct `@as`.
+    pub fn field_bits(&self, owner: &Ty, i: usize) -> Option<Bits> {
+        let Ty::Struct(s) = owner else { return None };
+        self.structs[s.0].fields.get(i)?.bits
+    }
+
+    /// Whether every value of the type starts at any address.
+    pub fn anywhere(&self, ty: &Ty) -> bool {
+        match ty {
+            Ty::Bool | Ty::Int(IntTy::U8 | IntTy::I8) => true,
+            Ty::Ranged(r) => self.anywhere(&Ty::Int(self.ranges[r.0].base)),
+            Ty::Array(t, _) => self.anywhere(t),
+            Ty::Enum(e) => !self.enums[e.0].has_data() && self.enums[e.0].tag_ty().bits() == 8,
+            Ty::Struct(s) => {
+                let info = &self.structs[s.0];
+                match info.form.number {
+                    Some(n) => n == IntTy::U8,
+                    None if info.form.packed => {
+                        info.form.align.is_none() && info.fields.iter().all(|f| f.align.is_none())
+                    }
+                    None => info.fields.iter().all(|f| self.anywhere(&f.ty)),
+                }
+            }
+            _ => false,
+        }
     }
 
     /// `E0703` for an array larger than the memory a chip can name.
@@ -237,7 +298,7 @@ impl Sigs {
         info.fields
             .iter()
             .map(|f| {
-                let (size, align) = self.shape(&f.ty)?;
+                let (size, align) = Self::in_struct(info, f, self.shape(&f.ty)?);
                 let at = match f.at {
                     Some((at, _)) => at,
                     None => end.checked_next_multiple_of(align)?,
@@ -270,9 +331,16 @@ impl Sigs {
 pub fn check_layouts(sigs: &Sigs, sources: &SourceMap, diags: &mut Diags) {
     let limit = 1u64 << (crate::target::current().usize_bits() - 1);
     for info in sigs.structs.iter() {
-        if info.fields.iter().all(|f| f.at.is_none()) {
+        if check_bits(sigs, info, sources, diags) {
             continue;
         }
+        if !info.form.packed && info.fields.iter().all(|f| f.at.is_none()) {
+            continue;
+        }
+        let who = match info.form.packed {
+            true => "@packed",
+            false => "@at",
+        };
         let mut seen: Vec<(&FieldInfo, u64, u64)> = Vec::new();
         let mut end = 0u64;
         for f in &info.fields {
@@ -283,13 +351,14 @@ pub fn check_layouts(sigs: &Sigs, sources: &SourceMap, diags: &mut Diags) {
             let Some((size, align)) = sigs.shape(&f.ty) else {
                 let ty = sigs.type_name(&f.ty);
                 let msg =
-                    format!("a `{ty}` has no fixed format, and `@at` gives one to the struct");
+                    format!("a `{ty}` has no fixed format, and `{who}` gives one to the struct");
                 diags.push(
                     Diagnostic::new("E0217", f.at.map_or(f.span, |a| a.1), msg)
                         .label("not a number, a register, or an array or a struct of them"),
                 );
                 break;
             };
+            let (size, align) = Sigs::in_struct(info, f, (size, align));
             let (at, span) = match f.at {
                 Some(at) => at,
                 None => (end.next_multiple_of(align), f.span),
@@ -346,6 +415,181 @@ pub fn check_layouts(sigs: &Sigs, sources: &SourceMap, diags: &mut Diags) {
             seen.push((f, at, end));
         }
     }
+}
+
+/// What the bits of a struct `@as` are, and that `@bits` is only in one
+/// (Chapter 30). `true` for a struct `@as`, whose fields have no bytes.
+fn check_bits(sigs: &Sigs, info: &StructInfo, sources: &SourceMap, diags: &mut Diags) -> bool {
+    let line = |at: Span| sources.line_col(at.file, at.lo).0;
+    let Some(number) = info.form.number else {
+        for f in &info.fields {
+            if let Some(b) = f.bits {
+                diags.push(
+                    Diagnostic::new("E0217", b.span, "`@bits` is for a struct `@as` a number")
+                        .label(format!("`{}` is not one", info.name))
+                        .help("write `@as(u32)` before the struct, with the size it has"),
+                );
+            }
+        }
+        return false;
+    };
+    let mut seen: Vec<(&FieldInfo, Bits)> = Vec::new();
+    for f in &info.fields {
+        let Some(b) = f.bits else {
+            diags.push(
+                Diagnostic::new("E0217", f.span, format!("`{}` has no `@bits`", f.name))
+                    .label("which bits are this field?")
+                    .note(format!("`{}` is a `{}`", info.name, number.name())),
+            );
+            continue;
+        };
+        for a in [f.at, f.align].into_iter().flatten() {
+            diags.push(
+                Diagnostic::new("E0217", a.1, "a field with `@bits` has no bytes of its own")
+                    .label("`@bits` says where it is"),
+            );
+        }
+        let Some(end) = b.start.checked_add(b.width).filter(|e| *e <= number.bits()) else {
+            let msg = format!("`{}` does not fit in a `{}`", f.name, number.name());
+            let label = format!("the bits go from 0 to {}", number.bits() - 1);
+            diags.push(Diagnostic::new("E0802", b.span, msg).label(label));
+            continue;
+        };
+        if b.width == 0 {
+            let msg = format!("`{}` has no bits", f.name);
+            diags.push(Diagnostic::new("E0802", b.span, msg).label("a width of zero"));
+            continue;
+        }
+        let over = seen
+            .iter()
+            .find(|(_, o)| b.start < o.start + o.width && o.start < end);
+        if let Some((other, o)) = over {
+            let first = b.start.max(o.start);
+            let bits = |b: &Bits, verb: &str| match b.width {
+                1 => format!("{verb} {}", b.start),
+                2 => format!("{verb}s {} and {}", b.start, b.start + 1),
+                _ => format!("{verb}s {} to {}", b.start, b.start + b.width - 1),
+            };
+            let msg = format!(
+                "`{}` overlaps `{}`: both use bit {first}",
+                f.name, other.name
+            );
+            diags.push(
+                Diagnostic::new("E0802", b.span, msg)
+                    .label(bits(&b, "bit"))
+                    .note(format!(
+                        "`{}` uses {}, on line {}",
+                        other.name,
+                        bits(o, "bit"),
+                        line(other.span)
+                    )),
+            );
+        }
+        seen.push((f, b));
+        check_bits_type(sigs, f, b, diags);
+    }
+    check_register(sigs, info, diags);
+    true
+}
+
+/// `E0804` for a field of a struct that is read from a register, whose bits
+/// are what the chip puts there, when some of them are no value of its type.
+fn check_register(sigs: &Sigs, info: &StructInfo, diags: &mut Diags) {
+    let own = |t: &Ty| matches!(t, Ty::Struct(s) if sigs.structs[s.0].span == info.span);
+    let mut all = sigs.structs.all();
+    let read = all.any(|(i, r)| {
+        r.fields.first().is_some_and(|f| own(&f.ty))
+            && sigs.register(&Ty::Struct(StructId(i))).is_some()
+    });
+    if !read {
+        return;
+    }
+    for f in &info.fields {
+        let Some(b) = f.bits else { continue };
+        let values = 1i128 << b.width.min(64);
+        let named = match &f.ty {
+            Ty::Ranged(r) => sigs.ranges[r.0].max - sigs.ranges[r.0].lo + 1,
+            Ty::Enum(e) => sigs.enums[e.0].variants.len() as i128,
+            _ => continue,
+        };
+        if named < values {
+            let ty = sigs.type_name(&f.ty);
+            let msg = format!("a register may have in `{}` what is no `{ty}`", f.name);
+            let help = match &f.ty {
+                Ty::Enum(_) => format!("keep a number in the field, and ask `{ty}.from(n)`"),
+                _ => "keep a number in the field, and convert it".to_string(),
+            };
+            diags.push(
+                Diagnostic::new("E0804", f.span, msg)
+                    .label(format!(
+                        "{} bits have {values} values, and `{ty}` {named}",
+                        b.width
+                    ))
+                    .help(help),
+            );
+        }
+    }
+}
+
+/// `E0804` for a type with values that the bits do not hold, and `E0217`
+/// for one that is not a number.
+fn check_bits_type(sigs: &Sigs, f: &FieldInfo, b: Bits, diags: &mut Diags) {
+    let ty = sigs.type_name(&f.ty);
+    // The type, how it is kept, and the values it has.
+    let (it, lo, hi) = match &f.ty {
+        Ty::Bool | Ty::Error | Ty::Param(..) => return,
+        Ty::Int(it) => {
+            if b.width > it.bits() {
+                let msg = format!(
+                    "`{}` has {} bits, and a `{ty}` has {}",
+                    f.name,
+                    b.width,
+                    it.bits()
+                );
+                diags.push(Diagnostic::new("E0802", b.span, msg).label("more bits than the type"));
+            }
+            return;
+        }
+        Ty::Ranged(r) => {
+            let r = &sigs.ranges[r.0];
+            (r.base, r.lo, r.max)
+        }
+        Ty::Enum(e) if !sigs.enums[e.0].has_data() => {
+            let info = &sigs.enums[e.0];
+            let numbers = info.variants.iter().map(|v| v.value);
+            let most = numbers.clone().max().unwrap_or(0);
+            (info.tag_ty(), numbers.min().unwrap_or(0), most)
+        }
+        _ => {
+            let msg = format!("a `{ty}` is not a field of bits");
+            diags.push(
+                Diagnostic::new("E0217", f.span, msg)
+                    .label("a number, a `bool` or an enum with no data is expected"),
+            );
+            return;
+        }
+    };
+    let (least, most) = Sigs::bits_hold(it, b.width);
+    if lo >= least && hi <= most && b.width <= it.bits() {
+        return;
+    }
+    let holds = |w: u32| {
+        let (l, m) = Sigs::bits_hold(it, w);
+        lo >= l && hi <= m
+    };
+    let msg = format!(
+        "`{ty}` holds {lo} to {hi}, and {} bit{} hold{} {least} to {most}",
+        b.width,
+        if b.width == 1 { "" } else { "s" },
+        if b.width == 1 { "s" } else { "" },
+    );
+    let mut d = Diagnostic::new("E0804", f.span, msg).label("does not fit in the field");
+    if let Some(w) = (1..=it.bits()).find(|w| holds(*w)) {
+        d = d.help(format!(
+            "give the field {w} bits, or use a type with a smaller range"
+        ));
+    }
+    diags.push(d);
 }
 
 /// An offset as the manuals write it, `0x14`.

@@ -41,6 +41,11 @@ impl Target {
         self != Target::Host
     }
 
+    /// Whether a trap of the target is a number, with no message.
+    pub fn is_small(self) -> bool {
+        self.usize_bits() == 16
+    }
+
     /// The size of `usize` for the checks. On a computer it is taken as 64
     /// bits, and the runtime checks it against the real one.
     pub fn usize_bits(self) -> u32 {

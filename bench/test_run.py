@@ -98,6 +98,27 @@ def folder(test, *names):
     return program
 
 
+class ExactRow(unittest.TestCase):
+    """A program with `<name>.exact.grz` has a second Grizzly row."""
+
+    def test_the_second_row_comes_after_grizzly(self):
+        program = folder(self, "prog.go", "prog.grz", "prog.exact.grz")
+        versions = run.written(program, run.versions_for({"go": ["go"]}, "go"))
+        self.assertEqual([v.lang for v in versions], ["go", "grizzly", "grizzly-exact"])
+        self.assertEqual(run.sources(program, versions[2]), [program / "prog.exact.grz"])
+
+    def test_each_row_counts_its_own_lines(self):
+        program = folder(self, "prog.grz", "prog.exact.grz")
+        self.assertEqual(run.code_files(program, run.Version("grizzly", "grz")), [program / "prog.grz"])
+        self.assertEqual(run.code_files(program, run.Version("grizzly-exact", "exact.grz")),
+                         [program / "prog.exact.grz"])
+
+    def test_a_program_without_it_has_one_row(self):
+        program = folder(self, "prog.go", "prog.grz")
+        versions = run.written(program, run.versions_for({"go": ["go"]}, "go"))
+        self.assertEqual([v.lang for v in versions], ["go", "grizzly"])
+
+
 class Sources(unittest.TestCase):
     """The files handed to each compiler, for a program of one file and one of several."""
 

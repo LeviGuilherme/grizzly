@@ -45,7 +45,7 @@ pub struct Depth {
 }
 
 /// The function of `std.task` that a call names.
-fn of_tasks(sigs: &Sigs, f: usize) -> Option<&str> {
+pub fn of_tasks(sigs: &Sigs, f: usize) -> Option<&str> {
     let f = &sigs.fns[f];
     let name = f.inst.map_or(f.name.as_str(), |i| {
         &sigs.templates[sigs.instances[i].template].name
@@ -184,44 +184,57 @@ pub fn supervised(sigs: &Sigs, fns: &[TFn]) -> bool {
     found
 }
 
-/// What a function may call, itself or through a `fn` or a `dyn`.
-fn calls(sigs: &Sigs, fns: &[TFn]) -> BTreeMap<usize, BTreeSet<usize>> {
-    let mut closures: BTreeSet<usize> = BTreeSet::new();
-    let mut tables: Vec<(Ty, usize)> = Vec::new();
-    for f in fns {
-        for u in &f.fn_uses {
-            if let Ty::Struct(s) = u {
-                closures.insert(s.0);
+/// What the program puts behind the calls of functions that nobody knows by
+/// their names.
+pub struct Reach {
+    /// The closures kept as `fn` values.
+    closures: BTreeSet<usize>,
+    /// The types used as a `dyn`, with the interface.
+    tables: Vec<(Ty, usize)>,
+    /// What the end of one of the closures may run.
+    ends: BTreeSet<usize>,
+}
+
+impl Reach {
+    pub fn of(sigs: &Sigs, fns: &[TFn]) -> Reach {
+        let mut closures: BTreeSet<usize> = BTreeSet::new();
+        let mut tables: Vec<(Ty, usize)> = Vec::new();
+        for f in fns {
+            for u in &f.fn_uses {
+                if let Ty::Struct(s) = u {
+                    closures.insert(s.0);
+                }
             }
+            tables.extend(f.dyn_uses.iter().cloned());
         }
-        tables.extend(f.dyn_uses.iter().cloned());
-    }
-    for c in &sigs.consts {
-        kept(&c.value, &mut closures);
-    }
-    // What ends in a function that nobody knows by its name: what the
-    // closures carry.
-    let mut ends = Found::default();
-    for c in &closures {
-        ends.ends(sigs, &Ty::Struct(StructId(*c)));
-    }
-    let of_closure = |c: &usize| sigs.structs[*c].closure.as_ref();
-    let mut out = BTreeMap::new();
-    for f in fns {
-        let mut found = Found::default();
-        found.function(sigs, f);
-        let mut all: BTreeSet<usize> = found.calls.iter().copied().collect();
-        if found.end_unknown {
-            all.extend(&ends.calls);
+        for c in &sigs.consts {
+            kept(&c.value, &mut closures);
         }
-        let mut more = |e: &TExpr| match &e.kind {
+        // What ends in a function that nobody knows by its name: what the
+        // closures carry.
+        let mut ends = Found::default();
+        for c in &closures {
+            ends.ends(sigs, &Ty::Struct(StructId(*c)));
+        }
+        Reach {
+            closures,
+            tables,
+            ends: ends.calls.into_iter().collect(),
+        }
+    }
+
+    /// What an expression calls through a `fn` or a `dyn`: every function
+    /// that the program puts there.
+    pub fn through(&self, sigs: &Sigs, e: &TExpr, all: &mut BTreeSet<usize>) {
+        match &e.kind {
             TExprKind::CallFn(called, _) => {
                 let sig = match &called.ty {
                     Ty::Fn(sig) => Some(sig),
                     Ty::Struct(s) if sigs.structs[s.0].closure.is_some() => return,
                     _ => None,
                 };
-                let there = closures.iter().filter_map(of_closure);
+                let of = |c: &usize| sigs.structs[*c].closure.as_ref();
+                let there = self.closures.iter().filter_map(of);
                 all.extend(
                     there
                         .filter(|c| sig.is_none_or(|s| c.sig == **s))
@@ -230,19 +243,34 @@ fn calls(sigs: &Sigs, fns: &[TFn]) -> BTreeMap<usize, BTreeSet<usize>> {
             }
             TExprKind::DynCall(i, k, ..) => {
                 let asked = &sigs.table_fns(*i)[*k];
-                for (ty, _) in tables.iter().filter(|(_, t)| t == i) {
+                for (ty, _) in self.tables.iter().filter(|(_, t)| t == i) {
                     all.extend(sigs.table_fn(ty, *i, asked));
                 }
             }
             _ => {}
-        };
-        each_expr(&f.body, &mut more);
-        if let Some(c) = &f.contract {
-            more(c);
         }
-        out.insert(f.id, all);
     }
-    out
+
+    /// What a function may call, itself or through a `fn` or a `dyn`.
+    pub fn calls(&self, sigs: &Sigs, f: &TFn) -> BTreeSet<usize> {
+        let mut found = Found::default();
+        found.function(sigs, f);
+        let mut all: BTreeSet<usize> = found.calls.iter().copied().collect();
+        if found.end_unknown {
+            all.extend(&self.ends);
+        }
+        each_expr(&f.body, &mut |e| self.through(sigs, e, &mut all));
+        if let Some(c) = &f.contract {
+            self.through(sigs, c, &mut all);
+        }
+        all
+    }
+}
+
+/// What each function may call.
+fn calls(sigs: &Sigs, fns: &[TFn]) -> BTreeMap<usize, BTreeSet<usize>> {
+    let reach = Reach::of(sigs, fns);
+    fns.iter().map(|f| (f.id, reach.calls(sigs, f))).collect()
 }
 
 /// For each function that may reach itself, the next one on a way back.
@@ -287,6 +315,11 @@ impl Depth {
             turns,
             tasks,
         }
+    }
+
+    /// What a function may call, itself or through a `fn` or a `dyn`.
+    pub fn calls(&self, f: usize) -> impl Iterator<Item = usize> + '_ {
+        self.calls.get(&f).into_iter().flatten().copied()
     }
 
     /// Whether a function may reach itself.

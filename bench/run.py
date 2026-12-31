@@ -72,7 +72,7 @@ BLOOD_VERSION = "0.0.23"
 class Version:
     """One way of building a program."""
 
-    lang: str  # the row's name: grizzly, c, cpp, rust, rust-checked, go, blood
+    lang: str  # the row's name: grizzly, grizzly-exact, c, cpp, rust, rust-checked, go, blood
     source: str  # file extension of the source
     exe: Path | None = None
     times: list[float] = field(default_factory=list)
@@ -178,7 +178,14 @@ def written(program: Path, versions: list[Version]) -> list[Version]:
             print(f"not written in blood: {program.name}: {reason.read_text(encoding='utf-8').strip()}")
             continue
         kept.append(v)
+        # A program whose subject is the stack of each task has a second
+        # Grizzly row, the same with `task.group_in`: stacks of the exact size.
+        if v.lang == "grizzly" and (program / f"{program.name}.{EXACT}").exists():
+            kept.append(Version("grizzly-exact", EXACT))
     return kept
+
+
+EXACT = "exact.grz"  # the source of the row `grizzly-exact`, beside the program's
 
 
 def sources(program: Path, version: Version) -> list[Path]:
@@ -200,8 +207,10 @@ CODE_EXTRA = {"c": ("h",), "cpp": ("hpp", "h")}
 def code_files(program: Path, version: Version) -> list[Path]:
     """The files whose lines are counted: what the compiler is handed, the
     headers of C and C++, the other modules of Rust and Grizzly."""
+    if version.source == EXACT:
+        return sources(program, version)
     if version.source in ("rs", "grz"):
-        return sorted(program.glob(f"*.{version.source}"))
+        return sorted(p for p in program.glob(f"*.{version.source}") if not p.name.endswith(f".{EXACT}"))
     files = sources(program, version)
     for ext in CODE_EXTRA.get(version.source, ()):
         files += sorted(program.glob(f"*.{ext}"))
@@ -265,7 +274,7 @@ def build(program: Path, version: Version, tools: dict[str, list[str]], out: Pat
     cwd = None
     exe = out / f"{program.name}-{version.lang}{'.exe' if os.name == 'nt' else ''}"
     env = dict(os.environ)
-    if version.lang == "grizzly":
+    if version.lang.startswith("grizzly"):
         env["CC"] = tools["cc"][0]
         cmd = tools["grizzly"] + ["build", "--release", *srcs, "-o", str(exe)]
     elif version.lang == "c":

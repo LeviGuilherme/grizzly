@@ -117,6 +117,10 @@ pub fn attributes() -> Vec<Item> {
         ("pure", "@pure"),
         ("changes", "@changes(Pool)"),
         ("at", "@at(offset)"),
+        ("as", "@as(u32)"),
+        ("bits", "@bits(start, width)"),
+        ("packed", "@packed"),
+        ("align", "@align(n)"),
         ("named", "@named(\"text\")"),
         ("skip", "@skip"),
     ];
@@ -535,8 +539,11 @@ fn bit_methods(it: IntTy) -> impl Iterator<Item = Item> {
         TrailingZeros,
         LeadingZeros,
         CountOnes,
+        ToBe,
+        ToLe,
     ]
     .into_iter()
+    .filter(move |op| it.bits() > 8 || !matches!(op, ToBe | ToLe))
     .map(move |op| {
         let ret = match op {
             Bit => "bool",
@@ -580,6 +587,11 @@ pub fn of_type(sigs: &Sigs, module: usize, ty: &Ty) -> Vec<Item> {
     if matches!(ty, Ty::Int(_) | Ty::Float(_)) {
         list.push(item("min", kind::CONSTANT, name.clone()));
         list.push(item("max", kind::CONSTANT, name.clone()));
+    }
+    if matches!(ty, Ty::Int(it) if it.bits() > 8) {
+        for n in ["from_be", "from_le"] {
+            list.push(item(n, kind::FUNCTION, format!("{name} {n}({name} value)")));
+        }
     }
     if matches!(ty, Ty::Int(_) | Ty::Ranged(_)) {
         for (n, args) in [
@@ -777,8 +789,9 @@ pub fn of_file(sigs: &Sigs, m: usize) -> Vec<Item> {
 
 /// What closes the brackets still open on the line of the cursor, the word
 /// `i`, where the next line is not a part of them: it goes on with a chain
-/// (`.filter(x => x|` before `.map(...)`), or it closes the block the line is
-/// in (`add({ .id|` before the `}` of an `if`).
+/// (`.filter(x => x|` before `.map(...)`), it closes the block the line is
+/// in (`add({ .id|` before the `}` of an `if`), or it is another declaration
+/// (`void f() { g(|` before `u8 h()`).
 pub fn closers(toks: &[Token], i: usize, text: &str) -> String {
     let next = &toks[i + 1];
     let between = &text[toks[i].span.hi as usize..next.span.lo as usize];
@@ -788,7 +801,7 @@ pub fn closers(toks: &[Token], i: usize, text: &str) -> String {
         && toks[i - 1].tok == Tok::Dot
         && matches!(toks[i - 2].tok, Tok::LBrace | Tok::Comma);
     let other = if field { Tok::RBrace } else { Tok::Dot };
-    if next.tok != other || !between.contains('\n') {
+    if !between.contains('\n') {
         return String::new();
     }
     let step = |t: &Tok| match t {
@@ -796,7 +809,8 @@ pub fn closers(toks: &[Token], i: usize, text: &str) -> String {
         Tok::RParen | Tok::RBracket | Tok::RBrace => -1,
         _ => 0,
     };
-    let start = text[..toks[i].span.lo as usize].rfind('\n').unwrap_or(0) as u32;
+    let start_of = |at: u32| text[..at as usize].rfind('\n').map_or(0, |k| k + 1) as u32;
+    let start = start_of(toks[i].span.lo);
     let mut open: Vec<char> = Vec::new();
     for t in toks[..i].iter().filter(|t| t.span.lo >= start) {
         match t.tok {
@@ -808,6 +822,15 @@ pub fn closers(toks: &[Token], i: usize, text: &str) -> String {
             }
             _ => {}
         }
+    }
+    let before: i32 = toks[..i]
+        .iter()
+        .filter(|t| t.span.lo < start)
+        .map(|t| step(&t.tok))
+        .sum();
+    let outside = before == 0 && next.span.lo == start_of(next.span.lo);
+    if next.tok != other && !(open.contains(&'}') && outside) {
+        return String::new();
     }
     // The ones that a later line closes stay as they are.
     let missing: i32 = toks.iter().map(|t| step(&t.tok)).sum();
@@ -965,6 +988,8 @@ pub fn of_import(path: &[String], graph: &crate::deps::Graph, in_tests: bool) ->
         } else {
             list.extend(modules(&root.src));
         }
+        let chips = crate::modules::CHIPS.iter();
+        list.extend(chips.map(|(n, _)| item(*n, kind::MODULE, format!("the chip {n}"))));
         list.extend(
             root.deps
                 .iter()
@@ -1016,6 +1041,19 @@ mod tests {
             let toks = crate::lexer::lex(FileId(0), k, &mut Diags::default());
             assert!(!matches!(toks[0].tok, Tok::Ident(_)), "{k}");
         }
+    }
+
+    #[test]
+    fn the_block_of_a_line_ends_before_what_is_outside_it() {
+        let closed = |text: &str| {
+            let (toks, i, text) = at_cursor(text);
+            closers(&toks, i, &text)
+        };
+        assert_eq!(closed("void f() { g(|\n\nu8 h() { return 1; }\n"), ")}");
+        assert_eq!(closed("void f() {\n    if (a) { g(|\n    b();\n}\n"), "");
+        assert_eq!(closed("void f() { g(|\n    a);\n}\n"), "");
+        assert_eq!(closed("void f() {\n    g(|\n    b();\n}\n"), "");
+        assert_eq!(closed("void f() { g(|); }\nu8 h() { return 1; }\n"), "");
     }
 
     #[test]

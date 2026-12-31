@@ -208,6 +208,9 @@ pub struct Attr {
     pub arg: Option<(String, Span)>,
     /// The argument when it is one number, as in `@at(0x14)`.
     pub number: Option<(u128, Span)>,
+    /// The arguments when they are numbers separated by commas, as in
+    /// `@bits(16, 10)`.
+    pub numbers: Vec<(u128, Span)>,
     /// The argument when it is one text, as in `@named("temp_c")`.
     pub text: Option<String>,
     /// The arguments when they are names separated by commas, as

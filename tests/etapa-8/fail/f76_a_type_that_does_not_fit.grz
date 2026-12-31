@@ -1,0 +1,41 @@
+// target: esp32s3
+// expect-error: E0804 @ 19
+// expect-error: E0804 @ 20
+// expect-error: E0804 @ 27
+// expect-errors: 3
+
+import std.hardware: Reg;
+
+type Percent = u8 in 0..101;
+
+enum Color {
+    Red,
+    Green,
+    Blue,
+}
+
+@as(u16)
+struct Dimmer {
+    @bits(0, 4) Percent level;
+    @bits(4, 1) Color color;
+    @bits(5, 7) Percent fits;
+    @bits(12, 2) Color also;
+}
+
+@as(u8)
+struct Port {
+    @bits(0, 2) Color color;
+    @bits(2, 1) bool on;
+}
+
+struct Ports {
+    @at(0) Reg<Port> port;
+}
+
+void main() {
+    ref Ports ports = unsafe hardware.at(0x3FCD_0000);
+    Dimmer dimmer = {};
+    ports.port.write({ .on = dimmer.color == Color.Red });
+    while (true) {
+    }
+}

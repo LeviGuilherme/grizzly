@@ -1,0 +1,36 @@
+// While the closure of a `Critical` runs, nothing else does. Two of them may
+// be held in any order, and one of them only once.
+// target: esp32s3, atmega328p
+// expect-errors: 2
+// expect-error: E0803 @ 18
+// expect-error: E0511 @ 32
+import std.sync: Critical;
+import std.task;
+import std.time;
+
+Critical<u16> first = {};
+Critical<u16> second = {};
+
+struct Other : task.Job {
+    void run(Self _) {
+        first.lock(n => {
+            n += 1;
+            task.sleep(time.ms(1));
+        });
+    }
+}
+
+void main() {
+    first.lock(n => {
+        second.lock(m => { n += m; });
+    });
+    second.lock(m => {
+        first.lock(n => { m += n; });
+    });
+    first.lock(n => {
+        n += 1;
+        first.lock(m => { m += 1; });
+    });
+    while (true) {
+    }
+}

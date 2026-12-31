@@ -1,8 +1,10 @@
 //! The C of the tasks (Chapters 25 and 26): the calls of the runtime in
 //! `src/rt/grz_sched.c`, and the function each task runs.
 
+use super::interrupts::{handler_fns, handler_names};
 use super::*;
 use crate::depth::Depth;
+use crate::sigs::ChipUses;
 use std::collections::BTreeMap;
 
 /// The C file of the runtime, compiled on its own: it needs more of the
@@ -13,16 +15,85 @@ const HEADER: &str = include_str!("../rt/grz_sched.h");
 const SOURCE: &str = include_str!("../rt/grz_sched.c");
 const OUTSIDE: &str = include_str!("../rt/grz_out.h");
 
-/// Whether the program loads `std.task`, `std.sync` or `std.time`.
+/// Whether the program loads `std.task`, `std.sync` or `std.time`. On a chip,
+/// whether it uses something of them: the module of the chip loads them too.
 pub(super) fn uses_tasks(sigs: &Sigs) -> bool {
+    if crate::target::current().is_board() {
+        return sigs.chip.get().tasks;
+    }
     let of = |m: &str| matches!(m, "std.task" | "std.sync" | "std.time");
     sigs.modules.iter().any(|m| of(&m.key))
 }
 
+/// What a program for a chip uses of the tasks: what `main` reaches, also
+/// through the tasks and the handlers it gives to its groups.
+pub(super) fn chip_uses(sigs: &Sigs, fns: &[TFn], depth: &Depth) -> ChipUses {
+    let by_id: std::collections::HashMap<usize, &TFn> = fns.iter().map(|f| (f.id, f)).collect();
+    let mut out = ChipUses {
+        traps: sigs.on_trap().is_some(),
+        ..ChipUses::default()
+    };
+    let mut seen = HashSet::new();
+    let mut next: Vec<usize> = sigs.main_fn.into_iter().chain(sigs.on_trap()).collect();
+    while let Some(id) = next.pop() {
+        let Some(f) = by_id.get(&id).filter(|_| seen.insert(id)) else {
+            continue;
+        };
+        next.extend(depth.calls(id));
+        let mut see = |e: &TExpr| {
+            let TExprKind::Builtin(Builtin::Task(t), args) = &e.kind else {
+                return;
+            };
+            match t {
+                TaskFn::Watch => out.watch = true,
+                TaskFn::Feed | TaskFn::Atomic(AtomicOp::Read | AtomicOp::Write) => {}
+                TaskFn::Fence | TaskFn::DmaReaches | TaskFn::DmaLink | TaskFn::DmaCount => {}
+                TaskFn::TrapEnd => {}
+                _ => out.tasks = true,
+            }
+            match t {
+                TaskFn::Start => {
+                    (out.starts, out.timed) = (true, true);
+                    next.extend(crate::check::work_of(sigs, &args[1].ty));
+                }
+                TaskFn::Interrupt => next.extend(crate::check::handler_of(sigs, &args[1].ty)),
+                TaskFn::Stop | TaskFn::Join | TaskFn::Stopping => out.ends = true,
+                TaskFn::Now | TaskFn::Tick | TaskFn::Sleep => out.timed = true,
+                TaskFn::Select => {
+                    let time = |a: &[TExpr; 3]| matches!(a[0].ty, Ty::Int(k) if k != IntTy::Usize);
+                    out.timed |= args.as_chunks::<3>().0.iter().any(time);
+                }
+                _ => {}
+            }
+        };
+        each_expr(&f.body, &mut see);
+        if let Some(c) = &f.contract {
+            see(c);
+        }
+    }
+    let reached: Vec<&TFn> = seen
+        .iter()
+        .filter_map(|id| by_id.get(id).copied())
+        .collect();
+    let direct = interrupts::direct(sigs, &reached, depth, out);
+    out.direct = !direct.is_empty();
+    out.late = direct.len() == 1 && !out.timed;
+    *sigs.direct.borrow_mut() = direct;
+    out
+}
+
 /// The scheduler. `packed` when a stack of the program does not grow, and
-/// `live` when a trap may end one task.
-pub(super) fn runtime_files(packed: bool, live: bool) -> Vec<CFile> {
-    let first = if packed { PACKED } else { "" }.to_string() + if live { SUPERVISED } else { "" };
+/// `live` when a trap may end one task, and `traps` with an `on_trap`.
+pub(super) fn runtime_files(packed: bool, live: bool, traps: bool) -> Vec<CFile> {
+    let first: String = [
+        (packed, PACKED),
+        (live, SUPERVISED),
+        (traps, board::ON_TRAP),
+    ]
+    .iter()
+    .filter(|u| u.0)
+    .map(|u| u.1)
+    .collect();
     let mut out = vec![
         CFile {
             name: "grz_sched.h".into(),
@@ -46,7 +117,7 @@ pub(super) const PACKED: &str = "#define GRZ_PACKED 1\n";
 
 /// The constant with the size calculated for a task, in the file that is
 /// compiled last.
-const ROOM: &str = "grz_room_";
+pub const ROOM: &str = "grz_room_";
 
 /// The name of the constant with the room a function asks for, when it may
 /// reach itself.
@@ -55,6 +126,23 @@ pub const NEED: &str = "grz_need_";
 /// The file with the sizes.
 pub const SIZES: &str = "grz_stacks.c";
 
+/// The declaration of a size that the driver gives later. In a chip it is a
+/// number for the linker, so it takes nothing of the memory.
+pub(super) fn size_of_stack(name: &str) -> String {
+    match crate::target::current().is_board() {
+        true => format!("extern const char {name}[] __attribute__((weak));"),
+        false => format!("extern const size_t {name};"),
+    }
+}
+
+/// And its use.
+pub(super) fn stack_size(name: &str) -> String {
+    match crate::target::current().is_board() {
+        true => format!("(size_t)(uintptr_t){name}"),
+        false => name.to_string(),
+    }
+}
+
 /// What the driver needs to know of the tasks of a program with a stack that
 /// does not grow, or to show their sizes.
 pub struct Stacks {
@@ -62,6 +150,8 @@ pub struct Stacks {
     pub tasks: Vec<Task>,
     /// Where `main` is, whose stack is checked on a chip.
     pub main: Option<Span>,
+    /// And where `on_trap` is, which runs on the same stack.
+    pub on_trap: Option<Span>,
 }
 
 /// One task that the program creates.
@@ -99,6 +189,7 @@ pub(super) fn stacks(sigs: &Sigs, sources: &SourceMap, depth: &Depth, packed: bo
         packed,
         tasks: depth.tasks.iter().map(task).collect(),
         main: sigs.main_fn.map(|f| sigs.fns[f].span),
+        on_trap: sigs.on_trap().map(|f| sigs.fns[f].span),
     }
 }
 
@@ -130,11 +221,15 @@ fn allocator_fns(sigs: &Sigs) -> String {
     );
     let ask = sigs.table_fns(i).iter().find(|f| f.name == "allocate");
     let given = c_type(sigs, &ask.expect("`mem.Allocator` has `allocate`").ret);
+    let align = match super::board::is_small(crate::target::current()) {
+        true => 1,
+        false => 16,
+    };
     format!(
         "static inline void *grz_stack_take(const void *self, const void *table, size_t size) {{\n    \
          {me}\n    \
-         {given} grz_t1 = grz_a.vt->allocate(grz_a.self, size, 16);\n    \
-         bool good = !grz_t1.is_err && grz_t1.as.ok.len >= size && (uintptr_t)grz_t1.as.ok.ptr % 16 == 0;\n    \
+         {given} grz_t1 = grz_a.vt->allocate(grz_a.self, size, {align});\n    \
+         bool good = !grz_t1.is_err && grz_t1.as.ok.len >= size && (uintptr_t)grz_t1.as.ok.ptr % {align} == 0;\n    \
          return good ? grz_t1.as.ok.ptr : NULL;\n}}\n\
          static inline void grz_stack_give(const void *self, const void *table, void *block, size_t size) {{\n    \
          {me}\n    \
@@ -146,7 +241,8 @@ fn allocator_fns(sigs: &Sigs) -> String {
 pub(super) fn packed_fns(sigs: &Sigs, fns: &[TFn]) -> String {
     let mut out = String::new();
     for ty in works(fns) {
-        let _ = writeln!(out, "extern const size_t {ROOM}{};", run_name(sigs, &ty));
+        let room = format!("{ROOM}{}", run_name(sigs, &ty));
+        let _ = writeln!(out, "{}", size_of_stack(&room));
     }
     let new_in = |f: &TFn| {
         let mut found = false;
@@ -162,6 +258,16 @@ pub(super) fn packed_fns(sigs: &Sigs, fns: &[TFn]) -> String {
         out += &allocator_fns(sigs);
     }
     out
+}
+
+/// The same, on a chip.
+pub(super) fn board_main_task(sources: &SourceMap, at: Span) -> String {
+    let file = match super::board::is_small(crate::target::current()) {
+        true => "0".to_string(),
+        false => c_string(sources.file(at.file).display.as_bytes()),
+    };
+    let line = sources.line_col(at.file, at.lo).0;
+    format!("    static grz_own_t own;\n    grz_sched_main(&own, {file}, {line});\n")
 }
 
 /// The start of the C `main`: it becomes a task, and the one that waits when
@@ -217,6 +323,7 @@ pub(super) fn run_fns(sigs: &Sigs, fns: &[TFn]) -> String {
     }
     let works = works(fns);
     let mut out = ends_fns(sigs, fns, &works);
+    out += &handler_fns(sigs, fns);
     for ty in works {
         let body = match is_closure(sigs, &ty) {
             Some(id) => {
@@ -380,12 +487,41 @@ impl FnEmitter<'_> {
         if self.sites.tests {
             self.line("GRZ_STEP();");
         }
-        let register = || format!("*(volatile {} *)({at})", c_type(self.sigs, ty));
+        let number = match ty {
+            Ty::Struct(s) => self.sigs.structs[s.0].form.number,
+            _ => None,
+        };
+        let size = number.map_or_else(|| c_type(self.sigs, ty), |n| int_c(n).to_string());
+        let register = || format!("*(volatile {size} *)({at})");
+        let board = crate::target::current().is_board();
         match op {
+            // One access of the size of the number that the struct is.
+            AtomicOp::Read if number.is_some() => {
+                let c = c_type(self.sigs, ty);
+                Some(self.temp(ty, &format!("grz_of_number_{c}({})", register())))
+            }
+            AtomicOp::Write if number.is_some() => {
+                let c = c_type(self.sigs, ty);
+                self.line(&format!("{} = grz_number_{c}({});", register(), vals[1]));
+                None
+            }
             AtomicOp::Read => Some(self.temp(ty, &register())),
             AtomicOp::Write => {
                 self.line(&format!("{} = {};", register(), vals[1]));
                 None
+            }
+            AtomicOp::Get if board => Some(self.temp(ty, &format!("grz_atomic_get({at})"))),
+            AtomicOp::Set if board => {
+                self.line(&format!("(void)grz_atomic_swap({at}, {});", vals[1]));
+                None
+            }
+            AtomicOp::Swap if board => {
+                Some(self.temp(ty, &format!("grz_atomic_swap({at}, {})", vals[1])))
+            }
+            AtomicOp::Compare if board => {
+                let expected = self.temp(ty, &vals[1]);
+                let how = format!("grz_atomic_compare({at}, {expected}, {})", vals[2]);
+                Some(self.temp(&Ty::Bool, &how))
             }
             AtomicOp::Get => {
                 Some(self.temp(ty, &format!("__atomic_load_n({at}, __ATOMIC_SEQ_CST)")))
@@ -414,10 +550,12 @@ impl FnEmitter<'_> {
             AtomicOp::Add | AtomicOp::Sub => {
                 let name = if op == AtomicOp::Add { "add" } else { "sub" };
                 let n = self.temp(ty, &vals[1]);
-                let old = self.temp(
-                    ty,
-                    &format!("__atomic_fetch_{name}({at}, {n}, __ATOMIC_SEQ_CST)"),
-                );
+                let sign = if op == AtomicOp::Add { "+" } else { "-" };
+                let change = match board {
+                    true => format!("grz_atomic_change({at}, {sign}, {n})"),
+                    false => format!("__atomic_fetch_{name}({at}, {n}, __ATOMIC_SEQ_CST)"),
+                };
+                let old = self.temp(ty, &change);
                 // The value that did not fit is there until the trap ends the
                 // program.
                 let new = self.fresh("new");
@@ -455,6 +593,8 @@ impl FnEmitter<'_> {
                 ));
                 return None;
             }
+            // Nothing asks for the group.
+            TaskFn::GroupIn if self.sigs.chip.get().direct => return Some("(size_t)0".into()),
             TaskFn::GroupIn => {
                 let a = self.temp(&args[0].ty, &vals[0]);
                 return Some(format!(
@@ -475,7 +615,8 @@ impl FnEmitter<'_> {
                 let (how, more) = match self.sites.packed {
                     true => {
                         let declared = vals.get(3).map_or("0", String::as_str);
-                        ("_in", format!(", {ROOM}{run}, {declared}"))
+                        let room = stack_size(&format!("{ROOM}{run}"));
+                        ("_in", format!(", {room}, {declared}"))
                     }
                     false => ("", String::new()),
                 };
@@ -486,6 +627,38 @@ impl FnEmitter<'_> {
                     vals[2]
                 )
             }
+            // The call of the library has nothing left to do, and is not made.
+            TaskFn::Interrupt if self.sigs.chip.get().direct => return None,
+            TaskFn::Interrupt => {
+                let ty = &args[1].ty;
+                let handler = self.temp(ty, &vals[1]);
+                let (handle, over) = handler_names(self.sigs, ty);
+                let over = match self.sigs.is_resource(ty) {
+                    true => over,
+                    false => "NULL".into(),
+                };
+                format!(
+                    "grz_group_handle({}, {handle}, {over}, &{handler}, sizeof {handler}, {}, {loc})",
+                    group(&vals[0]),
+                    vals[2]
+                )
+            }
+            TaskFn::Enter => return Some("grz_critical_enter()".into()),
+            TaskFn::Exit => format!("grz_critical_leave({})", vals[0]),
+            TaskFn::Watch => format!("grz_chip_watch({})", vals[0]),
+            TaskFn::Feed => "grz_chip_watch_feed()".into(),
+            TaskFn::TrapEnd => "grz_trap_over()".into(),
+            TaskFn::Fence => "grz_chip_fence()".into(),
+            TaskFn::DmaReaches => {
+                return Some(format!("grz_dma_reaches({0}.ptr, {0}.len)", vals[0]));
+            }
+            TaskFn::DmaLink => {
+                return Some(format!(
+                    "grz_dma_link({0}.ptr, {0}.len, {1}.ptr)",
+                    vals[0], vals[1]
+                ));
+            }
+            TaskFn::DmaCount => return Some("grz_dma_count()".into()),
             TaskFn::Open => {
                 let TExprKind::Borrow(data) = &args[1].kind else {
                     unreachable!("a channel lends its data")

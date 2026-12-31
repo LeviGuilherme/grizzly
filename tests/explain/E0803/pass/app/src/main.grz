@@ -1,0 +1,27 @@
+import esp32s3: Irq;
+import std.mem;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+
+struct Bell : task.Handler {
+    Sender<u32> output;
+    u32 count;
+
+    void handle(ref Self bell) {
+        bell.count += 1;
+        _ = bell.output.try_send(bell.count);
+    }
+}
+
+void main() {
+    u8[512] space = {};
+    mem.Arena arena = mem.arena(&space);
+    Channel<u32, 4> rings = {};
+    Receiver<u32> input = rings.receiver();
+    Bell bell = { .output = rings.sender(), .count = 0 };
+    task.Group interrupts = task.group_in(arena);
+    interrupts.interrupt(Irq.Uart0, bell);
+    while (true) {
+        _ = input.receive();
+    }
+}

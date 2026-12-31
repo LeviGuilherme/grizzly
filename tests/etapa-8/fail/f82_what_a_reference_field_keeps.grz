@@ -1,0 +1,29 @@
+// What a field that is a reference takes (Chapter 6): `&` for the one that
+// changes the value, and always a value.
+// expect-error: E0502 @ 16
+// expect-error: E0505 @ 21
+// expect-error: E0212 @ 25
+// expect-errors: 3
+struct Lent {
+    ref u32 value;
+}
+
+struct Read {
+    const ref u32 value;
+}
+
+void written_with_the_mark(ref u32 n) {
+    Lent lent = { .value = n };
+}
+
+void only_read(const ref u32 n) {
+    Read read = { .value = n };
+    read.value = 3;
+}
+
+void nothing_to_refer_to() {
+    Lent lent = {};
+}
+
+void main() {
+}

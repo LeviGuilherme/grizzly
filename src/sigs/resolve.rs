@@ -124,7 +124,7 @@ pub fn resolve_type(
                 Diagnostic::new(
                     "E0201",
                     te.span,
-                    "a reference to one value is only a result or a local",
+                    "a reference to one value is only a result, a local or a field of a struct",
                 )
                 .label("not a reference here")
                 .help("hold a slice, or the value itself"),

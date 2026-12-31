@@ -1,0 +1,49 @@
+// What a handler was given is its own until the `join`, `stop` included, and
+// a handler has a stack with an end that the compiler can calculate.
+// target: esp32s3
+// expect-errors: 2
+// expect-error: E0501 @ 42
+// expect-error: E0501 @ 44
+import esp32s3: Gpio, Irq;
+import std.hardware;
+import std.mem;
+import std.sync: Atomic, Critical;
+import std.task;
+
+Critical<u32> total = {};
+
+struct Light : task.Handler {
+    ref Gpio pins;
+    const ref Atomic<u32> calls;
+
+    void handle(ref Self light) {
+        light.pins.toggle(2);
+        _ = light.calls.add(1);
+        total.lock(n => {
+            n += 1;
+        });
+    }
+}
+
+void main() {
+    ref Gpio pins = unsafe hardware.at(esp32s3.GPIO);
+    pins.output(2);
+    Atomic<u32> calls = {};
+    u8[512] space = {};
+    mem.Arena arena = mem.arena(&space);
+    task.Group interrupts = task.group_in(arena);
+    Light light = { .pins = &pins, .calls = calls };
+    interrupts.interrupt(Irq.Software0, light);
+    // What may be divided still may be read here.
+    _ = calls.get();
+    total.lock(n => {
+        n += 1;
+    });
+    pins.set(2, true);
+    interrupts.stop();
+    pins.set(2, false);
+    interrupts.join();
+    pins.set(2, true);
+    while (true) {
+    }
+}

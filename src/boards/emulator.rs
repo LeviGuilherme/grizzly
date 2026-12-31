@@ -70,6 +70,11 @@ pub fn run(target: Target, elf: &Path, dir: &Path, port: Option<&str>) -> Result
             .args(["-M", "esp32s3", "-drive"])
             .arg(format!("file={file},if=mtd,format=raw")),
     };
+    // The suite: each instruction takes 64 ns of the chip, so that what a
+    // case does in some milliseconds depends on nothing of this machine.
+    if target == Target::Esp32s3 && std::env::var_os("GRIZZLY_BOARD_STEPS").is_some() {
+        cmd.args(["-icount", "shift=6,sleep=off"]);
+    }
     let mut child = cmd
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -97,7 +102,12 @@ pub fn run(target: Target, elf: &Path, dir: &Path, port: Option<&str>) -> Result
                 send(to);
             }
         });
-        let end = watch(&mut child, &listener, state, is_small(target));
+        let place = State {
+            at: state,
+            small: is_small(target),
+            then: program.symbols.get("grz_board_then").copied(),
+        };
+        let end = watch(&mut child, &listener, &place);
         // Everything it sent is taken before it is stopped: a connection that
         // closes with something typed and never read drops the rest.
         let mut quiet = 0;
@@ -128,8 +138,27 @@ pub fn run(target: Target, elf: &Path, dir: &Path, port: Option<&str>) -> Result
         };
         format!("`{}` stopped: {e}\n{said}{help}", emulator.display())
     })?;
-    Ok(ended(target, &program, number))
+    let (first, then) = number;
+    Ok(match (ended(target, &program, first), then) {
+        // A trap of `on_trap` itself.
+        (End::Trap(text), Some(n)) => match ended(target, &program, n) {
+            End::Trap(then) => End::Trap(format!("{text}\n{then}")),
+            End::Code(_) => End::Trap(text),
+        },
+        (end, _) => end,
+    })
 }
+
+/// Where the number of the end of a program is.
+struct State {
+    at: u32,
+    small: bool,
+    /// The same for the end after `on_trap`, which runs after a trap.
+    then: Option<u32>,
+}
+
+/// How long `on_trap` runs before the emulator stops.
+const AFTER: Duration = Duration::from_secs(1);
 
 /// What the number that the program left says.
 fn ended(target: Target, program: &Elf, number: u32) -> End {
@@ -137,8 +166,8 @@ fn ended(target: Target, program: &Elf, number: u32) -> End {
     if number & 0xFF00 == 0x100 {
         return End::Code((number & 0xFF) as i32);
     }
-    if !is_small(target) {
-        // The program wrote its trap.
+    if !is_small(target) || number < 0x1000 {
+        // The program wrote its trap, or ended with none.
         return End::Code(101);
     }
     let kind = KINDS.get((number as usize >> 12).wrapping_sub(1));
@@ -223,13 +252,13 @@ fn connected(child: &mut Child, listener: &TcpListener) -> Result<TcpStream, Str
     Ok(stream)
 }
 
-/// Waits for the number that is not zero.
+/// Waits for the number that is not zero and, when `on_trap` runs, for its
+/// end: the number that comes after, if one does.
 fn watch(
     child: &mut Child,
     listener: &TcpListener,
-    state: u32,
-    small: bool,
-) -> Result<u32, String> {
+    state: &State,
+) -> Result<(u32, Option<u32>), String> {
     let text = |e: std::io::Error| e.to_string();
     let stream = connected(child, listener)?;
     let mut talk = Talk {
@@ -238,13 +267,17 @@ fn watch(
     };
     talk.line()?;
     talk.ask(r#"{"execute":"qmp_capabilities"}"#)?;
-    let size = if small { "h" } else { "w" };
-    let question = format!(
-        r#"{{"execute":"human-monitor-command","arguments":{{"command-line":"xp /1x{size} {state:#x}"}}}}"#
-    );
+    let size = if state.small { "h" } else { "w" };
+    let question = |at: u32| {
+        format!(
+            r#"{{"execute":"human-monitor-command","arguments":{{"command-line":"xp /1x{size} {at:#x}"}}}}"#
+        )
+    };
+    let mut asks = question(state.at);
+    let mut first: Option<(u32, Instant)> = None;
     loop {
         // `{"return": "3fc8c004: 0x00000000\r\n"}`
-        let Ok(answer) = talk.ask(&question) else {
+        let Ok(answer) = talk.ask(&asks) else {
             // The person closed it, or it failed.
             std::thread::sleep(Duration::from_millis(50));
             gone(child)?;
@@ -254,10 +287,19 @@ fn watch(
             let n: String = n.chars().take_while(char::is_ascii_hexdigit).collect();
             u32::from_str_radix(&n, 16).unwrap_or_default()
         });
-        match number {
-            Some(0) => std::thread::sleep(Duration::from_millis(10)),
-            Some(n) => return Ok(n),
-            None => return Err(format!("it answered {}", answer.trim_end())),
+        match (number, first) {
+            (Some(n), Some((trap, _))) if n != 0 => return Ok((trap, Some(n))),
+            (Some(_), Some((trap, since))) if since.elapsed() >= AFTER => return Ok((trap, None)),
+            (Some(0), None) | (Some(_), Some(_)) => std::thread::sleep(Duration::from_millis(10)),
+            // The end of a case of the suite is no trap.
+            (Some(n), None) => match state.then {
+                Some(then) if n & 0xFF00 != 0x100 => {
+                    first = Some((n, Instant::now()));
+                    asks = question(then);
+                }
+                _ => return Ok((n, None)),
+            },
+            (None, _) => return Err(format!("it answered {}", answer.trim_end())),
         }
     }
 }

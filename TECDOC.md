@@ -39,6 +39,10 @@ flowchart LR
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
 | [ADR-0075](docs/adr/0075-the-book-has-parts-with-a-page-each-and-a-page-says-where-th.md) | The book has parts with a page each, and a page says where the reader is | accepted | v0.8.0 | 2026-12-30 |
+| [ADR-0074](docs/adr/0074-a-function-of-the-main-module-runs-after-the-message-of-a-tr.md) | A function of the main module runs after the message of a trap, and never returns | accepted | v0.8.0 | 2026-12-30 |
+| [ADR-0073](docs/adr/0073-the-form-of-a-struct-is-written-and-memory-given-to-the-hard.md) | The form of a struct is written, and memory given to the hardware is a loan | accepted | v0.8.0 | 2026-12-30 |
+| [ADR-0072](docs/adr/0072-a-chip-has-a-scheduler-of-its-own-and-an-interrupt-is-a-hand.md) | A chip has a scheduler of its own, and an interrupt is a handler given to a group | accepted | v0.8.0 | 2026-12-30 |
+| [ADR-0071](docs/adr/0071-a-field-can-be-a-reference-to-one-value.md) | A field can be a reference to one value | accepted | v0.8.0 | 2026-12-30 |
 | [ADR-0070](docs/adr/0070-a-side-that-is-not-kept-is-not-in-the-program-and-a-template.md) | A side that is not kept is not in the program, and a template that looks at its type is written out for each use | accepted | v0.8.0 | 2026-12-30 |
 | [ADR-0069](docs/adr/0069-a-constant-is-computed-by-walking-the-typed-tree-and-the-c.md) | A constant is computed by walking the typed tree, and the C compiler holds the sizes | accepted | v0.8.0 | 2026-12-30 |
 | [ADR-0068](docs/adr/0068-a-function-of-the-library-says-what-holds-when-it-returns.md) | A function of the library says what holds when it returns | accepted | v0.8.0 | 2026-12-30 |

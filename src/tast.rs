@@ -2,6 +2,7 @@
 //! is already made here; emission only translates.
 
 use crate::ast::{ArithMode, BinOp, UnOp};
+use crate::sigs::Sigs;
 use crate::span::Span;
 use crate::types::{EnumId, IntTy, StructId, Ty};
 
@@ -78,6 +79,16 @@ pub struct TExpr {
     /// The value when it is known at compile time (literals, constants and
     /// operators over them).
     pub cval: Option<i128>,
+}
+
+impl TExpr {
+    /// Whether nothing runs after it: a `panic`, or `trap.end()`.
+    pub fn ends_program(&self) -> bool {
+        matches!(
+            self.kind,
+            TExprKind::Panic(_) | TExprKind::Builtin(Builtin::Task(TaskFn::TrapEnd), _)
+        )
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -424,6 +435,27 @@ pub enum TaskFn {
     /// `mem.atomic_get(value)` and the others: the first argument is the
     /// place, by reference.
     Atomic(AtomicOp),
+    /// `mem.task_interrupt(group, handler, number)`: the group owns the
+    /// handler, which runs at each interrupt with that number (Chapter 30).
+    Interrupt,
+    /// `mem.critical_enter()`: turns the interrupts off, and gives how they
+    /// were for `mem.critical_leave`.
+    Enter,
+    Exit,
+    /// `mem.watch(step)` and `mem.watch_feed()`: the watchdog of the Uno,
+    /// which only some instructions change.
+    Watch,
+    Feed,
+    /// `mem.trap_end()`: the end of the program after a trap.
+    TrapEnd,
+    /// `mem.hardware_fence()`: what the program wrote is in the memory before
+    /// it, and what the hardware wrote is read after it.
+    Fence,
+    /// `mem.dma_reaches(bytes)`, `mem.dma_link(from, to)` and
+    /// `mem.dma_count()`: the lists that the DMA of the ESP32-S3 reads.
+    DmaReaches,
+    DmaLink,
+    DmaCount,
 }
 
 /// One operation on the value of an `Atomic` (Chapter 26).
@@ -451,6 +483,16 @@ impl TaskFn {
             "task_supervised" => TaskFn::Supervised,
             "task_failed" => TaskFn::Failed,
             "task_start" => TaskFn::Start,
+            "task_interrupt" => TaskFn::Interrupt,
+            "critical_enter" => TaskFn::Enter,
+            "critical_leave" => TaskFn::Exit,
+            "watch" => TaskFn::Watch,
+            "watch_feed" => TaskFn::Feed,
+            "trap_end" => TaskFn::TrapEnd,
+            "hardware_fence" => TaskFn::Fence,
+            "dma_reaches" => TaskFn::DmaReaches,
+            "dma_link" => TaskFn::DmaLink,
+            "dma_count" => TaskFn::DmaCount,
             "task_stop" => TaskFn::Stop,
             "task_join" => TaskFn::Join,
             "task_stopping" => TaskFn::Stopping,
@@ -490,6 +532,10 @@ pub enum BitOp {
     TrailingZeros,
     LeadingZeros,
     CountOnes,
+    /// `x.to_be()` and `u32.from_be(x)`, which are one exchange of bytes, and
+    /// `x.to_le()` and `u32.from_le(x)`, which are none (Chapter 30).
+    ToBe,
+    ToLe,
 }
 
 impl BitOp {
@@ -504,6 +550,8 @@ impl BitOp {
             "trailing_zeros" => BitOp::TrailingZeros,
             "leading_zeros" => BitOp::LeadingZeros,
             "count_ones" => BitOp::CountOnes,
+            "to_be" => BitOp::ToBe,
+            "to_le" => BitOp::ToLe,
             _ => return None,
         })
     }
@@ -519,6 +567,8 @@ impl BitOp {
             BitOp::TrailingZeros => "trailing_zeros",
             BitOp::LeadingZeros => "leading_zeros",
             BitOp::CountOnes => "count_ones",
+            BitOp::ToBe => "to_be",
+            BitOp::ToLe => "to_le",
         }
     }
 
@@ -530,7 +580,11 @@ impl BitOp {
             BitOp::Field => "(start, width)",
             BitOp::WithField => "(start, width, value)",
             BitOp::Rotl | BitOp::Rotr => "(count)",
-            BitOp::TrailingZeros | BitOp::LeadingZeros | BitOp::CountOnes => "()",
+            BitOp::TrailingZeros
+            | BitOp::LeadingZeros
+            | BitOp::CountOnes
+            | BitOp::ToBe
+            | BitOp::ToLe => "()",
         }
     }
 
@@ -539,7 +593,11 @@ impl BitOp {
             BitOp::Bit | BitOp::Rotl | BitOp::Rotr => 1,
             BitOp::WithBit | BitOp::Field => 2,
             BitOp::WithField => 3,
-            BitOp::TrailingZeros | BitOp::LeadingZeros | BitOp::CountOnes => 0,
+            BitOp::TrailingZeros
+            | BitOp::LeadingZeros
+            | BitOp::CountOnes
+            | BitOp::ToBe
+            | BitOp::ToLe => 0,
         }
     }
 }
@@ -635,6 +693,33 @@ impl TFn {
             dyn_uses: Vec::new(),
             fn_uses: Vec::new(),
             hashed: Vec::new(),
+        }
+    }
+}
+
+/// Whether no reference to this place may exist: a field of bits has no
+/// address, and a field of a `@packed` struct may have one that its type
+/// does not accept (Chapter 30). The same in every target.
+pub fn no_address(sigs: &Sigs, place: &TExpr) -> bool {
+    let mut at = place;
+    loop {
+        match &at.kind {
+            TExprKind::Field(b, i) => {
+                if let Ty::Struct(s) = &b.ty {
+                    let info = &sigs.structs[s.0];
+                    if info.fields[*i].bits.is_some() {
+                        return true;
+                    }
+                    if info.form.packed && !sigs.anywhere(&place.ty) {
+                        return true;
+                    }
+                }
+                at = b;
+            }
+            TExprKind::Index {
+                base, len: Some(_), ..
+            } => at = base,
+            _ => return false,
         }
     }
 }

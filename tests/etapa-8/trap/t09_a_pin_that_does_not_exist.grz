@@ -1,0 +1,12 @@
+// The ESP32-S3 has the pins 0 to 21 and 26 to 48.
+// target: esp32s3
+// expect-trap: bounds @ 11
+import esp32s3: Gpio;
+import std.hardware;
+
+void main() {
+    ref Gpio pins = unsafe hardware.at(esp32s3.GPIO);
+    pins.output(21);
+    pins.output(26);
+    pins.set(22, true);
+}

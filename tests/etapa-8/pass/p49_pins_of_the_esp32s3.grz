@@ -1,0 +1,27 @@
+// The pins of the ESP32-S3, seen in the registers that they change.
+// target: esp32s3
+import esp32s3: Gpio, Pull;
+import std.hardware: Reg;
+
+// The registers of the pins, four bytes after another address.
+struct Seen {
+    @at(0x08) Reg<u32> out;
+    @at(0x14) Reg<u32> out_high;
+    @at(0x24) Reg<u32> enabled;
+    @at(0x30) Reg<u32> enabled_high;
+}
+
+void main() {
+    ref Gpio pins = unsafe hardware.at(esp32s3.GPIO);
+    pins.output(2);
+    pins.output(48);
+    pins.set(2, true);
+    pins.toggle(48);
+    pins.toggle(48);
+    pins.toggle(48);
+    pins.input(0, Pull.Up);
+    pins.input(21, Pull.Down);
+    pins.input(26, Pull.None);
+    _ = pins.get(0);
+    _ = pins.get(33);
+}

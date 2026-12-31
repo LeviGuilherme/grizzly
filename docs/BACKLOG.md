@@ -6,15 +6,23 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
-### BUG-079: i64(-9223372036854775808.0) ends in the trap convert
-- **Severity**: low
+### BUG-083: The elements of a local slice do not conflict with a live reference to one of them
+- **Severity**: medium
 - **Epic**: EPIC-008
 - **Status**: open
-- **Found**: 2026-12-30, review of plan 038
+- **Found**: 2026-12-30, plan grizzly_chip_tasks
 - **Plan**: -
-- **Description**: The number is the smallest an i64 holds, and it is exact in an f64, so the conversion should give it. The test in src/rt/grz_rt.h is v > MIN - 1.0, and for 64 bits MIN - 1.0 is MIN again. The same for isize, and for i32 from an f32 to check. src/evaluate/numbers.rs (from_float) follows the runtime and changes with it.
+- **Description**: u8[] part = &data[0..3]; ref u8 one = &part[0]; part[0] = 9; one += 1; compiles, and the same over the array itself is E0501. The place of an element of a slice that is a variable is followed as a use of the variable, not as a part of what it names. BUG-082 fixed it for a slice that is a parameter. No memory is reached out of its place: what is lost is that a value has one writer at a time inside a function.
 
-### BUG-081: A plain value is refused as an argument for an optional parameter
+### BUG-084: The end of the stack of main has no message in a program without tasks
+- **Severity**: medium
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-30, review of plan grizzly_chip_tasks
+- **Plan**: -
+- **Description**: Chapter 26 says that a recursion of main with no end stops at the trap stack. It does in a program that starts a task or opens a channel, whose scheduler handles the fault. In any other program the operating system stops it at the guard of the stack: the program ends by a signal with nothing written, and grizzly run gives 101 with no message. No memory is written out of the stack. Not of plan 039: `dev` before it does the same. The same for one function whose own values are too large for any stack, such as a list of gigabytes: the compiler says nothing and the program ends the same way.
+
+### BUG-087: A plain value is refused as an argument for an optional parameter
 - **Severity**: medium
 - **Status**: open
 - **Found**: 2026-12-31, the revision of Chapter 10 of the book (IMP-113)
@@ -22,14 +30,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Description**: Found on 2026-12-31 while Chapter 10 of the book was written again as programs that run. The book says that a plain value is accepted where an optional is expected, and it is in an initialization (u8? level = 40;), an assignment, a return, a field and an element of an array. As an argument it is refused: say(40) for void say(u8? level) gives E0205, expected an argument of type u8?, found u8. The function argument() of src/check/calls.rs has its own list of what an argument accepts, and the optional is not in it. No program of the book depends on it, and no case of the suite passes a plain value to an optional parameter. To decide by the owner: the compiler accepts it, as the book says, with a case in pass/ and the sentence of the specification; or the book says that an argument is the exception. Not started.
 
 ## Features
-
-### FEAT-041: unsafe and std.hardware
-- **Priority**: medium
-- **Epic**: EPIC-008
-- **Status**: open
-- **Found**: 2026-12-10
-- **Plan**: -
-- **Description**: unsafe and std.hardware.
 
 ### FEAT-042: import c, .bind.toml and @export
 - **Priority**: medium
@@ -100,13 +100,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-10
 - **Plan**: -
 - **Description**: The release has builds only for x86_64-linux (glibc), aarch64-macos and x86_64-windows; install.sh sends every other system to cargo install. Found with FEAT-051.
-
-### FEAT-060: Trap handler: on_trap and std.trap
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-14, Plan 2 of stage 3 (FR-023)
-- **Plan**: -
-- **Description**: A program installs a handler that runs before a trap ends it (on_trap, std.trap), and grizzly check --traps lists where a program can trap; Chapter 12 describes both and its examples are extracted from this release on The listing of check --traps is brought forward by FEAT-091 (v0.5.0).
 
 ### FEAT-061: Compiler modules translated to Grizzly in phase order
 - **Priority**: medium
@@ -542,13 +535,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Weak point of the v0.4.0 evaluation (peak memory): probe peaks at 1616 KB against 1488 KB for C, because grz_start gives standard input a 64 KiB buffer at start even in a program that reads little. Proposal: create the buffer on the first read, or a smaller one when the input is a terminal.
 
-### IMP-045: The ESP32-S3 and the Arduino Uno run in QEMU in the integration round
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2026-12-19, ADR-0030
-- **Plan**: -
-- **Description**: The programs of the hardware stage (uart-driver, heartbeat) run on simulated boards in a workflow, so the round needs no real board: QEMU's Arduino Uno machine and Espressif's QEMU for the ESP32-S3, after checking what each one simulates. A real board is used only when the owner offers it. ADR-0030.
-
 ### IMP-048: Public study of agent-written programs in Grizzly, C and Rust
 - **Priority**: medium
 - **Status**: open
@@ -765,6 +751,22 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-30, owner's request to review how the book teaches the language
 - **Plan**: -
 - **Description**: Batch 7 of the revision, after the changes of stage 8 to these chapters are in `dev`: Chapters 12, 26, 30, 31 and 33 and Appendices B to E. Chapter 12: lâmpada, a leftover of an older example (as brilho in Chapter 9); the example of `defer` uses `wave.busy` and `parse_command`, which do not exist; `std.fs` holds the chapter and is presented only in Chapter 21; contracts (`where`) and types with a range are a subsection made of fragments. Chapter 26, 984 lines: the tour of the library (network, HTTP, processes, serial port) stays where it is, with subtitles, and points to the new appendix (owner's decision of 2026-12-30); three defects remain possible, it says, over a table of seven lines; the atomics in one sentence; `@pure`, whose message suggests a fix that is never shown; no example after its section 4 becomes a case. Chapter 30: the interrupt handler keeps `ref Uart uart` in a field of a struct, which rule 1 of Chapter 6 forbids and the compiler refuses with E0103; 20 of its 22 blocks are fragments. Chapters 31 and 33 show an output of `grizzly test` the compiler does not write (`test name ... ok`, where Chapters 19 and 27 and the compiler have `  name ... ok`). Chapter 33: `wire` was an experiment, it says, and the library is born only there, and `grizzly run probe --target esp32s3` runs a package the reader never created. Appendix C: the descriptions of E0201 and E0205 do not tell one from the other (see also ADJ-006). These findings were given on 2026-12-30 to the work of stage 8, which is changing these chapters.
+
+### IMP-124: Tasks on the two processors of the ESP32-S3
+- **Priority**: low
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-30, plan grizzly_chip_tasks
+- **Plan**: -
+- **Description**: The scheduler of the chips (ADR-0072) uses one processor, and the second one of the ESP32-S3 stays stopped. The rules of Chapter 26 already hold for two. It needs a start of the second processor, a lock between processors in place of turning the interrupts off, in every channel, mutex, group and list of the scheduler, a way to wake it, and handlers that say on which one they run. Chapter 30 says that the package does not have it yet.
+
+### IMP-125: Deep sleep on the chips
+- **Priority**: low
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2026-12-30, plan grizzly_chip_tasks
+- **Plan**: -
+- **Description**: Chapter 30 says that the packages of the two chips do not have the deep sleep, which turns clocks and peripherals off and takes long to wake: power-down and its modes on the ATmega328P, light sleep and deep sleep on the ESP32-S3. It is a function of the module of each chip, with what wakes it as a parameter. The emulators do not measure it, so it needs a board.
 
 ## Adjustments
 
@@ -2924,6 +2926,15 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Closed**: 2026-12-30, perf/replace-one-search: room, change in src/std/text.grz
 - **Description**: Part of what is left of text_parts against C (IMP-104, measured by parts on 2026-12-30): set and replace cost 0.101 s against 0.057 s in C over the walk of the lines. replace on a Text of a fixed size searched the text twice, once in growth to know the size and once in change, and a text without the word was searched twice too. Now room takes the most the text can grow when that fits in the capacity, with no search; change looks for the first word before it moves the text, returns at once when there is none, and does not look for that one again. What replace promises does not change: a result that does not fit is Full with nothing changed.
 
+### BUG-085: The editor does not offer a function declared after an unfinished one-line function
+- **Severity**: low
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-30, 2026-12-30, integration round 1 of v0.8.0
+- **Plan**: -
+- **Closed**: 2026-12-30, feat/039-chip-tasks
+- **Description**: In void f() { g( with the rest of the line not written yet, the declaration after it was read as part of the block of f, and the completion did not offer its name. The server closes what the line opened when the next line is outside it. Held by the case etapa-8/test/t01 in tests/editor.rs and by a unit test of the closers.
+
 ### IMP-121: The record of a task that ended serves the next one
 - **Priority**: medium
 - **Epic**: EPIC-007
@@ -2932,6 +2943,15 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: IMP-121
 - **Closed**: 2026-12-30, plan grizzly_the_record_of_a_task_that_ended_serves_the_next_one
 - **Description**: task_start (a thousand tasks that do almost nothing, started and joined, a thousand times) has a peak of memory of 4256 to 4766 KiB on hosted runners where Blood has 2372 KiB, the one loss to Blood that repeats on every machine of the suite of 2026-12-30. The record of a task (536 bytes here) comes from calloc when the task starts and goes back with free when its group is joined, both done by the task that owns the group, on whichever thread runs it; the C library keeps a reserve of memory for each thread, so the reserve of every thread grows until a whole batch of records fits in it (six reserves of about 540 KiB in the running program, where one is in use). The stacks are not the cause: four to seven are mapped in all. Proposal: the records of the tasks of a group that was joined go to a pile of the program with a limit, and a task that starts takes one of its size from it; off under the detectors of memory. A scratch runtime with one size takes the peak to 2210 KiB on two AMD processors, below Blood, with 4 KiB more in the executable and the same time and memory in task_ping, task_workers and task_idle.
+
+### IMP-122: task_idle shows both kinds of group
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2026-12-30, 2026-12-30, the study of IMP-100
+- **Plan**: grizzly_task_idle_shows_both_kinds_of_group
+- **Closed**: 2026-12-30, plan grizzly_task_idle_shows_both_kinds_of_group
+- **Description**: The suite measures many sleeping tasks only with task.group(), where each task has a stack that grows and so a page at least: 0.66 to 0.85 s and 92 MiB on hosted runners against 0.54 s and 56 MiB of Go. The same program with task.group_in(mem.heap), where each stack has the size the compiler added up (ADR-0058, Chapter 26), takes 0.53 s and 27.2 MiB where Go takes 0.545 s and 56.2 to 57.6 MiB on the same machine. A second Grizzly row in task_idle, grizzly-exact, shows it beside the row of today, which stays; task.group() does not change, and its time stays in IMP-100.
 
 ### BUG-080: The editor gives is the color of a symbol
 - **Severity**: low
@@ -2949,3 +2969,64 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_book_parts_and_pilot
 - **Closed**: 2026-12-31, plan grizzly_book_parts_and_pilot
 - **Description**: Batch 0 of the revision, the foundation the other batches build on. The table of contents shows the five parts the Introduction names, each with a page that opens it (its subject, what the reader already knows, what each chapter of the part brings, the state of the project at its end and the terms it presents), and the number of each chapter is written in its title. A page for the project of the book: the system when it is ready, the three pieces, the path practice by practice and the commands of the device at each phase. The start of the glossary. The box at the top of a page that says where the reader is. The writing rules in docs/architecture/book.md and the continuity sheet of the chapters, checked by a tool at every pull request. In the translation tool: the title of a page translated once, footnote marks kept, and one translation in each language for the words of the project (the conductor is a driver in 37 of the 46 English sentences, the word of the UART driver of Chapter 29, and has four words in French and four in Spanish; the board is also a plate, a card, a sign and a license plate). Chapters 9 and 10 are revised in full as the pilot of the format: the practice says what the project has and what it gains, and every section of the concept chapter has a program the reader runs, its output and the compiler's real message for what it refuses. Approved by the owner on 2026-12-30, with "aparelho" in the place of "instrumento" for the piece `probe` (the device, in English): the new pages and Chapters 9 and 10 use the new word, and the glossary has both while the other chapters wait for their batch.
+
+### FEAT-041: unsafe and std.hardware
+- **Priority**: medium
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-10
+- **Plan**: grizzly_chip_tasks
+- **Closed**: 2026-12-30, plan grizzly_chip_tasks
+- **Description**: unsafe and std.hardware.
+
+### FEAT-060: Trap handler: on_trap and std.trap
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-14, Plan 2 of stage 3 (FR-023)
+- **Plan**: grizzly_chip_tasks
+- **Closed**: 2026-12-30, plan grizzly_chip_tasks
+- **Description**: A program installs a handler that runs before a trap ends it (on_trap, std.trap), and grizzly check --traps lists where a program can trap; Chapter 12 describes both and its examples are extracted from this release on The listing of check --traps is brought forward by FEAT-091 (v0.5.0).
+
+### IMP-045: The ESP32-S3 and the Arduino Uno run in QEMU in the integration round
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-19, ADR-0030
+- **Plan**: grizzly_chip_tasks
+- **Closed**: 2026-12-30, plan grizzly_chip_tasks
+- **Description**: The programs of the hardware stage (uart-driver, heartbeat) run on simulated boards in a workflow, so the round needs no real board: QEMU's Arduino Uno machine and Espressif's QEMU for the ESP32-S3, after checking what each one simulates. A real board is used only when the owner offers it. ADR-0030.
+
+### BUG-079: i64(-9223372036854775808.0) ends in the trap convert
+- **Severity**: low
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-30, review of plan 038
+- **Plan**: grizzly_chip_tasks
+- **Closed**: 2026-12-30, plan grizzly_chip_tasks
+- **Description**: The number is the smallest an i64 holds, and it is exact in an f64, so the conversion should give it. The test in src/rt/grz_rt.h is v > MIN - 1.0, and for 64 bits MIN - 1.0 is MIN again. The same for isize, and for i32 from an f32 to check. src/evaluate/numbers.rs (from_float) follows the runtime and changes with it.
+
+### BUG-086: A method called on the reference that a function returns changes a copy
+- **Severity**: high
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-30, plan 039, the reference field of a handler
+- **Plan**: grizzly_chip_tasks
+- **Closed**: 2026-12-30, plan grizzly_chip_tasks
+- **Description**: With ref C same(ref C c), same(&c).add(3) leaves c as it was, with no error, since references as results exist (v0.5.0). The emitter did not take what a returned reference points to as a place, so it copied the value and changed the copy.
+
+### BUG-081: A buffer lent through a struct that a function returns can still be read
+- **Severity**: high
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-30, plan 039, the loan of a buffer to the hardware
+- **Plan**: grizzly_chip_tasks
+- **Closed**: 2026-12-30, plan grizzly_chip_tasks
+- **Description**: With Loan s = lend(&buffer), where Loan is a ref struct with a field u8[], reading buffer[0] while s is still used gives no error, against Chapter 6: the borrow checker took only a slice or a reference as a result that writes, and not a struct with one inside.
+
+### BUG-082: The elements of a slice parameter change while a reference to them is in use
+- **Severity**: high
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-30, plan 039, the loan of a buffer to the hardware
+- **Plan**: grizzly_chip_tasks
+- **Closed**: 2026-12-30, plan grizzly_chip_tasks
+- **Description**: Inside a function that receives ref u8[] xs, a view taken from xs did not stop xs[0] = 1, reading xs[0], or giving xs to another function, against Chapter 6; only a value that ends was checked. The same through an array was E0501. Two parts taken directly with &xs[a..b] from a local slice that is itself a view stay as they are.

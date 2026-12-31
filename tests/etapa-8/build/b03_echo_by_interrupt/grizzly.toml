@@ -1,0 +1,7 @@
+[package]
+name = "uart-driver"
+version = "0.1.0"
+unsafe = true
+
+[build]
+target = "esp32s3"

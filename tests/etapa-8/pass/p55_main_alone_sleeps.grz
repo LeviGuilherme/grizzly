@@ -1,0 +1,21 @@
+// A program that starts no task still waits: `main` sleeps, and the interrupt
+// that ends the wait wakes it.
+// target: esp32s3, atmega328p
+import std.hardware;
+import std.task;
+import std.time;
+
+void main() {
+    time.Timer whole = time.timer(time.ms(30));
+    for (_ in 0..5) {
+        task.sleep(time.ms(2));
+    }
+    u8 asked = 0;
+    assert(hardware.wait_until(() => {
+        asked += 1;
+        return asked == 5;
+    }, time.s(5)));
+    assert(!hardware.wait_until(() => false, time.ms(3)));
+    whole.done();
+    whole.done();
+}

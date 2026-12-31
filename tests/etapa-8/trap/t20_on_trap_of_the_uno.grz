@@ -1,0 +1,32 @@
+// target: atmega328p
+// expect-trap: div @ 13
+// expect-stderr:
+// trap: overflow at t20_on_trap_of_the_uno.grz:28
+// trap: div at t20_on_trap_of_the_uno.grz:13
+import std.trap;
+
+// The number has the kind and the place, and this trap says that all is right.
+void on_trap(trap.Info info) {
+    u8[600] more = {};
+    more[usize(info.number % 512)] = 1;
+    if (info.kind == trap.Kind.Overflow && info.number / 4096 == 1) {
+        _ = 1 / more[599];
+    }
+    trap.end();
+}
+
+u8 first(u8 left, const u8[] some) {
+    u8[200] here = {};
+    here[usize(left)] = some[0];
+    return next(here[2], here[180]);
+}
+
+void main() {
+    u8[900] much = {};
+    u8 left = u8(much.len() / 5);
+    much[0] = 1;
+    u8 sum = first(left, much) + (left + left);
+    much[usize(sum)] = sum;
+}
+
+u8 next(u8 a, u8 b) { return a + b; }

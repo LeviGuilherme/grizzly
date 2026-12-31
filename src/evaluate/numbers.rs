@@ -139,7 +139,8 @@ pub fn from_float(to: IntTy, kind: ConvKind, v: f64) -> Result<i128, Trap> {
             v => v as i128,
         });
     }
-    if v > min - 1.0 && v < max + 1.0 {
+    // In 64 bits the number before the least one is the least one.
+    if (v > min - 1.0 || v == min) && v < max + 1.0 {
         return Ok(v as i128);
     }
     Err(("convert", format!("{} is not one: {}", float(v), holds(to))))
@@ -157,6 +158,9 @@ pub fn bits(op: BitOp, it: IntTy, x: i128, args: &[i128]) -> Result<i128, Trap> 
         BitOp::TrailingZeros => i128::from(u.trailing_zeros()),
         BitOp::LeadingZeros => i128::from(u.leading_zeros()) - (128 - width),
         BitOp::CountOnes => i128::from(u.count_ones()),
+        // Every target keeps the low byte first.
+        BitOp::ToLe => x,
+        BitOp::ToBe => back(((u as u128).swap_bytes() >> (128 - width)) as i128),
         BitOp::Rotl | BitOp::Rotr => {
             // The count as the 64 bits it is passed in.
             let c = (args[0] & mask(64)) % width;

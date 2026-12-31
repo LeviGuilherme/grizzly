@@ -1,0 +1,14 @@
+// Nobody can go on, and nothing that is to come changes that.
+// target: esp32s3, atmega328p
+// expect-trap: deadlock
+import std.sync: Channel, Receiver, Sender;
+
+void main() {
+    Channel<u8, 1> values = {};
+    Sender<u8> output = values.sender();
+    Receiver<u8> input = values.receiver();
+    assert(output.send(1));
+    assert(input.receive() is some _);
+    _ = input.receive();
+    assert(output.send(2));
+}

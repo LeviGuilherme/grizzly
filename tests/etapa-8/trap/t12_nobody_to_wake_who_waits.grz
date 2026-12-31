@@ -1,0 +1,33 @@
+// With its handler off, nothing sends to the channel any more.
+// target: esp32s3
+// expect-trap: deadlock @ 31
+import esp32s3: Irq;
+import std.mem;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+
+struct Ring : task.Handler {
+    Sender<u8> output;
+
+    void handle(ref Self ring) {
+        _ = ring.output.try_send(1);
+    }
+}
+
+void main() {
+    u8[512] space = {};
+    mem.Arena arena = mem.arena(&space);
+    Channel<u8, 1> line = {};
+    Receiver<u8> input = line.receiver();
+    Ring first = { .output = line.sender() };
+    Ring second = { .output = line.sender() };
+    task.Group interrupts = task.group_in(arena);
+    interrupts.interrupt(Irq.Uart2, first);
+    interrupts.stop();
+    interrupts.join();
+    task.Group others = task.group_in(arena);
+    others.interrupt(Irq.Uart2, second);
+    others.stop();
+    _ = input.receive();
+    others.join();
+}

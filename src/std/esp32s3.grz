@@ -1,0 +1,308 @@
+//! The ESP32-S3 (`import esp32s3;`, Chapter 30): its interrupts, its pins and
+//! its watchdog, with the address of each one.
+//!
+//! Only for the target `esp32s3`.
+
+import std.hardware: Reg, ReadReg;
+import std.mem;
+import std.task;
+import std.time;
+
+/// The interrupts of the chip, with the numbers of its manual.
+pub enum Irq : u8 {
+    Gpio = 16,
+    Spi2 = 21,
+    Spi3 = 22,
+    LcdCam = 24,
+    I2s0 = 25,
+    I2s1 = 26,
+    Uart0 = 27,
+    Uart1 = 28,
+    Uart2 = 29,
+    SdHost = 30,
+    Pwm0 = 31,
+    Pwm1 = 32,
+    Ledc = 35,
+    Efuse = 36,
+    Twai = 37,
+    Usb = 38,
+    RtcCore = 39,
+    Rmt = 40,
+    Pcnt = 41,
+    I2c0 = 42,
+    I2c1 = 43,
+    Group0Timer0 = 50,
+    Group0Timer1 = 51,
+    Group0Watchdog = 52,
+    Group1Timer0 = 53,
+    Group1Timer1 = 54,
+    Group1Watchdog = 55,
+    SystemTimer0 = 57,
+    SystemTimer1 = 58,
+    SystemTimer2 = 59,
+    Adc = 65,
+    DmaIn0 = 66,
+    DmaIn1 = 67,
+    DmaIn2 = 68,
+    DmaIn3 = 69,
+    DmaIn4 = 70,
+    DmaOut0 = 71,
+    DmaOut1 = 72,
+    DmaOut2 = 73,
+    DmaOut3 = 74,
+    DmaOut4 = 75,
+    Rsa = 76,
+    Aes = 77,
+    Sha = 78,
+    Software0 = 79,
+    Software1 = 80,
+    Software2 = 81,
+    Software3 = 82,
+    UsbSerial = 96,
+}
+
+extend Irq : task.Interrupt {
+    u8 number(Self irq) {
+        return u8(irq);
+    }
+}
+
+/// The address of the pins, for `hardware.at`.
+pub const usize GPIO = 0x6000_4000;
+
+/// The address of the watchdog, for `hardware.at`.
+pub const usize WATCHDOG = 0x6001_F048;
+
+/// The resistor inside the chip that gives a value to a pin with nothing
+/// connected.
+pub enum Pull {
+    None,
+    Up,
+    Down,
+}
+
+/// The general pins, from 0 to 21 and from 26 to 48. Any other is the trap
+/// `bounds`.
+pub struct Gpio {
+    @at(0x04) Reg<u32> out;
+    @at(0x08) Reg<u32> out_set;
+    @at(0x0C) Reg<u32> out_clear;
+    @at(0x10) Reg<u32> out_high;
+    @at(0x14) Reg<u32> out_high_set;
+    @at(0x18) Reg<u32> out_high_clear;
+    @at(0x24) Reg<u32> enable_set;
+    @at(0x28) Reg<u32> enable_clear;
+    @at(0x30) Reg<u32> enable_high_set;
+    @at(0x34) Reg<u32> enable_high_clear;
+    @at(0x3C) ReadReg<u32> level;
+    @at(0x40) ReadReg<u32> level_high;
+    @at(0x554) Reg<u32>[PINS] source;
+    @at(0x5004) Reg<u32>[PINS] pad;
+
+    /// Makes the pin an output, which `get` also reads.
+    pub void output(ref Self pins, u8 pin) {
+        usize at = place(pin);
+        pins.source[at].write(BY_SOFTWARE);
+        pins.pad[at].write(GENERAL | READS | STRONG);
+        if (pin < 32) {
+            pins.enable_set.write(bit(pin));
+        } else {
+            pins.enable_high_set.write(bit(pin));
+        }
+    }
+
+    /// Makes the pin an input.
+    pub void input(ref Self pins, u8 pin, Pull pull) {
+        usize at = place(pin);
+        u32 resistor = 0;
+        if (pull == Pull.Up) {
+            resistor = RESISTOR_UP;
+        } else if (pull == Pull.Down) {
+            resistor = RESISTOR_DOWN;
+        }
+        if (pin < 32) {
+            pins.enable_clear.write(bit(pin));
+        } else {
+            pins.enable_high_clear.write(bit(pin));
+        }
+        pins.pad[at].write(GENERAL | READS | resistor);
+    }
+
+    /// Puts the output high, with `true`, or low.
+    pub void set(ref Self pins, u8 pin, bool high) {
+        _ = place(pin);
+        if (pin < 32) {
+            if (high) {
+                pins.out_set.write(bit(pin));
+            } else {
+                pins.out_clear.write(bit(pin));
+            }
+        } else if (high) {
+            pins.out_high_set.write(bit(pin));
+        } else {
+            pins.out_high_clear.write(bit(pin));
+        }
+    }
+
+    /// Whether the pin is high.
+    pub bool get(const ref Self pins, u8 pin) {
+        _ = place(pin);
+        if (pin < 32) {
+            return pins.level.read() & bit(pin) != 0;
+        }
+        return pins.level_high.read() & bit(pin) != 0;
+    }
+
+    /// Turns the output to the other level.
+    pub void toggle(ref Self pins, u8 pin) {
+        _ = place(pin);
+        if (pin < 32) {
+            pins.set(pin, pins.out.read() & bit(pin) == 0);
+        } else {
+            pins.set(pin, pins.out_high.read() & bit(pin) == 0);
+        }
+    }
+}
+
+const usize PINS = 49;
+// The level is the one the program writes, and no peripheral has the pin.
+const u32 BY_SOFTWARE = 256;
+const u32 GENERAL = 1 << 12;
+const u32 STRONG = 2 << 10;
+const u32 READS = 1 << 9;
+const u32 RESISTOR_UP = 1 << 8;
+const u32 RESISTOR_DOWN = 1 << 7;
+
+const bool[PINS] THERE = {};
+
+// Where the registers of a pin are. The trap `bounds` for one that the chip
+// does not have.
+usize place(u8 pin) {
+    usize at = usize(pin);
+    if (at >= 22 && at < 26) {
+        at += PINS;
+    }
+    _ = THERE[at];
+    return at;
+}
+
+u32 bit(u8 pin) {
+    return u32(1) << (u32(pin) & 31);
+}
+
+/// The watchdog of the first group of timers: it starts the chip again when
+/// the program does not feed it in time.
+pub struct Watchdog {
+    @at(0x00) Reg<u32> control;
+    @at(0x04) Reg<u32> clock;
+    @at(0x08) Reg<u32> limit;
+    @at(0x18) Reg<u32> food;
+    @at(0x1C) Reg<u32> guard;
+
+    /// Starts to count. The limit is rounded up to half a millisecond.
+    pub void start(ref Self dog, time.Duration limit) {
+        dog.guard.write(OPEN);
+        dog.control.write(0);
+        dog.clock.write((CLOCK_KHZ / 2) << 16);
+        dog.limit.write(halves(limit));
+        dog.food.write(1);
+        dog.control.write(COUNTS | RESETS_THE_CHIP | LONG_RESET);
+        dog.guard.write(0);
+    }
+
+    /// Says that the program is alive: the count starts again.
+    pub void feed(ref Self dog) {
+        dog.guard.write(OPEN);
+        dog.food.write(1);
+        dog.guard.write(0);
+    }
+}
+
+// What opens the registers of the watchdog.
+const u32 OPEN = 0x50D8_3AA1;
+const u32 CLOCK_KHZ = 80_000;
+const u32 COUNTS = 1 << 31;
+const u32 RESETS_THE_CHIP = 3 << 29;
+const u32 LONG_RESET = (7 << 15) | (7 << 18);
+
+// The half milliseconds of a time, up to the most that the count holds.
+u32 halves(time.Duration limit) {
+    u64 n = limit.ns / 500_000;
+    if (n >= 0xFFFF_FFFF) {
+        return 0xFFFF_FFFF;
+    }
+    return u32(n) + 1;
+}
+
+/// The first channel of the DMA, which copies with no help of the processor.
+pub struct Dma : hardware.Transfer {
+    @at(0x00) Reg<u32> in_control;
+    @at(0x04) Reg<u32> in_mode;
+    @at(0x08) ReadReg<u32> in_events;
+    @at(0x14) Reg<u32> in_clear;
+    @at(0x20) Reg<u32> in_list;
+    @at(0x60) Reg<u32> out_control;
+    @at(0x80) Reg<u32> out_list;
+
+    /// Starts to copy `from` to the beginning of `to`, both of them in the
+    /// working memory: a constant is not.
+    pub hardware.Loan copy(ref Self dma, const u8[] from, ref u8[] to)
+        where from.len() > 0 && from.len() <= COPY_MAX && from.len() <= to.len()
+            && mem.dma_reaches(from) && mem.dma_reaches(to)
+    {
+        ref System system = unsafe hardware.at(0x600C_0000);
+        system.clocks.write(system.clocks.read() | DMA_POWER);
+        system.resets.write(system.resets.read() & ~DMA_POWER);
+        dma.in_control.write(RESET);
+        dma.in_control.write(0);
+        dma.out_control.write(RESET);
+        dma.out_control.write(0);
+        dma.in_control.write(MEMORY_TO_MEMORY);
+        dma.in_clear.write(0xFFFF_FFFF);
+        u32 list = mem.dma_link(from, to);
+        dma.in_list.write(((list + 256) & 0xF_FFFF) | IN_START);
+        dma.out_list.write((list & 0xF_FFFF) | OUT_START);
+        return unsafe hardware.lend(&to, &dma);
+    }
+
+    /// Whether the copy ended.
+    pub bool done(ref Self dma) {
+        return dma.in_events.read() & IN_ENDED != 0;
+    }
+
+    /// How many bytes arrived, in whole parts of 4095 bytes.
+    pub usize count(ref Self dma) {
+        return mem.dma_count();
+    }
+
+    /// Stops the copy.
+    pub void stop(ref Self dma) {
+        dma.out_list.write(OUT_STOP);
+        dma.in_list.write(IN_STOP);
+        dma.out_control.write(RESET);
+        dma.in_control.write(RESET);
+        dma.in_control.write(0);
+        dma.out_control.write(0);
+    }
+}
+
+/// Where the first channel of the DMA is.
+pub const usize DMA = 0x6003_F000;
+/// The most bytes of one copy.
+pub const usize COPY_MAX = 21 * 4095;
+
+const u32 RESET = 1;
+const u32 MEMORY_TO_MEMORY = 1 << 4;
+const u32 IN_ENDED = 1 << 1;
+const u32 IN_STOP = 1 << 21;
+const u32 IN_START = 1 << 22;
+const u32 OUT_STOP = 1 << 20;
+const u32 OUT_START = 1 << 21;
+
+// What gives a clock to the DMA and takes it out of the reset.
+struct System {
+    @at(0x1C) Reg<u32> clocks;
+    @at(0x24) Reg<u32> resets;
+}
+
+const u32 DMA_POWER = 1 << 6;

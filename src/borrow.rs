@@ -62,6 +62,7 @@ pub fn check_program(sigs: &Sigs, fns: &[TFn], sources: &SourceMap) -> Diags {
     let mut diags = crate::changes::broken(sigs, fns, &given.changes, &locks);
     diags.extend(locks.wrong(sigs, fns, sources));
     diags.extend(crate::depth::wrong(sigs, fns, sources));
+    diags.extend(crate::waits::wrong(sigs, fns, sources));
     for f in fns {
         let again = given.fns.contains_key(&f.id);
         if sigs.concrete_inst(f.id) && !again {
@@ -478,9 +479,9 @@ impl<'a> Graph<'a> {
                     return self.or_else(a, block, vec![cont]);
                 }
                 // Nothing comes after a `panic`.
-                let next = match &e.kind {
-                    TExprKind::Panic(_) => Vec::new(),
-                    _ => vec![cont],
+                let next = match e.ends_program() {
+                    true => Vec::new(),
+                    false => vec![cont],
                 };
                 let step = self.add(Step::Eval(vec![e]), next);
                 self.may_fail(step, e);
@@ -1066,6 +1067,9 @@ impl Checker<'_> {
         let mut s = self.name(p.root).to_string();
         let mut ty = self.f.locals[p.root].ty.clone();
         for &i in &p.path {
+            if let Ty::Ref(t, _) = ty {
+                ty = *t;
+            }
             if let Ty::Struct(sid) = ty {
                 let field = &self.sigs.structs[sid.0].fields[i];
                 // A part of a pool, which the program knows as the pool.
@@ -1089,10 +1093,17 @@ impl Checker<'_> {
         }
     }
 
-    /// Whether the place holds a `dyn` reference. A call through it lends
-    /// the place as `Self`, but what the call gives back lives where the
-    /// reference points, which the place's own loans already name.
-    fn is_dyn_place(&self, p: &Place) -> bool {
+    /// Whether the place holds a `dyn` reference, or is where a field that is
+    /// a reference points. A call through it lends the place as `Self`, but
+    /// what the call gives back lives where the reference points, which the
+    /// place's own loans already name.
+    fn is_elsewhere(&self, p: &Place) -> bool {
+        self.crosses(p, true)
+    }
+
+    /// Whether the place is reached through a field that is a reference, or,
+    /// with `or_dyn`, is a `dyn` one.
+    fn crosses(&self, p: &Place, or_dyn: bool) -> bool {
         let strip = |mut t: &Ty| {
             while let Ty::Array(e, _) = t {
                 t = e;
@@ -1106,8 +1117,11 @@ impl Checker<'_> {
                 return false;
             };
             ty = strip(&f.ty);
+            if matches!(ty, Ty::Ref(..)) {
+                return true;
+            }
         }
-        matches!(ty, Ty::Dyn(..))
+        or_dyn && matches!(ty, Ty::Dyn(..))
     }
 
     /// The variable a destination is reached from, through fields,
@@ -1120,6 +1134,7 @@ impl Checker<'_> {
             | TExprKind::Index { base: b, .. }
             | TExprKind::SliceOf { base: b, .. }
             | TExprKind::Borrow(b)
+            | TExprKind::Deref(b)
             | TExprKind::ToDyn(b) => Self::dest_root(b),
             _ => None,
         }
@@ -1139,7 +1154,10 @@ impl Checker<'_> {
             self.declared_store(root, &kept, at);
         }
         let mut roots = vec![root];
-        if matches!(self.f.locals[root].ty, Ty::Slice(_, View::Mut)) || is_ref_local(self.f, root) {
+        if matches!(self.f.locals[root].ty, Ty::Slice(_, View::Mut))
+            || is_ref_local(self.f, root)
+            || self.sigs.writes_elsewhere(&self.f.locals[root].ty)
+        {
             if let Some(h) = st.loans.get(&root) {
                 for (_, l) in h {
                     if l.write && !l.external && !roots.contains(&l.place.root) {
@@ -1256,7 +1274,7 @@ impl Checker<'_> {
                     self.origins.own |= !self.sigs.fns[self.f.id].params[k].captured;
                     self.origins.from.insert((k, Vec::new()));
                 }
-                _ => self.origins.gone |= !l.external && !self.is_dyn_place(&l.place),
+                _ => self.origins.gone |= !l.external && !self.is_elsewhere(&l.place),
             }
         }
     }
@@ -1615,7 +1633,13 @@ impl Checker<'_> {
                     }
                 }
             }
-            _ => out.push((path.clone(), matches!(ty, Ty::Slice(_, View::Mut)))),
+            _ => {
+                let write = matches!(
+                    ty,
+                    Ty::Slice(_, View::Mut) | Ty::Ref(_, true) | Ty::Dyn(_, true)
+                );
+                out.push((path.clone(), write));
+            }
         }
     }
 
@@ -1735,7 +1759,7 @@ impl Checker<'_> {
                             if whole {
                                 st.moved.remove(&t.root);
                             }
-                            if is_ref_local(self.f, t.root) {
+                            if is_ref_local(self.f, t.root) || self.crosses(t, false) {
                                 // Written through: the place it names keeps
                                 // what the value refers to.
                                 self.store_into(&mut st, t.root, held, Some(v.span), *sp);
@@ -1749,6 +1773,9 @@ impl Checker<'_> {
                         // A write through a slice, or into a temporary. What a
                         // slice parameter's elements hold, the caller holds.
                         self.eval_place_parts(p, &mut st);
+                        if let Some(slice) = sliced(p) {
+                            self.elements(slice, &st, true, *sp);
+                        }
                         // A resource written into an element of a slice ends
                         // the one it replaces, and the block that one owns:
                         // the write changes the collection that keeps the
@@ -1783,6 +1810,7 @@ impl Checker<'_> {
                 }
             }
             Step::Bind(id, it, sp) => {
+                self.elements(it, &st, false, it.span);
                 let held = match place_of(it) {
                     Some(p) if self.holds_refs(&self.f.locals[*id].ty) => self
                         .held_at(&st, &p)
@@ -1878,6 +1906,13 @@ impl Checker<'_> {
         // others, refers to memory that no longer exists: each one is mapped
         // to the ended variable at the bottom of the chain.
         let mut through: BTreeMap<LocalId, LocalId> = ids.iter().map(|&i| (i, i)).collect();
+        let mut apart: BTreeSet<Place> = BTreeSet::new();
+        for (_, l) in st.loans.values().flatten() {
+            if self.is_elsewhere(&l.place) {
+                apart.insert(l.place.clone());
+            }
+        }
+        let ended = |l: &Loan| !l.external && !apart.contains(&l.place);
         loop {
             let mut grew = false;
             for (h, held) in &st.loans {
@@ -1886,7 +1921,7 @@ impl Checker<'_> {
                 }
                 if let Some(l) = held
                     .iter()
-                    .find(|(_, l)| !l.external && through.contains_key(&l.place.root))
+                    .find(|(_, l)| ended(l) && through.contains_key(&l.place.root))
                 {
                     let bottom = through[&l.1.place.root];
                     through.insert(*h, bottom);
@@ -1905,7 +1940,7 @@ impl Checker<'_> {
             }
             let Some(next) = live.get(h) else { continue };
             for (_, l) in held {
-                if l.external {
+                if !ended(l) {
                     continue;
                 }
                 if let Some(&bottom) = through.get(&l.place.root) {
@@ -2633,6 +2668,7 @@ impl Checker<'_> {
             TExprKind::Index { base, idx, .. } => {
                 // An element of a slice: what the slice holds.
                 let held = self.eval(base, st, None);
+                self.elements(base, st, false, e.span);
                 let of = self.memory_of(base, st);
                 self.pending.push(of);
                 self.eval(idx, st, None);
@@ -2686,7 +2722,14 @@ impl Checker<'_> {
                     // data of a list from an allocator: a view of it
                     // borrows the collection, which may free the block
                     // when it grows.
-                    _ => self.slice_storage(base, st, *mutable, e.span),
+                    _ => {
+                        // `split` is what gives two parts that change.
+                        let own = self.sigs.fns[self.f.id].module;
+                        if self.sigs.modules[own].key != "std.slice" {
+                            self.elements(base, st, *mutable, e.span);
+                        }
+                        self.slice_storage(base, st, *mutable, e.span)
+                    }
                 };
                 if let Some((l, h)) = range {
                     let of = self.memory_of(base, st);
@@ -2706,6 +2749,9 @@ impl Checker<'_> {
                 self.index_parts(inner, st);
                 self.access(st, &p, write, e.span, false);
                 let mut h = self.held_at(st, &p);
+                if !write {
+                    h = only_read(h);
+                }
                 h.insert((
                     Vec::new(),
                     Loan {
@@ -2912,7 +2958,7 @@ impl Checker<'_> {
                 if !self.holds_refs(&sig.ret) {
                     return Held::new();
                 }
-                let write = gives_write(&sig.ret);
+                let write = self.gives_write(&sig.ret);
                 held = held
                     .into_iter()
                     .map(|(_, mut l)| {
@@ -3165,6 +3211,33 @@ impl Checker<'_> {
     /// A call: each argument is evaluated, two arguments may not lend the
     /// same place when one of them changes it (FR-012), and the result
     /// refers to everything the reference arguments refer to (FR-016).
+    /// An access to the elements of a slice that the function received: what
+    /// they are belongs to the caller, and the parameter names it here as a
+    /// variable names an array. A reference that another variable took from
+    /// the parameter conflicts with it.
+    fn elements(&mut self, slice: &TExpr, st: &State, write: bool, span: Span) {
+        let Some(p) = place_of(slice).filter(|_| slice.ty.is_slice()) else {
+            return;
+        };
+        if self.f.params.contains(&p.root) {
+            self.through_caller = true;
+            self.access(st, &p, write, span, false);
+            self.through_caller = false;
+        }
+    }
+
+    /// Whether a value of the type changes what it refers to, also through one
+    /// of its fields, as a loan of a buffer does.
+    fn gives_write(&self, ty: &Ty) -> bool {
+        let inner = match ty {
+            Ty::Opt(t) | Ty::Res(t, _) => t,
+            t => t,
+        };
+        let mut parts = Vec::new();
+        self.ref_parts(inner, &mut Vec::new(), &mut parts);
+        parts.iter().any(|(_, write)| *write)
+    }
+
     fn call(
         &mut self,
         fname: &str,
@@ -3240,6 +3313,9 @@ impl Checker<'_> {
                                 held: false,
                             });
                             let mut h = self.held_at(st, &p);
+                            if !write {
+                                h = only_read(h);
+                            }
                             // What two tasks do to one place is for `crossing`.
                             if write && !self.sigs.holds_group(&inner.ty) {
                                 for (_, l) in h.iter().filter(|(_, l)| l.write && !l.external) {
@@ -3295,6 +3371,7 @@ impl Checker<'_> {
                 }
                 _ => {
                     let held = self.eval(a, st, Some(&into));
+                    self.elements(a, st, mode == ParamMode::Ref, a.span);
                     let direct = match (&a.kind, place_of(a)) {
                         (TExprKind::SliceOf { base, mutable, .. }, _) => place_of(base)
                             .filter(|_| matches!(base.ty, Ty::Array(..)))
@@ -3524,7 +3601,7 @@ impl Checker<'_> {
         if matches!(callee, Some(Callee::Fn(f)) if self.is_receive(f)) {
             return self.received(result);
         }
-        let write = gives_write(ret);
+        let write = self.gives_write(ret);
         if self.sigs.holds_group(ret) {
             result.extend(crossing::pool_loans(&self.pool_places(&set), at));
         }
@@ -3675,7 +3752,7 @@ impl Checker<'_> {
             return;
         }
         for (path, l) in held {
-            if l.external || self.is_dyn_place(&l.place) {
+            if l.external || self.is_elsewhere(&l.place) {
                 continue;
             }
             let root = &self.f.locals[l.place.root];
@@ -3760,13 +3837,22 @@ enum Callee {
     Value,
 }
 
-/// Whether a result changes what it refers to.
-fn gives_write(ret: &Ty) -> bool {
-    match ret {
-        Ty::Slice(_, View::Mut) | Ty::Ref(_, true) => true,
-        Ty::Opt(r) => matches!(**r, Ty::Ref(_, true)),
-        _ => false,
+/// The slice whose elements a place is reached through: `xs` in `xs[0].name`.
+fn sliced(e: &TExpr) -> Option<&TExpr> {
+    match &e.kind {
+        TExprKind::Index {
+            base, len: None, ..
+        } => Some(base),
+        TExprKind::Field(b, _) | TExprKind::Index { base: b, .. } => sliced(b),
+        _ => None,
     }
+}
+
+/// What a value lent only to be read refers to: nothing is changed through it.
+fn only_read(held: Held) -> Held {
+    held.into_iter()
+        .map(|(path, l)| (path, Loan { write: false, ..l }))
+        .collect()
 }
 
 /// A local that is a reference to one value: a pointer to a place, as a
@@ -3795,6 +3881,9 @@ fn place_of(e: &TExpr) -> Option<Place> {
         TExprKind::Index {
             base, len: Some(_), ..
         } => place_of(base),
+        // What a field refers to is reached only through the field, as if it
+        // were in it (ADR-0071).
+        TExprKind::Deref(b) if matches!(b.kind, TExprKind::Field(..)) => place_of(b),
         _ => None,
     }
 }
@@ -3802,6 +3891,7 @@ fn place_of(e: &TExpr) -> Option<Place> {
 fn root_span(e: &TExpr) -> Span {
     match &e.kind {
         TExprKind::Field(b, _) | TExprKind::Index { base: b, .. } => root_span(b),
+        TExprKind::Deref(b) if matches!(b.kind, TExprKind::Field(..)) => root_span(b),
         _ => e.span,
     }
 }

@@ -1,0 +1,24 @@
+// target: atmega328p
+// expect-trap: bounds @ 14
+// expect-stderr:
+// trap: panic at t21_a_trap_inside_on_trap_of_the_uno.grz:22
+// trap: bounds at t21_a_trap_inside_on_trap_of_the_uno.grz:14
+import std.trap;
+
+void on_trap(trap.Info info) {
+    u8[4] few = {};
+    usize at = few.len();
+    if (info.kind != trap.Kind.Panic) {
+        trap.end();
+    }
+    few[at] = 1;
+    while (true) {
+    }
+}
+
+void main() {
+    u8 one = 1;
+    if (one == 1) {
+        panic("no text");
+    }
+}

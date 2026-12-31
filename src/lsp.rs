@@ -550,9 +550,11 @@ pub fn keep(
     for n in 0..sources.len() {
         let id = FileId(n as u32);
         let f = sources.file(id);
-        let std = module_in
-            .get(&id)
-            .and_then(|m| sigs.modules[*m].key.strip_prefix("std."));
+        let std = module_in.get(&id).and_then(|m| {
+            let key = &sigs.modules[*m].key;
+            let chip = crate::modules::is_chip(key).then_some(key.as_str());
+            key.strip_prefix("std.").or(chip)
+        });
         ix.library.push(std.is_some());
         ix.paths
             .push(std.map_or_else(|| full_path(&f.display), |n| Some(library::path(n))));

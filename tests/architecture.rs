@@ -23,7 +23,7 @@ const PHASES: &[(&str, &[&str])] = &[
         "bodies",
         &[
             "tast", "absent", "chain", "evaluate", "check", "patterns", "temps", "changes",
-            "locks", "depth", "borrow", "fields", "bounds", "signed",
+            "locks", "depth", "waits", "borrow", "fields", "bounds", "signed",
         ],
     ),
     ("emission", &["emit"]),

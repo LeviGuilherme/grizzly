@@ -1,0 +1,28 @@
+// expect-exit: 1
+// expect-stdout:
+// running 2 tests
+//   t01_on_trap_is_not_called.traps ... ok
+//   t01_on_trap_is_not_called.wrong ... FAILED
+//     assert failed at t01_on_trap_is_not_called.grz:26: few() == 2
+// 1 passed, 1 failed
+
+import std.io;
+import std.trap;
+
+void on_trap(trap.Info info) {
+    io.println("on_trap");
+    trap.end();
+}
+
+@trap(bounds)
+@test
+void traps() {
+    u8[4] row = {};
+    usize at = row.len();
+    row[at] = 1;
+}
+
+@test
+void wrong() { assert(few() == 2); }
+
+u8 few() { return 1; }

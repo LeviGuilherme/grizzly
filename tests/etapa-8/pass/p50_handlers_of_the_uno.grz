@@ -1,0 +1,83 @@
+// The interrupts of the serial port of the Arduino Uno: one that comes
+// before its handler waits for it, `stop` turns it off, and another handler
+// may come after.
+// target: atmega328p
+import atmega328p: Irq;
+import std.hardware: Reg;
+import std.mem;
+import std.sync: Atomic, Channel, Receiver, Sender;
+import std.task;
+
+struct Serial {
+    @at(0) Reg<u8> status;
+    @at(1) Reg<u8> control;
+    @at(4) Reg<u16> divider;
+    @at(6) Reg<u8> data;
+}
+
+Atomic<u16> calls = {};
+
+// Each byte sent leaves the place for the next one empty, until it has sent
+// what it had.
+struct Empty : task.Handler {
+    ref Serial serial;
+    Sender<u8> output;
+    u8 left;
+
+    void handle(ref Self empty) {
+        _ = calls.add(1);
+        empty.left -= 1;
+        if (empty.left == 0) {
+            empty.serial.control.write(0b0000_1000);
+        }
+        empty.serial.data.write('a');
+        _ = empty.output.try_send(empty.left);
+    }
+}
+
+struct Received : task.Handler {
+    u8 count;
+
+    void handle(ref Self received) {
+        received.count += 1;
+    }
+}
+
+void main() {
+    ref Serial serial = unsafe hardware.at(0xC0);
+    serial.divider.write(8);
+    // It asks for the interrupt before there is a handler.
+    serial.control.write(0b0010_1000);
+    u8[160] space = {};
+    mem.Arena arena = mem.arena(&space);
+    Channel<u8, 4> line = {};
+    Receiver<u8> input = line.receiver();
+    {
+        task.Group interrupts = task.group_in(arena);
+        Empty empty = { .serial = &serial, .output = line.sender(), .left = 3 };
+        interrupts.interrupt(Irq.SerialEmpty, empty);
+        assert(input.receive() is some 2);
+        assert(input.receive() is some 1);
+        assert(input.receive() is some 0);
+        interrupts.stop();
+        interrupts.join();
+    }
+    assert(calls.get() == 3);
+    assert(input.receive() is none);
+
+    // Another one after it, and `stop` stops its interrupt.
+    {
+        task.Group again = task.group_in(arena);
+        Empty empty = { .serial = &serial, .output = line.sender(), .left = 1 };
+        again.interrupt(Irq.SerialEmpty, empty);
+        again.stop();
+        again.join();
+    }
+    serial.control.write(0b1001_1000);
+    task.Group last = task.group_in(arena);
+    Received received = { .count = 0 };
+    last.interrupt(Irq.SerialReceived, received);
+    last.stop();
+    last.join();
+    assert(serial.control.read() == 0b0001_1000);
+}

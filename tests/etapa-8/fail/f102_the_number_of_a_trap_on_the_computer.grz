@@ -1,0 +1,13 @@
+// expect-error: E0305 @ 6
+// expect-errors: 1
+import std.trap;
+
+void on_trap(trap.Info info) {
+    if (info.number == 0) {
+        trap.end();
+    }
+    trap.end();
+}
+
+void main() {
+}

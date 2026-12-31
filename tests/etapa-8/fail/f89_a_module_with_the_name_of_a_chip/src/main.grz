@@ -1,0 +1,7 @@
+// The modules of the two chips are of the language, on every target.
+// expect-error: E0102 @ 4
+// expect-errors: 1
+import esp32s3;
+
+void main() {
+}

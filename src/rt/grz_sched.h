@@ -110,6 +110,10 @@ void grz_sched_telling(const char *kind, const char *file, int line);
 void grz_sched_ends_with(void (*ends)(void));
 #endif
 _Noreturn void grz_sched_told(void);
+/* The end of the program, with nothing more to say. */
+_Noreturn void grz_sched_over(void);
+/* Before `on_trap` runs: with a task of its own, whose things are `own`. */
+void grz_sched_alone(void *own);
 
 /* Groups. `run` receives the copy of `size` bytes of `env` that the task has. */
 grz_group_t *grz_group_new(const char *file, int line);

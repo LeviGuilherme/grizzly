@@ -295,6 +295,8 @@ impl Checker<'_> {
                 cell: false,
                 promise: None,
                 at: None,
+                align: None,
+                bits: None,
                 label: None,
                 skip: false,
             });
@@ -732,7 +734,7 @@ impl Checker<'_> {
         }
         let span = t.span;
         let empty = matches!(&t.ty, Ty::Struct(s) if self.sigs.structs[s.0].fields.is_empty());
-        let inner = if empty || Self::is_place(&t) {
+        let inner = if empty || self.is_place(&t) {
             t
         } else {
             let ty = t.ty.clone();

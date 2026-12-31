@@ -374,27 +374,33 @@ fn run_case(bin: &Path, case: &Case, root: &Path, scratch: &Path) -> Result<(), 
             same_lines(lines, &stdout, exp.any_order).map_err(|e| format!("[{label}] {e}"))?;
         }
         if let Some(lines) = &exp.stderr {
-            // The release build keeps no error path: only its first line.
-            let want: Vec<&str> = lines
-                .iter()
-                .map(String::as_str)
-                .filter(|l| !release || !(l.starts_with("  at ") || l.starts_with("  ... ")))
-                .collect();
-            // Places are written with the path the compiler was given:
-            // the folder of the case does not count.
-            let mut got = stderr.replace("\r\n", "\n");
-            got = without_case_folder(&got, &case.path);
-            if got.trim_end() != want.join("\n").trim_end() {
-                return Err(format!(
-                    "[{label}] standard error differs\n--- expected\n{}\n--- got\n{got}",
-                    want.join("\n")
-                ));
-            }
+            same_errors(lines, &stderr, &case.path, release)
+                .map_err(|e| format!("[{label}] {e}"))?;
         }
         let _ = std::fs::remove_file(&exe);
         if !exp.files.is_empty() {
             let _ = std::fs::remove_dir_all(&folder);
         }
+    }
+    Ok(())
+}
+
+/// The standard error is the one of `expect-stderr`.
+fn same_errors(lines: &[String], stderr: &str, case: &Path, release: bool) -> Result<(), String> {
+    // The release build keeps no error path: only its first line.
+    let want: Vec<&str> = lines
+        .iter()
+        .map(String::as_str)
+        .filter(|l| !release || !(l.starts_with("  at ") || l.starts_with("  ... ")))
+        .collect();
+    // Places are written with the path the compiler was given: the folder of
+    // the case does not count.
+    let got = without_case_folder(&stderr.replace("\r\n", "\n"), case);
+    let want = want.join("\n");
+    if got.trim_end() != want.trim_end() {
+        return Err(format!(
+            "standard error differs\n--- expected\n{want}\n--- got\n{got}"
+        ));
     }
     Ok(())
 }
@@ -480,8 +486,7 @@ fn run_for_boards(bin: &Path, case: &Case, exp: &Expect, scratch: &Path) -> Resu
                 let name = executable_stem(case, Path::new("")) + ".elf";
                 start.arg("-o").arg(scratch.join(name));
             }
-            let out = start
-                .env("GRIZZLY_BOARD_SUITE", "1")
+            let out = in_the_suite(&mut start, case)
                 .stdin(Stdio::null())
                 .output()
                 .map_err(|e| e.to_string())?;
@@ -489,7 +494,9 @@ fn run_for_boards(bin: &Path, case: &Case, exp: &Expect, scratch: &Path) -> Resu
             let stderr = String::from_utf8_lossy(&out.stderr);
             let code = out.status.code().unwrap_or(-1);
             let result = if *command == "run" && case.kind == "trap" {
-                told_trap(exp.trap.as_deref().unwrap_or_default(), code, &stderr)
+                // The ESP32-S3 has one way out, the serial port.
+                let trap = exp.trap.as_deref().unwrap_or_default();
+                told_trap(trap, code, &format!("{stdout}{stderr}"))
             } else if code != 0 {
                 Err(format!("exit {code}\n{stderr}"))
             } else {
@@ -499,6 +506,10 @@ fn run_for_boards(bin: &Path, case: &Case, exp: &Expect, scratch: &Path) -> Resu
             if let (Some(lines), "run") = (&exp.stdout, *command) {
                 same_lines(lines, &stdout, false).map_err(|e| format!("[{label}] {e}"))?;
             }
+            if let (Some(lines), "run") = (&exp.stderr, *command) {
+                same_errors(lines, &stderr, &case.path, true)
+                    .map_err(|e| format!("[{label}] {e}"))?;
+            }
         }
     }
     Ok(())
@@ -507,9 +518,37 @@ fn run_for_boards(bin: &Path, case: &Case, exp: &Expect, scratch: &Path) -> Resu
 /// The text of these cases has the largest `usize` of a computer.
 const OF_64_BITS: [&str; 1] = ["p34_parse_every_type_at_its_limits.grz"];
 
+/// The cases of a chip that need what only a computer has: a stack that grows,
+/// the memory of thousands of tasks, or the search for a group that is stuck
+/// while others run (`docs/architecture/runtime.md`).
+const OF_A_COMPUTER: [&str; 7] = [
+    "p04_ten_thousand_tasks.grz",
+    "p09_a_stack_grows_on_demand.grz",
+    "p30_groups_inside_groups_stop.grz",
+    "t03_main_calls_itself_with_no_end.grz",
+    "t17_two_tasks_wait_while_another_works.grz",
+    "t18_the_line_that_made_the_group.grz",
+    "t19_a_group_inside_a_task.grz",
+];
+
 /// Whether a build stopped because the chip does not have the memory.
 fn too_large(said: &str) -> bool {
     said.contains("does not fit") || said.contains("error[E0512]")
+}
+
+/// The cases whose output depends on sleeps that end some milliseconds apart.
+/// The emulator wakes late on some machines, so there the clock of the chip
+/// counts instructions. It is slow for a case that calculates much.
+const BY_STEPS: [&str; 1] = ["etapa-7/pass/p19_the_sensor_pipeline_of_chapter_25.grz"];
+
+/// What a case on a chip may do that a program does not (`tests/README.md`).
+/// A case of [`BY_STEPS`] has a clock that no other work of this machine moves.
+fn in_the_suite<'a>(cmd: &'a mut Command, case: &Case) -> &'a mut Command {
+    cmd.env("GRIZZLY_BOARD_SUITE", "1");
+    if BY_STEPS.iter().any(|n| case.path.ends_with(n)) {
+        cmd.env("GRIZZLY_BOARD_STEPS", "1");
+    }
+    cmd
 }
 
 /// `GRIZZLY_SUITE_TARGET`: the programs written for the computer, on a chip.
@@ -520,7 +559,8 @@ fn too_large(said: &str) -> bool {
 fn run_on(bin: &Path, case: &Case, target: &str, scratch: &Path) -> Result<bool, String> {
     let src = std::fs::read_to_string(&case.entry).map_err(|e| e.to_string())?;
     let exp = parse_directives(&src);
-    let wide = OF_64_BITS.iter().any(|n| case.path.ends_with(n));
+    let of = |list: &[&str]| list.iter().any(|n| case.path.ends_with(n));
+    let wide = of(&OF_64_BITS) || of(&OF_A_COMPUTER);
     if wide
         || exp.only_host
         || !exp.targets.is_empty()
@@ -531,8 +571,7 @@ fn run_on(bin: &Path, case: &Case, target: &str, scratch: &Path) -> Result<bool,
     }
     let start = |command: &str| {
         let mut cmd = Command::new(bin);
-        cmd.args([command, "--target", target])
-            .env("GRIZZLY_BOARD_SUITE", "1");
+        in_the_suite(cmd.args([command, "--target", target]), case);
         cmd
     };
     let text = |b: &[u8]| String::from_utf8_lossy(b).to_string();

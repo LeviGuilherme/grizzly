@@ -1,0 +1,120 @@
+// expect-exit: 0
+// expect-stdout:
+// 5 1
+// 1 258
+// 7 9 11
+// 6
+// 32 16
+// 0 true
+// 24 8
+// 8 5 3
+// true true
+// 12
+
+import std.io;
+
+@packed
+struct Header {
+    u8 kind;
+    u32 length;
+}
+
+struct Pair {
+    u16 a;
+    u32 b;
+}
+
+@packed
+struct Deep {
+    u8 kind;
+    Pair pair;
+    u8[3] name;
+    u32[2] words;
+    u64 last;
+}
+
+@align(16)
+struct Block {
+    u8[17] data;
+}
+
+struct Line {
+    u8 first;
+    @align(8) u8[3] aligned;
+    u32 after;
+    @align(8) u8 last;
+}
+
+// A place that has to be a multiple is not one with `@packed`.
+@packed
+struct Placed {
+    u8 first;
+    @at(4) u16 second;
+    u16 third;
+}
+
+@packed
+@align(4)
+struct Both {
+    u8 a;
+    u32 b;
+}
+
+@align(8)
+struct Owned {
+    str name;
+}
+
+void grow(ref u8[] name) {
+    name[1] = 6;
+}
+
+u32 sum(const ref Header h) {
+    return h.length + u32(h.kind);
+}
+
+void show(const ref u32 n) {
+    io.println("{n}");
+}
+
+const usize BYTES = Header.size;
+
+void main() {
+    io.println("{BYTES} {Header.align}");
+    Header h = { .kind = 1, .length = 257 };
+    h.length += 1;
+    io.println("{h.kind} {h.length}");
+
+    Deep d = {};
+    d.pair.b = 7;
+    d.words[1] = 9;
+    d.last = 11;
+    io.println("{} {} {}", d.pair.b, d.words[1], d.last);
+    grow(&d.name);
+    io.println("{}", d.name[1]);
+    io.println("{Block.size} {Block.align}");
+
+    Block b = {};
+    usize at = 0;
+    for (x in b.data) {
+        at += usize(x);
+    }
+    io.println("{} {}", at, b.data.len() == 17);
+    io.println("{Line.size} {Line.align}");
+    io.println("{} {} {}", Placed.size, Both.size - 3, Both.align - 1);
+
+    Header[3] many = {};
+    many[2].length = 5;
+    Header same = many[2];
+    Owned o = { .name = "x" };
+    io.println("{} {}", same.length == many[2].length, o.name == "x");
+    u32 total = 0;
+    for (one in many) {
+        total += one.length;
+    }
+    for (w in d.words) {
+        total += w - w;
+    }
+    total += sum(h) - 252;
+    show(total);
+}

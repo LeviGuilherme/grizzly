@@ -237,7 +237,7 @@ impl Checker<'_> {
             crate::names::record(name_at, crate::names::Def::Fn(f));
         }
         // An end or a timer made here lives until the `select` is over.
-        let end = if Self::is_place(&end) {
+        let end = if self.is_place(&end) {
             end
         } else {
             let (ty, value) = (end.ty.clone(), self.consume(end));
@@ -297,7 +297,7 @@ impl Checker<'_> {
         }
         // The value stays where it is until it is sent.
         let owned = self.sigs.is_resource(&elem);
-        let value = if owned && Self::is_place(&value) {
+        let value = if owned && self.is_place(&value) {
             value
         } else {
             let value = self.consume(value);

@@ -19,8 +19,20 @@ r[target.list.check]
 @ 31: none, it is an option of the command: `tests/packages.rs` holds it
 
 r[target.modules]
-A program for a board shall not use `std.io`, `std.fs`, `std.process` or `mem.heap`, nor, in this version, `std.task`, `std.sync` or `std.time`, and a program for the computer shall not use `std.hardware` (`E0305`). An `import` alone is not a use, and neither is the name `io.Writer`.
-@ 29, 31: etapa-8/fail/f01 etapa-8/fail/f02 etapa-8/fail/f03 etapa-8/fail/f04
+A program for a board shall not use `std.io`, `std.fs`, `std.process` or `mem.heap`, and a program for the computer shall not use `std.hardware` (`E0305`). An `import` alone is not a use, and neither is the name `io.Writer`.
+@ 29, 31: etapa-8/fail/f01 etapa-8/fail/f02 etapa-8/fail/f03
+
+r[target.modules.chip]
+Each chip has a module with the name of its target, `esp32s3` or `atmega328p`, that comes with `grizzly`: its interrupts in `Irq`, its pins in `Gpio`, its `Watchdog` and the address of each. It shall be used only in a program for that target (`E0305`), and neither a module nor a package of the program shall have that name (`E0102`).
+@ 30: etapa-8/fail/f88 etapa-8/fail/f89 etapa-8/pass/p49 etapa-8/pass/p50
+
+r[target.modules.pin]
+A pin that the chip does not have traps with `bounds`.
+@ 30: etapa-8/trap/t09 etapa-8/trap/t10
+
+r[target.modules.watchdog]
+`start(limit)` of a `Watchdog` restarts the chip when `feed()` is not called again within the limit, rounded up to one that the chip counts. A limit past the longest one traps with `contract`.
+@ 30: etapa-8/trap/t11
 
 r[target.usize]
 `usize` has 64 bits on a computer of 64 bits, 32 on the ESP32-S3 and 16 on the ATmega328P. Its operations overflow at that size.
@@ -39,7 +51,7 @@ On a board `main` shall not return, since nothing is there to return to (`E0206`
 @ 29: etapa-8/fail/f05 etapa-8/fail/f06
 
 r[target.main.stack]
-The stack of `main` on a board is calculated as the one of a task. It shall be possible to calculate, and shall fit in the working memory that the variables of the program leave (`E0512`).
+The stack of `main` on a board is calculated as the one of a task. It shall be possible to calculate, with room for the largest handler of an interrupt, and shall fit in the working memory that the variables of the program leave (`E0512`).
 @ 30: none, only a build knows the size: `tests/boards.rs` holds it
 
 r[target.trap]

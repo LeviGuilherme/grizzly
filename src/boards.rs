@@ -11,8 +11,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 use crate::diag::Diagnostic;
-use crate::emit::{self, CFile, Stacks, BOARD, BOARD_MAIN, BOARD_MEMORY};
-use crate::stacks::{Program, Sizes};
+use crate::emit::{self, CFile, Stacks, BOARD, BOARD_MAIN, BOARD_MEMORY, BOARD_TRAP};
+use crate::span::Span;
+use crate::stacks::{Measured, Program, Sizes, Stop};
 use crate::target::Target;
 
 pub use emulator::{run, End};
@@ -139,12 +140,25 @@ pub fn build(
         let report = std::fs::read_to_string(object(name).with_extension("su"));
         program.report(&report.unwrap_or_default())?;
     }
+    // The size of the stack of each task is a number for the linker.
+    let mut numbers = Vec::new();
+    if program.measured() {
+        let sizes = Measured::of(&program, stacks, release).map_err(|stop| match stop {
+            Stop::Errors(mut all) => Failure::Diagnostic(Box::new(all.list.remove(0))),
+            Stop::Other(msg) => Failure::Io(msg),
+        })?;
+        let rooms = sizes.rooms.iter().map(|(run, n)| (emit::ROOM, run, *n));
+        let needs = sizes.needs.iter().map(|(f, n)| (emit::NEED, f, *n));
+        let all = rooms.chain(needs);
+        numbers.extend(all.map(|(what, f, n)| format!("--defsym={what}{f}={n}")));
+    }
     // Through a file of the way: a program that is refused leaves the one of
     // before as it was.
     let elf_file = dir.join("program.elf");
     let mut link = Command::new(&tools.linker);
     link.args(["--gc-sections", "-T"]).arg(c.join(BOARD_MEMORY));
     link.args(sources.map(object)).arg(&tools.builtins);
+    link.args(&numbers);
     let linked = link.arg("-o").arg(&elf_file).output();
     if let Some(msg) = linked.as_ref().ok().and_then(|o| too_large(target, o)) {
         return Err(Failure::Io(msg));
@@ -155,8 +169,15 @@ pub fn build(
     let elf = Elf::read(&bytes).ok_or_else(|| "the linker did not write a program".to_string())?;
     let symbol = |name: &str| elf.symbols.get(name).copied().unwrap_or_default();
     let left = symbol("grz_stack_top").saturating_sub(symbol("grz_stack_low"));
-    let stack = Sizes::new(&program).board(BOARD_MAIN);
-    check_stack(target, &stack, left, stacks)?;
+    let mut sizes = Sizes::new(&program);
+    let stack = sizes.board(BOARD_MAIN);
+    check_stack(target, "main", &stack, left, stacks.main)?;
+    // It starts again at the top of the same stack.
+    let after = stacks.on_trap.map(|_| sizes.board(BOARD_TRAP));
+    if let Some(after) = &after {
+        check_stack(target, "on_trap", after, left, stacks.on_trap)?;
+    }
+    let stack = stack.max(after.unwrap_or(Ok(0)));
     let board = match target {
         Target::Atmega328p => image::hex(&elf).into_bytes(),
         _ => image::esp32s3(&elf),
@@ -179,18 +200,19 @@ pub fn build(
     ))
 }
 
-/// `E0512` for a stack of `main` with no size, or that passes the memory the
+/// `E0512` for a stack of `main` or `on_trap` with no size, or that passes the memory the
 /// program leaves (rule 18).
 fn check_stack(
     target: Target,
+    of: &str,
     stack: &Result<u64, String>,
     left: u32,
-    stacks: &Stacks,
+    at: Option<Span>,
 ) -> Result<(), Failure> {
     let (what, why) = match stack {
         Ok(n) if *n <= u64::from(left) => return Ok(()),
         Ok(n) => (
-            format!("the stack of `main` may need {n} bytes, and {left} are left"),
+            format!("the stack of `{of}` may need {n} bytes, and {left} are left"),
             format!(
                 "the `{}` has {} bytes of working memory",
                 target.name(),
@@ -200,11 +222,11 @@ fn check_stack(
         // A case of the suite may call itself (`tests/README.md`).
         Err(_) if crate::target::in_the_suite() => return Ok(()),
         Err(f) => (
-            "the stack of `main` cannot be calculated".to_string(),
+            format!("the stack of `{of}` cannot be calculated"),
             format!("`{f}` calls itself, or a function that cannot be known here"),
         ),
     };
-    match stacks.main {
+    match at {
         Some(at) => Err(Failure::Diagnostic(Box::new(
             Diagnostic::new("E0512", at, what).label(why),
         ))),

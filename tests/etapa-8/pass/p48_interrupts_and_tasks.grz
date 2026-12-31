@@ -1,0 +1,114 @@
+// An interrupt wakes the task that waits, which runs before the one that
+// calculates when its priority is higher, and what tasks and the handler
+// change together is never half done.
+// target: esp32s3
+// expect-stdout:
+// woken 200 times, 20100
+// every total has its half: true
+import esp32s3: Irq;
+import std.hardware: Reg;
+import std.io;
+import std.mem;
+import std.sync: Atomic, Channel, Critical, Receiver, Sender;
+import std.task;
+import std.time;
+
+struct Software {
+    @at(0) Reg<u32> asks;
+}
+
+struct Pair : Zero {
+    u64 whole;
+    u64 half;
+}
+
+Critical<Pair> pair = {};
+Atomic<bool> enough = {};
+
+struct Bell : task.Handler {
+    ref Software source;
+    Sender<u32> output;
+    u32 count;
+
+    void handle(ref Self bell) {
+        bell.source.asks.write(0);
+        bell.count += 1;
+        pair.lock(now => {
+            now.whole += 2;
+            now.half += 1;
+        });
+        _ = bell.output.try_send(bell.count);
+    }
+}
+
+struct Next {
+    @at(4) Reg<u32> register;
+}
+
+struct Asker : task.Job {
+    ref Next asks;
+    Receiver<u32> input;
+    Sender<u64> output;
+
+    void run(Self asker) {
+        u64 total = 0;
+        for (_ in 0..200) {
+            asker.asks.register.write(1);
+            if (asker.input.receive() is some n) {
+                total += n;
+            }
+            if (total % 7 == 0) {
+                task.sleep(time.us(50));
+            }
+        }
+        enough.set(true);
+        _ = asker.output.send(total);
+    }
+}
+
+struct Checker : task.Job {
+    Sender<u64> wrong;
+
+    void run(Self checker) {
+        u64 wrong = 0;
+        while (!enough.get()) {
+            pair.lock(now => {
+                if (now.whole != now.half * 2) {
+                    wrong += 1;
+                }
+                now.whole += 2;
+                now.half += 1;
+            });
+        }
+        _ = checker.wrong.send(wrong);
+    }
+}
+
+void main() {
+    ref Software source = unsafe hardware.at(0x600C_0030);
+    // The same register, four bytes after another address.
+    ref Next asks = unsafe hardware.at(0x600C_002C);
+    Channel<u32, 4> rings = {};
+    Channel<u64, 1> totals = {};
+    Channel<u64, 1> errors = {};
+    Receiver<u64> total = totals.receiver();
+    Receiver<u64> wrong = errors.receiver();
+    u8[12000] space = {};
+    mem.Arena arena = mem.arena(&space);
+    task.Group workers = task.group_in(arena);
+    Bell bell = { .source = &source, .output = rings.sender() };
+    workers.interrupt(Irq.Software0, bell);
+    Asker asker = {
+        .asks = &asks,
+        .input = rings.receiver(),
+        .output = totals.sender(),
+    };
+    workers.start_at(task.Priority.High, asker);
+    Checker checker = { .wrong = errors.sender() };
+    workers.start(checker);
+    u64 all = total.receive() else 0;
+    io.println("woken 200 times, {all}");
+    io.println("every total has its half: {}", wrong.receive() is some 0);
+    workers.stop();
+    workers.join();
+}
