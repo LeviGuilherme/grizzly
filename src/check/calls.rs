@@ -103,6 +103,9 @@ impl Checker<'_> {
                         return b;
                     }
                     if name == "cast" && self.sigs.pointer(&b.ty).is_some() {
+                        if let Some((t, _)) = self.sigs.own_template(&b.ty, "cast") {
+                            crate::names::record(*mspan, crate::names::Def::Template(t));
+                        }
                         return self.cast(b, targs, args, span);
                     }
                     if let Some(t) = self.owned_call(&b, (name, *mspan), Some(targs), args, span) {
@@ -305,6 +308,10 @@ impl Checker<'_> {
                             {
                                 self.mem_call(method, *mspan, args, span)
                             }
+                            Some(ItemRef::Fn(f)) if self.sigs.is_c_var(f) => {
+                                let f = self.expr(callee, None);
+                                self.call_value(f, args, span)
+                            }
                             Some(ItemRef::Fn(f)) => {
                                 // The library calls its own functions.
                                 let std =
@@ -335,11 +342,12 @@ impl Checker<'_> {
                                 self.call_value(f, args, span)
                             }
                             _ => {
-                                self.diags.error(
-                                    "E0101",
-                                    *mspan,
-                                    format!("module `{alias}` has no function `{method}`"),
-                                );
+                                let d = self.sigs.refusal(m, method, *mspan);
+                                self.diags.push(d.unwrap_or_else(|| {
+                                    let what =
+                                        format!("module `{alias}` has no function `{method}`");
+                                    Diagnostic::new("E0101", *mspan, what)
+                                }));
                                 self.args_only(args);
                                 error_expr(span)
                             }
@@ -1014,7 +1022,7 @@ impl Checker<'_> {
                 ExprKind::Borrow(v) => v.as_ref(),
                 _ => a,
             };
-            if !matches!(a.kind, ExprKind::Str(_)) {
+            if !matches!(a.kind, ExprKind::Str(_) | ExprKind::None) {
                 self.expr(a, None);
             }
         }
@@ -1042,6 +1050,13 @@ impl Checker<'_> {
             return error_expr(span);
         }
         let ret = info.ret.clone();
+        // `printf("...", n, x)`: C takes more arguments after the ones it
+        // declares.
+        let more = self.sigs.crossing(f).is_some_and(|c| c.more);
+        let (args, rest) = match more && args.len() > info.params.len() {
+            true => args.split_at(info.params.len()),
+            false => (args, &[][..]),
+        };
         let notes = match &recv {
             Some(r) => self.instance_notes(f, r),
             None => Vec::new(),
@@ -1049,12 +1064,49 @@ impl Checker<'_> {
         let saved = std::mem::replace(&mut self.arg_notes, notes);
         let checked = self.call_args(&info.name, &info.params, recv, args, span);
         self.arg_notes = saved;
+        let rest: Vec<TExpr> = rest.iter().map(|a| self.more_for_c(a)).collect();
+        if rest.iter().any(|t| t.ty.is_error()) {
+            return error_expr(span);
+        }
         match checked {
-            Some(targs) => {
+            Some(mut targs) => {
+                targs.extend(rest);
+                self.texts_for_c(f, &targs);
                 self.contract_known(f, &targs, span);
                 texpr(TExprKind::Call(f, targs), ret, span)
             }
             None => error_expr(span),
+        }
+    }
+
+    /// `E0805`: a chip has no memory for a copy of a text, so C receives one
+    /// that the program carries.
+    fn texts_for_c(&mut self, f: usize, args: &[TExpr]) {
+        let info = &self.sigs.fns[f];
+        let side = self.sigs.modules[info.module].side.as_ref();
+        let texts = side.and_then(|s| s.texts.get(&info.name));
+        let (Some(texts), true) = (texts, crate::target::current().is_board()) else {
+            return;
+        };
+        for a in texts.iter().filter_map(|n| args.get(*n)) {
+            let carried = match &a.kind {
+                TExprKind::Str(_) => true,
+                TExprKind::Global(c) => {
+                    let c = &self.sigs.consts[*c];
+                    !c.global && matches!(c.value, ConstVal::Str(_))
+                }
+                _ => false,
+            };
+            if !carried {
+                let msg = "this text is not known at compile time";
+                self.diags.push(
+                    Diagnostic::new("E0805", a.span, msg)
+                        .label("C needs it with a zero at the end")
+                        .help(
+                            "a chip has no memory for a copy: give a text in quotes or a constant",
+                        ),
+                );
+            }
         }
     }
 
@@ -1422,6 +1474,7 @@ impl Checker<'_> {
             // A number for a type with a range: `coerce` checks the range.
             let ok = matches!(p.ty, Ty::Ranged(_))
                 || self.pointer_narrows(&t.ty, &p.ty)
+                || self.pointer_to_c(&t.ty, p)
                 || matches!((&t.ty, &p.ty), (Ty::Int(x), Ty::Int(y)) if x.widens_to(*y))
                 || matches!((&t.ty, &p.ty), (Ty::Array(a, _) | Ty::Slice(a, _), Ty::Slice(b, View::Const)) if a == b)
                 || (p.ty == Ty::str() && (self.is_text(&t.ty) || self.is_bytes(&t.ty)))

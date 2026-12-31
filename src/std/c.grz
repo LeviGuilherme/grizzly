@@ -1,0 +1,16 @@
+//! The types of C whose size is another on each target (`import std.c;`,
+//! Chapter 30). Each name is another one for a type of Grizzly, not a new
+//! type: on a computer `c.int` is the `i32`, and on an ATmega328P the `i16`.
+
+/// The `int` of C.
+pub type int = i32;
+
+/// The `unsigned int` of C.
+pub type uint = u32;
+
+/// The `long` of C: 64 bits on Linux and macOS, and 32 on Windows and on the
+/// chips.
+pub type long = i64;
+
+/// The `unsigned long` of C.
+pub type ulong = u64;

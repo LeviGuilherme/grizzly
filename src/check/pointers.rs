@@ -34,7 +34,17 @@ impl Checker<'_> {
             return None;
         };
         self.sigs.pointer_template(t)?;
+        let (ExprKind::Name(_) | ExprKind::Field(..)) = &base.kind else {
+            return None;
+        };
+        let at = match &base.kind {
+            ExprKind::Field(_, _, at) => *at,
+            _ => base.span,
+        };
+        crate::names::record(at, crate::names::Def::Template(t));
         if name == "to" {
+            let to = crate::names::Def::PartMember(false, "to".into());
+            crate::names::record(nspan, to);
             return Some(self.pointer_to(args, span));
         }
         let want = match self.want.clone() {
@@ -122,6 +132,128 @@ impl Checker<'_> {
         }
     }
 
+    /// Whether a pointer is given to a function of C, where each one may be
+    /// null.
+    pub(super) fn pointer_to_c(&self, from: &Ty, to: &ParamInfo) -> bool {
+        let of_c = |f| {
+            self.sigs
+                .modules
+                .iter()
+                .any(|m| m.file == f && m.side.is_some())
+        };
+        match &to.ty {
+            Ty::Opt(t) if self.sigs.pointer(t).is_some() => {
+                of_c(to.span.file) && (from == &**t || self.pointer_narrows(from, t))
+            }
+            _ => false,
+        }
+    }
+
+    /// The name of a function where C asks for one to call (rule 25 of
+    /// `specs/040-c-both-ways`): one that is exported, with what C gives and
+    /// takes.
+    pub(super) fn called_by_c(&mut self, e: &Expr, want: &Ty) -> Option<TExpr> {
+        if !matches!(
+            e.kind,
+            ExprKind::Name(_) | ExprKind::Field(..) | ExprKind::Closure(..)
+        ) {
+            return None;
+        }
+        let sig = self.sigs.called_by_c(want)?;
+        if let ExprKind::Closure(..) = &e.kind {
+            self.diags.push(
+                Diagnostic::new("E0805", e.span, "C cannot call a closure")
+                    .label("C needs a function with a name of its own")
+                    .help("write a function with `@export(\"name\")`, and give its name here"),
+            );
+            return Some(error_expr(e.span));
+        }
+        let (ItemRef::Fn(f), at) = self.named_item(e)? else {
+            return None;
+        };
+        if self.sigs.fns[f].c.is_some() {
+            return None;
+        }
+        crate::names::record(at, crate::names::Def::Fn(f));
+        let info = &self.sigs.fns[f];
+        if info.export.is_none() {
+            let name = info.name.clone();
+            // The attribute is there, and has its own error.
+            self.diags.push(
+                Diagnostic::new("E0805", e.span, format!("C cannot call `{name}`"))
+                    .label("the function is not exported")
+                    .help(format!(
+                        "write `@export(\"{name}\")` before it, and make it `pub`"
+                    )),
+            );
+            return Some(error_expr(e.span));
+        }
+        // C gives a pointer that may be null, and the entry holds a `Ptr<T>`
+        // to its promise.
+        let takes = |own: &Ty, c: &Ty| {
+            let bare = match c {
+                Ty::Opt(t) => &**t,
+                t => t,
+            };
+            let to = match own {
+                Ty::Opt(t) => &**t,
+                t => t,
+            };
+            own == c || bare == to || self.pointer_narrows(bare, to)
+        };
+        let gives = |own: &Ty, c: &Ty| match c {
+            Ty::Opt(t) => own == c || *own == **t || self.pointer_narrows(own, t),
+            c => own == c,
+        };
+        let same = info.params.len() == sig.params.len()
+            && (info.params.iter().zip(&sig.params)).all(|(p, (_, c))| takes(&p.ty, c))
+            && gives(&info.ret, &sig.ret);
+        if !same {
+            let asked = self.tyname(&Ty::Fn(Box::new(sig)));
+            let what = format!("C asks for a `{asked}`, and `{}` is not one", info.name);
+            self.diags
+                .push(Diagnostic::new("E0201", e.span, what).label("another type of function"));
+            return Some(error_expr(e.span));
+        }
+        let inner = match want {
+            Ty::Opt(t) => (**t).clone(),
+            t => t.clone(),
+        };
+        let made = texpr(
+            TExprKind::Builtin(Builtin::Exported(f), Vec::new()),
+            inner,
+            e.span,
+        );
+        Some(match want {
+            Ty::Opt(_) => texpr(TExprKind::WrapSome(Box::new(made)), want.clone(), e.span),
+            _ => made,
+        })
+    }
+
+    /// An argument after the ones that a function of C declares: a number,
+    /// `bool` or a pointer.
+    pub(super) fn more_for_c(&mut self, a: &Expr) -> TExpr {
+        let t = self.expr(a, None);
+        let inside = match &t.ty {
+            Ty::Opt(t) => t,
+            t => t,
+        };
+        let goes = match &t.ty {
+            Ty::Int(i) => i.bits() <= 64,
+            Ty::Float(_) | Ty::Bool | Ty::Error => true,
+            _ => self.sigs.pointer(inside).is_some(),
+        };
+        if goes {
+            return t;
+        }
+        let tn = self.tyname(&t.ty);
+        self.diags.push(
+            Diagnostic::new("E0805", a.span, format!("a `{tn}` does not go to C here"))
+                .label("only numbers, `bool` and pointers go after the parameters"),
+        );
+        error_expr(a.span)
+    }
+
     /// `p.cast<U>()`: the same address, with another type. `U` may be `void`,
     /// or have `const` before it.
     pub(super) fn cast(
@@ -163,7 +295,11 @@ impl Checker<'_> {
         let Some((to, _)) = self.sigs.pointer(ty) else {
             return false;
         };
-        if !matches!(method, "read" | "write" | "offset") || !self.sigs.is_void(to) {
+        if !matches!(method, "read" | "write" | "offset") {
+            return false;
+        }
+        let blind = self.sigs.is_blind(to);
+        if !blind && !self.sigs.is_void(to) {
             return false;
         }
         let tn = self.tyname(ty);
@@ -173,7 +309,10 @@ impl Checker<'_> {
                 at,
                 format!("`{method}` needs to know what a `{tn}` reaches"),
             )
-            .label("the pointer does not say")
+            .label(match blind {
+                true => "the header of C does not say what is in it",
+                false => "the pointer does not say",
+            })
             .help("say it first, as in `pointer.cast<u8>()`"),
         );
         true

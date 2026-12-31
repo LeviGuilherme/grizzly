@@ -163,6 +163,11 @@ jobs:
       - name: Debugger (Linux)
         if: runner.os == 'Linux'
         run: command -v gdb || (sudo apt-get update && sudo apt-get install -y gdb)
+      - name: The libraries of C that the tests call (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update && sudo apt-get install -y libsqlite3-dev zlib1g-dev
+          echo GRIZZLY_C_LIBRARIES_REQUIRED=1 >> "$GITHUB_ENV"
       - name: Tests and acceptance suite
         run: cargo test
 
@@ -177,6 +182,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+      - name: The libraries of C that the tests call
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev zlib1g-dev
+      - name: The calls to C, with Clang only to read the headers
+        run: |
+          cargo test --test c --test headers
+          cargo test --test suite -- etapa-8
+        env:
+          CC: gcc
+          GRIZZLY_C_LIBRARIES_REQUIRED: "1"
       - name: C compiler
         run: |
           which -a clang | xargs -r sudo rm -f

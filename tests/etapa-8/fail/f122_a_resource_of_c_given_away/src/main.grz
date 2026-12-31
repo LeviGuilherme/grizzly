@@ -1,0 +1,12 @@
+// expect-error: E0503 @ 11
+// expect-errors: 1
+import c "box.h" as box;
+
+void take(box.box_owned b) {
+}
+
+void main() {
+    box.box_owned b = box.box_always();
+    take(b);
+    box.box_grow(&b, 1);
+}

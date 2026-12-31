@@ -83,6 +83,10 @@ fn programs(kinds: &[&str], bench: bool) -> Vec<PathBuf> {
         if rel.iter().any(|c| REFUSED.contains(&c.as_str())) {
             return false;
         }
+        // Only Clang reads a header of C.
+        if read(p).contains("\nimport c \"") && grizzly::toolchain::find_clang().is_none() {
+            return false;
+        }
         // A file with no project is for the computer in the editor: what is
         // for a chip is asked about in the package of `etapa-8/build`.
         if read(p)
@@ -206,7 +210,11 @@ impl Program {
                 "_" | "u8" | "u16" | "u32" | "u64" | "usize" | "i8" | "i16" | "i32" | "i64" | "f32"
                     | "f64" | "bool" | "rune" | "str" | "Self" | "some" | "ok" | "err" | "as" | "from"
             );
-            if after_dot || !word {
+            // `c` in `import c "file.h"`.
+            let header = i > 0
+                && self.toks[i - 1].tok == Tok::Import
+                && matches!(self.toks.get(i + 1).map(|t| &t.tok), Some(Tok::Str(..)));
+            if after_dot || !(word || header) {
                 out.push((i, n.clone(), t.span.lo as usize));
             }
         }
@@ -320,7 +328,11 @@ fn every_name_says_what_it_is() {
                 // What every pool has is declared by the pool.
                 let line = line_of(&text, o);
                 let pool = text_of_pool(&target, lo);
-                if !line.starts_with("@trap") && !line.starts_with("import") && !pool {
+                // `ref_` is the `ref` of a header, and `box_owned` the
+                // resource of its `box`.
+                let of_c = name.strip_prefix(&target[lo..hi]);
+                let of_c = uri.ends_with(".h") && matches!(of_c, Some("_" | "_owned"));
+                if !line.starts_with("@trap") && !line.starts_with("import") && !pool && !of_c {
                     wrong(&format!("goes to `{}`", &target[lo..hi]));
                 }
             }
@@ -377,6 +389,10 @@ fn every_rename_keeps_the_program_right() {
             let Some(Json::Obj(files)) = got.get("result").and_then(|r| r.get("changes")) else {
                 let why = got.get("error").map_or("", |e| str_of(e, "message"));
                 if why.contains("in a dependency") && !path_of(&uri).starts_with(package(path)) {
+                    continue;
+                }
+                // The header is of C, whose files call it too.
+                if why.contains("outside the package") && uri.ends_with(".h") {
                     continue;
                 }
                 // A folder in `import util.text as words;`.

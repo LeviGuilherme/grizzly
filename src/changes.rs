@@ -86,6 +86,11 @@ impl Changes {
             out.fns.insert(f.id, found.set);
             ended.push((f.id, found.ended, found.end_unknown));
         }
+        // C may call back any function that the program gives it.
+        for f in sigs.exported() {
+            let of_c = sigs.fns.all().filter(|(_, g)| g.c.is_some());
+            callers.entry(f).or_default().extend(of_c.map(|(g, _)| g));
+        }
         let mut work: Vec<usize> = fns.iter().map(|f| f.id).collect();
         while let Some(g) = work.pop() {
             let set = out.fns.get(&g).cloned().unwrap_or_default();

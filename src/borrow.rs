@@ -3021,6 +3021,8 @@ impl Checker<'_> {
                     Builtin::MemAt => ("at_address", Vec::new()),
                     Builtin::MemAddress(true) => ("to", vec![ParamMode::Ref]),
                     Builtin::MemAddress(false) => ("to", vec![ParamMode::ConstRef]),
+                    Builtin::Exported(_) => ("at", Vec::new()),
+                    Builtin::MemTextThere => ("text_there", Vec::new()),
                     Builtin::MemPointerRead => ("read", Vec::new()),
                     Builtin::MemPointerWrite => ("write", Vec::new()),
                     Builtin::MemPointerAs => ("to", Vec::new()),

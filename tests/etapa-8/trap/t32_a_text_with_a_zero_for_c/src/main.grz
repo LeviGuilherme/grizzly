@@ -1,0 +1,7 @@
+// expect-trap: contract @ 5
+import c "box.h" as box;
+
+void main() {
+    if (box.box_open("a\0b", 1) is none) {
+    }
+}

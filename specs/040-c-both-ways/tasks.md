@@ -13,18 +13,18 @@
 - [x] T006 `src/std/pointer.grz`, `src/check/`, `src/emit/`: `Ptr` and `Ptr?`
 
 ## Phase 3: Calling C (M3)
-- [ ] T007 Cases of rules 4 to 15, seen failing
-- [ ] T008 `src/parser.rs`, `src/modules.rs`: `import c`, and where a header is looked for (rule 4)
-- [ ] T009 `src/cheader/`: the reading by Clang, the macros, and its cache (rules 5, 6, SC-003)
-- [ ] T010 `src/sigs/`: types, structs, functions and variables of C, and `E0805` (rules 7 to 10)
-- [ ] T011 `src/check/`, `src/emit/`: the calls, and the file that holds the header (rules 9, 11, 12, R3)
-- [ ] T012 `src/project.rs`, `src/cache.rs`, `src/driver.rs`: `c_sources` and the other fields (rules 13 to 15)
-- [ ] T012b `src/driver.rs`: `grizzly test --checked` (rule 36)
+- [x] T007 Cases of rules 4 to 15, seen failing
+- [x] T008 `src/parser.rs`, `src/modules.rs`: `import c`, and where a header is looked for (rule 4)
+- [x] T009 `src/cheader/`: the reading by Clang, the macros, and its cache (rules 5, 6, SC-003)
+- [x] T010 `src/sigs/`: types, structs, functions and variables of C, and `E0805` (rules 7 to 10)
+- [x] T011 `src/check/`, `src/emit/`: the calls, and the file that holds the header (rules 9, 11, 12, R3)
+- [x] T012 `src/project.rs`, `src/cache.rs`, `src/driver.rs`: `c_sources` and the other fields (rules 13 to 15)
+- [x] T012b `src/driver.rs`: `grizzly test --checked` (rule 36)
 
 ## Phase 4: Descriptions (M4)
-- [ ] T013 Cases of rules 16 to 21, seen failing
-- [ ] T014 `src/cheader/`: `.bind.toml`, and the safe functions (rules 16 to 21)
-- [ ] T015 A program with SQLite and one with zlib
+- [x] T013 Cases of rules 16 to 21, seen failing
+- [x] T014 `src/cheader/`: `.bind.toml`, and the safe functions (rules 16 to 21)
+- [x] T015 A program with SQLite and one with zlib
 
 ## Phase 5: Called by C (M5)
 - [ ] T016 Cases of rules 22 to 29, seen failing

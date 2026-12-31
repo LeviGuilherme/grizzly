@@ -1,0 +1,7 @@
+[package]
+name = "f119"
+version = "0.1.0"
+unsafe = true
+
+[build]
+c_flags = ["-fplugin=evil.so"]

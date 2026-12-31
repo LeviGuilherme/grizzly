@@ -96,10 +96,14 @@ pub fn find() -> Result<CCompiler, String> {
 /// The Clang of the installation or of the `PATH`, whatever `CC` says: only
 /// a Clang knows the chips.
 pub fn find_clang() -> Option<PathBuf> {
+    clang().map(|c| (&c.cmd[0]).into())
+}
+
+pub fn clang() -> Option<CCompiler> {
     let exe = std::env::current_exe().ok();
     let path = std::env::var_os("PATH").unwrap_or_default();
     let found = find_among(None, exe.as_deref(), &path, &|p: &Path| p.is_file())?;
-    matches!(found.origin, Origin::Toolchain | Origin::Path).then(|| (&found.cmd[0]).into())
+    matches!(found.origin, Origin::Toolchain | Origin::Path).then_some(found)
 }
 
 /// The folder of an installation with what a chip needs.

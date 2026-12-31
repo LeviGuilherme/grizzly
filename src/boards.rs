@@ -10,6 +10,7 @@ pub mod tools;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
+use crate::csources::CSources;
 use crate::diag::Diagnostic;
 use crate::emit::{self, CFile, Stacks, BOARD, BOARD_MAIN, BOARD_MEMORY, BOARD_TRAP};
 use crate::span::Span;
@@ -92,7 +93,7 @@ pub fn flags(target: Target, release: bool) -> Vec<&'static str> {
 /// keeps the files of the way. The memory it takes, for the person.
 pub fn build(
     target: Target,
-    files: &[CFile],
+    (files, outside): (&[CFile], &CSources),
     stacks: &Stacks,
     out: &Path,
     release: bool,
@@ -127,6 +128,11 @@ pub fn build(
         done(&tools.clang, cmd.arg("-o").arg(object(name)).output())?;
         done(&tools.clang, cc(&["-E", "-P"]).output())
     };
+    // The C of the packages, with a report of its stacks too.
+    let mut base = vec![tools.clang.display().to_string()];
+    base.extend(flags.iter().cloned());
+    base.push("-fstack-usage".into());
+    let (others, _) = outside.objects(&base, dir)?;
     let texts = std::thread::scope(|scope| {
         let all = sources.map(|name| scope.spawn(move || compile(name)));
         all.map(|t| t.join().unwrap_or_else(|_| Err("the build stopped".into())))
@@ -139,6 +145,19 @@ pub fn build(
         program.read(&text?);
         let report = std::fs::read_to_string(object(name).with_extension("su"));
         program.report(&report.unwrap_or_default())?;
+    }
+    for object in &others {
+        let report = std::fs::read_to_string(object.with_extension("su"));
+        program.report(&report.unwrap_or_default())?;
+    }
+    for text in outside.texts(&base, dir)? {
+        program.read_outside(&text);
+    }
+    for (own, symbol) in outside.names() {
+        program.same(own, symbol);
+    }
+    for (name, entry) in &stacks.called {
+        program.exports(name, entry);
     }
     // The size of the stack of each task is a number for the linker.
     let mut numbers = Vec::new();
@@ -157,10 +176,16 @@ pub fn build(
     let elf_file = dir.join("program.elf");
     let mut link = Command::new(&tools.linker);
     link.args(["--gc-sections", "-T"]).arg(c.join(BOARD_MEMORY));
-    link.args(sources.map(object)).arg(&tools.builtins);
+    link.args(sources.map(object))
+        .args(&others)
+        .arg(&tools.builtins);
     link.args(&numbers);
     let linked = link.arg("-o").arg(&elf_file).output();
     if let Some(msg) = linked.as_ref().ok().and_then(|o| too_large(target, o)) {
+        return Err(Failure::Io(msg));
+    }
+    let said = linked.as_ref().map(|o| String::from_utf8_lossy(&o.stderr));
+    if let Some(msg) = said.ok().and_then(|said| outside.missing(&said)) {
         return Err(Failure::Io(msg));
     }
     done(&tools.linker, linked)?;

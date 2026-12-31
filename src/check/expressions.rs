@@ -67,6 +67,9 @@ impl Checker<'_> {
     /// Checks an expression. A value of a type with a range is used as its
     /// base type, unless that same type is expected (Chapter 12).
     pub(super) fn expr(&mut self, e: &Expr, expected: Option<&Ty>) -> TExpr {
+        if let Some(t) = expected.and_then(|t| self.called_by_c(e, t)) {
+            return t;
+        }
         let t = self.expr_raw(e, expected);
         let keep = match expected {
             Some(Ty::Opt(t) | Ty::Res(t, _)) => Some(&**t),
@@ -99,6 +102,12 @@ impl Checker<'_> {
     }
 
     pub(super) fn expr_raw(&mut self, e: &Expr, expected: Option<&Ty>) -> TExpr {
+        let made = matches!(e.kind, ExprKind::Field(..) | ExprKind::Call(..));
+        if made && root(e).is_none_or(|n| self.find_local(n).is_none()) {
+            if let Some(plain) = self.sigs.plain(self.module, e) {
+                return self.expr_raw(&plain, expected);
+            }
+        }
         // Only the operands of `&&` keep the right to declare names.
         let allow = std::mem::replace(&mut self.allow_bind, false);
         let t = match &e.kind {
@@ -769,14 +778,21 @@ impl Checker<'_> {
                     crate::names::record(fspan, crate::names::Def::Const(c));
                     self.const_value(c, span)
                 }
+                Some(ItemRef::Fn(f)) if self.sigs.is_c_var(f) => {
+                    crate::names::record(fspan, crate::names::Def::Fn(f));
+                    self.call_fn(f, None, &[], span)
+                }
                 Some(_) => {
                     self.diags
                         .error("E0201", span, format!("`{alias}.{field}` is not a value"));
                     error_expr(span)
                 }
                 None => {
-                    self.diags
-                        .error("E0101", fspan, format!("module `{alias}` has no `{field}`"));
+                    let d = self.sigs.refusal(m, field, fspan);
+                    self.diags.push(d.unwrap_or_else(|| {
+                        let what = format!("module `{alias}` has no `{field}`");
+                        Diagnostic::new("E0101", fspan, what)
+                    }));
                     error_expr(span)
                 }
             };
@@ -1005,5 +1021,14 @@ impl Checker<'_> {
             }
             _ => false,
         }
+    }
+}
+
+/// The first name of `a.b.c(x)`.
+fn root(e: &Expr) -> Option<&str> {
+    match &e.kind {
+        ExprKind::Name(n) => Some(n),
+        ExprKind::Field(b, ..) | ExprKind::Call(b, _) => root(b),
+        _ => None,
     }
 }

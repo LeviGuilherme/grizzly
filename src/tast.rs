@@ -381,6 +381,11 @@ pub enum Builtin {
     /// pointer is made of (`Ptr.to`, Chapter 30). `true` when what has it may
     /// change the place.
     MemAddress(bool),
+    /// The pointer to a function that C calls, of an exported one.
+    Exported(usize),
+    /// `mem.text_there(address)`: the bytes from an address to the first
+    /// zero, as a `u8[]`, for the text of C.
+    MemTextThere,
     /// `mem.pointer_read(address)`: a copy of the value there, and
     /// `mem.pointer_write(address, value)`.
     MemPointerRead,

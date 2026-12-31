@@ -3,7 +3,7 @@
 //! releases are known and refused with the release that brings them
 //! (`specs/019-packages/spec.md`, FR-001).
 
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 use crate::diag::{Diagnostic, Diags};
 use crate::span::{FileId, SourceMap, Span};
@@ -205,6 +205,18 @@ pub struct Project {
     pub options: Vec<PackageOption>,
     /// `unsafe = true`: the package may have the word (Chapter 30).
     pub is_unsafe: bool,
+    /// The C of the package (Chapter 30).
+    pub c: CPart,
+}
+
+/// `c_sources`, `c_include`, `c_flags` and `libraries` of `[build]`.
+#[derive(Debug, Clone, Default)]
+pub struct CPart {
+    /// From the folder of the package.
+    pub sources: Vec<String>,
+    pub include: Vec<String>,
+    pub flags: Vec<String>,
+    pub libraries: Vec<String>,
 }
 
 /// How many steps a constant takes at most, unless the project file says it.
@@ -228,6 +240,7 @@ impl Project {
             const_steps: CONST_STEPS,
             options: Vec::new(),
             is_unsafe: false,
+            c: CPart::default(),
         }
     }
 }
@@ -522,8 +535,7 @@ fn build(p: &mut Project, t: &crate::toml::Table, diags: &mut Diags) {
                     }
                 }
             }
-            // At the table, as when none of its fields was read.
-            "c_sources" => later(diags, t.span, &format!("`{}`", e.key)),
+            "c_sources" | "c_include" | "c_flags" | "libraries" => c_field(p, e, diags),
             k => err(
                 diags,
                 e.key_span,
@@ -541,6 +553,107 @@ fn build(p: &mut Project, t: &crate::toml::Table, diags: &mut Diags) {
     if let Some(first) = p.targets.first() {
         p.target = *first;
     }
+}
+
+/// A field of `[build]` about the C of the package.
+fn c_field(p: &mut Project, e: &Entry, diags: &mut Diags) {
+    let key = e.key.as_str();
+    let Kind::Array(list) = &e.value.kind else {
+        let msg = format!("`{key}` is a list of texts, not {}", e.value.kind.what());
+        err(diags, e.value.span, msg);
+        return;
+    };
+    for v in list {
+        let Kind::Str(text) = &v.kind else {
+            let msg = format!("`{key}` has texts, not {}", v.kind.what());
+            err(diags, v.span, msg);
+            continue;
+        };
+        let (wrong, to) = match key {
+            "c_flags" => (flag_refused(text), &mut p.c.flags),
+            "libraries" => (library_refused(text), &mut p.c.libraries),
+            "c_sources" => (path_refused(&p.root, text, false), &mut p.c.sources),
+            _ => (path_refused(&p.root, text, true), &mut p.c.include),
+        };
+        match wrong {
+            Some(why) => err(diags, v.span, why),
+            None => to.push(text.clone()),
+        }
+    }
+}
+
+/// Why a path is not one of the package. A dependency brings only what is in
+/// its own folder.
+fn path_refused(root: &Path, text: &str, folder: bool) -> Option<String> {
+    let path = Path::new(text);
+    let inside = !text.is_empty()
+        && !text.contains('\\')
+        && path
+            .components()
+            .all(|c| matches!(c, Component::Normal(_) | Component::CurDir));
+    if !inside {
+        return Some(format!(
+            "`{text}` is not a path inside the package, written with `/`"
+        ));
+    }
+    let file = root.join(path);
+    let (there, what) = match folder {
+        true => (file.is_dir(), "folder"),
+        false => (file.is_file(), "file"),
+    };
+    (!there).then(|| format!("the package has no {what} `{text}`"))
+}
+
+fn library_refused(text: &str) -> Option<String> {
+    let word = |c: char| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '+' | '.');
+    let good =
+        text.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '_') && text.chars().all(word);
+    (!good)
+        .then(|| format!("`{text}` is not the name of a library: write `m` for the one of `libm`"))
+}
+
+/// The options of `-f` that change only the code that the C compiler makes.
+#[rustfmt::skip]
+const CODE_FLAGS: &[&str] = &[
+    "associative-math", "builtin", "common", "data-sections", "delete-null-pointer-checks",
+    "exceptions", "fast-math", "finite-math-only", "function-sections", "inline",
+    "inline-functions", "jump-tables", "lax-vector-conversions", "math-errno", "merge-all-constants",
+    "ms-extensions", "omit-frame-pointer", "pack-struct", "reciprocal-math", "short-enums",
+    "signed-char", "signed-zeros", "slp-vectorize", "stack-protector", "stack-protector-strong",
+    "strict-aliasing", "strict-overflow", "strict-volatile-bitfields", "threadsafe-statics",
+    "trapping-math", "tree-vectorize", "unroll-loops", "unsafe-math-optimizations",
+    "unsigned-char", "vectorize", "wrapv",
+];
+
+/// Why the C of a package cannot ask for an option: there are ones that make
+/// the C compiler run a program, and a dependency cannot have that power.
+fn flag_refused(flag: &str) -> Option<String> {
+    let rest = |p: &str| flag.strip_prefix(p).filter(|r| !r.is_empty());
+    let name = |r: &str| r.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_');
+    let good = if let Some(r) = rest("-D").or(rest("-U")) {
+        name(r)
+    } else if let Some(r) = flag.strip_prefix("-W") {
+        !r.contains(',')
+    } else if let Some(r) = flag.strip_prefix("-O") {
+        matches!(r, "" | "0" | "1" | "2" | "3" | "s" | "g" | "z" | "fast")
+    } else if rest("-std=").is_some() {
+        true
+    } else if let Some(r) = rest("-ffp-contract=") {
+        matches!(r, "on" | "off" | "fast")
+    } else if let Some(r) = rest("-f") {
+        CODE_FLAGS.contains(&r.strip_prefix("no-").unwrap_or(r))
+    } else if let Some(r) = rest("-m") {
+        !["llvm", "link", "plugin"].iter().any(|w| r.starts_with(w))
+    } else {
+        false
+    };
+    let plain = !flag.chars().any(|c| c.is_control());
+    (!(good && plain)).then(|| {
+        format!(
+            "`{flag}` is not an option that a package may give to the compiler of C: \
+             only the ones that define names, warn, optimize or choose the processor"
+        )
+    })
 }
 
 /// The names and the values of `[options]`, or of the `options` of a

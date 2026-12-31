@@ -110,6 +110,9 @@ pub(super) fn header(
     if live {
         out += SUPERVISED;
     }
+    if sigs.exported().next().is_some() {
+        out += entries::EXPORTS;
+    }
     out += super::board::macros(crate::target::current());
     out += "#include \"grz_rt.h\"\n\n";
     if uses_process(sigs) {
@@ -154,7 +157,8 @@ pub(super) fn header(
         }
     }
     for (id, f) in sigs.fns.all() {
-        if left_out(id) {
+        // One of C has its own declaration (`crossing`).
+        if left_out(id) || f.c.is_some() {
             continue;
         }
         let _ = writeln!(out, "{};", prototype(sigs, f));

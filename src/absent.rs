@@ -391,6 +391,7 @@ fn owner(sigs: &Sigs, def: &Def) -> Option<usize> {
         Def::Const(c) => sigs.consts[*c].module,
         Def::Range(r) => sigs.ranges[r.0].module,
         Def::Template(t) => sigs.templates[*t].module,
+        Def::Alias(m, _) => *m,
         _ => return None,
     })
 }

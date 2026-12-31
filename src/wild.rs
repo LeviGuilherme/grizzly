@@ -22,9 +22,11 @@ impl Wild {
         if !out.any {
             return out;
         }
+        // A function of C may write in every place whose address it has.
+        let of_c = sigs.fns.all().filter(|(_, f)| f.c.is_some());
+        let mut work: Vec<usize> = of_c.map(|(id, _)| id).collect();
         let mut callers: HashMap<usize, Vec<usize>> = HashMap::new();
         let mut ended = Vec::new();
-        let mut work = Vec::new();
         for f in fns {
             let mut found = Found::default();
             found.function(sigs, f);

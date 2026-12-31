@@ -459,6 +459,10 @@ fn has_board(target: &str) -> bool {
         || std::env::var_os("GRIZZLY_BOARDS").is_some_and(|d| Path::new(&d).join(target).is_dir())
 }
 
+fn asks_for_a_header(case: &Case) -> bool {
+    std::fs::read_to_string(&case.entry).is_ok_and(|t| t.contains("\nimport c \""))
+}
+
 /// A case with `target`: a `fail/` one is refused for each chip, and the
 /// others run in its emulator, in both kinds of build. There `main` may end
 /// and `std.io` writes to the serial port (`GRIZZLY_BOARD_SUITE`). Without
@@ -467,7 +471,9 @@ fn run_for_boards(bin: &Path, case: &Case, exp: &Expect, scratch: &Path) -> Resu
     for target in &exp.targets {
         let options = ["--target", target.as_str()];
         if case.kind == "fail" {
-            if !exp.only_build || has_board(target) {
+            // Only the toolchain of the chip reads a header for it.
+            let needs = exp.only_build || asks_for_a_header(case);
+            if !needs || has_board(target) {
                 run_fail(bin, case, exp, &options).map_err(|e| format!("[{target}] {e}"))?;
             }
             continue;
@@ -476,6 +482,7 @@ fn run_for_boards(bin: &Path, case: &Case, exp: &Expect, scratch: &Path) -> Resu
             // A program that never ends.
             true if case.kind == "build" => &[("build", &[]), ("build", &["--release"])],
             true => &[("run", &[]), ("run", &["--release"])],
+            false if asks_for_a_header(case) => &[],
             false => &[("check", &[])],
         };
         for (command, more) in ways {
@@ -1049,6 +1056,17 @@ fn main() {
     }
     if let Some(f) = &filter {
         cases.retain(|c| c.path.to_string_lossy().contains(f.as_str()));
+    }
+    // Only Clang reads a header: a machine with GCC alone has nothing to say
+    // of these.
+    let given = std::env::var_os("GRIZZLY_BIN").is_some();
+    if !given && grizzly::toolchain::find_clang().is_none() {
+        let all = cases.len();
+        cases.retain(|c| !asks_for_a_header(c));
+        println!(
+            "no Clang to read a header: {} cases left out",
+            all - cases.len()
+        );
     }
     let target = std::env::var("GRIZZLY_SUITE_TARGET").ok();
     if target.is_some() {

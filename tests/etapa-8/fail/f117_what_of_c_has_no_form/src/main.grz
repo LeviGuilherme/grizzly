@@ -1,0 +1,24 @@
+// Rule 8: only where it is used.
+// expect-error: E0805 @ 15
+// expect-error: E0805 @ 16
+// expect-error: E0805 @ 17
+// expect-error: E0805 @ 18
+// expect-error: E0805 @ 20
+// expect-error: E0805 @ 22
+// expect-error: E0805 @ 23
+// expect-errors: 7
+import std.io;
+import std.pointer: Ptr;
+import c "odd.h" as odd;
+
+void main() {
+    _ = unsafe odd.odd_long(1.0);
+    unsafe odd.odd_list(none, none);
+    io.println("{}", odd.ODD_TWICE(2));
+    io.println("{}", unsafe odd.odd_own.read());
+    odd.odd bits = {};
+    io.println("{}", bits.bits);
+    odd.either both = {};
+    io.println("{}", both.a);
+    odd.hidden one = {};
+}

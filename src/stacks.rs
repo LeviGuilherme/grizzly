@@ -140,6 +140,14 @@ pub struct Program {
     /// The ones of the field `call` of a type.
     types: HashMap<String, Vec<Token>>,
     chip: Option<Chip>,
+    /// The file being read was written by a person.
+    outside: bool,
+    /// What a call through a pointer of C may run, when it is one of these:
+    /// the functions of the program that C calls, and the words of the C that
+    /// are not a call, among which is each function of its own that it keeps
+    /// the address of.
+    exported: BTreeSet<String>,
+    kept: BTreeSet<String>,
 }
 
 /// The type of what a function gives and receives: `int f(void *env, int a0)`
@@ -231,6 +239,35 @@ impl Program {
         }
     }
 
+    /// Adds a file of C that a person wrote: a call through a variable is one
+    /// that nobody knows here.
+    pub fn read_outside(&mut self, text: &str) {
+        self.outside = true;
+        self.read(text);
+        self.outside = false;
+        let all = tokens(text);
+        for (k, t) in all.iter().enumerate() {
+            if let Token::Word(w) = t {
+                if !is(all.get(k + 1), '(') {
+                    self.kept.insert(w.clone());
+                }
+            }
+        }
+    }
+
+    /// Two names of one function: a call of the first runs the second.
+    pub fn same(&mut self, own: &str, other: &str) {
+        let f = self.fns.entry(own.to_string()).or_default();
+        f.calls.insert(other.to_string());
+    }
+
+    /// A function that C calls, by its name for C and the one in the C of the
+    /// program.
+    pub fn exports(&mut self, name: &str, entry: &str) {
+        self.same(name, entry);
+        self.exported.insert(name.to_string());
+    }
+
     fn function(&mut self, head: &[Token], body: &[Token]) {
         // The list of parameters is the last group of the head.
         let mut depth = 0;
@@ -263,11 +300,29 @@ impl Program {
                 }
             }
         }
+        let mut variables: BTreeSet<&str> = BTreeSet::new();
+        for part in [&head[open..], body].iter().filter(|_| self.outside) {
+            for (k, t) in part.iter().enumerate().skip(1) {
+                let Token::Word(var) = t else { continue };
+                let before = &part[k - 1];
+                let named = matches!(before, Token::Word(w)
+                    if !["return", "else", "do", "case", "goto", "sizeof"].contains(&w.as_str()));
+                // `T *var`, and the `(*var)(int)` of a declaration.
+                if named || *before == Token::Mark('*') {
+                    variables.insert(var);
+                }
+            }
+        }
         let mut calls = BTreeSet::new();
         let mut asks = false;
         for (k, x) in body.iter().enumerate() {
             let Token::Word(called) = x else { continue };
             asks |= called.starts_with(NEED);
+            let group = is(body.get(k + 1), ')') && is(body.get(k + 2), '(');
+            if variables.contains(called.as_str()) && (group || is(body.get(k + 1), '(')) {
+                calls.insert(format!("{UNKNOWN}{called}"));
+                continue;
+            }
             if !is(body.get(k + 1), '(') {
                 continue;
             }
@@ -381,6 +436,11 @@ impl Program {
                 .map(String::as_str)
                 .collect();
         }
+        if call.starts_with(UNKNOWN) {
+            let all = self.kept.iter().chain(&self.exported);
+            let known = all.filter_map(|n| self.fns.get_key_value(n));
+            return known.map(|(n, _)| n.as_str()).collect();
+        }
         if let Some(what) = call.strip_prefix(HANDLER) {
             let start = format!("grz_{what}_");
             let all = self.fns.keys().map(String::as_str);
@@ -455,7 +515,7 @@ impl<'a> Sizes<'a> {
         let program = self.program;
         let mut most = 0;
         for call in &program.fns[f].calls {
-            if call.starts_with(UNKNOWN) {
+            if call.starts_with(UNKNOWN) && program.exported.is_empty() {
                 return Err(f.to_string());
             }
             most = most.max(match &program.chip {

@@ -1,0 +1,8 @@
+[package]
+name = "described"
+version = "0.1.0"
+unsafe = true
+
+[build]
+c_sources = ["c/sign.c"]
+c_include = ["c"]

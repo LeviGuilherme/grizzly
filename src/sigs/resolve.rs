@@ -40,9 +40,51 @@ pub fn resolve_held_type(
     }
 }
 
+/// The type that a module gives another name.
+fn aliased(sigs: &Sigs, module: usize, name: &str, diags: &mut Diags) -> Ty {
+    match sigs.alias(module, name) {
+        Some((m, te)) => resolve_reached(sigs, m, None, &Env::default(), te, false, diags),
+        None => Ty::Error,
+    }
+}
+
 /// Resolves a written type in the context of a module. `self_ty` is the
-/// struct whose body the type is written in, which `Self` names.
+/// struct whose body the type is written in, which `Self` names. A type whose
+/// fields the header of C does not have is `E0805`: no value of it is here.
 pub fn resolve_type(
+    sigs: &Sigs,
+    module: usize,
+    self_ty: Option<&Ty>,
+    env: &Env,
+    te: &TypeExpr,
+    allow_void: bool,
+    diags: &mut Diags,
+) -> Ty {
+    let t = resolve_reached(sigs, module, self_ty, env, te, allow_void, diags);
+    let written = match &te.kind {
+        // The type that a template received.
+        TypeKind::Named(None, n) => env.get(n).is_none(),
+        TypeKind::Named(..) => true,
+        _ => false,
+    };
+    if !written || !sigs.is_blind(&t) {
+        return t;
+    }
+    let name = sigs.type_name(&t);
+    diags.push(
+        Diagnostic::new(
+            "E0805",
+            te.span,
+            format!("`{name}` exists only behind a pointer"),
+        )
+        .label("the header of C does not say what is in it")
+        .help(format!("write `Ptr<{name}>`")),
+    );
+    Ty::Error
+}
+
+/// The same, for what a `Ptr` reaches.
+fn resolve_reached(
     sigs: &Sigs,
     module: usize,
     self_ty: Option<&Ty>,
@@ -299,6 +341,7 @@ pub fn resolve_type(
                 Some(ItemRef::Struct(s)) => Ty::Struct(s),
                 Some(ItemRef::Enum(e)) => Ty::Enum(e),
                 Some(ItemRef::Range(r)) => Ty::Ranged(r),
+                _ if sigs.alias(module, name).is_some() => aliased(sigs, module, name, diags),
                 _ => {
                     diags.push(
                         Diagnostic::new("E0103", te.span, format!("unknown type `{name}`"))
@@ -374,12 +417,11 @@ pub fn resolve_type(
                     }
                     Ty::Ranged(r)
                 }
+                _ if sigs.alias(other, name).is_some() => aliased(sigs, other, name, diags),
                 _ => {
-                    diags.push(Diagnostic::new(
-                        "E0103",
-                        te.span,
-                        format!("unknown type `{m}.{name}`"),
-                    ));
+                    diags.push(sigs.refusal(other, name, te.span).unwrap_or_else(|| {
+                        Diagnostic::new("E0103", te.span, format!("unknown type `{m}.{name}`"))
+                    }));
                     Ty::Error
                 }
             }
@@ -846,7 +888,13 @@ pub fn resolve_instance(
                     );
                     return Ty::Error;
                 }
-                let ty = resolve_type(sigs, module, self_ty, env, a, false, diags);
+                let reached = sigs.pointer_template(t).is_some();
+                let resolve = if reached {
+                    resolve_reached
+                } else {
+                    resolve_type
+                };
+                let ty = resolve(sigs, module, self_ty, env, a, false, diags);
                 if ty.is_error() {
                     return Ty::Error;
                 }

@@ -16,7 +16,9 @@ const PHASES: &[(&str, &[&str])] = &[
     ("packages", &["toml", "project", "git", "deps"]),
     (
         "reading",
-        &["lexer", "parser", "ast", "pools", "modules", "fmt", "docs"],
+        &[
+            "lexer", "parser", "ast", "pools", "cheader", "modules", "fmt", "docs",
+        ],
     ),
     ("signatures", &["sigs", "ifaces", "cursor", "uses"]),
     (
@@ -36,6 +38,7 @@ const PHASES: &[(&str, &[&str])] = &[
             "stacks",
             "manage",
             "cache",
+            "csources",
             "explain",
             "traps",
             "fix",

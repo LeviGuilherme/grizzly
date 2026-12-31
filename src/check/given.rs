@@ -28,6 +28,7 @@ pub(super) fn is_mem_builtin(name: &str) -> bool {
             | "program_file"
             | "at_address"
             | "pointer_read"
+            | "text_there"
             | "pointer_write"
     ) || TaskFn::from_name(name).is_some()
 }
@@ -82,6 +83,8 @@ pub(super) fn builtin_name(b: Builtin) -> &'static str {
         Builtin::MemAt => "mem.at_address",
         Builtin::MemAddress(_) => "Ptr.to",
         Builtin::MemPointerRead => "mem.pointer_read",
+        Builtin::MemTextThere => "mem.text_there",
+        Builtin::Exported(_) => "@export",
         Builtin::MemPointerWrite => "mem.pointer_write",
         Builtin::MemPointerAs => "Ptr",
         Builtin::Task(_) => "mem.task",
@@ -755,6 +758,11 @@ impl Checker<'_> {
                     Box::new(Ty::str()),
                     Box::new(Ty::Enum(crate::sigs::FS_ERROR)),
                 ),
+            ),
+            "text_there" => (
+                Builtin::MemTextThere,
+                vec![param("address", usize_ty.clone(), ParamMode::Value)],
+                u8s(),
             ),
             "at_address" => {
                 let to = self.want.clone().unwrap_or(Ty::Error);

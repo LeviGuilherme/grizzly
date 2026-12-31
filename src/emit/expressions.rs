@@ -819,6 +819,12 @@ impl FnEmitter<'_> {
                         let number = handle_bits(self.sigs, &e.ty);
                         format!("(({t}){{ .{number} = (size_t)(uintptr_t){at} }})")
                     }
+                    Builtin::Exported(f) => {
+                        let of = super::entries::entry(self.sigs, *f);
+                        let t = c_type(self.sigs, &e.ty);
+                        format!("(({t}){{(size_t){of}}})")
+                    }
+                    Builtin::MemTextThere => format!("grz_text_there({})", vals[0]),
                     Builtin::MemPointerRead => {
                         let t = c_type(self.sigs, &e.ty);
                         let v = self.temp(&e.ty, &self.zero_value(&e.ty));
@@ -939,7 +945,17 @@ impl FnEmitter<'_> {
                         "if (__builtin_expect(!{test}, 0)) grz_trap(\"contract\", {loc});"
                     ));
                 }
-                let call = self.call_c(*f, &vals, e.span);
+                let info = &self.sigs.fns[*f];
+                let more = self.sigs.crossing(*f).filter(|c| c.more);
+                let call = match more {
+                    Some(_) => {
+                        let rest = args.iter().skip(info.params.len());
+                        let rest: Vec<Ty> = rest.map(|a| a.ty.clone()).collect();
+                        let name = super::crossing::more_name(self.sigs, *f, &rest);
+                        format!("{name}({})", vals.join(", "))
+                    }
+                    None => self.call_c(*f, &vals, e.span),
+                };
                 if e.ty == Ty::Void {
                     self.line(&format!("{call};"));
                     String::new()

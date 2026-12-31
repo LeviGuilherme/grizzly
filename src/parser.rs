@@ -11,22 +11,19 @@ pub fn parse(tokens: Vec<Token>, diags: &mut Diags) -> Module {
     parse_with_angles(tokens, diags).0
 }
 
+/// [`parse`] for a module made of a header of C, or one of the library that
+/// has other names of types: a function may have no body, and
+/// `pub type name = T;` is allowed.
+pub fn parse_header(tokens: Vec<Token>, diags: &mut Diags) -> Module {
+    let mut p = Parser::new(tokens, diags);
+    p.header = true;
+    p.module()
+}
+
 /// The module, and the offsets of the `<` and `>` that enclose the
 /// parameters or arguments of a template, for `grizzly fmt`.
 pub fn parse_with_angles(tokens: Vec<Token>, diags: &mut Diags) -> (Module, Vec<u32>) {
-    let mut p = Parser {
-        toks: tokens,
-        pos: 0,
-        diags,
-        angles: Vec::new(),
-        has_cursor: crate::names::has_cursor(),
-        forgive: false,
-        passed: false,
-        no_fn_type: false,
-        inner: None,
-        marks: Unsafes::default(),
-        word: None,
-    };
+    let mut p = Parser::new(tokens, diags);
     let mut m = p.module();
     m.unsafes = std::mem::take(&mut p.marks);
     (m, p.angles)
@@ -56,6 +53,27 @@ struct Parser<'d> {
     no_fn_type: bool,
     /// The struct being read and the names of the pools declared in it.
     inner: Option<(String, Vec<String>)>,
+    /// The module is made of a header of C.
+    header: bool,
+}
+
+impl<'d> Parser<'d> {
+    fn new(toks: Vec<Token>, diags: &'d mut Diags) -> Self {
+        Parser {
+            toks,
+            pos: 0,
+            diags,
+            angles: Vec::new(),
+            has_cursor: crate::names::has_cursor(),
+            forgive: false,
+            passed: false,
+            no_fn_type: false,
+            inner: None,
+            header: false,
+            marks: Unsafes::default(),
+            word: None,
+        }
+    }
 }
 
 /// A syntax error already reported; the caller recovers.
@@ -357,11 +375,19 @@ impl Parser<'_> {
             unsafes: Unsafes::default(),
             imports: Vec::new(),
             items: Vec::new(),
+            aliases: Vec::new(),
         };
         while self.peek() != &Tok::Eof {
             if self.peek() == &Tok::Import {
                 match self.import() {
                     Ok(i) => m.imports.push(i),
+                    Err(Bail) => self.recover_item(),
+                }
+                continue;
+            }
+            if self.header && self.peek_at(1) == &Tok::Type {
+                match self.alias() {
+                    Ok(a) => m.aliases.push(a),
                     Err(Bail) => self.recover_item(),
                 }
                 continue;
@@ -375,8 +401,31 @@ impl Parser<'_> {
         m
     }
 
+    /// `pub type int = i32;`, at the `pub`.
+    fn alias(&mut self) -> PResult<Alias> {
+        self.bump();
+        self.bump();
+        let (name, name_span) = self.ident("a type name")?;
+        self.expect(Tok::Eq)?;
+        let ty = self.type_expr()?;
+        self.expect(Tok::Semi)?;
+        Ok(Alias {
+            name,
+            name_span,
+            ty,
+        })
+    }
+
     fn import(&mut self) -> PResult<Import> {
         let start = self.bump().span;
+        if let (Tok::Ident(c), Tok::Str(file)) = (self.peek(), self.peek_at(1)) {
+            if c == "c" {
+                let file = String::from_utf8_lossy(file).into_owned();
+                self.bump();
+                let at = self.bump().span;
+                return self.import_header(start, (file, at));
+            }
+        }
         let mut path = vec![self.ident("a module name")?.0];
         while self.eat(&Tok::Dot) {
             path.push(self.ident("a module name")?.0);
@@ -387,6 +436,35 @@ impl Parser<'_> {
         } else {
             None
         };
+        let (names, end) = self.import_names()?;
+        Ok(Import {
+            path,
+            c: None,
+            alias,
+            names,
+            span: start.to(end),
+        })
+    }
+
+    /// ` as crc: a, b;`, after the file of a header.
+    fn import_header(&mut self, start: Span, file: (String, Span)) -> PResult<Import> {
+        if !matches!(self.peek(), Tok::Ident(a) if a == "as") {
+            return Err(self.syntax_error("`as` and the name of the module"));
+        }
+        self.bump();
+        let alias = self.ident("the name of the module")?;
+        let (names, end) = self.import_names()?;
+        Ok(Import {
+            path: vec![alias.0.clone()],
+            c: Some(file),
+            alias: Some(alias),
+            names,
+            span: start.to(end),
+        })
+    }
+
+    /// `: a, b;` at the end of an import, or only the `;`.
+    fn import_names(&mut self) -> PResult<(Vec<(String, Span)>, Span)> {
         let mut names = Vec::new();
         if self.eat(&Tok::Colon) {
             loop {
@@ -396,13 +474,7 @@ impl Parser<'_> {
                 }
             }
         }
-        let end = self.expect(Tok::Semi)?;
-        Ok(Import {
-            path,
-            alias,
-            names,
-            span: start.to(end),
-        })
+        Ok((names, self.expect(Tok::Semi)?))
     }
 
     fn item(&mut self) -> PResult<Item> {
@@ -991,7 +1063,10 @@ impl Parser<'_> {
         name: String,
         name_span: Span,
     ) -> PResult<FnDecl> {
-        Ok(self.fn_rest_or_decl(is_pub, ret, name, name_span, false)?.0)
+        let header = self.header;
+        Ok(self
+            .fn_rest_or_decl(is_pub, ret, name, name_span, header)?
+            .0)
     }
 
     /// The rest of a function after its name; in an interface, `;` in place

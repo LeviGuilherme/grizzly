@@ -1,0 +1,2 @@
+// expect-error: E0306 @ grizzly.toml:7
+void main() {}

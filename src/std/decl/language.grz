@@ -336,3 +336,7 @@ u32 count_ones();
 /// Replaces what a `Text` holds, with the format of `io.println`
 /// (Chapter 16).
 void!text.Error format(str format, ...);
+
+/// The pointer to a variable, or to the start of an array or a slice. It
+/// writes when the place is given with `&` (Chapter 30).
+Ptr<T> to(place);

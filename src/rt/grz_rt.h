@@ -665,6 +665,12 @@ static inline void grz_sys_free(grz_sl_u8 block) {
     free(block.ptr);
 }
 #endif
+/* The bytes of a text of C, up to its zero. */
+static inline grz_sl_u8 grz_text_there(size_t at) {
+    grz_sl_u8 r = {(uint8_t *)(uintptr_t)at, 0};
+    while (r.ptr[r.len]) r.len++;
+    return r;
+}
 /* The bytes to skip from the start of `s` to an address that is a multiple
  * of `align`, a power of two: how `mem.Arena` aligns what it hands out. */
 static inline size_t grz_pad(grz_sl_u8 s, size_t align) {
@@ -1581,6 +1587,41 @@ static inline void grz_err_report(void) {
 static inline void grz_err_report(void) {}
 #endif
 
+/* A function that C calls (Chapter 30): its name in the object file, and who
+ * may enter it. What the program keeps is of one thread, so a second one that
+ * enters is the trap `contract`; a program with tasks asks its scheduler. */
+#if defined(GRZ_EXPORTS)
+#define GRZ_WORDS_OF(x) #x
+#define GRZ_WORDS(x) GRZ_WORDS_OF(x)
+/* The types of the pointers are the ones of C, by other names: the detector of
+ * a call through another type has nothing to say. */
+#if defined(__clang__)
+#define GRZ_AS_C __attribute__((no_sanitize("function")))
+#else
+#define GRZ_AS_C
+#endif
+#define GRZ_EXPORT(name) __asm__(GRZ_WORDS(__USER_LABEL_PREFIX__) name) __attribute__((used, visibility("default"))) GRZ_AS_C
+#if defined(GRZ_BOARD)
+#define GRZ_ENTER(file, line) ((void)0)
+#define GRZ_LEAVE() ((void)0)
+#elif defined(GRZ_TASKS)
+#define GRZ_ENTER(file, line) grz_sched_called(1, file, line)
+#define GRZ_LEAVE() grz_sched_called(-1, NULL, 0)
+#else
+#include <stdatomic.h>
+extern _Atomic(const void *) grz_inside; /* the `grz_thread` of the one inside */
+extern _Thread_local char grz_thread;
+static inline const void *grz_enter(const char *file, int line) {
+    const void *was = atomic_load_explicit(&grz_inside, memory_order_acquire);
+    if (was == &grz_thread) return was;
+    was = NULL;
+    if (!atomic_compare_exchange_strong(&grz_inside, &was, (const void *)&grz_thread)) grz_trap("contract", file, line);
+    return NULL;
+}
+#define GRZ_ENTER(file, line) const void *grz_was = grz_enter(file, line)
+#define GRZ_LEAVE() atomic_store_explicit(&grz_inside, grz_was, memory_order_release)
+#endif
+#endif
 #if !defined(GRZ_BOARD)
 /* The Windows console (BUG-024). A console shows bytes in its own code page,
  * an old one such as 850 by default, so the UTF-8 of every Grizzly text came
@@ -1743,6 +1784,9 @@ static void grz_start(void) {
     setvbuf(stdin, in, _IOFBF, sizeof in);
 #if defined(GRZ_CONSOLE)
     grz_console_start();
+#endif
+#if defined(GRZ_EXPORTS) && !defined(GRZ_TASKS)
+    atomic_store(&grz_inside, (const void *)&grz_thread);
 #endif
 }
 /* The arguments of a `main` that takes them (Chapter 21): what was typed

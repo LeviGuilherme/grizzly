@@ -1,0 +1,8 @@
+// expect-trap: convert @ 7
+import std.io;
+import c "box.h" as box;
+
+void main() {
+    u8[300] many = {};
+    io.println("{}", box.box_count(many));
+}

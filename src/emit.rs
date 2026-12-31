@@ -7,7 +7,9 @@
 
 mod alive;
 mod board;
+mod crossing;
 mod ends;
+mod entries;
 mod expressions;
 mod flash;
 mod header;
@@ -36,6 +38,7 @@ use crate::types::{FloatTy, FnTy, IntTy, RangeId, StructId, Ty};
 
 use alive::*;
 pub use board::{is_small, BOARD, BOARD_MAIN, BOARD_MEMORY, BOARD_TRAP, KINDS, TRAPS};
+pub use crossing::{outward, Asked, Outward, Shim};
 use ends::*;
 use expressions::*;
 use header::*;
@@ -126,7 +129,8 @@ pub fn emit_program(
     let target = crate::target::current();
     files.extend(board::files(target, sigs.chip.get(), &sigs.direct.borrow()));
     if uses_tasks(sigs) && !target.is_board() {
-        files.extend(runtime_files(packed, live, sigs.chip.get().traps));
+        let called = sigs.exported().next().is_some();
+        files.extend(runtime_files(packed, live, sigs.chip.get().traps, called));
     }
     if uses_process(sigs) {
         let texts = [("grz_exe.h", EXE_HEADER), (PROGRAM_FILE, EXE_SOURCE)];
@@ -160,6 +164,8 @@ pub fn emit_program(
         let ids = fns.iter().map(|f| f.id);
         sites.rooms = ids.filter(|f| depth.again(*f)).collect();
     }
+    head += &crossing::declarations(sigs, fns, &head, packed && !board);
+    head += &entries::prototypes(sigs);
     for f in fns.iter().filter(|f| sites.placed.contains(&f.id)) {
         let _ = writeln!(head, "{};", placed_prototype(sigs, &sigs.fns[f.id]));
     }
@@ -194,7 +200,8 @@ pub fn emit_program(
                 .strip_prefix("GRZ_FN ")
                 .and_then(|l| c_words(l.split('(').next()?).last());
             name.is_none_or(|n| {
-                !left_out.contains(n) && !left_out.contains(n.strip_suffix("_at").unwrap_or(n))
+                let of = |end| left_out.contains(n.strip_suffix(end).unwrap_or(n));
+                !of("_at") && !of("_where")
             })
         })
         .collect();
@@ -229,6 +236,9 @@ pub fn emit_program(
                 text,
                 "\n{own}uint64_t grz_key[2] = GRZ_KEY;\n#ifdef GRZ_CONSOLE\ngrz_console_t grz_console;\n#endif\n"
             );
+            if !target.is_board() && !uses_tasks(sigs) {
+                text += "#ifdef GRZ_EXPORTS\n_Atomic(const void *) grz_inside;\n_Thread_local char grz_thread;\n#endif\n";
+            }
             text += &on_trap(sigs, tests);
             if target.is_board() {
                 text += &board_main(sigs, sources, &ends);
@@ -308,6 +318,9 @@ pub fn emit_program(
             if sigs.fns[f.id].module == mi && used.contains(&f.id) {
                 text.push('\n');
                 text += body;
+                if sigs.fns[f.id].export.is_some() {
+                    text += &entries::body(sigs, f.id, sources);
+                }
             }
         }
         files.push(CFile {
@@ -710,6 +723,11 @@ fn sites(
 
 /// Whether a function belongs to the standard library written in Grizzly.
 fn in_std(sigs: &Sigs, f: usize) -> bool {
+    // The functions made from a description are of C, and the program has the
+    // line of the call.
+    if sigs.modules[sigs.fns[f].module].side.is_some() {
+        return true;
+    }
     sigs.in_library(f)
 }
 
