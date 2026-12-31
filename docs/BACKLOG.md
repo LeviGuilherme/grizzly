@@ -8,9 +8,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### BUG-088: A plain value is refused as an argument for an optional parameter
 - **Severity**: medium
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-31, the revision of Chapter 10 of the book (IMP-113)
-- **Plan**: -
+- **Plan**: grizzly_restrictions_and_vectors
 - **Description**: Found on 2026-12-31 while Chapter 10 of the book was written again as programs that run. The book says that a plain value is accepted where an optional is expected, and it is in an initialization (u8? level = 40;), an assignment, a return, a field and an element of an array. As an argument it is refused: say(40) for void say(u8? level) gives E0205, expected an argument of type u8?, found u8. The function argument() of src/check/calls.rs has its own list of what an argument accepts, and the optional is not in it. No program of the book depends on it, and no case of the suite passes a plain value to an optional parameter. To decide by the owner: the compiler accepts it, as the book says, with a case in pass/ and the sentence of the specification; or the book says that an argument is the exception. Not started.
 
 ## Features
@@ -18,9 +18,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-044: Build options, forbid and check --traps
 - **Priority**: medium
 - **Epic**: EPIC-008
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-10
-- **Plan**: -
+- **Plan**: grizzly_restrictions_and_vectors
 - **Description**: Build options, forbid and check --traps. The listing of check --traps is brought forward by FEAT-091 (v0.5.0), and FEAT-090 is forbid for one function.
 
 ### FEAT-045: grizzly publish and @deprecated
@@ -244,16 +244,16 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### FEAT-085: SIMD vectors in the standard library
 - **Priority**: medium
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-20, Rattle comparison
-- **Plan**: -
+- **Plan**: grizzly_restrictions_and_vectors
 - **Description**: A vector type with a fixed number of lanes and its operations, emitted as C vector extensions or intrinsics, with lane semantics defined in the book (integer lanes wrap or saturate explicitly); needed for matrix and quantization kernels.
 
 ### FEAT-086: Short floating point and small integer types for quantized data
 - **Priority**: medium
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-20, Rattle comparison
-- **Plan**: -
+- **Plan**: grizzly_restrictions_and_vectors
 - **Description**: f16 and bf16, and 4- and 8-bit integers with packed arrays, with conversions and sat arithmetic defined in the book; quantized weights are the central data of inference.
 
 ### FEAT-087: Memory-mapped files and aligned allocation
@@ -272,9 +272,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### FEAT-090: @no_traps on a function
 - **Priority**: medium
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-20, review of an external analysis of v0.4.0
-- **Plan**: -
+- **Plan**: grizzly_restrictions_and_vectors
 - **Description**: The form for one function of forbid = [trap] of Chapter 30 (FEAT-044): a function marked @no_traps compiles only if no check is left in it after the proofs, so an edit that brings a check back into a hot loop is a compile error and not a silent cost. Starts in the book, Chapter 30 and Appendix D.
 
 ### FEAT-094: Compare and change the case of text in any language
@@ -535,9 +535,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-051: Edge inference demonstration on the ESP32-S3
 - **Priority**: low
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-20, Rattle comparison
-- **Plan**: -
+- **Plan**: grizzly_restrictions_and_vectors
 - **Description**: A small neural network running on the ESP32-S3 using its vector instructions, with size and time against the same program in C.
 
 ### IMP-056: A struct with two reference fields keeps their origins apart
@@ -646,9 +646,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-104: What is left of text_parts against its target on every machine
 - **Priority**: medium
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-28, v0.7.0-evaluation
-- **Plan**: -
+- **Plan**: grizzly_restrictions_and_vectors
 - **Description**: Weak point of the v0.7.0 evaluation (over the target): after IMP-082, text_parts runs at 1.43 times C on one hosted runner and at 1.54 on another, over its target of 1.5, and ahead of Rust on both (1.66 and 1.95). Measured on 2026-12-28 with callgrind: 30% of the instructions are the search for a short text, 10% the checked sum of positions and 6% the check that a text is cut between letters. Tried and left out, for 1 to 3% each: blocks of 16 positions in the search, memchr on the first byte that is not a space, and trim_end placed in its caller. Proposal: prove the sums and the cuts inside the walks of words, parts and trim, where each position comes from the text itself, so that the checks leave the generated C without being dropped. Measured by parts on 2026-12-30, on an Intel Xeon, the best of 15, with one program for each operation in Grizzly and in C (the walk of the lines with its three trims and the search for the equals sign in both, then one operation more): the whole program 0.340 s against 0.233 s; the walk alone 0.054 s against 0.035 s; contains adds 0.014 s against 0.009 s; the count of words adds 0.109 s against 0.117 s, ahead of C; split with a trim of each part adds 0.052 s against 0.026 s; set and replace add 0.101 s against 0.057 s. With every checked sum, slice check, cut check and position check of the generated program turned off by hand, the whole goes to 0.306 s: the checks are a third of the difference and the proofs proposed above can give no more than that; the sums and the slices are the ones that count (0.323 s and 0.321 s each alone). The rest is in what the library does: replace on a Text of a fixed size searches the text twice, once in growth to know the size and once in change, and copies it three times (set, the move to the end of the space, the pieces back), where the C version searches once and copies once. Tried in a scratch copy, with no change to what replace promises: room takes the largest growth there can be, count / from.len() times the difference, when that fits in the capacity, and skips the search of growth; replace goes from 0.101 s to 0.073 s over the walk and the whole program from 0.340 s to 0.326 s here, not measured on a hosted runner. The cost is two more copies of a text in which the word is not found. Not looked at yet: why the split with its trims costs twice the C version. Looked at by line on 2026-12-30, on an Intel Xeon of 4 processors, best of 15: the whole program takes 0.347 s where C takes 0.238 s. The test that a text is cut between two letters (trap utf8) is what weighs most: with it taken out of the runtime, to measure only, the program takes 0.286 s, 1.20 times C. The compiler already leaves it out at position 0 and at the length; it stays at 10 places of this program, 6 of them at a position that find gave or at that position plus the length of what was looked for (the cuts of the program at the equals sign, split and lines), which are between two letters whenever both texts are valid, and 4 after a run of spaces (trim and words). Counted in instructions, which the noise of a machine does not change: leaving the test out at the 6 places of find takes 0.8% of the program, at the 2 of trim 7% more and at those of words and lines 5% more, 13% in all, from 1.27 to 1.10 times the instructions of C. So a proof about find alone gains little; what gains is the library making these cuts over the bytes of the text, as starts_with and ends_with already do, where the library answers for the position and no change to the compiler is needed: 12.8% fewer instructions in a scratch library (branch test/prototype-cuts-over-bytes, to measure only). Smaller: trim calls the search for a wide space at the end of every text that ends in a letter outside ASCII; looking first at the byte before the last one, which is one of four in every wide space, takes the program to 0.331 s. Marking trim to be put in the caller gains nothing, and the tests of overflow cost nothing here. On hosted machines, 10 runs, the same day: on an AMD EPYC 7763 the scratch library takes 0.279 s against 0.291 s of dev, 4% less and not the 13% of the instructions, where C takes 0.225 s, C++ 0.272 s, Rust 0.434 s, Go 0.436 s and Blood 0.773 s; the executable (26 KiB; Blood 171, Rust 4519) and the peak of memory (1552 KiB, the smallest of the six) do not change. The program is already ahead of Rust, Go and Blood on every machine measured and behind C and C++ only.
 
 ### IMP-100: Thousands of tasks asleep, as fast to start as Go's
