@@ -1,0 +1,50 @@
+# The pieces that the site shows in Grizzly beside C, C++, Rust, Go and Blood
+# (bench/pairs.py): builds and runs each one again, and fails when a language
+# does something else than what the page says. The release pull request runs it
+# too, because what it brings to `main` holds these paths.
+name: Pairs
+
+on:
+  pull_request:
+    paths:
+      - "bench/pairs/**"
+      - "bench/pairs.py"
+      - "bench/run.py"
+      - "bench/safety.py"
+      - "bench/safety/**"
+      - "src/**"
+      - ".github/workflows/pairs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pairs-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pairs:
+    runs-on: ubuntu-latest
+    env:
+      CC: clang
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # As in bench.yml: the release's own installer, which checks the archive.
+      - name: Blood
+        run: |
+          version="$(sed -n 's/^BLOOD_VERSION = "\(.*\)"$/\1/p' bench/run.py)"
+          curl -fsSL -o "$RUNNER_TEMP/blood-install.sh" \
+            "https://raw.githubusercontent.com/anomalyco/blood/v$version/tools/install/install.sh"
+          sh "$RUNNER_TEMP/blood-install.sh" --version "$version"
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+      - name: Every outcome is the one the page shows
+        run: python bench/pairs.py --check

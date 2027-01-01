@@ -1,0 +1,17 @@
+// A new state that one match does not know.
+namespace missing_case
+
+enum State { Waiting, Running, Stopped }
+
+fn name_of(state: State) -> str {
+    match state { // defect
+        .Waiting => "waiting"
+        .Running => "running"
+    }
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        std.sys.Stdio.write_out("${name_of(.Stopped)}\n")?
+    }
+}

@@ -1,0 +1,25 @@
+// Extracted from docs/src/ap-g-outras-linguagens.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-exit: 0
+// expect-stdout:
+// Ana: 2
+// Rui: 1
+// Eva: 1
+
+import std.io;
+import std.map: Map;
+
+void main() {
+    Map<str, u32, 8> orders = {};
+    str[4] clients = { "Ana", "Rui", "Ana", "Eva" };
+
+    for (name in clients) {
+        u32 before = orders.get(name) else 0;
+        try orders.put(name, before + 1) else {
+            io.println("o mapa está cheio");
+            return;
+        }
+    }
+    for (entry in orders) {
+        io.println("{entry.key}: {entry.value}");
+    }
+}

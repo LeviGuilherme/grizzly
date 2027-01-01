@@ -6,19 +6,34 @@ name: Book
 # request it first translates the Portuguese text that is new or has
 # changed and commits the updated catalogs (docs/po), with the book's
 # programs of every language (tests/book-<lang>), to the pull request branch.
-# A push to `main` or `dev` also publishes the book on GitHub Pages: `main`
-# (the released book) at the root of the site and `dev` (the book being
-# written) under `/dev/`.
+# The first page, the comparisons and the blog (site/) are built around the
+# book and the specification. A push to `main` or `dev` also publishes it all
+# on GitHub Pages: `main` (what was released) at the root of the site and
+# `dev` (what is being written) under `/dev/`.
 
 on:
   pull_request:
     paths:
       - "docs/**"
+      - "site/**"
+      - "bench/pairs.py"
+      - "bench/pairs/**"
+      - "bench/safety/**"
+      - "bench/results/v*-evaluation.json"
+      - "tests/etapa-8/pass/site-home.grz"
+      - "install.sh"
       - ".github/workflows/book.yml"
   push:
     branches: [dev, main]
     paths:
       - "docs/**"
+      - "site/**"
+      - "bench/pairs.py"
+      - "bench/pairs/**"
+      - "bench/safety/**"
+      - "bench/results/v*-evaluation.json"
+      - "tests/etapa-8/pass/site-home.grz"
+      - "install.sh"
       - ".github/workflows/book.yml"
   workflow_dispatch:
 
@@ -62,6 +77,9 @@ jobs:
         run: |
           python -m unittest docs/tools/test_book.py docs/tools/test_continuity.py docs/tools/test_transcripts.py docs/tools/test_page_links.py
           python docs/tools/continuity.py check
+
+      - name: Check the tools of the site
+        run: python -m unittest docs/tools/test_website.py
 
       - name: Cache mdbook tools
         id: tools
@@ -114,7 +132,7 @@ jobs:
           cargo build
           python docs/tools/transcripts.py
 
-      - name: Build every language
+      - name: Build the site, with the book in every language
         run: python docs/tools/book.py build
 
       - uses: actions/upload-artifact@v4
@@ -168,7 +186,7 @@ jobs:
           cargo install mdbook --version "$MDBOOK_VERSION" --locked
           cargo install mdbook-i18n-helpers --version "$I18N_HELPERS_VERSION" --locked
 
-      - name: Build both books
+      - name: Build both sites
         run: |
           (cd dev && python docs/tools/book.py build)
           mkdir -p site

@@ -1,0 +1,187 @@
+# The pieces of the page that puts Grizzly beside the other languages
+# (bench/pairs.py, docs/tools/site.py), in the order of the page.
+#
+# A piece is a folder of bench/pairs/, or of bench/safety/ when it is a program
+# of the safety set. `text` says what the piece is about, the same for every
+# language. `notes` adds what the reader of one language needs to know to judge
+# it fairly. `missing` gives the reason when a language cannot write the piece.
+# What each language does with the piece is never written here: it is measured,
+# and kept in outcomes.json.
+
+[[group]]
+title = "Everyday code"
+
+[[group.piece]]
+name = "count_names"
+title = "Count with a map"
+text = "How many times each name appears in a list."
+[group.piece.notes]
+grizzly = "The capacity, 8, is part of the type, so this map needs no allocator. `try` is there because it may be full."
+c = "The library of C has no map."
+
+[[group.piece]]
+name = "shapes"
+title = "One of several things"
+text = "A value that is a circle or a box, each with its own data, and the code that treats each case."
+
+[[group.piece]]
+name = "largest"
+title = "One function for many types"
+text = "The largest of a list of anything that has an order."
+
+[[group.piece]]
+name = "query"
+title = "Filter and take"
+text = "The first two orders of 80 or more, printed and added."
+
+[[group.piece]]
+name = "swap"
+title = "Change what was received"
+text = "A function that changes the variables of its caller. Look at the call: it may show the change or hide it."
+[group.piece.notes]
+cpp = "The call reads as one that changes nothing."
+
+[[group]]
+title = "Memory"
+
+[[group.piece]]
+name = "use_after_free"
+title = "Use after the end"
+text = "A value is used after its memory was given back."
+[group.piece.notes]
+go = "Memory is collected in Go, so the closest defect is a file written after it was closed. The write fails, and its error is ignored."
+
+[[group.piece]]
+name = "local_reference"
+title = "A reference to what is gone"
+text = "A function returns a reference to an array of its own, which ends with it."
+[group.piece.notes]
+go = "There is no defect in Go: the array moves to the heap and the garbage collector keeps it."
+
+[[group.piece]]
+name = "grow_while_reading"
+title = "A list that moves"
+text = "A reference to an element is used after the list grew, and may have moved."
+
+[[group.piece]]
+name = "uninitialized"
+title = "A value nobody wrote"
+text = "A variable is read on a path where nothing was stored in it."
+[group.piece.notes]
+go = "Go starts every variable at zero, so the value is known, and may be wrong."
+
+[[group.piece]]
+name = "index"
+title = "Past the end of an array"
+text = "A position that is read from outside, and is past the last element."
+[group.piece.notes]
+cpp = "`values.at(i)` checks the position. `values[i]`, the common form, does not."
+
+[[group.piece]]
+name = "closes_itself"
+title = "Release on every way out"
+text = "A resource is released when the function ends, also when it leaves early."
+[group.piece.notes]
+c = "Each way out releases it by hand."
+go = "It is released if `defer` was written."
+blood = "The type is `linear`: without the `defer` the program does not compile."
+
+[[group]]
+title = "Errors"
+
+[[group.piece]]
+name = "overflow"
+title = "A number past its limit"
+text = "A count of 8 bits goes past 255."
+[group.piece.notes]
+rust = "A build without `--release`, or with `overflow-checks` on, stops at the line."
+c = "Unsigned numbers wrap by the rules of C, so this is defined, and wrong."
+
+[[group.piece]]
+name = "div_zero"
+title = "Division by zero"
+text = "The divisor is read from outside, and is zero."
+
+[[group.piece]]
+name = "narrowing"
+title = "A number that does not fit"
+text = "A 32 bit number is stored in 8 bits."
+[group.piece.notes]
+c = "`-Wconversion` warns here, and is not in `-Wall` nor in `-Wextra`."
+
+[[group.piece]]
+name = "null"
+title = "A value that is not there"
+text = "A search finds nothing, and the result is used without a look."
+[group.piece.notes]
+rust = "`unwrap` is the written choice to stop when nothing was found. Without it the program does not compile."
+
+[[group.piece]]
+name = "ignored_error"
+title = "An error nobody looked at"
+text = "A function answers that it failed, and the program goes on."
+[group.piece.notes]
+cpp = "`[[nodiscard]]` on the function gives a warning, when somebody remembers to write it."
+go = "The compiler accepts it. Tools such as `errcheck` find it."
+
+[[group.piece]]
+name = "missing_case"
+title = "A case that was forgotten"
+text = "The program gains a third state, and one place still knows two."
+
+[[group.piece]]
+name = "error_passed_on"
+title = "Pass an error on"
+text = "A function calls two that may fail, stops at the first error and hands it to its caller."
+[group.piece.notes]
+cpp = "An exception, which the signatures do not show."
+
+[[group]]
+title = "Concurrency and hardware"
+
+[[group.piece]]
+name = "data_race"
+title = "Two tasks, one number"
+text = "Two tasks change the same number at the same time."
+[group.piece.notes]
+go = "`go run -race` reports it, in a run where it happens."
+c = "`-fsanitize=thread` reports it, in a run where it happens."
+
+[[group.piece]]
+name = "unlocked_data"
+title = "The lock that was not taken"
+text = "A number has a lock, and one line changes it without the lock."
+[group.piece.notes]
+go = "`go run -race` reports it, in a run where it happens."
+
+[[group.piece]]
+name = "lock_order"
+title = "Two locks in two orders"
+text = "One task takes the savings and then the checking, the other the opposite. Sooner or later each one waits for the other forever."
+[group.piece.notes]
+rust = "`thread::scope` and `Mutex` keep the data safe. The order of the locks is left to the programmer."
+
+[[group.piece]]
+name = "channel"
+title = "Hand values to another task"
+text = "One task makes numbers, and the other adds them until there are no more."
+[group.piece.notes]
+c = "C has no channel. A pipe of the system does this job for small values."
+cpp = "C++ has no channel in its library."
+
+[[group.piece]]
+name = "status_register"
+title = "Fields of bits"
+text = "Two counts that the hardware keeps in one 32 bit value."
+[group.piece.notes]
+grizzly = "The compiler refuses fields that overlap, and a value that does not fit in its bits."
+c = "C has fields of bits, and leaves their position to each compiler. Code for hardware uses masks."
+
+[[group.piece]]
+name = "call_c"
+title = "Call a function in C"
+text = "`abs`, of the library of C."
+[group.piece.notes]
+grizzly = "The header is read by the compiler: nothing is declared again."
+rust = "The declaration is written by hand, or by `bindgen`."
+blood = "The declaration is written by hand, and the package lists the symbol."

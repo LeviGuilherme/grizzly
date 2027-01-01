@@ -127,6 +127,8 @@ O **Capítulo 35** encerra o livro: diz quando escolher Grizzly e por onde segui
 
 Por fim, os apêndices trazem informação em formato de referência. O **Apêndice A** lista as palavras da linguagem e os tipos básicos, o **Apêndice B** os operadores e símbolos, o **Apêndice C** os códigos de erro e os traps, o **Apêndice D** os atributos e o **Apêndice E** a gramática. O **Apêndice F** é um guia para quem vem do C e quer trazer um projeto que já existe.
 
+Para quem vem de outra linguagem, o [Apêndice G](ap-g-outras-linguagens.md) tem uma parte para C++, outra para C#, para Java, para Go e para JavaScript. Ele diz o que muda e quais capítulos ler depressa.
+
 Depois dos apêndices, o [Glossário](glossario.md) reúne os termos do livro em ordem alfabética.
 
 Não existe jeito errado de ler este livro. Se quiser pular adiante, pule. Talvez você precise voltar a um capítulo anterior quando algo não fizer sentido, e tudo bem.

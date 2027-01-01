@@ -1,0 +1,12 @@
+// A function that returns a reference to its own array.
+import std.io;
+
+u32[] squares() {
+    u32[4] values = { 0, 1, 4, 9 };
+    return &values[0..4]; // defect
+}
+
+void main() {
+    u32[] found = squares();
+    io.println("{}", found[3]);
+}

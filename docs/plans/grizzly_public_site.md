@@ -3,10 +3,10 @@ plan_id: grizzly_public_site
 project: grizzly
 title: The public site
 version: v0.8.0
-status: active
+status: completed
 author: LeviGuilherme
 created_at: '2027-01-01T19:57:18'
-updated_at: '2027-01-01T19:57:18'
+updated_at: '2027-01-01T21:23:01'
 session_id: null
 tags: []
 supersedes: null
@@ -20,20 +20,53 @@ backlog_items:
 spec_dir: specs/043-public-site
 milestones:
 - name: The guide
-  done: false
+  done: true
+  done_at: '2027-01-01'
+  by: LeviGuilherme
 - name: The pieces
-  done: false
+  done: true
+  done_at: '2027-01-01'
+  by: LeviGuilherme
 - name: The site
-  done: false
+  done: true
+  done_at: '2027-01-01'
+  by: LeviGuilherme
 - name: The repository
-  done: false
+  done: true
+  done_at: '2027-01-01'
+  by: LeviGuilherme
 - name: Docs and close
-  done: false
+  done: true
+  done_at: '2027-01-01'
+  by: LeviGuilherme
 status_log:
 - at: '2027-01-01T19:57:18'
   by: LeviGuilherme
   status: active
   note: Plan created
+- at: '2027-01-01T21:22:58'
+  by: LeviGuilherme
+  note: Milestone 'The guide' completed
+- at: '2027-01-01T21:22:59'
+  by: LeviGuilherme
+  note: Milestone 'The pieces' completed
+- at: '2027-01-01T21:22:59'
+  by: LeviGuilherme
+  note: Milestone 'The site' completed
+- at: '2027-01-01T21:23:00'
+  by: LeviGuilherme
+  note: Milestone 'The repository' completed
+- at: '2027-01-01T21:23:00'
+  by: LeviGuilherme
+  note: Milestone 'Docs and close' completed
+- at: '2027-01-01T21:23:00'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
+- at: '2027-01-01T21:23:01'
+  by: LeviGuilherme
+  status: completed
+  note: Status completed -> completed
 ---
 
 The complete detail lives in `specs/043-public-site/`: the rules in `spec.md`, the technical plan in `plan.md` and the work in `tasks.md`.

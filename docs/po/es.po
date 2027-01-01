@@ -24,7 +24,7 @@ msgstr "Introducción"
 msgid "Em C"
 msgstr "Cª"
 
-#: src/ch04-conceitos-comuns.md src/ch30-baixo-nivel.md src/ap-f-vindo-do-c.md
+#: src/ch04-conceitos-comuns.md src/ch30-baixo-nivel.md src/ap-f-vindo-do-c.md src/ap-g-outras-linguagens.md
 msgid "Em Grizzly"
 msgstr "En Grizzly"
 
@@ -339,30 +339,6 @@ msgstr "Necesitas una terminal y un editor de texto. Cualquier editor servirá."
 #: src/ch01-hello-world.md
 msgid "No Linux e no macOS, abra o terminal e rode:"
 msgstr "En Linux y macOS, abra la terminal y ejecute:"
-
-#: src/ch01-hello-world.md
-msgid ""
-"```console\n"
-"$ curl -sSf https://raw.githubusercontent.com/LeviGuilherme/grizzly/main/install.sh | sh\n"
-"```"
-msgstr ""
-"```console\n"
-"$ curl -sSf https://raw.githubusercontent.com/LeviGuilherme/grizzly/main/install.sh | sh\n"
-"```"
-
-#: src/ch01-hello-world.md
-msgid "No Windows, abra o PowerShell e rode:"
-msgstr "En Windows, abra PowerShell y ejecute:"
-
-#: src/ch01-hello-world.md
-msgid ""
-"```console\n"
-"> irm https://raw.githubusercontent.com/LeviGuilherme/grizzly/main/install.ps1 | iex\n"
-"```"
-msgstr ""
-"```console\n"
-"> irm https://raw.githubusercontent.com/LeviGuilherme/grizzly/main/install.ps1 | iex\n"
-"```"
 
 #: src/ch01-hello-world.md
 msgid "Nos exemplos deste livro, o `$` e o `>` no começo da linha marcam o que você digita no terminal. Eles não fazem parte do comando. As linhas sem essa marca são o que o computador responde."
@@ -896,7 +872,7 @@ msgstr "A un paso de la regla"
 msgid "Crie o arquivo `hailstone.grz` na sua pasta de práticas e comece por um único passo da regra:"
 msgstr "Crea el archivo `hailstone.grz` en tu carpeta de prácticas y comienza con un solo paso de regla:"
 
-#: src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch10-enums.md src/ch16-colecoes.md src/ch22-closures-iteradores.md src/ch23-task-graph.md src/ch30-baixo-nivel.md
+#: src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch10-enums.md src/ch16-colecoes.md src/ch22-closures-iteradores.md src/ch23-task-graph.md src/ch30-baixo-nivel.md src/ap-g-outras-linguagens.md
 msgid "\"{}\""
 msgstr "\"{}\""
 
@@ -3796,7 +3772,7 @@ msgstr "¿Opcional, error o trap?"
 msgid "Pode não haver valor, e não há o que explicar"
 msgstr "Puede que no haya valor y no haya nada que explicar."
 
-#: src/ch12-erros.md src/ch16-colecoes.md src/ch28-desenho.md src/ap-a-palavras.md src/ap-b-operadores.md
+#: src/ch12-erros.md src/ch16-colecoes.md src/ch28-desenho.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-g-outras-linguagens.md
 msgid "`T?`"
 msgstr "`T?`"
 
@@ -3808,7 +3784,7 @@ msgstr "Eliminar de una cola vacía"
 msgid "Pode falhar, e o motivo importa"
 msgstr "Puede fallar y la razón es importante"
 
-#: src/ch12-erros.md src/ch28-desenho.md src/ap-a-palavras.md src/ap-b-operadores.md
+#: src/ch12-erros.md src/ch28-desenho.md src/ap-a-palavras.md src/ap-b-operadores.md src/ap-g-outras-linguagens.md
 msgid "`T!E`"
 msgstr "`T!E`"
 
@@ -4290,7 +4266,7 @@ msgstr "La biblioteca estándar es un paquete como los demás, llamado `std`, qu
 msgid "Módulo"
 msgstr "Módulo"
 
-#: src/ch14-modulos.md
+#: src/ch14-modulos.md src/ap-g-outras-linguagens.md
 msgid "Assunto"
 msgstr "Sujeto"
 
@@ -6422,7 +6398,7 @@ msgstr "`List<u32> xs = list.new(arena);`"
 msgid "`List<T>`"
 msgstr "`List<T>`"
 
-#: src/ch16-colecoes.md
+#: src/ch16-colecoes.md src/ap-g-outras-linguagens.md
 msgid "`Map<K, V>`"
 msgstr "`Map<K, V>`"
 
@@ -7350,7 +7326,7 @@ msgstr "La captura es un préstamo, igual que en el Capítulo 6. closure no copi
 msgid "Quando a closure só lê a variável, o empréstimo é para leitura. Quando altera, é para escrita:"
 msgstr "Cuando closure solo lee la variable, el préstamo es para lectura. Cuando lo cambias, es para escribir:"
 
-#: src/ch22-closures-iteradores.md
+#: src/ch22-closures-iteradores.md src/ap-g-outras-linguagens.md
 msgid "\"{sum}\""
 msgstr "\"{sum}\""
 
@@ -8398,7 +8374,7 @@ msgstr "El `join` no se puede olvidar"
 msgid "Apague a linha do `join` e rode:"
 msgstr "Elimina la línea `join` y ejecuta:"
 
-#: src/ch25-sensor-pipeline.md src/ch26-concorrencia.md
+#: src/ch25-sensor-pipeline.md src/ch26-concorrencia.md src/ap-g-outras-linguagens.md
 msgid "\"{total}\""
 msgstr "\"{total}\""
 
@@ -8806,7 +8782,7 @@ msgstr "`rx.try_receive()`"
 msgid "A capacidade fixa é uma escolha. Um canal sem limite esconde o problema de um produtor mais rápido que o consumidor até a memória acabar. Com limite, o produtor espera, e o programa encontra o seu ritmo."
 msgstr "La capacidad fija es una opción. Un canal ilimitado oculta el problema de un productor más rápido que el consumidor hasta que se agota la memoria. Con límites, el productor espera y el programa encuentra su ritmo."
 
-#: src/ch26-concorrencia.md src/ap-a-palavras.md
+#: src/ch26-concorrencia.md src/ap-a-palavras.md src/ap-g-outras-linguagens.md
 msgid "`select`"
 msgstr "`select`"
 
@@ -9002,7 +8978,7 @@ msgstr "Lo que sucede"
 msgid "Corrida de dados"
 msgstr "Carrera de dados"
 
-#: src/ch26-concorrencia.md
+#: src/ch26-concorrencia.md src/ap-g-outras-linguagens.md
 msgid "Não compila"
 msgstr "No compila"
 
@@ -9070,7 +9046,7 @@ msgstr "Comparando"
 msgid "C"
 msgstr "W."
 
-#: src/ch26-concorrencia.md src/ch35-encerramento.md
+#: src/ch26-concorrencia.md src/ch35-encerramento.md src/ap-g-outras-linguagens.md
 msgid "Go"
 msgstr "Ir"
 
@@ -10506,7 +10482,7 @@ msgstr "`c.int`, `c.long`, `usize`"
 msgid "`Ptr<T>?`"
 msgstr "`Ptr<T>?`"
 
-#: src/ch30-baixo-nivel.md src/ap-a-palavras.md
+#: src/ch30-baixo-nivel.md src/ap-a-palavras.md src/ap-g-outras-linguagens.md
 msgid "`struct`"
 msgstr "`struct`"
 
@@ -12728,7 +12704,7 @@ msgstr "`import`, `as`"
 msgid "Trazer um módulo, com outro nome se preciso"
 msgstr "Traer un módulo, con otro nombre si es necesario"
 
-#: src/ap-a-palavras.md src/ap-f-vindo-do-c.md
+#: src/ap-a-palavras.md src/ap-f-vindo-do-c.md src/ap-g-outras-linguagens.md
 msgid "`pub`"
 msgstr "`pub`"
 
@@ -15496,7 +15472,7 @@ msgstr "`build.test`"
 msgid "Roda as funções `@bench` do pacote, compiladas como em `--release`. Um texto depois do pacote escolhe as medições cujo nome o contém. `--save` guarda os resultados em `build/`, e as execuções seguintes mostram a diferença para eles."
 msgstr "Ejecuta las funciones `@bench` del paquete, compiladas como en `--release`. Un texto después del paquete elige las medidas cuyo nombre lo contiene. `--save` almacena los resultados en `build/` y las ejecuciones posteriores muestran la diferencia para ellos."
 
-#: src/ap-d-atributos.md
+#: src/ap-d-atributos.md src/ap-g-outras-linguagens.md
 msgid "`@test`"
 msgstr "`@test`"
 
@@ -15904,7 +15880,7 @@ msgstr "No reescribas todo. Grizzly genera C y habla con C en ambas direcciones,
 msgid "Passo"
 msgstr "Paso"
 
-#: src/ap-f-vindo-do-c.md
+#: src/ap-f-vindo-do-c.md src/ap-g-outras-linguagens.md
 msgid "Onde está explicado"
 msgstr "Donde se explica"
 
@@ -18922,7 +18898,7 @@ msgstr "\"write: {calls}\""
 msgid "\"measure: {left}\""
 msgstr "\"measure: {left}\""
 
-#: src/ch16-colecoes.md
+#: src/ch16-colecoes.md src/ap-g-outras-linguagens.md
 msgid "\"{entry.key}: {entry.value}\""
 msgstr "\"{entry.key}: {entry.value}\""
 
@@ -20630,7 +20606,7 @@ msgstr "Comparar textos"
 msgid "`==` e `!=` comparam dois textos pelos bytes, e aceitam qualquer par: dois `str`, dois `Text` de capacidades diferentes, ou um de cada. `<`, `<=`, `>` e `>=` aceitam os mesmos pares e dão a ordem:"
 msgstr "`==` y `!=` comparan dos textos por sus bytes, y aceptan cualquier par: dos `str`, dos `Text` de capacidades distintas, o uno de cada. `<`, `<=`, `>` y `>=` aceptan los mismos pares y dan el orden:"
 
-#: src/ch16-colecoes.md
+#: src/ch16-colecoes.md src/ap-g-outras-linguagens.md
 msgid "\"Ana\""
 msgstr "\"Ana\""
 
@@ -22422,10 +22398,6 @@ msgstr "34. El comando `grizzly`"
 msgid "35. Por onde seguir"
 msgstr "35. Por dónde seguir"
 
-#: src/SUMMARY.md
-msgid "Apêndice A: palavras e tipos Apêndice B: operadores e símbolos Apêndice C: erros e traps Apêndice D: atributos Apêndice E: a gramática Apêndice F: vindo do C Glossário"
-msgstr "Apéndice A: palabras y tipos Apéndice B: operadores y símbolos Apéndice C: errores y traps Apéndice D: atributos Apéndice E: la gramática Apéndice F: viniendo de C Glosario"
-
 #: src/introducao.md
 msgid "Do [Capítulo 5](ch05-palavras.md) em diante, esses programas formam um sistema só. A página [O projeto do livro](projeto.md) mostra esse sistema pronto, as peças dele e o que cada prática acrescenta."
 msgstr "A partir del [Capítulo 5](ch05-palavras.md), estos programas forman un solo sistema. La página [El proyecto del libro](projeto.md) muestra ese sistema terminado, sus piezas y lo que añade cada práctica."
@@ -22886,7 +22858,7 @@ msgstr "**función**"
 msgid "Um trecho de programa com nome, que recebe valores e pode devolver um."
 msgstr "Un fragmento de programa con nombre, que recibe valores y puede devolver uno."
 
-#: src/parte-1.md src/glossario.md
+#: src/parte-1.md src/ap-g-outras-linguagens.md src/glossario.md
 msgid "[Capítulo 4](ch04-conceitos-comuns.md)"
 msgstr "[Capítulo 4](ch04-conceitos-comuns.md)"
 
@@ -23102,7 +23074,7 @@ msgstr "**propietario**"
 msgid "A variável que guarda um valor. Todo valor tem um único dono, e deixa de existir quando o dono chega ao fim do escopo."
 msgstr "La variable que guarda un valor. Todo valor tiene un único propietario, y deja de existir cuando el propietario llega al final de su alcance."
 
-#: src/parte-2.md src/glossario.md
+#: src/parte-2.md src/ap-g-outras-linguagens.md src/glossario.md
 msgid "[Capítulo 6](ch06-dono-unico.md)"
 msgstr "[Capítulo 6](ch06-dono-unico.md)"
 
@@ -23198,7 +23170,7 @@ msgstr "**campo**"
 msgid "Cada parte de uma struct, com o seu tipo e o seu nome."
 msgstr "Cada parte de una struct, con su tipo y su nombre."
 
-#: src/parte-2.md
+#: src/parte-2.md src/ap-g-outras-linguagens.md
 msgid "[Capítulo 8](ch08-structs.md)"
 msgstr "[Capítulo 8](ch08-structs.md)"
 
@@ -23230,7 +23202,7 @@ msgstr "**variante**"
 msgid "Cada uma das possibilidades de um `enum`. Uma variante pode carregar dados, que só existem quando o valor é aquela variante."
 msgstr "Cada una de las posibilidades de un `enum`. Una variante puede llevar datos, que solo existen cuando el valor es esa variante."
 
-#: src/parte-2.md
+#: src/parte-2.md src/ap-g-outras-linguagens.md
 msgid "[Capítulo 10](ch10-enums.md)"
 msgstr "[Capítulo 10](ch10-enums.md)"
 
@@ -23258,7 +23230,7 @@ msgstr "**fallo esperado**"
 msgid "Uma falha causada pelo mundo de fora, como um texto digitado errado. O programa a recebe como um erro, e a trata."
 msgstr "Un fallo causado por el mundo de fuera, como un texto mal escrito. El programa lo recibe como un error, y lo trata."
 
-#: src/parte-2.md
+#: src/parte-2.md src/ap-g-outras-linguagens.md
 msgid "[Capítulo 12](ch12-erros.md)"
 msgstr "[Capítulo 12](ch12-erros.md)"
 
@@ -23402,7 +23374,7 @@ msgstr "**privado**"
 msgid "O que só o próprio módulo enxerga. Tudo o que um módulo declara é privado, a menos que seja marcado com `pub`."
 msgstr "Lo que solo ve el propio módulo. Todo lo que declara un módulo es privado, a menos que esté marcado con `pub`."
 
-#: src/parte-3.md src/glossario.md
+#: src/parte-3.md src/ap-g-outras-linguagens.md src/glossario.md
 msgid "[Capítulo 14](ch14-modulos.md)"
 msgstr "[Capítulo 14](ch14-modulos.md)"
 
@@ -23462,7 +23434,7 @@ msgstr "**colección**"
 msgid "Um tipo que guarda uma quantidade variável de valores. As mais usadas são `List`, `Text` e `Map`."
 msgstr "Un tipo que guarda una cantidad variable de valores. Las más usadas son `List`, `Text` y `Map`."
 
-#: src/parte-3.md
+#: src/parte-3.md src/ap-g-outras-linguagens.md
 msgid "[Capítulo 16](ch16-colecoes.md)"
 msgstr "[Capítulo 16](ch16-colecoes.md)"
 
@@ -23498,7 +23470,7 @@ msgstr "**genérico**"
 msgid "Uma struct ou uma função escrita uma vez para muitos tipos, com parâmetros entre `<` e `>`. Ela funciona como um molde: o compilador gera uma versão para cada uso."
 msgstr "Una struct o una función escrita una vez para muchos tipos, con parámetros entre `<` y `>`. Funciona como un molde: el compilador genera una versión para cada uso."
 
-#: src/parte-3.md
+#: src/parte-3.md src/ap-g-outras-linguagens.md
 msgid "[Capítulo 18](ch18-generics.md)"
 msgstr "[Capítulo 18](ch18-generics.md)"
 
@@ -23538,7 +23510,7 @@ msgstr "**prueba**"
 msgid "Uma função marcada com `@test`, que usa o código e afirma com `assert` o que deve ser verdade."
 msgstr "Una función marcada con `@test`, que usa el código y afirma con `assert` lo que debe ser verdad."
 
-#: src/parte-3.md
+#: src/parte-3.md src/ap-g-outras-linguagens.md
 msgid "[Capítulo 20](ch20-testes.md)"
 msgstr "[Capítulo 20](ch20-testes.md)"
 
@@ -23562,7 +23534,7 @@ msgstr "**iterador**"
 msgid "Um valor que entrega outros valores, um de cada vez. O `for` sabe percorrê-lo."
 msgstr "Un valor que entrega otros valores, uno a la vez. El `for` sabe recorrerlo."
 
-#: src/parte-3.md
+#: src/parte-3.md src/ap-g-outras-linguagens.md
 msgid "[Capítulo 22](ch22-closures-iteradores.md)"
 msgstr "[Capítulo 22](ch22-closures-iteradores.md)"
 
@@ -23590,7 +23562,7 @@ msgstr "**pool**"
 msgid "Um conjunto de valores do mesmo tipo, em que cada valor tem um lugar que não muda."
 msgstr "Un conjunto de valores del mismo tipo, donde cada valor tiene un lugar que no cambia."
 
-#: src/parte-3.md
+#: src/parte-3.md src/ap-g-outras-linguagens.md
 msgid "[Capítulo 24](ch24-pools.md)"
 msgstr "[Capítulo 24](ch24-pools.md)"
 
@@ -23666,7 +23638,7 @@ msgstr "**tarea**"
 msgid "Um trecho do programa que roda ao mesmo tempo que os outros: uma função com a sua própria pilha."
 msgstr "Una parte del programa que se ejecuta al mismo tiempo que las demás: una función con su propia pila."
 
-#: src/parte-4.md src/glossario.md
+#: src/parte-4.md src/ap-g-outras-linguagens.md src/glossario.md
 msgid "[Capítulo 26](ch26-concorrencia.md)"
 msgstr "[Capítulo 26](ch26-concorrencia.md)"
 
@@ -27339,3 +27311,945 @@ msgstr "Un elemento privado de otro módulo, o un tipo privado en lo que es púb
 #: src/ap-e-gramatica.md
 msgid "As regras do significado estão escritas uma a uma na [especificação da linguagem](../spec/index.html), em inglês, cada uma com o capítulo de onde vem e os testes que a provam. Onde ela e este livro discordarem, vale o livro."
 msgstr "Las reglas del significado están escritas una a una en la [especificación del lenguaje](../spec/index.html), en inglés, cada una con el capítulo del que viene y las pruebas que la demuestran. Donde ella y este libro no coincidan, vale el libro."
+
+#: src/SUMMARY.md
+msgid "Apêndice A: palavras e tipos Apêndice B: operadores e símbolos Apêndice C: erros e traps Apêndice D: atributos Apêndice E: a gramática Apêndice F: vindo do C Apêndice G: vindo de outras linguagens Glossário"
+msgstr "Apéndice A: palabras y tipos Apéndice B: operadores y símbolos Apéndice C: errores y traps Apéndice D: atributos Apéndice E: la gramática Apéndice F: viniendo de C Apéndice G: viniendo de otros lenguajes Glosario"
+
+#: src/introducao.md
+msgid "Para quem vem de outra linguagem, o [Apêndice G](ap-g-outras-linguagens.md) tem uma parte para C++, outra para C#, para Java, para Go e para JavaScript. Ele diz o que muda e quais capítulos ler depressa."
+msgstr "Para quien viene de otro lenguaje, el [Apéndice G](ap-g-outras-linguagens.md) tiene una parte para C++, otra para C#, para Java, para Go y para JavaScript. Dice qué cambia y qué capítulos leer deprisa."
+
+#: src/parte-1.md
+msgid "Se você vem do C++, do C#, do Java, do Go ou do JavaScript, comece pela parte da sua linguagem no [Apêndice G: vindo de outras linguagens](ap-g-outras-linguagens.md)."
+msgstr "Si vienes de C++, C#, Java, Go o JavaScript, empieza por la parte de tu lenguaje en el [Apéndice G: viniendo de otros lenguajes](ap-g-outras-linguagens.md)."
+
+#: src/ap-g-outras-linguagens.md
+msgid "Apêndice G: vindo de outras linguagens"
+msgstr "Apéndice G: viniendo de otros lenguajes"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Este apêndice é para quem programa em C++, C#, Java, Go ou JavaScript. Cada parte fala de uma linguagem, e diz o que se escreve de outro jeito, o que não existe e o que fica no lugar, e por onde ler o livro. Leia a seção seguinte e depois só a parte da sua linguagem. Para quem vem do C, há o [Apêndice F](ap-f-vindo-do-c.md), que também mostra como levar um projeto para Grizzly."
+msgstr "Este apéndice es para quien programa en C++, C#, Java, Go o JavaScript. Cada parte habla de un lenguaje, y dice qué se escribe de otra manera, qué no existe y qué ocupa su lugar, y por dónde leer el libro. Lee la sección siguiente y después solo la parte de tu lenguaje. Para quien viene de C está el [Apéndice F](ap-f-vindo-do-c.md), que también muestra cómo llevar un proyecto a Grizzly."
+
+#: src/ap-g-outras-linguagens.md
+msgid "O que muda para todos"
+msgstr "Lo que cambia para todos"
+
+#: src/ap-g-outras-linguagens.md
+msgid "O `if`, o `while`, o `return`, os operadores, as chaves e as chamadas de função são os que você conhece. Seis coisas são diferentes em relação às cinco linguagens:"
+msgstr "El `if`, el `while`, el `return`, los operadores, las llaves y las llamadas a funciones son los que conoces. Seis cosas son distintas respecto a los cinco lenguajes:"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Um número inteiro que passa do limite"
+msgstr "Un entero que pasa de su límite"
+
+#: src/ap-g-outras-linguagens.md
+msgid "O programa para com um _trap_, a parada que mostra o arquivo e a linha. `wrap(...)` pede que o número dê a volta"
+msgstr "El programa se detiene con un _trap_, la parada que muestra el archivo y la línea. `wrap(...)` pide que el número dé la vuelta"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Um tipo inteiro que não guarda todos os valores do outro"
+msgstr "Un tipo entero que no guarda todos los valores del otro"
+
+#: src/ap-g-outras-linguagens.md
+msgid "A conversão é escrita: `u8(total)`"
+msgstr "La conversión se escribe: `u8(total)`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Um valor que pode faltar"
+msgstr "Un valor que puede faltar"
+
+#: src/ap-g-outras-linguagens.md
+msgid "O tipo diz: `T?`. Sem conferir, o valor não pode ser usado"
+msgstr "El tipo lo dice: `T?`. Sin comprobarlo, el valor no se puede usar"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Uma função que pode falhar"
+msgstr "Una función que puede fallar"
+
+#: src/ap-g-outras-linguagens.md
+msgid "O tipo do resultado diz: `T!E`. Quem chama escreve o que fazer, e `try` passa o erro adiante"
+msgstr "El tipo del resultado lo dice: `T!E`. Quien llama escribe qué hacer, y `try` pasa el error adelante"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Uma função que altera o que recebe"
+msgstr "Una función que cambia lo que recibe"
+
+#: src/ap-g-outras-linguagens.md
+msgid "A chamada mostra: `sort(&items)`. Sem o `&`, a função só lê"
+msgstr "La llamada lo muestra: `sort(&items)`. Sin el `&`, la función solo lee"
+
+#: src/ap-g-outras-linguagens.md
+msgid "A memória"
+msgstr "La memoria"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Cada valor tem um dono, e acaba quando o dono acaba. O compilador recusa o uso de um valor que acabou"
+msgstr "Cada valor tiene un dueño, y acaba cuando acaba el dueño. El compilador rechaza el uso de un valor que ya acabó"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Quem vem de uma linguagem com coletor de lixo vai sentir mais a última linha. O [Capítulo 6](ch06-dono-unico.md) é o que mais vale a pena ler devagar, seja qual for a sua linguagem."
+msgstr "Quien viene de un lenguaje con recolector de basura notará más la última línea. El [Capítulo 6](ch06-dono-unico.md) es el que más vale la pena leer despacio, sea cual sea tu lenguaje."
+
+#: src/ap-g-outras-linguagens.md
+msgid "C++"
+msgstr "C++"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Você já pensa em donos, em destrutores e em referências. A diferença é que aqui o compilador confere o que em C++ é um costume da equipe."
+msgstr "Ya piensas en dueños, en destructores y en referencias. La diferencia es que aquí el compilador comprueba lo que en C++ es una costumbre del equipo."
+
+#: src/ap-g-outras-linguagens.md
+msgid "Em C++"
+msgstr "En C++"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`const T&` e `T&` como parâmetro"
+msgstr "`const T&` y `T&` como parámetro"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`const ref T` e `ref T`, com `&` na chamada para alterar"
+msgstr "`const ref T` y `ref T`, con `&` en la llamada para cambiar"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`std::move(x)`"
+msgstr "`std::move(x)`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Nada: um recurso passado por valor é movido, e usar `x` depois não compila"
+msgstr "Nada: un recurso pasado por valor se mueve, y usar `x` después no compila"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`~Connection()`"
+msgstr "`~Connection()`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "A interface `Drop`"
+msgstr "La interfaz `Drop`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`std::span<T>`, `std::string_view`"
+msgstr "`std::span<T>`, `std::string_view`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`T[]` e `str`, que não podem viver mais do que os dados"
+msgstr "`T[]` y `str`, que no pueden vivir más que los datos"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`std::vector<T>`, `std::string`, `std::unordered_map<K, V>`"
+msgstr "`std::vector<T>`, `std::string`, `std::unordered_map<K, V>`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`List<T>`, `Text` e `Map<K, V>`, com um alocador ou com a capacidade no tipo"
+msgstr "`List<T>`, `Text` y `Map<K, V>`, con un asignador o con la capacidad en el tipo"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`std::optional<T>`, `std::expected<T, E>`"
+msgstr "`std::optional<T>`, `std::expected<T, E>`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`T?` e `T!E`"
+msgstr "`T?` y `T!E`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "[Capítulo 10](ch10-enums.md) e [Capítulo 12](ch12-erros.md)"
+msgstr "[Capítulo 10](ch10-enums.md) y [Capítulo 12](ch12-erros.md)"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`std::variant` e `std::visit`"
+msgstr "`std::variant` y `std::visit`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Um `enum` com dados e um `switch`, que não deixa esquecer um caso"
+msgstr "Un `enum` con datos y un `switch`, que no deja olvidar un caso"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`template <typename T>` com `requires`"
+msgstr "`template <typename T>` con `requires`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`<T: Interface>`. O molde é conferido uma vez, antes de ser usado"
+msgstr "`<T: Interface>`. La plantilla se comprueba una vez, antes de usarse"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`constexpr`"
+msgstr "`constexpr`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Toda função que pode rodar na compilação"
+msgstr "Toda función que puede ejecutarse en la compilación"
+
+#: src/ap-g-outras-linguagens.md
+msgid "[Capítulo 32](ch32-compilacao.md)"
+msgstr "[Capítulo 32](ch32-compilacao.md)"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`virtual`"
+msgstr "`virtual`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Uma interface e `ref dyn I`"
+msgstr "Una interfaz y `ref dyn I`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`std::thread`, `std::mutex`"
+msgstr "`std::thread`, `std::mutex`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Um grupo de tarefas, e `Mutex<T>` com os dados dentro"
+msgstr "Un grupo de tareas, y `Mutex<T>` con los datos dentro"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`#include` e `namespace`"
+msgstr "`#include` y `namespace`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`import`, e cada arquivo é um módulo"
+msgstr "`import`, y cada archivo es un módulo"
+
+#: src/ap-g-outras-linguagens.md
+msgid "O que não existe:"
+msgstr "Lo que no existe:"
+
+#: src/ap-g-outras-linguagens.md
+msgid "O que fica no lugar"
+msgstr "Lo que ocupa su lugar"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Herança"
+msgstr "Herencia"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Um campo com o outro valor, e interfaces"
+msgstr "Un campo con el otro valor, e interfaces"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Exceções"
+msgstr "Excepciones"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Construtores e sobrecarga de nomes"
+msgstr "Constructores, y funciones con el mismo nombre"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Funções com nomes diferentes, como `Queue.with_room(8)`"
+msgstr "Funciones con nombres distintos, como `Queue.with_room(8)`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`std::shared_ptr` e ciclos de ponteiros"
+msgstr "`std::shared_ptr` y ciclos de punteros"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Um pool, com handles no lugar dos ponteiros: [Capítulo 24](ch24-pools.md)"
+msgstr "Un pool, con handles en lugar de los punteros: [Capítulo 24](ch24-pools.md)"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Conversões implícitas definidas por um tipo"
+msgstr "Conversiones implícitas definidas por un tipo"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Uma função com nome"
+msgstr "Una función con nombre"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Comportamento indefinido fora de `unsafe`"
+msgstr "Comportamiento indefinido fuera de `unsafe`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Um erro do compilador ou um trap"
+msgstr "Un error del compilador o un trap"
+
+#: src/ap-g-outras-linguagens.md
+msgid "O destrutor roda nos mesmos lugares em que rodaria em C++. Aqui `second` foi movida para a função, e por isso acaba antes de `first`:"
+msgstr "El destructor se ejecuta en los mismos lugares que en C++. Aquí `second` se movió a la función, y por eso acaba antes que `first`:"
+
+#: src/ap-g-outras-linguagens.md
+msgid "\"fecha {connection.id}\""
+msgstr "\"cierra {connection.id}\""
+
+#: src/ap-g-outras-linguagens.md
+msgid "\"usa {connection.id}\""
+msgstr "\"usa {connection.id}\""
+
+#: src/ap-g-outras-linguagens.md
+msgid "\"fim da main\""
+msgstr "\"fin de main\""
+
+#: src/ap-g-outras-linguagens.md
+msgid "Se a `main` usasse `second` depois da chamada, o programa não compilaria. Em C++ ele compilaria, e leria um objeto de onde o valor já saiu."
+msgstr "Si la `main` usara `second` después de la llamada, el programa no compilaría. En C++ compilaría, y leería un objeto del que el valor ya salió."
+
+#: src/ap-g-outras-linguagens.md
+msgid "**Por onde ler.** Passe depressa pelos capítulos da [Parte I](parte-1.md). Leia com calma o [Capítulo 6](ch06-dono-unico.md), pelas duas regras das referências, e o [Capítulo 24](ch24-pools.md), pelos pools."
+msgstr "**Por dónde leer.** Pasa deprisa por los capítulos de la [Parte I](parte-1.md). Lee con calma el [Capítulo 6](ch06-dono-unico.md), por las dos reglas de las referencias, y el [Capítulo 24](ch24-pools.md), por los pools."
+
+#: src/ap-g-outras-linguagens.md
+msgid "C\\#"
+msgstr "C\\#"
+
+#: src/ap-g-outras-linguagens.md
+msgid "As structs de C# são o ponto de partida: em Grizzly todo tipo é um valor, como elas, e não há `class`."
+msgstr "Las structs de C# son el punto de partida: en Grizzly todo tipo es un valor, como ellas, y no hay `class`."
+
+#: src/ap-g-outras-linguagens.md
+msgid "Em C#"
+msgstr "En C#"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`struct`, com métodos. O valor recebido é um parâmetro com nome"
+msgstr "`struct`, con métodos. El valor recibido es un parámetro con nombre"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`in T` e `ref T`"
+msgstr "`in T` y `ref T`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`const ref T` e `ref T`"
+msgstr "`const ref T` y `ref T`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`Span<T>`, `ReadOnlySpan<T>`"
+msgstr "`Span<T>`, `ReadOnlySpan<T>`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`T[]` e `const T[]`"
+msgstr "`T[]` y `const T[]`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`string`"
+msgstr "`string`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`str` para ler, e `Text` para guardar. Os dois são UTF-8"
+msgstr "`str` para leer, y `Text` para guardar. Los dos son UTF-8"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`List<T>`, `Dictionary<K, V>`"
+msgstr "`List<T>`, `Dictionary<K, V>`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`List<T>` e `Map<K, V>`, com um alocador"
+msgstr "`List<T>` y `Map<K, V>`, con un asignador"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`int?`, `string?`, `??`"
+msgstr "`int?`, `string?`, `??`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`T?` e `else`, para qualquer tipo: `items.pop() else 0`"
+msgstr "`T?` y `else`, para cualquier tipo: `items.pop() else 0`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`throw` e `catch`"
+msgstr "`throw` y `catch`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`return` de um erro, e `try` com `else`"
+msgstr "`return` de un error, y `try` con `else`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`using var file = ...`"
+msgstr "`using var file = ...`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Nada: o arquivo fecha quando o dono acaba"
+msgstr "Nada: el archivo se cierra cuando acaba el dueño"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`switch` com padrões"
+msgstr "`switch` con patrones"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`switch`, que não deixa esquecer um caso"
+msgstr "`switch`, que no deja olvidar un caso"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`Where`, `Select`, `Take`"
+msgstr "`Where`, `Select`, `Take`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`filter`, `map` e `limit`"
+msgstr "`filter`, `map` y `limit`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`interface`, `where T : I`"
+msgstr "`interface`, `where T : I`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`interface`, `<T: I>`"
+msgstr "`interface`, `<T: I>`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`$\"{name}: {total}\"`"
+msgstr "`$\"{name}: {total}\"`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`\"{name}: {total}\"`, dentro de `io.println` ou `text.format`"
+msgstr "`\"{name}: {total}\"`, dentro de `io.println` o `text.format`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`lock (obj)`"
+msgstr "`lock (obj)`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`Mutex<T>`, com os dados dentro"
+msgstr "`Mutex<T>`, con los datos dentro"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Coletor de lixo"
+msgstr "Recolector de basura"
+
+#: src/ap-g-outras-linguagens.md
+msgid "O dono de cada valor"
+msgstr "El dueño de cada valor"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`class` e herança"
+msgstr "`class` y la herencia"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Structs e interfaces"
+msgstr "Structs e interfaces"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`async` e `await`"
+msgstr "`async` y `await`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Tarefas: o código que espera se escreve como o outro"
+msgstr "Tareas: el código que espera se escribe como el resto"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Propriedades"
+msgstr "Propiedades"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Um campo `pub`, ou um método"
+msgstr "Un campo `pub`, o un método"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Reflexão"
+msgstr "Reflexión"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Os campos de um tipo, percorridos na compilação: [Capítulo 32](ch32-compilacao.md)"
+msgstr "Los campos de un tipo, recorridos en la compilación: [Capítulo 32](ch32-compilacao.md)"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`null`"
+msgstr "`null`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Uma consulta se escreve na mesma ordem. Nada é calculado antes de o `for` pedir, e nenhuma memória é reservada:"
+msgstr "Una consulta se escribe en el mismo orden. Nada se calcula antes de que el `for` lo pida, y no se reserva memoria:"
+
+#: src/ap-g-outras-linguagens.md
+msgid "\"Rui\""
+msgstr "\"Rui\""
+
+#: src/ap-g-outras-linguagens.md
+msgid "\"Eva\""
+msgstr "\"Eva\""
+
+#: src/ap-g-outras-linguagens.md
+msgid "\"{order.client}: {order.total}\""
+msgstr "\"{order.client}: {order.total}\""
+
+#: src/ap-g-outras-linguagens.md
+msgid "**Por onde ler.** Passe depressa pelos capítulos da [Parte I](parte-1.md) e pelo [Capítulo 8](ch08-structs.md). Leia com calma o [Capítulo 6](ch06-dono-unico.md) e o [Capítulo 16](ch16-colecoes.md), porque a memória que o coletor escondia agora tem um lugar escrito."
+msgstr "**Por dónde leer.** Pasa deprisa por los capítulos de la [Parte I](parte-1.md) y por el [Capítulo 8](ch08-structs.md). Lee con calma el [Capítulo 6](ch06-dono-unico.md) y el [Capítulo 16](ch16-colecoes.md), porque la memoria que el recolector escondía ahora tiene un lugar escrito."
+
+#: src/ap-g-outras-linguagens.md
+msgid "Java"
+msgstr "Java"
+
+#: src/ap-g-outras-linguagens.md
+msgid "A sintaxe é parecida, e a maior diferença está no que uma variável guarda: em Java ela guarda uma referência para um objeto, e em Grizzly guarda o próprio valor."
+msgstr "La sintaxis es parecida, y la mayor diferencia está en lo que guarda una variable: en Java guarda una referencia a un objeto, y en Grizzly guarda el propio valor."
+
+#: src/ap-g-outras-linguagens.md
+msgid "Em Java"
+msgstr "En Java"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`b = a`, com objetos"
+msgstr "`b = a`, con objetos"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`b = a` copia o valor, ou o move se ele for um recurso"
+msgstr "`b = a` copia el valor, o lo mueve si es un recurso"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`record`"
+msgstr "`record`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`struct`, e o `==` compara os campos"
+msgstr "`struct`, y el `==` compara los campos"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`a.equals(b)`"
+msgstr "`a.equals(b)`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`a == b`, também para textos"
+msgstr "`a == b`, también para textos"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`String`, `StringBuilder`"
+msgstr "`String`, `StringBuilder`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`str` para ler, e `Text` para montar"
+msgstr "`str` para leer, y `Text` para armar"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`ArrayList<T>`, `HashMap<K, V>`"
+msgstr "`ArrayList<T>`, `HashMap<K, V>`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`List<T>` e `Map<K, V>`. Os elementos podem ser números, sem `Integer`"
+msgstr "`List<T>` y `Map<K, V>`. Los elementos pueden ser números, sin `Integer`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`Optional<T>` e `null`"
+msgstr "`Optional<T>` y `null`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`throws` e `catch`"
+msgstr "`throws` y `catch`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`T!E`, e `try` com `else`"
+msgstr "`T!E`, y `try` con `else`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`sealed interface` com `record`"
+msgstr "`sealed interface` con `record`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Um `enum` com dados"
+msgstr "Un `enum` con datos"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`interface` com `default`"
+msgstr "`interface` con `default`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`interface`, com funções que têm corpo"
+msgstr "`interface`, con funciones que tienen cuerpo"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`<T extends I>`"
+msgstr "`<T extends I>`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`<T: I>`, com uma versão do código para cada tipo"
+msgstr "`<T: I>`, con una versión del código para cada tipo"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`try (var in = ...)`"
+msgstr "`try (var in = ...)`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`stream().filter(...).map(...)`"
+msgstr "`stream().filter(...).map(...)`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`iter().filter(...).map(...)`"
+msgstr "`iter().filter(...).map(...)`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`synchronized`"
+msgstr "`synchronized`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`@Test`"
+msgstr "`@Test`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`class`, `extends` e métodos `static`"
+msgstr "`class`, `extends` y métodos `static`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Structs, interfaces e funções soltas"
+msgstr "Structs, interfaces y funciones sueltas"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Uma classe em cada arquivo"
+msgstr "Una clase en cada archivo"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Um módulo em cada arquivo, com quantos tipos precisar"
+msgstr "Un módulo en cada archivo, con todos los tipos que necesites"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`>>>`"
+msgstr "`>>>`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`>>` num tipo sem sinal, como `u32`"
+msgstr "`>>` en un tipo sin signo, como `u32`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Exceções que não aparecem na assinatura"
+msgstr "Excepciones que no aparecen en la firma"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Um erro na assinatura, ou um trap para um defeito do programa"
+msgstr "Un error en la firma, o un trap para un defecto del programa"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Um `enum` com dados faz o papel da interface `sealed` e dos seus `record`. Se um caso faltasse no `switch`, o programa não compilaria:"
+msgstr "Un `enum` con datos hace el papel de la interfaz `sealed` y de sus `record`. Si faltara un caso en el `switch`, el programa no compilaría:"
+
+#: src/ap-g-outras-linguagens.md
+msgid "**Por onde ler.** Passe depressa pelos capítulos da [Parte I](parte-1.md). Leia com calma o [Capítulo 4](ch04-conceitos-comuns.md), na parte dos tipos sem sinal, e o [Capítulo 6](ch06-dono-unico.md), que explica o que muda quando a variável é o próprio valor."
+msgstr "**Por dónde leer.** Pasa deprisa por los capítulos de la [Parte I](parte-1.md). Lee con calma el [Capítulo 4](ch04-conceitos-comuns.md), en la parte de los tipos sin signo, y el [Capítulo 6](ch06-dono-unico.md), que explica qué cambia cuando la variable es el propio valor."
+
+#: src/ap-g-outras-linguagens.md
+msgid "Go e Grizzly têm muito em comum: uma ferramenta só para tudo, um formato único de código, erros que são valores, e canais. O que muda é quem confere."
+msgstr "Go y Grizzly tienen mucho en común: una sola herramienta para todo, un formato único de código, errores que son valores, y canales. Lo que cambia es quién comprueba."
+
+#: src/ap-g-outras-linguagens.md
+msgid "Em Go"
+msgstr "En Go"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`x := 5`"
+msgstr "`x := 5`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`auto x = 5;`, ou o tipo escrito: `u32 x = 5;`"
+msgstr "`auto x = 5;`, o el tipo escrito: `u32 x = 5;`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`if err != nil { return err }`"
+msgstr "`if err != nil { return err }`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`try` antes da chamada"
+msgstr "`try` antes de la llamada"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`v, err := f()`"
+msgstr "`v, err := f()`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`T v = f() else ...`, ou `try` com `else`. Um erro que ninguém olha não compila"
+msgstr "`T v = f() else ...`, o `try` con `else`. Un error que nadie mira no compila"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`nil`"
+msgstr "`nil`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`none`, só num `T?`"
+msgstr "`none`, solo en un `T?`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`[]T`"
+msgstr "`[]T`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`T[]`, que olha para dados de outro dono. Para crescer, `List<T>`"
+msgstr "`T[]`, que mira datos de otro dueño. Para crecer, `List<T>`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`append(xs, v)`"
+msgstr "`append(xs, v)`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`try xs.push(v)`"
+msgstr "`try xs.push(v)`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`map[K]V`"
+msgstr "`map[K]V`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`Map<K, V>`, sempre percorrido na mesma ordem"
+msgstr "`Map<K, V>`, siempre recorrido en el mismo orden"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`func (q *Queue) Push(v T)`"
+msgstr "`func (q *Queue) Push(v T)`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Um método dentro da struct, com `ref Self queue`"
+msgstr "Un método dentro de la struct, con `ref Self queue`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Uma interface que o tipo cumpre sem dizer"
+msgstr "Una interfaz que el tipo cumple sin decirlo"
+
+#: src/ap-g-outras-linguagens.md
+msgid "O tipo diz quais interfaces cumpre: `struct Led : Show`"
+msgstr "El tipo dice qué interfaces cumple: `struct Led : Show`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`defer f.Close()`"
+msgstr "`defer f.Close()`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`defer`, que roda no fim do bloco, e não da função. Um arquivo fecha sozinho"
+msgstr "`defer`, que se ejecuta al final del bloque, y no de la función. Un archivo se cierra solo"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`go f()` e `sync.WaitGroup`"
+msgstr "`go f()` y `sync.WaitGroup`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`workers.spawn(...)` e `workers.join()`. Uma tarefa não vive mais do que o seu grupo"
+msgstr "`workers.spawn(...)` y `workers.join()`. Una tarea no vive más que su grupo"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`make(chan T, 4)`"
+msgstr "`make(chan T, 4)`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`Channel<T, 4>`, com uma ponta de envio e uma de recebimento"
+msgstr "`Channel<T, 4>`, con un extremo que envía y otro que recibe"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`go test -fuzz`"
+msgstr "`go test -fuzz`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`grizzly test --fuzz`"
+msgstr "`grizzly test --fuzz`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Um nome com maiúscula"
+msgstr "Un nombre con mayúscula"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`close(ch)`"
+msgstr "`close(ch)`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "O canal se encerra quando a última ponta de envio acaba"
+msgstr "El canal se cierra cuando acaba el último extremo que envía"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`panic` com `recover`"
+msgstr "`panic` con `recover`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Um grupo supervisionado, que sabe qual tarefa parou: [Capítulo 26](ch26-concorrencia.md)"
+msgstr "Un grupo supervisado, que sabe qué tarea se detuvo: [Capítulo 26](ch26-concorrencia.md)"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`any`"
+msgstr "`any`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Um molde, `<T>`, ou um `enum` com dados"
+msgstr "Una plantilla, `<T>`, o un `enum` con datos"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Um canal sem espaço, `make(chan T)`"
+msgstr "Un canal sin espacio, `make(chan T)`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Um canal de 1 lugar"
+msgstr "Un canal de 1 lugar"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Duas goroutines que alteram a mesma variável"
+msgstr "Dos goroutines que cambian la misma variable"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Quatro tarefas mandam um resultado cada uma. Os nomes entre colchetes vão para dentro da tarefa, e com a última ponta de envio o canal se encerra:"
+msgstr "Cuatro tareas envían un resultado cada una. Los nombres entre corchetes van dentro de la tarea, y con el último extremo que envía el canal se cierra:"
+
+#: src/ap-g-outras-linguagens.md
+msgid "**Por onde ler.** Passe depressa pelos capítulos da [Parte I](parte-1.md) e pelo [Capítulo 20](ch20-testes.md). Leia com calma o [Capítulo 6](ch06-dono-unico.md), pelas referências, e o [Capítulo 26](ch26-concorrencia.md), porque o compilador recusa a corrida de dados que `go run -race` só encontra quando ela acontece."
+msgstr "**Por dónde leer.** Pasa deprisa por los capítulos de la [Parte I](parte-1.md) y por el [Capítulo 20](ch20-testes.md). Lee con calma el [Capítulo 6](ch06-dono-unico.md), por las referencias, y el [Capítulo 26](ch26-concorrencia.md), porque el compilador rechaza la carrera de datos que `go run -race` solo encuentra cuando ocurre."
+
+#: src/ap-g-outras-linguagens.md
+msgid "JavaScript"
+msgstr "JavaScript"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Serve também para quem escreve TypeScript. A sintaxe das chaves é a mesma. O que é novo é que cada variável tem um tipo fixo, e que os números têm tamanho."
+msgstr "Sirve también para quien escribe TypeScript. La sintaxis de las llaves es la misma. Lo nuevo es que cada variable tiene un tipo fijo, y que los números tienen tamaño."
+
+#: src/ap-g-outras-linguagens.md
+msgid "Em JavaScript"
+msgstr "En JavaScript"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`let x = 5`"
+msgstr "`let x = 5`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`u32 x = 5;`, ou `auto x = 5;`"
+msgstr "`u32 x = 5;`, o `auto x = 5;`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`const MAX = 10`"
+msgstr "`const MAX = 10`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`const u32 MAX = 10;`"
+msgstr "`const u32 MAX = 10;`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`number`"
+msgstr "`number`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`f64` para números com vírgula. Para contar, um inteiro: `u32`, `i64`, `usize`"
+msgstr "`f64` para números con coma. Para contar, un entero: `u32`, `i64`, `usize`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`7 / 2` dá 3.5"
+msgstr "`7 / 2` da 3.5"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Entre dois inteiros a fração é descartada, e dá 3"
+msgstr "Entre dos enteros la fracción se descarta, y da 3"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`===`"
+msgstr "`===`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`==`, e os dois lados precisam ter o mesmo tipo"
+msgstr "`==`, y los dos lados tienen que tener el mismo tipo"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`if (name)`"
+msgstr "`if (name)`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`if (name.len() > 0)`. Uma condição é sempre um `bool`"
+msgstr "`if (name.len() > 0)`. Una condición es siempre un `bool`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`` `${name}: ${total}` ``"
+msgstr "`` `${name}: ${total}` ``"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`null`, `undefined` e `??`"
+msgstr "`null`, `undefined` y `??`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`T?`, `none` e `else`"
+msgstr "`T?`, `none` y `else`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`{ x: 1, y: 2 }`"
+msgstr "`{ x: 1, y: 2 }`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Uma `struct`, com os campos declarados: `{ .x = 1, .y = 2 }`"
+msgstr "Una `struct`, con los campos declarados: `{ .x = 1, .y = 2 }`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`[1, 2, 3]`"
+msgstr "`[1, 2, 3]`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`u32[3]`, de tamanho fixo, ou uma `List<u32>`"
+msgstr "`u32[3]`, de tamaño fijo, o una `List<u32>`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`new Map()`"
+msgstr "`new Map()`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`for (const x of xs)`"
+msgstr "`for (const x of xs)`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`for (x in xs)`"
+msgstr "`for (x in xs)`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`xs.filter(x => x > 1)`"
+msgstr "`xs.filter(x => x > 1)`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`xs.iter().filter(x => x > 1)`"
+msgstr "`xs.iter().filter(x => x > 1)`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`export` e `import`"
+msgstr "`export` y `import`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`pub` e `import`"
+msgstr "`pub` y `import`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`package.json` e `npm`"
+msgstr "`package.json` y `npm`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`grizzly.toml` e o próprio comando `grizzly`"
+msgstr "`grizzly.toml` y el propio comando `grizzly`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Um campo criado depois"
+msgstr "Un campo creado después"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Os campos da struct, ou um `Map`"
+msgstr "Los campos de la struct, o un `Map`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`async`, `await` e `Promise`"
+msgstr "`async`, `await` y `Promise`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Uma variável que muda de tipo"
+msgstr "Una variable que cambia de tipo"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`class` com `extends`"
+msgstr "`class` con `extends`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`\"a\" + \"b\"`"
+msgstr "`\"a\" + \"b\"`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "`text.append(\"b\")`, ou um texto com `{}`"
+msgstr "`text.append(\"b\")`, o un texto con `{}`"
+
+#: src/ap-g-outras-linguagens.md
+msgid "O ponto e vírgula opcional"
+msgstr "El punto y coma opcional"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Ele é obrigatório. `grizzly fix` põe o que falta"
+msgstr "Es obligatorio. `grizzly fix` pone los que faltan"
+
+#: src/ap-g-outras-linguagens.md
+msgid "Contar quantas vezes cada nome aparece usa as mesmas peças. O `else` de `get` é o `??`, e o `try` existe porque o mapa tem 8 lugares e pode encher:"
+msgstr "Contar cuántas veces aparece cada nombre usa las mismas piezas. El `else` de `get` es el `??`, y el `try` existe porque el mapa tiene 8 lugares y puede llenarse:"
+
+#: src/ap-g-outras-linguagens.md
+msgid "\"o mapa está cheio\""
+msgstr "\"el mapa está lleno\""
+
+#: src/ap-g-outras-linguagens.md
+msgid "**Por onde ler.** Leia a [Parte I](parte-1.md) inteira, porque os números com tamanho são a primeira novidade. Depois leia com calma o [Capítulo 6](ch06-dono-unico.md): uma variável que recebe outra guarda uma cópia, e não uma segunda referência para o mesmo objeto."
+msgstr "**Por dónde leer.** Lee entera la [Parte I](parte-1.md), porque los números con tamaño son la primera novedad. Después lee con calma el [Capítulo 6](ch06-dono-unico.md): una variable que recibe otra guarda una copia, y no una segunda referencia al mismo objeto."
+
+#: src/ch01-hello-world.md
+msgid ""
+"```console\n"
+"$ curl -fsSL https://grizzly-lang.org/install.sh | sh\n"
+"```"
+msgstr ""
+"```console\n"
+"$ curl -fsSL https://grizzly-lang.org/install.sh | sh\n"
+"```"
+
+#: src/ch01-hello-world.md
+msgid "No Windows, baixe o instalador na página [grizzly-lang.org](https://grizzly-lang.org/) e abra-o. Ele instala Grizzly só para o seu usuário, sem pedir a senha de administrador."
+msgstr "En Windows, descarga el instalador desde [grizzly-lang.org](https://grizzly-lang.org/) y ábrelo. Instala Grizzly solo para tu usuario, sin pedir la contraseña de administrador."

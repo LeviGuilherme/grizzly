@@ -1,0 +1,29 @@
+// Extracted from the en book, docs/src/ap-g-outras-linguagens.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// Ana: 120
+// Ana: 80
+// 200
+
+import std.io;
+
+struct Order {
+    str client;
+    u32 total;
+}
+
+void main() {
+    Order[4] orders = {
+        { .client = "Ana", .total = 120 },
+        { .client = "Rui", .total = 40 },
+        { .client = "Ana", .total = 80 },
+        { .client = "Eva", .total = 300 },
+    };
+
+    u32 sum = 0;
+    for (order in orders.iter().filter(o => o.total >= 80).limit(2)) {
+        io.println("{order.client}: {order.total}");
+        sum += order.total;
+    }
+    io.println("{sum}");
+}

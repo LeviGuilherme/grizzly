@@ -288,21 +288,27 @@ class BuildError(RuntimeError):
         self.output = output
 
 
-def build(program: Path, version: Version, tools: dict[str, list[str]], out: Path) -> None:
+def build(program: Path, version: Version, tools: dict[str, list[str]], out: Path, warn: bool = False,
+          cache: Path | None = None) -> str:
+    """Builds one version and gives back what its compiler printed. `warn` turns on the
+    warnings of C and C++ that their projects use; the other languages have theirs on.
+    `cache` is a folder that the builds of Go and Blood share; without it each build is
+    a first one, as the times of the suite need."""
     srcs = [str(p) for p in sources(program, version)]
     cwd = None
     exe = out / f"{program.name}-{version.lang}{'.exe' if os.name == 'nt' else ''}"
     env = dict(os.environ)
     foreign = program / FOREIGN
+    warnings = ["-Wall", "-Wextra"] if warn else []
     start = time.perf_counter()
     if version.lang.startswith("grizzly"):
         env["CC"] = tools["cc"][0]
         cmd = tools["grizzly"] + ["build", "--release", *srcs, "-o", str(exe)]
     elif version.lang == "c":
         part = foreign_object(program, tools, out)
-        cmd = tools["cc"] + ["-std=c11", "-O2", f"-I{foreign}", *srcs, *part, "-o", str(exe)]
+        cmd = tools["cc"] + ["-std=c11", "-O2", *warnings, f"-I{foreign}", *srcs, *part, "-o", str(exe)]
     elif version.lang == "cpp":
-        cmd = tools["cxx"] + ["-std=c++20", "-O2", f"-I{foreign}", *srcs, *foreign_object(program, tools, out),
+        cmd = tools["cxx"] + ["-std=c++20", "-O2", *warnings, f"-I{foreign}", *srcs, *foreign_object(program, tools, out),
                               "-o", str(exe)]
     elif version.lang.startswith("rust"):
         checks = "on" if version.lang == "rust-checked" else "off"
@@ -316,21 +322,22 @@ def build(program: Path, version: Version, tools: dict[str, list[str]], out: Pat
         # not Blood's own (x86-64-v3), and a cache of its own, as Go's.
         package = out / "blood-package"
         package.mkdir()
-        if foreign.is_dir():
+        if (program / "package.blood").exists():
             # What it may call in C is in a file of the program.
             shutil.copy(program / "package.blood", package)
-            shutil.copytree(foreign, package / FOREIGN)
+            if foreign.is_dir():
+                shutil.copytree(foreign, package / FOREIGN)
         else:
             (package / "package.blood").write_text(
                 f'Package {{\n    name: "{program.name}"\n    entry: "{program.name}.main"\n}}\n', encoding="utf-8")
         for src in srcs:
             shutil.copy(src, package)  # under its own name, which the diagnostics show
         env["BLOOD_CPU"] = "generic"
-        env["XDG_CACHE_HOME"] = str(out / "blood-cache")
+        env["XDG_CACHE_HOME"] = str((cache or out) / "blood-cache")
         cmd = tools["blood"] + ["build", f"{program.name}.main", "-o", str(exe)]
         cwd = package
     else:
-        env["GOCACHE"] = str(out / "gocache")  # a clean cache: the build time of a first build
+        env["GOCACHE"] = str((cache or out) / "gocache")  # a clean cache: the build time of a first build
         env["GO111MODULE"] = "off"
         cmd = tools["go"] + ["build", "-o", str(exe), *srcs]
         if foreign.is_dir():
@@ -348,6 +355,7 @@ def build(program: Path, version: Version, tools: dict[str, list[str]], out: Pat
         raise BuildError(f"{program.name} ({version.lang}) did not build:\n{output}", output)
     version.exe = exe
     version.builds.append(elapsed)
+    return result.stdout + result.stderr
 
 
 BUILDS = 3  # clean builds timed per version

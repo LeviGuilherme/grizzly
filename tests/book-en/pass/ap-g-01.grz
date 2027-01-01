@@ -1,0 +1,28 @@
+// Extracted from the en book, docs/src/ap-g-outras-linguagens.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// use 2
+// close 2
+// end of main
+// close 1
+
+import std.io;
+
+struct Connection : Drop {
+    u32 id;
+
+    void drop(ref Self connection) {
+        io.println("close {connection.id}");
+    }
+}
+
+void use_it(Connection connection) {
+    io.println("use {connection.id}");
+}
+
+void main() {
+    Connection first = { .id = 1 };
+    Connection second = { .id = 2 };
+    use_it(second);
+    io.println("end of main");
+}

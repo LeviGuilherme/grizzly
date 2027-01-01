@@ -10,6 +10,8 @@ O livro supõe que você já programou em alguma linguagem, qualquer uma. Nada d
 
 Se você vem do C, a sintaxe vai parecer conhecida desde a primeira página. O [Apêndice F: vindo do C](ap-f-vindo-do-c.md) lista o que muda, construção por construção.
 
+Se você vem do C++, do C#, do Java, do Go ou do JavaScript, comece pela parte da sua linguagem no [Apêndice G: vindo de outras linguagens](ap-g-outras-linguagens.md).
+
 ## O que vem nesta parte
 
 Os capítulos andam em pares. O capítulo de número ímpar é uma prática: você escreve um programa. O capítulo de número par é o conceito: ele explica o que apareceu no programa.

@@ -1,0 +1,21 @@
+// A value that is one of several things, each with its own data.
+import std.io;
+
+enum Shape {
+    Circle(f64 radius),
+    Box(f64 width, f64 height),
+}
+
+f64 area(Shape shape) {
+    switch (shape) {
+        case Shape.Circle(r): return 3.14 * r * r; // here
+        case Shape.Box(w, h): return w * h; // here
+    }
+}
+
+void main() {
+    Shape[2] shapes = { Shape.Circle(1.0), Shape.Box(2.5, 3.0) };
+    for (shape in shapes) {
+        io.println("{}", area(shape));
+    }
+}

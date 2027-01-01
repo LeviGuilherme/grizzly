@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 9e1567b5ab033f57b77b0570f2347be84f75358cb490b73d74f7032a94d816a9
-content-sha256: 278c352f211f6db00405a6b2cb6fc8305dc9c845445d89b7222e1bf5bd884aed
+sources-sha256: 5d728dcf24710454b0971c919fc7c144df7bc413ea676ec94f4769cc7ded24e9
+content-sha256: 4c753f4b6e7435f74afbec79faea9c81f81014c3c3cb0d3ab5349811e03b4436
 -->
 # grizzly Constitution
 
@@ -251,6 +251,8 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0079: A mention of a chapter becomes a link when the book is built (`docs/adr/0079-a-mention-of-a-chapter-becomes-a-link-when-the-book-is-built.md`)
 - ADR-0080: A restriction is held by the place that still has a check in the C (`docs/adr/0080-a-restriction-is-held-by-the-place-that-still-has-a-check-in.md`)
 - ADR-0081: A vector is an array with one check, and gives the same digits in every processor (`docs/adr/0081-a-vector-is-an-array-with-one-check-and-gives-the-same-digits.md`)
+- ADR-0082: The site is built around the book, from files the project already checks (`docs/adr/0082-the-site-is-built-around-the-book-from-files-the-project-alr.md`)
+- ADR-0083: The repository moves to the organization after the eighth stage, and the domain is the address that stays (`docs/adr/0083-the-repository-moves-to-the-organization-after-the-eighth-stage.md`)
 
 ## Governance
 
@@ -258,4 +260,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.48.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2027-01-01
+**Version**: 1.50.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2027-01-01

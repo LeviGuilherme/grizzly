@@ -6,7 +6,7 @@ Grizzly is a C-like systems programming language, as fast and light as C and as 
 
 The compiler translates Grizzly to C11 and calls a C compiler, so a program runs wherever C runs. A project in C moves to Grizzly one module at a time: each side calls the other directly. Every integer calculation, index and conversion is checked: a mistake stops the program with a message that names the Grizzly file and line, instead of silently producing a wrong result.
 
-**Documentation**: [*The Grizzly Language*](https://leviguilherme.github.io/grizzly/), the book that teaches and defines the language, in Portuguese, English, French and Spanish ([book being written](https://leviguilherme.github.io/grizzly/dev/)), and the [specification](https://leviguilherme.github.io/grizzly/dev/spec/), its rules one by one with the tests that prove them, written stage by stage.
+**Documentation**: [*The Grizzly Language*](https://grizzly-lang.org/en/), the book that teaches and defines the language, in Portuguese, English, French and Spanish ([book being written](https://grizzly-lang.org/dev/en/)), and the [specification](https://grizzly-lang.org/dev/spec/), its rules one by one with the tests that prove them, written stage by stage.
 
 ## Features
 
@@ -58,6 +58,8 @@ The compiler translates Grizzly to C11 and calls a C compiler, so a program runs
 The language is being built stage by stage, following the book; today the compiler covers Chapters 1 to 18, 21 to 27, 29, 30 and 32, the packages of Chapter 14, the tests of Chapter 20 that a single program can use, `grizzly fmt` and the tools of Chapter 34. See `docs/ROADMAP.md`.
 
 ## How Grizzly compares
+
+The [same code in six languages](https://grizzly-lang.org/compare.html), side by side, shows what each compiler does with 24 short programs.
 
 Grizzly aims to be as fast and light as C and as safe and robust as Rust, and it is measured in public. At the end of every stage the same programs and the same classic defects are written in Grizzly, C, C++, Rust, Go and Blood, built and run the same way, and the report is committed as it is. These are the tables of the latest one, [v0.7.0](bench/results/v0.7.0-evaluation.md), on Linux; <!-- readme-ok --> the report also has memory, executable size, start-up, build time and the list of weak points with their causes.
 
@@ -156,7 +158,7 @@ For scripts: `setup.exe /VERYSILENT /CURRENTUSER`. Uninstall from Settings > App
 **Linux, macOS and the Unix shells of Windows**:
 
 ```
-curl -fsSL https://github.com/LeviGuilherme/grizzly/releases/latest/download/install.sh | sh
+curl -fsSL https://grizzly-lang.org/install.sh | sh
 ```
 
 The script checks the download against the release's `SHA256SUMS`, installs `grizzly` and `grz` in `~/.grizzly/bin`, Grizzly's Clang in `~/.grizzly/toolchain` (about 100 MB on Linux, 65 MB on macOS), and adds `~/.grizzly/bin` to the `PATH` in your shell profile. If the system lacks what that Clang needs, it asks whether to install it and does it in the same terminal: the C library's development files with the package manager and `sudo` on Linux, Apple's command line tools on macOS. Options go after `sh -s --`: `--version v0.1.0` for another release, `--prefix <dir>` for another folder, `--no-modify-path` to leave the profiles alone, `--uninstall` to remove it, `--with-c-compiler` or `--no-c-compiler` to answer that question in advance. Run `sh install.sh --help` for the full list.
@@ -261,7 +263,7 @@ Every release attaches `grizzly-<version>.vsix`, which colors Grizzly code in VS
 
 ### The book
 
-Read it online at [leviguilherme.github.io/grizzly](https://leviguilherme.github.io/grizzly/), the book of the latest release (`main`). The book being written (`dev`) is at [leviguilherme.github.io/grizzly/dev](https://leviguilherme.github.io/grizzly/dev/).
+Read it online at [grizzly-lang.org/en](https://grizzly-lang.org/en/), the book of the latest release (`main`). The book being written (`dev`) is at [grizzly-lang.org/dev/en](https://grizzly-lang.org/dev/en/).
 
 The language is described in a book written with [mdBook](https://rust-lang.github.io/mdBook/), in `docs/`. It is written in Portuguese (`docs/src`) and published in Portuguese, English, French and Spanish. The translations are kept in `docs/po`, one catalog per language, and are produced by machine translation.
 

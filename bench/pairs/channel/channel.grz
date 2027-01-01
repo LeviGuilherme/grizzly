@@ -1,0 +1,22 @@
+// A task that makes numbers, and another that adds them.
+import std.io;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+
+void main() {
+    Channel<u32, 4> squares = {};
+    Receiver<u32> input = squares.receiver();
+    Sender<u32> output = squares.sender();
+    task.Group group = task.group();
+    group.spawn([output] () => {
+        for (n in 1..u32(5)) {
+            _ = output.send(n * n);
+        }
+    });
+    u32 total = 0;
+    while (input.receive() is some square) { // here
+        total += square;
+    }
+    group.join();
+    io.println("{total}");
+}

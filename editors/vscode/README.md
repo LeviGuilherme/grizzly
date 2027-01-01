@@ -18,7 +18,7 @@ Highlighting and the language server for [Grizzly](https://github.com/LeviGuilhe
 
 Works in VS Code and in editors built on it, such as VSCodium and Cursor.
 
-The book, *The Grizzly Language*, is at <https://leviguilherme.github.io/grizzly/>.
+The book, *The Grizzly Language*, is at <https://grizzly-lang.org/en/>.
 
 ## Install from a release
 

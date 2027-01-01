@@ -287,7 +287,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### FEAT-111: A guide in the book for people who come from C and the other C-like languages
 - **Priority**: medium
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
 - **Plan**: grizzly_public_site
 - **Description**: An appendix of the book, Grizzly for people who come from C, C++, C#, Java, Go and JavaScript: for each language, what is written the same, what is written differently and what does not exist, in tables with short examples, and the order of chapters each reader can skim. It is the proof of the short learning curve the message claims (ADR-0049). The book first, then its translations.
@@ -301,7 +301,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### FEAT-113: A public page of the same code in other languages and in Grizzly, side by side
 - **Priority**: high
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
 - **Plan**: grizzly_public_site
 - **Description**: A page of the site with some dozens of short pieces of code in C first, then C++, Rust, Go and Blood, each with the Grizzly version beside it and the differences marked, and under each pair what happens when it is built and run: the defect C lets through in silence, and the refusal or the located trap of Grizzly. Every piece is extracted and built in CI as the book's cases are, with the outcome checked, so the page is never wrong. It proves in public that Grizzly reads like C and what it adds (ADR-0049, ADR-0050), and it is the first step of the page where a visitor pastes code (FEAT-114, FEAT-112). It comes out with the guide for people who come from C (FEAT-111).
@@ -316,7 +316,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-115: The site of the language at grizzly-lang.org, with a home, the book and a blog
 - **Priority**: high
 - **Epic**: EPIC-015
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-27, owner's decisions on the public launch
 - **Plan**: grizzly_public_site
 - **Description**: The language has its own domain, grizzly-lang.org (owner's decision; the name was checked and the domain registered on 2026-12-26, and the organization grizzly-lang exists on GitHub). The site has a home with the sentence of the message, the table of the latest stage evaluation as it is, the install line and a first program; the book in its four languages; and a blog with a feed, where the articles of the launch and of each release are published. The addresses the book has today redirect to it, the company's subdomain redirects to it, and the footer names the company as the home of the project. The pages of FEAT-113, FEAT-114, FEAT-116 and FEAT-117 live in it. It is built and published by CI, as the book is today. The domain is registered by the owner, who sets its DNS when the site exists, the only step a session cannot take.
@@ -790,7 +790,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### ADJ-028: Decide when the repository moves to the grizzly-lang organization
 - **Priority**: high
 - **Epic**: EPIC-015
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-27, owner's decisions on the public launch
 - **Plan**: grizzly_public_site
 - **Description**: The organization grizzly-lang exists on GitHub and is empty; the repository lives under the owner's account. Its address is written in install.sh, the installers, the README, the book, the workflows that publish the book and the releases, the VS Code extension and the agent instructions, whose section 3 names the only repository the project writes to. GitHub redirects a repository's old address after a transfer, but the address of the book published on GitHub Pages changes with the owner of the repository. Decide whether and when it moves, before the site (FEAT-115) and the closed beta (ADJ-029), so that no public link is born with an address that changes later, and list what changes with it. A decision record.

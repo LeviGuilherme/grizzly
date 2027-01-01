@@ -10,7 +10,7 @@
     "type": "git",
     "url": "https://github.com/LeviGuilherme/grizzly"
   },
-  "homepage": "https://leviguilherme.github.io/grizzly/",
+  "homepage": "https://grizzly-lang.org/",
   "engines": {
     "vscode": "^1.91.0"
   },

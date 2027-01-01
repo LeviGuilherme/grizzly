@@ -1,0 +1,15 @@
+// How many times each name appears.
+namespace count_names
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let names: [str; 4] = ["Ana", "Eva", "Ana", "Rui"]
+        let times: Map<str, u64> = Map.new()
+        for name in names {
+            times.insert(name.clone(), (times.get(name) ?? 0) + 1) // here
+        }
+        for name in times.keys_view() {
+            std.sys.Stdio.write_out("${name}: ${times.get(name) ?? 0}\n")?
+        }
+    }
+}

@@ -1,0 +1,15 @@
+// A function that changes what it receives.
+import std.io;
+
+void swap(ref u32 a, ref u32 b) {
+    u32 old = a;
+    a = b;
+    b = old;
+}
+
+void main() {
+    u32 left = 1;
+    u32 right = 2;
+    swap(&left, &right); // here
+    io.println("{left} {right}");
+}

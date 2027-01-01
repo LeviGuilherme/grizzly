@@ -1,0 +1,8 @@
+// A function of the C library.
+import c "stdlib.h" as c; // here
+import std.io;
+
+void main() {
+    i32 distance = unsafe c.abs(-7); // here
+    io.println("{distance}");
+}

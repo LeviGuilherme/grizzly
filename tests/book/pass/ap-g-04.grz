@@ -1,0 +1,28 @@
+// Extracted from docs/src/ap-g-outras-linguagens.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-exit: 0
+// expect-any-order
+// expect-stdout:
+// 30
+
+import std.io;
+import std.sync: Channel, Receiver, Sender;
+import std.task;
+
+void main() {
+    Channel<u32, 4> sums = {};
+    Receiver<u32> input = sums.receiver();
+    task.Group workers = task.group();
+    for (n in 1..u32(5)) {
+        Sender<u32> output = sums.sender();
+        workers.spawn([output, n] () => {
+            _ = output.send(n * n);
+        });
+    }
+    workers.join();
+
+    u32 total = 0;
+    while (input.receive() is some sum) {
+        total += sum;
+    }
+    io.println("{total}");
+}

@@ -1,0 +1,16 @@
+// A call that fails, and nobody looks at the answer.
+namespace ignored_error
+
+struct TooBig {}
+
+fn save(value: u32) needs { std.sys.Stdio } fails { TooBig, std.sys.IoError } {
+    if value > 100 { fail TooBig {} }
+    std.sys.Stdio.write_out("saved ${value}\n")?
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        save(300) // defect
+        std.sys.Stdio.write_out("done\n")?
+    }
+}

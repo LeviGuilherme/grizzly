@@ -1,0 +1,26 @@
+// Extracted from the en book, docs/src/ap-g-outras-linguagens.md. Do not edit: run docs/tools/book.py cases.
+// expect-exit: 0
+// expect-stdout:
+// 3
+// 12
+
+import std.io;
+
+enum Shape {
+    Circle(f64 radius),
+    Box(f64 width, f64 height),
+}
+
+f64 area(Shape shape) {
+    switch (shape) {
+        case Shape.Circle(r): return 3.0 * r * r;
+        case Shape.Box(w, h): return w * h;
+    }
+}
+
+void main() {
+    Shape[2] shapes = { Shape.Circle(1.0), Shape.Box(3.0, 4.0) };
+    for (shape in shapes) {
+        io.println("{}", area(shape));
+    }
+}

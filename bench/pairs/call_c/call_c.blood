@@ -1,0 +1,13 @@
+// A function of the C library. The declaration is written by hand.
+namespace call_c
+
+extern service Stdlib {
+    fn absolute(n: i32) -> i32 = "abs" // here
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host, Stdlib } {
+        let distance = Stdlib.absolute(-7) // here
+        std.sys.Stdio.write_out("${distance}\n")?
+    }
+}

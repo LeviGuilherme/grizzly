@@ -295,6 +295,12 @@ en = "appendix-f-coming-from-c"
 fr = "annexe-f-venir-du-c"
 es = "apendice-f-viniendo-de-c"
 
+[ap-g-outras-linguagens]
+pt = "apendice-g-vindo-de-outras-linguagens"
+en = "appendix-g-coming-from-other-languages"
+fr = "annexe-g-venir-d-autres-langages"
+es = "apendice-g-viniendo-de-otros-lenguajes"
+
 [glossario]
 pt = "glossario"
 en = "glossary"

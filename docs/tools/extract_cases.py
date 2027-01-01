@@ -57,6 +57,7 @@ CHAPTERS = [
     "ch25-sensor-pipeline",
     "ch26-concorrencia",
     "ch32-compilacao",
+    "ap-g-outras-linguagens",
 ]
 
 # A chapter the compiler knows only in part: its cases stop before the

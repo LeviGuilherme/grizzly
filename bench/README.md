@@ -95,6 +95,18 @@ The report ends with weak points, found by a fixed rule: Grizzly worse than C, o
 
 To add a defect, make a folder in `safety/` with `<name>.grz`, `<name>.c`, `<name>.cpp`, `<name>.rs`, `<name>.go`, `<name>.blood` and `input.py`. Write each the way an ordinary programmer of the language would, read the value that triggers the defect from standard input unless the defect is in the program's shape, and mark every line that holds it.
 
+## The same code, side by side
+
+`pairs/` holds the pieces that the site shows in Grizzly beside C, C++, Rust, Go and Blood ([the site](../docs/architecture/site.md)). `pairs/pairs.toml` names them in order, and eight of them are the defects of `safety/`.
+
+```
+python3 bench/pairs.py --check                 # builds and runs each piece and compares with outcomes.json
+python3 bench/pairs.py --save                  # keeps what happened, after a change or a new compiler
+python3 bench/pairs.py --check --only swap --partial   # one piece, with the compilers that are installed
+```
+
+To add one, make `pairs/<name>/` with a file for each language, at most 25 lines each, give it a title and a text in `pairs.toml`, mark the lines that differ with `// here` and the line of a defect with `// defect`, and run `--save`. Write each one as who uses the language writes. A language that cannot say it has the reason in `missing`.
+
 ## Before a milestone's pull request
 
 Run the suite on `dev` and on the branch, on the same machine, and put the branch's table, compared with `dev`'s (`--save` on `dev`, `--compare` on the branch), in the pull request. Rows marked `slower` are explained or fixed.

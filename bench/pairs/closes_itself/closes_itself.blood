@@ -1,0 +1,24 @@
+// A resource released on every way out of a function. Without the `defer`,
+// a `linear` value left behind does not compile.
+namespace closes_itself
+
+linear struct Door { id: u32 }
+
+fn Door.close(move door: Door) needs { std.sys.Stdio } {
+    let Door { id } = move door
+    std.sys.Stdio.write_out("close ${id}\n") catch { _ => {} }
+}
+
+fn visit(id: u32, leave_early: bool) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let door = Door { id }
+    defer Door.close(move door) // here
+    if leave_early { return }
+    std.sys.Stdio.write_out("visit ${id}\n")?
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        visit(1, true)?
+        visit(2, false)?
+    }
+}

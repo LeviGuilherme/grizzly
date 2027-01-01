@@ -1,0 +1,25 @@
+// The first two orders of 80 or more, and their sum.
+namespace query
+
+struct Order { client: str, total: u32 }
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let orders: Vec<Order> = [
+            Order { client: "Ana", total: 120 },
+            Order { client: "Rui", total: 40 },
+            Order { client: "Ana", total: 80 },
+            Order { client: "Eva", total: 300 },
+        ]
+        let sum: u32 = 0
+        let taken: u32 = 0
+        for order in orders {
+            if order.total < 80 { continue } // here
+            if taken == 2 { break } // here
+            std.sys.Stdio.write_out("${order.client}: ${order.total}\n")?
+            sum += order.total
+            taken += 1
+        }
+        std.sys.Stdio.write_out("${sum}\n")?
+    }
+}

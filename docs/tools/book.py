@@ -786,35 +786,6 @@ def sync(check: bool, translate: bool) -> int:
 # Build
 # --------------------------------------------------------------------------
 
-REDIRECT = """<!DOCTYPE html>
-<html lang="{fallback}">
-<head>
-<meta charset="utf-8">
-<title>Grizzly</title>
-<script>
-(function () {{
-    var langs = {langs};
-    var lang = "{fallback}";
-    try {{
-        var saved = localStorage.getItem("grizzly-lang");
-        var wanted = saved ? [saved] : (navigator.languages || [navigator.language || ""]);
-        for (var i = 0; i < wanted.length; i++) {{
-            var code = String(wanted[i]).toLowerCase().split("-")[0];
-            if (langs.indexOf(code) !== -1) {{ lang = code; break; }}
-        }}
-    }} catch (e) {{}}
-    location.replace(lang + "/index.html");
-}})();
-</script>
-<noscript><meta http-equiv="refresh" content="0; url={fallback}/index.html"></noscript>
-</head>
-<body>
-<p>{links}</p>
-</body>
-</html>
-"""
-
-
 REDIRECT_PAGE = """<!DOCTYPE html>
 <html>
 <head>
@@ -951,16 +922,12 @@ def build() -> int:
     names = page_names()
     for lang in LANGUAGES:
         rename_pages(OUT_DIR / lang, names[lang], names)
-    links = " · ".join(
-        f'<a href="{lang}/index.html">{meta["title"]}</a>' for lang, meta in LANGUAGES.items()
-    )
-    (OUT_DIR / "index.html").write_text(
-        REDIRECT.format(fallback=FALLBACK, langs=json.dumps(list(LANGUAGES)), links=links),
-        encoding="utf-8",
-    )
     (OUT_DIR / ".nojekyll").write_text("", encoding="utf-8")
     print("building spec")
     subprocess.run([sys.executable, str(DOCS / "tools" / "spec.py"), "build"], check=True)
+    print("building the site")
+    if subprocess.run([sys.executable, str(DOCS / "tools" / "website.py")]).returncode:
+        return 1
     print(f"book written to {OUT_DIR}")
     return 0
 
