@@ -159,6 +159,28 @@ pub struct Build {
     pub test: bool,
 }
 
+/// The processor after `--cpu`, by the name of the C compiler, when the
+/// program is not for every one of the family (Chapter 34).
+static CPU: Mutex<Option<String>> = Mutex::new(None);
+
+pub fn set_cpu(name: Option<String>) {
+    *CPU.lock().unwrap_or_else(|e| e.into_inner()) = name;
+}
+
+pub fn cpu() -> Option<String> {
+    CPU.lock().unwrap_or_else(|e| e.into_inner()).clone()
+}
+
+/// The argument of the C compiler for it.
+pub fn cpu_flag() -> Option<String> {
+    let option = if cfg!(target_arch = "x86_64") {
+        "-march"
+    } else {
+        "-mcpu"
+    };
+    cpu().map(|name| format!("{option}={name}"))
+}
+
 /// What `std.target` and `std.build` have, by module and name: a value of an
 /// enum by the name of its variant.
 #[derive(Debug, Clone, Copy, PartialEq)]

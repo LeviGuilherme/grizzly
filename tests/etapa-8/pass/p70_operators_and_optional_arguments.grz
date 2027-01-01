@@ -1,0 +1,77 @@
+// expect-stdout: 8 12 1\n
+// expect-stdout: 8 4\n
+// expect-stdout: 7\n
+// expect-stdout: 40\n
+// expect-stdout: none\n
+// expect-stdout: 3\n
+// The place of `+=` is computed once, and a plain value is an optional
+// argument as it is an optional variable (BUG-088).
+import std.io;
+import std.list: List;
+
+struct Pair : Add, Mul {
+    i32 a;
+    i32 b;
+
+    Self add(Self x, Self y) {
+        return { .a = x.a + y.a, .b = x.b + y.b };
+    }
+
+    Self mul(Self x, Self y) {
+        return { .a = x.a * y.a, .b = x.b * y.b };
+    }
+}
+
+struct Box<T: Copy, usize N> {
+    T[N] items;
+
+    Self of(T x) {
+        Self r = {};
+        for (i in 0..N) {
+            r.items[i] = x;
+        }
+        return r;
+    }
+
+    T first(const ref Self box) {
+        return box.items[0];
+    }
+}
+
+usize next(ref u32 calls) {
+    calls += 1;
+    return 1;
+}
+
+T twice<T: Add + Copy>(T x) {
+    T y = x;
+    y += x;
+    return y;
+}
+
+void say(u8? level) {
+    switch (level) {
+        case some n { io.println("{}", n); }
+        case none { io.println("none"); }
+    }
+}
+
+void show<T: Show + Copy>(T? x) {
+    if (x is some v) {
+        io.println("{}", v);
+    }
+}
+
+void main() {
+    Pair[2] ps = { { .a = 1, .b = 2 }, { .a = 3, .b = 4 } };
+    u32 calls = 0;
+    ps[next(&calls)] += ps[0];
+    ps[1] *= { .a = 2, .b = 2 };
+    io.println("{} {} {}", ps[1].a, ps[1].b, calls);
+    io.println("{} {}", twice(4), twice(ps[0]).b);
+    io.println("{}", Box<u8, 4>.of(7).first());
+    say(40);
+    say(none);
+    u16 wide = 3;
+    show(wide);
+}

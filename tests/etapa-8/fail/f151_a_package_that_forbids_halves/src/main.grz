@@ -1,0 +1,18 @@
+// expect-error: E0905 @ 15
+// expect-error: E0905 @ 17
+// expect-errors: 2
+import std.io;
+import std.quant: F16, Packed, scale;
+
+type Small = i8 in -8..8;
+
+// What keeps integers only is allowed.
+i8 kept(Packed<Small, 2> p) {
+    return scale(i32(p.get(0)), 3, 1);
+}
+
+void main() {
+    F16 half = { .bits = 0x3C00 };
+    Packed<Small, 2> p = {};
+    io.println("{} {}", half.bits, kept(p));
+}

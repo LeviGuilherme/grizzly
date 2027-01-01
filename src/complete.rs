@@ -137,6 +137,7 @@ pub fn attributes() -> Vec<Item> {
         ("named", "@named(\"text\")"),
         ("skip", "@skip"),
         ("export", "@export(\"name\")"),
+        ("no_traps", "@no_traps"),
     ];
     all.iter()
         .map(|(n, d)| item(*n, kind::KEYWORD, *d))
@@ -499,6 +500,11 @@ pub fn of_value(sigs: &Sigs, module: usize, ty: &Ty, env: &Env) -> Vec<Item> {
         Ty::Opt(_) | Ty::Res(..) | Ty::Error | Ty::Void => return Vec::new(),
         Ty::Array(..) | Ty::Slice(..) => list.push(item("len", kind::METHOD, "usize len()")),
         Ty::Int(it) => list.extend(bit_methods(*it)),
+        Ty::Float(f) => {
+            let f = sigs.type_name(&Ty::Float(*f));
+            let sig = format!("{f} mul_add({f} factor, {f} more)");
+            list.push(item("mul_add", kind::METHOD, sig));
+        }
         // The library alone calls an allocator.
         Ty::Dyn(i, _) if !sigs.is_mem_allocator(*i) => {
             let fns = sigs.table_fns(*i).iter();

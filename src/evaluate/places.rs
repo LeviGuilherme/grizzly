@@ -566,6 +566,122 @@ impl<'a> Evaluator<'a> {
                 }
                 _ => Value::None,
             },
+            Builtin::LanesSum(mode) => {
+                let (Some((t, _)), Value::Parts(v)) = (self.sigs.lanes_of(&args[0].ty), &vals[0])
+                else {
+                    return self.unknown(span);
+                };
+                let Some(Value::Parts(lanes)) = v.first() else {
+                    return self.unknown(span);
+                };
+                let mut lanes = lanes.clone();
+                while lanes.len() > 1 {
+                    let rest = lanes.split_off(lanes.len() / 2);
+                    for (x, y) in lanes.iter_mut().zip(rest) {
+                        *x = self.binary_of(BinOp::Add, mode, (&t, x.clone()), (&t, y), span)?;
+                    }
+                }
+                lanes.pop().unwrap_or(Value::Void)
+            }
+            Builtin::MulAdd => {
+                let lanes = self.sigs.lanes_of(&args[0].ty);
+                let t = lanes.as_ref().map_or(&args[0].ty, |(t, _)| t);
+                let one = |x: &Value, y: &Value, z: &Value| match (x, y, z) {
+                    (Value::Float(x), Value::Float(y), Value::Float(z)) => {
+                        Some(Value::Float(match t {
+                            Ty::Float(FloatTy::F32) => {
+                                f64::from((*x as f32).mul_add(*y as f32, *z as f32))
+                            }
+                            _ => x.mul_add(*y, *z),
+                        }))
+                    }
+                    _ => None,
+                };
+                let whole = match (&vals[0], &vals[1], &vals[2]) {
+                    (Value::Parts(x), Value::Parts(y), Value::Parts(z)) => {
+                        match (x.first(), y.first(), z.first()) {
+                            (
+                                Some(Value::Parts(x)),
+                                Some(Value::Parts(y)),
+                                Some(Value::Parts(z)),
+                            ) => {
+                                let each = x.iter().zip(y).zip(z);
+                                let all: Option<Vec<Value>> =
+                                    each.map(|((x, y), z)| one(x, y, z)).collect();
+                                all.map(|v| Value::Parts(vec![Value::Parts(v)]))
+                            }
+                            _ => None,
+                        }
+                    }
+                    (x, y, z) => one(x, y, z),
+                };
+                match whole {
+                    Some(v) => v,
+                    None => return self.unknown(span),
+                }
+            }
+            Builtin::ShortOf | Builtin::ShortValue => {
+                let to = b == Builtin::ShortOf;
+                let ty = if to { &e.ty } else { &args[0].ty };
+                let brain = self.sigs.short(ty) == Some("Bf16");
+                match &vals[0] {
+                    Value::Float(x) if to => {
+                        let bits = numbers::short_of(*x as f32, brain);
+                        Value::Parts(vec![Value::Int(i128::from(bits))])
+                    }
+                    Value::Parts(p) => {
+                        let bits = p.first().and_then(Value::int).unwrap_or(0) as u16;
+                        Value::Float(f64::from(numbers::short_value(bits, brain)))
+                    }
+                    _ => return self.unknown(span),
+                }
+            }
+            Builtin::PackedGet => {
+                let Some((bits, signed)) = self.sigs.packed_bits(&e.ty) else {
+                    return self.unknown(span);
+                };
+                let (s, i) = (run(self, 0)?, vals[1].int().unwrap_or(0) as usize);
+                let each = 8 / bits as usize;
+                let Some(byte) = self.bytes(&s, span)?.get(i / each).copied() else {
+                    return self.unknown(span);
+                };
+                let v = i128::from(byte) >> ((i % each) * bits as usize) & ((1 << bits) - 1);
+                let v = match signed && v >> (bits - 1) == 1 {
+                    true => v - (1 << bits),
+                    false => v,
+                };
+                if let Ty::Ranged(r) = &e.ty {
+                    let r = &self.sigs.ranges[r.0];
+                    if !r.holds(v) {
+                        let what =
+                            format!("{v} is not one: a `{}` holds {} to {}", r.name, r.lo, r.max);
+                        return self.trap(("convert", what), span);
+                    }
+                }
+                Value::Int(v)
+            }
+            Builtin::PackedSet(bits) => {
+                let (s, i) = (run(self, 0)?, vals[1].int().unwrap_or(0) as usize);
+                let each = 8 / bits as usize;
+                let Some(byte) = self.bytes(&s, span)?.get(i / each).copied() else {
+                    return self.unknown(span);
+                };
+                let (at, mask) = ((i % each) * bits as usize, (1i128 << bits) - 1);
+                let v = vals[2].int().unwrap_or(0) & mask;
+                let byte = i128::from(byte) & !(mask << at) | v << at;
+                self.put_element(&s, i / each, Value::Int(byte), span)?;
+                Value::Void
+            }
+            Builtin::MemDot(_) => {
+                let (a, b) = (run(self, 0)?, run(self, 1)?);
+                self.work(a.len as u64, span)?;
+                let (a, b) = (self.elements(&a, span)?, self.elements(&b, span)?);
+                let each = a.iter().zip(b);
+                Value::Int(
+                    each.filter_map(|(x, y)| Some(x.int()? * y.int()?))
+                        .sum::<i128>(),
+                )
+            }
             Builtin::RuneLen => {
                 let c = vals[0].int().and_then(|v| char::from_u32(v as u32));
                 size(c.map_or(4, char::len_utf8))

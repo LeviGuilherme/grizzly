@@ -1,0 +1,27 @@
+// expect-error: E0905 @ 9
+// expect-error: E0905 @ 12
+// expect-error: E0905 @ 14
+// expect-error: E0905 @ 19
+// expect-errors: 4
+import std.io;
+
+struct Point {
+    f32 x;
+}
+
+const f64 HALF = 0.5;
+
+u32 level(f32 x) {
+    return 1;
+}
+
+void main() {
+    io.println("{}", level(2.5));
+    io.println("{}", 7);
+}
+
+@test
+void a_test_may() {
+    f64 x = 1.5;
+    assert(x > 1.0);
+}

@@ -1,0 +1,13 @@
+// The program of Chapter 30.
+// expect-stdout: 5176 97
+import std.io;
+import std.quant;
+import std.vector;
+
+const i8[8] WEIGHTS = { 12, -7, 33, 0, 5, -128, 64, 9 };
+
+void main() {
+    i8[8] input = { 100, 20, -3, 7, 0, 1, 50, 127 };
+    i32 sum = i32(vector.dot(WEIGHTS, input));
+    io.println("{} {}", sum, quant.scale(sum, 77, 12));
+}

@@ -1,7 +1,6 @@
 //! The project file, `grizzly.toml` (Chapters 14 and 34): what a package is
-//! called, its version, its dependencies and its mirror. The fields of later
-//! releases are known and refused with the release that brings them
-//! (`specs/019-packages/spec.md`, FR-001).
+//! called, its version, its dependencies, its mirror and what it forbids
+//! to itself (`specs/019-packages/spec.md`, FR-001).
 
 use std::path::{Component, Path, PathBuf};
 
@@ -12,9 +11,6 @@ use crate::toml::{self, Doc, Entry, Kind, Value};
 
 pub const PROJECT_FILE: &str = "grizzly.toml";
 pub const LOCK_FILE: &str = "grizzly.lock";
-
-/// The release that brings the fields of the book this one does not read.
-const LATER: &str = "v0.8.0";
 
 /// `X.Y.Z`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -212,6 +208,38 @@ pub struct Project {
     pub is_unsafe: bool,
     /// The C of the package (Chapter 30).
     pub c: CPart,
+    /// `forbid`: what the package forbids to itself (Chapter 30).
+    pub forbid: Vec<Forbid>,
+}
+
+/// A restriction that a package declares in `forbid`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Forbid {
+    Recursion,
+    Allocator,
+    Float,
+    Panic,
+    Trap,
+}
+
+impl Forbid {
+    pub const ALL: [Forbid; 5] = [
+        Forbid::Recursion,
+        Forbid::Allocator,
+        Forbid::Float,
+        Forbid::Panic,
+        Forbid::Trap,
+    ];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Forbid::Recursion => "recursion",
+            Forbid::Allocator => "allocator",
+            Forbid::Float => "float",
+            Forbid::Panic => "panic",
+            Forbid::Trap => "trap",
+        }
+    }
 }
 
 /// `c_sources`, `c_include`, `c_flags` and `libraries` of `[build]`.
@@ -248,6 +276,7 @@ impl Project {
             options: Vec::new(),
             is_unsafe: false,
             c: CPart::default(),
+            forbid: Vec::new(),
         }
     }
 }
@@ -352,11 +381,36 @@ fn string<'a>(diags: &mut Diags, e: &'a Entry) -> Option<&'a str> {
     }
 }
 
-fn later(diags: &mut Diags, span: Span, what: &str) {
-    diags.push(
-        Diagnostic::new("E0306", span, format!("{what} comes in Grizzly {LATER}"))
-            .label("not in this release"),
-    );
+/// The list of `forbid`, each name once.
+fn restrictions(e: &Entry, diags: &mut Diags) -> Vec<Forbid> {
+    let mut out = Vec::new();
+    let Kind::Array(list) = &e.value.kind else {
+        let msg = format!(
+            "`forbid` is a list of names, as `[\"recursion\"]`, not {}",
+            e.value.kind.what()
+        );
+        err(diags, e.value.span, msg);
+        return out;
+    };
+    for v in list {
+        let Kind::Str(name) = &v.kind else {
+            let msg = format!("a restriction is a string, not {}", v.kind.what());
+            err(diags, v.span, msg);
+            continue;
+        };
+        match Forbid::ALL.into_iter().find(|f| f.name() == name) {
+            Some(f) if out.contains(&f) => {
+                err(diags, v.span, format!("`{name}` is in the list twice"));
+            }
+            Some(f) => out.push(f),
+            None => {
+                let all = Forbid::ALL.map(|f| format!("`{}`", f.name())).join(", ");
+                let msg = format!("a package cannot forbid `{name}`, only {all}");
+                err(diags, v.span, msg);
+            }
+        }
+    }
+    out
 }
 
 fn check(root: &Path, file: FileId, doc: &Doc, diags: &mut Diags) -> Project {
@@ -462,7 +516,7 @@ fn check_tables(root: &Path, file: FileId, doc: &Doc, diags: &mut Diags) -> Proj
                     format!("`unsafe` is `true` or `false`, not {}", e.value.kind.what()),
                 ),
             },
-            "forbid" => later(diags, e.key_span, "`forbid`"),
+            "forbid" => p.forbid = restrictions(e, diags),
             k => err(
                 diags,
                 e.key_span,
@@ -1060,7 +1114,7 @@ mod tests {
             "[package]\n",
             "name = \"x\"\n",
             "version = \"1.0\"\n",  // 4
-            "forbid = []\n",        // 5: later
+            "forbid = 1\n",         // 5: a list is expected
             "authors = [\"me\"]\n", // 6
             "[build]\n",
             "targets = [\"mars\"]\n", // 8

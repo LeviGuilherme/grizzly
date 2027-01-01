@@ -21,6 +21,12 @@ pub(super) fn is_mem_builtin(name: &str) -> bool {
             | "next_rune"
             | "put_rune"
             | "copy"
+            | "dot_i8"
+            | "dot_i16"
+            | "short_of"
+            | "short_value"
+            | "packed_get"
+            | "packed_set"
             | "find"
             | "find_last"
             | "system_grow"
@@ -70,6 +76,13 @@ pub(super) fn builtin_name(b: Builtin) -> &'static str {
         Builtin::PoolPlace | Builtin::PoolHeld => "[]",
         Builtin::RuneFrom => "rune.from",
         Builtin::RuneLen => "len",
+        Builtin::LanesSum(_) => "sum",
+        Builtin::MulAdd => "mul_add",
+        Builtin::MemDot(_) => "mem.dot",
+        Builtin::ShortOf => "mem.short_of",
+        Builtin::ShortValue => "mem.short_value",
+        Builtin::PackedGet => "mem.packed_get",
+        Builtin::PackedSet(_) => "mem.packed_set",
         Builtin::MemRenew => "mem.renew",
         Builtin::MemDiscard => "mem.discard",
         Builtin::MemDropEach => "mem.drop_each",
@@ -717,6 +730,60 @@ impl Checker<'_> {
                 ],
                 Ty::Void,
             ),
+            "dot_i8" | "dot_i16" => {
+                let it = if name == "dot_i8" {
+                    IntTy::I8
+                } else {
+                    IntTy::I16
+                };
+                let s = || Ty::Slice(Box::new(Ty::Int(it)), View::Const);
+                (
+                    Builtin::MemDot(it),
+                    vec![
+                        param("a", s(), ParamMode::Value),
+                        param("b", s(), ParamMode::Value),
+                    ],
+                    Ty::Int(IntTy::I64),
+                )
+            }
+            "short_of" => {
+                let ret = self.want.clone().unwrap_or(Ty::Error);
+                let params = [param("x", Ty::Float(FloatTy::F32), ParamMode::Value)];
+                return self.builtin(Builtin::ShortOf, "mem.short_of", &params, ret, args, span);
+            }
+            "short_value" => {
+                let ty = args.first().map(|a| self.expr(a, None).ty);
+                let params = [param("x", ty.unwrap_or(Ty::Error), ParamMode::Value)];
+                let ret = Ty::Float(FloatTy::F32);
+                let (b, name) = (Builtin::ShortValue, "mem.short_value");
+                return self.builtin(b, name, &params, ret, args, span);
+            }
+            "packed_get" => {
+                // The `T` of the `Packed<T, N>` whose function this is: the
+                // type that is wanted would be the one under the range.
+                let ret = self.owner.as_ref().and_then(|t| self.sigs.first_arg(t));
+                let ret = ret.unwrap_or(Ty::Error);
+                let params = [
+                    param("bytes", Ty::bytes(), ParamMode::Value),
+                    param("i", usize_ty, ParamMode::Value),
+                ];
+                let (b, name) = (Builtin::PackedGet, "mem.packed_get");
+                return self.builtin(b, name, &params, ret, args, span);
+            }
+            "packed_set" => {
+                let ty = self.owner.as_ref().and_then(|t| self.sigs.first_arg(t));
+                let bits = ty.as_ref().and_then(|t| self.sigs.packed_bits(t));
+                let params = [
+                    param("bytes", u8s(), ParamMode::Ref),
+                    param("i", usize_ty, ParamMode::Value),
+                    param("value", ty.unwrap_or(Ty::Error), ParamMode::Value),
+                ];
+                let (b, name) = (
+                    Builtin::PackedSet(bits.map_or(8, |b| b.0)),
+                    "mem.packed_set",
+                );
+                return self.builtin(b, name, &params, Ty::Void, args, span);
+            }
             "find" | "find_last" => (
                 if name == "find" {
                     Builtin::MemFind

@@ -275,6 +275,23 @@ static __attribute__((unused)) _Noreturn GRZ_COLD void grz_trap_over(void) {
 #define GRZ_CARRY 0
 #endif
 
+/* What the C compiler calls to multiply two `int32_t` and know whether the
+ * result fits, which its library for the AVR does not have. One of the high
+ * halves is zero, or it does not fit. */
+#if defined(__AVR__)
+int32_t __mulosi4(int32_t a, int32_t b, int *over);
+__attribute__((weak, visibility("hidden"))) int32_t __mulosi4(int32_t a, int32_t b, int *over) {
+    uint32_t x = a < 0 ? 0 - (uint32_t)a : (uint32_t)a, y = b < 0 ? 0 - (uint32_t)b : (uint32_t)b;
+    uint16_t xh = (uint16_t)(x >> 16), yh = (uint16_t)(y >> 16);
+    uint32_t low = (uint32_t)(uint16_t)x * (uint16_t)y;
+    uint32_t mid = (uint32_t)xh * (uint16_t)y + (uint32_t)(uint16_t)x * yh;
+    uint32_t r = low + (mid << 16);
+    bool minus = (a < 0) != (b < 0);
+    *over = (xh != 0 && yh != 0) || mid > 0xFFFF || r < low || r > (uint32_t)INT32_MAX + minus;
+    return (int32_t)(minus ? 0 - r : r);
+}
+#endif
+
 /* Arithmetic for one integer type: checked (trap `overflow`), wrapping and
  * saturating variants of +, -, * and unary -, plus division, remainder and
  * shifts, which trap the same way in every variant. */
@@ -423,6 +440,14 @@ static __attribute__((unused)) _Noreturn GRZ_COLD void grz_trap_over(void) {
             if (wrap) return (SIGNED && a < (T)0) ? (T)-1 : (T)0;                      \
             grz_trap("shift", f, l);                                                   \
         }                                                                              \
+        if (SIGNED && a < (T)0) return (T)(U)~(U)((U)~(U)a >> c);                      \
+        return (T)((U)a >> c);                                                         \
+    }                                                                                  \
+    /* The same, for a count that the compiler proved to be inside. */                 \
+    static inline T grz_ishl_##N(T a, uint64_t c) {                                    \
+        return (T)(U)((uint64_t)(U)a << c);                                            \
+    }                                                                                  \
+    static inline T grz_ishr_##N(T a, uint64_t c) {                                    \
         if (SIGNED && a < (T)0) return (T)(U)~(U)((U)~(U)a >> c);                      \
         return (T)((U)a >> c);                                                         \
     }                                                                                  \
@@ -2185,4 +2210,132 @@ static inline uint64_t grz_ask_u(const char *q, size_t qn, uint64_t max, const c
 }
 
 #endif
+/* `a * b + c` with one rounding (`mul_add`, Chapter 30). A processor that has
+ * the instruction uses it, and the others do it in steps, with the same bits:
+ * the function of the C library is not exact in every system. */
+#if defined(__FMA__) || defined(__aarch64__)
+#define GRZ_HAS_FMA 1
+#endif
+static inline float grz_fma_f32(float a, float b, float c) {
+#if defined(GRZ_HAS_FMA)
+    return __builtin_fmaf(a, b, c);
+#else
+    /* The product is exact in a `double`. The sum may not be, and then its
+     * last bit is made odd, toward the exact one, so the second rounding
+     * goes where the only one would. */
+    double p = (double)a * (double)b, x = (double)c, s = p + x;
+    double back = s - p, lost = (p - (s - back)) + (x - back);
+    uint64_t bits;
+    memcpy(&bits, &s, sizeof bits);
+    if (lost != 0.0 && lost == lost && !(bits & 1) && (bits >> 52 & 0x7FF) != 0x7FF) {
+        bits += (lost > 0.0) == (s > 0.0) ? 1 : UINT64_MAX;
+        memcpy(&s, &bits, sizeof s);
+    }
+    return (float)s;
+#endif
+}
+#if !defined(GRZ_HAS_FMA)
+typedef struct { uint64_t hi, lo; } grz_wide_t;
+/* A number that is not zero as 64 bits, the highest one set, times a power of 2. */
+static inline uint64_t grz_fma_open(double v, int *e) {
+    uint64_t m;
+    memcpy(&m, &v, sizeof m);
+    int p = (int)(m >> 52 & 0x7FF);
+    m &= UINT64_C(0xFFFFFFFFFFFFF);
+    if (p) m |= UINT64_C(1) << 52;
+    else p = 1;
+    int up = __builtin_clzll(m);
+    *e = p - 1075 - up;
+    return m << up;
+}
+/* Half of what a right shift drops stays as the last bit. */
+static inline grz_wide_t grz_fma_down(grz_wide_t v, int n) {
+    if (n == 0) return v;
+    if (n > 127) return (grz_wide_t){ 0, (v.hi | v.lo) != 0 };
+    grz_wide_t r;
+    uint64_t gone;
+    if (n >= 64) {
+        int k = n - 64;
+        gone = v.lo | (k ? v.hi << (64 - k) : 0);
+        r = (grz_wide_t){ 0, v.hi >> k };
+    } else {
+        gone = v.lo << (64 - n);
+        r = (grz_wide_t){ v.hi >> n, v.lo >> n | v.hi << (64 - n) };
+    }
+    r.lo |= gone != 0;
+    return r;
+}
+#endif
+static inline double grz_fma_f64(double a, double b, double c) {
+#if defined(GRZ_HAS_FMA)
+    return __builtin_fma(a, b, c);
+#else
+    /* Zero, infinite and not a number: nothing is rounded twice. */
+    if (!(a - a == 0.0) || !(b - b == 0.0) || a == 0.0 || b == 0.0) return a * b + c;
+    if (!(c - c == 0.0)) return c + c;
+    if (c == 0.0) return a * b;
+    int ea, eb, ec;
+    uint64_t x = grz_fma_open(a, &ea), y = grz_fma_open(b, &eb), z = grz_fma_open(c, &ec);
+    bool np = (a < 0.0) != (b < 0.0), nc = c < 0.0;
+    uint64_t xh = x >> 32, xl = (uint32_t)x, yh = y >> 32, yl = (uint32_t)y;
+    uint64_t mid = xh * yl + (xl * yl >> 32), low = xl * yh + (uint32_t)mid;
+    /* One bit is left free, for the sum. */
+    grz_wide_t p = { xh * yh + (mid >> 32) + (low >> 32), x * y };
+    int ep = ea + eb + 1;
+    p.lo = p.lo >> 1 | p.hi << 63;
+    p.hi >>= 1;
+    if (!(p.hi >> 62)) {
+        p.hi = p.hi << 1 | p.lo >> 63;
+        p.lo <<= 1;
+        ep--;
+    }
+    grz_wide_t q = { z >> 1, z << 63 };
+    int eq = ec - 63;
+    bool neg = np;
+    if (eq > ep || (eq == ep && (q.hi > p.hi || (q.hi == p.hi && q.lo > p.lo)))) {
+        grz_wide_t t = p;
+        p = q;
+        q = t;
+        int k = ep;
+        ep = eq;
+        eq = k;
+        neg = nc;
+    }
+    int apart = ep - eq;
+    q = grz_fma_down(q, apart > 200 ? 200 : apart);
+    if (np == nc) {
+        uint64_t lo = p.lo + q.lo;
+        p.hi += q.hi + (lo < p.lo);
+        p.lo = lo;
+    } else {
+        p.hi -= q.hi + (p.lo < q.lo);
+        p.lo -= q.lo;
+    }
+    if (!(p.hi | p.lo)) return 0.0;
+    if (!p.hi) {
+        p.hi = p.lo;
+        p.lo = 0;
+        ep -= 64;
+    }
+    int up = __builtin_clzll(p.hi);
+    uint64_t m = up ? p.hi << up | p.lo >> (64 - up) : p.hi;
+    m |= (p.lo << up) != 0;
+    /* `m` has 64 bits, and the exponent is the one of the highest. */
+    int e = ep - up + 127;
+    uint64_t bits = UINT64_C(0x7FF0000000000000);
+    if (e <= 1023) {
+        int drop = e >= -1022 ? 11 : 11 - 1022 - e;
+        uint64_t keep = drop > 63 ? 0 : m >> drop;
+        uint64_t rest = drop > 64 ? 1 : drop == 64 ? m : m << (64 - drop);
+        uint64_t half = UINT64_C(1) << 63;
+        keep += rest > half || (rest == half && (keep & 1));
+        bits = keep + (e >= -1022 ? (uint64_t)(e + 1022) << 52 : 0);
+    }
+    bits |= (uint64_t)neg << 63;
+    double r;
+    memcpy(&r, &bits, sizeof r);
+    return r;
+#endif
+}
+
 #endif

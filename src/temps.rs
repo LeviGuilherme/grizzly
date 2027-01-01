@@ -103,9 +103,10 @@ impl Keeper<'_> {
             | TStmt::Expr(e, _)
             | TStmt::Discard(e, _)
             | TStmt::Return(Some(e), _) => self.expr(e),
+            // The value is computed before the place is found.
             TStmt::Assign(p, _, v, _) => {
-                self.expr(p);
                 self.expr(v);
+                self.expr(p);
             }
             TStmt::If(c, then, els, _) => {
                 self.expr(c);

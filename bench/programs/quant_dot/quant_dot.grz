@@ -1,0 +1,20 @@
+// The sum of the products of two slices of `i8`, as in a network with weights
+// of 8 bits (Chapter 30).
+import std.io;
+import std.vector;
+
+void main() {
+    u32 rounds = io.ask_u32("");
+    i8[4096] a = {};
+    i8[4096] b = {};
+    for (i in 0..4096) {
+        a[i] = i8.wrap(i * 37);
+        b[i] = i8.wrap(i * 11);
+    }
+    i64 sum = 0;
+    for (round in 0..rounds) {
+        a[usize(round % 4096)] = i8.wrap(round);
+        sum += vector.dot(a, b);
+    }
+    io.println("{}", sum);
+}

@@ -156,6 +156,16 @@ impl SourceMap {
         (line + 1, col + 1)
     }
 
+    /// Where the text of a one-based line is, without the spaces around it.
+    pub fn line_span(&self, file: FileId, line: usize) -> Span {
+        let Some(start) = self.file(file).line_starts.get(line - 1) else {
+            return Span::default();
+        };
+        let text = self.line_text(file, line);
+        let lo = start + text.len() - text.trim_start().len();
+        Span::new(file, lo, lo + text.trim().len())
+    }
+
     /// The text of a one-based line, without the line ending.
     pub fn line_text(&self, file: FileId, line: usize) -> &str {
         let f = self.file(file);

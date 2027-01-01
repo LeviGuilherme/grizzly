@@ -1,0 +1,95 @@
+// expect-stdout: 7bff 7bff 7c00 8000 0001 03ff 3c00 3c02 fc00 3555
+// expect-stdout: 4780 4780 4780 8000 3381 3880 3f80 3f80 ff80 3eab
+// expect-stdout: 65504 inf 0.333252
+// expect-stdout: 65536 0.333984
+// expect-stdout: false 7e00 true
+// expect-stdout: 3c01
+// expect-stdout: 1 2 11 1
+// expect-stdout: -1 0 -1 2
+// expect-stdout: 1 11 7
+// expect-stdout: -100 156
+// expect-stdout: 127 -5 5
+// expect-stdout: 2 -1 9
+import std.io;
+import std.quant;
+
+type Bit = u8 in 0..2;
+type Crumb = i8 in -1..2;
+type Nibble = i8 in -8..8;
+type Step = u8 in 1..12;
+type Level = i8 in -100..101;
+
+const quant.F16 KEPT = quant.F16.of(1.0009765);
+const quant.Packed<Crumb, 5> TABLE = filled();
+
+quant.Packed<Crumb, 5> filled() {
+    quant.Packed<Crumb, 5> t = {};
+    for (i in 0..5) {
+        t.set(usize(i), Crumb(i8(i % 3) - 1));
+    }
+    return t;
+}
+
+@no_traps
+i8 back(i32 sum) {
+    return quant.scale(sum, 1_000_000_007, 40);
+}
+
+// Every pattern of four bits is a `Nibble`: nothing to check.
+@no_traps
+Nibble third(const ref quant.Packed<Nibble, 5> t) {
+    return t.get(2);
+}
+
+void main() {
+    f32[10] from = {
+        65504.0,
+        65519.0,
+        65520.0,
+        -0.0,
+        0.00000006,
+        0.000060975552,
+        1.0004883,
+        1.0014648,
+        -1.0 / 0.0,
+        0.33333334,
+    };
+    quant.F16[10] half = {};
+    quant.narrow(from, &half);
+    for (h in half) {
+        io.print("{:04x} ", h.bits);
+    }
+    io.println("");
+    quant.Bf16[10] brain = {};
+    quant.narrow(from, &brain);
+    for (b in brain) {
+        io.print("{:04x} ", b.bits);
+    }
+    io.println("");
+    f32[10] back_again = {};
+    quant.widen(half, &back_again);
+    io.println("{} {} {}", back_again[0], back_again[2], back_again[9]);
+    quant.widen(brain, &back_again);
+    io.println("{} {}", back_again[0], back_again[9]);
+    quant.F16 no = quant.F16.of(0.0 / 0.0);
+    io.println("{} {:04x} {}", no == no, no.bits, quant.F16.of(0.0) == quant.F16.of(-0.0));
+    io.println("{:04x}", KEPT.bits);
+
+    quant.Packed<Bit, 11> bits = {};
+    bits.set(0, 1);
+    bits.set(9, 1);
+    bits.set(10, 1);
+    bits.set(10, 0);
+    io.println("{} {} {} {}", bits.bytes[0], bits.bytes[1], bits.len(), bits.get(9));
+    quant.Packed<Nibble, 5> nibbles = { .bytes = { 0, 0x0F, 0 } };
+    io.println("{} {} {} {}", TABLE.get(0), TABLE.get(1), third(nibbles), quant.Packed<Crumb, 5>.size);
+    quant.Packed<Step, 3> steps = { .bytes = { 0xB1, 0x07 } };
+    Step[2] two = { 1, 1 };
+    steps.unpack(1, &two);
+    io.println("{} {} {}", steps.get(0), two[0], two[1]);
+    quant.Packed<Level, 3> levels = {};
+    levels.set(1, -100);
+    io.println("{} {}", levels.get(1), levels.bytes[1]);
+    io.println("{} {} {}", back(2_000_000_000), back(-5_000), back(5_000));
+    io.println("{} {} {}", quant.scale(3, 1, 1), quant.scale(-3, 1, 1), quant.scale(9, 1, 0));
+}

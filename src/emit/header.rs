@@ -121,6 +121,12 @@ pub(super) fn header(
     }
     out += super::board::macros(crate::target::current());
     out += "#include \"grz_rt.h\"\n\n";
+    if uses_quant(sigs) {
+        out += "#include \"grz_quant.h\"\n\n";
+    }
+    if uses_lanes(sigs) {
+        out += "#include \"grz_lanes.h\"\n\n";
+    }
     if uses_process(sigs) {
         out += "#include \"grz_exe.h\"\n\n";
     }
@@ -144,22 +150,24 @@ pub(super) fn header(
     out.push('\n');
     for (c, info) in sigs.consts.iter().enumerate() {
         if const_in_memory(sigs, c) && stays(info.module) {
+            let name = const_c_name(sigs, c);
             let _ = writeln!(
                 out,
-                "GRZ_THERE {}{} {};",
+                "GRZ_THERE {}{} {name}{};",
                 kept(
                     info.global || super::maps::written(sigs, c),
                     flash.contains(&c)
                 ),
                 c_type(sigs, &info.ty),
-                const_c_name(sigs, c)
+                beside_c(sigs, &name)
             );
         }
     }
     for (s, info) in sigs.structs.iter().enumerate() {
         if info.pool && stays(info.module) {
             let name = sigs.pool_c_name(StructId(s));
-            let _ = writeln!(out, "GRZ_THERE {} {name};", info.c_name);
+            let own = beside_c(sigs, &name);
+            let _ = writeln!(out, "GRZ_THERE {} {name}{own};", info.c_name);
         }
     }
     for (id, f) in sigs.fns.all() {
@@ -167,9 +175,10 @@ pub(super) fn header(
         if left_out(id) || f.c.is_some() {
             continue;
         }
-        let _ = writeln!(out, "{};", prototype(sigs, f));
+        let _ = writeln!(out, "{};", declared(sigs, f));
         if !f.contract.is_empty() {
-            let _ = writeln!(out, "{};", where_prototype(sigs, f));
+            let own = beside_c(sigs, &format!("{}_where", f.c_name));
+            let _ = writeln!(out, "{}{own};", where_prototype(sigs, f));
         }
     }
     out += &hash_fns(sigs, fns);
@@ -398,7 +407,7 @@ pub(super) fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut
                 // A struct that declares `Eq` compares with its own `eq`,
                 // also as a field of another (Chapter 18).
                 if let Some(f) = sigs.own_eq(ty) {
-                    out.prototype(&prototype(sigs, &sigs.fns[f]));
+                    out.prototype(&declared(sigs, &sigs.fns[f]));
                     body = format!("{}(&a, &b)", sigs.fns[f].c_name);
                 } else if let (Some((p, n)), Some((q, m))) =
                     (text_parts(sigs, ty, "a"), text_parts(sigs, ty, "b"))
@@ -424,7 +433,7 @@ pub(super) fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut
                     .collect();
                 // `@release(f)` runs first, while the fields still hold.
                 if let Some(f) = info.release.as_ref().and_then(|n| info.fns.get(n)) {
-                    out.prototype(&prototype(sigs, &sigs.fns[*f]));
+                    out.prototype(&declared(sigs, &sigs.fns[*f]));
                     let std = sigs.in_library(*f);
                     let f = &sigs.fns[*f].c_name;
                     match (out.live, std) {
@@ -443,7 +452,7 @@ pub(super) fn define(sigs: &Sigs, ty: &Ty, done: &mut HashSet<String>, out: &mut
                     }
                 }
                 if let Some(f) = info.fns.get("drop").filter(|_| info.drops) {
-                    out.prototype(&prototype(sigs, &sigs.fns[*f]));
+                    out.prototype(&declared(sigs, &sigs.fns[*f]));
                     let std = sigs.in_library(*f);
                     let f = &sigs.fns[*f].c_name;
                     let own = match out.live && !std {
@@ -875,6 +884,23 @@ pub(super) fn prototype(sigs: &Sigs, f: &crate::sigs::FnInfo) -> String {
         c_type(sigs, &f.ret),
         f.c_name
     )
+}
+
+/// The first declaration of a function.
+fn declared(sigs: &Sigs, f: &crate::sigs::FnInfo) -> String {
+    prototype(sigs, f) + &beside_c(sigs, &f.c_name)
+}
+
+/// What the name of a function or of a variable is for the linker, in a
+/// program with C: the C of somebody else may have one of the same name, as
+/// `network_read` and the `read` of the module `network`. No name of C has a
+/// dot. The names of the library and of the runtime start with `grz_`.
+fn beside_c(sigs: &Sigs, name: &str) -> String {
+    let has_c = sigs.modules.iter().any(|m| m.side.is_some());
+    match has_c && !name.starts_with("grz_") {
+        true => format!(" __asm__(\"grz.{name}\")"),
+        false => String::new(),
+    }
 }
 
 /// What a function the library marked `@inline` has before its C type.

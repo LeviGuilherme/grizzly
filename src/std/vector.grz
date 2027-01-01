@@ -1,0 +1,125 @@
+//! Arithmetic on several numbers at once (`import std.vector;`, Chapter 30).
+//!
+//! The lanes are an array, and each operator is a loop of `N` turns: the C
+//! compiler makes vector instructions of it where the processor has them. The
+//! compiler writes the operators, `sum`, `dot` and `mul_add` of a `Vector`
+//! itself, so a trap has the line of the program and `wrap`, `sat` and
+//! `checked` serve them too. The functions of these names here are the
+//! interfaces and the documentation.
+
+import std.mem;
+
+/// `N` numbers of the type `T`, worked on lane by lane.
+@lanes
+pub struct Vector<T, usize N> : Add, Sub, Mul, Copy, Zero
+    where N == 2 || N == 4 || N == 8 || N == 16 || N == 32 || N == 64,
+    T: Add + Sub + Mul + Ord + Copy + Zero {
+    T[N] lanes;
+
+    /// The `N` numbers of a slice.
+    pub Self load(const T[] from) where from.len() == N {
+        Self v = {};
+        for (i in 0..N) {
+            v.lanes[i] = from[i];
+        }
+        return v;
+    }
+
+    /// The same number in every lane.
+    pub Self of(T x) {
+        Self v = {};
+        for (i in 0..N) {
+            v.lanes[i] = x;
+        }
+        return v;
+    }
+
+    /// Writes the lanes in a slice of `N` places.
+    pub void store(const ref Self v, ref T[] to) where to.len() == N {
+        for (i in 0..N) {
+            to[i] = v.lanes[i];
+        }
+    }
+
+    /// The sum of each lane.
+    pub Self add(Self a, Self b) {
+        return a + b;
+    }
+
+    /// The difference of each lane.
+    pub Self sub(Self a, Self b) {
+        return a - b;
+    }
+
+    /// The product of each lane.
+    pub Self mul(Self a, Self b) {
+        return a * b;
+    }
+
+    /// The smaller of each lane.
+    pub Self min(Self a, Self b) {
+        Self v = a;
+        for (i in 0..N) {
+            if (b.lanes[i] < a.lanes[i]) {
+                v.lanes[i] = b.lanes[i];
+            }
+        }
+        return v;
+    }
+
+    /// The larger of each lane.
+    pub Self max(Self a, Self b) {
+        Self v = a;
+        for (i in 0..N) {
+            if (a.lanes[i] < b.lanes[i]) {
+                v.lanes[i] = b.lanes[i];
+            }
+        }
+        return v;
+    }
+
+    /// `a * factor + more` in each lane, with one rounding. Only for `f32`
+    /// and `f64`.
+    pub Self mul_add(Self a, Self factor, Self more) {
+        return a * factor + more;
+    }
+
+    /// The lanes added by halves: the first half with the second, until one
+    /// number is left.
+    pub T sum(Self v) {
+        return v.sum();
+    }
+
+    /// The sum of the products.
+    pub T dot(Self a, Self other) {
+        return a.dot(other);
+    }
+}
+
+/// The sum of the products of two slices of the same length, of `f32`, `i8`
+/// or `i16`. The one of integers is an `i64`. The one of `f32` is added in 8
+/// lanes, and then the numbers that are left, in order.
+pub f32 dot(const f32[] a, const f32[] b) where a.len() == b.len() {
+    Vector<f32, 8> total = {};
+    usize i = 0;
+    while (i + 8 <= a.len()) {
+        total += Vector<f32, 8>.load(a[i..i + 8]) * Vector<f32, 8>.load(b[i..i + 8]);
+        i += 8;
+    }
+    f32 sum = total.sum();
+    while (i < a.len()) {
+        sum += a[i] * b[i];
+        i += 1;
+    }
+    return sum;
+}
+
+/// `dot` of two slices of `i8`.
+i64 dot_i8(const i8[] a, const i8[] b) where a.len() == b.len() {
+    return mem.dot_i8(a, b);
+}
+
+/// `dot` of two slices of `i16`.
+i64 dot_i16(const i16[] a, const i16[] b) where a.len() == b.len() {
+    return mem.dot_i16(a, b);
+}

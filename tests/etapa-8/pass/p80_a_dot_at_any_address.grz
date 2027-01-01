@@ -1,0 +1,44 @@
+// The product of two slices is the one of a loop, wherever they start and
+// whatever their length. On the ESP32-S3 it uses the vectors of the chip.
+// target: host, esp32s3
+import std.vector;
+
+const usize PLACES = 17;
+
+@align(16)
+struct Row {
+    i8[700] at;
+}
+
+i64 plain(const i8[] a, const i8[] b) where a.len() == b.len() {
+    i64 sum = 0;
+    for (i in 0..a.len()) {
+        sum = wrap(sum + i32(a[i]) * b[i]);
+    }
+    return sum;
+}
+
+void main() {
+    Row a = {};
+    Row b = {};
+    u32 seed = 1;
+    for (i in 0..700) {
+        seed = wrap(seed * 1_103_515_245 + 12_345);
+        a.at[i] = i8.wrap(seed >> 16);
+        b.at[i] = i8.wrap(seed >> 24);
+    }
+    for (x in 0..PLACES) {
+        for (y in 0..PLACES) {
+            usize n = (x * 41 + y * 7) % 130;
+            assert(vector.dot(a.at[x..x + n], b.at[y..y + n]) == plain(a.at[x..x + n], b.at[y..y + n]));
+        }
+    }
+    // More than one block, and the largest products.
+    for (x in 0..PLACES) {
+        assert(vector.dot(a.at[x..x + 683], b.at[0..683]) == plain(a.at[x..x + 683], b.at[0..683]));
+    }
+    for (i in 0..700) {
+        a.at[i] = -128;
+    }
+    assert(vector.dot(a.at, a.at) == 700 * 16_384);
+}

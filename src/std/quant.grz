@@ -1,0 +1,107 @@
+//! Numbers that take little memory (`import std.quant;`, Chapter 30).
+//!
+//! These types only keep numbers. The arithmetic is done in `f32` or in wider
+//! integers, where the program says so.
+
+import std.mem;
+
+/// A number with a fraction in two bytes: about three digits, and up to
+/// 65504 (binary16 of IEEE 754).
+pub struct F16 : Eq, Copy, Zero {
+    /// The sign, 5 bits of the exponent and 10 of the fraction.
+    pub u16 bits;
+
+    /// The nearest one to `x`. A tie goes to the one whose last bit is zero.
+    pub Self of(f32 x) {
+        return mem.short_of(x);
+    }
+
+    /// The same number, which an `f32` always holds.
+    pub f32 f32(Self x) {
+        return mem.short_value(x);
+    }
+
+    /// Whether they are the same number.
+    pub bool eq(const ref Self a, const ref Self b) {
+        return a.f32() == b.f32();
+    }
+}
+
+/// A number with a fraction in two bytes: about two digits, and the range of
+/// an `f32` (bfloat16).
+pub struct Bf16 : Eq, Copy, Zero {
+    /// The sign, 8 bits of the exponent and 7 of the fraction.
+    pub u16 bits;
+
+    /// The nearest one to `x`. A tie goes to the one whose last bit is zero.
+    pub Self of(f32 x) {
+        return mem.short_of(x);
+    }
+
+    /// The same number, which an `f32` always holds.
+    pub f32 f32(Self x) {
+        return mem.short_value(x);
+    }
+
+    /// Whether they are the same number.
+    pub bool eq(const ref Self a, const ref Self b) {
+        return a.f32() == b.f32();
+    }
+}
+
+/// Each `F16` or `Bf16` of a slice as an `f32`.
+pub void widen<T: Copy>(const T[] from, ref f32[] to) where from.len() == to.len() {
+    for (i in 0..from.len()) {
+        to[i] = mem.short_value(from[i]);
+    }
+}
+
+/// Each `f32` of a slice as the nearest `F16` or `Bf16`.
+pub void narrow<T: Copy>(const f32[] from, ref T[] to) where from.len() == to.len() {
+    for (i in 0..from.len()) {
+        to[i] = mem.short_of(from[i]);
+    }
+}
+
+/// `N` values of a type with a range, each in the fewest bits of 1, 2, 4 or 8
+/// that hold it. The first value is in the lowest bits of the first byte, and
+/// a negative one is in two's complement.
+pub struct Packed<T: Copy, usize N> : Copy, Zero where N > 0 {
+    /// The values, as they go to a file or come from one. A value outside the
+    /// range is the trap `convert` when it is read.
+    pub u8[(N * T.bits + 7) / 8] bytes;
+
+    /// How many values it has.
+    pub usize len(const ref Self p) {
+        return N;
+    }
+
+    /// The value at a position.
+    pub T get(const ref Self p, usize i) where i < N {
+        return mem.packed_get(p.bytes, i);
+    }
+
+    /// Changes the value at a position.
+    pub void set(ref Self p, usize i, T value) where i < N {
+        mem.packed_set(&p.bytes, i, value);
+    }
+
+    /// The values from the position `from` on, as many as `to` has.
+    pub void unpack(const ref Self p, usize from, ref T[] to)
+        where from <= N && to.len() <= N - from {
+        for (i in 0..to.len()) {
+            to[i] = mem.packed_get(p.bytes, wrap(from + i));
+        }
+    }
+}
+
+/// A sum of products of 8 bits back in 8 bits: `sum * multiplier`, divided by
+/// 2 to the `shift` and rounded to the nearest, with a half going up. What
+/// does not fit stops at the limit of the `i8`.
+pub i8 scale(i32 sum, i32 multiplier, u32 shift) where shift < 63 {
+    i64 product = wrap(i64(sum) * i64(multiplier));
+    if (shift > 0) {
+        product = wrap(product + (i64(1) << (shift - 1)));
+    }
+    return i8.sat(product >> shift);
+}

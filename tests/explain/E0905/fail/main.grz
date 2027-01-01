@@ -1,0 +1,15 @@
+import std.io;
+
+@no_traps
+u32 total(const u16[] samples) {
+    u32 sum = 0;
+    for (sample in samples) {
+        sum += sample;
+    }
+    return sum;
+}
+
+void main() {
+    u16[3] samples = { 10, 20, 30 };
+    io.println("{}", total(samples));
+}

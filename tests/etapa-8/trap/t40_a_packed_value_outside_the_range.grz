@@ -1,0 +1,12 @@
+// expect-trap: convert @ 11
+// expect-stdout: 2
+import std.io;
+import std.quant: Packed;
+
+type Level = u8 in 0..3;
+
+void main() {
+    Packed<Level, 4> levels = { .bytes = { 0b00_11_10_01 } };
+    io.println("{}", levels.get(1));
+    io.println("{}", levels.get(2));
+}

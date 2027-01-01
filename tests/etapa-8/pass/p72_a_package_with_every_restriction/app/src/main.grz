@@ -1,0 +1,32 @@
+// expect-stdout: 6 4 1\n
+// expect-stdout: 0\n
+// The dependency does what the package forbids to itself, and so do the
+// tests; only its traps count here, in the function that is called.
+import std.io;
+import std.list;
+import dep;
+
+u32 sum(const u8[] xs) where xs.len() <= 100 {
+    u32 total = 0;
+    for (x in xs) {
+        total += x;
+    }
+    return total;
+}
+
+void main() {
+    u8[3] xs = { 1, 2, 3 };
+    list.List<u32, 4> ys = {};
+    try ys.push(3) else {
+        return;
+    }
+    io.println("{} {} {}", sum(xs), dep.safe(3), ys.len());
+    io.println("{}", dep.down(3));
+}
+
+@test
+void a_test_may() {
+    f32 x = 1.5;
+    u32 n = 3;
+    assert(x > 1.0 && n + 1 == 4);
+}

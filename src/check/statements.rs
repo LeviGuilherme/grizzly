@@ -325,8 +325,14 @@ impl Checker<'_> {
                 els,
                 span,
             } => {
-                let place = self.place(target);
+                let mut place = self.place(target);
                 let ty = place.ty.clone();
+                if let (Some(op), None) = (op, els) {
+                    if matches!(ty, Ty::Struct(_) | Ty::Enum(_) | Ty::Param(..)) {
+                        let v = self.combined(*op, &mut place, value, *span);
+                        return Some(TStmt::Assign(place, None, v, *span));
+                    }
+                }
                 let v = match op {
                     None if els.is_some() => {
                         let els = els.as_ref().expect("checked above");
@@ -1114,13 +1120,86 @@ impl Checker<'_> {
         )
     }
 
-    /// `place op= value`, with the same rules as `place op value`.
     /// The struct and the number of a field of bits.
     fn narrow(&self, place: &TExpr) -> Option<(Ty, usize)> {
         let TExprKind::Field(b, i) = &place.kind else {
             return None;
         };
         self.sigs.field_bits(&b.ty, *i).map(|_| (b.ty.clone(), *i))
+    }
+
+    /// `a op= b` on a type that declares `Add`, `Sub` or `Mul`: `a = a op b`,
+    /// with the positions inside `a` computed once.
+    fn combined(&mut self, op: BinOp, place: &mut TExpr, value: &Expr, span: Span) -> TExpr {
+        let ty = place.ty.clone();
+        let v = self.expr(value, Some(&ty));
+        if v.ty.is_error() {
+            return v;
+        }
+        let mut read = place.clone();
+        self.share_positions(&mut read, place);
+        if self.sigs.lanes_of(&ty).is_some()
+            && v.ty == ty
+            && matches!(op, BinOp::Add | BinOp::Sub | BinOp::Mul)
+        {
+            let kind = TExprKind::Binary(op, Box::new(read), Box::new(v), self.mode);
+            return texpr(kind, ty, span);
+        }
+        let call = match v.ty == ty {
+            true => self.operator_call(op, &read, &v, span, value.span),
+            false => None,
+        };
+        if let Some(t) = call {
+            return t;
+        }
+        let msg = match v.ty == ty {
+            true => format!(
+                "`{}=` does not apply to `{}`",
+                op.symbol(),
+                self.tyname(&ty)
+            ),
+            false => format!(
+                "`{}=` needs a `{}` on its right, found `{}`",
+                op.symbol(),
+                self.tyname(&ty),
+                self.tyname(&v.ty)
+            ),
+        };
+        let d = Diagnostic::new("E0201", value.span, msg);
+        self.diags.push(self.not_in_halves(d, &ty));
+        error_expr(span)
+    }
+
+    /// The positions of a place that is read and then written: each one that
+    /// calls something is computed where the place is read.
+    fn share_positions(&self, read: &mut TExpr, write: &mut TExpr) {
+        if is_place_expr(read) || pure_index(read) {
+            return;
+        }
+        match (&mut read.kind, &mut write.kind) {
+            (TExprKind::Field(a, _), TExprKind::Field(b, _))
+            | (TExprKind::Deref(a), TExprKind::Deref(b)) => self.share_positions(a, b),
+            (
+                TExprKind::Index {
+                    base: a, idx: i, ..
+                },
+                TExprKind::Index {
+                    base: b, idx: j, ..
+                },
+            ) => {
+                self.share_positions(a, b);
+                self.share_positions(i, j);
+            }
+            (TExprKind::Within(a, ..), TExprKind::Within(b, ..)) => self.share_positions(a, b),
+            _ => {
+                let n = self.shared.get();
+                self.shared.set(n + 1);
+                let (ty, span) = (read.ty.clone(), read.span);
+                write.kind = TExprKind::SharedAgain(n);
+                let first = std::mem::replace(read, error_expr(span));
+                *read = texpr(TExprKind::Shared(n, Box::new(first)), ty, span);
+            }
+        }
     }
 
     pub(super) fn compound(&mut self, op: BinOp, place: &TExpr, value: &Expr) -> TExpr {
@@ -1142,15 +1221,13 @@ impl Checker<'_> {
             _ => ty.is_numeric(),
         };
         if !ok {
-            self.diags.error(
-                "E0201",
-                value.span,
-                format!(
-                    "`{}=` does not apply to `{}`",
-                    op.symbol(),
-                    self.tyname(&ty)
-                ),
+            let msg = format!(
+                "`{}=` does not apply to `{}`",
+                op.symbol(),
+                self.tyname(&ty)
             );
+            let d = Diagnostic::new("E0201", value.span, msg);
+            self.diags.push(self.not_in_halves(d, &ty));
             return v;
         }
         self.coerce(v, &ty, value.span)

@@ -192,8 +192,9 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 - A hardware wait has a limit, with `hardware.wait_until`, and the watchdog is the last defense.
 - `hardware.Loan` lends a buffer to the chip. While the loan exists the buffer cannot be used, and it must end in `wait` or `cancel`.
 - A target package brings the start, the memory map, the interrupts and the peripherals of a chip, and fulfils the interfaces that the library asks of a chip, beginning with `hardware.Chip`.
-- `std.vector` does the same calculation on several numbers at once, in a portable way.
-- `forbid` in the project file prohibits the package from recursion, allocator, `panic` or any trap, and the compiler checks.
+- `std.vector` does the same operation on several numbers at once, with the same result on every processor. `--cpu` compiles for a newer processor.
+- `std.quant` keeps numbers in 16 bits or less, and the arithmetic is done in larger types.
+- `forbid` in the project file forbids the package recursion, allocators, floating-point numbers, `panic` or any trap, and the compiler checks it. `@no_traps` does that for one function.
 - `import c "file.h"` reads a C header, and its functions are `unsafe`. A `.bind.toml` file describes what the header does not say, and the compiler generates safe functions.
 - `@export` offers a function to C, also as the function that C calls back. `grizzly build --lib` generates the library and the header, for C and for the other languages.
 

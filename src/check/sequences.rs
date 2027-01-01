@@ -38,6 +38,15 @@ impl Checker<'_> {
         if matches!(&b.ty, Ty::Struct(s) if self.sigs.structs[s.0].pool) || self.inner_pool(&b.ty) {
             return self.pool_index(b, idx, span);
         }
+        // `v[i]` of a `Vector`: a place of its array.
+        let b = match self.sigs.lanes_of(&b.ty) {
+            Some((t, n)) => {
+                let at = b.span;
+                let array = Ty::Array(Box::new(t), n);
+                texpr(TExprKind::Field(Box::new(b), 0), array, at)
+            }
+            None => b,
+        };
         let i = self.expr(idx, Some(&Ty::Int(IntTy::Usize)));
         if b.ty.is_error() || i.ty.is_error() {
             return error_expr(span);

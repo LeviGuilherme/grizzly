@@ -1,0 +1,30 @@
+// The sum of the products of two slices of `f32`, in vectors of 8 (Chapter
+// 30). The order of the sum is the same in every version, so the result is too.
+import std.io;
+import std.vector: Vector;
+
+f32 dot(const f32[] a, const f32[] b) where a.len() == b.len() {
+    Vector<f32, 8> total = {};
+    usize i = 0;
+    while (i + 8 <= a.len()) {
+        total += Vector<f32, 8>.load(a[i..i + 8]) * Vector<f32, 8>.load(b[i..i + 8]);
+        i += 8;
+    }
+    return total.sum();
+}
+
+void main() {
+    u32 rounds = io.ask_u32("");
+    f32[4096] a = {};
+    f32[4096] b = {};
+    for (i in 0..4096) {
+        a[i] = f32(i % 7);
+        b[i] = f32(i % 5);
+    }
+    f64 sum = 0.0;
+    for (round in 0..rounds) {
+        a[usize(round % 4096)] = f32(round % 9);
+        sum += f64(dot(a, b));
+    }
+    io.println("{}", i64(sum));
+}

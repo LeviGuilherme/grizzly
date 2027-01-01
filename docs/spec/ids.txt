@@ -1,3 +1,4 @@
+argument.optional
 atomic.operations
 atomic.overflow
 atomic.owner
@@ -62,6 +63,8 @@ chip.start
 chip.struct
 chip.timer
 chip.turn
+cpu.name
+cpu.start
 effect.changes
 effect.closure
 effect.notes
@@ -79,6 +82,15 @@ eval.size
 eval.trap
 eval.unused
 eval.where
+float.mul-add
+float.once
+forbid.allocator
+forbid.float
+forbid.list
+forbid.panic
+forbid.recursion
+forbid.trap
+forbid.what
 global.change
 global.const
 global.every-task
@@ -127,6 +139,12 @@ mutex.poisoned
 mutex.priority
 mutex.type
 mutex.waits
+no-traps.contract
+no-traps.function
+no-traps.interface
+no-traps.place
+no-traps.template
+operator.assign
 option.check
 option.declare
 option.dependency
@@ -142,6 +160,12 @@ pointers.make
 pointers.missing
 pointers.unsafe
 pointers.void
+quant.half
+quant.half.arithmetic
+quant.packed
+quant.packed.use
+quant.scale
+quant.slices
 register.access
 register.address
 register.address.once
@@ -231,6 +255,7 @@ task.stop.waits
 task.task
 task.trap
 task.yield
+template.function
 trap.end
 trap.handler
 trap.handler.alone
@@ -255,3 +280,9 @@ unsafe.function.where
 unsafe.nothing
 unsafe.package
 unsafe.sign
+vector.compare
+vector.dot
+vector.make
+vector.operators
+vector.sum
+vector.type

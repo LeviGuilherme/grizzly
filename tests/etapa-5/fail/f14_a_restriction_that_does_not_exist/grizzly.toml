@@ -2,4 +2,4 @@
 name = "app"
 version = "0.1.0"
 
-forbid = ["recursion"]
+forbid = ["loops"]

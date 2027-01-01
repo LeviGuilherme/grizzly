@@ -60,6 +60,7 @@ Estas opções valem para `check`, `build`, `run` e `test`:
 | `--target nome` | Escolhe o alvo, no lugar do primeiro da lista do arquivo de projeto: `host`, que é o computador, `esp32s3` ou `atmega328p`, o chip do Arduino Uno. `test` roda sempre no computador |
 | `--release` | Compila com otimização. As conferências continuam ligadas |
 | `--option nome=valor` | Dá valor a uma opção do pacote. Pode aparecer várias vezes |
+| `--cpu nome` | Compila para um processador mais novo do que o mais antigo da família, como `x86-64-v3`, ou para o deste computador, com `native`. Vale para `build`, `run` e `test`, e só no computador. O programa confere o processador ao começar |
 
 ### `grizzly new`
 

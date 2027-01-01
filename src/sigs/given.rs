@@ -117,6 +117,7 @@ impl Sigs {
             ret: put(&f.ret),
             given: f.given,
             promise: f.promise.clone(),
+            no_traps: f.no_traps,
         };
         fns.iter().map(one).collect()
     }
@@ -407,6 +408,7 @@ pub(super) fn given_tables(sigs: &mut Sigs) {
             ret,
             given: Some(td),
             promise: None,
+            no_traps: false,
         };
         if in_table(&f) {
             sigs.ifaces[id].given.push(f);

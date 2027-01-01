@@ -75,6 +75,7 @@ pub const STD_MODULES: &[(&str, &str)] = &[
     ("mem", include_str!("std/mem.grz")),
     ("pointer", include_str!("std/pointer.grz")),
     ("process", include_str!("std/process.grz")),
+    ("quant", include_str!("std/quant.grz")),
     ("slice", include_str!("std/slice.grz")),
     ("sync", include_str!("std/sync.grz")),
     ("target", include_str!("std/target.grz")),
@@ -82,6 +83,7 @@ pub const STD_MODULES: &[(&str, &str)] = &[
     ("time", include_str!("std/time.grz")),
     ("trap", include_str!("std/trap.grz")),
     ("types", include_str!("std/types.grz")),
+    ("vector", include_str!("std/vector.grz")),
 ];
 
 /// The modules of the chips that come with the compiler, each for the target

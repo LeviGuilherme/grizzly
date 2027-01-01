@@ -79,9 +79,11 @@ pub(super) fn iface_signatures(sigs: &mut Sigs, prog: &Program, diags: &mut Diag
                     continue;
                 }
                 let (params, ret) = fn_signature(sigs, mi, Some(&me), &env, f, diags);
+                no_traps_attr(&f.attrs, diags);
                 let promise = f
                     .attrs
                     .iter()
+                    .filter(|a| a.name != "no_traps")
                     .fold(None, |p, a| promise(sigs, mi, a, p.is_some(), diags).or(p));
                 fns.push(crate::ifaces::IfaceFn {
                     name: f.name.clone(),
@@ -89,6 +91,7 @@ pub(super) fn iface_signatures(sigs: &mut Sigs, prog: &Program, diags: &mut Diag
                     ret,
                     given: None,
                     promise,
+                    no_traps: never_traps(&f.attrs),
                 });
             }
             sigs.ifaces[id].fns = fns;
@@ -277,6 +280,7 @@ pub(super) fn template_bounds(sigs: &mut Sigs, prog: &Program, diags: &mut Diags
                     export: None,
                     is_unsafe: false,
                     inline: false,
+                    no_traps: false,
                     inst: None,
                     iface: Some(i),
                     unmet: None,
@@ -321,6 +325,7 @@ pub(super) fn reserve_extends(
                     export: None,
                     is_unsafe: f.is_unsafe,
                     inline: in_caller(&f.attrs, &prog.modules[mi].key),
+                    no_traps: never_traps(&f.attrs),
                     inst: None,
                     iface: None,
                     unmet: None,
@@ -502,6 +507,7 @@ pub(super) fn collect_extends(
                     export: None,
                     is_unsafe: f.is_unsafe,
                     inline: in_caller(&f.attrs, &prog.modules[mi].key),
+                    no_traps: never_traps(&f.attrs),
                     inst: None,
                     iface: None,
                     unmet: None,
@@ -593,6 +599,7 @@ pub(super) fn make_instance(
                     export: None,
                     is_unsafe: f.is_unsafe,
                     inline: in_caller(&f.attrs, &prog.modules[tinfo.module].key),
+                    no_traps: never_traps(&f.attrs),
                     inst: Some(inst),
                     iface: None,
                     unmet: None,
@@ -628,6 +635,7 @@ pub(super) fn make_instance(
                 text: false,
                 walk_only: false,
                 holes: None,
+                lanes: false,
                 release: None,
                 closure: None,
                 kept: sigs.kept_args(t, &args),
@@ -658,6 +666,7 @@ pub(super) fn make_instance(
                 export: None,
                 is_unsafe: f.is_unsafe,
                 inline: in_caller(&f.attrs, &prog.modules[tinfo.module].key),
+                no_traps: never_traps(&f.attrs),
                 inst: Some(inst),
                 iface: None,
                 unmet: None,

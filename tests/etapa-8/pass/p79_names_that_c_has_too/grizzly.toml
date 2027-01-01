@@ -1,0 +1,8 @@
+[package]
+name = "names"
+version = "1.0.0"
+unsafe = true
+
+[build]
+c_sources = ["c/network.c"]
+c_include = ["c"]

@@ -343,6 +343,7 @@ impl Checker<'_> {
             contract: Vec::new(),
             test: None,
             inline: false,
+            no_traps: false,
             c: None,
             export: None,
             is_unsafe: false,

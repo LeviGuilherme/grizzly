@@ -41,6 +41,7 @@ const PHASES: &[(&str, &[&str])] = &[
             "csources",
             "explain",
             "traps",
+            "restrict",
             "fix",
             "watch",
             "doc",

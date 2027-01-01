@@ -1,0 +1,24 @@
+// expect-stdout: true true
+import std.io;
+import std.quant: Bf16, F16;
+
+// The compiler and the program give the same numbers.
+const u32[2] BEFORE = all();
+
+u32[2] all() {
+    u32[2] sum = { 7, 7 };
+    for (i in 0..660) {
+        F16 half = { .bits = u16(i * 99) };
+        Bf16 brain = { .bits = u16(i * 99) };
+        sum[0] = wrap(sum[0] * 31 + F16.of(half.f32() * 1.00037).bits);
+        sum[0] = wrap(sum[0] * 31 + F16.of(brain.f32()).bits);
+        sum[1] = wrap(sum[1] * 31 + Bf16.of(half.f32() * 1.0037).bits);
+        sum[1] = wrap(sum[1] * 31 + Bf16.of(brain.f32() * 0.9963).bits);
+    }
+    return sum;
+}
+
+void main() {
+    u32[2] now = all();
+    io.println("{} {}", now[0] == BEFORE[0], now[1] == BEFORE[1]);
+}

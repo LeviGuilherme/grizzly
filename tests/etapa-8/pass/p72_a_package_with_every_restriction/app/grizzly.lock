@@ -1,0 +1,6 @@
+# Written by grizzly. Do not edit.
+version = 1
+
+[lock.dep]
+source = "path:../dep"
+version = "0.1.0"
