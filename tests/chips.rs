@@ -370,7 +370,7 @@ fn every_processor_builds() {
             let main = &main;
             scope.spawn(move || {
                 // Its start is of another processor: only the name is there.
-                let start = "typedef unsigned long long u64;\nvoid grz_board_main(void);\nvoid start(void) { grz_board_main(); }\nvoid chip_rest(void) {}\nu64 chip_ticks(void) { return 0; }\nvoid chip_alarm(u64 n) { (void)n; }\nu64 __aeabi_uldivmod(u64 a, u64 b) { return a + b; }\nu64 __udivdi3(u64 a, u64 b) { return a + b; }\n";
+                let start = "typedef unsigned long long u64;\nvoid grz_board_main(void);\nvoid start(void) { grz_board_main(); }\nvoid chip_rest(void) {}\nu64 chip_ticks(void) { return 0; }\nvoid chip_alarm(u64 n) { (void)n; }\nvoid chip_end(unsigned char code) { (void)code; }\nu64 __aeabi_uldivmod(u64 a, u64 b) { return a + b; }\nu64 __udivdi3(u64 a, u64 b) { return a + b; }\n";
                 let describes = format!(
                     "arch = \"{arch}\"\ncpu = \"{cpu}\"\nos = \"none\"\npointer_bits = {bits}\nc_flags = [{flags}]\n"
                 );

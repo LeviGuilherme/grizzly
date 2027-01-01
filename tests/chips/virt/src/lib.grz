@@ -19,13 +19,12 @@ pub struct Chip : hardware.Chip, hardware.Scheduler {
     }
 
     pub void end(ref Self chip, u8 code) {
-        // SAFETY: a number in this register ends QEMU with it.
-        ref hardware.Reg<u32> end = unsafe hardware.at(0x10_0000);
-        end.write((u32(code) << 16) | 0x3333);
+        // SAFETY: the functions of `start.c` take numbers, and keep nothing.
+        unsafe c.chip_end(code);
     }
 
     pub u64 now(ref Self chip) {
-        // SAFETY: the functions of `start.c` take numbers, and keep nothing.
+        // SAFETY: as above.
         return unsafe c.chip_ticks() * NS_OF_A_TICK;
     }
 

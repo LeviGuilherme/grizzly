@@ -55,7 +55,7 @@ __attribute__((used)) void begin(void) {
 
 __attribute__((used)) void *interrupted(uint64_t cause, void *stack) {
     /* A fault of the processor has no bit for an interrupt. */
-    if (cause >> 63 == 0) R32(0x100000) = 102u << 16 | 0x3333;
+    if (cause >> 63 == 0) chip_end(102);
     unsigned number = (unsigned)cause & 0xFF;
     if (number == 7) ALARM = UINT64_MAX;
     if (number == 3) TURN = 0;
@@ -65,3 +65,16 @@ __attribute__((used)) void *interrupted(uint64_t cause, void *stack) {
 uint64_t chip_ticks(void) { return R64(0x200BFF8); }
 void chip_alarm(uint64_t tick) { ALARM = tick; }
 void chip_rest(void) { __asm__ volatile("wfi" : : : "memory"); }
+
+/* A call to the emulator, which these three instructions mark together. The
+ * machine has a register that ends it too, but there QEMU on Windows stops
+ * for ever about once in a hundred ends. */
+void chip_end(uint8_t code) {
+    const uint64_t why[2] = {0x20026, code};
+    register uint64_t call __asm__("a0") = 0x20;
+    register const uint64_t *with __asm__("a1") = why;
+    __asm__ volatile(".option push\n\t.option norvc\n\t.balign 16\n\t"
+                     "slli x0, x0, 0x1f\n\tebreak\n\tsrai x0, x0, 7\n\t"
+                     ".option pop"
+                     : "+r"(call) : "r"(with) : "memory");
+}
