@@ -729,6 +729,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Chapter 30 says that the packages of the two chips do not have the deep sleep, which turns clocks and peripherals off and takes long to wake: power-down and its modes on the ATmega328P, light sleep and deep sleep on the ESP32-S3. It is a function of the module of each chip, with what wakes it as a parameter. The emulators do not measure it, so it needs a board.
 
+### IMP-129: A function that C calls leaves without writing a mark that did not change
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: planned
+- **Found**: 2027-01-01, evaluation of dev against C, C++, Rust, Go and Blood, 2027-01-01
+- **Plan**: grizzly_a_function_that_c_calls_leaves_without_writing
+- **Description**: c_callbacks, where C calls a function of the program 100 million times, takes 0.188 s against 0.157 s of C, C++, Rust and Blood (evaluation of dev, 30 runs). In a program with no tasks, GRZ_LEAVE writes the mark of the thread that is inside again even when the call came from the thread that was already inside, and the next entry reads it: each call waits for the write of the one before. Writing only when the mark changes keeps the check of the entry as it is. Measured on a prototype: 152 ms to 89 ms, C at 88 ms.
+
 ## Adjustments
 
 ### ADJ-004: Remove the Rust compiler after the translation release
