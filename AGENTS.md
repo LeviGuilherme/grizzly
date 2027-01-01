@@ -26,6 +26,7 @@ Map:
 | `docs/product/` | `VISION.md` and `TECH_SPEC.md` |
 | `docs/BACKLOG.md`, `docs/ROADMAP.md` | Work items and releases, one release per roadmap stage |
 | `docs/plans/` | Plans of the Dev Cycle Protocol, one per feature or bug fix |
+| `site/` | The first page, the page of comparisons and the blog of grizzly-lang.org, built by `docs/tools/website.py` (`docs/architecture/site.md`) |
 | `docs/brand/` | The icon and logos |
 | `docs/archive/` | The first design notes, kept as history; the book replaces them |
 | `specs/` | Spec Kit specifications, one folder per feature; `roteiro.md`, the order of the stages, and `performance-path.md`, the stages after the ninth and the performance goal |
@@ -123,6 +124,7 @@ Record every update to project knowledge only in the repository's agent files (A
 | Book | `python docs/tools/book.py sync`, `build`, `all` or `cases`; `python docs/tools/check_grammar.py` parses every code block of the book |
 | Book continuity | `python docs/tools/continuity.py check` is what CI runs, `show <chapter>` prints what the other chapters assume and promise of a chapter; the tests of the book's tools: `python -m unittest docs/tools/test_book.py docs/tools/test_continuity.py docs/tools/test_page_links.py docs/tools/test_transcripts.py` |
 | Book links and transcripts | `python docs/tools/page_links.py check` holds the mentions of chapters of each translation to the Portuguese ones, and `python docs/tools/transcripts.py [--lang pt]` compares the output each page shows with the one of the program (after `cargo build`) |
+| Site | `python docs/tools/book.py build` builds it with the book, `python docs/tools/website.py --out DIR` alone; `python3 bench/pairs.py --check` runs the pieces of the page of comparisons and `--save` keeps what they did; after a release, `python docs/tools/website.py --published` adds its pages to `site/addresses.txt`; its tests: `python -m unittest docs/tools/test_website.py bench/test_pairs.py` |
 | Specification | `python docs/tools/spec.py ids` writes new identifiers, `check` is what CI runs, `build` writes `docs/site/spec/`; its tests: `python -m unittest docs/tools/test_spec.py` |
 | Editors | `python docs/tools/check_highlighting.py`, with its tests in `python -m unittest docs/tools/test_check_highlighting.py`; in `editors/vscode`, `npm ci && npm test` |
 | Skill for writing Grizzly | `python docs/tools/skill.py` writes `editors/skill/grizzly/` again from the book in English, after a change to the summary of a chapter, Chapter 34, an appendix or their English; `--check` is what CI runs; its tests: `python -m unittest docs/tools/test_skill.py` |

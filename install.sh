@@ -2,7 +2,7 @@
 # Grizzly installer for Linux, macOS and the Unix shells of Windows (MSYS2,
 # Git Bash, Cygwin).
 #
-#   curl -fsSL https://github.com/LeviGuilherme/grizzly/releases/latest/download/install.sh | sh
+#   curl -fsSL https://grizzly-lang.org/install.sh | sh
 #   curl -fsSL .../install.sh | sh -s -- --version v0.1.0
 #
 # Downloads the release archive for this system, checks it against the

@@ -341,30 +341,6 @@ msgid "No Linux e no macOS, abra o terminal e rode:"
 msgstr "En Linux y macOS, abra la terminal y ejecute:"
 
 #: src/ch01-hello-world.md
-msgid ""
-"```console\n"
-"$ curl -sSf https://raw.githubusercontent.com/LeviGuilherme/grizzly/main/install.sh | sh\n"
-"```"
-msgstr ""
-"```console\n"
-"$ curl -sSf https://raw.githubusercontent.com/LeviGuilherme/grizzly/main/install.sh | sh\n"
-"```"
-
-#: src/ch01-hello-world.md
-msgid "No Windows, abra o PowerShell e rode:"
-msgstr "En Windows, abra PowerShell y ejecute:"
-
-#: src/ch01-hello-world.md
-msgid ""
-"```console\n"
-"> irm https://raw.githubusercontent.com/LeviGuilherme/grizzly/main/install.ps1 | iex\n"
-"```"
-msgstr ""
-"```console\n"
-"> irm https://raw.githubusercontent.com/LeviGuilherme/grizzly/main/install.ps1 | iex\n"
-"```"
-
-#: src/ch01-hello-world.md
 msgid "Nos exemplos deste livro, o `$` e o `>` no começo da linha marcam o que você digita no terminal. Eles não fazem parte do comando. As linhas sem essa marca são o que o computador responde."
 msgstr "En los ejemplos de este libro, `$` y `>` al principio de la línea marcan lo que escribe en la terminal. No son parte del comando. Las líneas sin esta marca son a las que responde la computadora."
 
@@ -28263,3 +28239,17 @@ msgstr "\"el mapa está lleno\""
 #: src/ap-g-outras-linguagens.md
 msgid "**Por onde ler.** Leia a [Parte I](parte-1.md) inteira, porque os números com tamanho são a primeira novidade. Depois leia com calma o [Capítulo 6](ch06-dono-unico.md): uma variável que recebe outra guarda uma cópia, e não uma segunda referência para o mesmo objeto."
 msgstr "**Por dónde leer.** Lee entera la [Parte I](parte-1.md), porque los números con tamaño son la primera novedad. Después lee con calma el [Capítulo 6](ch06-dono-unico.md): una variable que recibe otra guarda una copia, y no una segunda referencia al mismo objeto."
+
+#: src/ch01-hello-world.md
+msgid ""
+"```console\n"
+"$ curl -fsSL https://grizzly-lang.org/install.sh | sh\n"
+"```"
+msgstr ""
+"```console\n"
+"$ curl -fsSL https://grizzly-lang.org/install.sh | sh\n"
+"```"
+
+#: src/ch01-hello-world.md
+msgid "No Windows, baixe o instalador na página [grizzly-lang.org](https://grizzly-lang.org/) e abra-o. Ele instala Grizzly só para o seu usuário, sem pedir a senha de administrador."
+msgstr "En Windows, descarga el instalador desde [grizzly-lang.org](https://grizzly-lang.org/) y ábrelo. Instala Grizzly solo para tu usuario, sin pedir la contraseña de administrador."

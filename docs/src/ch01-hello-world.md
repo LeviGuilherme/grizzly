@@ -23,14 +23,10 @@ Se quiser só experimentar a linguagem antes de instalar, a página **Experiment
 No Linux e no macOS, abra o terminal e rode:
 
 ```console
-$ curl -sSf https://raw.githubusercontent.com/LeviGuilherme/grizzly/main/install.sh | sh
+$ curl -fsSL https://grizzly-lang.org/install.sh | sh
 ```
 
-No Windows, abra o PowerShell e rode:
-
-```console
-> irm https://raw.githubusercontent.com/LeviGuilherme/grizzly/main/install.ps1 | iex
-```
+No Windows, baixe o instalador na página [grizzly-lang.org](https://grizzly-lang.org/) e abra-o. Ele instala Grizzly só para o seu usuário, sem pedir a senha de administrador.
 
 Nos exemplos deste livro, o `$` e o `>` no começo da linha marcam o que você digita no terminal. Eles não fazem parte do comando. As linhas sem essa marca são o que o computador responde.
 

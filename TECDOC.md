@@ -30,6 +30,7 @@ flowchart LR
 | [Performance Suite and Stage Evaluation](docs/architecture/benchmarks.md) | The programs that measure Grizzly against C, C++, Rust, Go and Blood, the safety set, and the runners that build, check, time and classify them. |
 | [Targets](docs/architecture/targets.md) | What a program is compiled for: the computer, the ESP32-S3 or the ATmega328P, and how a program for a chip is built and run. |
 | [The Book](docs/architecture/book.md) | The mdBook that defines the language, its translations, the specification and the checks of its pages. |
+| [The Site](docs/architecture/site.md) | The first page, the same code side by side and the blog, built around the book and the specification, and how it all is published. |
 | [Tools](docs/architecture/tools.md) | The commands around the compiler that read its diagnostics, its names and its documentation comments - JSON, help, fix, watch, doc and the language server - and the fuzzing search of grizzly test. |
 <!-- architecture-docs:subsystems:end -->
 
@@ -38,6 +39,8 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0083](docs/adr/0083-the-repository-moves-to-the-organization-after-the-eighth-stage.md) | The repository moves to the organization after the eighth stage, and the domain is the address that stays | accepted | v0.8.0 | 2027-01-01 |
+| [ADR-0082](docs/adr/0082-the-site-is-built-around-the-book-from-files-the-project-alr.md) | The site is built around the book, from files the project already checks | accepted | v0.8.0 | 2027-01-01 |
 | [ADR-0081](docs/adr/0081-a-vector-is-an-array-with-one-check-and-gives-the-same-digits.md) | A vector is an array with one check, and gives the same digits in every processor | accepted | v0.8.0 | 2027-01-01 |
 | [ADR-0080](docs/adr/0080-a-restriction-is-held-by-the-place-that-still-has-a-check-in.md) | A restriction is held by the place that still has a check in the C | accepted | v0.8.0 | 2027-01-01 |
 | [ADR-0079](docs/adr/0079-a-mention-of-a-chapter-becomes-a-link-when-the-book-is-built.md) | A mention of a chapter becomes a link when the book is built | accepted | v0.8.0 | 2026-12-31 |

@@ -87,6 +87,26 @@ The tests that once lived here and a program decides now run in the Candidate wo
 - **Result**: [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:
 
+## The site
+
+### MT-SITE-001: The pages of the site read well on a phone and on a computer
+
+- **Covers**: `site/`, `docs/tools/website.py`
+- **Prerequisites**: the ones of MT-BOOK-001
+- **Steps**:
+  1. Run `python docs/tools/book.py build` and serve `docs/site` with `python -m http.server --directory docs/site`.
+  2. Open the first page, `compare.html`, `blog/index.html` and the newest article, with JavaScript off, and take a screenshot of each at a width of 1280 pixels and at 390 pixels, in the light theme of the system and in the dark one.
+  3. On `compare.html`, choose each language with the mouse and then with the arrows of the keyboard, and open the link of one piece in the list.
+  4. On the first page, follow each link of "Where to go".
+- **Expected**:
+  - At 390 pixels no page is wider than the window, and the sentence, the install line and the program of the first page are read without moving anything sideways.
+  - The text, the code and the words of each outcome are readable in both themes.
+  - The language chosen is the one beside Grizzly in every piece, and the title of the piece opened is below the bar of the languages.
+  - The number in each outcome is the number of a marked line.
+  - Nothing is asked of another server.
+- **Result**: [ ] Pass [ ] Fail [ ] Blocked
+- **Notes**:
+
 ## Performance
 
 ### MT-PERF-001: Measure a release candidate against C, Rust, Go and Blood
