@@ -46,7 +46,7 @@ Who imports a type has its `pub` functions with it.
 
 r[module.private.type]
 The signature of a `pub` item shall have no private type (`E0302`). A function exported to C is `pub` for C, and may have one.
-@ 14: etapa-5/fail/f53 etapa-8/fail/f125
+@ 14: etapa-5/fail/f53 etapa-5/fail/f54 etapa-5/pass/p29 etapa-8/fail/f125
 
 r[module.zero]
 A struct with private fields is made outside its module only by its functions, or with `{}` when it declares `Zero` (`E0304`). The same holds for what contains one, and for `take` of it.

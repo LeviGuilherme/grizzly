@@ -25,7 +25,7 @@ pub(super) fn check_exposed(sigs: &Sigs, prog: &Program, diags: &mut Diags) {
             params: Vec::new(),
             diags: &mut *diags,
         };
-        for item in &m.ast.items {
+        for item in crate::pools::written(&m.ast) {
             p.params.clear();
             match item {
                 Item::Fn(f) if f.owner.is_none() => p.function(f, &f.name),
@@ -35,7 +35,11 @@ pub(super) fn check_exposed(sigs: &Sigs, prog: &Program, diags: &mut Diags) {
                         p.ty(&f.ty, &s.name);
                     }
                     p.functions(&s.fns);
+                    for pool in s.pools.iter().filter(|p| p.is_pub) {
+                        p.pool(&m.ast, pool);
+                    }
                 }
+                Item::Pool(pool) if pool.is_pub => p.pool(&m.ast, pool),
                 Item::Enum(e) if e.is_pub => {
                     for f in e.variants.iter().flat_map(|v| &v.fields) {
                         p.ty(&f.ty, &e.name);
@@ -67,6 +71,19 @@ impl<'a> Public<'a> {
     fn function(&mut self, f: &'a FnDecl, of: &str) {
         if f.is_pub && !f.attrs.iter().any(|a| a.name == "export") {
             self.signature(f, of);
+        }
+    }
+
+    /// The values of a pool, in the type that was made for it.
+    fn pool(&mut self, m: &ast::Module, pool: &ast::PoolDecl) {
+        let of_it = m.items.iter().find_map(|i| match i {
+            Item::Struct(s) if s.name_span == pool.name_span => {
+                s.fields.iter().find(|f| f.name == crate::pools::VALUES)
+            }
+            _ => None,
+        });
+        if let Some(values) = of_it {
+            self.ty(&values.ty, &pool.name);
         }
     }
 

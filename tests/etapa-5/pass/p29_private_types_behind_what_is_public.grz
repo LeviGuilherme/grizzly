@@ -1,0 +1,43 @@
+// What a `pub` item does not show may have a private type: a field and a pool
+// without `pub`, a private function and the body (Chapters 14 and 24).
+// expect-stdout:
+// 2 7
+import std.io;
+
+struct Node {
+    u32 n;
+}
+
+pub struct Document {
+    pool Nodes : Node[4];
+    Node last;
+
+    pub void!Nodes.Error add(ref Self doc, u32 n) {
+        doc.last = { .n = n };
+        _ = try doc.Nodes.add(doc.last);
+    }
+
+    Node newest(const ref Self doc) {
+        return doc.last;
+    }
+
+    pub u32 value(const ref Self doc) {
+        return doc.newest().n;
+    }
+}
+
+pub T same<T>(T value) {
+    Node node = { .n = 0 };
+    _ = node;
+    return value;
+}
+
+void main() {
+    Document doc = {};
+    for (n in 6..8) {
+        try doc.add(u32(same(n))) else {
+            return;
+        }
+    }
+    io.println("{} {}", doc.Nodes.len(), doc.value());
+}
