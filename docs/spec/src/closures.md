@@ -74,7 +74,7 @@ Its body uses no variable of the function that is not between the brackets (`E05
 
 r[closure.kept.reference]
 A reference between the brackets shall last the whole program (`E0504`).
-@ 22: etapa-6/fail/f55
+@ 22: etapa-6/fail/f55 etapa-8/fail/f66
 
 r[closure.kept.read]
 What it carries does not change (`E0208`).

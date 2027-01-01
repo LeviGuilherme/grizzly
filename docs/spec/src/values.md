@@ -178,4 +178,4 @@ A constant array is made by the compiler and is read at any position.
 
 r[value.zero]
 `{}` is the zero value of a type: `0`, `false`, an empty `str` or slice, `none`, and for an array or a struct the zero of each part. [`struct.zero`](structs.md#struct.zero) says which types have none.
-@ 4, 8: etapa-1/pass/p05 etapa-1/pass/p06 etapa-4/pass/p65 etapa-5/pass/p27
+@ 4, 8: etapa-1/pass/p05 etapa-1/pass/p06 etapa-4/pass/p65 etapa-5/pass/p27 etapa-8/trap/t07

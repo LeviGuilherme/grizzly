@@ -148,7 +148,7 @@ While a reference that changes its origin is to be used again, the origin shall 
 
 r[reference.last-use]
 A reference is in use until the last place where it may be used, and not until the end of the block. In a loop, a use in the next turn counts.
-@ 6: etapa-2/pass/p01 etapa-5/pass/p15 etapa-5/pass/p18 etapa-4/pass/p49 etapa-8/pass/p53 etapa-5/pass/p21
+@ 6: etapa-2/pass/p01 etapa-5/pass/p15 etapa-5/pass/p18 etapa-4/pass/p49 etapa-8/pass/p53 etapa-5/pass/p21 etapa-8/pass/p57
 
 r[reference.call]
 Two arguments of a call shall not refer to the same place when one of them is lent to be changed (`E0501`).
