@@ -7,7 +7,7 @@ version: v0.8.0
 status: planned
 author: LeviGuilherme
 created_at: '2027-01-01T03:17:15'
-updated_at: '2027-01-01T03:17:15'
+updated_at: '2027-01-01T20:24:09'
 session_id: null
 tags: []
 supersedes: null
@@ -17,12 +17,17 @@ backlog_items:
 - IMP-129
 milestones:
 - name: A
-  done: false
+  done: true
+  done_at: '2027-01-01'
+  by: LeviGuilherme
 status_log:
 - at: '2027-01-01T03:17:15'
   by: LeviGuilherme
   status: planned
   note: Plan created
+- at: '2027-01-01T20:24:09'
+  by: LeviGuilherme
+  note: Milestone 'A' completed
 ---
 
 # A function that C calls leaves without writing a mark that did not change
@@ -57,6 +62,18 @@ The path of a program with tasks (`grz_sched_called`) and the one of a board do 
 ## What the prototype measured
 
 On the session's machine (Xeon, best of 9): `dev` 152 ms, the change 89 ms, C 88 ms, same output. The executable and the peak memory do not change.
+
+## What the hosted runners measured
+
+Twenty runs of `c_callbacks` on the Bench workflow, with Blood. The loss depends on the processor: the evaluation ran where `c_calls` takes 0.157 s, the time of the EPYC 7763, and there `dev` was 1.20 times C; on an EPYC 9V45 `dev` already ties C.
+
+| Run | Processor | C | Grizzly | C++ | Rust | Blood | Go |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| evaluation of `dev` | as the EPYC 7763 | 0.156 s | 0.188 s | 0.157 s | 0.157 s | 0.157 s | 4.578 s |
+| `dev` | EPYC 9V45 | 0.096 s | 0.096 s | 0.096 s | 0.097 s | 0.096 s | 2.933 s |
+| this change | Xeon 6973P-C | 0.074 s | 0.075 s | 0.075 s | 0.074 s | 0.075 s | 3.164 s |
+
+With the change the executable is 17 KiB (C 16, C++ 16, Blood 128, Go 2394, Rust 4511) and the peak memory 1416 KiB (C 1716, Blood 1708, Rust 2218, C++ 3490, Go 3856), both as on `dev`. `c_calls`, which does not go through an entry, is unchanged: 0.104 s against 0.118 s of C and 0.115 s of Rust and Blood on a Xeon 8573C.
 
 ## Risks
 
