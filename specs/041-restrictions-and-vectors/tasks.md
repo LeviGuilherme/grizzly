@@ -37,4 +37,4 @@
 - [x] T020 The three programs in `bench/`, and the table against `dev`
 - [x] T021 `src/complete.rs`, `src/explain/`, `src/lsp.rs`: the editor
 - [x] T022 Translations, `docs/spec/`, two ADRs, `docs/architecture/`, README, constitution
-- [ ] T023 Every test on the computer and on the chips, the integration round, the review of the protocol, and the pull request
+- [x] T023 Every test on the computer and on the chips, the integration round, the review of the protocol, and the pull request
