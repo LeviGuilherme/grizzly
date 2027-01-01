@@ -38,6 +38,7 @@ flowchart LR
 <!-- architecture-docs:adrs:start -->
 | ADR | Title | Status | Version | Date |
 |---|---|---|---|---|
+| [ADR-0079](docs/adr/0079-a-mention-of-a-chapter-becomes-a-link-when-the-book-is-built.md) | A mention of a chapter becomes a link when the book is built | accepted | v0.8.0 | 2026-12-31 |
 | [ADR-0078](docs/adr/0078-a-package-describes-a-chip-and-the-library-asks-it-for-a-few.md) | A package describes a chip, and the library asks it for a few functions | accepted | v0.8.0 | 2026-12-31 |
 | [ADR-0077](docs/adr/0077-a-package-becomes-a-library-for-c-that-one-thread-uses-at-a-t.md) | A package becomes a library for C that one thread uses at a time | accepted | v0.8.0 | 2026-12-31 |
 | [ADR-0076](docs/adr/0076-a-header-of-c-is-read-by-clang-and-a-file-beside-it-says-the.md) | A header of C is read by Clang, and a file beside it says the rest | accepted | v0.8.0 | 2026-12-31 |

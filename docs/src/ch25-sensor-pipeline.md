@@ -1,6 +1,16 @@
 # Um produtor e um consumidor
 
-Todos os programas do livro, até aqui, fizeram uma coisa de cada vez. O instrumento não pode ser assim. Ele mede em vários pontos do circuito enquanto atende aos comandos que chegam, e um computador tem vários núcleos esperando trabalho. Em Grizzly, um trecho do programa que roda ao mesmo tempo que os outros é uma **tarefa**.
+> **Onde estamos** · [Parte IV: Concorrência](parte-4.md) · Capítulo 25 de 35 · prática
+>
+> **O projeto até aqui.** O aparelho atende a cinco comandos no computador ([Capítulo 13](ch13-modulos-pratica.md)), e faz uma coisa de cada vez.
+>
+> **Neste capítulo.** Você escreve o `sensor-pipeline.grz`, em que vários sensores medem ao mesmo tempo, cada um na sua tarefa, e outra parte do programa recebe as leituras. O programa é um estudo: o código dele não segue para os outros capítulos.
+>
+> **Depois.** O [Capítulo 26](ch26-concorrencia.md) explica as tarefas e os canais que aparecem aqui. No [Capítulo 27](ch27-counter-server.md) o aparelho atende a comandos enquanto conta o tempo.
+>
+> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. Um *microcontrolador* é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Uma *tarefa* é um trecho do programa que roda ao mesmo tempo que os outros, e um *canal* é a fila que leva valores de uma tarefa a outra. Um número *atômico* é feito para ser alterado por várias tarefas. Uma *interrupção* é o aviso com que o chip para o programa, chama uma função dele e depois devolve o controle. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte IV](parte-4.md).
+
+Todos os programas do livro, até aqui, fizeram uma coisa de cada vez. O aparelho não pode ser assim. Ele mede em vários pontos do circuito enquanto atende aos comandos que chegam, e um computador tem vários núcleos esperando trabalho. Em Grizzly, um trecho do programa que roda ao mesmo tempo que os outros é uma **tarefa**.
 
 Programar assim tem má fama, e ela é merecida. Em C, duas threads que mexem na mesma variável produzem resultados que mudam de uma execução para outra, e o defeito some quando se tenta observá-lo. Nesta prática você vai escrever o `sensor-pipeline`, em que sensores produzem leituras, cada um na sua tarefa, e outra parte do programa as consome. Pelo caminho você vai tentar cometer o erro clássico, e ver o compilador recusá-lo. O Capítulo 26 explica as regras.
 
@@ -394,7 +404,7 @@ struct Sensor : task.Job {
 
 Neste capítulo você:
 
-- fez o instrumento medir em vários pontos ao mesmo tempo, cada um na sua tarefa;
+- fez o aparelho medir em vários pontos ao mesmo tempo, cada um na sua tarefa;
 - criou tarefas com um grupo, e viu o compilador exigir o `join`;
 - viu a regra das referências recusar duas tarefas escrevendo na mesma variável;
 - entregou um valor a uma tarefa, que passou a ser dona dele;

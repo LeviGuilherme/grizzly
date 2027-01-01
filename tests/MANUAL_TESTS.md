@@ -70,16 +70,17 @@ The tests that once lived here and a program decides now run in the Candidate wo
 
 ### MT-BOOK-001: The pages of the book read well
 
-- **Covers**: `docs/src/SUMMARY.md`, `docs/src/projeto.md`, `docs/src/parte-1.md` to `parte-5.md`, `docs/src/glossario.md`, the box under the title of a revised chapter, `docs/theme/grizzly-pages.css`, `docs/theme/grizzly-pages.js`
+- **Covers**: `docs/src/SUMMARY.md`, `docs/src/projeto.md`, `docs/src/parte-1.md` to `parte-5.md`, `docs/src/glossario.md`, the box under the title of a chapter, the links to the chapters a page names (`docs/tools/page_links.py`), `docs/theme/grizzly-pages.css`, `docs/theme/grizzly-pages.js`
 - **Prerequisites**: a clone at the candidate's tag with the tools of the book installed (`cargo install mdbook mdbook-i18n-helpers`, `pip install -r docs/tools/requirements.txt`); a browser that can take screenshots (Chromium through Playwright)
 - **Steps**:
   1. Run `python docs/tools/book.py build` and serve `docs/site` with `python -m http.server --directory docs/site`.
-  2. In Portuguese and in English, open the page of the project of the book, the page of Part II, the glossary and Chapter 10, which opens with the box.
+  2. In Portuguese and in English, open the page of the project of the book, the page of Part II, the glossary, and a chapter of each part: 1, 10, 17, 26 (the longest box) and 33.
   3. Take a screenshot of each page at a width of 1280 pixels and at 390 pixels, in the light theme and in a dark one.
 - **Expected**:
   - The sidebar shows the five parts, each with its chapters under it, and every chapter with its number.
   - No page is wider than the window at 390 pixels: a wide table or a long line of code scrolls inside its own frame.
-  - The box under the title of Chapter 10 and the drawing of the system on the page of the project are readable in both themes.
+  - In Chapter 26, a chapter named in the text is a link and opens that chapter in the same language.
+  - The box under the title of each chapter and the drawing of the system on the page of the project are readable in both themes.
   - The glossary is in alphabetical order in each language, and each term has the link to the page that explains it.
 - **Result**: [ ] Pass [ ] Fail [ ] Blocked
 - **Notes**:

@@ -160,11 +160,10 @@ es = ["placa", "placas"]
 "la junta" = "la placa"
 
 # The piece `probe`, a measuring device of the bench that obeys commands: the
-# word of the book from the revision on (the older chapters say "instrumento"
-# until their batch).
+# word of the book on every page.
 [words.aparelho]
 forms = ["aparelho", "aparelhos"]
-unless = ["dispositivo", "dispositivos", "equipamento", "equipamentos", "instrumento", "instrumentos"]
+unless = ["dispositivo", "dispositivos", "equipamento", "equipamentos"]
 en = ["device", "devices"]
 fr = ["appareil", "appareils"]
 es = ["aparato", "aparatos"]
@@ -187,14 +186,8 @@ es = ["aparato", "aparatos"]
 "dispositivo" = "aparato"
 "dispositivos" = "aparatos"
 
-# The older word for the device, and the library the two programs share. The
-# machine gets both right; they are here so that they stay right.
-[words.instrumento]
-forms = ["instrumento", "instrumentos"]
-en = ["instrument", "instruments"]
-fr = ["instrument", "instruments"]
-es = ["instrumento", "instrumentos"]
-
+# The library the two programs share. The machine gets it right; it is here so
+# that it stays right.
 [words.protocolo]
 forms = ["protocolo", "protocolos"]
 en = ["protocol", "protocols"]

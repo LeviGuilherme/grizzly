@@ -1,5 +1,17 @@
 # Closures e iteradores
 
+> **Onde estamos** · [Parte III: Programas maiores](parte-3.md) · Capítulo 22 de 35 · conceito
+>
+> **Explica a prática.** No [Capítulo 21](ch21-hex-dump.md) você passou uma função como argumento, escreveu uma closure e criou um tipo que o `for` sabe percorrer.
+>
+> **Você precisa de:** as referências do [Capítulo 6](ch06-dono-unico.md) e as interfaces do [Capítulo 18](ch18-generics.md).
+>
+> **Neste capítulo.** As funções como valores, o que uma closure captura e quanto tempo ela vive, os iteradores e os métodos prontos deles.
+>
+> **Depois.** O [Capítulo 23](ch23-task-graph.md) guarda um plano em que cada passo espera por outros, e o [Capítulo 25](ch25-sensor-pipeline.md) usa closures para criar tarefas.
+>
+> **Termos.** Um *microcontrolador* é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Um *pool* é um conjunto de valores do mesmo tipo em que cada um tem um lugar que não muda. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte III](parte-3.md).
+
 No Capítulo 21 você passou uma função como argumento, escreveu uma closure que capturou uma variável, e criou um tipo que o `for` sabe percorrer. Este capítulo dá as regras das três coisas: o que é o tipo `fn`, como uma closure captura e quanto tempo ela vive, o que é um iterador e o que se pode fazer com ele.
 
 As duas ideias vêm das linguagens funcionais, onde costumam custar memória alocada e chamadas indiretas. Aqui elas seguem a regra do resto da linguagem: nenhuma aloca memória, e o código gerado é o do laço que você escreveria à mão.

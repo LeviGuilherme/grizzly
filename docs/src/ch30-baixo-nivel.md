@@ -1,5 +1,17 @@
 # Baixo nível
 
+> **Onde estamos** · [Parte V: Até o metal](parte-5.md) · Capítulo 30 de 35 · conceito
+>
+> **Explica a prática.** No [Capítulo 29](ch29-uart-driver.md) você escreveu o driver da porta serial, com uma struct de registradores e três palavras `unsafe`.
+>
+> **Você precisa de:** as structs do [Capítulo 8](ch08-structs.md), as referências do [Capítulo 6](ch06-dono-unico.md) e as tarefas do [Capítulo 26](ch26-concorrencia.md).
+>
+> **Neste capítulo.** O `unsafe`, os ponteiros crus, os bits com nome, o formato de uma struct, as interrupções e a convivência com código C.
+>
+> **Depois.** O [Capítulo 31](ch31-heartbeat.md) escreve um programa que roda no computador e na placa, e o [Capítulo 33](ch33-biblioteca.md) usa o driver no aparelho pronto.
+>
+> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. A *placa* é a placa de desenvolvimento em que ele roda. Um *pino* é um contato de metal da placa, onde se liga um fio do circuito. Uma *porta serial* é a ligação por onde a placa e o computador trocam um byte de cada vez. Um *microcontrolador* é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. O *sinal de vida* é a linha que o aparelho escreve a cada segundo, para mostrar que continua ligado. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte V](parte-5.md).
+
 No Capítulo 29 você escreveu um driver com três palavras `unsafe`, uma struct de registradores e uma referência para um endereço fixo. Este capítulo explica o que há por trás: o que o `unsafe` é, as ferramentas para descrever bits e formatos de memória, as interrupções, e a convivência com código C.
 
 Quase nada aqui é palavra da linguagem. Os registradores, os ponteiros e as interrupções são tipos e funções da biblioteca padrão. A linguagem contribui com duas coisas: a palavra `unsafe` e os atributos.

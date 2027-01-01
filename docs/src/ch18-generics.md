@@ -1,5 +1,17 @@
 # Generics, interfaces e a origem das referências
 
+> **Onde estamos** · [Parte III: Programas maiores](parte-3.md) · Capítulo 18 de 35 · conceito
+>
+> **Explica a prática.** No [Capítulo 17](ch17-generic-queue.md) você escreveu a fila do protocolo, que serve para qualquer tipo e qualquer capacidade.
+>
+> **Você precisa de:** as structs e os métodos do [Capítulo 8](ch08-structs.md) e as referências do [Capítulo 6](ch06-dono-unico.md).
+>
+> **Neste capítulo.** Os generics, que são os moldes, as interfaces, que dizem o que um molde exige, e a anotação `from`, que diz de onde vem uma referência devolvida.
+>
+> **Depois.** O [Capítulo 19](ch19-testes-pratica.md) escreve os testes da fila, e o [Capítulo 22](ch22-closures-iteradores.md) mostra a interface dos iteradores.
+>
+> **Termos.** O *protocolo* é a biblioteca `wire`, com o código que o aparelho e o condutor têm em comum. O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O *condutor* é o programa `ranger`, que manda comandos ao aparelho a pedido de um *modelo de linguagem*, um programa que lê um texto e escreve a continuação dele. Um *microcontrolador* é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Um *iterador* é um valor que entrega outros, um de cada vez. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte III](parte-3.md).
+
 No Capítulo 17 você escreveu uma fila que serve para qualquer tipo e qualquer capacidade, e precisou de `T: Eq` para comparar elementos. Este capítulo explica as três ferramentas que permitem escrever código válido para muitos tipos: os **generics**, que são os moldes, as **interfaces**, que dizem o que um molde exige, e a anotação **`from`**, que diz de onde vem uma referência devolvida.
 
 ## Generics

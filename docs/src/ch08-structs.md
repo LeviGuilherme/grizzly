@@ -1,5 +1,17 @@
 # Structs e métodos
 
+> **Onde estamos** · [Parte II: Memória e tipos](parte-2.md) · Capítulo 8 de 35 · conceito
+>
+> **Explica a prática.** No [Capítulo 7](ch07-ring-buffer.md) você juntou os dados de uma fila circular numa struct chamada `Ring` e escreveu os métodos dela.
+>
+> **Você precisa de:** os tipos e as funções do [Capítulo 4](ch04-conceitos-comuns.md), e o dono, a cópia e os empréstimos do [Capítulo 6](ch06-dono-unico.md).
+>
+> **Neste capítulo.** Como se declara uma struct, como se cria um valor dela, o que acontece quando ela é copiada ou emprestada, os métodos e os argumentos com nome. Os exemplos não precisam dos arquivos do projeto.
+>
+> **Depois.** O [Capítulo 9](ch09-command-parser.md) usa structs e métodos para controlar a primeira função do aparelho, e o [Capítulo 14](ch14-modulos.md) mostra como esconder os campos de uma struct.
+>
+> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. Um *microcontrolador* é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Um *handle* é o valor que dá acesso a algo guardado em outro lugar, como o [Capítulo 24](ch24-pools.md) explica. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte II](parte-2.md).
+
 No Capítulo 7 você juntou um array e dois números num tipo chamado `Ring`, e escreveu funções que trabalham com ele. Este capítulo volta a cada peça com calma: como se declara uma struct, as formas de criar um valor, o que acontece quando ela é copiada ou emprestada, e o que é de fato um método.
 
 Os exemplos usam um tipo pequeno, um horário do dia:

@@ -1,5 +1,11 @@
 # Por onde seguir
 
+> **Onde estamos** · [Parte V: Até o metal](parte-5.md) · Capítulo 35 de 35 · fechamento
+>
+> **Neste capítulo.** O livro termina aqui, com o sistema pronto: o aparelho na placa, o condutor no computador e o protocolo publicado ([Capítulo 33](ch33-biblioteca.md)). Este capítulo mostra o caminho percorrido, quando escolher Grizzly e por onde seguir.
+>
+> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. A *placa* é a placa de desenvolvimento em que ele roda. O *condutor* é o programa `ranger`, que manda comandos ao aparelho a pedido de um *modelo de linguagem*, um programa que lê um texto e escreve a continuação dele. O *protocolo* é a biblioteca `wire`, com o código que o aparelho e o condutor têm em comum. Um *agente de IA* é um modelo de linguagem que decide os passos, junto com o programa que os executa. Uma *bancada* é a mesa em que se monta e se testa um circuito. Uma *porta serial* é a ligação por onde a placa e o computador trocam um byte de cada vez. Um *microcontrolador* é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte V](parte-5.md).
+
 Você chegou ao fim. O primeiro programa deste livro escrevia uma linha na tela. Os últimos dividiam trabalho entre tarefas, falavam com os registradores de um microcontrolador e eram publicados para outras pessoas usarem. Este capítulo olha para trás, para o caminho percorrido, e para a frente.
 
 ## O caminho

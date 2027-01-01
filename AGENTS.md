@@ -20,7 +20,7 @@ Map:
 | `docs/continuity.toml` | The continuity sheet of the book: what each chapter assumes, presents and promises, and which pages are revised (`docs/architecture/book.md`) |
 | `docs/po/`, `docs/pages.toml` | The book's translations (English, French, Spanish) and published page names |
 | `docs/spec/` | The specification: the rules of the language one by one, in English, each with its chapter and its cases (`docs/architecture/book.md`) |
-| `docs/grammar/`, `docs/tools/`, `docs/theme/` | The grammar of Appendix E, the book's tools (build, translations, case extraction, grammar, highlighting and continuity checks) and its theme |
+| `docs/grammar/`, `docs/tools/`, `docs/theme/` | The grammar of Appendix E, the book's tools (build, translations, case extraction, grammar, highlighting, continuity, links and transcript checks) and its theme |
 | `docs/adr/` | Decision records (ADR format) |
 | `docs/architecture/` | One page per subsystem (compiler, runtime, acceptance, book, editors, distribution) |
 | `docs/product/` | `VISION.md` and `TECH_SPEC.md` |
@@ -66,7 +66,7 @@ The owner's gates are plan approval, release candidate acceptance and the releas
 Rules of the language and the compiler that every change keeps:
 
 - The book defines the language (ADR-0004). A change to the language starts in the book, in `docs/src/`; the compiler and the acceptance suite follow it.
-- A page of the book written or revised follows the writing rules of `docs/architecture/book.md` and has its entry in `docs/continuity.toml` (ADR-0075): read `python docs/tools/continuity.py show <chapter>` before revising a chapter, and `python docs/tools/continuity.py check` says where a revised page and the sheet disagree. What repeats in the book has one translation, in `docs/po/terms.toml`.
+- A page of the book written or revised follows the writing rules of `docs/architecture/book.md` and has its entry in `docs/continuity.toml` (ADR-0075, ADR-0079): read `python docs/tools/continuity.py show <chapter>` before revising a chapter, and `python docs/tools/continuity.py check` says where a page and the sheet disagree. What repeats in the book has one translation, in `docs/po/terms.toml`.
 - The specification (`docs/spec/`) follows the book (ADR-0065). A stage closes only with the paragraphs of its own rules written, and a new error code, trap, grammar rule or case of a written stage gets its line there: `python3 docs/tools/spec.py check` says what is missing.
 - The compiler stays a single crate in stable Rust with no `unsafe` and no third-party dependencies (ADR-0002).
 - Tests check the code and line of an error, never the text of the message. An existing test is not changed to make it pass. Every new rule of the language comes with a case in `pass/` and one in `fail/` (`tests/README.md`).
@@ -121,7 +121,8 @@ Record every update to project knowledge only in the repository's agent files (A
 | Test a candidate | `gh api -X POST repos/LeviGuilherme/grizzly/actions/workflows/candidate.yml/dispatches -f ref=<branch> [-f 'inputs[tag]=<tag>']` |
 | Book cases | `python docs/tools/extract_cases.py` regenerates `tests/book/`; `--check` is what CI runs |
 | Book | `python docs/tools/book.py sync`, `build`, `all` or `cases`; `python docs/tools/check_grammar.py` parses every code block of the book |
-| Book continuity | `python docs/tools/continuity.py check` is what CI runs, `show <chapter>` prints what the other chapters assume and promise of a chapter; the tests of the book's tools: `python -m unittest docs/tools/test_book.py docs/tools/test_continuity.py` |
+| Book continuity | `python docs/tools/continuity.py check` is what CI runs, `show <chapter>` prints what the other chapters assume and promise of a chapter; the tests of the book's tools: `python -m unittest docs/tools/test_book.py docs/tools/test_continuity.py docs/tools/test_page_links.py docs/tools/test_transcripts.py` |
+| Book links and transcripts | `python docs/tools/page_links.py check` holds the mentions of chapters of each translation to the Portuguese ones, and `python docs/tools/transcripts.py [--lang pt]` compares the output each page shows with the one of the program (after `cargo build`) |
 | Specification | `python docs/tools/spec.py ids` writes new identifiers, `check` is what CI runs, `build` writes `docs/site/spec/`; its tests: `python -m unittest docs/tools/test_spec.py` |
 | Editors | `python docs/tools/check_highlighting.py`, with its tests in `python -m unittest docs/tools/test_check_highlighting.py`; in `editors/vscode`, `npm ci && npm test` |
 | Skill for writing Grizzly | `python docs/tools/skill.py` writes `editors/skill/grizzly/` again from the book in English, after a change to the summary of a chapter, Chapter 34, an appendix or their English; `--check` is what CI runs; its tests: `python -m unittest docs/tools/test_skill.py` |

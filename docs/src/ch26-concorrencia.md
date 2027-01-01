@@ -1,5 +1,17 @@
 # Tarefas, canais e dados divididos
 
+> **Onde estamos** · [Parte IV: Concorrência](parte-4.md) · Capítulo 26 de 35 · conceito
+>
+> **Explica a prática.** No [Capítulo 25](ch25-sensor-pipeline.md) você criou tarefas, ligou-as por um canal e viu o compilador recusar duas delas escrevendo na mesma variável.
+>
+> **Você precisa de:** as referências do [Capítulo 6](ch06-dono-unico.md), as closures do [Capítulo 22](ch22-closures-iteradores.md) e o `Drop` e o `Linear` do [Capítulo 24](ch24-pools.md).
+>
+> **Neste capítulo.** As tarefas e os grupos, o que atravessa de uma tarefa para outra, os canais, a rede e os outros programas, a pilha de cada tarefa, os atômicos e as travas.
+>
+> **Depois.** O [Capítulo 27](ch27-counter-server.md) usa tudo isso no aparelho e no condutor. O [Capítulo 30](ch30-baixo-nivel.md) leva as mesmas regras às interrupções.
+>
+> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O *condutor* é o programa `ranger`, que manda comandos ao aparelho a pedido de um *modelo de linguagem*, um programa que lê um texto e escreve a continuação dele. Um *agente de IA* é um modelo de linguagem que decide os passos, junto com o programa que os executa. A *placa* é a placa de desenvolvimento em que o aparelho vai rodar. Uma *porta serial* é a ligação por onde a placa e o computador trocam um byte de cada vez. Um *microcontrolador* é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Um *driver* é o código que controla um *periférico*, que é uma parte do chip com um trabalho próprio. Uma *interrupção* é o aviso com que o chip para o programa, chama uma função dele e depois devolve o controle. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte IV](parte-4.md).
+
 No Capítulo 25 você criou tarefas, ligou-as por um canal, esperou por várias coisas com `select` e pediu que parassem. Este capítulo explica o modelo inteiro: o que o compilador garante, o que ele não garante, e o que acontece nesse segundo caso.
 
 A ideia central vem de uma frase conhecida de quem programa em Go: não divida memória para se comunicar, comunique-se para dividir memória. Grizzly adota a ideia e acrescenta a conferência na compilação.

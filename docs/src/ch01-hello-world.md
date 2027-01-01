@@ -1,5 +1,15 @@
 # Olá, mundo
 
+> **Onde estamos** · [Parte I: O começo](parte-1.md) · Capítulo 1 de 35 · prática
+>
+> **O projeto até aqui.** O projeto do livro ainda não começou. Esta parte prepara as ferramentas, com dois programas soltos. O projeto começa no [Capítulo 5](ch05-palavras.md).
+>
+> **Neste capítulo.** Você instala Grizzly, escreve o `hello-world`, um programa de quatro linhas, e o vê rodar. Ele é um programa solto, e fica para trás quando o capítulo termina.
+>
+> **Depois.** O [Capítulo 2](ch02-primeiros-passos.md) explica cada linha do programa e o que a instalação pôs no computador.
+>
+> **Termos.** *Compilar* é traduzir o texto do programa para um arquivo que o computador sabe executar, e esse arquivo é o *executável*. O *terminal* é a tela de texto em que você digita comandos. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte I](parte-1.md).
+
 Este é o primeiro capítulo de prática. Nele você instala Grizzly, escreve um programa de quatro linhas e o vê rodar. Não se preocupe em entender cada palavra do programa agora: o Capítulo 2 volta a tudo o que aparece aqui e explica com calma.
 
 O programa se chama `hello-world`, e ele faz o que manda a tradição: escreve uma saudação na tela.

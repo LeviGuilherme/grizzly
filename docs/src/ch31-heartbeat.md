@@ -1,8 +1,18 @@
 # Um programa, dois alvos
 
-O driver do Capítulo 29 só roda no microcontrolador, e os programas anteriores só rodam no computador. Na prática os dois mundos se misturam. A lógica de um equipamento é testada no computador, onde tudo é mais rápido, e depois roda no chip. É o caso do instrumento: os comandos foram escritos e testados no computador, e a placa só entrou no Capítulo 29. Uma biblioteca útil serve aos dois.
+> **Onde estamos** · [Parte V: Até o metal](parte-5.md) · Capítulo 31 de 35 · prática
+>
+> **O projeto até aqui.** A porta serial da placa funciona ([Capítulo 29](ch29-uart-driver.md)), e o servidor de comandos roda só no computador ([Capítulo 27](ch27-counter-server.md)). Cada programa serve a um lugar só.
+>
+> **Neste capítulo.** Você escreve o `heartbeat`, o sinal de vida do aparelho: um programa só, que roda no computador e na placa. Ele é um estudo: o código dele não segue para os outros capítulos.
+>
+> **Depois.** O [Capítulo 32](ch32-compilacao.md) explica o que o compilador resolve antes de o programa rodar. No [Capítulo 33](ch33-biblioteca.md) as três peças do projeto funcionam juntas.
+>
+> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. A *placa* é a placa de desenvolvimento em que ele roda. Um *microcontrolador* é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. O *condutor* é o programa `ranger`, que manda comandos ao aparelho a pedido de um *modelo de linguagem*, um programa que lê um texto e escreve a continuação dele. Uma *porta serial* é a ligação por onde a placa e o computador trocam um byte de cada vez. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte V](parte-5.md).
 
-Nesta prática você vai escrever o `heartbeat`, o sinal de vida do instrumento: um programa que a cada segundo escreve há quanto tempo está ligado. É por ele que o condutor sabe que o instrumento continua do outro lado do fio. No computador ele escreve na tela. No ESP32-S3 do Capítulo 29, na porta serial. É um programa só, com um código-fonte só.
+O driver do Capítulo 29 só roda no microcontrolador, e os programas anteriores só rodam no computador. Na prática os dois mundos se misturam. A lógica de um equipamento é testada no computador, onde tudo é mais rápido, e depois roda no chip. É o caso do aparelho: os comandos foram escritos e testados no computador, e a placa só entrou no Capítulo 29. Uma biblioteca útil serve aos dois.
+
+Nesta prática você vai escrever o `heartbeat`, o sinal de vida do aparelho: um programa que a cada segundo escreve há quanto tempo está ligado. É por ele que o condutor sabe que o aparelho continua do outro lado do fio. No computador ele escreve na tela. No ESP32-S3 do Capítulo 29, na porta serial. É um programa só, com um código-fonte só.
 
 Em C isso se faz com o pré-processador, e os blocos `#ifdef` espalhados pelo código têm a fama que merecem. Grizzly não tem pré-processador. A ferramenta é o `if` que você conhece desde o Capítulo 4.
 
@@ -241,7 +251,7 @@ O programa para o computador está certo. O do chip não, e a mensagem diz para 
 
 Neste capítulo você:
 
-- escreveu o sinal de vida do instrumento, que roda igual no computador e na placa;
+- escreveu o sinal de vida do aparelho, que roda igual no computador e na placa;
 - declarou dois alvos para um pacote, e rodou o mesmo programa nos dois;
 - separou o código que não depende do alvo, e o testou no computador;
 - escreveu uma interface com uma implementação por alvo, cada uma no seu módulo;
