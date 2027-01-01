@@ -73,7 +73,7 @@ void chip_end(uint8_t code) {
     const uint64_t why[2] = {0x20026, code};
     register uint64_t call __asm__("a0") = 0x20;
     register const uint64_t *with __asm__("a1") = why;
-    __asm__ volatile(".option push\n\t.option norvc\n\t.balign 16\n\t"
+    __asm__ volatile(".balign 16\n\t.option push\n\t.option norvc\n\t"
                      "slli x0, x0, 0x1f\n\tebreak\n\tsrai x0, x0, 7\n\t"
                      ".option pop"
                      : "+r"(call) : "r"(with) : "memory");
