@@ -51,6 +51,9 @@ pub struct Cursor {
     pub owner: Option<Ty>,
     pub env: Env,
     pub place: Place,
+    /// For a `case` of a `switch` over an enum, the variants that no other
+    /// `case` handles.
+    pub missing: Vec<usize>,
 }
 
 thread_local! {
@@ -70,6 +73,15 @@ pub fn found(on_its_own: bool, cursor: Cursor) {
         let mut f = f.borrow_mut();
         if f.as_ref().is_none_or(|(own, _)| on_its_own && !own) {
             *f = Some((on_its_own, cursor));
+        }
+    });
+}
+
+/// Notes the variants left for the `case` the cursor is at.
+pub fn missing(variants: Vec<usize>) {
+    FOUND.with(|f| {
+        if let Some((_, c)) = f.borrow_mut().as_mut() {
+            c.missing = variants;
         }
     });
 }

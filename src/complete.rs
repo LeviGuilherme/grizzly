@@ -22,6 +22,7 @@ pub mod kind {
     pub const MODULE: u32 = 9;
     pub const ENUM: u32 = 13;
     pub const KEYWORD: u32 = 14;
+    pub const SNIPPET: u32 = 15;
     pub const VARIANT: u32 = 20;
     pub const CONSTANT: u32 = 21;
     pub const STRUCT: u32 = 22;
@@ -34,6 +35,17 @@ pub struct Item {
     pub label: String,
     pub kind: u32,
     pub detail: String,
+    pub snippet: Option<Snippet>,
+}
+
+/// What the editor writes in place of a label.
+#[derive(Debug, Clone)]
+pub struct Snippet {
+    /// A snippet of the protocol: `$1`, `${1:name}` and `$0` are the places
+    /// Tab stops at.
+    pub text: String,
+    /// The word the person types to find it.
+    pub word: &'static str,
 }
 
 fn item(label: impl Into<String>, kind: u32, detail: impl Into<String>) -> Item {
@@ -41,6 +53,7 @@ fn item(label: impl Into<String>, kind: u32, detail: impl Into<String>) -> Item 
         label: label.into(),
         kind,
         detail: detail.into(),
+        snippet: None,
     }
 }
 
@@ -1035,6 +1048,329 @@ pub fn of_import(path: &[String], graph: &crate::deps::Graph, in_tests: bool) ->
     modules(&dir)
 }
 
+/// What can start at a place of the text.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Start {
+    /// A statement of a block.
+    Statement,
+    /// The same, or the `else` of the `if`, or of the `case` of a `select`,
+    /// that ends before it.
+    AfterIf,
+    /// After an `else`: a block or another `if`.
+    Else,
+    /// A `case` of a `switch`.
+    Case,
+    /// A `case` of a `select`.
+    SelectCase,
+    /// The same, or the `else` of the `case` before it.
+    AfterSelectCase,
+    /// An item of a file.
+    Item,
+    /// An item of a file, after its `pub`.
+    Public,
+}
+
+/// The structures of the language: the word, what the list shows beside it
+/// and what the editor writes.
+type Structure = (&'static str, &'static str, &'static str);
+
+const IF: Structure = ("if", "if (condition) { }", "if (${1:condition}) {\n\t$0\n}");
+const ELSE: Structure = ("else", "else { }", "else {\n\t$0\n}");
+
+const STATEMENTS: &[Structure] = &[
+    IF,
+    (
+        "while",
+        "while (condition) { }",
+        "while (${1:condition}) {\n\t$0\n}",
+    ),
+    (
+        "for",
+        "for (i in 0..n) { }",
+        "for (${1:i} in ${2:0..n}) {\n\t$0\n}",
+    ),
+    (
+        "switch",
+        "switch (value) { }",
+        "switch (${1:value}) {\n\t$0\n}",
+    ),
+    (
+        "select",
+        "select { case operation { } }",
+        "select {\n\tcase ${1:operation} {\n\t\t$0\n\t}\n}",
+    ),
+];
+
+const CASES: &[Structure] = &[
+    ("case", "case pattern:", "case ${1:pattern}: $0"),
+    ("default", "default:", "default: $0"),
+];
+
+const SELECT_CASES: &[Structure] = &[
+    (
+        "case",
+        "case operation { }",
+        "case ${1:operation} {\n\t$0\n}",
+    ),
+    ("default", "default { }", "default {\n\t$0\n}"),
+];
+
+const DECLARATIONS: &[Structure] = &[
+    ("struct", "struct Name { }", "struct ${1:Name} {\n\t$0\n}"),
+    ("enum", "enum Name { }", "enum ${1:Name} {\n\t$0\n}"),
+    (
+        "interface",
+        "interface Name { }",
+        "interface ${1:Name} {\n\t$0\n}",
+    ),
+    (
+        "type",
+        "type Name = u32 in 0..10;",
+        "type ${1:Name} = ${2:u32} in ${3:0..10};$0",
+    ),
+];
+
+/// The declarations that take no `pub`.
+const PRIVATE: &[Structure] = &[
+    (
+        "extend",
+        "extend Type : Interface { }",
+        "extend ${1:Type} : ${2:Interface} {\n\t$0\n}",
+    ),
+    (
+        "test",
+        "@test void name() { }",
+        "@test\nvoid ${1:name}() {\n\t$0\n}",
+    ),
+];
+
+const MAIN: Structure = ("main", "void main() { }", "void main() {\n\t$0\n}");
+
+/// The place of the bracket that opens the one at `close`.
+fn opening(toks: &[Token], close: usize) -> Option<usize> {
+    let mut depth = 0;
+    (0..=close).rev().find(|p| {
+        match toks[*p].tok {
+            Tok::RBrace | Tok::RParen | Tok::RBracket => depth += 1,
+            Tok::LBrace | Tok::LParen | Tok::LBracket => depth -= 1,
+            _ => {}
+        }
+        depth == 0
+    })
+}
+
+/// The bracket the word at `i` is in.
+fn bracket_around(toks: &[Token], i: usize) -> Option<usize> {
+    let mut at = i;
+    while at > 0 {
+        at -= 1;
+        match toks[at].tok {
+            Tok::RBrace | Tok::RParen | Tok::RBracket => at = opening(toks, at)?,
+            Tok::LBrace | Tok::LParen | Tok::LBracket => return Some(at),
+            _ => {}
+        }
+    }
+    None
+}
+
+/// Where the statement, the `case` or the item that has the word at `i`
+/// starts.
+fn start_of(toks: &[Token], i: usize) -> usize {
+    let mut at = i;
+    while at > 0 {
+        match toks[at - 1].tok {
+            Tok::Semi | Tok::LBrace | Tok::RBrace => break,
+            Tok::RParen | Tok::RBracket => match opening(toks, at - 1) {
+                Some(p) => at = p,
+                None => break,
+            },
+            _ => at -= 1,
+        }
+    }
+    at
+}
+
+/// What starts in the braces the word at `i` is in; none in the ones of a
+/// value or of a type.
+fn inside(toks: &[Token], i: usize) -> Option<Start> {
+    let Some(open) = bracket_around(toks, i) else {
+        return Some(Start::Item);
+    };
+    if toks[open].tok != Tok::LBrace {
+        return None;
+    }
+    let header = &toks[start_of(toks, open)..open];
+    let Some(last) = header.last() else {
+        // A block on its own, or a value inside of another.
+        return inside(toks, open).filter(|s| *s == Start::Statement);
+    };
+    match header[0].tok {
+        Tok::Switch => return Some(Start::Case),
+        Tok::Select => return Some(Start::SelectCase),
+        _ => {}
+    }
+    let of_type = |t: &Token| {
+        matches!(
+            t.tok,
+            Tok::Struct | Tok::Enum | Tok::Interface | Tok::Extend
+        )
+    };
+    let value = matches!(
+        last.tok,
+        Tok::Eq | Tok::Comma | Tok::LParen | Tok::LBracket | Tok::Return | Tok::Colon
+    );
+    (!value && !header.iter().any(of_type)).then_some(Start::Statement)
+}
+
+/// What can start at the word at `i`, by what is written before it.
+fn start_at(toks: &[Token], i: usize) -> Option<Start> {
+    let Some(before) = i.checked_sub(1) else {
+        return Some(Start::Item);
+    };
+    match toks[before].tok {
+        Tok::Semi | Tok::LBrace => inside(toks, i),
+        Tok::RBrace => {
+            let first = opening(toks, before).map(|p| start_of(toks, p));
+            // `} else if (b) {` starts at its `else`.
+            let word = first.map(|f| match toks[f].tok {
+                Tok::Else => &toks[f + 1].tok,
+                _ => &toks[f].tok,
+            });
+            Some(match (inside(toks, i)?, word) {
+                (Start::Statement, Some(Tok::If)) => Start::AfterIf,
+                (Start::SelectCase, Some(Tok::Case)) => Start::AfterSelectCase,
+                (s, _) => s,
+            })
+        }
+        Tok::Else if before > 0 && toks[before - 1].tok == Tok::RBrace => Some(Start::Else),
+        // The statement of a `case` of a `switch`.
+        Tok::Colon => {
+            let first = &toks[start_of(toks, before)].tok;
+            let case = matches!(first, Tok::Case | Tok::Default);
+            case.then_some(Start::Statement)
+        }
+        Tok::Pub => (inside(toks, i)? == Start::Item).then_some(Start::Public),
+        _ => None,
+    }
+}
+
+/// The text with a `case` at the word, to ask the checks what its `switch`
+/// is over, when a `case` can start there.
+pub fn as_case(toks: &[Token], i: usize, text: &str, rest: &str) -> Option<String> {
+    let rest = rest.trim();
+    let alone = rest.is_empty() || rest.starts_with('}');
+    if !alone || start_at(toks, i) != Some(Start::Case) {
+        return None;
+    }
+    let (lo, hi) = (toks[i].span.lo as usize, toks[i].span.hi as usize);
+    Some(format!(
+        "{}case {CURSOR}: {{ }}{}",
+        &text[..lo],
+        &text[hi..]
+    ))
+}
+
+/// The name of an enum as the module `m` writes it.
+fn enum_name(sigs: &Sigs, m: usize, e: usize) -> Option<String> {
+    let info = &sigs.enums[e];
+    let here = &sigs.modules[m];
+    let alias = |found: &dyn Fn(&Target) -> bool| {
+        let mut all = here.imports.iter().filter(|(_, t)| found(t));
+        all.next().map(|(alias, _)| alias.clone())
+    };
+    if info.name == "fs.Error" {
+        return Some(format!("{}.Error", alias(&|t| matches!(t, Target::StdFs))?));
+    }
+    // `Option<u32>` is `Option` in a pattern.
+    let name = plain_name(info.name.split('<').next()?);
+    let first = name.split('.').next()?;
+    if info.module == m || here.named.get(first) == Some(&info.module) {
+        return Some(name.to_string());
+    }
+    let of = |t: &Target| matches!(t, Target::Module(t) if *t == info.module);
+    Some(format!("{}.{name}", alias(&of)?))
+}
+
+/// One `case` for each variant that the `switch` at the cursor does not
+/// handle yet, with a name for each piece of data.
+pub fn cases(sigs: &Sigs, cursor: &Cursor) -> Option<Item> {
+    let Place::Pattern(Ty::Enum(e)) = &cursor.place else {
+        return None;
+    };
+    let name = enum_name(sigs, cursor.module, e.0)?;
+    let variants = &sigs.enums[e.0].variants;
+    let left: Vec<_> = cursor.missing.iter().map(|i| &variants[*i]).collect();
+    if left.is_empty() {
+        return None;
+    }
+    let lines: Vec<String> = left
+        .iter()
+        .enumerate()
+        .map(|(n, v)| {
+            let data: Vec<&str> = v.fields.iter().map(|f| f.name.as_str()).collect();
+            let data = match data.is_empty() {
+                true => String::new(),
+                false => format!("({})", data.join(", ")),
+            };
+            // The last place is the end of the last `case`.
+            let stop = if n + 1 == left.len() { 0 } else { n + 1 };
+            format!("case {name}.{}{data}: ${stop}", v.name)
+        })
+        .collect();
+    let names: Vec<&str> = left.iter().map(|v| v.name.as_str()).collect();
+    let snippet = Snippet {
+        text: lines.join("\n"),
+        word: "case",
+    };
+    Some(Item {
+        snippet: Some(snippet),
+        ..item(EVERY_CASE, kind::SNIPPET, names.join(", "))
+    })
+}
+
+/// The label of [`cases`].
+pub const EVERY_CASE: &str = "case for each variant left";
+
+/// Puts in `list` the structures that can start at the word at `i`, each in
+/// the place of its plain word. `rest` is what the line has after the word:
+/// when it goes on, the structure is already written and only the word is
+/// missing. `entry` is whether the file is the one that has `main`.
+pub fn structures(list: &mut Vec<Item>, toks: &[Token], i: usize, rest: &str, entry: bool) {
+    let rest = rest.trim();
+    if !(rest.is_empty() || rest.starts_with('}')) {
+        return;
+    }
+    let Some(start) = start_at(toks, i) else {
+        return;
+    };
+    let mut all: Vec<Structure> = match start {
+        Start::Statement | Start::AfterIf => STATEMENTS.to_vec(),
+        Start::Else => vec![IF],
+        Start::Case => CASES.to_vec(),
+        Start::SelectCase | Start::AfterSelectCase => SELECT_CASES.to_vec(),
+        Start::Item => [DECLARATIONS, PRIVATE].concat(),
+        Start::Public => DECLARATIONS.to_vec(),
+    };
+    if matches!(start, Start::AfterIf | Start::AfterSelectCase) {
+        all.push(ELSE);
+    }
+    let main =
+        |p: &[Token]| matches!(&p[0].tok, Tok::Ident(n) if n == "main") && p[1].tok == Tok::LParen;
+    if start == Start::Item && entry && !toks.windows(2).any(main) {
+        all.push(MAIN);
+    }
+    for (label, detail, snippet) in all {
+        list.retain(|x| x.label != label || x.kind != kind::KEYWORD);
+        list.push(Item {
+            snippet: Some(Snippet {
+                text: snippet.to_string(),
+                word: label,
+            }),
+            ..item(label, kind::SNIPPET, detail)
+        });
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1121,6 +1457,144 @@ mod tests {
         ] {
             let (toks, i, _) = at_cursor(text);
             assert_eq!(import_path(&toks, i), want, "{text}");
+        }
+    }
+
+    /// The words whose structure is offered at the `|`.
+    fn offered(text: &str) -> String {
+        let rest = text.split_once('|').unwrap().1;
+        let rest = rest.lines().next().unwrap_or("").to_string();
+        let (toks, i, _) = at_cursor(text);
+        let mut list = language();
+        structures(&mut list, &toks, i, &rest, true);
+        let all = list.iter().filter(|x| x.snippet.is_some());
+        all.map(|x| x.label.as_str()).collect::<Vec<_>>().join(" ")
+    }
+
+    #[test]
+    fn a_structure_is_offered_where_it_starts() {
+        let statements = "if while for switch select";
+        let after_if = "if while for switch select else";
+        let public = "struct enum interface type";
+        let file = "struct enum interface type extend test";
+        let with_main = "struct enum interface type extend test main";
+        for (text, want) in [
+            // A file.
+            ("|", with_main),
+            ("import std.io;\n\n|\n\nvoid main() { }", file),
+            ("struct A { }\n|", with_main),
+            ("pub |", public),
+            ("@test\n|", ""),
+            // A block.
+            ("void f() { | }", statements),
+            ("void f() {\n    g();\n    |\n}", statements),
+            ("void f() {\n    { | }\n}", statements),
+            ("void f() { while (a) { | } }", statements),
+            ("void f() { while (a) { } | }", statements),
+            ("void f() { x = y.map(v => { | }); }", statements),
+            ("struct A { void f() { | } }", statements),
+            ("extend A : B { void f() { | } }", statements),
+            ("void f() { switch (a) { case B.C: | } }", statements),
+            ("void f() { switch (a) { case B.C { | } } }", statements),
+            (
+                "void f() { select { case a.b() is some c { | } } }",
+                statements,
+            ),
+            ("void f() { u8[2] a = { 1, 2 };\n| }", statements),
+            // An `else`, and the `if` after it.
+            ("void f() { if (a) { } | }", after_if),
+            ("void f() { if (a) { } else if (b) { } | }", after_if),
+            ("void f() { if (a) { } else { } | }", statements),
+            ("void f() { if (a) { } else | }", "if"),
+            // A `case`.
+            ("void f() { switch (a) { | } }", "case default"),
+            (
+                "void f() { switch (g(x => { h(); })) { | } }",
+                "case default",
+            ),
+            (
+                "void f() { switch (a) { case 1: g();\n| } }",
+                "case default",
+            ),
+            ("void f() { select { | } }", "case default"),
+            (
+                "void f() { select { case a.b() { } | } }",
+                "case default else",
+            ),
+            // Not where a structure starts.
+            ("struct A { | }", ""),
+            ("enum A { | }", ""),
+            ("interface A { | }", ""),
+            ("extend A : B { | }", ""),
+            ("void f() { A a = { | }; }", ""),
+            ("void f() { A[2] a = { { | } }; }", ""),
+            ("void f() { g(|", ""),
+            ("void f() { x = |", ""),
+            ("void f() { a.| }", ""),
+            ("void f() { return | }", ""),
+            ("void f() { a\n| }", ""),
+            ("struct A : | { }", ""),
+            // The structure is already written.
+            ("void f() { | (a) { } }", ""),
+            ("| A { }", ""),
+        ] {
+            assert_eq!(offered(text), want, "{text}");
+        }
+    }
+
+    /// Each structure, with something in its body, is a program that parses
+    /// and that `grizzly fmt` leaves as it is.
+    #[test]
+    fn a_structure_is_right_and_in_the_style_of_fmt() {
+        let filled = |snippet: &str, body: &str, indent: &str| {
+            let mut text = snippet.replace("$0", body);
+            while let Some(at) = text.find("${") {
+                let end = at + text[at..].find('}').unwrap();
+                let name = text[at..end].split_once(':').unwrap().1.to_string();
+                text.replace_range(at..=end, &name);
+            }
+            let text = text.replace('\t', "    ");
+            let lines = text.lines().map(|l| format!("{indent}{l}\n"));
+            lines.collect::<String>()
+        };
+        let block = |s: &str| format!("void f() {{\n{s}}}\n");
+        let mut all = Vec::new();
+        for s in STATEMENTS {
+            let body = if s.0 == "switch" {
+                "default: g();"
+            } else {
+                "g();"
+            };
+            all.push(block(&filled(s.2, body, "    ")));
+        }
+        let (then, other) = (filled(IF.2, "g();", "    "), filled(ELSE.2, "g();", "    "));
+        all.push(block(&format!(
+            "{} {}",
+            then.trim_end(),
+            other.trim_start()
+        )));
+        for (word, cases) in [("switch (a)", CASES), ("select", SELECT_CASES)] {
+            for s in cases {
+                let case = filled(s.2, "g();", "        ");
+                all.push(block(&format!("    {word} {{\n{case}    }}\n")));
+            }
+        }
+        for s in [DECLARATIONS, PRIVATE, &[MAIN]].concat() {
+            let body = match s.0 {
+                "struct" => "u32 a;",
+                "enum" => "A,",
+                "interface" => "void g();",
+                "extend" => "void g() {\n\t}",
+                "type" => "",
+                _ => "g();",
+            };
+            all.push(filled(s.2, body, ""));
+        }
+        for text in all {
+            match crate::fmt::format(FileId(0), &text) {
+                Ok(new) => assert_eq!(new, text),
+                Err(e) => panic!("{text}\n{:?}", e.list),
+            }
         }
     }
 }

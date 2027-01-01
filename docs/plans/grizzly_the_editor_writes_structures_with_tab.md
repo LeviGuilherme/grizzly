@@ -3,10 +3,10 @@ plan_id: grizzly_the_editor_writes_structures_with_tab
 project: grizzly
 title: The editor writes the structure of a statement with Tab
 version: v0.8.0
-status: planned
+status: completed
 author: LeviGuilherme
 created_at: '2027-01-01T02:25:44'
-updated_at: '2027-01-01T02:25:48'
+updated_at: '2027-01-01T02:37:54'
 session_id: null
 tags: []
 supersedes: null
@@ -16,9 +16,13 @@ backlog_items:
 - IMP-128
 milestones:
 - name: A
-  done: false
+  done: true
+  done_at: '2027-01-01'
+  by: LeviGuilherme
 - name: B
-  done: false
+  done: true
+  done_at: '2027-01-01'
+  by: LeviGuilherme
 status_log:
 - at: '2027-01-01T02:25:44'
   by: LeviGuilherme
@@ -27,6 +31,16 @@ status_log:
 - at: '2027-01-01T02:25:48'
   by: LeviGuilherme
   note: 'Backlog items added: IMP-128'
+- at: '2027-01-01T02:37:54'
+  by: LeviGuilherme
+  note: Milestone 'A' completed
+- at: '2027-01-01T02:37:54'
+  by: LeviGuilherme
+  note: Milestone 'B' completed
+- at: '2027-01-01T02:37:54'
+  by: LeviGuilherme
+  status: completed
+  note: All milestones completed
 ---
 
 # The editor writes the structure of a statement with Tab
@@ -56,7 +70,7 @@ Today `grizzly lsp` offers `if`, `while`, `for` and the other keywords as plain 
 | | `else`, after the `}` of an `if` | `else { }` |
 | | `while` | `while (‹condition›) { }` |
 | | `for` | `for (‹i› in ‹0..n›) { }` |
-| | `switch` | `switch (‹value›) { case ‹pattern›: ‹ › }` |
+| | `switch` | `switch (‹value›) { }` |
 | | `select` | `select { case ‹operation› { } }` |
 | In a `switch` | `case`, `default` | `case ‹pattern›: ‹ ›`, `default: ‹ ›` |
 | In a `select` | `case`, `default` | `case ‹operation› { }`, `default { }` |
@@ -68,18 +82,22 @@ Today `grizzly lsp` offers `if`, `while`, `for` and the other keywords as plain 
 
 Each opens in lines, in the style of `grizzly fmt`, with the indentation of the line it is written on.
 
-Out of scope: writing one `case` for each variant of the enum of a `switch`, which needs the type of the value after it is typed.
+**Every variant of an enum** (added by the owner on 2027-01-01, after the approval): at a `case` of a `switch` over an enum, the first item of the list writes a `case` for each variant that no other `case` handles, with the names of its data, and Tab goes from one body to the next. The `switch` itself opens empty, so that its first `case` is this one.
+
+**Enter** (added by the owner on 2027-01-01, after the approval): the cursor goes to the column where `grizzly fmt` has the new line. The rules of VS Code see one line at a time and miss the lines inside a call or a condition and the ones after them, so the server answers `textDocument/onTypeFormatting` from the brackets open in the file. The style gives no step to what comes after `case X:` on a line of its own, and neither does Enter.
 
 ## Design
 
 - `src/complete.rs`: `Item` gains an optional snippet; a table of structures; a function that says, from the tokens before the cursor, what can start there (a statement, a `case`, an item of a file, or nothing), as `is_new_name` and `struct_around` already do.
 - `src/lsp.rs`: reads `snippetSupport` in `initialize`; `completion` writes `insertText` and `insertTextFormat`. The list of names, its order and hover do not change.
+- `editors/vscode/package.json`: the suggestions taken from the words of the file are off for `.grz` files. Where a name is being declared, as the one of a `for`, the server offers nothing, and a word of the file would take the Tab.
 - No third-party dependency and no `unsafe`.
 
 ## Tests
 
 - `tests/lsp.rs`: each structure in its place; absent in the others (after `.`, in a value, in a type, in a text, in a comment); only the word when the line goes on; plain words for a client without snippets.
 - Each structure, with its stops filled, goes through the parser and `grizzly fmt` leaves it unchanged, so a change to the syntax breaks the test.
+- `tests/fmt_corpus.rs`: every line of every program of the repository is where Enter would put the cursor, with the rest of the file written and not written yet.
 - `editors/test/lsp.mjs`: the structure of `if` through the extension's client library.
 - In the real VS Code editor (code-server) with the built `.vsix`: `if`, Tab, condition, Tab, body; and the same for `for`. Added to MT-EDIT-002.
 
