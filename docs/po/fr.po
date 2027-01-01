@@ -27063,3 +27063,19 @@ msgstr "**Dans ce chapitre.** Le livre se termine ici, avec le système prêt : 
 #: src/ch35-encerramento.md
 msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. A _placa_ é a placa de desenvolvimento em que ele roda. O _condutor_ é o programa `ranger`, que manda comandos ao aparelho a pedido de um _modelo de linguagem_, um programa que lê um texto e escreve a continuação dele. O _protocolo_ é a biblioteca `wire`, com o código que o aparelho e o condutor têm em comum. Um _agente de IA_ é um modelo de linguagem que decide os passos, junto com o programa que os executa. Uma _bancada_ é a mesa em que se monta e se testa um circuito. Uma _porta serial_ é a ligação por onde a placa e o computador trocam um byte de cada vez. Um _microcontrolador_ é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte V](parte-5.md)."
 msgstr "**Termes.** L'_appareil_ est l'appareil de mesure que le livre construit, le programme `probe` : il reçoit des commandes de texte et répond. La _carte_ est la carte de développement sur laquelle il s'exécute. Le _conducteur_ est le programme `ranger`, qui envoie des commandes à l'appareil à la demande d'un _modèle de langage_, un programme qui lit un texte et en écrit la suite. Le _protocole_ est la bibliothèque `wire`, avec le code que l'appareil et le conducteur ont en commun. Un _agent d'IA_ est un modèle de langage qui décide des étapes, avec le programme qui les exécute. Un _banc_ est la table sur laquelle on monte et teste un circuit. Un _port série_ est la liaison par laquelle la carte et l'ordinateur échangent un octet à la fois. Un _microcontrôleur_ est un ordinateur entier dans une seule puce, sans écran, sans clavier et sans système d'exploitation. Les autres termes sont dans [Le projet du livre](projeto.md) et dans l'ouverture de la [Partie V](parte-5.md)."
+
+#: src/ch26-concorrencia.md
+msgid "Qual grupo usar"
+msgstr "Quel groupe utiliser"
+
+#: src/ch26-concorrencia.md
+msgid "Comece por `task.group()`. Ele aceita qualquer tarefa e não pede nenhum número."
+msgstr "Commencez par `task.group()`. Il accepte n'importe quelle tâche et ne demande aucun nombre."
+
+#: src/ch26-concorrencia.md
+msgid "Quando o programa mantém milhares de tarefas ao mesmo tempo, prefira `task.group_in`. Cada tarefa parada ocupa só a pilha calculada, em vez de uma página inteira de memória, e o programa usa bem menos memória."
+msgstr "Quand le programme garde des milliers de tâches en même temps, préférez `task.group_in`. Chaque tâche arrêtée n'occupe que la pile calculée, au lieu d'une page entière de mémoire, et le programme utilise beaucoup moins de mémoire."
+
+#: src/ch26-concorrencia.md
+msgid "Em troca, cada tarefa precisa caber no tamanho calculado, ou no que você declarar."
+msgstr "En échange, chaque tâche doit tenir dans la taille calculée, ou dans celle que vous déclarez."
