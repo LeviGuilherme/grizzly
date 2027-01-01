@@ -24,6 +24,7 @@
 #include <signal.h>
 #include <sys/mman.h>
 #include <sys/resource.h>
+#include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
 #if defined(__APPLE__)
@@ -1028,6 +1029,51 @@ static void grz_chosen_start(void) {
     const char *seed = getenv("GRZ_SEED");
     grz_seed = seed ? strtoull(seed, NULL, 10) : 0;
 }
+
+/* `GRZ_SEEDS` asks for that many orders, from `GRZ_SEED` on, in one start of
+ * the program: each is a copy of the process as it was before the test, which
+ * costs much less than a start, above all on macOS with the detectors on. It
+ * stops at the first order that does not end with `GRZ_END`, and then says
+ * which one it was and how it ended, after what that order wrote. Windows has no such
+ * copy, and there each order is a start. */
+#if !defined(_WIN32)
+static void grz_order_mark(const char *text, size_t n) {
+    while (n > 0) {
+        ssize_t sent = write(2, text, n);
+        if (sent <= 0) return;
+        text += sent;
+        n -= (size_t)sent;
+    }
+}
+
+void grz_sched_orders(void) {
+    const char *many = getenv("GRZ_SEEDS");
+    const char *seed = getenv("GRZ_SEED");
+    const char *right = getenv("GRZ_END");
+    if (!many || !seed || !right) return;
+    int good = atoi(right);
+    uint64_t first = strtoull(seed, NULL, 10), n = strtoull(many, NULL, 10);
+    fflush(NULL);
+    for (uint64_t k = 0; k < n; k++) {
+        grz_order_mark(GRZ_ORDER_MARK, sizeof GRZ_ORDER_MARK - 1);
+        pid_t child = fork();
+        char text[64];
+        if (child == 0) {
+            snprintf(text, sizeof text, "%llu", (unsigned long long)(first + k));
+            setenv("GRZ_SEED", text, 1);
+            return;
+        }
+        int end = 1;
+        bool known = child > 0 && waitpid(child, &end, 0) == child && WIFEXITED(end);
+        int code = known ? WEXITSTATUS(end) : -1;
+        if (code == good) continue;
+        int size = snprintf(text, sizeof text, GRZ_ORDER_MARK "%llu %d", (unsigned long long)k, code);
+        grz_order_mark(text, (size_t)size);
+        _exit(1);
+    }
+    _exit(0);
+}
+#endif
 
 /* A number below `n` (SplitMix64). The first one tells who runs the tests that
  * this one has more than one order. */

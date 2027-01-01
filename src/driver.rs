@@ -2387,23 +2387,89 @@ fn run_orders(
     one.map_err(|e| failed(0, e))?;
     // The one that fails with the lowest number is the one shown.
     let worst: std::sync::Mutex<Option<(u64, String)>> = std::sync::Mutex::new(None);
+    let keep = |k: u64, e: String| {
+        let mut w = worst.lock().unwrap_or_else(|e| e.into_inner());
+        if w.as_ref().is_none_or(|w| k < w.0) {
+            *w = Some((k, e));
+        }
+    };
+    // A start of the program runs several orders where the system can copy a
+    // process: a start costs more than an order.
+    if cfg!(unix) && t.inputs.is_none() {
+        let starts = (n - 1).div_ceil(ORDERS_A_START);
+        each_at_once(usize::try_from(starts).unwrap_or(usize::MAX), |i| {
+            let k = 1 + i as u64 * ORDERS_A_START;
+            if worst
+                .lock()
+                .is_ok_and(|w| w.as_ref().is_some_and(|w| w.0 < k))
+            {
+                return;
+            }
+            let many = ("GRZ_SEEDS", ORDERS_A_START.min(n - k).to_string());
+            if let Err((at, e)) = run_several(exe, t, &[seeded(first + k), many]) {
+                keep(k + at, e);
+            }
+        });
+        return match worst.into_inner().unwrap_or_else(|e| e.into_inner()) {
+            Some((k, e)) => Err(failed(k, e)),
+            None => Ok(()),
+        };
+    }
     each_at_once(usize::try_from(n - 1).unwrap_or(usize::MAX), |i| {
         let k = i as u64 + 1;
-        let lowest = || worst.lock().unwrap_or_else(|e| e.into_inner());
-        if lowest().as_ref().is_some_and(|w| w.0 < k) {
+        if worst
+            .lock()
+            .is_ok_and(|w| w.as_ref().is_some_and(|w| w.0 < k))
+        {
             return;
         }
         if let Err(e) = run_one(exe, t, root, &[seeded(first + k)]) {
-            let mut w = lowest();
-            if w.as_ref().is_none_or(|w| k < w.0) {
-                *w = Some((k, e));
-            }
+            keep(k, e);
         }
     });
     match worst.into_inner().unwrap_or_else(|e| e.into_inner()) {
         Some((k, e)) => Err(failed(k, e)),
         None => Ok(()),
     }
+}
+
+/// How many orders one start of the program runs: enough for the start to
+/// weigh little, and few enough to stop soon after one that fails.
+const ORDERS_A_START: u64 = 16;
+
+/// Runs several orders in one start (`grz_sched_orders`, in `grz_sched.c`).
+/// `Err` has the number of the first that failed among them, from 0, and what
+/// to show.
+fn run_several(exe: &Path, t: &TestCase, told: &[(&str, String)]) -> Result<(), (u64, String)> {
+    const MARK: &str = "\x1egrz-order\x1e";
+    let mut cmd = Command::new(exe);
+    cmd.arg(&t.name).envs(told.iter().map(|(k, v)| (k, v)));
+    let good = if t.trap.is_some() { 101 } else { 0 };
+    cmd.env("GRZ_END", good.to_string());
+    let out = cmd
+        .output()
+        .map_err(|e| (0, format!("cannot run the test: {e}")))?;
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    // Before the first mark nothing was running.
+    let mut said: Vec<&str> = stderr.split(MARK).skip(1).collect();
+    let end = match out.status.success() {
+        true => None,
+        false => said.pop().and_then(|end| {
+            let (at, code) = end.split_once(' ')?;
+            Some((at.parse::<u64>().ok()?, code.parse::<i32>().ok()?))
+        }),
+    };
+    if end.is_none() && !out.status.success() {
+        return Err((0, stderr.trim_end().to_string()));
+    }
+    for (at, said) in (0..).zip(said) {
+        let code = match end {
+            Some((last, code)) if last == at => (code >= 0).then_some(code),
+            _ => Some(good),
+        };
+        judge(t, code, said).map_err(|e| (at, e))?;
+    }
+    Ok(())
 }
 
 /// Runs one test and judges its end (research.md R2): `Err` carries what to
@@ -2452,6 +2518,11 @@ fn run_input(
             String::from_utf8_lossy(&out.stderr).replace("\r\n", "\n"),
         )
     };
+    judge(t, code, &stderr)
+}
+
+/// What the end of a run says of the test: `Err` carries what to show.
+fn judge(t: &TestCase, code: Option<i32>, stderr: &str) -> Result<(), String> {
     let stderr = stderr.trim_end();
     match (&t.trap, code) {
         (None, Some(0)) => Ok(()),

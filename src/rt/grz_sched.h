@@ -171,6 +171,11 @@ void grz_sched_sleep(uint64_t from, uint64_t ns, const char *file, int line);
 #if defined(GRZ_CHOSEN)
 void grz_sched_step(void);
 #define GRZ_STEP() grz_sched_step()
+/* Before what each order writes, and before how the last one ended. */
+#define GRZ_ORDER_MARK "\x1egrz-order\x1e"
+#if !defined(_WIN32)
+void grz_sched_orders(void);
+#endif
 #else
 #define GRZ_STEP() ((void)0)
 #endif
