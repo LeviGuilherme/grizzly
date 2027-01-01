@@ -124,6 +124,7 @@ pub fn attributes() -> Vec<Item> {
         ("named", "@named(\"text\")"),
         ("skip", "@skip"),
         ("export", "@export(\"name\")"),
+        ("no_traps", "@no_traps"),
     ];
     all.iter()
         .map(|(n, d)| item(*n, kind::KEYWORD, *d))

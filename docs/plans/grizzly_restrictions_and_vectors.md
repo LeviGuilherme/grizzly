@@ -3,10 +3,10 @@ plan_id: grizzly_restrictions_and_vectors
 project: grizzly
 title: Restrictions and vectors
 version: v0.8.0
-status: planned
+status: active
 author: LeviGuilherme
 created_at: '2026-12-31T23:48:07'
-updated_at: '2026-12-31T23:48:07'
+updated_at: '2026-12-31T23:52:57'
 session_id: null
 tags: []
 supersedes: null
@@ -41,6 +41,10 @@ status_log:
   by: LeviGuilherme
   status: planned
   note: Plan created
+- at: '2026-12-31T23:52:57'
+  by: LeviGuilherme
+  status: active
+  note: Approved by the owner
 ---
 
 The complete detail lives in `specs/041-restrictions-and-vectors/`: the rules in `spec.md`, the technical plan in `plan.md`, the evidence in `research.md` and the work in `tasks.md`.
@@ -49,7 +53,7 @@ The complete detail lives in `specs/041-restrictions-and-vectors/`: the rules in
 
 The fifth of the six plans of stage 8 (v0.8.0): a package or a function promises what it does not do and the compiler holds it to that, the library gains vectors and types for quantized data, and a small neural network runs on the ESP32-S3.
 
-To be confirmed by the owner with the approval: the restriction of traps looks inside the functions that are called; the 16-bit floats are types of the library and not of the language; small integers are the types with a range that exist, kept in packed arrays; `--cpu` compiles for a newer processor; and the same arithmetic of `f32` gives the same digits on every processor.
+Confirmed by the owner with the approval: the restriction of traps looks inside the functions that are called; the 16-bit floats are types of the library and not of the language; small integers are the types with a range that exist, kept in packed arrays; `--cpu` compiles for a newer processor; and the same arithmetic of `f32` gives the same digits on every processor.
 
 ## Detail
 

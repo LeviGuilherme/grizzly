@@ -1,0 +1,25 @@
+// expect-error: E0905 @ 11
+// expect-error: E0905 @ 15
+// expect-error: E0905 @ 21
+// expect-error: E0905 @ 22
+// expect-errors: 4
+import std.io;
+import std.list;
+import std.mem;
+
+ref struct Names {
+    const ref dyn mem.Allocator alloc;
+}
+
+// Also through a reference.
+usize taken(const ref mem.Arena arena) {
+    return 0;
+}
+
+void main() {
+    u8[64] room = {};
+    mem.Arena arena = mem.arena(&room);
+    list.List<u32> xs = list.new(arena);
+    list.List<u32, 4> ys = {};
+    io.println("{}", ys.len());
+}

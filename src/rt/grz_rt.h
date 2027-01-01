@@ -426,6 +426,14 @@ static __attribute__((unused)) _Noreturn GRZ_COLD void grz_trap_over(void) {
         if (SIGNED && a < (T)0) return (T)(U)~(U)((U)~(U)a >> c);                      \
         return (T)((U)a >> c);                                                         \
     }                                                                                  \
+    /* The same, for a count that the compiler proved to be inside. */                 \
+    static inline T grz_ishl_##N(T a, uint64_t c) {                                    \
+        return (T)(U)((uint64_t)(U)a << c);                                            \
+    }                                                                                  \
+    static inline T grz_ishr_##N(T a, uint64_t c) {                                    \
+        if (SIGNED && a < (T)0) return (T)(U)~(U)((U)~(U)a >> c);                      \
+        return (T)((U)a >> c);                                                         \
+    }                                                                                  \
     static inline T grz_and_##N(T a, T b) { return (T)(U)((U)a & (U)b); }              \
     static inline T grz_or_##N(T a, T b) { return (T)(U)((U)a | (U)b); }               \
     static inline T grz_xor_##N(T a, T b) { return (T)(U)((U)a ^ (U)b); }              \

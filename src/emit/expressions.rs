@@ -1,6 +1,7 @@
 //! The expressions of a body.
 
 use super::*;
+use crate::bounds::Met;
 
 /// Whether the expression names a place in memory.
 pub(super) fn is_place(e: &TExpr) -> bool {
@@ -412,7 +413,9 @@ impl FnEmitter<'_> {
                             (Some(a), Some(b), Some(k)) if a <= b && b <= k as i128
                         );
                         // The places of a pool that were ever used.
-                        let fine = fine || pool_field(self.sigs, base) == Some(USES);
+                        let fine = fine
+                            || pool_field(self.sigs, base) == Some(USES)
+                            || self.met(Met::Cut, e.span);
                         if !fine {
                             let loc = self.loc(e.span);
                             self.line(&format!(
@@ -634,7 +637,7 @@ impl FnEmitter<'_> {
                 let r = self.temp(&recv.ty, &v);
                 let mut vals = vec![format!("{r}.self")];
                 vals.extend(self.in_order(&args.iter().collect::<Vec<_>>()));
-                let name = c_ident(&self.sigs.table_fns(*i)[*k].name);
+                let name = self.in_table(*i, *k);
                 let call = format!("{r}.vt->{name}({})", vals.join(", "));
                 if e.ty == Ty::Void {
                     self.line(&format!("{call};"));
@@ -938,7 +941,7 @@ impl FnEmitter<'_> {
                 }
                 // The contract is tested at the call, where a broken one is
                 // the caller's defect (Chapter 12).
-                if !self.sigs.fns[*f].contract.is_empty() {
+                if !self.sigs.fns[*f].contract.is_empty() && !self.met(Met::Contract, e.span) {
                     let test = format!("{}_where({})", self.sigs.fns[*f].c_name, vals.join(", "));
                     let loc = self.loc(e.span);
                     self.line(&format!(
@@ -1478,11 +1481,19 @@ impl FnEmitter<'_> {
                 let s = self.expr(recv);
                 let r = self.temp(&recv.ty, &s);
                 let out = self.expr(&args[0]);
-                let name = c_ident(&self.sigs.table_fns(*i)[*k].name);
+                let name = self.in_table(*i, *k);
                 format!("{r}.vt->{name}({r}.self, {out})")
             }
             _ => unreachable!("a value with no type in a format is a `show`"),
         }
+    }
+
+    /// The name of a function in the table of an interface, with the mark of
+    /// one that is `@no_traps`.
+    fn in_table(&self, iface: usize, k: usize) -> String {
+        let f = &self.sigs.table_fns(iface)[k];
+        let held = if f.no_traps { crate::traps::HELD } else { "" };
+        format!("{held}{}", c_ident(&f.name))
     }
 
     /// `text.format(...)` on a text with an allocator: the text is written
@@ -1884,7 +1895,7 @@ impl FnEmitter<'_> {
             return self.temp(&e.ty, &r);
         }
         let tests: Vec<String> = below.into_iter().chain(above).collect();
-        if !tests.is_empty() {
+        if !tests.is_empty() && !self.met(Met::Range, e.span) {
             let loc = self.loc(e.span);
             self.line(&format!(
                 "if (__builtin_expect({}, 0)) grz_trap(\"convert\", {loc});",
@@ -1985,6 +1996,11 @@ impl FnEmitter<'_> {
         flag
     }
 
+    /// Whether `bounds` proved a check that is kept beside the tree.
+    fn met(&self, what: Met, at: Span) -> bool {
+        self.sigs.met.borrow().get(&(self.f.id, what, at)) == Some(&true)
+    }
+
     /// The C expression of an arithmetic or bitwise operation.
     #[allow(clippy::too_many_arguments)]
     pub(super) fn arith(
@@ -2019,6 +2035,9 @@ impl FnEmitter<'_> {
                     }
                 }
             }
+            BinOp::Div | BinOp::Rem if self.met(Met::Divisor, span) => {
+                format!("(({})({av} {} {bv}))", c_type(self.sigs, ty), op.symbol())
+            }
             BinOp::Div => format!("grz_div_{n}({av}, {bv}, {loc})"),
             BinOp::Rem => format!("grz_rem_{n}({av}, {bv}, {loc})"),
             BinOp::BitAnd => format!("grz_and_{n}({av}, {bv})"),
@@ -2030,6 +2049,10 @@ impl FnEmitter<'_> {
                     _ => format!("(uint64_t){bv}"),
                 };
                 let f = if op == BinOp::Shl { "shl" } else { "shr" };
+                // A count that is always inside never needs the other way.
+                if self.met(Met::Count, span) {
+                    return format!("grz_i{f}_{n}({av}, {count})");
+                }
                 let wrap = i32::from(mode == ArithMode::Wrap);
                 format!("grz_{f}_{n}({av}, {count}, {wrap}, {loc})")
             }

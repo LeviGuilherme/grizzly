@@ -625,7 +625,7 @@ pub fn broken(sigs: &Sigs, fns: &[TFn], changes: &Changes, locks: &Locks) -> Dia
 }
 
 /// Each type of the program with each interface it declares.
-fn implemented(sigs: &Sigs) -> Vec<(Ty, usize)> {
+pub fn implemented(sigs: &Sigs) -> Vec<(Ty, usize)> {
     let mut out: Vec<(Ty, usize)> = Vec::new();
     for (i, s) in sigs.structs.iter().enumerate() {
         out.extend(s.ifaces.iter().map(|d| (Ty::Struct(StructId(i)), d.iface)));

@@ -1,0 +1,18 @@
+pub u32 risky(u32 a) {
+    return a + 1;
+}
+
+pub u32 safe(u32 a) {
+    return sat(a + 1);
+}
+
+pub f64 half(f64 a) {
+    return a / 2.0;
+}
+
+pub u32 down(u32 n) {
+    if (n == 0) {
+        return 0;
+    }
+    return down(wrap(n - 1));
+}

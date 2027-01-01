@@ -1185,7 +1185,7 @@ fn doc_command(entry: &Path, graph: &Graph, for_tests: bool, what: DocWhat) -> i
     let notes = crate::changes::take_kept();
     match what {
         DocWhat::List => {
-            out!("{}", doc::list(&prog, &sources, &notes));
+            out!("{}", doc::list(&prog, graph, &sources, &notes));
             0
         }
         DocWhat::Check(deny) => {
@@ -1219,7 +1219,7 @@ fn doc_command(entry: &Path, graph: &Graph, for_tests: bool, what: DocWhat) -> i
             } else {
                 root.name.clone()
             };
-            let files = match doc::write_pages(&prog, &sources, &notes, &name, &dir) {
+            let files = match doc::write_pages(&prog, graph, &sources, &notes, &name, &dir) {
                 Ok(f) => f,
                 Err(e) => {
                     errln!("error: cannot write `{}`: {e}", dir.display());
@@ -1915,6 +1915,15 @@ fn compile_saving(
         diags.extend(rules);
         return Err(Failure::Diagnostics(diags));
     }
+    let forbids = |package: usize| {
+        let package = graph.packages.get(package)?;
+        package.project.as_ref().map(|p| p.forbid.as_slice())
+    };
+    let rules = crate::restrict::Rules::of(&table, &fns, &forbids);
+    let wrong = rules.check(&fns, sources);
+    if !wrong.is_empty() {
+        return Err(Failure::Diagnostics(wrong));
+    }
     let tests = table
         .tests()
         .into_iter()
@@ -1931,6 +1940,16 @@ fn compile_saving(
         .collect();
     if mode == Mode::Check {
         crate::changes::keep(crate::changes::notes(&table, &fns));
+        if rules.ask_for_the_c() {
+            fns.retain(|f| table.fns[f.id].test.is_none());
+            let ranges = fields::prove(&table, &fns);
+            bounds::prove(&table, &mut fns, &ranges);
+            let (files, _) = emit::emit_program(&table, &fns, &ranges, sources, false);
+            let wrong = rules.check_traps(&fns, &files, sources);
+            if !wrong.is_empty() {
+                return Err(Failure::Diagnostics(wrong));
+            }
+        }
         let stacks = Stacks {
             called: Vec::new(),
             packed: false,
@@ -1989,6 +2008,13 @@ fn compile_saving(
         header = library_c::header(&table, &program, sources, &graph.root().name);
     }
     let (files, stacks) = emit::emit_program(&table, &fns, &ranges, sources, mode == Mode::Test);
+    // Without the proofs, every check is there on purpose.
+    if rules.ask_for_the_c() && PROOFS.load(Ordering::Relaxed) {
+        let wrong = rules.check_traps(&fns, &files, sources);
+        if !wrong.is_empty() {
+            return Err(Failure::Diagnostics(wrong));
+        }
+    }
     let c = CSources::of(graph, &table, emit::outward(&table, &fns));
     Ok((
         Emitted {

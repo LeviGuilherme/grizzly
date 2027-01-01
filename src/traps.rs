@@ -4,6 +4,8 @@
 //! read from the C the program is made of, so the list cannot disagree with
 //! the program. The calls and kinds are the ones `bench/evaluate.py` counts.
 
+use std::collections::{HashMap, HashSet};
+
 /// One place: the trap it can give and the Grizzly file and line.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Site {
@@ -24,6 +26,7 @@ const CALLS: &[(&str, &str)] = &[
     ("slice_check", "bounds"),
     ("cut_check", "utf8"),
     ("bit_", "bounds"),
+    ("with_bit_", "bounds"),
     ("field_", "bounds"),
     ("with_field_", "bounds"),
     ("from_", "convert"),
@@ -33,6 +36,26 @@ const CALLS: &[(&str, &str)] = &[
     ("shr_", "shift"),
     ("here_is", "empty"),
     ("pool_place", "handle"),
+];
+
+/// The other calls of the runtime that end in a trap when something that no
+/// proof looks at goes wrong, by the start of their name: a write to a file,
+/// and everything that waits or asks the scheduler for a place.
+/// `check --traps` does not count them with the checks of the program.
+const OTHERS: &[(&str, &str)] = &[
+    ("copy", "bounds"),
+    ("mask", "bounds"),
+    ("fs_write", "io"),
+    ("ask_", "input"),
+    ("assert_begin", "assert"),
+    ("chan_", "deadlock"),
+    ("choose", "deadlock"),
+    ("group_", "deadlock"),
+    ("guard_", "deadlock"),
+    ("sched_", "deadlock"),
+    ("select", "deadlock"),
+    ("sleep", "deadlock"),
+    ("task_go", "memory"),
 ];
 
 /// The kinds of `grz_trap("<kind>", ...)` the compiler writes out itself.
@@ -71,19 +94,8 @@ fn scan(line: &str, out: &mut std::collections::BTreeSet<Site>) {
             continue;
         }
         let args = &rest[name_len + 1..];
-        let kind = if name == "trap" {
-            let Some(k) = string_at(args) else { continue };
-            match WRITTEN.iter().find(|w| **w == k) {
-                Some(w) => *w,
-                None => continue,
-            }
-        } else if name == "panic" {
-            "panic"
-        } else {
-            match CALLS.iter().find(|(p, _)| name.starts_with(p)) {
-                Some((_, k)) => *k,
-                None => continue,
-            }
+        let Some(kind) = kind_of(name, args) else {
+            continue;
         };
         let Some((file, num, divisor)) = place(args) else {
             continue;
@@ -98,6 +110,305 @@ fn scan(line: &str, out: &mut std::collections::BTreeSet<Site>) {
             line: num,
             kind,
         });
+    }
+}
+
+/// The trap a call of the runtime can give, by its name after `grz_`.
+fn kind_of(name: &str, args: &str) -> Option<&'static str> {
+    if name == "trap" {
+        let k = string_at(args)?;
+        return WRITTEN.iter().find(|w| **w == k).copied();
+    }
+    if name == "panic" {
+        return Some("panic");
+    }
+    let call = CALLS.iter().find(|(p, _)| name.starts_with(p));
+    call.map(|(_, k)| *k)
+}
+
+/// What a function of the C does that may stop the program.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Step {
+    Trap(&'static str),
+    /// A call of another function of the C.
+    Call(String),
+    /// A call through a `fn` or a `dyn`, whose function is not known.
+    Unknown,
+}
+
+/// One of them, with the Grizzly file and line it comes from.
+#[derive(Debug, Clone)]
+pub struct Event {
+    pub file: String,
+    pub line: usize,
+    pub step: Step,
+}
+
+/// Why a function may trap.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Why {
+    /// The trap, or none for a call of a function that is not known.
+    pub trap: Option<&'static str>,
+    /// The functions of the C on the way to it, the nearest last.
+    pub through: Vec<String>,
+    /// The place of the check.
+    pub file: String,
+    pub line: usize,
+}
+
+/// What stands for every function that a `fn` or a `dyn` may name.
+const ADDRESS: &str = ".call";
+
+/// The mark of a call through an interface whose function is `@no_traps`.
+pub const HELD: &str = "/*held*/";
+
+/// The functions of the C of a program, and which of them may trap: read
+/// from the text, as the list of `check --traps` is, so that what the
+/// compiler promises cannot disagree with the program.
+pub struct Ways {
+    fns: HashMap<String, Vec<Event>>,
+    /// For each function that may trap, the event nearest to the trap.
+    next: HashMap<String, usize>,
+    own: HashSet<String>,
+}
+
+impl Ways {
+    /// `own` are the functions that a program or a dependency writes: in them
+    /// a call of a function that is not known is a place of its own, and in
+    /// the others it is any of the ones the program puts there.
+    pub fn of<'a>(
+        files: impl IntoIterator<Item = (&'a str, &'a str)>,
+        own: &HashSet<&str>,
+    ) -> Ways {
+        let mut fns: HashMap<String, Vec<Event>> = HashMap::new();
+        let mut thunks = Vec::new();
+        for (name, text) in files {
+            if crate::emit::of_the_runtime(name) {
+                continue;
+            }
+            read_functions(text, &mut fns);
+        }
+        for name in fns.keys() {
+            if name.starts_with("grz_th_") || name.ends_with("_call") {
+                thunks.push(Event {
+                    file: String::new(),
+                    line: 0,
+                    step: Step::Call(name.clone()),
+                });
+            }
+        }
+        thunks.sort_by(|a, b| format!("{:?}", a.step).cmp(&format!("{:?}", b.step)));
+        fns.insert(ADDRESS.into(), thunks);
+        let stops =
+            |f: &String, e: &Event| matches!(e.step, Step::Trap(_)) || own.contains(f.as_str());
+        // From the traps back to the callers, the nearest first.
+        let mut callers: HashMap<&str, Vec<(&str, usize)>> = HashMap::new();
+        let mut next: HashMap<String, usize> = HashMap::new();
+        let mut line = std::collections::VecDeque::new();
+        let mut names: Vec<&String> = fns.keys().collect();
+        names.sort();
+        for name in names {
+            for (i, e) in fns[name].iter().enumerate() {
+                match &e.step {
+                    Step::Trap(_) | Step::Unknown if stops(name, e) => {
+                        if !next.contains_key(name) {
+                            next.insert(name.clone(), i);
+                            line.push_back(name.as_str());
+                        }
+                    }
+                    Step::Call(g) => callers.entry(g).or_default().push((name, i)),
+                    _ => callers.entry(ADDRESS).or_default().push((name, i)),
+                }
+            }
+        }
+        while let Some(g) = line.pop_front() {
+            for (f, i) in callers.get(g).into_iter().flatten() {
+                if !next.contains_key(*f) {
+                    next.insert((*f).to_string(), *i);
+                    line.push_back(f);
+                }
+            }
+        }
+        let own = own.iter().map(|f| f.to_string()).collect();
+        Ways { fns, next, own }
+    }
+
+    pub fn events(&self, f: &str) -> &[Event] {
+        self.fns.get(f).map_or(&[], Vec::as_slice)
+    }
+
+    /// Whether the event is a place where a trap is possible by itself.
+    fn stops(&self, f: &str, e: &Event) -> bool {
+        match e.step {
+            Step::Trap(_) => true,
+            Step::Unknown => self.own.contains(f),
+            Step::Call(_) => false,
+        }
+    }
+
+    /// The events of a function where a trap is possible, each with its
+    /// reason, in the order of the C.
+    pub fn places(&self, f: &str) -> Vec<(&Event, Why)> {
+        let mut out = Vec::new();
+        for e in self.events(f) {
+            let why = match &e.step {
+                _ if self.stops(f, e) => Some(Why {
+                    trap: match e.step {
+                        Step::Trap(kind) => Some(kind),
+                        _ => None,
+                    },
+                    through: Vec::new(),
+                    file: e.file.clone(),
+                    line: e.line,
+                }),
+                Step::Call(g) => self.why(g).map(|mut w| {
+                    w.through.insert(0, g.clone());
+                    w
+                }),
+                _ => self.why(ADDRESS),
+            };
+            out.extend(why.map(|w| (e, w)));
+        }
+        out
+    }
+
+    /// Why the function may trap, when it may.
+    pub fn why(&self, f: &str) -> Option<Why> {
+        let mut through = Vec::new();
+        let mut f = f.to_string();
+        loop {
+            let i = *self.next.get(&f)?;
+            let e = &self.fns[&f][i];
+            match &e.step {
+                Step::Trap(_) | Step::Unknown if self.stops(&f, e) => {
+                    return Some(Why {
+                        trap: match e.step {
+                            Step::Trap(kind) => Some(kind),
+                            _ => None,
+                        },
+                        through,
+                        file: e.file.clone(),
+                        line: e.line,
+                    })
+                }
+                Step::Call(g) => {
+                    through.push(g.clone());
+                    f = g.clone();
+                }
+                _ => f = ADDRESS.into(),
+            }
+        }
+    }
+}
+
+/// Reads the functions of a C file: the ones the compiler writes start at
+/// the first column and end with a `}` there, or are one line.
+fn read_functions(text: &str, fns: &mut HashMap<String, Vec<Event>>) {
+    let mut inside: Option<String> = None;
+    let (mut file, mut at) = (String::new(), 0usize);
+    for l in text.lines() {
+        if let Some(rest) = l.strip_prefix("#line ") {
+            let (n, name) = rest.split_once(' ').unwrap_or((rest, ""));
+            at = n.trim().parse().unwrap_or(0);
+            if let Some(s) = string_at(name) {
+                file = s;
+            }
+            continue;
+        }
+        if l == "}" {
+            inside = None;
+            continue;
+        }
+        let head = l.starts_with(|c: char| c.is_ascii_alphabetic());
+        let body = if head {
+            let Some((sig, body)) = l.split_once('{') else {
+                continue;
+            };
+            let sig = sig.split_once('(').map_or("", |(s, _)| s).trim_end();
+            let word = |c: char| !c.is_ascii_alphanumeric() && c != '_';
+            let name = sig.rsplit(word).next().unwrap_or("");
+            if name.is_empty() || l.starts_with("typedef") || sig.contains('=') {
+                continue;
+            }
+            fns.entry(name.to_string()).or_default();
+            inside = (!body.trim_end().ends_with('}')).then(|| name.to_string());
+            read_events(body, &file, at, fns.get_mut(name).expect("just added"));
+            continue;
+        } else {
+            l
+        };
+        if let Some(name) = &inside {
+            read_events(body, &file, at, fns.get_mut(name).expect("added above"));
+        }
+    }
+}
+
+/// The steps of a line of C.
+fn read_events(l: &str, file: &str, at: usize, out: &mut Vec<Event>) {
+    let b = l.as_bytes();
+    let mut i = 0;
+    let mut add = |step: Step, place: Option<(String, usize)>| {
+        let (file, line) = place.unwrap_or_else(|| (file.to_string(), at));
+        out.push(Event { file, line, step });
+    };
+    while i < b.len() {
+        if b[i] == b'"' || b[i] == b'\'' {
+            // A character is short; a text may hold anything.
+            let quote = b[i];
+            i += 1;
+            while i < b.len() && b[i] != quote {
+                i += 1 + usize::from(b[i] == b'\\');
+            }
+            i += 1;
+            continue;
+        }
+        if !(b[i].is_ascii_alphabetic() || b[i] == b'_') {
+            i += 1;
+            continue;
+        }
+        let start = i;
+        while i < b.len() && (b[i].is_ascii_alphanumeric() || b[i] == b'_') {
+            i += 1;
+        }
+        let word = &l[start..i];
+        if l[..start].ends_with(HELD) {
+            continue;
+        }
+        let member = start > 0 && (b[start - 1] == b'.' || b[start - 1] == b'>');
+        let args = l[i..].strip_prefix('(');
+        if member {
+            let table = l[..start].ends_with(".vt->");
+            if args.is_some() && (table || word == "call") {
+                add(Step::Unknown, None);
+            }
+            continue;
+        }
+        let Some(args) = args else {
+            // The address of a function given to the runtime, or to a table.
+            if word.starts_with("grz_") && word.len() > 4 {
+                add(Step::Call(word.to_string()), None);
+            }
+            continue;
+        };
+        let rest = word.strip_prefix("grz_");
+        let kind = rest.and_then(|r| {
+            kind_of(r, args).or_else(|| {
+                OTHERS
+                    .iter()
+                    .find(|(n, _)| r.starts_with(n))
+                    .map(|(_, k)| *k)
+            })
+        });
+        let found = place(args);
+        match kind {
+            Some("div")
+                if found
+                    .as_ref()
+                    .is_some_and(|(.., d)| d.is_some_and(|d| d != 0))
+                    || second_constant(args).is_some_and(|d| d != 0) => {}
+            Some(k) => add(Step::Trap(k), found.map(|(f, n, _)| (f, n))),
+            None => add(Step::Call(word.to_string()), None),
+        }
     }
 }
 
@@ -209,6 +520,64 @@ mod tests {
             want
         );
         assert!(got.iter().all(|s| s.file == "a.grz"));
+    }
+
+    /// A new function of the runtime that traps is known here, or a function
+    /// that calls it would pass for one that never does.
+    #[test]
+    fn every_function_of_the_runtime_that_traps_is_known() {
+        // The trap itself, what starts a library, and what an assert ends in.
+        let ends = ["trap", "panic", "enter"];
+        let mut inside = "";
+        let mut found = 0;
+        for l in include_str!("rt/grz_rt.h").lines() {
+            let l = l.trim_end_matches(['\\', ' ']);
+            if l.trim_start().starts_with("static") || l.starts_with("GRZ_") {
+                let head = l.split_once('(').map_or("", |(h, _)| h);
+                let head = l.split_once("grz_").map_or(head, |(_, n)| n);
+                let word = |c: char| !c.is_ascii_alphanumeric() && c != '_';
+                inside = head.split(word).next().unwrap_or("");
+            }
+            let traps = l.contains("grz_trap(\"") || l.contains("grz_panic(");
+            if traps && !ends.contains(&inside) {
+                found += 1;
+                let other = OTHERS.iter().any(|(n, _)| inside.starts_with(n));
+                assert!(kind_of(inside, "").is_some() || other, "grz_{inside}: {l}");
+            }
+        }
+        assert!(found > 20, "{found}");
+    }
+
+    #[test]
+    fn the_way_to_a_trap_is_the_shortest() {
+        let c = r#"
+#line 3 "a.grz"
+GRZ_FN uint8_t deep(uint8_t a) {
+    return grz_add_u8(a, a, "a.grz", 4);
+}
+GRZ_FN uint8_t held(grz_dyn d) {
+#line 7 "a.grz"
+    return d.vt->/*held*/read(d.self) + grz_div_u8(a, ((uint8_t)2), "a.grz", 7);
+}
+GRZ_FN uint8_t calls(grz_dyn d) {
+#line 9 "a.grz"
+    return deep(held(d));
+}
+GRZ_FN uint8_t runs(grz_fn f) {
+#line 12 "a.grz"
+    return f.call(f.env);
+}
+GRZ_FN uint8_t text(void) { return first("deep(1)"); }
+"#;
+        let own: HashSet<&str> = ["deep", "held", "calls", "runs", "text"].into();
+        let ways = Ways::of([("a.c", c)], &own);
+        assert_eq!(ways.why("held"), None);
+        assert_eq!(ways.why("text"), None);
+        let why = ways.why("calls").unwrap();
+        assert_eq!((why.trap, why.line), (Some("overflow"), 4));
+        assert_eq!(why.through, ["deep"]);
+        assert_eq!(ways.places("calls")[0].0.line, 9);
+        assert_eq!(ways.why("runs").unwrap().trap, None);
     }
 
     #[test]

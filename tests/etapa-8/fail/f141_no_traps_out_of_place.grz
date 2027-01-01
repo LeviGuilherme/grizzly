@@ -1,0 +1,25 @@
+// expect-error: E0217 @ 9
+// expect-error: E0217 @ 12
+// expect-error: E0217 @ 14
+// expect-error: E0217 @ 17
+// expect-error: E0217 @ 20
+// expect-errors: 5
+import std.io;
+
+@no_traps(all)
+u32 a() { return 1; }
+@no_traps
+@no_traps
+u32 b() { return 1; }
+@no_traps
+@test
+void c() { assert(true); }
+@no_traps
+struct D { u32 n; }
+struct E {
+    @no_traps
+    u32 n;
+}
+void main() {
+    io.println("{} {}", a(), b());
+}

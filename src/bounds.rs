@@ -157,6 +157,10 @@ fn run(
     audit: Option<&RefCell<Audit>>,
 ) {
     let promises = promises(sigs, pools, fns);
+    let contracts: Contracts = (fns.iter())
+        .filter_map(|f| Some((f.id, (f.contract.clone()?, f.params.clone()))))
+        .collect();
+    sigs.met.borrow_mut().clear();
     for f in fns {
         let mut known: Vec<Option<(i128, i128)>> = vec![None; f.locals.len()];
         if let Some(c) = &f.contract {
@@ -189,17 +193,28 @@ fn run(
             reached: sigs.wild.borrow().reached(sigs, f),
             wild_ends: sigs.wild.borrow().of_ends(f.id),
             joined: RefCell::new(Vec::new()),
+            entry: RefCell::new(Vec::new()),
+            f: f.id,
+            contracts: &contracts,
+            slices: (f.locals.iter())
+                .map(|l| matches!(l.ty, Ty::Slice(..)).then(|| l.ty.clone()))
+                .collect(),
         };
+        // What the contract says holds when the body starts.
+        let mut start = Vec::new();
+        if let Some(c) = f.contract.as_ref().filter(|_| !p.collecting()) {
+            p.when(c, true, &[], &mut start);
+        }
         let arrays = local_arrays(sigs, pools, f);
         if !arrays.is_empty() {
             // The first walk: what each store may write, with nothing known
             // of what the arrays hold.
             p.stores = Some(&stores);
-            p.stmts(&mut f.body, &[]);
+            p.stmts(&mut f.body, &start);
             p.stores = None;
             p.elems = element_ranges(&p, f, &arrays, &stores.borrow());
         }
-        p.stmts(&mut f.body, &[]);
+        p.stmts(&mut f.body, &start);
     }
 }
 
@@ -440,9 +455,13 @@ enum Fact {
     BelowCount(Subject, Subject),
     /// The handle is of a value that is in the pool.
     Holds(Subject, StructId),
-    /// `x + c <= s.len()` for a slice that is a field: from a guard, or
+    /// `x + c <= s.len()` for a slice: from a guard, or, for a field,
     /// from a call of a function of the library that says so (`@after`).
     Room(Subject, Subject, i128),
+    /// `lo <= s.len() <= hi`, for a slice variable.
+    Len(LocalId, i128, i128),
+    /// `a.len() == b.len()`, for two slice variables.
+    SameLen(LocalId, LocalId),
 }
 
 /// What a function of the library says holds when it returns (`@after`), in
@@ -558,6 +577,8 @@ impl<'a> Changes<'a> {
             Fact::BelowCount(s, n) => self.hits(s) || self.places.iter().any(|p| p.overlaps(n)),
             Fact::Holds(s, pool) => self.hits(s) || self.moved.contains(pool),
             Fact::Room(s, x, _) => self.hits(s) || self.hits(x),
+            Fact::Len(s, ..) => self.hits(&Subject::local(*s)),
+            Fact::SameLen(a, b) => self.hits(&Subject::local(*a)) || self.hits(&Subject::local(*b)),
         }
     }
 
@@ -581,7 +602,15 @@ impl<'a> Changes<'a> {
 
     fn args(&mut self, a: &[TExpr]) {
         for x in a {
-            named_in(x, &mut |id| self.passed.push(id));
+            // A slice of a field lends that field, and no other.
+            let part = match &x.kind {
+                TExprKind::SliceOf { base, .. } => subject_of(base).filter(|s| !s.path.is_empty()),
+                _ => None,
+            };
+            match part {
+                Some(s) => self.places.push(s),
+                None => named_in(x, &mut |id| self.passed.push(id)),
+            }
             self.expr(x);
         }
     }
@@ -946,6 +975,7 @@ fn fact_root(f: &Fact) -> LocalId {
         | Fact::BelowCount(s, _)
         | Fact::Holds(s, _)
         | Fact::Room(s, ..) => s.root,
+        Fact::Len(s, ..) | Fact::SameLen(s, _) => *s,
     }
 }
 
@@ -987,7 +1017,36 @@ struct Prover<'a> {
     wild_ends: bool,
     /// The room both branches of the last `if` leave, for what follows it.
     joined: RefCell<Vec<Fact>>,
+    /// What held before the loop that is looked at now.
+    entry: RefCell<Vec<Fact>>,
+    /// The function of this walk.
+    f: usize,
+    contracts: &'a Contracts,
+    /// The types of its slice variables.
+    slices: Vec<Option<Ty>>,
 }
+
+/// A check whose proof is kept beside the tree, in `Sigs::met`, by the
+/// function and the place.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Met {
+    /// The contract of the function called.
+    Contract,
+    /// The ends of `a[l..h]`.
+    Cut,
+    /// A divisor that is not zero.
+    Divisor,
+    /// The count of a shift.
+    Count,
+    /// A value for a type with a range.
+    Range,
+}
+
+/// What was proved of them.
+pub type MetAt = std::collections::HashMap<(usize, Met, crate::span::Span), bool>;
+
+/// The contract of each function that has one, with its parameters.
+type Contracts = std::collections::HashMap<usize, (TExpr, Vec<LocalId>)>;
 
 impl Prover<'_> {
     fn stmts(&self, list: &mut [TStmt], facts: &[Fact]) -> Vec<Fact> {
@@ -999,8 +1058,24 @@ impl Prover<'_> {
             let pre = match s {
                 TStmt::Let(_, e, _) => self.kept_in(&[&*e], &facts),
                 TStmt::Assign(p, _, v, _) => self.kept_in(&[&*p, &*v], &facts),
+                // What a branch changes is dropped inside it, where it does.
+                TStmt::If(c, ..) => self.kept_in(&[&*c], &facts),
+                TStmt::Switch { scrutinee, .. } => self.kept_in(&[&*scrutinee], &facts),
+                TStmt::Block(..) => facts.clone(),
                 _ => self.kept(std::slice::from_ref(s), &facts),
             };
+            // What holds before the first turn of a loop, and its body may
+            // change.
+            match s {
+                TStmt::While(..) => drop(self.entry.replace(facts.clone())),
+                TStmt::For { start, end, .. } => {
+                    drop(self.entry.replace(self.kept_in(&[&*start, &*end], &facts)));
+                }
+                TStmt::ForEach { iter, .. } => {
+                    drop(self.entry.replace(self.kept_in(&[&*iter], &facts)));
+                }
+                _ => {}
+            }
             self.stmt(s, &pre);
             // A variable or field given a value holds what the value may be.
             let given = match s {
@@ -1101,8 +1176,8 @@ impl Prover<'_> {
     fn stays(&self, changes: &Changes, fact: &Fact) -> bool {
         let reached = |id: LocalId| self.reached.contains(&id);
         let other = match fact {
-            Fact::Range(..) | Fact::Holds(..) => false,
-            Fact::BelowLen(_, l) => reached(*l),
+            Fact::Range(..) | Fact::Holds(..) | Fact::Len(..) => false,
+            Fact::BelowLen(_, l) | Fact::SameLen(_, l) => reached(*l),
             Fact::BelowCount(_, s) | Fact::Room(_, s, _) => reached(s.root),
         };
         let wild = (changes.wild || self.wild_ends) && (other || reached(fact_root(fact)));
@@ -1225,7 +1300,7 @@ impl Prover<'_> {
         match s {
             TStmt::Let(_, e, _) | TStmt::Expr(e, _) | TStmt::Discard(e, _) => self.expr(e, facts),
             TStmt::Return(Some(e), _) => self.expr(e, facts),
-            TStmt::Assign(p, op, v, _) => {
+            TStmt::Assign(p, op, v, at_span) => {
                 self.expr(p, facts);
                 self.expr(v, facts);
                 if let (Some(stores), Some(a)) = (self.stores, stored) {
@@ -1253,6 +1328,9 @@ impl Prover<'_> {
                         self.note(key, self.assigned(p, *op, v, facts));
                     }
                 }
+                if let Some((o, _)) = op {
+                    self.divides(*o, p, v, *at_span, facts);
+                }
                 // `x op= v` whose result always fits needs no overflow check.
                 if let Some((
                     o @ (BinOp::Add | BinOp::Sub | BinOp::Mul),
@@ -1275,10 +1353,9 @@ impl Prover<'_> {
                 for c in cases {
                     let mut binds = Vec::new();
                     c.pats.iter().for_each(|p| p.binds(&mut binds));
-                    let inner: Vec<Fact> = self
-                        .kept(&c.body, facts)
-                        .into_iter()
+                    let inner: Vec<Fact> = (facts.iter())
                         .filter(|f| !binds.iter().any(|b| fact_root(f) == *b))
+                        .cloned()
                         .collect();
                     self.stmts(&mut c.body, &inner);
                 }
@@ -1287,11 +1364,9 @@ impl Prover<'_> {
                 self.expr(c, facts);
                 let mut inner = facts.to_vec();
                 inner.extend(self.guards(c, facts));
-                let inner = self.kept(t, &inner);
                 let then = self.stmts(t, &inner);
                 let mut outer = facts.to_vec();
                 outer.extend(self.negated(c, facts));
-                let outer = self.kept(e, &outer);
                 let other = self.stmts(e, &outer);
                 // The room both ways leave is there after the `if`: the
                 // weaker of the two, for the same slice and position.
@@ -1313,11 +1388,14 @@ impl Prover<'_> {
             TStmt::While(c, b, _) => {
                 // The condition runs again before each turn, so what it says
                 // holds at the start of the body, whatever the body changes.
-                let kept = self.kept(b, facts);
+                let mut kept = self.kept(b, facts);
+                let climbs = self.climbs(c, b, &self.entry.take());
+                kept.extend(climbs.iter().cloned());
                 self.expr(c, &kept);
                 let mut inner = kept.clone();
                 inner.extend(self.guards(c, &kept));
                 self.stmts(b, &inner);
+                self.joined.replace(climbs);
             }
             TStmt::For {
                 var,
@@ -1327,6 +1405,7 @@ impl Prover<'_> {
                 body,
                 ..
             } => {
+                let entry = self.entry.take();
                 self.expr(start, facts);
                 self.expr(end, facts);
                 let mut inner = facts.to_vec();
@@ -1349,17 +1428,27 @@ impl Prover<'_> {
                         _ => {}
                     }
                 }
-                let inner = self.kept(body, &inner);
+                let turns = (self.interval(start, facts).zip(self.interval(end, facts)))
+                    .map(|((lo, _), (_, hi))| hi.saturating_sub(lo).max(0));
+                let mut inner = self.kept(body, &inner);
+                let (during, after) = self.adds_up(body, turns, &entry, &inner);
+                inner.extend(during);
                 self.stmts(body, &inner);
+                self.joined.replace(after);
             }
             TStmt::ForEach { iter, body, .. } => {
+                let entry = self.entry.take();
                 self.expr(iter, facts);
-                let inner = self.kept(body, facts);
+                let turns = matches!(iter.ty, Ty::Array(..) | Ty::Slice(..))
+                    .then(|| self.len_range(iter, facts).1);
+                let mut inner = self.kept(body, facts);
+                let (during, after) = self.adds_up(body, turns, &entry, &inner);
+                inner.extend(during);
                 self.stmts(body, &inner);
+                self.joined.replace(after);
             }
             TStmt::Block(b, _) => {
-                let inner = self.kept(b, facts);
-                self.stmts(b, &inner);
+                self.stmts(b, facts);
             }
             TStmt::Break(_) | TStmt::Continue(_) | TStmt::Return(None, _) | TStmt::Hold(..) => {}
         }
@@ -1431,6 +1520,8 @@ impl Prover<'_> {
         }
         // The comparison that holds, with the subject on the left.
         let op = if holds { *op } else { negate(*op) };
+        self.lengths(a, op, b, facts, out);
+        self.lengths(b, flip(op), a, facts, out);
         let (x, op, other) = match (self.subject(a), self.subject(b)) {
             (Some(x), _) if self.is_int(a) && self.is_limit(b) => (x, op, b),
             (_, Some(x)) if self.is_int(b) && a.cval.is_some() => (x, flip(op), a),
@@ -1470,6 +1561,370 @@ impl Prover<'_> {
                 _ => {}
             }
         }
+    }
+
+    /// What `a op b` says of the length of a slice: `s.len() <= 8`,
+    /// `a.len() == b.len()`, and `i + 8 <= s.len()`.
+    fn lengths(&self, a: &TExpr, op: BinOp, b: &TExpr, facts: &[Fact], out: &mut Vec<Fact>) {
+        if let (Some(s), Some(n)) = (self.len_of(a), b.cval) {
+            let r = match op {
+                BinOp::Lt => (0, n - 1),
+                BinOp::Le => (0, n),
+                BinOp::Gt => (n + 1, i128::MAX),
+                BinOp::Ge => (n, i128::MAX),
+                BinOp::Eq => (n, n),
+                BinOp::Ne if n == 0 => (1, i128::MAX),
+                _ => return,
+            };
+            out.push(Fact::Len(s, r.0, r.1));
+            return;
+        }
+        if let (Some(s), Some(t)) = (self.len_of(a), self.len_of(b)) {
+            if op == BinOp::Eq {
+                out.push(Fact::SameLen(s, t));
+            }
+            return;
+        }
+        let TExprKind::Len(s) = &strip(b).kind else {
+            return;
+        };
+        let (Some(s), Some((x, c))) = (self.subject(s), self.plus(a, facts)) else {
+            return;
+        };
+        match op {
+            BinOp::Lt => out.push(Fact::Room(s, x, c + 1)),
+            BinOp::Le => out.push(Fact::Room(s, x, c)),
+            _ => {}
+        }
+    }
+
+    /// `x + c` as its two parts, when the sum is the real one: it is
+    /// checked, or it always fits.
+    fn plus(&self, e: &TExpr, facts: &[Fact]) -> Option<(Subject, i128)> {
+        let e = strip(e);
+        if let Some(x) = self.subject(e) {
+            return self.is_int(e).then_some((x, 0));
+        }
+        let TExprKind::Binary(BinOp::Add, a, b, mode) = &e.kind else {
+            return None;
+        };
+        if *mode != ArithMode::Checked && !self.fits(e, facts) {
+            return None;
+        }
+        let (x, c) = match (a.cval, b.cval) {
+            (None, Some(c)) => (self.subject(a)?, c),
+            (Some(c), None) => (self.subject(b)?, c),
+            _ => return None,
+        };
+        (c >= 0).then_some((x, c))
+    }
+
+    /// Whether two slice variables are the same, or known to have the same
+    /// length.
+    fn alike(&self, a: LocalId, b: LocalId, facts: &[Fact]) -> bool {
+        let mut seen = vec![a];
+        let mut at = 0;
+        while let Some(&x) = seen.get(at) {
+            if x == b {
+                return true;
+            }
+            at += 1;
+            for f in facts {
+                let Fact::SameLen(s, t) = f else { continue };
+                for (s, t) in [(s, t), (t, s)] {
+                    if *s == x && !seen.contains(t) {
+                        seen.push(*t);
+                    }
+                }
+            }
+        }
+        false
+    }
+
+    /// The most `c` known with `x + c <= s.len()`.
+    fn room(&self, s: &TExpr, x: &Subject, facts: &[Fact]) -> Option<i128> {
+        let s = self.subject(s)?;
+        let same = |o: &Subject| {
+            *o == s || (o.path.is_empty() && s.path.is_empty() && self.alike(o.root, s.root, facts))
+        };
+        let of = |f: &Fact| match f {
+            Fact::Room(o, y, c) if y == x && same(o) => Some(*c),
+            Fact::BelowLen(y, o) if y == x && same(&Subject::local(*o)) => Some(1),
+            _ => None,
+        };
+        facts.iter().filter_map(of).max()
+    }
+
+    /// The most elements a slice may have: no value is larger than half of
+    /// the addresses.
+    fn longest(&self, slice: &Ty) -> i128 {
+        let none = match slice.elem() {
+            Some(Ty::Struct(s)) => self.sigs.structs[s.0].fields.is_empty(),
+            Some(Ty::Param(..)) | None => true,
+            _ => false,
+        };
+        let max = IntTy::Usize.max();
+        if none {
+            max
+        } else {
+            max / 2
+        }
+    }
+
+    /// The elements an array or a slice may have.
+    fn len_range(&self, e: &TExpr, facts: &[Fact]) -> (i128, i128) {
+        if let Ty::Array(_, n) = &e.ty {
+            return (i128::from(*n), i128::from(*n));
+        }
+        let most = self.longest(&e.ty);
+        match &e.kind {
+            TExprKind::Str(t) => (t.len() as i128, t.len() as i128),
+            TExprKind::SliceOf {
+                base, range: None, ..
+            } => self.len_range(base, facts),
+            TExprKind::SliceOf {
+                range: Some((l, h)),
+                ..
+            } => {
+                let exact = self.plus(l, facts).zip(self.plus(h, facts));
+                if let Some(((x, c), (y, d))) = exact.filter(|((x, _), (y, _))| x == y) {
+                    let _ = (x, y);
+                    return (d - c, d - c);
+                }
+                let ends = self.interval(l, facts).zip(self.interval(h, facts));
+                ends.map_or((0, most), |((ll, lh), (hl, hh))| {
+                    let n = (hl.saturating_sub(lh), hh.saturating_sub(ll));
+                    (n.0.clamp(0, most), n.1.clamp(0, most))
+                })
+            }
+            TExprKind::Local(s) => {
+                let of = |f: &Fact| match f {
+                    Fact::Len(o, lo, hi) if self.alike(*o, *s, facts) => Some((*lo, *hi)),
+                    _ => None,
+                };
+                let all = facts.iter().filter_map(of);
+                all.fold((0, most), |(l, h), (lo, hi)| (l.max(lo), h.min(hi)))
+            }
+            _ => (0, most),
+        }
+    }
+
+    /// Whether `base[l..h]` is always inside the base.
+    fn cut_fits(&self, base: &TExpr, l: &TExpr, h: &TExpr, facts: &[Fact]) -> bool {
+        let (Some((_, lh)), Some((hl, hh))) = (self.interval(l, facts), self.interval(h, facts))
+        else {
+            return false;
+        };
+        let whole = |e: &TExpr| {
+            let len = match &strip(e).kind {
+                TExprKind::Len(s) => self.subject(s).zip(self.subject(base)),
+                _ => None,
+            };
+            len.is_some_and(|(s, b)| s == b)
+        };
+        let below = |e: &TExpr| {
+            let room = |(x, c): (Subject, i128)| self.room(base, &x, facts).is_some_and(|r| r >= c);
+            self.plus(e, facts).is_some_and(room)
+        };
+        let first = |a: Option<(Subject, i128)>, b: Option<(Subject, i128)>| {
+            a.zip(b).is_some_and(|((x, c), (y, d))| x == y && c <= d)
+        };
+        let ordered =
+            lh <= hl || (whole(h) && below(l)) || first(self.plus(l, facts), self.plus(h, facts));
+        ordered && (hh <= self.len_range(base, facts).0 || whole(h) || below(h))
+    }
+
+    /// Whether a condition is always true where these facts hold.
+    fn always(&self, c: &TExpr, facts: &[Fact]) -> bool {
+        let (op, a, b) = match &c.kind {
+            TExprKind::Binary(BinOp::And, a, b, _) => {
+                return self.always(a, facts) && self.always(b, facts)
+            }
+            TExprKind::Binary(BinOp::Or, a, b, _) => {
+                return self.always(a, facts) || self.always(b, facts)
+            }
+            TExprKind::Binary(op, a, b, _) if op.is_comparison() => (*op, &**a, &**b),
+            TExprKind::Unary(UnOp::Not, x, _) => match &x.kind {
+                TExprKind::Binary(op, a, b, _) if op.is_comparison() => (negate(*op), &**a, &**b),
+                _ => return false,
+            },
+            _ => return false,
+        };
+        if let Some(((al, ah), (bl, bh))) = self.interval(a, facts).zip(self.interval(b, facts)) {
+            let yes = match op {
+                BinOp::Lt => ah < bl,
+                BinOp::Le => ah <= bl,
+                BinOp::Gt => al > bh,
+                BinOp::Ge => al >= bh,
+                BinOp::Eq => al == ah && bl == bh && al == bl,
+                _ => ah < bl || al > bh,
+            };
+            if yes {
+                return true;
+            }
+        }
+        if let (Some(s), Some(t), BinOp::Eq | BinOp::Le | BinOp::Ge) =
+            (self.len_of(a), self.len_of(b), op)
+        {
+            return self.alike(s, t, facts);
+        }
+        // `x + c <= s.len()`, written from either side.
+        let roomy = |x: &TExpr, s: &TExpr, more: i128| {
+            let TExprKind::Len(s) = &strip(s).kind else {
+                return false;
+            };
+            let room =
+                |(x, c): (Subject, i128)| self.room(s, &x, facts).is_some_and(|r| r >= c + more);
+            self.plus(x, facts).is_some_and(room)
+        };
+        match op {
+            BinOp::Lt => roomy(a, b, 1),
+            BinOp::Le => roomy(a, b, 0),
+            BinOp::Gt => roomy(b, a, 1),
+            BinOp::Ge => roomy(b, a, 0),
+            _ => false,
+        }
+    }
+
+    /// Whether a call always meets the contract of the function: the
+    /// contract with the arguments in the place of the parameters.
+    fn meets(&self, f: usize, args: &[TExpr], facts: &[Fact]) -> bool {
+        let Some((contract, params)) = self.contracts.get(&f) else {
+            return false;
+        };
+        // The arguments are computed one after the other: what one of them
+        // changes may be what another one read before.
+        let mut changes = Changes::none(self.sigs, self.pools);
+        args.iter().for_each(|a| changes.expr(a));
+        if !changes.places.is_empty() || changes.wild || args.len() < params.len() {
+            return false;
+        }
+        let mut c = contract.clone();
+        put_args(&mut c, params, args) && self.always(&c, facts)
+    }
+
+    /// Notes whether a check that is kept beside the tree is needed.
+    fn met(&self, what: Met, at: crate::span::Span, holds: bool) {
+        if self.audit.is_none() && self.stores.is_none() {
+            let mut all = self.sigs.met.borrow_mut();
+            let all = all.entry((self.f, what, at)).or_insert(true);
+            *all = *all && holds;
+        }
+    }
+
+    /// The variables that a `while` only moves forward, by no more than its
+    /// condition says there is room for, as in
+    /// `while (i + 8 <= s.len()) { ...; i += 8; }`: before each test and
+    /// after the loop they are at most the length.
+    fn climbs(&self, c: &TExpr, body: &[TStmt], facts: &[Fact]) -> Vec<Fact> {
+        let mut rooms = Vec::new();
+        self.when(c, true, &[], &mut rooms);
+        let mut changes = Changes::of(self.sigs, self.pools, body);
+        let one = changes.places.clone();
+        changes.expr(c);
+        let mut out = Vec::new();
+        for fact in rooms {
+            let (s, x, room) = match &fact {
+                Fact::Room(s, x, c) => (s.clone(), x.clone(), *c),
+                Fact::BelowLen(x, s) => (Subject::local(*s), x.clone(), 1),
+                _ => continue,
+            };
+            let wild = (changes.wild || self.wild_ends)
+                && (self.reached.contains(&x.root) || self.reached.contains(&s.root));
+            if !x.path.is_empty() || changes.hits(&s) || wild {
+                continue;
+            }
+            let moved = one.iter().filter(|p| p.overlaps(&x)).count();
+            let all = changes.places.iter().filter(|p| p.overlaps(&x)).count();
+            let step = body.iter().find_map(|b| match b {
+                TStmt::Assign(p, Some((BinOp::Add, _)), v, _)
+                    if subject_of(p).as_ref() == Some(&x) =>
+                {
+                    v.cval.map(|k| (p, k))
+                }
+                _ => None,
+            });
+            let Some((place, step)) = step else { continue };
+            if moved != 1 || all != 1 || step < 0 || step > room {
+                continue;
+            }
+            let Some((lo, hi)) = self.range_of(&x, place, facts) else {
+                continue;
+            };
+            let most = IntTy::Usize.max() / 2;
+            out.push(Fact::Range(x.clone(), lo, hi.max(most)));
+            if hi <= 0 && lo >= 0 {
+                out.push(Fact::Room(s, x, 0));
+            }
+        }
+        out
+    }
+
+    /// The variables that the body of a loop only adds to, when the loop has
+    /// at most `turns` of them: what they are in the body and after it.
+    fn adds_up(
+        &self,
+        body: &[TStmt],
+        turns: Option<i128>,
+        facts: &[Fact],
+        inner: &[Fact],
+    ) -> (Vec<Fact>, Vec<Fact>) {
+        let (mut during, mut after) = (Vec::new(), Vec::new());
+        let Some(turns) = turns.filter(|n| *n < IntTy::Usize.max() / 2) else {
+            return (during, after);
+        };
+        let mut adds: Vec<(&TExpr, BinOp, &TExpr)> = Vec::new();
+        straight(body, &mut |s| {
+            if let TStmt::Assign(p, Some((op @ (BinOp::Add | BinOp::Sub), _)), v, _) = s {
+                adds.push((p, *op, v));
+            }
+        });
+        if adds.is_empty() {
+            return (during, after);
+        }
+        let changes = Changes::of(self.sigs, self.pools, body);
+        let mut done: Vec<LocalId> = Vec::new();
+        for (p, ..) in &adds {
+            let TExprKind::Local(id) = p.kind else {
+                continue;
+            };
+            let x = Subject::local(id);
+            let wild = (changes.wild || self.wild_ends) && self.reached.contains(&id);
+            if done.contains(&id) || wild || !self.is_int(p) {
+                continue;
+            }
+            done.push(id);
+            let own: Vec<_> = (adds.iter())
+                .filter(|a| matches!(a.0.kind, TExprKind::Local(o) if o == id))
+                .collect();
+            if changes.places.iter().filter(|c| c.overlaps(&x)).count() != own.len() {
+                continue;
+            }
+            let turn = own.iter().try_fold((0i128, 0i128), |(lo, hi), (_, op, v)| {
+                let (l, h) = self.interval(v, inner)?;
+                let (l, h) = if *op == BinOp::Add { (l, h) } else { (-h, -l) };
+                Some((lo + l.min(0), hi + h.max(0)))
+            });
+            let (Some((down, up)), Some((lo, hi)), Some(full)) = (
+                turn,
+                self.range_of(&x, p, facts),
+                type_range(self.sigs, &p.ty),
+            ) else {
+                continue;
+            };
+            let reach = |n: i128| {
+                let (down, up) = (down.checked_mul(n)?, up.checked_mul(n)?);
+                Some((lo.checked_add(down)?, hi.checked_add(up)?))
+            };
+            // Without the overflow, so the checks of the sums can go.
+            let Some(end) = reach(turns).filter(|e| e.0 >= full.0 && e.1 <= full.1) else {
+                continue;
+            };
+            let before = reach((turns - 1).max(0)).unwrap_or(end);
+            during.push(Fact::Range(x.clone(), before.0, before.1));
+            after.push(Fact::Range(x, end.0, end.1));
+        }
+        (during, after)
     }
 
     /// The handle that a true condition says is good: `Tasks.has(id)`, and
@@ -1579,12 +2034,34 @@ impl Prover<'_> {
                     hi = hi.min(*h);
                 }
             }
+            // A position has room in a slice, whose length has a limit.
+            let most = match f {
+                Fact::BelowLen(y, s) if y == x => Some(self.most_of(*s, facts) - 1),
+                Fact::Room(s, y, c) if y == x && s.path.is_empty() => {
+                    Some(self.most_of(s.root, facts) - c)
+                }
+                Fact::Room(_, y, c) if y == x => Some(IntTy::Usize.max() - c),
+                _ => None,
+            };
+            hi = most.map_or(hi, |m| hi.min(m));
         }
         Some((lo, hi))
     }
 
+    /// The most elements a slice variable may have.
+    fn most_of(&self, s: LocalId, facts: &[Fact]) -> i128 {
+        let of = |f: &Fact| match f {
+            Fact::Len(o, _, hi) if self.alike(*o, s, facts) => Some(*hi),
+            _ => None,
+        };
+        let known = facts.iter().filter_map(of).min().unwrap_or(i128::MAX);
+        let ty = self.slices.get(s).and_then(Option::as_ref);
+        known.min(ty.map_or(IntTy::Usize.max(), |t| self.longest(t)))
+    }
+
     fn expr(&self, e: &mut TExpr, facts: &[Fact]) {
         use TExprKind as K;
+        self.beside(e, facts);
         match &mut e.kind {
             K::Index {
                 base,
@@ -1734,6 +2211,54 @@ impl Prover<'_> {
         }
     }
 
+    /// The checks that the tree has no place for: the contract of a call, the
+    /// ends of a slice, a divisor, the count of a shift and a conversion.
+    fn beside(&self, e: &mut TExpr, facts: &[Fact]) {
+        let at = e.span;
+        match &mut e.kind {
+            TExprKind::Call(f, args) if self.contracts.contains_key(f) => {
+                self.met(Met::Contract, at, self.meets(*f, args, facts));
+            }
+            TExprKind::SliceOf {
+                base,
+                range: Some((l, h)),
+                ..
+            } => self.met(Met::Cut, at, self.cut_fits(base, l, h, facts)),
+            TExprKind::Binary(op, a, b, _) => self.divides(*op, a, b, at, facts),
+            TExprKind::Convert(kind @ ConvKind::Checked, x) => {
+                let fits = type_range(self.sigs, &x.ty)
+                    .and(self.interval(x, facts))
+                    .zip(type_range(self.sigs, &e.ty))
+                    .is_some_and(|((l, h), (lo, hi))| l >= lo && h <= hi);
+                match e.ty {
+                    Ty::Int(_) if fits => *kind = ConvKind::Wrap,
+                    _ => self.met(Met::Range, at, fits),
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// Notes whether `a / b` and `a % b` never divide by zero nor leave the
+    /// type, and `a << b` and `a >> b` move by less than the bits there are.
+    fn divides(&self, op: BinOp, a: &TExpr, b: &TExpr, at: crate::span::Span, facts: &[Fact]) {
+        let Ty::Int(it) = a.ty else { return };
+        let ends = || self.interval(a, facts).zip(self.interval(b, facts));
+        match op {
+            BinOp::Div | BinOp::Rem => {
+                let good = ends().is_some_and(|((al, _), (bl, bh))| {
+                    bl > 0 || bh < -1 || (bh < 0 && al > it.min())
+                });
+                self.met(Met::Divisor, at, good);
+            }
+            BinOp::Shl | BinOp::Shr => {
+                let good = ends().is_some_and(|(_, (l, h))| l >= 0 && h < i128::from(it.bits()));
+                self.met(Met::Count, at, good);
+            }
+            _ => {}
+        }
+    }
+
     /// Whether `+`, `-` or `*` always gives a value of its type.
     fn fits(&self, e: &TExpr, facts: &[Fact]) -> bool {
         let (TExprKind::Binary(op, a, b, _), Some(it)) = (&e.kind, e.ty.as_int()) else {
@@ -1765,6 +2290,23 @@ impl Prover<'_> {
         let full = type_range(self.sigs, &e.ty)?;
         let inner = match &e.kind {
             TExprKind::Widen(x) => self.interval(x, facts),
+            TExprKind::Len(s) => Some(self.len_range(s, facts)),
+            // A checked conversion is in its type, or the program stopped.
+            TExprKind::Convert(ConvKind::Checked, x) if type_range(self.sigs, &x.ty).is_some() => {
+                self.interval(x, facts)
+            }
+            TExprKind::Convert(ConvKind::Wrap, x) if type_range(self.sigs, &x.ty).is_some() => {
+                let fits = |r: &(i128, i128)| r.0 >= full.0 && r.1 <= full.1;
+                self.interval(x, facts).filter(fits)
+            }
+            TExprKind::Binary(BinOp::Div, a, b, _) => {
+                let ((al, ah), (bl, bh)) = (self.interval(a, facts)?, self.interval(b, facts)?);
+                (al >= 0 && bl > 0).then(|| (al / bh, ah / bl))
+            }
+            TExprKind::Binary(BinOp::Shr, a, b, _) => {
+                let ((al, ah), n) = (self.interval(a, facts)?, b.cval?);
+                (al >= 0 && (0..64).contains(&n)).then(|| (al >> n, ah >> n))
+            }
             TExprKind::Local(_) | TExprKind::Field(..) => {
                 let x = self.subject(e)?;
                 self.range_of(&x, e, facts)
@@ -1831,13 +2373,16 @@ impl Prover<'_> {
                 return true;
             }
         }
-        // A position with room after it in a slice that is a field.
-        let unsigned = matches!(idx.ty, Ty::Int(i) if !i.signed());
-        if let (None, true, Some(s), Some(x)) = (len, unsigned, self.subject(base), subject_of(idx))
-        {
-            let room =
-                |f: &Fact| matches!(f, Fact::Room(s2, x2, c) if *s2 == s && *x2 == x && *c >= 1);
-            if !s.path.is_empty() && facts.iter().any(room) {
+        // A position with room after it, also in another slice with the same
+        // length.
+        if let (None, true, Some((x, c))) = (len, not_negative, self.plus(idx, facts)) {
+            if self.room(base, &x, facts).is_some_and(|r| r > c) {
+                return true;
+            }
+        }
+        // A slice with a length that is known to be enough.
+        if let (None, Some((lo, hi))) = (len, span) {
+            if lo >= 0 && hi < self.len_range(base, facts).0 {
                 return true;
             }
         }
@@ -1851,14 +2396,55 @@ impl Prover<'_> {
         // remainder first.
         if let TExprKind::Binary(BinOp::Rem, a, d, _) = &idx.kind {
             let a_ok = self.interval(a, facts).is_some_and(|(lo, _)| lo >= 0);
-            return a_ok && self.len_of(d) == Some(b);
+            return a_ok && self.len_of(d).is_some_and(|d| self.alike(d, b, facts));
         }
-        let Some(x) = subject_of(idx) else {
-            return false;
-        };
-        facts
-            .iter()
-            .any(|f| matches!(f, Fact::BelowLen(v, s) if *v == x && *s == b))
+        false
+    }
+}
+
+/// Puts the arguments of a call in the place of the parameters of a contract.
+/// False when it has a form that is not worth looking at.
+fn put_args(e: &mut TExpr, params: &[LocalId], args: &[TExpr]) -> bool {
+    use TExprKind as K;
+    if e.cval.is_some() {
+        return true;
+    }
+    match &mut e.kind {
+        K::Local(id) => {
+            let Some(at) = params.iter().position(|p| p == id) else {
+                return false;
+            };
+            *e = match &args[at].kind {
+                K::Borrow(place) => (**place).clone(),
+                _ => args[at].clone(),
+            };
+            true
+        }
+        K::Field(a, _) | K::Len(a) | K::Widen(a) | K::Unary(_, a, _) | K::Convert(_, a) => {
+            put_args(a, params, args)
+        }
+        K::Binary(_, a, b, _) => put_args(a, params, args) && put_args(b, params, args),
+        K::SliceOf {
+            base, range: None, ..
+        } => put_args(base, params, args),
+        _ => false,
+    }
+}
+
+/// The statements that run at most once in each turn of a body: not the ones
+/// of a loop inside it.
+fn straight<'t>(body: &'t [TStmt], out: &mut dyn FnMut(&'t TStmt)) {
+    for s in body {
+        out(s);
+        match s {
+            TStmt::If(_, t, e, _) => {
+                straight(t, out);
+                straight(e, out);
+            }
+            TStmt::Block(b, _) => straight(b, out),
+            TStmt::Switch { cases, .. } => cases.iter().for_each(|c| straight(&c.body, out)),
+            _ => {}
+        }
     }
 }
 

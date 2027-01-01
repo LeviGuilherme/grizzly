@@ -123,7 +123,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0902` | Uma constante cuja conta termina em trap, ou passa do limite de passos | 32 |
 | `E0903` | Um `assert` de módulo que é falso | 32 |
 | `E0904` | Uma opção de pacote que não existe | 32 |
-| `E0905` | Algo que o pacote proibiu a si mesmo com `forbid` | 30 |
+| `E0905` | Algo que o pacote proibiu a si mesmo com `forbid`, ou um trap possível numa função `@no_traps` | 30 |
 
 ## Avisos do compilador
 

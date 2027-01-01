@@ -65,7 +65,7 @@ NOT_MEASURED = [
 # compiler writes out itself.
 CHECK_CALLS = [
     ("overflow", r"grz_(?:add|sub|mul|neg)_"),
-    ("bounds", r"grz_(?:index_[su]|slice_check|bit_|field_|field_check_|with_field_)"),
+    ("bounds", r"grz_(?:index_[su]|slice_check|bit_|with_bit_|field_|field_check_|with_field_)"),
     ("convert", r"grz_from_"),
     ("division", r"grz_(?:div|rem)_"),
     ("shift", r"grz_(?:shl|shr)_"),

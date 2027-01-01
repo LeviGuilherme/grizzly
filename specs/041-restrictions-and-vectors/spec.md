@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-31
 
-**Status**: Draft, waiting for the owner's approval
+**Status**: Approved
 
 **Input**: The fifth of the six plans of stage 8 (`specs/037-boards/spec.md`), release v0.8.0:
 
@@ -30,7 +30,7 @@ The book in `docs/src/` stays the source of truth (ADR-0004) and changes first. 
 
 ### Questions for the owner
 
-To be confirmed with the approval of the plan. The first answer is the recommended one.
+Confirmed by the owner with the approval, on 2026-12-31.
 
 - Q: Does `trap`, in `forbid` and in `@no_traps`, look inside the functions that are called? → A: yes. A call to a function that may trap is a place that may trap, also when it is of a dependency or of the library. Without that, moving a line to another function would hide it, and the promise of the book, that the program does not stop, would be false.
 - Q: Are the 16-bit floats new basic types of the language? → A: no. `F16` and `Bf16` are types of the library that keep a number in two bytes; the arithmetic is done in `f32`, as the programs of inference do. No keyword is added, and there is no doubt about how each operation rounds.

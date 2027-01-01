@@ -738,8 +738,6 @@ impl Sigs {
         }
     }
 
-    /// The name of an interface in C: `Show`, or `sensor_Sensor` for one a
-    /// module declares.
     /// Whether the interface is `mem.Allocator`, whose tables also tell
     /// whether the allocator is one of the library's (R11).
     pub fn is_mem_allocator(&self, i: usize) -> bool {
@@ -747,6 +745,34 @@ impl Sigs {
         f.name == "Allocator" && f.module.is_some_and(|m| self.modules[m].key == "std.mem")
     }
 
+    /// Whether the type is `mem.Allocator`, or one that is an allocator, or
+    /// has one of them in it, also behind a reference.
+    pub fn holds_allocator(&self, ty: &Ty) -> bool {
+        self.in_type(ty, &|t| match t {
+            Ty::Dyn(i, _) => self.is_mem_allocator(*i),
+            Ty::Struct(s) => {
+                let declared = &self.structs[s.0].ifaces;
+                declared.iter().any(|d| self.is_mem_allocator(d.iface))
+            }
+            _ => false,
+        })
+    }
+
+    /// Whether the type is or has a number with a decimal point.
+    pub fn holds_float(&self, ty: &Ty) -> bool {
+        self.in_type(ty, &|t| matches!(t, Ty::Float(_)))
+    }
+
+    /// `any_part`, and what the references on the outside refer to.
+    fn in_type(&self, ty: &Ty, test: &dyn Fn(&Ty) -> bool) -> bool {
+        match ty {
+            Ty::Ref(t, _) | Ty::Slice(t, _) => self.in_type(t, test),
+            _ => self.any_part(ty, &mut Vec::new(), test),
+        }
+    }
+
+    /// The name of an interface in C: `Show`, or `sensor_Sensor` for one a
+    /// module declares.
     pub fn iface_c(&self, i: usize) -> String {
         let f = &self.ifaces[i];
         let name = match f.module {

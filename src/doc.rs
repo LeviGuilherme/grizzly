@@ -7,6 +7,7 @@ use std::path::Path;
 
 use crate::ast::{EnumDecl, FnDecl, Item, ParamMode, StructDecl};
 use crate::changes::Notes;
+use crate::deps::Graph;
 use crate::diag::{Diagnostic, Diags};
 use crate::docs;
 use crate::markdown::{escape, inline, to_html};
@@ -193,8 +194,10 @@ fn slice(src: &str, lo: u32, hi: u32) -> &str {
 /// `void!Error push(ref Self, T) where T: Eq`: the parameters by their
 /// types, as Chapter 33 lists them.
 fn fn_sig(src: &str, f: &FnDecl) -> String {
+    let no_traps = f.attrs.iter().any(|a| a.name == "no_traps");
     let mut s = format!(
-        "{} {}",
+        "{}{} {}",
+        if no_traps { "@no_traps " } else { "" },
         norm(slice(src, f.ret.span.lo, f.ret.span.hi)),
         f.name
     );
@@ -272,10 +275,25 @@ fn enum_sig(src: &str, e: &EnumDecl) -> String {
     format!("enum {}{repr} {{ {} }}", e.name, variants.join(", "))
 }
 
-/// `grizzly doc --list`: each module, then its public items, members under
-/// their type.
-pub fn list(prog: &Program, sources: &SourceMap, notes: &Notes) -> String {
+/// What the package and each dependency forbid to themselves, one line for
+/// each that does (Chapter 30).
+fn forbidden(graph: &Graph) -> Vec<String> {
+    let all = graph.packages.iter().filter_map(|p| {
+        let forbid = &p.project.as_ref()?.forbid;
+        let names: Vec<&str> = forbid.iter().map(|f| f.name()).collect();
+        (!names.is_empty()).then(|| format!("{} forbids {}", p.name, names.join(", ")))
+    });
+    all.collect()
+}
+
+/// `grizzly doc --list`: what the packages forbid to themselves, and each
+/// module, then its public items, members under their type.
+pub fn list(prog: &Program, graph: &Graph, sources: &SourceMap, notes: &Notes) -> String {
     let mut out = String::new();
+    for line in forbidden(graph) {
+        out.push_str(&line);
+        out.push('\n');
+    }
     for (m, entries) in modules(prog, sources, notes) {
         if entries.is_empty() {
             continue;
@@ -332,6 +350,7 @@ fn page(title: &str, body: &str) -> String {
 /// `dir`. Returns the files written.
 pub fn write_pages(
     prog: &Program,
+    graph: &Graph,
     sources: &SourceMap,
     notes: &Notes,
     name: &str,
@@ -385,6 +404,9 @@ pub fn write_pages(
         written.push(file);
     }
     index.push_str("</ul>\n");
+    for line in forbidden(graph) {
+        index.push_str(&format!("<p>{}</p>\n", escape(&line)));
+    }
     let file = dir.join("index.html");
     std::fs::write(&file, page(name, &index))?;
     written.insert(0, file);

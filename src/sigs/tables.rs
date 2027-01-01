@@ -489,6 +489,11 @@ pub fn in_caller(attrs: &[ast::Attr], module: &str) -> bool {
     crate::modules::is_std(module) && attrs.iter().any(|a| a.name == "inline" && !a.has_args)
 }
 
+/// Whether a function says with `@no_traps` that it never traps.
+pub fn never_traps(attrs: &[ast::Attr]) -> bool {
+    attrs.iter().any(|a| a.name == "no_traps")
+}
+
 #[derive(Debug, Clone)]
 pub struct FnInfo {
     pub module: usize,
@@ -500,6 +505,8 @@ pub struct FnInfo {
     /// The library marked it `@inline`: the C compiler places it in every
     /// caller (ADR-0061).
     pub inline: bool,
+    /// `@no_traps`: no place of it, nor of what it calls, can trap (Chapter 30).
+    pub no_traps: bool,
     /// What it is in C, for one that a header declares (Chapter 30): it has
     /// no body here.
     pub c: Option<Box<Outside>>,

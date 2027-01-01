@@ -234,6 +234,43 @@ fn the_pages_are_written_in_build_doc() {
     assert!(!page.contains("<script"));
 }
 
+/// Chapter 30: what the package and its dependencies forbid to themselves, and
+/// the functions that never trap.
+#[test]
+fn what_a_package_forbids_is_listed() {
+    let dir = std::env::temp_dir().join(format!("grizzly-doc-forbid-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    for d in ["app/src", "dep/src"] {
+        std::fs::create_dir_all(dir.join(d)).unwrap();
+    }
+    let write = |name: &str, text: &str| std::fs::write(dir.join(name), text).unwrap();
+    write(
+        "app/grizzly.toml",
+        "[package]\nname = \"app\"\nversion = \"0.1.0\"\nforbid = [\"recursion\", \"trap\"]\n\n[dependencies]\ndep = { path = \"../dep\" }\n",
+    );
+    write(
+        "app/src/lib.grz",
+        "import dep;\n\n@no_traps\npub u8 two() {\n    return dep.one();\n}\n",
+    );
+    write(
+        "dep/grizzly.toml",
+        "[package]\nname = \"dep\"\nversion = \"0.1.0\"\nforbid = [\"float\"]\n",
+    );
+    write("dep/src/lib.grz", "pub u8 one() {\n    return 1;\n}\n");
+    let out = Command::new(bin())
+        .args(["doc", "--list"])
+        .arg(dir.join("app"))
+        .output()
+        .unwrap();
+    let text = String::from_utf8_lossy(&out.stdout).replace('\r', "");
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert_eq!(
+        text, "app forbids recursion, trap\ndep forbids float\napp\n  @no_traps u8 two()\n",
+        "{err}"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// The places of the warnings of `check --docs`, by code and line.
 fn warnings(extra: &[&str]) -> (Option<i32>, Vec<(String, usize)>) {
     let out = Command::new(bin())

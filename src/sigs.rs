@@ -286,6 +286,8 @@ pub struct Sigs {
     pub own_chip: RefCell<Option<Chip>>,
     /// What the program may change through a raw pointer, found by `bounds`.
     pub wild: RefCell<Wild>,
+    /// The checks kept beside the tree that `bounds` proved.
+    pub met: RefCell<crate::bounds::MetAt>,
     /// The modules that only sides left out use: nothing of them is in the
     /// program.
     pub left_out: std::collections::HashSet<usize>,
@@ -343,6 +345,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
         direct: Default::default(),
         own_chip: Default::default(),
         wild: Default::default(),
+        met: Default::default(),
         left_out: Default::default(),
         copies: RefCell::new(Vec::new()),
         modules: Vec::new(),
@@ -476,6 +479,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                         export: None,
                         is_unsafe: f.is_unsafe,
                         inline: in_caller(&f.attrs, &prog.modules[mi].key),
+                        no_traps: never_traps(&f.attrs),
                         inst: None,
                         iface: None,
                         unmet: None,
@@ -516,6 +520,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                             export: None,
                             is_unsafe: f.is_unsafe,
                             inline: in_caller(&f.attrs, &prog.modules[mi].key),
+                            no_traps: never_traps(&f.attrs),
                             inst: None,
                             iface: None,
                             unmet: None,
@@ -595,6 +600,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                             export: None,
                             is_unsafe: f.is_unsafe,
                             inline: in_caller(&f.attrs, &prog.modules[mi].key),
+                            no_traps: never_traps(&f.attrs),
                             inst: None,
                             iface: None,
                             unmet: None,
