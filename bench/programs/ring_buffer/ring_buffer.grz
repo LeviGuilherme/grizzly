@@ -14,13 +14,13 @@ void main() {
     for (round in 0..rounds) {
         for (i in 0..3) {
             if (!ring.push(byte)) {
-                lost += 1;
+                lost = wrap(lost + 1);
             }
             byte = wrap(byte + 1);
         }
         for (i in 0..2) {
             if (ring.pop(&taken)) {
-                sum += taken;
+                sum = wrap(sum + taken);
             }
         }
     }
