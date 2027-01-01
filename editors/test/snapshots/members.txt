@@ -166,7 +166,7 @@ T	entity.name.type.grizzly
 :	punctuation.separator.grizzly
 Eq	entity.name.type.grizzly
 {	-
-@	meta.attribute.grizzly punctuation.definition.attribute.grizzly
+@	meta.attribute.grizzly entity.name.type.attribute.grizzly punctuation.definition.attribute.grizzly
 bits	meta.attribute.grizzly entity.name.type.attribute.grizzly
 (	-
 0	constant.numeric.decimal.grizzly

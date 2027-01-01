@@ -89,14 +89,11 @@
     "attributes": {
       "patterns": [
         {
-          "match": "(@)([a-z_][A-Za-z0-9_]*)",
-          "name": "meta.attribute.grizzly",
+          "match": "(@)[a-z_][A-Za-z0-9_]*",
+          "name": "meta.attribute.grizzly entity.name.type.attribute.grizzly",
           "captures": {
             "1": {
               "name": "punctuation.definition.attribute.grizzly"
-            },
-            "2": {
-              "name": "entity.name.type.attribute.grizzly"
             }
           }
         }
