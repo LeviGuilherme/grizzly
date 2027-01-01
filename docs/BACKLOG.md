@@ -3156,3 +3156,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_the_editor_writes_structures_with_tab
 - **Closed**: 2027-01-01, plan grizzly_the_editor_writes_structures_with_tab
 - **Description**: Asked by the owner on 2027-01-01: after Tab, if, while, for and the other structures of the language come with their basic syntax. The language server offered them as plain words. It gives each one as a completion with its structure, only where it can start: statements in a function, case and default in a switch or a select, and the declarations of a file. In a switch over an enum, one completion writes a case for each variant left, and after Enter the cursor goes where grizzly fmt has the line, both asked the same day.
+
+### BUG-095: A variable of C in a register makes its function call itself
+- **Severity**: medium
+- **Status**: done
+- **Found**: 2027-01-01, the emulators of CI on Windows
+- **Plan**: -
+- **Closed**: 2027-01-01, feat/041-restrictions-and-vectors
+- **Description**: In the C of a package (`c_sources`), `register long a __asm__("a0")` and `int x __attribute__((aligned(8)))` were read as a call through a variable, so the function that has one, and every task that reaches it, had no size of stack: E0512 refused the program. The chip `virt` of the tests has such a function now, which ends the emulator by a call to it: by the register of the machine, QEMU 11.2 on Windows stopped for ever about once in a hundred ends.
