@@ -241,6 +241,26 @@ impl Checker<'_> {
         TPat::Wild
     }
 
+    /// Notes for the editor, when one of the cases is being written, which
+    /// variants the others leave.
+    fn left_at_cursor(&self, cases: &[ast::Case], rows: &[(&TPat, usize)], ty: &Ty) {
+        let here = |p: &Pattern| matches!(&p.kind, PatKind::Bind(n) if crate::names::is_cursor(n));
+        let (Ty::Enum(e), Some(at)) = (ty, cases.iter().position(|c| c.patterns.iter().any(here)))
+        else {
+            return;
+        };
+        let others = rows.iter().filter(|(_, case)| *case != at);
+        let others: Vec<&TPat> = others.map(|(p, _)| *p).collect();
+        let variants = self.sigs.enums[e.0].variants.iter().enumerate();
+        let left = variants.filter(|(i, v)| {
+            let every = TPat::Variant(*e, *i, vec![TPat::Wild; v.fields.len()]);
+            let rows: Vec<&TPat> = others.iter().copied().chain([&every]).collect();
+            let dead = crate::patterns::check(self.sigs, ty, &rows).unreachable;
+            !dead.contains(&others.len())
+        });
+        crate::cursor::missing(left.map(|(i, _)| i).collect());
+    }
+
     /// `switch` (FR-006 to FR-008): checks every case, then which cases are
     /// never reached (`E0603`) and which value no case handles (`E0601`).
     pub(super) fn switch(&mut self, scrutinee: &Expr, cases: &[ast::Case], span: Span) -> TStmt {
@@ -334,6 +354,7 @@ impl Checker<'_> {
                 .flat_map(|(i, c)| c.pats.iter().map(move |p| (p, i)))
                 .collect();
             let pats: Vec<&TPat> = rows.iter().map(|(p, _)| *p).collect();
+            self.left_at_cursor(cases, &rows, &ty);
             let report = crate::patterns::check(self.sigs, &ty, &pats);
             let mut reported = Vec::new();
             let dead = report.unreachable.clone();

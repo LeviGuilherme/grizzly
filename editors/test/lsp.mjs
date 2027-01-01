@@ -49,7 +49,11 @@ const timeout = setTimeout(() => {
     process.exit(1);
 }, 30000);
 
-const init = await conn.sendRequest("initialize", { processId: null, rootUri: null, capabilities: {} });
+const init = await conn.sendRequest("initialize", {
+    processId: null,
+    rootUri: null,
+    capabilities: { textDocument: { completion: { completionItem: { snippetSupport: true } } } },
+});
 const caps = init.capabilities;
 let failed = 0;
 for (const c of ["completionProvider", "definitionProvider", "hoverProvider", "renameProvider", "codeActionProvider", "documentFormattingProvider"]) {
@@ -84,6 +88,19 @@ await conn.sendNotification("textDocument/didChange", {
 const edits = await format();
 if (edits?.length !== 1 || edits[0].newText !== "void main() {\n    u32 x = 1;\n}\n") {
     console.error("lsp: expected the formatted text, got", JSON.stringify(edits));
+    failed++;
+}
+await conn.sendNotification("textDocument/didChange", {
+    textDocument: { uri, version: 3 },
+    contentChanges: [{ text: "void main() {\n    if\n}\n" }],
+});
+const offered = await conn.sendRequest("textDocument/completion", {
+    textDocument: { uri },
+    position: { line: 1, character: 6 },
+});
+const structure = offered?.find((i) => i.label === "if");
+if (structure?.insertTextFormat !== 2 || structure.insertText !== "if (${1:condition}) {\n\t$0\n}") {
+    console.error("lsp: expected the structure of `if`, got", JSON.stringify(structure));
     failed++;
 }
 await conn.sendRequest("shutdown");

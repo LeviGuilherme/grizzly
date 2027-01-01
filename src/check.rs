@@ -703,6 +703,7 @@ impl<'a> Checker<'a> {
         crate::cursor::found(
             self.sigs.abstract_inst(self.fn_id),
             crate::cursor::Cursor {
+                missing: Vec::new(),
                 module: self.module,
                 owner: self.owner.clone(),
                 env: self.env.clone(),

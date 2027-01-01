@@ -176,7 +176,7 @@ Abra o arquivo de novo e ele estará como no começo do capítulo. Existe um ún
 
 O comando também conversa com o seu editor. `grizzly lsp` é um servidor de linguagem, o protocolo que os editores atuais usam para entender um programa. Você não o roda à mão: a extensão de Grizzly do editor o inicia.
 
-Com ele, o editor mostra os erros enquanto você digita, com as mesmas mensagens da compilação, completa nomes, leva à definição de uma função, mostra o tipo de uma variável, renomeia um item em todos os arquivos e aplica com um clique a correção que uma mensagem sugere. Como o servidor é o próprio compilador, o editor e a compilação nunca discordam.
+Com ele, o editor mostra os erros enquanto você digita, com as mesmas mensagens da compilação, completa nomes, leva à definição de uma função, mostra o tipo de uma variável, renomeia um item em todos os arquivos e aplica com um clique a correção que uma mensagem sugere. Como o servidor é o próprio compilador, o editor e a compilação nunca discordam. Ele também escreve as estruturas da linguagem: digite `if` e aperte Tab, e o `if` aparece inteiro, com o cursor na condição; outro Tab leva ao corpo. Depois do Enter, o cursor já está na coluna em que o `grizzly fmt` colocaria a linha.
 
 No VS Code, a extensão procura o `grizzly` no `PATH`, ou onde a opção `grizzly.path` disser. Se ela não consegue iniciar o servidor, avisa uma vez e continua colorindo o código.
 

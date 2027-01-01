@@ -6,7 +6,7 @@
 
 use std::path::{Path, PathBuf};
 
-use grizzly::fmt::format;
+use grizzly::fmt::{format, line_at};
 use grizzly::span::FileId;
 
 /// The program of Chapter 2 written out of style on purpose.
@@ -80,4 +80,50 @@ fn every_program_of_the_suite_and_the_book_is_in_style() {
         "out of the style of `grizzly fmt`:\n{}",
         out_of_style.join("\n")
     );
+}
+
+/// Enter puts the cursor where the style has the next line: each line of
+/// each program, with what comes after it written and not written yet
+/// (IMP-128).
+#[test]
+fn enter_goes_where_the_style_has_the_line() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut files = Vec::new();
+    for dir in ["tests", "bench"] {
+        grz_files(&root.join(dir), &mut files);
+    }
+    files.sort();
+    let (mut checked, mut wrong) = (0, Vec::new());
+    for f in &files {
+        let text = std::fs::read_to_string(f).unwrap_or_default();
+        let Ok(text) = format(FileId(0), &text) else {
+            continue;
+        };
+        let mut start = 0;
+        for (n, line) in text.split('\n').enumerate() {
+            let at = start;
+            start += line.len() + 1;
+            let code = line.trim();
+            // `from(...)` continues the signature above it, which only its
+            // first word says.
+            if n == 0 || code.is_empty() || code.starts_with("from(") {
+                continue;
+            }
+            for written in [&text[..], &text[..at]] {
+                let Some(style) = line_at(written, at) else {
+                    continue;
+                };
+                let want = match code.starts_with(['}', ')', ']']) {
+                    true => style.closing,
+                    false => style.inside,
+                };
+                checked += 1;
+                if line.len() - line.trim_start().len() != want {
+                    wrong.push(format!("{}:{}: {want}: {line}", f.display(), n + 1));
+                }
+            }
+        }
+    }
+    assert!(checked > 10_000, "{checked} lines");
+    assert!(wrong.is_empty(), "{}:\n{}", wrong.len(), wrong.join("\n"));
 }

@@ -1113,3 +1113,252 @@ void main() {
     c.stop();
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// `if` and Tab write the whole structure: the completion gives it as a
+/// snippet where it starts, once, and as the plain word elsewhere or to an
+/// editor that writes no snippets (IMP-128).
+#[test]
+fn a_structure_is_written_with_tab() {
+    const PROGRAM: &str =
+        "import std.io;\n\nvoid main() {\n    u32 n = 1;\n    /*1*/\n}\n\n/*2*/\n";
+    let dir = std::env::temp_dir().join(format!("grizzly-lsp-tab-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let main = dir.join("main.grz");
+    std::fs::write(&main, PROGRAM).unwrap();
+    let uri = uri_of(&main);
+
+    let support = Json::obj([("snippetSupport", Json::Bool(true))]);
+    let writes = ["completionItem", "completion", "textDocument"]
+        .into_iter()
+        .fold(support, |inner, key| Json::obj([(key, inner)]));
+    for (capabilities, snippets) in [(writes, true), (Json::obj([]), false)] {
+        let mut c = Client::start();
+        c.request(
+            "initialize",
+            Json::obj([("processId", Json::Null), ("capabilities", capabilities)]),
+        );
+        c.notify("initialized", Json::obj([]));
+        c.open(&uri, PROGRAM);
+        // The mark, what is typed there, the word, and what it writes.
+        for (mark, typed, word, want) in [
+            ("/*1*/", "i|", "if", Some("if (${1:condition}) {\n\t$0\n}")),
+            ("/*1*/", "if|", "if", Some("if (${1:condition}) {\n\t$0\n}")),
+            (
+                "/*1*/",
+                "f|",
+                "for",
+                Some("for (${1:i} in ${2:0..n}) {\n\t$0\n}"),
+            ),
+            (
+                "/*1*/",
+                "if (n > 0) {\n    }\n    e|",
+                "else",
+                Some("else {\n\t$0\n}"),
+            ),
+            (
+                "/*1*/",
+                "switch (n) {\n        c|\n    }",
+                "case",
+                Some("case ${1:pattern}: $0"),
+            ),
+            ("/*2*/", "s|", "struct", Some("struct ${1:Name} {\n\t$0\n}")),
+            ("/*1*/", "n = i|", "if", None),
+            ("/*1*/", "i| (n > 0) {\n    }", "if", None),
+            ("/*1*/", "s|", "struct", None),
+            ("/*2*/", "w|", "while", None),
+        ] {
+            let text = PROGRAM.replacen(mark, typed, 1);
+            let cursor = text.find('|').unwrap();
+            let line = text[..cursor].matches('\n').count();
+            let column = cursor - text[..cursor].rfind('\n').unwrap() - 1;
+            c.change(&uri, &text.replacen('|', "", 1));
+            let answer = c.request("textDocument/completion", at(&uri, line, column));
+            let list = answer.get("result").and_then(Json::as_array).unwrap();
+            let found: Vec<&Json> = list
+                .iter()
+                .filter(|x| x.get("label").and_then(Json::as_str) == Some(word))
+                .collect();
+            assert_eq!(found.len(), 1, "{typed}: `{word}` once");
+            let want = want.filter(|_| snippets);
+            let got = found[0].get("insertText").and_then(Json::as_str);
+            assert_eq!(got, want, "{typed}");
+            let format = found[0].get("insertTextFormat").and_then(Json::as_usize);
+            assert_eq!(format, want.map(|_| 2), "{typed}");
+        }
+        c.stop();
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// In a `switch` over an enum, one completion writes a `case` for each
+/// variant that no other `case` handles (IMP-128).
+#[test]
+fn the_cases_of_an_enum_are_written_with_tab() {
+    const SHAPES: &str = "pub enum Shape {\n    Dot,\n    Line(u32 from, u32 to),\n}\n";
+    const PROGRAM: &str = "import shapes;
+import std.fs;
+
+enum Event {
+    Tick,
+    Key(u32 code),
+    Move(i32 dx, i32 dy),
+}
+
+void each(Event event, shapes.Shape shape, fs.Error error, u32 n) {
+    /*1*/
+}
+
+void main() {
+}
+";
+    let dir = std::env::temp_dir().join(format!("grizzly-lsp-cases-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("shapes.grz"), SHAPES).unwrap();
+    let main = dir.join("main.grz");
+    std::fs::write(&main, PROGRAM).unwrap();
+    let uri = uri_of(&main);
+
+    let support = Json::obj([("snippetSupport", Json::Bool(true))]);
+    let writes = ["completionItem", "completion", "textDocument"]
+        .into_iter()
+        .fold(support, |inner, key| Json::obj([(key, inner)]));
+    let mut c = Client::start();
+    c.request(
+        "initialize",
+        Json::obj([("processId", Json::Null), ("capabilities", writes)]),
+    );
+    c.notify("initialized", Json::obj([]));
+    c.open(&uri, PROGRAM);
+    for (typed, want) in [
+        (
+            "switch (event) {\n        c|\n    }",
+            Some("case Event.Tick: $1\ncase Event.Key(code): $2\ncase Event.Move(dx, dy): $0"),
+        ),
+        // Before, between and after the cases already written.
+        (
+            "switch (event) {\n        case Event.Key(c): each(event, shape, error, c);\n        c|\n    }",
+            Some("case Event.Tick: $1\ncase Event.Move(dx, dy): $0"),
+        ),
+        (
+            "switch (event) {\n        c|\n        case Event.Tick, Event.Move(_, _): { }\n    }",
+            Some("case Event.Key(code): $0"),
+        ),
+        // A `case` for one number leaves the others of the variant.
+        (
+            "switch (event) {\n        case Event.Tick, Event.Key(3): { }\n        c|\n    }",
+            Some("case Event.Key(code): $1\ncase Event.Move(dx, dy): $0"),
+        ),
+        // The enum of another module, and the one of the language.
+        (
+            "switch (shape) {\n        c|\n    }",
+            Some("case shapes.Shape.Dot: $1\ncase shapes.Shape.Line(from, to): $0"),
+        ),
+        (
+            "switch (error) {\n        case fs.Error.NotFound, fs.Error.Denied: { }\n        c|\n    }",
+            Some("case fs.Error.NotText: $1\ncase fs.Error.Other: $0"),
+        ),
+        // Nothing is left, or the value is not an enum.
+        (
+            "switch (event) {\n        default: { }\n        c|\n    }",
+            None,
+        ),
+        ("switch (n) {\n        c|\n    }", None),
+        ("c|", None),
+    ] {
+        let text = PROGRAM.replacen("/*1*/", typed, 1);
+        let cursor = text.find('|').unwrap();
+        let line = text[..cursor].matches('\n').count();
+        let column = cursor - text[..cursor].rfind('\n').unwrap() - 1;
+        c.change(&uri, &text.replacen('|', "", 1));
+        let answer = c.request("textDocument/completion", at(&uri, line, column));
+        let list = answer.get("result").and_then(Json::as_array).unwrap();
+        let found = list
+            .iter()
+            .filter(|x| x.get("filterText").and_then(Json::as_str) == Some("case"))
+            .filter_map(|x| x.get("insertText").and_then(Json::as_str))
+            .find(|t| *t != "case ${1:pattern}: $0");
+        assert_eq!(found, want, "{typed}");
+    }
+    c.stop();
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// After Enter the cursor is where `grizzly fmt` has the line, and so is the
+/// bracket the editor moved to the line after it (IMP-128). `|` is the
+/// cursor, where the editor left it.
+#[test]
+fn enter_puts_the_cursor_in_its_place() {
+    let dir = std::env::temp_dir().join(format!("grizzly-lsp-enter-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let main = dir.join("main.grz");
+    std::fs::write(&main, "").unwrap();
+    let uri = uri_of(&main);
+    let mut c = Client::start();
+    c.request(
+        "initialize",
+        Json::obj([("processId", Json::Null), ("capabilities", Json::obj([]))]),
+    );
+    c.notify("initialized", Json::obj([]));
+    c.open(&uri, "");
+    for (before, after) in [
+        ("void f() {\n|\n}", "void f() {\n    |\n}"),
+        ("void f() {\n    g();\n|", "void f() {\n    g();\n    |"),
+        // The rest of the arguments, before the `)` the editor wrote.
+        (
+            "void f() {\n    g(a,\n    |)",
+            "void f() {\n    g(a,\n        |)",
+        ),
+        (
+            "void f() {\n    g(\n    |\n    )",
+            "void f() {\n    g(\n        |\n    )",
+        ),
+        // A line that closes what the one before it opened.
+        (
+            "void f() {\n    if (a &&\n        b) {\n            |\n        }\n}",
+            "void f() {\n    if (a &&\n        b) {\n        |\n    }\n}",
+        ),
+        (
+            "void f() {\n    g(a,\n        b);\n        |\n}",
+            "void f() {\n    g(a,\n        b);\n    |\n}",
+        ),
+        (
+            "void f() {\n    g(() => {\n    |\n    });\n}",
+            "void f() {\n    g(() => {\n        |\n    });\n}",
+        ),
+        // Already right, with tabs, and inside a comment.
+        (
+            "void f() {\n    g(\"{\");\n    |\n}",
+            "void f() {\n    g(\"{\");\n    |\n}",
+        ),
+        ("void f() {\n\t|\n}", "void f() {\n    |\n}"),
+        ("/* a {\n   |\n*/", "/* a {\n   |\n*/"),
+    ] {
+        let cursor = before.find('|').unwrap();
+        let line = before[..cursor].matches('\n').count();
+        let column = cursor - before[..cursor].rfind('\n').unwrap() - 1;
+        c.change(&uri, &before.replacen('|', "", 1));
+        let mut params = match at(&uri, line, column) {
+            Json::Obj(fields) => fields,
+            _ => unreachable!(),
+        };
+        params.push(("ch".into(), Json::str("\n")));
+        let answer = c.request("textDocument/onTypeFormatting", Json::Obj(params));
+        let mut lines: Vec<String> = before.split('\n').map(String::from).collect();
+        for e in answer.get("result").and_then(Json::as_array).unwrap() {
+            let end = |k: &str| {
+                let p = e.get("range").unwrap().get(k).unwrap();
+                let of = |f: &str| p.get(f).and_then(Json::as_usize).unwrap();
+                (of("line"), of("character"))
+            };
+            let ((l, from), (_, to)) = (end("start"), end("end"));
+            let new = e.get("newText").and_then(Json::as_str).unwrap();
+            lines[l].replace_range(from..to, new);
+        }
+        assert_eq!(lines.join("\n"), after, "{before}");
+    }
+    c.stop();
+    let _ = std::fs::remove_dir_all(&dir);
+}

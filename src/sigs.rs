@@ -702,6 +702,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                     crate::cursor::found(
                         true,
                         crate::cursor::Cursor {
+                            missing: Vec::new(),
                             module: mi,
                             owner: None,
                             env: Env::default(),

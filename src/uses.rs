@@ -714,6 +714,7 @@ impl Walker<'_> {
         crate::cursor::found(
             true,
             crate::cursor::Cursor {
+                missing: Vec::new(),
                 module: self.module,
                 owner: None,
                 env: crate::sigs::Env::default(),
