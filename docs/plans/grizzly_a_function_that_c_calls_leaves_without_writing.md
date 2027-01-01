@@ -66,7 +66,7 @@ On the session's machine (Xeon, best of 9): `dev` 152 ms, the change 89 ms, C 88
 ## Cases and documents
 
 - The cases of stage 8 that hold this behaviour stay as they are and must pass: `p65_functions_that_c_calls`, `p67_c_calls_back_on_a_chip`, `t35_a_function_called_from_another_thread`, `t36_a_trap_below_c_ends_the_program`.
-- A new case where the mark is free between calls, which only happens in a library (a program's main thread holds the mark until it ends): a C program calls a function of a Grizzly library twice from its main thread and then twice from a thread it starts after the first has finished, so the mark given back on leaving is what lets the other thread in.
+- The case `one_thread_at_a_time` of `tests/c_library.rs` already holds a library called from a second thread after the first has left, so the new case holds what this change could break: `a_call_below_a_call_keeps_the_thread_inside`, where C calls a function of the library from inside another one. The call from outside gives the place back (a second thread gets in afterwards), and the call below it does not (a call from another thread while the first is still inside traps `contract`). Both cases fail when the place is never given back.
 - `docs/architecture/runtime.md`: the line of the functions that C calls says when the mark is written.
 - No change to the book or the specification: the rule of the language is the same.
 

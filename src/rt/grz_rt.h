@@ -1676,7 +1676,13 @@ static inline const void *grz_enter(const char *file, int line) {
     return NULL;
 }
 #define GRZ_ENTER(file, line) const void *grz_was = grz_enter(file, line)
-#define GRZ_LEAVE() atomic_store_explicit(&grz_inside, grz_was, memory_order_release)
+/* A call from the thread that is already inside, which is every call that C
+ * makes below the program, changed nothing: writing the same mark again would
+ * make the next entry wait for that write (IMP-129). */
+#define GRZ_LEAVE() \
+    do { \
+        if (grz_was != (const void *)&grz_thread) atomic_store_explicit(&grz_inside, grz_was, memory_order_release); \
+    } while (0)
 #endif
 #endif
 #if !defined(GRZ_BOARD)
