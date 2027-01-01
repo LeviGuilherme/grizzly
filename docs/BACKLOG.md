@@ -3164,3 +3164,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2027-01-01, feat/041-restrictions-and-vectors
 - **Description**: In the C of a package (`c_sources`), `register long a __asm__("a0")` and `int x __attribute__((aligned(8)))` were read as a call through a variable, so the function that has one, and every task that reaches it, had no size of stack: E0512 refused the program. The chip `virt` of the tests has such a function now, which ends the emulator by a call to it: by the register of the machine, QEMU 11.2 on Windows stopped for ever about once in a hundred ends.
+
+### IMP-129: A function that C calls leaves without writing a mark that did not change
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2027-01-01, evaluation of dev against C, C++, Rust, Go and Blood, 2027-01-01
+- **Plan**: grizzly_a_function_that_c_calls_leaves_without_writing
+- **Closed**: 2027-01-01, plan grizzly_a_function_that_c_calls_leaves_without_writing
+- **Description**: c_callbacks, where C calls a function of the program 100 million times, takes 0.188 s against 0.157 s of C, C++, Rust and Blood (evaluation of dev, 30 runs). In a program with no tasks, GRZ_LEAVE writes the mark of the thread that is inside again even when the call came from the thread that was already inside, and the next entry reads it: each call waits for the write of the one before. Writing only when the mark changes keeps the check of the entry as it is. Measured on a prototype: 152 ms to 89 ms, C at 88 ms.

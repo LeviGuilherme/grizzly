@@ -1668,15 +1668,29 @@ static inline void grz_err_report(void) {}
 #include <stdatomic.h>
 GRZ_THERE _Atomic(const void *) grz_inside; /* the `grz_thread` of the one inside */
 GRZ_THERE _Thread_local char grz_thread;
+/* A call from the thread that is inside, which is every call that C makes
+ * below the program, is the usual one: it goes straight on, and the entry
+ * from outside is what the branch leaves for (IMP-129). */
+#if defined(__GNUC__) || defined(__clang__)
+#define GRZ_USUAL(x) __builtin_expect(!!(x), 1)
+#else
+#define GRZ_USUAL(x) (x)
+#endif
 static inline const void *grz_enter(const char *file, int line) {
     const void *was = atomic_load_explicit(&grz_inside, memory_order_acquire);
-    if (was == &grz_thread) return was;
+    if (GRZ_USUAL(was == &grz_thread)) return was;
     was = NULL;
     if (!atomic_compare_exchange_strong(&grz_inside, &was, (const void *)&grz_thread)) grz_trap("contract", file, line);
     return NULL;
 }
 #define GRZ_ENTER(file, line) const void *grz_was = grz_enter(file, line)
-#define GRZ_LEAVE() atomic_store_explicit(&grz_inside, grz_was, memory_order_release)
+/* A call from the thread that is already inside, which is every call that C
+ * makes below the program, changed nothing: writing the same mark again would
+ * make the next entry wait for that write (IMP-129). */
+#define GRZ_LEAVE() \
+    do { \
+        if (grz_was != (const void *)&grz_thread) atomic_store_explicit(&grz_inside, grz_was, memory_order_release); \
+    } while (0)
 #endif
 #endif
 #if !defined(GRZ_BOARD)

@@ -442,6 +442,77 @@ int main(void) {
     assert_eq!(said(&out), "4\ntrap: contract at src/lib.grz:4\n");
 }
 
+/// A call that C makes below a call keeps the thread inside, and the call
+/// that came from outside gives the place back when it leaves (IMP-129).
+#[cfg(unix)]
+#[test]
+fn a_call_below_a_call_keeps_the_thread_inside() {
+    if grizzly::toolchain::find_clang().is_none() {
+        println!("no Clang to read a header");
+        return;
+    }
+    let project = "[package]\nname = \"sums\"\nversion = \"0.1.0\"\nunsafe = true\n\n[build]\n\
+                   c_sources = [\"c/back.c\"]\nc_include = [\"c\"]\n";
+    let header = "#pragma once\n/* Calls `sums_twice`. */\nint back_again(int n);\n";
+    let back = "#include <stdint.h>\n#include \"back.h\"\nint32_t sums_twice(int32_t n);\n\
+                int back_again(int n) { return sums_twice(n); }\n";
+    let lib = "import std.c;\nimport std.pointer: Ptr;\nimport c \"back.h\" as back;\n\n\
+               @export(\"sums_twice\")\npub i32 twice(i32 n) {\n    return n * 2;\n}\n\n\
+               @export(\"sums_below\")\npub c.int below(c.int n) {\n    \
+               return unsafe back.back_again(n) + 1;\n}\n\n\
+               @export(\"sums_hold\")\npub void hold(Ptr<u32> done) {\n    \
+               c.int twice = unsafe back.back_again(1);\n    \
+               unsafe done.write(1);\n    \
+               while (twice == 2 && unsafe done.read() < 3) { }\n}\n";
+    let uses = r#"
+#include <pthread.h>
+#include <stdio.h>
+#include "sums.h"
+static void *below(void *n) {
+    *(int *)n = sums_below(*(int *)n);
+    return NULL;
+}
+static uint32_t done;
+static void *hold(void *none) {
+    (void)none;
+    sums_hold(&done);
+    return NULL;
+}
+int main(void) {
+    pthread_t t;
+    int n = sums_below(1);
+    /* The call from outside gave the place back. */
+    pthread_create(&t, NULL, below, &n);
+    pthread_join(t, NULL);
+    printf("%d\n", n);
+    fflush(stdout);
+    /* The call below the other one did not. */
+    pthread_create(&t, NULL, hold, NULL);
+    while (__atomic_load_n(&done, __ATOMIC_ACQUIRE) == 0) {
+    }
+    sums_twice(4);
+    puts("not here");
+    return 0;
+}
+"#;
+    let files = [
+        ("grizzly.toml", project),
+        ("src/lib.grz", lib),
+        ("c/back.h", header),
+        ("c/back.c", back),
+        ("uses.c", uses),
+    ];
+    let p = Folder::new("below", &files);
+    p.builds(&["build", "--lib"]);
+    p.program(
+        "uses",
+        &["-pthread", "-Ibuild", "-Ic", "uses.c", &archive("sums")],
+    );
+    let out = p.runs("uses", &[]);
+    assert_eq!(out.status.code(), Some(101), "{}", said(&out));
+    assert_eq!(said(&out), "7\ntrap: contract at src/lib.grz:6\n");
+}
+
 #[test]
 fn what_is_not_a_library() {
     let refused = |name: &str, lib: &str, args: &[&str]| {
