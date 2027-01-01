@@ -27237,8 +27237,8 @@ msgid "O slice pode ter bytes demais para a soma caber num `u32`. O conserto é 
 msgstr "El slice puede tener demasiados bytes para que la suma quepa en un `u32`. El arreglo es elegir qué pasa en ese caso, con `sat` o `wrap`, o probar que no existe. Basta un contrato: con `where samples.len() <= 1024`, la función compila, y es quien llama el que tiene que cumplir el límite."
 
 #: src/ch30-baixo-nivel.md
-msgid "A regra é a mesma de `forbid = [\"trap\"]`, e vale para o que a função chama. Se um dia alguém mudar uma dessas funções e uma conferência voltar, a compilação falha e mostra o caminho até ela. O programa gerado é o mesmo com e sem o atributo: ele só confere."
-msgstr "La regla es la misma de `forbid = [\"trap\"]`, y vale para lo que la función llama. Si un día alguien cambia una de esas funciones y vuelve una comprobación, la compilación falla y muestra el camino hasta ella. El programa generado es el mismo con y sin el atributo: solo comprueba."
+msgid "A regra é a mesma de `forbid = [\"trap\"]`, e vale para o que a função chama. Uma função de C não tem traps, mas pode chamar uma sua que tenha `@export`, e então contam os traps dessa. Se um dia alguém mudar uma dessas funções e uma conferência voltar, a compilação falha e mostra o caminho até ela. O programa gerado é o mesmo com e sem o atributo: ele só confere."
+msgstr "La regla es la misma de `forbid = [\"trap\"]`, y vale para lo que la función llama. Una función de C no tiene traps, pero puede llamar a una tuya que tenga `@export`, y entonces cuentan los traps de esa. Si un día alguien cambia una de esas funciones y vuelve una comprobación, la compilación falla y muestra el camino hasta ella. El programa generado es el mismo con y sin el atributo: solo comprueba."
 
 #: src/ch30-baixo-nivel.md
 msgid "Numa interface, `@no_traps` obriga cada implementação, e com isso a chamada por um `dyn` passa a ser aceita."

@@ -159,6 +159,10 @@ pub struct Why {
 /// What stands for every function that a `fn` or a `dyn` may name.
 const ADDRESS: &str = ".call";
 
+/// What stands for C: it may call each function of the program that has
+/// `@export`.
+const BEHIND_C: &str = ".c";
+
 /// The mark of a call through an interface whose function is `@no_traps`.
 pub const HELD: &str = "/*held*/";
 
@@ -199,6 +203,16 @@ impl Ways {
         }
         thunks.sort_by(|a, b| format!("{:?}", a.step).cmp(&format!("{:?}", b.step)));
         fns.insert(ADDRESS.into(), thunks);
+        // An entry calls the function of Grizzly, and its own checks are of
+        // what C gives it.
+        let mut entered: Vec<Event> = (fns.iter())
+            .filter(|(name, _)| name.starts_with("grz_entry_"))
+            .flat_map(|(_, events)| events)
+            .filter(|e| matches!(&e.step, Step::Call(g) if fns.contains_key(g)))
+            .cloned()
+            .collect();
+        entered.sort_by(|a, b| format!("{:?}", a.step).cmp(&format!("{:?}", b.step)));
+        fns.insert(BEHIND_C.into(), entered);
         let stops =
             |f: &String, e: &Event| matches!(e.step, Step::Trap(_)) || own.contains(f.as_str());
         // From the traps back to the callers, the nearest first.
@@ -407,6 +421,7 @@ fn read_events(l: &str, file: &str, at: usize, out: &mut Vec<Event>) {
                     .is_some_and(|(.., d)| d.is_some_and(|d| d != 0))
                     || second_constant(args).is_some_and(|d| d != 0) => {}
             Some(k) => add(Step::Trap(k), found.map(|(f, n, _)| (f, n))),
+            None if word.starts_with("grz_to_c_") => add(Step::Call(BEHIND_C.into()), None),
             None => add(Step::Call(word.to_string()), None),
         }
     }

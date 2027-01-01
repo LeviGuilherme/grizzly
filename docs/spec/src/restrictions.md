@@ -27,8 +27,8 @@ r[forbid.panic]
 @ 30: etapa-8/fail/f145
 
 r[forbid.trap]
-`trap` forbids a place where a trap is possible, a `panic` included. A call of a function of the library or of a dependency that has such a place is one too, and so is a call through a `fn` or a `dyn`. The end of the stack is not one: `forbid.recursion` leaves it calculated.
-@ 30: etapa-8/pass/p72 etapa-8/fail/f146
+`trap` forbids a place where a trap is possible, a `panic` included. A call of a function of the library or of a dependency that has such a place is one too, and so is a call through a `fn` or a `dyn`. A call of a function of C counts as a call of every function of the program with `@export`, since C may call them. The end of the stack is not one: `forbid.recursion` leaves it calculated.
+@ 30: etapa-8/pass/p72 etapa-8/pass/p84 etapa-8/fail/f146 etapa-8/fail/f153
 
 r[no-traps.function]
 A function with `@no_traps` shall have no place where a trap is possible (`forbid.trap`), and neither shall a function that it calls. One that has is `E0905`, once for each function, in the first of those places.

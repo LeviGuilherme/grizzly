@@ -1,0 +1,22 @@
+// expect-stdout: 144
+import c "back.h" as c;
+import std.sync: Atomic;
+import std.io;
+
+Atomic<u8> total = {};
+
+// C calls this one, and it never traps.
+@export("back")
+pub void back(u8 x) {
+    total.set(wrap(total.get() + x));
+}
+
+@no_traps
+void go(u8 x) {
+    unsafe c.call_back(x);
+}
+
+void main() {
+    go(200);
+    io.println("{}", total.get());
+}

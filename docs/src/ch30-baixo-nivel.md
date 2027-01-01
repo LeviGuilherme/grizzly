@@ -747,7 +747,7 @@ error[E0905]: `total` is `@no_traps`, and it may trap here
 
 O slice pode ter bytes demais para a soma caber num `u32`. O conserto é escolher o que acontece nesse caso, com `sat` ou `wrap`, ou provar que ele não existe. Um contrato basta: com `where samples.len() <= 1024`, a função compila, e quem chama é que precisa cumprir o limite.
 
-A regra é a mesma de `forbid = ["trap"]`, e vale para o que a função chama. Se um dia alguém mudar uma dessas funções e uma conferência voltar, a compilação falha e mostra o caminho até ela. O programa gerado é o mesmo com e sem o atributo: ele só confere.
+A regra é a mesma de `forbid = ["trap"]`, e vale para o que a função chama. Uma função de C não tem traps, mas pode chamar uma sua que tenha `@export`, e então contam os traps dessa. Se um dia alguém mudar uma dessas funções e uma conferência voltar, a compilação falha e mostra o caminho até ela. O programa gerado é o mesmo com e sem o atributo: ele só confere.
 
 Numa interface, `@no_traps` obriga cada implementação, e com isso a chamada por um `dyn` passa a ser aceita.
 
