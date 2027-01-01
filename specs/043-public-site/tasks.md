@@ -23,4 +23,4 @@
 - [x] T012 The addresses of the domain in the README, the extension, the skill and the book (rule 5)
 
 ## Phase 5: Docs and close (M5)
-- [ ] T013 `docs/architecture/`, `AGENTS.md`, the manual test, every check, the review of the protocol, and the pull request, with the values of the DNS
+- [x] T013 `docs/architecture/`, `AGENTS.md`, the manual test, every check, the review of the protocol, and the pull request, with the values of the DNS

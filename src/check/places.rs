@@ -206,7 +206,8 @@ impl Checker<'_> {
                 format!("`{n}` is declared with `const`"),
             ),
         };
-        self.diags.push(Diagnostic::new("E0208", span, why).label(label));
+        self.diags
+            .push(Diagnostic::new("E0208", span, why).label(label));
     }
 
     /// An expression that can be assigned to.
