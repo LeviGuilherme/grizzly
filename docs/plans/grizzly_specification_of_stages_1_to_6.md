@@ -3,10 +3,10 @@ plan_id: grizzly_specification_of_stages_1_to_6
 project: grizzly
 title: The specification of stages 1 to 6
 version: v0.8.0
-status: in_progress
+status: completed
 author: LeviGuilherme
 created_at: '2027-01-01T19:57:13'
-updated_at: '2027-01-01T19:58:22'
+updated_at: '2027-01-01T20:31:38'
 session_id: null
 tags: []
 supersedes: null
@@ -19,15 +19,25 @@ backlog_items:
 spec_dir: specs/042-specification-of-stages-1-to-6
 milestones:
 - name: The text and the values
-  done: false
+  done: true
+  done_at: '2027-01-01'
+  by: LeviGuilherme
 - name: Memory and types
-  done: false
+  done: true
+  done_at: '2027-01-01'
+  by: LeviGuilherme
 - name: Larger programs
-  done: false
+  done: true
+  done_at: '2027-01-01'
+  by: LeviGuilherme
 - name: Nothing pending
-  done: false
+  done: true
+  done_at: '2027-01-01'
+  by: LeviGuilherme
 - name: Docs and close
-  done: false
+  done: true
+  done_at: '2027-01-01'
+  by: LeviGuilherme
 status_log:
 - at: '2027-01-01T19:57:13'
   by: LeviGuilherme
@@ -37,6 +47,25 @@ status_log:
   by: LeviGuilherme
   status: in_progress
   note: Approved by the owner on 2027-01-01
+- at: '2027-01-01T20:31:31'
+  by: LeviGuilherme
+  status: completed
+  note: Status in_progress -> completed
+- at: '2027-01-01T20:31:36'
+  by: LeviGuilherme
+  note: Milestone 'The text and the values' completed
+- at: '2027-01-01T20:31:37'
+  by: LeviGuilherme
+  note: Milestone 'Memory and types' completed
+- at: '2027-01-01T20:31:37'
+  by: LeviGuilherme
+  note: Milestone 'Larger programs' completed
+- at: '2027-01-01T20:31:38'
+  by: LeviGuilherme
+  note: Milestone 'Nothing pending' completed
+- at: '2027-01-01T20:31:38'
+  by: LeviGuilherme
+  note: Milestone 'Docs and close' completed
 ---
 
 The complete detail lives in `specs/042-specification-of-stages-1-to-6/`: the rules in `spec.md`, the technical plan in `plan.md` and the work in `tasks.md`.

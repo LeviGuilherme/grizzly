@@ -3171,3 +3171,21 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2027-01-01, feat/041-restrictions-and-vectors
 - **Description**: In the C of a package (`c_sources`), `register long a __asm__("a0")` and `int x __attribute__((aligned(8)))` were read as a call through a variable, so the function that has one, and every task that reaches it, had no size of stack: E0512 refused the program. The chip `virt` of the tests has such a function now, which ends the emulator by a call to it: by the register of the machine, QEMU 11.2 on Windows stopped for ever about once in a hundred ends.
+
+### BUG-096: A pub item may have a private type in its signature
+- **Severity**: medium
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2027-01-01, 2027-01-01, the specification of Chapter 14
+- **Plan**: -
+- **Closed**: 2027-01-01, feat/042-specification-of-stages-1-to-6
+- **Description**: Chapter 14 says that a public function does not expose a private type, and the compiler accepted it: who called it received a value of a type it could not name. It is E0302 now, for the pub functions, fields, variants, interfaces and constants. A function with @export may have one, because C reads it in the header. A package that has one stops compiling until the type is pub.
+
+### BUG-097: A slice that only reads is accepted with the mark of who writes
+- **Severity**: low
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2027-01-01, 2027-01-01, the specification of Chapter 6
+- **Plan**: -
+- **Closed**: 2027-01-01, feat/042-specification-of-stages-1-to-6
+- **Description**: const u32[] s = &a[1..3]; compiled, and Chapter 6 gives the & only to a slice that may write. It is E0502 now, as a reference with a mark it does not need already was.
