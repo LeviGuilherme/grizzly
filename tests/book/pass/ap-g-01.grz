@@ -1,0 +1,28 @@
+// Extracted from docs/src/ap-g-outras-linguagens.md. Do not edit: run docs/tools/extract_cases.py.
+// expect-exit: 0
+// expect-stdout:
+// usa 2
+// fecha 2
+// fim da main
+// fecha 1
+
+import std.io;
+
+struct Connection : Drop {
+    u32 id;
+
+    void drop(ref Self connection) {
+        io.println("fecha {connection.id}");
+    }
+}
+
+void use_it(Connection connection) {
+    io.println("usa {connection.id}");
+}
+
+void main() {
+    Connection first = { .id = 1 };
+    Connection second = { .id = 2 };
+    use_it(second);
+    io.println("fim da main");
+}

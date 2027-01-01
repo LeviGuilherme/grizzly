@@ -52,4 +52,5 @@
 [Apêndice D: atributos](ap-d-atributos.md)
 [Apêndice E: a gramática](ap-e-gramatica.md)
 [Apêndice F: vindo do C](ap-f-vindo-do-c.md)
+[Apêndice G: vindo de outras linguagens](ap-g-outras-linguagens.md)
 [Glossário](glossario.md)
