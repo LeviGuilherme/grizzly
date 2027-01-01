@@ -24,7 +24,7 @@ Signal processing and neural networks need the vector instructions of each proce
 - **One order for a sum**: halves, lane by lane. It is written in the book, since a sum of `f32` depends on it. `vector.dot` of `f32` says its own.
 - **One rounding for each operation.** The C is compiled with `-ffp-contract=off`, and who wants the single rounding asks for it with `mul_add`, which gives the same digits also where the processor does not have the instruction.
 - **Compact numbers only keep.** `F16`, `Bf16` and `Packed` have conversions and no arithmetic. The conversions are written with integers and give the same bits everywhere.
-- **`vector.dot` of `i8` is the one function with the instruction of a chip**: on the ESP32-S3 it uses the unit of vectors, with the interrupts off for one block, since the scheduler does not keep the registers of that unit.
+- **`vector.dot` of `i8` is the one function with the instructions of a processor written by hand**, since Clang does not find them in the loop: the ones of x86_64 and of arm64 that multiply and add pairs, which every processor of each family has, and on the ESP32-S3 the unit of vectors, with the interrupts off for one block, since the scheduler does not keep the registers of that unit.
 - **`--cpu` is a choice of who builds, and never of the code.** The default stays the baseline of each system. A program built for a processor checks it before `main` and says which instruction is missing, since the other end is a signal with no message.
 
 ## Alternatives Considered

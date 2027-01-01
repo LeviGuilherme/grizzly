@@ -178,12 +178,45 @@ GRZ_LANES_FLOAT(f64, double)
 
 /* `vector.dot` of integers. A block is short enough for an `int32_t`: 16,384
  * products of two `i8` are at most 2 to the 28. */
+/* The products of 16 numbers at a time, where every processor of the family
+ * has an instruction that multiplies and adds pairs, and the C compiler does
+ * not find it in the loop. With `--cpu` it has better ones and finds them. */
+#if defined(__SSE2__) && !defined(__AVX2__)
+#include <emmintrin.h>
+#define GRZ_DOT_16(part, a, b, i, k)                                                   \
+    __m128i four = _mm_setzero_si128();                                                \
+    for (; k - i >= 16; i += 16) {                                                     \
+        __m128i x = _mm_loadu_si128((const __m128i *)(const void *)(a + i));           \
+        __m128i y = _mm_loadu_si128((const __m128i *)(const void *)(b + i));           \
+        __m128i low = _mm_madd_epi16(_mm_srai_epi16(_mm_unpacklo_epi8(x, x), 8),       \
+                                     _mm_srai_epi16(_mm_unpacklo_epi8(y, y), 8));      \
+        __m128i high = _mm_madd_epi16(_mm_srai_epi16(_mm_unpackhi_epi8(x, x), 8),      \
+                                      _mm_srai_epi16(_mm_unpackhi_epi8(y, y), 8));     \
+        four = _mm_add_epi32(four, _mm_add_epi32(low, high));                          \
+    }                                                                                  \
+    four = _mm_add_epi32(four, _mm_shuffle_epi32(four, 0x4E));                         \
+    part = _mm_cvtsi128_si32(_mm_add_epi32(four, _mm_shuffle_epi32(four, 0xB1)));
+#elif defined(__aarch64__) && defined(__ARM_NEON) && !defined(__ARM_FEATURE_DOTPROD)
+#include <arm_neon.h>
+#define GRZ_DOT_16(part, a, b, i, k)                                                   \
+    int32x4_t four = vdupq_n_s32(0);                                                   \
+    for (; k - i >= 16; i += 16) {                                                     \
+        int8x16_t x = vld1q_s8(a + i), y = vld1q_s8(b + i);                            \
+        four = vpadalq_s16(four, vmull_s8(vget_low_s8(x), vget_low_s8(y)));            \
+        four = vpadalq_s16(four, vmull_high_s8(x, y));                                 \
+    }                                                                                  \
+    part = vaddvq_s32(four);
+#else
+#define GRZ_DOT_16(part, a, b, i, k)
+#endif
 static inline int64_t grz_dot_i8_plain(const int8_t *a, const int8_t *b, size_t n) {
     int64_t sum = 0;
     while (n > 0) {
         size_t k = n < 16384 ? n : 16384;
         int32_t part = 0;
-        for (size_t i = 0; i < k; i++) part += (int32_t)a[i] * (int32_t)b[i];
+        size_t i = 0;
+        GRZ_DOT_16(part, a, b, i, k)
+        for (; i < k; i++) part += (int32_t)a[i] * (int32_t)b[i];
         sum += part;
         a += k;
         b += k;
