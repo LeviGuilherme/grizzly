@@ -1124,6 +1124,7 @@ pub(super) struct StructAttrs {
     text: bool,
     walk_only: bool,
     holes: Option<(usize, usize)>,
+    lanes: bool,
     release: Option<String>,
 }
 
@@ -1133,6 +1134,7 @@ impl StructAttrs {
         info.text = self.text;
         info.walk_only = self.walk_only;
         info.holes = self.holes;
+        info.lanes = self.lanes;
         info.release = self.release;
     }
 }
@@ -1225,8 +1227,8 @@ pub(super) fn pool_places(fields: &[FieldInfo], s: &ast::StructDecl, diags: &mut
     }
 }
 
-/// The attributes of a struct: `@sequence(data, count)`, `@walk`, `@text`
-/// and `@release(f)` in the standard library, and `E0217` for any other, or
+/// The attributes of a struct: `@sequence(data, count)`, `@walk`, `@text`,
+/// `@lanes` and `@release(f)` in the standard library, and `E0217` for any other, or
 /// anywhere else.
 pub(super) fn struct_attrs(
     sigs: &Sigs,
@@ -1252,6 +1254,10 @@ pub(super) fn struct_attrs(
         }
         if a.name == "text" && std && !a.has_args {
             out.text = true;
+            continue;
+        }
+        if a.name == "lanes" && std && !a.has_args {
+            out.lanes = true;
             continue;
         }
         if a.name == "closure" && std && !a.has_args {

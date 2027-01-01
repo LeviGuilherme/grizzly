@@ -52,7 +52,7 @@
 use crate::ast::{ArithMode, BinOp, UnOp};
 use crate::changes::{Changes as Pools, Level, Set};
 use crate::fields::{FieldKey, FieldRanges};
-use crate::sigs::{ConstVal, Sigs, Wild};
+use crate::sigs::{ConstVal, Met, Sigs, Wild};
 use crate::tast::*;
 use crate::types::{IntTy, ParamMode, StructId, Ty};
 use std::cell::RefCell;
@@ -1026,25 +1026,6 @@ struct Prover<'a> {
     slices: Vec<Option<Ty>>,
 }
 
-/// A check whose proof is kept beside the tree, in `Sigs::met`, by the
-/// function and the place.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum Met {
-    /// The contract of the function called.
-    Contract,
-    /// The ends of `a[l..h]`.
-    Cut,
-    /// A divisor that is not zero.
-    Divisor,
-    /// The count of a shift.
-    Count,
-    /// A value for a type with a range.
-    Range,
-}
-
-/// What was proved of them.
-pub type MetAt = std::collections::HashMap<(usize, Met, crate::span::Span), bool>;
-
 /// The contract of each function that has one, with its parameters.
 type Contracts = std::collections::HashMap<usize, (TExpr, Vec<LocalId>)>;
 
@@ -1795,7 +1776,13 @@ impl Prover<'_> {
         // The arguments are computed one after the other: what one of them
         // changes may be what another one read before.
         let mut changes = Changes::none(self.sigs, self.pools);
-        args.iter().for_each(|a| changes.expr(a));
+        for (a, p) in args.iter().zip(&self.sigs.fns[f].params) {
+            match &a.kind {
+                // What a function takes by `const ref` it only reads.
+                TExprKind::Borrow(b) if p.mode == ParamMode::ConstRef => changes.expr(b),
+                _ => changes.expr(a),
+            }
+        }
         if !changes.places.is_empty() || changes.wild || args.len() < params.len() {
             return false;
         }

@@ -635,6 +635,7 @@ pub(super) fn make_instance(
                 text: false,
                 walk_only: false,
                 holes: None,
+                lanes: false,
                 release: None,
                 closure: None,
                 kept: sigs.kept_args(t, &args),

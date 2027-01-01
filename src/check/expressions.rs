@@ -255,7 +255,8 @@ impl Checker<'_> {
                 if t.ty.is_error() {
                     return t;
                 }
-                if !matches!(t.ty, Ty::Int(_)) {
+                let lanes = self.sigs.lanes_of(&t.ty);
+                if !matches!(lanes.map_or(t.ty.clone(), |(elem, _)| elem), Ty::Int(_)) {
                     self.diags.push(
                         Diagnostic::new(
                             "E0201",
@@ -661,14 +662,13 @@ impl Checker<'_> {
         } else if op.is_bitwise() || op == BinOp::Rem {
             matches!(ty, Ty::Int(_))
         } else {
-            ty.is_numeric()
+            // The lanes of two vectors, one by one.
+            ty.is_numeric() || (op != BinOp::Div && self.sigs.lanes_of(&ty).is_some())
         };
         if !ok {
-            self.diags.error(
-                "E0201",
-                op_span,
-                format!("`{}` does not apply to `{}`", op.symbol(), self.tyname(&ty)),
-            );
+            let msg = format!("`{}` does not apply to `{}`", op.symbol(), self.tyname(&ty));
+            let d = Diagnostic::new("E0201", op_span, msg);
+            self.diags.push(self.not_in_halves(d, &ty));
             return error_expr(span);
         }
         if op.is_comparison() {
@@ -890,6 +890,9 @@ impl Checker<'_> {
             _ => (Core::Linear, ""),
         };
         let ty = a.ty.clone();
+        if self.sigs.lanes_of(&ty).is_some() {
+            return None;
+        }
         let param = matches!(ty, Ty::Param(..));
         if param && fname.is_empty() {
             self.diags.push(

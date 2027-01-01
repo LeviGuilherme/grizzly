@@ -408,6 +408,85 @@ impl Sigs {
         })
     }
 
+    /// `E0205`: the lanes of a `Vector` are numbers.
+    pub fn lane_arg(&self, t: usize, ty: &Ty, at: Span) -> Option<Diagnostic> {
+        let info = &self.templates[t];
+        if self.modules[info.module].key != "std.vector"
+            || info.name != "Vector"
+            || matches!(ty, Ty::Int(_) | Ty::Float(_) | Ty::Param(..) | Ty::Error)
+        {
+            return None;
+        }
+        let tn = self.type_name(ty);
+        Some(
+            Diagnostic::new("E0205", at, format!("a `Vector` cannot hold a `{tn}`"))
+                .label("an integer, `f32` or `f64` is expected"),
+        )
+    }
+
+    /// The type of the lanes of a `Vector`, and how many they are.
+    pub fn lanes_of(&self, ty: &Ty) -> Option<(Ty, u64)> {
+        let Ty::Struct(s) = ty else { return None };
+        let info = &self.structs[s.0];
+        match info.fields.first().map(|f| &f.ty) {
+            Some(Ty::Array(t, n)) if info.lanes => Some(((**t).clone(), *n)),
+            _ => None,
+        }
+    }
+
+    /// The name of a number with a fraction in two bytes, `F16` or `Bf16` of
+    /// `std.quant`.
+    pub fn short(&self, ty: &Ty) -> Option<&str> {
+        let Ty::Struct(s) = ty else { return None };
+        let info = &self.structs[s.0];
+        let of_quant = self.modules[info.module].key == "std.quant";
+        (of_quant && matches!(info.name.as_str(), "F16" | "Bf16")).then_some(info.name.as_str())
+    }
+
+    /// The first argument of an instance of a struct, when it is a type.
+    pub fn first_arg(&self, ty: &Ty) -> Option<Ty> {
+        let Ty::Struct(s) = ty else { return None };
+        match self.instances[self.structs[s.0].inst?].args.first() {
+            Some(GenArg::Ty(t)) => Some(t.clone()),
+            _ => None,
+        }
+    }
+
+    /// The bits that hold any value of a type with a range, out of 1, 2, 4 and
+    /// 8, and whether one of them is for the sign.
+    pub fn packed_bits(&self, ty: &Ty) -> Option<(u32, bool)> {
+        let Ty::Ranged(r) = ty else { return None };
+        let r = &self.ranges[r.0];
+        let signed = r.lo < 0;
+        let fits = |bits: u32| match signed {
+            true => r.lo >= -(1i128 << (bits - 1)) && r.max < 1i128 << (bits - 1),
+            false => r.max < 1i128 << bits,
+        };
+        let bits = [1, 2, 4, 8].into_iter().find(|b| fits(*b))?;
+        Some((bits, signed))
+    }
+
+    /// `E0205`: what `std.quant` keeps.
+    pub fn quant_arg(&self, t: usize, ty: &Ty, at: Span) -> Option<Diagnostic> {
+        let info = &self.templates[t];
+        if self.modules[info.module].key != "std.quant" || matches!(ty, Ty::Param(..) | Ty::Error) {
+            return None;
+        }
+        let tn = self.type_name(ty);
+        let (msg, label) = match info.name.as_str() {
+            "Packed" if self.packed_bits(ty).is_none() => (
+                format!("a `Packed` cannot hold a `{tn}`"),
+                "a type with a range that fits in 8 bits is expected, as `i8 in -8..8`",
+            ),
+            "widen" | "narrow" if self.short(ty).is_none() => (
+                format!("`{}` does not convert a `{tn}`", info.name),
+                "`F16` or `Bf16` is expected",
+            ),
+            _ => return None,
+        };
+        Some(Diagnostic::new("E0205", at, msg).label(label))
+    }
+
     /// Whether a value has one of them inside.
     pub fn holds_shared(&self, ty: &Ty) -> bool {
         match ty {
@@ -760,7 +839,9 @@ impl Sigs {
 
     /// Whether the type is or has a number with a decimal point.
     pub fn holds_float(&self, ty: &Ty) -> bool {
-        self.in_type(ty, &|t| matches!(t, Ty::Float(_)))
+        self.in_type(ty, &|t| {
+            matches!(t, Ty::Float(_)) || self.short(t).is_some()
+        })
     }
 
     /// `any_part`, and what the references on the outside refer to.

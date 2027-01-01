@@ -1,0 +1,36 @@
+// expect-error: E0205 @ 20
+// expect-error: E0703 @ 21
+// expect-error: E0205 @ 22
+// expect-error: E0201 @ 27
+// expect-error: E0201 @ 28
+// expect-error: E0207 @ 29
+// expect-error: E0303 @ 30
+// expect-error: E0401 @ 31
+// expect-error: E0201 @ 32
+// expect-error: E0201 @ 33
+// expect-error: E0201 @ 34
+// expect-error: E0201 @ 35
+// expect-errors: 12
+import std.io;
+import std.vector: Vector;
+
+type Small = i8 in -8..8;
+
+void first() {
+    Vector<bool, 4> a = {};
+    Vector<i32, 3> b = {};
+    Vector<Small, 4> c = {};
+}
+
+void main() {
+    Vector<i32, 4> v = Vector<i32, 4>.of(1);
+    _ = v + Vector<i32, 8>.of(1);
+    _ = v / v;
+    _ = v.mul_add(v, v);
+    _ = v.lanes;
+    _ = v[4];
+    _ = v < v;
+    _ = v + 1;
+    _ = checked(Vector<f32, 2>.of(1.0) + Vector<f32, 2>.of(1.0));
+    io.println("{}", v);
+}

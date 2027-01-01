@@ -1,0 +1,27 @@
+// A sum of `i32` in vectors of 8, each lane checked (Chapter 30).
+import std.io;
+import std.vector: Vector;
+
+i32 total(const i32[] a) {
+    Vector<i32, 8> sum = {};
+    usize i = 0;
+    while (i + 8 <= a.len()) {
+        sum += Vector<i32, 8>.load(a[i..i + 8]);
+        i += 8;
+    }
+    return sum.sum();
+}
+
+void main() {
+    u32 rounds = io.ask_u32("");
+    i32[4096] a = {};
+    for (i in 0..4096) {
+        a[i] = i32(i % 1000) - 300;
+    }
+    i64 sum = 0;
+    for (round in 0..rounds) {
+        a[usize(round % 4096)] = i32(round % 900);
+        sum += total(a);
+    }
+    io.println("{}", sum);
+}

@@ -119,6 +119,10 @@ interface Linear {}
 /// Before a function: C calls it by this name (Chapter 30).
 @export(name)
 
+/// Before a function: no trap is possible in it, or in what it calls, and the
+/// compiler proves it (Chapter 30).
+@no_traps
+
 /// Before a field: the name it has outside the program, which who goes
 /// through the fields reads in `field.label` (Chapter 32).
 @named(text)
@@ -335,6 +339,10 @@ u32 leading_zeros();
 
 /// How many bits are on (Chapter 4).
 u32 count_ones();
+
+/// `x * factor + more` with a single rounding, in every processor: `f32` and
+/// `f64` have it (Chapter 30).
+T mul_add(factor, more);
 
 /// Replaces what a `Text` holds, with the format of `io.println`
 /// (Chapter 16).

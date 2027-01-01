@@ -28,7 +28,7 @@ impl Checker<'_> {
                 _ => None,
             };
             if let Some(at) = at {
-                crate::names::record(at, crate::names::Def::Fn(*f));
+                crate::names::record(at, crate::names::Def::Fn(self.dot_named(*f)));
             }
             // Nothing runs after `trap.end()`, as after a `panic`.
             let info = &self.sigs.fns[*f];
@@ -461,6 +461,9 @@ impl Checker<'_> {
                     let len = TExprKind::Builtin(Builtin::RuneLen, vec![b]);
                     return texpr(len, Ty::Int(IntTy::Usize), span);
                 }
+                if let Some(t) = self.lanes_call(&b, method, *mspan, args, span) {
+                    return t;
+                }
                 if let Ty::Int(it) = b.ty {
                     return self.bit_method(it, b, method, *mspan, args, span);
                 }
@@ -688,7 +691,10 @@ impl Checker<'_> {
         for (i, ta) in targs.iter().enumerate() {
             let GenArg::Ty(ty) = ta else { continue };
             let wrong = self.sigs.linear_arg(ty, nspan);
-            if let Some(d) = wrong.or_else(|| self.sigs.atomic_arg(t, ty, nspan)) {
+            if let Some(d) = wrong
+                .or_else(|| self.sigs.atomic_arg(t, ty, nspan))
+                .or_else(|| self.sigs.quant_arg(t, ty, nspan))
+            {
                 self.diags.push(d);
                 self.args_only(args);
                 return error_expr(span);
@@ -903,6 +909,9 @@ impl Checker<'_> {
         if name == "format" && self.is_text(&owner) {
             return self.format_into(recv, args, span);
         }
+        if let Some(t) = self.lanes_call(&recv, name, nspan, args, span) {
+            return t;
+        }
         let sname = self.tyname(&owner);
         let module = self.sigs.module_of(&owner).unwrap_or(self.module);
         let Some(f) = self.sigs.method_of(&owner, name) else {
@@ -1035,6 +1044,7 @@ impl Checker<'_> {
         args: &[Expr],
         span: Span,
     ) -> TExpr {
+        let f = self.dot_of(f, args);
         let info = self.sigs.fns[f].clone();
         if let Some(Ty::Struct(s)) = &info.owner {
             let st = &self.sigs.structs[s.0];

@@ -1,0 +1,82 @@
+// expect-stdout: -4 204 0
+// expect-stdout: 40 -1
+// expect-stdout: 40 -16
+// expect-stdout: true
+// expect-stdout: 120
+// expect-stdout: none
+// expect-stdout: 127
+// expect-stdout: -56 127
+// expect-stdout: 127 16
+// expect-stdout: 50 20
+// expect-stdout: 1.49012e-08 1.49012e-08 0
+// expect-stdout: 5.55112e-17 0
+// expect-stdout: 5.55112e-17
+// expect-stdout: 506
+// expect-stdout: 48897
+// expect-stdout: 56
+// expect-stdout: 2147418113
+import std.io;
+import std.vector: Vector;
+
+T three<T: Add + Copy>(T x) {
+    return x + x + x;
+}
+
+const i32[4] FOUR = { 1, 2, 3, 4 };
+const Vector<i32, 4> START = Vector<i32, 4>.of(5) * Vector<i32, 4>.load(FOUR);
+const i32 TOTAL = START.sum();
+const f32 JOINED = f32(0.1).mul_add(10.0, -1.0);
+
+// A vector of any type and length, in a function of any program.
+T spread<T: Add + Sub + Mul + Ord + Copy + Zero, usize N>(Vector<T, N> v) {
+    T low = v[0];
+    T high = v[0];
+    for (i in 0..N) {
+        if (v[i] < low) {
+            low = v[i];
+        }
+        if (high < v[i]) {
+            high = v[i];
+        }
+    }
+    return high - low;
+}
+
+void main() {
+    i32[8] a = { 1, -2, 3, -4, 5, -6, 7, -8 };
+    Vector<i32, 8> v = Vector<i32, 8>.load(a);
+    io.println("{} {} {}", v.sum(), v.dot(v), (v - v).sum());
+    v += v;
+    v[2] = 40;
+    io.println("{} {}", v[2], v.min(Vector<i32, 8>.of(3)).max(Vector<i32, 8>.of(-3)).sum());
+    i32[8] out = {};
+    v.store(&out);
+    io.println("{} {}", out[2], out[7]);
+    io.println("{}", v == Vector<i32, 8>.load(out));
+    io.println("{}", three(v)[2]);
+    Vector<i8, 2> big = Vector<i8, 2>.of(100);
+    if (checked(big + big) is some r) {
+        io.println("{}", r[0]);
+    } else {
+        io.println("none");
+    }
+    if (checked(big + Vector<i8, 2>.of(27)) is some q) {
+        io.println("{}", q[1]);
+    }
+    io.println("{} {}", wrap(big.sum()), sat(big.sum()));
+    io.println("{} {}", sat(big * big)[0], wrap(big * big)[0]);
+    io.println("{} {}", TOTAL, START[3]);
+    f32 x = 0.1;
+    io.println("{} {} {}", JOINED, x.mul_add(10.0, -1.0), x * 10.0 - 1.0);
+    f64 y = 0.1;
+    io.println("{} {}", y.mul_add(10.0, -1.0), y * 10.0 - 1.0);
+    Vector<f64, 2> w = Vector<f64, 2>.of(0.1);
+    io.println("{}", w.mul_add(Vector<f64, 2>.of(10.0), Vector<f64, 2>.of(-1.0))[1]);
+    f32[11] f = { 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0 };
+    io.println("{}", vector.dot(f, f));
+    i8[3] c = { -128, -128, 127 };
+    io.println("{}", vector.dot(c, c));
+    io.println("{}", spread(v));
+    i16[2] d = { -32768, 32767 };
+    io.println("{}", vector.dot(d[0..2], d));
+}

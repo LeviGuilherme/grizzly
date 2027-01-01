@@ -8,6 +8,7 @@ mod expressions;
 mod fitting;
 mod generic;
 mod given;
+mod lanes;
 mod matching;
 mod of_types;
 mod parts;

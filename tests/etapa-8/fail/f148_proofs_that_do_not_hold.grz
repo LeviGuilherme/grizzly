@@ -1,25 +1,26 @@
-// expect-error: E0905 @ 27
-// expect-error: E0905 @ 33
-// expect-error: E0905 @ 40
-// expect-error: E0905 @ 47
-// expect-error: E0905 @ 55
-// expect-error: E0905 @ 64
-// expect-error: E0905 @ 75
-// expect-error: E0905 @ 85
-// expect-error: E0905 @ 92
-// expect-error: E0905 @ 98
-// expect-error: E0905 @ 103
-// expect-error: E0905 @ 107
-// expect-error: E0905 @ 109
-// expect-error: E0905 @ 111
-// expect-error: E0905 @ 113
-// expect-error: E0905 @ 117
+// expect-error: E0905 @ 28
+// expect-error: E0905 @ 35
+// expect-error: E0905 @ 43
+// expect-error: E0905 @ 51
+// expect-error: E0905 @ 60
+// expect-error: E0905 @ 70
+// expect-error: E0905 @ 82
+// expect-error: E0905 @ 93
+// expect-error: E0905 @ 101
+// expect-error: E0905 @ 108
+// expect-error: E0905 @ 114
+// expect-error: E0905 @ 119
+// expect-error: E0905 @ 121
 // expect-error: E0905 @ 123
+// expect-error: E0905 @ 125
 // expect-error: E0905 @ 129
+// expect-error: E0905 @ 136
+// expect-error: E0905 @ 143
 // expect-errors: 18
 // Each function is one step away from what the compiler proves.
 
 import std.io;
+
 @no_traps
 u32 grows(const u8[] a) where a.len() <= 100 {
     // Two additions in one turn, and one of them in a loop.
@@ -27,12 +28,14 @@ u32 grows(const u8[] a) where a.len() <= 100 {
     for (x in a) { if (x > 3) { sum += 2; } sum += 1; }
     return sum;
 }
+
 @no_traps
 u32 inside(const u8[] a) where a.len() <= 10 {
     u8 sum = 0;
     for (x in a) { for (i in 0..100) { sum += 1; } }
     return sum;
 }
+
 @no_traps
 u32 twice(const u8[] a) where a.len() <= 100 {
     u8 sum = 0;
@@ -41,12 +44,14 @@ u32 twice(const u8[] a) where a.len() <= 100 {
     }
     return sum;
 }
+
 @no_traps
 u32 doubled(const u8[] a) where a.len() <= 10 {
     u8 sum = 1;
     for (x in a) { sum += 1; sum *= 2; }
     return sum;
 }
+
 @no_traps
 u8 steps(const u8[] a) where a.len() >= 8 {
     usize i = 0;
@@ -57,6 +62,7 @@ u8 steps(const u8[] a) where a.len() >= 8 {
     }
     return sum;
 }
+
 @no_traps
 u8 jumps(const u8[] a) {
     usize i = 0;
@@ -67,6 +73,7 @@ u8 jumps(const u8[] a) {
     }
     return sum;
 }
+
 @no_traps
 u8 other(str a, str b) where a.len() == b.len() {
     str c = b;
@@ -75,6 +82,7 @@ u8 other(str a, str b) where a.len() == b.len() {
     for (i in 0..a.len()) { sum = wrap(sum + c[i]); }
     return sum;
 }
+
 @no_traps
 u8 moved(str a, str b) where a.len() == b.len() {
     str c = a;
@@ -87,22 +95,26 @@ u8 moved(str a, str b) where a.len() == b.len() {
     }
     return sum;
 }
+
 @no_traps
 u8 wraps(const u8[] a, usize i) {
     if (wrap(i + 8) <= a.len()) { return a[i]; }
     return 0;
 }
+
 u8 part(const u8[] a) where a.len() == 4 { return a[3]; }
 @no_traps
 u8 cut(const u8[] a, usize i) where i < 1000 {
     if (i + 4 <= a.len()) { return part(a[i..i + 3]); }
     return 0;
 }
+
 @no_traps
 u8 cut_more(const u8[] a, usize i) where i < 1000 {
     if (i + 4 <= a.len()) { return part(a[i + 1..i + 5]); }
     return 0;
 }
+
 @no_traps
 i32 divide(i32 a, i32 b) where b != 0 { return a / b; }
 @no_traps
@@ -117,18 +129,21 @@ i8 signed(const i8[] a) where a.len() <= 1 {
     for (x in a) { sum -= x; }
     return sum;
 }
+
 usize bump(ref usize i) { i = wrap(i + 9); return i; }
 @no_traps
 u8 swapped(const u8[] a, usize i) where i < 1000 {
     if (i < a.len() && bump(&i) > 0) { return a[i]; }
     return 0;
 }
+
 @no_traps
 u8 shrinks(const u8[] a, usize i) {
     usize k = i;
     if (k < a.len()) { k += 1; return a[k]; }
     return 0;
 }
+
 void main() {
     const u8[] a = {};
     io.println("{} {} {} {}", grows(a), inside(a), twice(a), doubled(a));

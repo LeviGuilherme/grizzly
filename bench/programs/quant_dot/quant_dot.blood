@@ -1,0 +1,31 @@
+// The Blood version of quant_dot.grz, with the vectors of its library.
+namespace quant_dot
+
+fn dot(a: [i8], b: [i8]) -> i32 {
+    let sum = std.simd.i32x4.splat(0)
+    let i: u64 = 0
+    while i + 16 <= a.len() {
+        sum = std.simd.i8x16.sdot(sum, std.simd.i8x16.load_slice(a, i), std.simd.i8x16.load_slice(b, i))
+        i += 16
+    }
+    std.simd.i32x4.reduce_add(sum)
+}
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    provide { std.sys.Host } {
+        let text = std.sys.Stdio.read_all_bytes(std.u64.MAX)?.to_str()?
+        let rounds = std.num.parse_u64(text.trim())?
+        let a: [i8; 4096] = [0i8; 4096]
+        let b: [i8; 4096] = [0i8; 4096]
+        for i in 0..4096u64 {
+            a[i] = (i * 37).to_i8()
+            b[i] = (i * 11).to_i8()
+        }
+        let sum: i64 = 0
+        for round in 0..rounds {
+            a[round % 4096] = round.to_i8()
+            sum += dot(a, b).to_i64()
+        }
+        std.sys.Stdio.write_out("${sum}\n")?
+    }
+}

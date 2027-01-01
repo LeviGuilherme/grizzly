@@ -1,0 +1,8 @@
+// expect-trap: contract @ 7
+import std.vector: Vector;
+
+void main() {
+    u8[5] parts = { 1, 2, 3, 4, 5 };
+    usize end = parts.len();
+    _ = Vector<u8, 4>.load(parts[0..end]);
+}

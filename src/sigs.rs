@@ -103,6 +103,7 @@ fn io_writer() -> StructInfo {
         text: false,
         walk_only: false,
         holes: None,
+        lanes: false,
         release: None,
         closure: None,
         kept: None,
@@ -287,7 +288,7 @@ pub struct Sigs {
     /// What the program may change through a raw pointer, found by `bounds`.
     pub wild: RefCell<Wild>,
     /// The checks kept beside the tree that `bounds` proved.
-    pub met: RefCell<crate::bounds::MetAt>,
+    pub met: RefCell<MetAt>,
     /// The modules that only sides left out use: nothing of them is in the
     /// program.
     pub left_out: std::collections::HashSet<usize>,
@@ -548,6 +549,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
                         text: false,
                         walk_only: false,
                         holes: None,
+                        lanes: false,
                         release: None,
                         closure: None,
                         kept: None,

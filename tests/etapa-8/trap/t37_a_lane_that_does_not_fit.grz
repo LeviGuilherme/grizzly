@@ -1,0 +1,11 @@
+// expect-trap: overflow @ 9
+// expect-stdout: 2147483647
+import std.io;
+import std.vector: Vector;
+
+void main() {
+    Vector<i32, 8> v = Vector<i32, 8>.of(i32.max);
+    io.println("{}", v[7]);
+    v += Vector<i32, 8>.of(1);
+    io.println("{}", v[7]);
+}

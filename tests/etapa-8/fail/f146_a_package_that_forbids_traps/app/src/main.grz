@@ -1,12 +1,14 @@
-// expect-error: E0905 @ 9
-// expect-error: E0905 @ 13
-// expect-error: E0905 @ 17
-// expect-error: E0905 @ 21
-// expect-error: E0905 @ 27
+// expect-error: E0905 @ 11
+// expect-error: E0905 @ 15
+// expect-error: E0905 @ 19
+// expect-error: E0905 @ 23
+// expect-error: E0905 @ 29
 // expect-errors: 5
 import std.io;
 import std.list;
-import dep; void stop() { panic("no"); }
+import dep;
+
+void stop() { panic("no"); }
 
 u8 at(const u8[] xs, usize i) {
     // An own function is told once, in it.

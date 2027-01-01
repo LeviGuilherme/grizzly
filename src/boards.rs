@@ -98,6 +98,7 @@ pub fn flags(target: Target, release: bool) -> Vec<String> {
     // What the program does not reach stays out, function by function.
     out.extend([
         "-std=c11",
+        "-ffp-contract=off",
         "-ffreestanding",
         "-fno-builtin",
         "-ffunction-sections",

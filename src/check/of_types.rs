@@ -39,9 +39,10 @@ impl Checker<'_> {
                 let mut at = inner.span;
                 let (m, n) = match &inner.kind {
                     ExprKind::Name(n) => (None, n),
-                    ExprKind::Field(m, n, nspan) => match &m.kind {
+                    ExprKind::Field(of, n, nspan) => match &of.kind {
                         ExprKind::Name(m) => {
                             at = *nspan;
+                            self.module_alias(of)?;
                             (Some(m.clone()), n)
                         }
                         _ => return None,

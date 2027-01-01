@@ -1,0 +1,10 @@
+// expect-stdout: 14 14 14
+import std.io;
+import std.vector: dot;
+
+void main() {
+    i8[3] a = { 1, 2, 3 };
+    i16[3] b = { 1, 2, 3 };
+    f32[3] c = { 1.0, 2.0, 3.0 };
+    io.println("{} {} {}", dot(a, a), dot(b, b), dot(c, c));
+}

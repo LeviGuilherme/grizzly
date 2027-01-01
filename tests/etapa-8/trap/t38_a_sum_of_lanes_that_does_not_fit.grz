@@ -1,0 +1,11 @@
+// expect-trap: overflow @ 10
+// expect-stdout: 127
+import std.io;
+import std.vector: Vector;
+
+void main() {
+    i8[4] parts = { 127, 1, 0, 0 };
+    Vector<i8, 4> v = Vector<i8, 4>.load(parts);
+    io.println("{}", sat(v.sum()));
+    io.println("{}", v.sum());
+}

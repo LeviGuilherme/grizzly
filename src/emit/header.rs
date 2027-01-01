@@ -121,6 +121,12 @@ pub(super) fn header(
     }
     out += super::board::macros(crate::target::current());
     out += "#include \"grz_rt.h\"\n\n";
+    if uses_quant(sigs) {
+        out += "#include \"grz_quant.h\"\n\n";
+    }
+    if uses_lanes(sigs) {
+        out += "#include \"grz_lanes.h\"\n\n";
+    }
     if uses_process(sigs) {
         out += "#include \"grz_exe.h\"\n\n";
     }

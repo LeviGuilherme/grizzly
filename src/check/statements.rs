@@ -1138,6 +1138,13 @@ impl Checker<'_> {
         }
         let mut read = place.clone();
         self.share_positions(&mut read, place);
+        if self.sigs.lanes_of(&ty).is_some()
+            && v.ty == ty
+            && matches!(op, BinOp::Add | BinOp::Sub | BinOp::Mul)
+        {
+            let kind = TExprKind::Binary(op, Box::new(read), Box::new(v), self.mode);
+            return texpr(kind, ty, span);
+        }
         let call = match v.ty == ty {
             true => self.operator_call(op, &read, &v, span, value.span),
             false => None,
@@ -1158,7 +1165,8 @@ impl Checker<'_> {
                 self.tyname(&v.ty)
             ),
         };
-        self.diags.error("E0201", value.span, msg);
+        let d = Diagnostic::new("E0201", value.span, msg);
+        self.diags.push(self.not_in_halves(d, &ty));
         error_expr(span)
     }
 
@@ -1213,15 +1221,13 @@ impl Checker<'_> {
             _ => ty.is_numeric(),
         };
         if !ok {
-            self.diags.error(
-                "E0201",
-                value.span,
-                format!(
-                    "`{}=` does not apply to `{}`",
-                    op.symbol(),
-                    self.tyname(&ty)
-                ),
+            let msg = format!(
+                "`{}=` does not apply to `{}`",
+                op.symbol(),
+                self.tyname(&ty)
             );
+            let d = Diagnostic::new("E0201", value.span, msg);
+            self.diags.push(self.not_in_halves(d, &ty));
             return v;
         }
         self.coerce(v, &ty, value.span)

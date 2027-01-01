@@ -29,6 +29,25 @@ pub struct FieldInfo {
     pub skip: bool,
 }
 
+/// A check whose proof is kept beside the tree, in `Sigs::met`, by the
+/// function and the place.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Met {
+    /// The contract of the function called.
+    Contract,
+    /// The ends of `a[l..h]`.
+    Cut,
+    /// A divisor that is not zero.
+    Divisor,
+    /// The count of a shift.
+    Count,
+    /// A value for a type with a range.
+    Range,
+}
+
+/// What was proved of them.
+pub type MetAt = std::collections::HashMap<(usize, Met, crate::span::Span), bool>;
+
 /// The bits of a field of a struct `@as`.
 #[derive(Debug, Clone, Copy)]
 pub struct Bits {
@@ -119,6 +138,9 @@ pub struct StructInfo {
     /// numbers have a bit for each element that is not there, and the one
     /// that says how many they are.
     pub holes: Option<(usize, usize)>,
+    /// `@lanes`, only in the standard library: the first field is an array of
+    /// numbers, and the operators work on each of them (`Vector<T, N>`).
+    pub lanes: bool,
     /// `@release(f)`, only in the standard library: the struct is a resource,
     /// and its function `f` runs when its owner ends (R11).
     pub release: Option<String>,
@@ -210,6 +232,7 @@ pub fn closure_struct(
         text: false,
         walk_only: false,
         holes: None,
+        lanes: false,
         release: None,
         closure: Some(of),
         kept: None,
