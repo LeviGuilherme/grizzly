@@ -2075,6 +2075,10 @@ const SANITIZERS: [&str; 3] = [
     "-fno-omit-frame-pointer",
 ];
 
+/// The same without the one that watches memory. On macOS a process with it
+/// costs 60 ms to start and 54 to copy, and 0.4 to copy without it.
+const LIGHT: [&str; 3] = ["-fsanitize=undefined", SANITIZERS[1], SANITIZERS[2]];
+
 /// `grizzly test`: builds the test program once, runs every test in its own
 /// process, as many at a time as the machine has threads, and writes the
 /// results in the order the tests are written (research.md R1 to R3).
@@ -2106,6 +2110,21 @@ fn run_tests(
         let _ = std::fs::remove_dir_all(&dir);
         return told(e);
     }
+    // On macOS most of the orders run without the detector of memory.
+    let light = dir.join("light");
+    let several = matches!(orders, Some(Orders::Many(n)) if n > 1 + ORDERS_A_START);
+    let rest = if cfg!(target_os = "macos") && several {
+        let flags: Vec<&str> = (LIGHT.iter().copied())
+            .chain(extra[SANITIZERS.len()..].iter().copied())
+            .collect();
+        if let Err(e) = build_with(made, &light, release, &flags) {
+            let _ = std::fs::remove_dir_all(&dir);
+            return told(e);
+        }
+        &light
+    } else {
+        &exe
+    };
     let n = tests.len();
     outln!("running {n} test{}", if n == 1 { "" } else { "s" });
     let results: Vec<std::sync::Mutex<Option<Result<(), String>>>> =
@@ -2121,7 +2140,7 @@ fn run_tests(
             let first = now.map_or(0, |d| d.as_micros() as u64 % 1_000_000);
             let mark = dir.join("orders");
             for (i, t) in tests.iter().enumerate() {
-                keep(i, run_orders(&exe, t, root, orders, first, &mark));
+                keep(i, run_orders((&exe, rest), t, root, orders, first, &mark));
             }
         }
     }
@@ -2361,9 +2380,10 @@ fn each_at_once(n: usize, f: impl Fn(usize) + Sync) {
 
 /// Runs one test in the orders asked for, and stops at the first that fails.
 /// The test itself says, with the file `mark`, that it has more than one: the
-/// others run once.
+/// others run once. `rest` is the program that runs the orders after the first
+/// ones, which `exe` runs.
 fn run_orders(
-    exe: &Path,
+    (exe, rest): (&Path, &Path),
     t: &TestCase,
     root: &Path,
     orders: Orders,
@@ -2406,6 +2426,7 @@ fn run_orders(
                 return;
             }
             let many = ("GRZ_SEEDS", ORDERS_A_START.min(n - k).to_string());
+            let exe = if i == 0 { exe } else { rest };
             if let Err((at, e)) = run_several(exe, t, &[seeded(first + k), many]) {
                 keep(k + at, e);
             }
