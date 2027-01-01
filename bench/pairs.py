@@ -13,7 +13,9 @@ look ends with `// here`. What a version did is one of:
 - `compile`: the compiler refuses it, with its code and the line;
 - `run, line`: the run stops and names the line of the defect;
 - `run`: the run stops and names no line;
-- `silent`: the run goes on past the defect, or never ends.
+- `silent`: the run goes on past the defect, or never ends;
+- `varies`: the same program is silent in one run and stops in another, which
+  C and C++ do where the defect has no meaning in the language.
 
 A compiler that builds the program and warns on the line of the defect is kept
 as `warning`, with its name. C and C++ are built with `-Wall -Wextra`. Rust is
@@ -42,6 +44,7 @@ SOURCE = {"grizzly": "grz", "c": "c", "cpp": "cpp", "rust": "rs", "go": "go", "b
 MAX_LINES = 25
 TOOL = {"grizzly": "grizzly", "c": "cc", "cpp": "cxx", "rust": "rustc", "go": "go", "blood": "blood"}
 WORKERS = 4
+RUNS = 40  # of a program in C or C++ whose defect was not refused, to see it vary
 
 # What each compiler writes for an error and for a warning, as (code, what it says).
 REFUSALS = (
@@ -165,6 +168,12 @@ def measure(piece: dict, tools: dict[str, list[str]], out: Path) -> dict[str, di
         if v.lang == "grizzly" and not marked:
             prints = result.stdout
         found[v.lang] = outcome(None, warnings, result, src.name, marked, prints)
+        if marked and v.lang in ("c", "cpp"):
+            again = (run.execute([str(v.exe)], stdin, timeout=safety.TIME_LIMIT, cc=tools["cc"], cwd=made)
+                     for _ in range(RUNS - 1))
+            first = found[v.lang]
+            if any(outcome(None, warnings, r, src.name, marked, None)["kind"] != first["kind"] for r in again):
+                found[v.lang] = {"kind": "varies", **{k: first[k] for k in ("warning",) if k in first}}
     checked = found.pop("rust-checked", None)
     if checked and checked["kind"] != found["rust"]["kind"]:
         found["rust"]["checked"] = checked

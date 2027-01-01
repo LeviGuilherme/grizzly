@@ -121,9 +121,7 @@
     "says": "`log` was moved and can no longer be used"
    },
    "c": {
-    "kind": "run",
-    "line": null,
-    "says": null
+    "kind": "varies"
    },
    "cpp": {
     "kind": "run",
