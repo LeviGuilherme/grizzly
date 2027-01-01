@@ -3087,3 +3087,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2026-12-31, plan grizzly_c_both_ways
 - **Description**: In a program without tasks, a main that calls itself with no end wrote the stack trap and then, now and then, ended with an access violation and not with the code 101. The handler called exit on what was left of the stack, and exit tells every library first; only 16 KiB were kept, 11 of them for the registers. The program now ends with TerminateProcess and keeps 32 KiB, as the scheduler already does for the stack of a task.
+
+### BUG-092: The editor leaves the @ of an attribute without a color
+- **Severity**: low
+- **Status**: done
+- **Found**: 2027-01-01, VS Code, by the owner
+- **Plan**: -
+- **Closed**: 2027-01-01, this pull request
+- **Description**: Found by the owner on 2027-01-01: in VS Code, the @ of @test was white, like plain text, next to a teal test, and so was the @ of every other attribute. The TextMate grammar gave the @ only the scope punctuation.definition.attribute, which the default themes of VS Code do not color. The scope entity.name.type.attribute now covers the @ and the name, as the book already colored them.
