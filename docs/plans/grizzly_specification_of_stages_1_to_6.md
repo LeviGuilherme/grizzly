@@ -3,10 +3,10 @@ plan_id: grizzly_specification_of_stages_1_to_6
 project: grizzly
 title: The specification of stages 1 to 6
 version: v0.8.0
-status: active
+status: in_progress
 author: LeviGuilherme
 created_at: '2027-01-01T19:57:13'
-updated_at: '2027-01-01T19:57:13'
+updated_at: '2027-01-01T19:58:22'
 session_id: null
 tags: []
 supersedes: null
@@ -33,6 +33,10 @@ status_log:
   by: LeviGuilherme
   status: active
   note: Plan created
+- at: '2027-01-01T19:58:22'
+  by: LeviGuilherme
+  status: in_progress
+  note: Approved by the owner on 2027-01-01
 ---
 
 The complete detail lives in `specs/042-specification-of-stages-1-to-6/`: the rules in `spec.md`, the technical plan in `plan.md` and the work in `tasks.md`.

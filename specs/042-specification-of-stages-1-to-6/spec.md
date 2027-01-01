@@ -4,7 +4,7 @@
 
 **Created**: 2027-01-01
 
-**Status**: Draft
+**Status**: Approved
 
 **Input**: The first half of the sixth plan of stage 8 (`specs/037-boards/spec.md`), release v0.8.0:
 
@@ -28,8 +28,10 @@ The book stays the source of truth (ADR-0004), and the format, the tool and the 
 
 ### Questions for the owner
 
-- Q: Does each case of stages 1 to 6 get a rule? → Proposed: each one is named by a rule, or is in `cases.toml` with the reason, as in stages 7 and 8. It is what shows a rule that was forgotten.
-- Q: Does the library (`std.text`, `std.list`, `std.map` and the others) get a rule for each function? → Proposed: no. The language specifies what the compiler knows: the collections with their capacity, who owns their elements, when they trap and what gives them back. The functions of each module are in `grizzly doc std`, which is made from the code.
+Confirmed by the owner with the approval, on 2027-01-01.
+
+- Q: Does each case of stages 1 to 6 get a rule? → A: each one is named by a rule, or is in `cases.toml` with the reason, as in stages 7 and 8. It is what shows a rule that was forgotten.
+- Q: Does the library (`std.text`, `std.list`, `std.map` and the others) get a rule for each function? → A: no. The language specifies what the compiler knows: the collections with their capacity, who owns their elements, when they trap and what gives them back. The functions of each module are in `grizzly doc std`, which is made from the code.
 
 ## The rules
 

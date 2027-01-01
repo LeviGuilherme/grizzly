@@ -4,7 +4,7 @@
 
 **Created**: 2027-01-01
 
-**Status**: Draft
+**Status**: Approved
 
 **Input**: The second half of the sixth plan of stage 8 (`specs/037-boards/spec.md`), release v0.8.0:
 
@@ -24,11 +24,13 @@
 
 ### Questions for the owner
 
-- Q: When does the repository move to `grizzly-lang`? → Proposed: right after v0.8.0 is released and before v0.9.0 starts. The site uses only addresses of `grizzly-lang.org`, which do not change with the move, and GitHub redirects the old addresses of the repository. A move in the middle of this release would stop the work until every access is given again.
-- Q: In which language are the home, the comparison page and the blog? → Proposed: English, as every file of the repository that is not the book. The home links to the book in the four languages.
-- Q: Do the addresses of the book change? → Proposed: no. The book stays at `/pt/`, `/en/`, `/fr/` and `/es/`, and the specification at `/spec/`. With the domain set, GitHub sends each old address to the same page of the new one.
-- Q: Does the guide for the other languages enter Appendix F? → Proposed: no. Appendix F is about taking a project in C to Grizzly. A new Appendix G has one part for each language.
-- Q: When does the site open? → Proposed: with the release of v0.8.0. Until then it is read at `/dev/`. Nothing is announced (EPIC-015).
+Confirmed by the owner with the approval, on 2027-01-01.
+
+- Q: When does the repository move to `grizzly-lang`? → A: right after v0.8.0 is released and before v0.9.0 starts. The site uses only addresses of `grizzly-lang.org`, which do not change with the move, and GitHub redirects the old addresses of the repository. A move in the middle of this release would stop the work until every access is given again.
+- Q: In which language are the home, the comparison page and the blog? → A: English, as every file of the repository that is not the book. The home links to the book in the four languages.
+- Q: Do the addresses of the book change? → A: no. The book stays at `/pt/`, `/en/`, `/fr/` and `/es/`, and the specification at `/spec/`. With the domain set, GitHub sends each old address to the same page of the new one.
+- Q: Does the guide for the other languages enter Appendix F? → A: no. Appendix F is about taking a project in C to Grizzly. A new Appendix G has one part for each language.
+- Q: When does the site open? → A: with the release of v0.8.0. Until then it is read at `/dev/`. Nothing is announced (EPIC-015).
 
 ## The rules
 

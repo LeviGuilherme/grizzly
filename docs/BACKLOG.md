@@ -273,7 +273,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### FEAT-108: The specification paragraphs of stages 1 to 6
 - **Priority**: medium
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-26, 2026-12-26, owner's discussion of a formal specification of the language
 - **Plan**: grizzly_specification_of_stages_1_to_6
 - **Description**: The first batch of the language specification: the rules of the language already delivered in stages 1 to 6 (Chapters 1 to 24 of the book and Appendices A to E), written as numbered paragraphs in the format of the language specification, each naming its chapter and the acceptance cases that prove it. Where writing a paragraph shows that the book is silent or ambiguous, the book is fixed first, since the book wins (ADR-0004). The paragraphs of stage 7 onwards are written by each stage's own plan.
@@ -697,7 +697,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-130: The orders of a test cost much more on macOS than on Linux
 - **Priority**: medium
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2027-01-01, pull request 223, CI on macOS
 - **Plan**: grizzly_specification_of_stages_1_to_6
 - **Description**: grizzly test --schedules 300 over the 11 tests of tests/schedules/orders.grz takes 3 seconds on Linux and from 50 to 83 on the macOS machines of GitHub, where tests/schedules.rs has a limit of 80: a slow machine fails a pull request that changed nothing there. Each order pays for a new process. Find what each one costs there and lower it, without changing the limit or the work of the test.
@@ -829,7 +829,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### ADJ-036: The translations say conference where the book says check
 - **Priority**: low
 - **Epic**: EPIC-008
-- **Status**: planned
+- **Status**: in_progress
 - **Found**: 2026-12-30, v0.8.0, plan 2 of stage 8
 - **Plan**: grizzly_specification_of_stages_1_to_6
 - **Description**: The machine translation gives conference, conférence and conferencia for conferência, which in the book is a check of the compiler or of the program. It is in about 30 paragraphs of each language. Correct them, and add the word to docs/po/fixes.toml so that new text comes right.
