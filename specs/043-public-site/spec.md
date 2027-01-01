@@ -36,13 +36,13 @@ Confirmed by the owner with the approval, on 2027-01-01.
 
 ### The site
 
-1. The first page has the sentence of the message (ADR-0049), the line that installs, a first program with what it prints, what makes the language different in at most four short parts, the tables of the latest evaluation as they are (ADR-0050), and the links: the book in the four languages, the specification, the comparison page, the blog and the repository.
+1. The first page has the sentence of the message (ADR-0049), the line that installs, a first program with what it prints, what makes the language different in at most four short parts, the tables of the latest evaluation as they are (ADR-0050), and the name of each program measured as a link to its source, with the commands to run it (the owner, 2027-01-01), and the links: the book in the four languages, the specification, the comparison page, the blog and the repository.
 2. The tables come from the newest `bench/results/<version>-evaluation.json` when the site is built. Nobody copies a number.
 3. The program of the first page is a case of the suite, so it compiles and prints what the page says.
 4. The blog has one file for each article, in Markdown with a title, a date and a summary; a page that lists them, a page for each one, and an Atom feed. The first article is the one of v0.8.0.
 5. `https://grizzly-lang.org/install.sh` is the installer of the released version, and the page has the link of the one for Windows. Where the project has an address of GitHub Pages, it has the one of the domain.
 6. The footer names Levix Digital as the home of the project, and says the licenses as `NOTICE` does. The words "open source" are not on the site (ADR-0056).
-7. The pages are static, with no tracker, no cookie and nothing from another server. They are read on a phone, in light and dark, and with the keyboard, and work with JavaScript off.
+7. The pages are static, with no tracker, no cookie and nothing from another server. They are read on a phone and with the keyboard, on a dark blue ground with the colors of the aurora (the owner, 2027-01-01), and work with JavaScript off.
 8. A link of the site to a page that does not exist fails the build.
 9. The site is built by `docs/tools/` and published by the Book workflow: the one of `main` at the root, the one of `dev` at `/dev/`.
 
@@ -69,7 +69,7 @@ Confirmed by the owner with the approval, on 2027-01-01.
 
 ### User Story 1 - Someone hears the name and wants to know what it is (Priority: P1)
 
-**Independent Test**: the built site is opened in a browser of 390 and of 1280 pixels, in light and dark.
+**Independent Test**: the built site is opened in a browser of 390 and of 1280 pixels.
 
 **Acceptance Scenarios**:
 

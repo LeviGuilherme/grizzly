@@ -59,12 +59,23 @@ class Tables(Folder):
     def test_speed_has_every_program_and_language_of_the_report(self):
         made = website.speed_table(report())
         self.assertNotIn("startup", made)
-        self.assertIn('<th scope="row"><code>fast</code></th><td>1.00</td><td class="own">0.50</td><td>0.75</td>', made)
+        self.assertIn('bench/programs/fast"><code>fast</code></a></th><td>1.00</td><td class="own">0.50</td><td>0.75</td>', made)
         self.assertIn('<td class="own">1.25</td><td>-</td>', made)
 
     def test_the_programs_behind_are_said_by_name(self):
         self.assertEqual(website.standing(report()),
                          "Grizzly takes the time of C or less in 1 of the 2 programs, and more in <code>slow</code>.")
+
+    def test_a_program_links_to_its_folder_in_the_version_measured(self):
+        self.assertIn("/tree/v9.9.9/bench/programs/fast", website.speed_table(report()))
+        self.assertIn("/tree/v9.9.9/bench/tasks/ping", website.tasks_table(report()))
+
+    def test_a_bar_is_the_geometric_mean_and_the_longest_fills_the_width(self):
+        made = website.bars("Time", website.timed(report()), "ratio_c")
+        self.assertIn('<tr class="own-bar"><th scope="row">Grizzly</th>', made)
+        self.assertIn("<td>0.79</td>", made)  # the root of 0.5 times 1.25
+        self.assertIn('width="100.0%"', made)
+        self.assertNotIn("Rust", made)  # one of the programs has no Rust
 
     def test_memory_size_tasks_and_safety(self):
         self.assertIn("<td>1,500</td>", website.memory_table(report()))
@@ -77,6 +88,14 @@ class Code(unittest.TestCase):
     def test_words_are_colored_and_text_is_escaped(self):
         self.assertEqual(website.colored('if (a < 3) "x<y"', "c"),
                          '<b class="k">if</b> (a &lt; <b class="n">3</b>) <b class="s">"x&lt;y"</b>')
+
+    def test_some_lines_of_a_piece_and_what_it_did(self):
+        kept = {"pieces": {"use_after_free": {"grizzly": {"kind": "compile", "line": 10, "code": "E1", "says": "no"}}}}
+        made = website.excerpt("use_after_free", "void!fs.Error main", 6, kept)
+        self.assertIn('<span class="l defect" data-n="10">', made)
+        self.assertIn("Does not compile. Line 10", made)
+        with self.assertRaises(website.SiteError):
+            website.excerpt("use_after_free", "nothing like it", 6, kept)
 
     def test_a_mark_goes_away_and_the_numbers_are_the_ones_of_the_file(self):
         made = website.code("// About.\n\nx;  // defect\n", "c", numbers=True)
@@ -130,7 +149,7 @@ class Checks(Folder):
         self.assertEqual(len(website.check_words(self.dir, ["a.html"])), 1)
 
     def test_a_heavy_first_page(self):
-        for name in ("index.html", "style.css", "icon.svg"):
+        for name in ("index.html", "style.css", "icon.svg", "sky.svg"):
             self.write(name, "x" * 40_000)
         self.assertEqual(len(website.check_weight(self.dir)), 1)
 

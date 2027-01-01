@@ -33,6 +33,7 @@ import argparse
 import datetime
 import html
 import json
+import math
 import re
 import shutil
 import sys
@@ -45,9 +46,10 @@ SITE = ROOT / "site"
 OUT = ROOT / "docs" / "site"
 RESULTS = ROOT / "bench" / "results"
 HOME_PROGRAM = ROOT / "tests" / "etapa-8" / "pass" / "site-home.grz"
-sys.path.insert(0, str(ROOT / "bench"))
+sys.path[:0] = [str(ROOT / "bench"), str(ROOT / "docs" / "tools")]
 
 import pairs  # noqa: E402
+import spec  # noqa: E402
 
 ADDRESS = "https://grizzly-lang.org/"
 REPOSITORY = "https://github.com/LeviGuilherme/grizzly"
@@ -56,7 +58,7 @@ BOOK = {"en": "English", "fr": "Français", "es": "Español", "pt": "Português"
 NAMES = {"c": "C", "grizzly": "Grizzly", "cpp": "C++", "rust": "Rust", "rust-checked": "Rust, overflow checked",
          "go": "Go", "blood": "Blood"}
 BESIDE = ("c", "cpp", "rust", "go", "blood")
-ASSETS = {"style.css": SITE / "style.css", "icon.svg": ROOT / "docs" / "brand" / "grizzly-icon.svg",
+ASSETS = {"style.css": SITE / "style.css", "sky.svg": SITE / "sky.svg", "icon.svg": ROOT / "docs" / "brand" / "grizzly-icon.svg",
           "install.sh": ROOT / "install.sh"}
 # Words that the site never says (ADR-0056).
 NEVER = re.compile(r"\bopen[ -]source\b", re.I)
@@ -119,12 +121,13 @@ def below_comment(text: str) -> tuple[int, str]:
     return 1 + top.count("\n"), text[len(top):]
 
 
-def code(text: str, lang: str, numbers: bool = False) -> str:
+def code(text: str, lang: str, numbers: bool = False, before: int = 0) -> str:
     """A block of code, below its first comment. A line that ends with a mark of the
-    pieces is shown marked, without the mark. The numbers are the ones of the file."""
+    pieces is shown marked, without the mark. The numbers are the ones of the file,
+    which has `before` lines more above."""
     first, text = below_comment(text)
     lines = []
-    for n, line in enumerate(text.rstrip("\n").split("\n"), first):
+    for n, line in enumerate(text.rstrip("\n").split("\n"), before + first):
         found = MARK.search(line)
         mark = {"here": " here", "defect": " defect"}[found[1]] if found else ""
         body = colored(line[:found.start()] if found else line.rstrip(), lang) if lang in WORDS else html.escape(line)
@@ -162,13 +165,18 @@ def table(head: list[str], rows: list[list[str]], caption: str) -> str:
             f"<tbody>{body}</tbody></table></div>")
 
 
-def measured(results: list[dict], cell, caption: str) -> str:
+def program_link(name: str, folder: str, version: str) -> str:
+    """The program in each language, as it was in the version measured."""
+    return f'<a href="{REPOSITORY}/tree/{version}/bench/{folder}/{name}"><code>{name}</code></a>'
+
+
+def measured(results: list[dict], cell, caption: str, version: str, folder: str = "programs") -> str:
     """One row for each program and one column for each language, as the report has them."""
     langs = list(dict.fromkeys(r["lang"] for p in results for r in p["rows"] if r["lang"] in NAMES))
     rows = []
     for p in results:
         by = {r["lang"]: r for r in p["rows"]}
-        rows.append([f"<code>{p['name']}</code>"] + [cell(by[lang]) if lang in by else "-" for lang in langs])
+        rows.append([program_link(p["name"], folder, version)] + [cell(by[lang]) if lang in by else "-" for lang in langs])
     return table(["Program"] + [NAMES[lang] for lang in langs], rows, caption)
 
 
@@ -182,19 +190,55 @@ def kilobytes(value: float | None) -> str:
 
 
 def speed_table(report: dict) -> str:
-    return measured(timed(report), lambda r: f"{r['ratio_c']:.2f}", "Time as a ratio to C: lower is faster")
+    return measured(timed(report), lambda r: f"{r['ratio_c']:.2f}", "Time as a ratio to C: lower is faster",
+                    report["version"])
 
 
 def tasks_table(report: dict) -> str:
-    return measured(report["tasks"], lambda r: f"{r['ratio_go']:.2f}", "Programs of tasks, time as a ratio to Go")
+    return measured(report["tasks"], lambda r: f"{r['ratio_go']:.2f}", "Programs of tasks, time as a ratio to Go",
+                    report["version"], "tasks")
 
 
 def memory_table(report: dict) -> str:
-    return measured(timed(report), lambda r: kilobytes(r.get("peak_kb")), "Peak memory, in KB")
+    return measured(timed(report), lambda r: kilobytes(r.get("peak_kb")), "Peak memory, in KB", report["version"])
 
 
 def size_table(report: dict) -> str:
-    return measured(report["programs"], lambda r: kilobytes(r["size_bytes"] / 1024), "Size of the executable, in KB")
+    return measured(report["programs"], lambda r: kilobytes(r["size_bytes"] / 1024), "Size of the executable, in KB",
+                    report["version"])
+
+
+def middle(results: list[dict], lang: str, key: str) -> float | None:
+    """The geometric mean, over the programs, of a measure as a ratio to C. None when a
+    program has no such measure in the language."""
+    logs = []
+    for p in results:
+        by = {r["lang"]: r.get(key) for r in p["rows"]}
+        if not by.get(lang) or not by.get("c"):
+            return None
+        logs.append(math.log(by[lang] / by["c"]))
+    return math.exp(sum(logs) / len(logs)) if logs else None
+
+
+def bars(title: str, results: list[dict], key: str) -> str:
+    """A bar for each language, from zero, in the order of the tables. Grizzly has the
+    color, and each bar has its number beside it."""
+    found = [(lang, middle(results, lang, key)) for lang in NAMES]
+    known = [(lang, value) for lang, value in found if value is not None]
+    longest = max(value for _, value in known)
+    rows = []
+    for lang, value in known:
+        said = f"{value:.2f}" if value < 10 else f"{value:.0f}"
+        own = ' class="own-bar"' if lang == "grizzly" else ""
+        rows.append(f'<tr{own}><th scope="row">{NAMES[lang]}</th><td class="bar"><svg width="100%" height="12" '
+                    f'aria-hidden="true"><rect width="{100 * value / longest:.1f}%" height="12" rx="3"/></svg></td>'
+                    f"<td>{said}</td></tr>")
+    return f'<table class="bars"><caption>{title}</caption><tbody>{"".join(rows)}</tbody></table>'
+
+
+def charts(report: dict) -> str:
+    return "".join((bars("Time", timed(report), "ratio_c"), bars("Peak memory", timed(report), "peak_kb"),
+                    bars("Size of the executable", report["programs"], "size_bytes")))
 
 
 SAFETY_WORDS = {"compile": ("refused", "refused"), "run, line": ("stops", "stops at the line"),
@@ -233,6 +277,8 @@ def values_of(report: dict) -> dict[str, str]:
         "report": f"{REPOSITORY}/blob/main/bench/results/{version}-evaluation.md",
         "date": written_date(datetime.date.fromisoformat(report["date"])),
         "standing": standing(report),
+        "charts": charts(report),
+        "programs": str(len(timed(report))),
         "speed": speed_table(report),
         "tasks": tasks_table(report),
         "memory": memory_table(report),
@@ -278,10 +324,13 @@ def ticks(text: str) -> str:
 
 def version_block(piece: dict, lang: str, outcomes: dict) -> str:
     name = piece["name"]
-    head = f'<h4>{NAMES[lang]}</h4>'
+    head = f"<h4>{NAMES[lang]}</h4>"
     if lang in piece["missing"]:
         return f'<div class="v {lang}">{head}<p class="o">{ticks(piece["missing"][lang])}</p></div>'
-    text = pairs.source(name, lang).read_text(encoding="utf-8")
+    path = pairs.source(name, lang)
+    text = path.read_text(encoding="utf-8")
+    where = f"{REPOSITORY}/blob/{spec.branch()}/{path.relative_to(ROOT).as_posix()}"
+    head = f'<h4>{NAMES[lang]} <a href="{where}">{path.name}</a></h4>'
     note = f'<p class="note">{ticks(piece["notes"][lang])}</p>' if lang in piece["notes"] else ""
     return (f'<div class="v {lang}">{head}{code(text, lang, numbers=True)}'
             f'{what_happened(outcomes[name][lang], lang)}{note}</div>')
@@ -305,6 +354,18 @@ def comparisons(kept: dict) -> dict[str, str]:
                 "</section>")
     versions = ", ".join(f"{NAMES[k]}: {html.escape(re.sub(r' .https?:.*', '', v))}" for k, v in kept["versions"].items() if v)
     return {"index": "".join(index), "pieces": "\n".join(body), "compilers": versions}
+
+
+def excerpt(name: str, start: str, lines: int, kept: dict) -> str:
+    """Some lines of a piece in Grizzly, from the one that begins with `start`, and what
+    happened to the whole."""
+    text = pairs.source(name, "grizzly").read_text(encoding="utf-8").splitlines()
+    first = next((i for i, line in enumerate(text) if line.startswith(start)), None)
+    if first is None:
+        raise SiteError(f"{name} has no line that begins with {start}")
+    found = kept["pieces"][name]["grizzly"]
+    shown = code("\n".join(text[first:first + lines]), "grizzly", numbers="line" in found, before=first)
+    return shown + what_happened(found, "grizzly")
 
 
 # The blog.
@@ -404,15 +465,17 @@ def write_pages(out: Path) -> list[str]:
     kept = json.loads(pairs.OUTCOMES.read_text(encoding="utf-8"))
     program, prints = home_program()
     listed = articles(SITE / "blog")
-    moved = kept["pieces"]["use_after_free"]["grizzly"]
     values = {
         **values_of(report), **comparisons(kept),
-        "repository": REPOSITORY,
+        "repository": REPOSITORY, "branch": spec.branch(),
         "books": " ".join(f'<a href="{{{{root}}}}{lang}/index.html" lang="{lang}">{name}</a>'
                           for lang, name in BOOK.items()),
         "program": code(program, "grizzly"),
         "prints": html.escape(prints),
-        "refusal": html.escape(f"error[{moved['code']}]: {moved['says']}", quote=False),
+        "like_c": excerpt("swap", "void swap", 11, kept),
+        "a_line": excerpt("use_after_free", "void!fs.Error main", 6, kept),
+        "a_cost": excerpt("count_names", "    Map<", 5, kept),
+        "beside_c": excerpt("call_c", "import c", 7, kept),
         "articles": "".join(
             f'<li><time datetime="{a["date"]}">{written_date(a["day"])}</time> '
             f'<a href="{{{{root}}}}blog/{a["name"]}.html">{html.escape(a["title"])}</a>'
@@ -431,6 +494,7 @@ def write_pages(out: Path) -> list[str]:
              f'<article><h1>{html.escape(a["title"])}</h1><p class="when"><time datetime="{a["date"]}">'
              f'{written_date(a["day"])}</time></p>{article_html(a["text"])}</article>', values)
     (out / "blog" / "feed.xml").write_text(feed(listed), encoding="utf-8", newline="\n")
+    (out / "llms.txt").write_text(fill((SITE / "llms.txt").read_text(encoding="utf-8"), values), encoding="utf-8", newline="\n")
     for name, source in ASSETS.items():
         shutil.copyfile(source, out / name)
     return ["index.html", "compare.html", "blog/index.html"] + [f"blog/{a['name']}.html" for a in listed]
@@ -483,7 +547,7 @@ def check_words(out: Path, names: list[str]) -> list[str]:
 
 def check_weight(out: Path) -> list[str]:
     """What the first page needs, all together."""
-    weight = sum((out / name).stat().st_size for name in ("index.html", "style.css", "icon.svg"))
+    weight = sum((out / name).stat().st_size for name in ("index.html", "style.css", "icon.svg", "sky.svg"))
     return [f"the first page weighs {weight} bytes, over {FIRST_PAGE_LIMIT}"] if weight > FIRST_PAGE_LIMIT else []
 
 

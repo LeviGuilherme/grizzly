@@ -5,6 +5,8 @@
 <h2 class="small">Install on Linux and macOS</h2>
 <pre class="install" tabindex="0"><code>curl -fsSL https://grizzly-lang.org/install.sh | sh</code></pre>
 <p class="aside">On Windows, run the <a href="{{repository}}/releases/latest">installer of the latest release</a>. The script is <a href="{{root}}install.sh">here to read</a> first.</p>
+<h2 class="small">With a coding agent</h2>
+<pre class="ask" tabindex="0"><code>Install Grizzly from {{repository}} and read its skill, editors/skill/grizzly/SKILL.md.</code></pre>
 </div>
 <figure>
 {{program}}
@@ -13,27 +15,36 @@
 </figure>
 </section>
 
+<section class="glance">
+<h2>As a ratio to C, and lower is better</h2>
+<div class="three">{{charts}}</div>
+<p class="aside">The geometric mean of the {{programs}} programs of {{version}}, with every check of Grizzly on, each executable as its compiler builds it. <a href="#measured">Each program is below</a>, with the ones where Grizzly is behind.</p>
+</section>
+
 <section class="reasons">
 <div>
 <h2>You already read it</h2>
-<p>Declarations, operators, structs and functions are written as in C. There are no macros and no headers. The book has an appendix for people who come <a href="{{root}}en/appendix-f-coming-from-c.html">from C</a>, and one for people who come <a href="{{root}}en/appendix-g-coming-from-other-languages.html">from C++, C#, Java, Go or JavaScript</a>.</p>
+<p>Declarations, operators, structs and functions are written as in C, with no macros and no headers. The book has an appendix for people who come <a href="{{root}}en/appendix-f-coming-from-c.html">from C</a>, and one for people who come <a href="{{root}}en/appendix-g-coming-from-other-languages.html">from C++, C#, Java, Go or JavaScript</a>.</p>
+{{like_c}}
 </div>
 <div>
 <h2>A mistake has a line</h2>
 <p>A value used after its end does not compile. A number past its limit, or a position past the end of an array, stops the program and names the file and the line. These checks are on in every build.</p>
-<p><samp>{{refusal}}</samp></p>
+{{a_line}}
 </div>
 <div>
 <h2>The costs are written</h2>
-<p>There is no garbage collector. A list says in its type, or in the line that makes it, where its memory comes from. A check that the compiler proves is not needed is left out.</p>
+<p>There is no garbage collector. A collection says where its memory comes from: this map has room for 8 names, inside the variable. A check that the compiler proves is not needed is left out.</p>
+{{a_cost}}
 </div>
 <div>
 <h2>It works beside your C</h2>
-<p><code>import c "sqlite3.h"</code> reads the header, and a project in C moves one module at a time. Programs run on Linux, macOS and Windows, and on the ESP32-S3 and the Arduino Uno with no operating system.</p>
+<p>A header of C is read as it is, and a project in C moves one module at a time. Programs run on Linux, macOS and Windows, and on the ESP32-S3 and the Arduino Uno with no operating system.</p>
+{{beside_c}}
 </div>
 </section>
 
-<section>
+<section id="measured">
 <h2>Measured, and in public</h2>
 <p>At the end of every stage the same programs are written in six languages, built and run the same way, and the report is published as it is. This is the one of {{version}}, of {{date}}. {{standing}}</p>
 {{speed}}
@@ -45,6 +56,12 @@
 </details>
 <h3>And when the program is wrong</h3>
 {{safety}}
+<h3>Run them yourself</h3>
+<p>Each name in the tables of time, memory and size opens the program in every language, as it was measured, and each defect opens <a href="{{root}}compare.html">side by side</a>. With Python 3.12, Clang, and the other languages that you have installed:</p>
+<pre tabindex="0"><code>git clone --branch {{version}} {{repository}}
+cd grizzly
+python3 bench/run.py --only graph --grizzly "$(which grizzly)"
+python3 bench/safety.py --grizzly "$(which grizzly)"</code></pre>
 <p>The <a href="{{report}}">whole report</a> has the machine, the versions, the programs where Grizzly is behind with the cause of each one, and how to run it again.</p>
 </section>
 

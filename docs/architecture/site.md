@@ -14,7 +14,7 @@ Saying what Grizzly is to who never heard of it, with code and numbers that the 
 
 ## Structure
 
-- `site/layout.html`, `home.html`, `compare.html`, `style.css`: what every page has, the two pages and the only style. `{{name}}` is a value that the builder fills in.
+- `site/layout.html`, `home.html`, `compare.html`, `style.css`, `sky.svg`: what every page has, the two pages, the only style and the aurora behind the top of each page. `llms.txt` says to a coding agent where the skill, the book and the installers are. `{{name}}` is a value that the builder fills in.
 - `site/blog/<name>.md`: an article, with its title, date and summary in the first lines. A program in Grizzly comes from a file of the repository: `<!-- code: bench/pairs/status_register/status_register.grz -->`.
 - `site/addresses.txt`: each page that a release has published, and where a page that is gone sends its reader (`old.html -> new.html`).
 - `docs/tools/website.py`: the builder and its checks, tested by `docs/tools/test_website.py`.
@@ -25,11 +25,11 @@ Saying what Grizzly is to who never heard of it, with code and numbers that the 
 
 ## Behavior
 
-`book.py build` writes the book in the four languages and the specification into `docs/site/`, and then calls the builder, which writes the pages beside them. The tables of the first page are the newest evaluation of a release in `bench/results/`, whole; the sentence above them names the programs where Grizzly takes more time than C. The code of the six languages is colored in Python, and the numbers of the lines are the ones of the file, so they agree with the line that a compiler names.
+`book.py build` writes the book in the four languages and the specification into `docs/site/`, and then calls the builder, which writes the pages beside them. The tables of the first page are the newest evaluation of a release in `bench/results/`, whole; the sentence above them names the programs where Grizzly takes more time than C. The bars above them are the geometric mean of the time, of the peak memory and of the size of each language as a ratio to C. The name of a program opens its folder at the tag measured, and the name of a file of a piece opens it in the branch published. The code of the six languages is colored in Python, and the numbers of the lines are the ones of the file, so they agree with the line that a compiler names.
 
 The pages have no script. On the page of comparisons a radio button chooses the language beside Grizzly, and CSS shows it. `install.sh` is copied to the root, so the installer at the domain is the one of the version published.
 
-The build fails when a link or the place inside a page does not exist, when a page asks anything of another server, when it says "open source" ([ADR-0056](../adr/0056-grizzly-is-source-available-and-does-not-call-itself-open-so.md)), when the first page, its style and its icon pass 100 KB, and when a published address is gone. After the release, `website.py --published` adds its pages to the list.
+The build fails when a link or the place inside a page does not exist, when a page asks anything of another server, when it says "open source" ([ADR-0056](../adr/0056-grizzly-is-source-available-and-does-not-call-itself-open-so.md)), when the first page, its style, its icon and its sky pass 100 KB, and when a published address is gone. After the release, `website.py --published` adds its pages to the list.
 
 An outcome of a piece is `prints`, `compile`, `run, line`, `run`, `silent` or `varies`, the last for a program in C or C++ that in up to 40 runs did more than one thing. Rust is also run with its overflow checks on, and the page says both.
 

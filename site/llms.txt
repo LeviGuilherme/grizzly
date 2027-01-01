@@ -1,0 +1,20 @@
+# Grizzly
+
+> Grizzly is a C-like systems programming language, as fast and light as C and as safe and robust as Rust. Files end in .grz, and the command is grizzly.
+
+To write Grizzly, read the skill first. It has the loop of check, fix and test, and a summary of each chapter.
+
+- Skill: {{repository}}/blob/{{branch}}/editors/skill/grizzly/SKILL.md
+- Install on Linux and macOS: curl -fsSL https://grizzly-lang.org/install.sh | sh
+- Install on Windows: {{repository}}/releases/latest
+
+## The language
+
+- Book: https://grizzly-lang.org/en/index.html
+- Specification: https://grizzly-lang.org/spec/index.html
+- The same code in C, C++, Rust, Go, Blood and Grizzly: https://grizzly-lang.org/compare.html
+
+## The project
+
+- Source: {{repository}}
+- Measures of {{version}}: {{report}}
