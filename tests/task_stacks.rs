@@ -96,53 +96,48 @@ fn a_burst_of_tasks_gives_back_what_it_took() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// Whether the program, with that many tasks asleep at once, runs to its end
-/// with no more than `limit` KiB of addresses.
-#[cfg(target_os = "linux")]
-fn runs_within(exe: &Path, tasks: u32, limit: u64) -> bool {
-    let out = Command::new("sh")
-        .arg("-c")
-        .arg(format!(
-            "ulimit -v {limit} && printf '{tasks}\\n\\n' | \"$0\"",
-        ))
-        .arg(exe)
-        .env("MALLOC_ARENA_MAX", "1")
-        .stderr(Stdio::null())
-        .output()
-        .unwrap();
-    out.status.success() && String::from_utf8_lossy(&out.stdout).trim() == tasks.to_string()
-}
-
-/// The least limit of addresses, in KiB, the program runs within, to 4 MiB.
-#[cfg(target_os = "linux")]
-fn least(exe: &Path, tasks: u32) -> u64 {
-    let (mut no, mut yes) = (0u64, 4 << 20);
-    assert!(runs_within(exe, tasks, yes), "{tasks} tasks within 4 GiB");
-    while yes - no > 4 << 10 {
-        let middle = (no + yes) / 2;
-        if runs_within(exe, tasks, middle) {
-            yes = middle;
-        } else {
-            no = middle;
-        }
-    }
-    yes
-}
-
 #[cfg(target_os = "linux")]
 #[test]
 fn a_row_that_is_refused_is_asked_stack_by_stack() {
     let (dir, exe) = build("burst", "refused");
-    // The rows of 4, 8, 16, 32 and 64 stacks hold 124 tasks, and the next
-    // row would be 128 MiB of addresses for the one task left. Asked alone,
-    // its stack is 2 MiB: 125 tasks fit in about 250 MiB over what one task
-    // needs, and not in less than 376 MiB if only whole rows were asked.
-    let one = least(&exe, 1);
-    let many = least(&exe, 125);
+    // The rows of 4, 8, 16, 32 and 64 stacks are 124 stacks. A hundred
+    // tasks, with the few stacks the scheduler has for itself, fit in
+    // them: the most addresses the program has then, with no limit.
+    let mut child = Command::new(&exe)
+        .env("MALLOC_ARENA_MAX", "1")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut stdin = child.stdin.take().unwrap();
+    stdin.write_all(b"100\n").unwrap();
+    stdin.flush().unwrap();
+    let mut line = String::new();
+    BufReader::new(child.stdout.take().unwrap())
+        .read_line(&mut line)
+        .unwrap();
+    assert_eq!(line.trim(), "100");
+    let status = std::fs::read_to_string(format!("/proc/{}/status", child.id())).unwrap();
+    let most = kib(&status, "VmPeak:");
+    stdin.write_all(b"\n").unwrap();
+    drop(stdin);
+    assert!(child.wait().unwrap().success());
+
+    // With 64 MiB more than that, the next row, of 128 MiB, is refused,
+    // and of 136 tasks the ones over 124 stacks have theirs asked one by
+    // one, 2 MiB each.
+    let limit = most + (64 << 10);
+    let out = Command::new("sh")
+        .arg("-c")
+        .arg(format!("ulimit -v {limit} && printf '136\\n\\n' | \"$0\""))
+        .arg(&exe)
+        .env("MALLOC_ARENA_MAX", "1")
+        .output()
+        .unwrap();
     assert!(
-        many - one < 313 << 10,
-        "125 tasks need {} KiB of addresses over one task",
-        many - one
+        out.status.success() && String::from_utf8_lossy(&out.stdout).trim() == "136",
+        "136 tasks within {limit} KiB of addresses: {}",
+        String::from_utf8_lossy(&out.stderr)
     );
     let _ = std::fs::remove_dir_all(&dir);
 }
