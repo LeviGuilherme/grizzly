@@ -729,6 +729,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Chapter 30 says that the packages of the two chips do not have the deep sleep, which turns clocks and peripherals off and takes long to wake: power-down and its modes on the ATmega328P, light sleep and deep sleep on the ESP32-S3. It is a function of the module of each chip, with what wakes it as a parameter. The emulators do not measure it, so it needs a board.
 
+### IMP-128: The editor writes the structure of a statement with Tab
+- **Priority**: medium
+- **Epic**: EPIC-008
+- **Status**: planned
+- **Found**: 2027-01-01, owner's request, 2027-01-01
+- **Plan**: grizzly_the_editor_writes_structures_with_tab
+- **Description**: Asked by the owner on 2027-01-01: after Tab, if, while, for and the other structures of the language come with their basic syntax. The language server offered them as plain words. It gives each one as a completion with its structure, only where it can start: statements in a function, case and default in a switch or a select, and the declarations of a file.
+
 ## Adjustments
 
 ### ADJ-004: Remove the Rust compiler after the translation release
