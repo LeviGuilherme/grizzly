@@ -48,7 +48,7 @@ Each error message has a code. The first two digits tell the family. `grizzly he
 | Code | What points | Chapter |
 | --- | --- | --- |
 | `E0301` | A module that was not found | 14 |
-| `E0302` | A private item from another module | 13 |
+| `E0302` | A private item from another module, or a private type in what is public | 13 |
 | `E0303` | A private field from another module | 14 |
 | `E0304` | A private fields struct created outside the module, without `Zero` | 14 |
 | `E0305` | A module, or a part of it, that does not exist for the target, or that needs tasks in a library for C, or what the package of a chip does not have | 30 and 31 |

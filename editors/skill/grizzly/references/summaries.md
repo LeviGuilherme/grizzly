@@ -143,7 +143,7 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 - A pool declared within a struct exists once per value. The handle of another value is a trap `handle`. `json.Document`, which stores free-form JSON, is such a struct.
 - The handle `Nome.Id` belongs to the pool. It does not accept bills, has no zero value and is not used in any other pool.
 - One handle has the slot and occupancy number. An expired handle is the trap `handle`, and `has` checks first.
-- The conference is a comparison, dispensed with when pool never loses values or when handle comes from the iterator.
+- The check is a comparison, dispensed with when pool never loses values or when handle comes from the iterator.
 - A pool follows the rules of references like a variable, and its values only store references that last the entire program.
 - Linked and looped structures use optional handles in place of pointers.
 - Inside a loop over `ids()`, the values can change, and only adding and removing are refused.
@@ -183,7 +183,7 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 ## Chapter 30: Low level
 
 - The language and standard library serve all hardware. What belongs to a chip stays in the target package, which also adjusts the size of guarantees for small chips.
-- `unsafe` goes before an expression and is your signature for a fact that the compiler cannot check. It allows you to call `unsafe` functions, follow raw pointers, and call C, and it doesn't turn off any conferences.
+- `unsafe` goes before an expression and is your signature for a fact that the compiler cannot check. It allows you to call `unsafe` functions, follow raw pointers, and call C, and it doesn't turn off any checks.
 - `grizzly check --unsafe` lists all `unsafe` of the program and dependencies, and a package must declare that it contains them.
 - `Ptr<T>` is the raw, library pointer. It is never null, and only reading and writing through it requires `unsafe`.
 - `@as` and `@bits` describe bit fields with fixed position. Each field has its own width range, which is why there are no types like `u3`. `@packed`, `@align` and `@at` control the format of a struct, and `T.size` and `T.align` tell it.
@@ -204,7 +204,7 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 - A common function can calculate a constant, if it depends only on its arguments. A trap in this account is a compilation error.
 - An `assert` outside functions is checked at compilation.
 - An `if` with a constant condition keeps only one side, and a `switch` on a constant keeps only one case. The conditions come from `std.target`, `std.build`, the options of the package and, in a template, the type.
-- No compilation mode turns off conferences.
+- No compilation mode turns off checks.
 - A package's options are declared in `grizzly.toml`, have a type, and are read by the `options` module.
 - In a template, `T.fields` and `T.variants` let you go through a type at compilation. They only look, and `pub` is respected. `@named` and `@skip` tell whoever goes through it the outside name of a field and which ones stay.
 - There is no preprocessor or macros.
@@ -214,5 +214,5 @@ The summary at the end of each chapter of *The Grizzly Language* that has one.
 - One command does it all, with one project file and one exact versions file.
 - `check` checks, `build` compiles, `run` runs, `test` tests, `fmt` formats, `doc` documents and `publish` publishes.
 - `--target`, `--release` and `--option` are valid for the first four.
-- No option turns off conferences.
+- No option turns off checks.
 - `grizzly help` explains any subcommands and any error codes.

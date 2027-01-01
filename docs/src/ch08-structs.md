@@ -163,6 +163,8 @@ if (a == b) {
 }
 ```
 
+Um campo que é um array é comparado elemento por elemento. Fora de uma struct, dois arrays ou dois slices não aceitam `==`: compare os elementos num `for`.
+
 ## Structs dentro de structs
 
 Um campo pode ser outra struct. Um despertador tem um horário, um interruptor e um nome:

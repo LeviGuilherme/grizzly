@@ -95,7 +95,7 @@ working memory: 4 of 386048 bytes, and up to 480 for the stack
 
 A program that does not fit in the memory of the chip is an error, and so is a stack of `main` that does not fit in what is left.
 
-Development compilation does not optimize C, so it is fast. With `--release`, C is optimized, and compilation takes longer. The conferences are the same in both.
+Development compilation does not optimize C, so it is fast. With `--release`, C is optimized, and compilation takes longer. The checks are the same in both.
 
 The compiler keeps a summary of each module's public interface. A change within a function recompiles only its module, and the modules are compiled at the same time, one per processor core.
 
@@ -202,7 +202,7 @@ Git dependencies are downloaded with the `git` installed on the machine, into th
 
 ### `grizzly publish`
 
-Run all conferences, compare the public interface with the previous version, and mark the version in the Git repository. With `--dry-run`, it does everything except publish.
+Run all checks, compare the public interface with the previous version, and mark the version in the Git repository. With `--dry-run`, it does everything except publish.
 
 ### `grizzly emit-c`
 
@@ -336,7 +336,7 @@ The latter only applies to libraries, and warns of a change breaking before the 
 - One command does it all, with one project file and one exact versions file.
 - `check` checks, `build` compiles, `run` runs, `test` tests, `fmt` formats, `doc` documents and `publish` publishes.
 - `--target`, `--release` and `--option` are valid for the first four.
-- No option turns off conferences.
+- No option turns off checks.
 - `grizzly help` explains any subcommands and any error codes.
 
 Chapter 35 closes the book, with a map of the path taken and suggestions on where to follow.

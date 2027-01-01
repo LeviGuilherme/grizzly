@@ -1350,7 +1350,7 @@ msgstr "Et si le poste n'existe pas ? Cela dépend du moment où le compilateur 
 
 #: src/ch04-conceitos-comuns.md
 msgid "Se a posição só é conhecida quando o programa roda, a conferência acontece nesse momento:"
-msgstr "Si la position n'est connue qu'au moment de l'exécution du programme, la conférence a lieu à ce moment-là :"
+msgstr "Si la position n'est connue qu'au moment de l'exécution du programme, la vérification a lieu à ce moment-là :"
 
 #: src/ch04-conceitos-comuns.md
 msgid "\"Posição: \""
@@ -3214,7 +3214,7 @@ msgstr "Les règles de propriétaire, de prêt et de référence sont cochées d
 
 #: src/ch06-dono-unico.md
 msgid "Quando uma dessas conferências falha, o resultado é um trap. Um trap chama uma função do programa. Num computador, a função padrão escreve a mensagem e encerra. Num microcontrolador é você quem a define, para reiniciar o equipamento ou levá-lo a um estado seguro. O Capítulo 12 trata disso."
-msgstr "Lorsqu'une de ces conférences échoue, le résultat est un trap. Un trap appelle une fonction de programme. Sur un ordinateur, la fonction standard écrit le message et se termine. Dans un microcontrôleur, vous le définissez pour redémarrer l'équipement ou le mettre dans un état sûr. Le chapitre 12 aborde ce sujet."
+msgstr "Lorsqu'une de ces vérifications échoue, le résultat est un trap. Un trap appelle une fonction de programme. Sur un ordinateur, la fonction standard écrit le message et se termine. Dans un microcontrôleur, vous le définissez pour redémarrer l'équipement ou le mettre dans un état sûr. Le chapitre 12 aborde ce sujet."
 
 #: src/ch06-dono-unico.md
 msgid "O custo existe, é pequeno e está à vista. Em troca, um índice errado para o programa num ponto conhecido, em vez de corromper a memória em silêncio."
@@ -8356,7 +8356,7 @@ msgstr "L'un des handle contient le numéro de la case et son numéro d'occupati
 
 #: src/ch24-pools.md
 msgid "A conferência é uma comparação, dispensada quando o pool nunca perde valores ou quando o handle vem do iterador."
-msgstr "La conférence est une comparaison, inutile lorsque pool ne perd jamais de valeurs ou lorsque handle vient de l'itérateur."
+msgstr "La vérification est une comparaison, inutile lorsque pool ne perd jamais de valeurs ou lorsque handle vient de l'itérateur."
 
 #: src/ch24-pools.md
 msgid "Um pool segue as regras das referências como uma variável, e os seus valores só guardam referências que duram o programa inteiro."
@@ -8648,7 +8648,7 @@ msgstr "Au chapitre 25, vous avez créé des tâches, les avez liées via un can
 
 #: src/ch26-concorrencia.md
 msgid "A ideia central vem de uma frase conhecida de quem programa em Go: não divida memória para se comunicar, comunique-se para dividir memória. Grizzly adota a ideia e acrescenta a conferência na compilação."
-msgstr "L'idée centrale vient d'une phrase connue de ceux qui programment en Go : ne partagez pas la mémoire pour communiquer, communiquez pour partager la mémoire. Grizzly adopte l'idée et ajoute la conférence à la compilation."
+msgstr "L'idée centrale vient d'une phrase connue de ceux qui programment en Go : ne partagez pas la mémoire pour communiquer, communiquez pour partager la mémoire. Grizzly adopte l'idée et ajoute la vérification à la compilation."
 
 #: src/ch26-concorrencia.md
 msgid "O modelo"
@@ -9568,7 +9568,7 @@ msgstr "`Mutex`"
 
 #: src/ch28-desenho.md
 msgid "A tabela está em ordem de preferência. Quanto mais para baixo, mais o programa depende de conferências feitas ao rodar, e mais difícil fica entender quem altera o quê. Um programa com muitos `Mutex` costuma ser um programa em que ninguém decidiu quem é o dono."
-msgstr "Le tableau est par ordre de préférence. Plus on descend, plus le programme dépend des conférences faites lors de son exécution, et plus il devient difficile de comprendre qui change quoi. Un programme avec plusieurs `Mutex` est généralement un programme dans lequel personne n'a décidé à qui il appartient."
+msgstr "Le tableau est par ordre de préférence. Plus on descend, plus le programme dépend des vérifications faites lors de son exécution, et plus il devient difficile de comprendre qui change quoi. Un programme avec plusieurs `Mutex` est généralement un programme dans lequel personne n'a décidé à qui il appartient."
 
 #: src/ch28-desenho.md
 msgid "Faça o tipo dizer a verdade"
@@ -9616,7 +9616,7 @@ msgstr "Dans `counter-server`, le nom d'un compteur est vérifié une fois, dans
 
 #: src/ch28-desenho.md
 msgid "Compare com conferir e seguir adiante com o `str` original. A conferência valeria naquele ponto, e todo código posterior teria que confiar que alguém a fez. O desenho robusto transforma o dado bruto num tipo mais restrito logo na entrada do programa, e trabalha só com o tipo restrito."
-msgstr "Comparez la vérification et l'avancement avec l'original `str`. La conférence serait valide à ce stade, et tout le code ultérieur devrait être sûr que quelqu'un l'a fait. La conception robuste transforme les données brutes en un type plus restreint dès qu'elles entrent dans le programme et ne fonctionne qu'avec le type restreint."
+msgstr "Comparez la vérification et l'avancement avec l'original `str`. La vérification serait valide à ce stade, et tout le code ultérieur devrait être sûr que quelqu'un l'a fait. La conception robuste transforme les données brutes en un type plus restreint dès qu'elles entrent dans le programme et ne fonctionne qu'avec le type restreint."
 
 #: src/ch28-desenho.md
 msgid "Dado bruto"
@@ -10028,7 +10028,7 @@ msgstr "La ligne fonctionne et il n'y a aucune garantie. Le compilateur y accept
 
 #: src/ch29-uart-driver.md
 msgid "Essa é a função do `unsafe` em Grizzly. Ele não desliga conferências. Ele marca os poucos lugares em que uma garantia vem de você, e não do compilador. Quando algo estranho acontecer na memória, são esses os lugares a reler."
-msgstr "C'est la fonction de `unsafe` dans Grizzly. Il ne désactive pas les conférences. Il marque les quelques endroits où une garantie vient de vous plutôt que du compilateur. Quand quelque chose d’étrange se produit dans votre mémoire, ce sont les endroits où il faut relire."
+msgstr "C'est la fonction de `unsafe` dans Grizzly. Il ne désactive pas les vérifications. Il marque les quelques endroits où une garantie vient de vous plutôt que du compilateur. Quand quelque chose d’étrange se produit dans votre mémoire, ce sont les endroits où il faut relire."
 
 #: src/ch29-uart-driver.md
 msgid "Um `Reg<u32>` é um registrador de 32 bits, com dois métodos: `read()` e `write(value)`. Um `ReadReg<u32>` só tem `read()`. Não há outra forma de mexer num registrador, e por isso cada acesso ao hardware aparece no código, com nome."
@@ -10544,7 +10544,7 @@ msgstr "\"grz_checksum\""
 
 #: src/ch30-baixo-nivel.md
 msgid "`unsafe` vai antes de uma expressão e é a sua assinatura para um fato que o compilador não pode conferir. Ele permite chamar funções `unsafe`, seguir ponteiros crus e chamar C, e não desliga nenhuma conferência."
-msgstr "`unsafe` précède une expression et constitue votre signature pour un fait que le compilateur ne peut pas vérifier. Il vous permet d'appeler des fonctions `unsafe`, de suivre des pointeurs bruts et d'appeler C, et il ne désactive aucune conférence."
+msgstr "`unsafe` précède une expression et constitue votre signature pour un fait que le compilateur ne peut pas vérifier. Il vous permet d'appeler des fonctions `unsafe`, de suivre des pointeurs bruts et d'appeler C, et il ne désactive aucune vérification."
 
 #: src/ch30-baixo-nivel.md
 msgid "`grizzly check --unsafe` lista todos os `unsafe` do programa e das dependências, e um pacote precisa declarar que os contém."
@@ -10660,7 +10660,7 @@ msgstr "Ce que le compilateur sait de chaque fonction"
 
 #: src/ch26-concorrencia.md
 msgid "Várias conferências deste capítulo e do Capítulo 24 dependem de o compilador saber o que uma função faz por dentro. Para cada função ele anota quatro coisas, e as leva em conta em toda chamada:"
-msgstr "Plusieurs conférences de ce chapitre et du chapitre 24 dépendent de la connaissance du compilateur de ce que fait une fonction à l'intérieur. Pour chaque fonction, il note quatre choses et en tient compte à chaque appel :"
+msgstr "Plusieurs vérifications de ce chapitre et du chapitre 24 dépendent de la connaissance du compilateur de ce que fait une fonction à l'intérieur. Pour chaque fonction, il note quatre choses et en tient compte à chaque appel :"
 
 #: src/ch26-concorrencia.md
 msgid "O compilador anota"
@@ -11188,7 +11188,7 @@ msgstr "Un trap dans la compilation est une erreur de compilation"
 
 #: src/ch32-compilacao.md
 msgid "As conferências valem para o código que roda na compilação:"
-msgstr "Les conférences s'appliquent au code qui s'exécute lors de la compilation :"
+msgstr "Les vérifications s'appliquent au code qui s'exécute lors de la compilation :"
 
 #: src/ch32-compilacao.md
 msgid "O defeito que derrubaria o programa em uso foi encontrado antes de o programa existir. Quanto mais valores você calcula em constantes, mais defeitos têm esse destino."
@@ -11308,7 +11308,7 @@ msgstr "\"file : {} sur {}\""
 
 #: src/ch32-compilacao.md
 msgid "Uma coisa nenhum modo faz: desligar conferências. Overflow, posições de array, handles e as demais são conferidos em todos os modos. Um programa de Grizzly não tem uma versão rápida e insegura para entregar e uma lenta e segura para testar. O que você testou é o que você entrega."
-msgstr "Une chose qu’aucun des deux modes ne fait : désactiver les conférences. Le débordement, les positions du tableau, handles et autres sont vérifiés dans tous les modes. Un programme Grizzly n'a pas de version rapide et non sécurisée à livrer ni de version lente et sûre à tester. Ce que vous testez est ce que vous livrez."
+msgstr "Une chose qu’aucun des deux modes ne fait : désactiver les vérifications. Le débordement, les positions du tableau, handles et autres sont vérifiés dans tous les modes. Un programme Grizzly n'a pas de version rapide et non sécurisée à livrer ni de version lente et sûre à tester. Ce que vous testez est ce que vous livrez."
 
 #: src/ch32-compilacao.md
 msgid "As opções do pacote"
@@ -11440,7 +11440,7 @@ msgstr "Un `assert` en dehors des fonctions est vérifié à la compilation."
 
 #: src/ch32-compilacao.md
 msgid "Nenhum modo de compilação desliga conferências."
-msgstr "Aucun mode de compilation ne désactive les conférences."
+msgstr "Aucun mode de compilation ne désactive les vérifications."
 
 #: src/ch32-compilacao.md
 msgid "As opções de um pacote são declaradas no `grizzly.toml`, têm tipo, e são lidas pelo módulo `options`."
@@ -11552,7 +11552,7 @@ msgstr "Il n'y a pas de `unsafe` dans l'appel. L'instruction a changé de place 
 
 #: src/ch30-baixo-nivel.md
 msgid "Vale saber o limite. A descrição torna segura a fronteira, e não o interior. Um defeito dentro da biblioteca C continua sendo um defeito de C. As conferências de Grizzly dependem de informações que o código C não tem, sobre donos, tamanhos e tempos de vida, e por isso nenhuma ferramenta transforma sozinha uma biblioteca C em código conferido. O que os testes oferecem é rodar o C com os detectores de erro de memória ligados, como no Capítulo 20."
-msgstr "Cela vaut la peine de connaître la limite. La description rend la bordure, et non l’intérieur, sûre. Un défaut au sein de la bibliothèque C reste un défaut C. Grizzly les conférences dépendent d'informations que le code C ne possède pas, sur les propriétaires, les tailles et les durées de vie, et donc aucun outil ne transforme à lui seul une bibliothèque C en code vérifié. Ce que proposent les tests, c'est d'exécuter C avec les détecteurs d'erreurs de mémoire activés, comme au chapitre 20."
+msgstr "Cela vaut la peine de connaître la limite. La description rend la bordure, et non l’intérieur, sûre. Un défaut au sein de la bibliothèque C reste un défaut C. Grizzly les vérifications dépendent d'informations que le code C ne possède pas, sur les propriétaires, les tailles et les durées de vie, et donc aucun outil ne transforme à lui seul une bibliothèque C en code vérifié. Ce que proposent les tests, c'est d'exécuter C avec les détecteurs d'erreurs de mémoire activés, comme au chapitre 20."
 
 #: src/ch32-compilacao.md
 msgid "Olhando para dentro de um tipo"
@@ -12230,7 +12230,7 @@ msgstr "`grizzly publish`"
 
 #: src/ch34-comando.md
 msgid "Roda todas as conferências, compara a interface pública com a da versão anterior, e marca a versão no repositório Git. Com `--dry-run`, faz tudo menos publicar."
-msgstr "Exécutez toutes les conférences, comparez l'interface publique avec la version précédente et marquez la version dans le référentiel Git. Avec `--dry-run`, il fait tout sauf publier."
+msgstr "Exécutez toutes les vérifications, comparez l'interface publique avec la version précédente et marquez la version dans le référentiel Git. Avec `--dry-run`, il fait tout sauf publier."
 
 #: src/ch34-comando.md
 msgid "`grizzly emit-c`"
@@ -12454,7 +12454,7 @@ msgstr "`--target`, `--release` et `--option` sont valables pour les quatre prem
 
 #: src/ch34-comando.md
 msgid "Nenhuma opção desliga conferências."
-msgstr "Aucune option ne désactive les conférences."
+msgstr "Aucune option ne désactive les vérifications."
 
 #: src/ch34-comando.md
 msgid "`grizzly help` explica qualquer subcomando e qualquer código de erro."
@@ -12614,7 +12614,7 @@ msgstr "**Ce qui peut être vérifié dans la compilation est.** Types, proprié
 
 #: src/ch35-encerramento.md
 msgid "**O que não pode, é conferido ao rodar, sempre.** Um trap para o programa no ponto do defeito, em todos os modos de compilação. Não existe uma versão do programa sem as conferências."
-msgstr "**Ce qui ne peut pas être vérifié lors de l'exécution, toujours.** Un trap pour le programme au point de défaut, dans tous les modes de compilation. Il n'existe pas de version du programme sans les conférences."
+msgstr "**Ce qui ne peut pas être vérifié lors de l'exécution, toujours.** Un trap pour le programme au point de défaut, dans tous les modes de compilation. Il n'existe pas de version du programme sans les vérifications."
 
 #: src/ch35-encerramento.md
 msgid "**O que nem assim pode ser conferido, é marcado.** `unsafe` é uma palavra que se procura, se conta e se revisa."
@@ -13513,10 +13513,6 @@ msgid "`E0302`"
 msgstr "`E0302`"
 
 #: src/ap-c-erros.md
-msgid "Um item privado de outro módulo"
-msgstr "Un élément privé d'un autre module"
-
-#: src/ap-c-erros.md
 msgid "`E0303`"
 msgstr "`E0303`"
 
@@ -14034,7 +14030,7 @@ msgstr "Voir cet appel :"
 
 #: src/ch08-structs.md
 msgid "O despertador é para as 7h30 ou para as 30h07? A função espera a hora e depois o minuto, e a chamada os deu trocados. Os dois são `u8`, e o compilador não tem como perceber. É um defeito antigo, que nenhuma conferência de tipos pega."
-msgstr "Le réveil est-il réglé à 7h30 ou à 30h07 ? La fonction attend l'heure puis la minute, et l'appel leur rend la monnaie. Les deux sont `u8` et le compilateur n'a aucun moyen de le remarquer. C'est un vieux défaut qu'aucune conférence de type ne détecte."
+msgstr "Le réveil est-il réglé à 7h30 ou à 30h07 ? La fonction attend l'heure puis la minute, et l'appel leur rend la monnaie. Les deux sont `u8` et le compilateur n'a aucun moyen de le remarquer. C'est un vieux défaut qu'aucune vérification de type ne détecte."
 
 #: src/ch08-structs.md
 msgid "A forma que dá nome aos campos de uma struct também dá nome aos argumentos de uma chamada:"
@@ -14102,7 +14098,7 @@ msgstr "Lorsque la valeur n'est connue qu'avec le programme en cours d'exécutio
 
 #: src/ch12-erros.md
 msgid "**Quem escreve a função pode contar com ele.** Dentro de `double`, o compilador sabe que `percent` vai até 100. A conta `percent * 2` vai até 200, cabe num `u8`, e a conferência de overflow some. Um contrato costuma tirar mais conferências do que põe."
-msgstr "**Celui qui écrit la fonction peut compter dessus.** Dans `double`, le compilateur sait que `percent` va jusqu'à 100. Le compte `percent * 2` va jusqu'à 200, s'inscrit dans `u8` et le contrôle de débordement disparaît. Un contrat supprime généralement plus de conférences qu’il n’en met."
+msgstr "**Celui qui écrit la fonction peut compter dessus.** Dans `double`, le compilateur sait que `percent` va jusqu'à 100. Le compte `percent * 2` va jusqu'à 200, s'inscrit dans `u8` et le contrôle de débordement disparaît. Un contrat supprime généralement plus de vérifications qu’il n’en met."
 
 #: src/ch12-erros.md
 msgid "A condição pode usar os parâmetros, constantes e funções que poderiam rodar na compilação, as do Capítulo 32. Várias condições são ligadas com `&&`."
@@ -14974,7 +14970,7 @@ msgstr "Sert l'éditeur : erreurs lors de la saisie, de la complétion, du passa
 
 #: src/ch34-comando.md
 msgid "A compilação de desenvolvimento não otimiza o C, e por isso é rápida. Com `--release`, o C é otimizado, e a compilação demora mais. As conferências são as mesmas nas duas."
-msgstr "La compilation de développement n'optimise pas le C, elle est donc rapide. Avec `--release`, C est optimisé et la compilation prend plus de temps. Les conférences sont les mêmes dans les deux cas."
+msgstr "La compilation de développement n'optimise pas le C, elle est donc rapide. Avec `--release`, C est optimisé et la compilation prend plus de temps. Les vérifications sont les mêmes dans les deux cas."
 
 #: src/ch34-comando.md
 msgid "`grizzly add`, `remove`, `update` e `vendor`"
@@ -15446,7 +15442,7 @@ msgstr "Ce qui précède le lien est une préparation et n’est pas mesuré. La
 
 #: src/ch20-testes.md
 msgid "A porcentagem compara com a última medição guardada por `grizzly bench config --save`. As medições são compiladas como em `--release`, com todas as conferências ligadas, que é como o programa é entregue. Como as funções `@test`, as funções `@bench` não entram no programa final."
-msgstr "Le pourcentage se compare à la dernière mesure enregistrée par `grizzly bench config --save`. Les mesures sont compilées comme dans `--release`, avec toutes les conférences activées, c'est ainsi que le programme est livré. Comme les fonctions `@test`, les fonctions `@bench` n'entrent pas dans le programme final."
+msgstr "Le pourcentage se compare à la dernière mesure enregistrée par `grizzly bench config --save`. Les mesures sont compilées comme dans `--release`, avec toutes les vérifications activées, c'est ainsi que le programme est livré. Comme les fonctions `@test`, les fonctions `@bench` n'entrent pas dans le programme final."
 
 #: src/ch20-testes.md
 msgid "No programa final, nada. Funções `@test`, e tudo o que só elas usam, não são compiladas por `grizzly build`. O executável de um pacote com mil testes é idêntico ao do mesmo pacote sem nenhum."
@@ -15562,7 +15558,7 @@ msgstr "Rouille ou C"
 
 #: src/ch35-encerramento.md
 msgid "Elas permitem desligar as conferências num trecho medido"
-msgstr "Ils permettent de déconnecter les conférences sur une période de temps mesurée"
+msgstr "Ils permettent de déconnecter les vérifications sur une période de temps mesurée"
 
 #: src/ch35-encerramento.md
 msgid "Código gerado em grande quantidade durante a compilação"
@@ -15866,7 +15862,7 @@ msgstr "**Depuis Go**, les tâches et les canaux constituent un moyen naturel de
 
 #: src/ch35-encerramento.md
 msgid "**E de nenhuma delas,** as conferências que nunca são desligadas, a pilha de cada tarefa calculada, e a memória sempre com um tamanho que você escolheu."
-msgstr "**Et aucune d'elles**, les conférences qui ne sont jamais déconnectées, la pile de chaque tâche calculée et la mémoire toujours avec une taille que vous avez choisie."
+msgstr "**Et aucune d'elles**, les vérifications qui ne sont jamais déconnectées, la pile de chaque tâche calculée et la mémoire toujours avec une taille que vous avez choisie."
 
 #: src/ch35-encerramento.md
 msgid "Por onde começar"
@@ -16454,7 +16450,7 @@ msgstr "Un slice existe toujours"
 
 #: src/ap-f-vindo-do-c.md
 msgid "A conferência some"
-msgstr "La conférence disparaît"
+msgstr "La vérification disparaît"
 
 #: src/ap-f-vindo-do-c.md
 msgid "O resultado por ponteiro, e `-1` quando não há leituras"
@@ -18072,7 +18068,7 @@ msgstr "revient au premier élément, jusqu'à la réponse finale ou jusqu'à la
 
 #: src/ch27-counter-server.md
 msgid "Um condutor não confia no modelo. O que o modelo escreve é texto vindo de fora, como o que uma pessoa digita, e passa pelas mesmas conferências."
-msgstr "Un conducteur ne fait pas confiance au modèle. Ce que le modèle écrit est un texte venant de l'extérieur, comme ce qu'une personne tape, et passe par les mêmes conférences."
+msgstr "Un conducteur ne fait pas confiance au modèle. Ce que le modèle écrit est un texte venant de l'extérieur, comme ce qu'une personne tape, et passe par les mêmes vérifications."
 
 #: src/ch27-counter-server.md
 msgid "Nesta versão o modelo é simulado. As respostas dele estão gravadas num arquivo, uma por linha, no formato que os modelos costumam usar para pedir uma ferramenta. Assim o laço pode ser escrito, rodado e testado sem rede e sem depender de serviço nenhum. Crie `replies.txt`:"
@@ -21791,10 +21787,6 @@ msgstr "Le compilateur prouve que de nombreuses vérifications n'échoueront jam
 #: src/ch12-erros.md
 msgid "O comando recebe um arquivo ou uma pasta. O programa do Capítulo 11 é um arquivo só, e para ele o comando é `grizzly check --traps config-reader.grz`. Uma pasta precisa ter um `main.grz`: o compilador começa por ele e confere também os módulos que o programa importa. Um arquivo da pasta que nenhum módulo do programa importa não faz parte dele, e fica fora da lista. De dentro da pasta, um ponto basta: `grizzly check --traps .`. No exemplo, `config-reader` é uma pasta, com o mesmo leitor dividido em mais de um arquivo, como o Capítulo 13 vai ensinar:"
 msgstr "La commande reçoit un fichier ou un dossier. Le programme du chapitre 11 est un seul fichier, et pour lui la commande est `grizzly check --traps config-reader.grz`. Un dossier doit contenir un `main.grz` : le compilateur commence par lui et vérifie aussi les modules que le programme importe. Un fichier du dossier qu'aucun module du programme n'importe n'en fait pas partie, et reste hors de la liste. Depuis l'intérieur du dossier, un point suffit : `grizzly check --traps .`. Dans l'exemple, `config-reader` est un dossier, avec le même lecteur divisé en plusieurs fichiers, comme le chapitre 13 l'enseignera :"
-
-#: src/ap-e-gramatica.md
-msgid "As regras do significado estão sendo escritas uma a uma na [especificação da linguagem](../spec/index.html), em inglês, cada uma com o capítulo de onde vem e os testes que a provam. Onde ela e este livro discordarem, vale o livro."
-msgstr "Les règles du sens s'écrivent une à une dans la [spécification du langage](../spec/index.html), en anglais, chacune avec le chapitre dont elle vient et les tests qui la prouvent. Là où elle et ce livre ne sont pas d'accord, c'est le livre qui a raison."
 
 #: src/ch04-conceitos-comuns.md
 msgid "Como o tamanho do `usize` muda, o compilador não o trata como igual a nenhum outro tipo, nem ao `u64` num computador de 64 bits."
@@ -25885,10 +25877,6 @@ msgid "Uma função sem descrição continua disponível, como função `unsafe`
 msgstr "Une fonction sans description reste disponible, comme fonction `unsafe`, et de même une fonction où un pointeur est resté sans description. La description d'une fonction ou d'un paramètre que l'en-tête n'a pas est l'erreur `E0306`, à sa ligne. C'est ce qui avertit quand une nouvelle version de la bibliothèque a changé la fonction."
 
 #: src/ch30-baixo-nivel.md
-msgid "O nome precisa ser um nome válido em C, e um só no programa inteiro."
-msgstr "Le nom doit être un nom valide en C, et unique dans tout le programme."
-
-#: src/ch30-baixo-nivel.md
 msgid "Uma função exportada só usa, nos parâmetros e no resultado, o que o C entende: números, `bool`, `Ptr<T>`, `Ptr<T>?` e structs feitas deles. Slices, opcionais de structs e erros não atravessam a fronteira, e o compilador avisa:"
 msgstr "Une fonction exportée n'utilise, dans ses paramètres et son résultat, que ce que le C comprend : des nombres, `bool`, `Ptr<T>`, `Ptr<T>?` et des structs faites de ceux-là. Les slices, les structs optionnelles et les erreurs ne passent pas la frontière, et le compilateur le signale :"
 
@@ -27295,3 +27283,59 @@ msgstr "Sur une fonction, ou sur une fonction d'interface"
 #: src/ap-d-atributos.md
 msgid "Só compila se nenhum trap for possível nela nem no que ela chama"
 msgstr "Ne compile que si aucun trap n'est possible ni en elle ni dans ce qu'elle appelle"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Um bloco de dentro pode declarar de novo um nome do bloco de fora. Ali o nome é o da variável nova, e volta a ser o da outra quando o bloco acaba. Um parâmetro conta como declarado no bloco da função, que por isso não repete o nome dele."
+msgstr "Un bloc intérieur peut déclarer de nouveau un nom du bloc extérieur. Le nom y désigne la nouvelle variable, et il désigne de nouveau l'autre quand le bloc se termine. Un paramètre compte comme déclaré dans le bloc de la fonction, qui ne répète donc pas son nom."
+
+#: src/ch04-conceitos-comuns.md
+msgid "O menor valor de um tipo com sinal dividido por -1 também é sempre um trap: `i32.min / -1` seria 2147483648, um a mais do que o maior `i32`."
+msgstr "La plus petite valeur d'un type signé divisée par -1 est aussi toujours un trap : `i32.min / -1` serait 2147483648, un de plus que le plus grand `i32`."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Uma quantidade negativa é o mesmo trap, e dentro de `wrap(...)` também dá zero."
+msgstr "Une quantité négative est le même trap, et dans `wrap(...)` elle donne aussi zéro."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Entre um inteiro e um número com vírgula, e entre um `f32` e um `f64`, nenhuma conversão é automática, nem do menor para o maior. A média de três leituras pede as duas conversões:"
+msgstr "Entre un entier et un nombre à virgule, et entre un `f32` et un `f64`, aucune conversion n'est automatique, pas même du plus petit vers le plus grand. La moyenne de trois mesures demande les deux conversions :"
+
+#: src/ch04-conceitos-comuns.md
+msgid "Um literal continua sem tipo próprio: em `average * 2`, o 2 é um `f64`."
+msgstr "Un littéral n'a toujours pas de type propre : dans `average * 2`, le 2 est un `f64`."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Na volta, `i32(x)` descarta a fração. `i32(3.7)` é 3, e `i32(-3.7)` é -3. Se o que sobra não cabe no tipo, é um trap, como nas outras conversões."
+msgstr "Au retour, `i32(x)` supprime la partie fractionnaire. `i32(3.7)` vaut 3, et `i32(-3.7)` vaut -3. Si ce qui reste ne tient pas dans le type, c'est un trap, comme dans les autres conversions."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Uma conta entre números com vírgula nunca é um trap. Um resultado maior que o maior valor do tipo vira infinito. Uma conta sem resultado, como `0.0 / 0.0`, dá um valor que não é um número, e que é diferente de todos os outros e até de si mesmo. Converter um desses dois valores para um inteiro é um trap."
+msgstr "Un calcul entre nombres à virgule n'est jamais un trap. Un résultat plus grand que la plus grande valeur du type devient l'infini. Un calcul sans résultat, comme `0.0 / 0.0`, donne une valeur qui n'est pas un nombre, et qui est différente de toutes les autres et même d'elle-même. Convertir l'une de ces deux valeurs en entier est un trap."
+
+#: src/ch04-conceitos-comuns.md
+msgid "Os limites são calculados uma vez só, antes da primeira volta. Uma faixa que termina onde começa, ou antes, não dá volta nenhuma: `for (i in 5..3)` não escreve nada."
+msgstr "Les limites ne sont calculées qu'une fois, avant le premier tour. Un intervalle qui finit là où il commence, ou avant, ne fait aucun tour : `for (i in 5..3)` n'écrit rien."
+
+#: src/ch06-dono-unico.md
+msgid "Uma posição, como em `primes[i]`, pode ser de qualquer tipo inteiro. As duas pontas de uma faixa são `usize`: com um `i` do tipo `i32`, escreva `primes[usize(i)..4]`."
+msgstr "Une position, comme dans `primes[i]`, peut être de n'importe quel type entier. Les deux bouts d'un intervalle sont des `usize` : avec un `i` de type `i32`, écrivez `primes[usize(i)..4]`."
+
+#: src/ch08-structs.md
+msgid "Um campo que é um array é comparado elemento por elemento. Fora de uma struct, dois arrays ou dois slices não aceitam `==`: compare os elementos num `for`."
+msgstr "Un champ qui est un tableau est comparé élément par élément. Hors d'une struct, deux tableaux ou deux slices n'acceptent pas `==` : comparez les éléments dans un `for`."
+
+#: src/ch14-modulos.md
+msgid "O compilador recusa o tipo escondido com o erro `E0302`. A regra vale para tudo o que é público: os campos `pub` de uma struct, os dados das variantes de um enum, as funções de uma interface e as constantes."
+msgstr "Le compilateur refuse le type caché avec l'erreur `E0302`. La règle vaut pour tout ce qui est public : les champs `pub` d'une struct, les données des variantes d'un enum, les fonctions d'une interface et les constantes."
+
+#: src/ch30-baixo-nivel.md
+msgid "O nome precisa ser um nome válido em C, e um só no programa inteiro. Uma struct que só aparece ali pode ficar privada, porque quem a usa é o C."
+msgstr "Le nom doit être un nom valide en C, et unique dans tout le programme. Une struct qui n'apparaît que là peut rester privée, car c'est le C qui l'utilise."
+
+#: src/ap-c-erros.md
+msgid "Um item privado de outro módulo, ou um tipo privado no que é público"
+msgstr "Un élément privé d'un autre module, ou un type privé dans ce qui est public"
+
+#: src/ap-e-gramatica.md
+msgid "As regras do significado estão escritas uma a uma na [especificação da linguagem](../spec/index.html), em inglês, cada uma com o capítulo de onde vem e os testes que a provam. Onde ela e este livro discordarem, vale o livro."
+msgstr "Les règles du sens sont écrites une à une dans la [spécification du langage](../spec/index.html), en anglais, chacune avec le chapitre dont elle vient et les tests qui la prouvent. Là où elle et ce livre ne sont pas d'accord, c'est le livre qui a raison."
