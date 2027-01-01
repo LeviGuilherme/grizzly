@@ -3189,3 +3189,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2027-01-01, feat/042-specification-of-stages-1-to-6
 - **Description**: const u32[] s = &a[1..3]; compiled, and Chapter 6 gives the & only to a slice that may write. It is E0502 now, as a reference with a mark it does not need already was.
+
+### IMP-129: A function that C calls leaves without writing a mark that did not change
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2027-01-01, evaluation of dev against C, C++, Rust, Go and Blood, 2027-01-01
+- **Plan**: grizzly_a_function_that_c_calls_leaves_without_writing
+- **Closed**: 2027-01-01, plan grizzly_a_function_that_c_calls_leaves_without_writing
+- **Description**: c_callbacks, where C calls a function of the program 100 million times, takes 0.188 s against 0.157 s of C, C++, Rust and Blood (evaluation of dev, 30 runs). In a program with no tasks, GRZ_LEAVE writes the mark of the thread that is inside again even when the call came from the thread that was already inside, and the next entry reads it: each call waits for the write of the one before. Writing only when the mark changes keeps the check of the entry as it is. Measured on a prototype: 152 ms to 89 ms, C at 88 ms.
