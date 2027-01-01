@@ -1,0 +1,30 @@
+// Six tasks that live at once, so their stacks are side by side, and the last
+// one goes past the end of its own.
+import std.io;
+import std.sync: Atomic;
+import std.task;
+import std.time;
+
+u32 deep(u32 n) {
+    if (n == u32.max) {
+        return 0;
+    }
+    return deep((n + 1) % 1_000_000) + n % 7;
+}
+
+void main() {
+    Atomic<u32> sum = {};
+    task.Group group = task.group();
+    for (_ in 0..5) {
+        group.spawn(() => {
+            task.sleep(time.s(5));
+            _ = sum.add(1);
+        });
+    }
+    group.spawn(() => {
+        task.sleep(time.ms(100));
+        _ = sum.add(deep(0));
+    });
+    group.join();
+    io.println("{}", sum.get());
+}

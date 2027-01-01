@@ -3137,3 +3137,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2027-01-01, feat/041-restrictions-and-vectors
 - **Description**: With the module network and its function read, and import c of a header with network_read, unsafe c.network_read(1) called the one of Grizzly with --release, without a message, and did not link without it. Both have the name network_read in the generated C. In a program with C, the ones of Grizzly now have a name for the linker that C cannot write, grz.network_read. No released version has it: import c is new in v0.8.0.
+
+### IMP-126: The addresses of several stacks are asked from the system at once
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2027-01-01, 2026-12-31
+- **Plan**: grizzly_the_addresses_of_several_stacks_are_asked_at_once
+- **Closed**: 2027-01-01, plan grizzly_the_addresses_of_several_stacks_are_asked_at_once
+- **Description**: Part of IMP-100. Each stack of a task of task.group() is asked from the system alone, with one call for its addresses and one to open it; with thousands of tasks starting, the second call waits for the threads that take the first page of their stacks: about 0.2 s of 1.10 s for the 20,000 tasks of task_idle. A prototype that asks for 64 at once took task_idle from 0.74 s to 0.631 s on an AMD EPYC 9V74 (Go 0.542 s), with the same memory and executable. Proposal: rows of stacks that grow from 4 to 64, each stack with its closed part below, one stack alone when a row is refused, and a row with no stack in use returned whole.

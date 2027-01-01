@@ -1,0 +1,22 @@
+// Many tasks asleep at once, then none: the test looks at the addresses and
+// the memory of the program while it waits at the end.
+import std.io;
+import std.sync: Atomic;
+import std.task;
+import std.time;
+
+void main() {
+    u8[64] buffer = {};
+    u32 times = io.ask_u32("");
+    Atomic<u32> awake = {};
+    task.Group group = task.group();
+    for (_ in 0..times) {
+        group.spawn(() => {
+            task.sleep(time.ms(300));
+            _ = awake.add(1);
+        });
+    }
+    group.join();
+    io.println("{}", awake.get());
+    _ = io.read_line(&buffer);
+}
