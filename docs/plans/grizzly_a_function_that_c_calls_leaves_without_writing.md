@@ -65,15 +65,20 @@ On the session's machine (Xeon, best of 9): `dev` 152 ms, the change 89 ms, C 88
 
 ## What the hosted runners measured
 
-Twenty runs of `c_callbacks` on the Bench workflow, with Blood. The loss depends on the processor: the evaluation ran where `c_calls` takes 0.157 s, the time of the EPYC 7763, and there `dev` was 1.20 times C; on an EPYC 9V45 `dev` already ties C.
+Twenty runs of `c_callbacks` on the Bench workflow, with Blood. The evaluation of `dev` ran where `c_calls` takes 0.157 s, the time of the EPYC 7763, and there `dev` was 1.20 times C.
 
-| Run | Processor | C | Grizzly | C++ | Rust | Blood | Go |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| evaluation of `dev` | as the EPYC 7763 | 0.156 s | 0.188 s | 0.157 s | 0.157 s | 0.157 s | 4.578 s |
-| `dev` | EPYC 9V45 | 0.096 s | 0.096 s | 0.096 s | 0.097 s | 0.096 s | 2.933 s |
-| this change | Xeon 6973P-C | 0.074 s | 0.075 s | 0.075 s | 0.074 s | 0.075 s | 3.164 s |
+| Run | Processor | C | Grizzly | Rust | Blood |
+| --- | --- | --- | --- | --- | --- |
+| evaluation of `dev` | as the EPYC 7763 | 0.156 s | 0.188 s | 0.157 s | 0.157 s |
+| this change, two runs | EPYC 7763 | 0.157 s | 0.157 s | 0.157 s | 0.157 s |
+| this change, three runs | EPYC 9V74 | 0.137 s | 0.137 s | 0.137 s | 0.137 s |
+| this change | Xeon 6975P-C | 0.079 s | 0.079 s | 0.079 s | 0.079 s |
 
-With the change the executable is 17 KiB (C 16, C++ 16, Blood 128, Go 2394, Rust 4511) and the peak memory 1416 KiB (C 1716, Blood 1708, Rust 2218, C++ 3490, Go 3856), both as on `dev`. `c_calls`, which does not go through an entry, is unchanged: 0.104 s against 0.118 s of C and 0.115 s of Rust and Blood on a Xeon 8573C.
+C++ ties C in every run and Go takes 2.9 to 4.6 s. The executable is 17 KiB (C 16, C++ 16, Blood 128, Go 2394, Rust 4511) and the peak memory 1416 KiB (C 1716, Blood 1700, Rust 2200, C++ 3500, Go 3856), both as on `dev`. `c_calls`, which does not go through an entry, is unchanged.
+
+## Where it left the plan
+
+The write was not the whole of the loss. With only the write removed the program tied C on a Xeon 6973P-C, an EPYC 9V74 and a Xeon 6975P-C and was 1.36 times C on a Xeon 8573C, because the usual call still took a branch around the entry from outside. `grz_enter` now says which branch is the usual one (`GRZ_USUAL`), so a call from the thread inside goes straight on. A version that moved the entry from outside to a function of its own was measured and dropped: 1.20 times C on the EPYC 9V74 and 1.08 on the Xeon 6975P-C. No run of the final version landed on a Xeon 8573C.
 
 ## Risks
 
