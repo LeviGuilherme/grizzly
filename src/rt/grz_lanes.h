@@ -91,7 +91,7 @@
     static inline bool grz_vsmul_##N(T *r, const T *a, const T *b, size_t n) {         \
         for (size_t i = 0; i < n; i++) {                                               \
             W p = (W)((W)a[i] * (W)b[i]);                                              \
-            r[i] = p > (W)(MAX) ? (T)(MAX) : p < (W)(MIN) ? (T)(MIN) : (T)p;           \
+            r[i] = p > (W)(MAX) ? (T)(MAX) : p <= (W)(MIN) ? (T)(MIN) : (T)p;          \
         }                                                                              \
         return false;                                                                  \
     }

@@ -13,6 +13,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_restrictions_and_vectors
 - **Description**: Found on 2026-12-31 while Chapter 10 of the book was written again as programs that run. The book says that a plain value is accepted where an optional is expected, and it is in an initialization (u8? level = 40;), an assignment, a return, a field and an element of an array. As an argument it is refused: say(40) for void say(u8? level) gives E0205, expected an argument of type u8?, found u8. The function argument() of src/check/calls.rs has its own list of what an argument accepts, and the optional is not in it. No program of the book depends on it, and no case of the suite passes a plain value to an optional parameter. To decide by the owner: the compiler accepts it, as the book says, with a case in pass/ and the sentence of the specification; or the book says that an argument is the exception. Not started.
 
+### BUG-092: A product of two i32 does not link for the Arduino Uno
+- **Severity**: high
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2027-01-01, 2027-01-01, plan 041, the vectors on the Arduino Uno
+- **Plan**: -
+- **Description**: i32 f(i32 a, i32 b) { return a * b; } for the atmega328p, since v0.7.0, ends with undefined symbol: __mulosi4: Clang calls it to know whether the product fits, and its library for the AVR does not have it. The runtime gives it.
+
 ## Features
 
 ### FEAT-044: Build options, forbid and check --traps

@@ -275,6 +275,23 @@ static __attribute__((unused)) _Noreturn GRZ_COLD void grz_trap_over(void) {
 #define GRZ_CARRY 0
 #endif
 
+/* What the C compiler calls to multiply two `int32_t` and know whether the
+ * result fits, which its library for the AVR does not have. One of the high
+ * halves is zero, or it does not fit. */
+#if defined(__AVR__)
+int32_t __mulosi4(int32_t a, int32_t b, int *over);
+__attribute__((weak, visibility("hidden"))) int32_t __mulosi4(int32_t a, int32_t b, int *over) {
+    uint32_t x = a < 0 ? 0 - (uint32_t)a : (uint32_t)a, y = b < 0 ? 0 - (uint32_t)b : (uint32_t)b;
+    uint16_t xh = (uint16_t)(x >> 16), yh = (uint16_t)(y >> 16);
+    uint32_t low = (uint32_t)(uint16_t)x * (uint16_t)y;
+    uint32_t mid = (uint32_t)xh * (uint16_t)y + (uint32_t)(uint16_t)x * yh;
+    uint32_t r = low + (mid << 16);
+    bool minus = (a < 0) != (b < 0);
+    *over = (xh != 0 && yh != 0) || mid > 0xFFFF || r < low || r > (uint32_t)INT32_MAX + minus;
+    return (int32_t)(minus ? 0 - r : r);
+}
+#endif
+
 /* Arithmetic for one integer type: checked (trap `overflow`), wrapping and
  * saturating variants of +, -, * and unary -, plus division, remainder and
  * shifts, which trap the same way in every variant. */
