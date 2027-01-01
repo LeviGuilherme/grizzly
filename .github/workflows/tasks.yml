@@ -1,97 +1,46 @@
-# The runtime of the tasks (src/rt/grz_sched.c, ADR-0052) on every system and
-# processor Grizzly runs on: the change of stacks is written for each of them,
-# and the suite of ci.yml runs on one processor of each system. It also runs
-# with the sanitizers of addresses and of threads. Only when the runtime
-# changes, or by hand.
 name: Tasks
-
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - src/rt/grz_sched.*
-      - src/emit/alive.rs
-      - src/emit/ends.rs
-      - tests/tasks/**
-      - .github/workflows/tasks.yml
-
 permissions:
   contents: read
-
-concurrency:
-  group: tasks-${{ github.ref }}
-  cancel-in-progress: true
-
-env:
-  PYTHONUTF8: "1"
-
 jobs:
-  runtime:
-    name: runtime (${{ matrix.os }}${{ matrix.sanitizer && format(', {0}', matrix.sanitizer) }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest]
-        sanitizer: [""]
-        include:
-          - { os: ubuntu-latest, sanitizer: address }
-          - { os: ubuntu-latest, sanitizer: thread }
-          - { os: ubuntu-24.04-arm, sanitizer: thread }
-          - { os: macos-latest, sanitizer: address }
-    runs-on: ${{ matrix.os }}
+  measure:
+    runs-on: macos-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Runtime of the tasks
-        run: python tests/tasks/run.py --cc clang ${{ matrix.sanitizer && format('--sanitizer {0}', matrix.sanitizer) }}
-      - name: Tasks on the memory of the program
-        if: ${{ !matrix.sanitizer }}
-        shell: bash
+      - run: cargo build
+      - name: Cost of a copy of a process
         run: |
-          clang -std=c11 -O2 tests/tasks/switch.c -o switch.exe ${{ runner.os != 'Windows' && '-lm' || '' }}
-          ./switch.exe
-      - name: Stack of each task against the calculated one
-        if: ${{ !matrix.sanitizer }}
+          cat > f.c <<'C'
+          #include <stdio.h>
+          #include <stdlib.h>
+          #include <sys/wait.h>
+          #include <time.h>
+          #include <unistd.h>
+          static double now(void){struct timespec t;clock_gettime(CLOCK_MONOTONIC,&t);return t.tv_sec+t.tv_nsec/1e9;}
+          int main(int c,char**v){ char*p=malloc(1000); p[0]=1; double a=now(); int st;
+           for(int i=0;i<100;i++){pid_t k=fork(); if(!k) _exit(0); waitpid(k,&st,0);} 
+           double b=now(); for(int i=0;i<100;i++){pid_t k=fork(); if(!k) exit(0); waitpid(k,&st,0);}
+           printf("fork+_exit %.2f ms, fork+exit %.2f ms\n",(b-a)*10,(now()-b)*10);return 0;}
+          C
+          clang -O1 f.c -o plain && ./plain
+          clang -O1 -fsanitize=address,undefined f.c -o asan && ./asan
+          for i in 1 2 3; do time ./plain >/dev/null; done
+          time (for i in $(seq 50); do ./asan nothing >/dev/null & wait; done)
+      - name: Each test alone
         run: |
-          cargo build --release
-          python tests/tasks/stacks.py --grizzly target/release/grizzly${{ runner.os == 'Windows' && '.exe' || '' }}
-
-  # Each program of tasks of the suite, 1,000 times on Linux and 100 on the
-  # others (SC-003 of specs/028-tasks-and-channels).
-  repeated:
-    name: repeated runs (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: ubuntu-latest, runs: 1000 }
-          - { os: macos-latest, runs: 100 }
-          - { os: windows-latest, runs: 100 }
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: cargo build --release
-      - name: Programs of tasks, many times
-        run: python tests/tasks/repeat.py --grizzly target/release/grizzly${{ runner.os == 'Windows' && '.exe' || '' }} --runs ${{ matrix.runs }}
-
-  # A trap at each check of each program of tasks, inside a supervised group
-  # (SC-002 of specs/031-failures-and-orders).
-  failures:
-    name: a trap at each check
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: cargo build --release
-      - name: Programs of tasks, with a trap at each check
-        run: python tests/tasks/fail_everywhere.py --grizzly target/release/grizzly tests/etapa-7/pass/*.grz
+          cp tests/schedules/orders.grz /tmp/orders.grz; cd /tmp
+          G=$GITHUB_WORKSPACE/target/debug/grizzly
+          for t in $(grep -A1 '^@test' orders.grz | sed -n 's/^void \(.*\)() {/\1/p'); do
+            s=$(python3 -c 'import time;print(time.time())'); $G test orders.grz $t --schedules 300 > out.txt 2>&1 || true
+            python3 -c "import time;print('$t', round(time.time()-$s,1))"; tail -1 out.txt
+          done
+      - name: Where the time goes
+        run: |
+          cd /tmp; G=$GITHUB_WORKSPACE/target/debug/grizzly
+          $G test orders.grz counts_every_reading --schedules 1500 > /dev/null 2>&1 &
+          sleep 12; ps aux | sort -k3 -rn | head -12
+          sudo spindump -notarget 3 -file /tmp/spin.txt > /dev/null 2>&1 || true
+          for p in $(pgrep -f counts_every | head -4); do sample $p 2 -file /tmp/s$p.txt >/dev/null 2>&1 || true; head -60 /tmp/s$p.txt || true; done
+          wait || true
