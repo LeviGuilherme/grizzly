@@ -26,4 +26,4 @@
 ## Phase 5: Docs and close (M5)
 - [X] T014 `docs/po/`: `conferência` in the three languages, and `fixes.toml` (rule 7)
 - [X] T015 `tests/schedules.rs` measured on macOS, and the time of each order lowered (rule 8)
-- [ ] T016 Documents, every test, the review of the protocol, and the pull request
+- [X] T016 Documents, every test, the review of the protocol, and the pull request

@@ -1,16 +1,18 @@
 // The number of a variant is asked for, and only where the enum has one; its
 // data come out by a pattern (Chapter 10).
-// expect-error: E0201 @ 20
-// expect-error: E0201 @ 21
 // expect-error: E0201 @ 22
-// expect-error: E0207 @ 26
+// expect-error: E0201 @ 23
+// expect-error: E0201 @ 24
+// expect-error: E0207 @ 28
 enum Mode {
     Off,
     Heat,
 }
+
 enum Baud : u32 {
     Slow = 9600,
 }
+
 enum Event {
     Tick,
     Key(u8 code),

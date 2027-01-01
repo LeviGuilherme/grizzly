@@ -11,7 +11,7 @@
 import std.io;
 
 /* A comment of
-   more than one line. */
+more than one line. */
 const u32 AFTER = BEFORE + 1; // a constant that uses a later one
 const u32 BEFORE = 4 * 3;
 
