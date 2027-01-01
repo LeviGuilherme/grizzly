@@ -58,10 +58,12 @@ The tests that once lived here and a program decides now run in the Candidate wo
   2. Delete the `;` of a line, then type `io.` on a new line inside `main`, and the name of a `str` and `.` on the last line of a `for`.
   3. Hover the name of a function, run **Go to Definition** on it and on `println`, and **Rename Symbol** on a local variable.
   4. Open the quick fixes on the missing `;`, take a screenshot of each step.
-  5. Without touching the editor's settings, remove the indentation of a line and save the file.
+  5. On a new line of `main` type `if`, Tab, a condition, Tab and a statement; then `switch`, Tab, a value of an enum, Tab, `case` and Tab; then a call with an argument on each of two lines.
+  6. Without touching the editor's settings, remove the indentation of a line and save the file.
 - **Expected**:
   - The missing `;` is underlined with `E0002` within a second, without saving; completion after `io.` lists the functions of `std.io`, and after the `str`, `len`.
   - Hover shows the signature, definition jumps to the declaration (for `println`, in a read-only file of the standard library), rename changes every use, and the quick fix inserts the `;` and clears the error.
+  - Each Tab writes the structure with its first part selected and then goes to the next; the `switch` gets a `case` for each variant of the enum; after each Enter the cursor is in the column where the saved file has the line.
   - Saving formats the file with `grizzly fmt`: the indentation is back in the editor and on disk.
 - **Result** (v0.7.0-rc.1): [x] Pass [ ] Fail [ ] Blocked
 - **Notes**: code-server 4.151.0 (the VS Code editor in a browser), run by an ordinary user, with the published `.vsix` and Linux archive: a missing `;` underlined after 320 ms with E0002 at line 9, column 15, without saving; the quick fix that inserts it and clears the error; the lists after `io.` and after a `str` on the last line of a `for`, with `len`; the hover `u32 twice(u32 n)`; the definition at line 3 and `io.grz` of the standard library for `println`, a file with mode 444 that the editor refuses to save (`File is read-only`); the rename of `count` to `total` in its three places; the format on save, in the editor and on disk.

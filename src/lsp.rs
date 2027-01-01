@@ -64,6 +64,8 @@ pub struct Index {
     items: HashMap<usize, (usize, Vec<Item>)>,
     /// What goes at the cursor, when the text had one and a check reached it.
     cursor: Option<Vec<Item>>,
+    /// The `case` of each variant left, when the cursor is at one.
+    cases: Option<Item>,
 }
 
 thread_local! {
@@ -595,8 +597,10 @@ pub fn keep(
     notes: &crate::changes::Notes,
     records: Vec<(Span, Def)>,
 ) {
+    let cursor = crate::cursor::take();
     let mut ix = Index {
-        cursor: crate::cursor::take().and_then(|c| complete::at(sigs, &c)),
+        cases: cursor.as_ref().and_then(|c| complete::cases(sigs, c)),
+        cursor: cursor.and_then(|c| complete::at(sigs, &c)),
         ..Index::default()
     };
     let module_in: HashMap<FileId, usize> = sigs
@@ -926,6 +930,8 @@ struct Server {
     /// The files that have diagnostics in the editor.
     published: BTreeSet<String>,
     dirty: bool,
+    /// Whether the editor writes snippets.
+    snippets: bool,
     out: Box<dyn Write>,
 }
 
@@ -1365,15 +1371,28 @@ impl Server {
                     // language, and its variables before the rest.
                     let order = match i.kind {
                         kind::VARIABLE => "0",
-                        kind::KEYWORD => "2",
+                        // Before the `case` alone.
+                        kind::SNIPPET if i.label == complete::EVERY_CASE => "1",
+                        kind::KEYWORD | kind::SNIPPET => "2",
                         _ => "1",
                     };
-                    Json::obj([
+                    let mut fields = vec![
                         ("sortText", Json::str(format!("{order}{}", i.label))),
                         ("label", Json::str(i.label)),
                         ("kind", Json::int(i.kind as usize)),
                         ("detail", Json::str(i.detail)),
-                    ])
+                    ];
+                    if let Some(s) = i.snippet {
+                        fields.push(("filterText", Json::str(s.word)));
+                        fields.push(("insertText", Json::str(s.text)));
+                        fields.push(("insertTextFormat", Json::int(2)));
+                    }
+                    Json::Obj(
+                        fields
+                            .into_iter()
+                            .map(|(k, v)| (k.to_string(), v))
+                            .collect(),
+                    )
                 })
                 .collect(),
         )
@@ -1401,6 +1420,7 @@ impl Server {
         if text[lo..].starts_with(|c: char| c.is_ascii_digit()) {
             return None;
         }
+        let rest = text[hi..].lines().next().unwrap_or("").to_string();
         let mut text = format!("{}{CURSOR}{}", &text[..lo], &text[hi..]);
         let mut toks = crate::lexer::lex(FileId(0), &text, &mut Diags::default());
         let word = toks
@@ -1447,14 +1467,27 @@ impl Server {
                 }
             }
         }
-        let mut files = self.texts();
-        files.insert(path.clone(), text);
-        crate::span::set_open_files(files);
-        crate::modules::set_also(vec![path.clone()]);
-        let mut now = crate::driver::check_at_cursor(&entry, &graph);
+        let check = |text: String| {
+            let mut files = self.texts();
+            files.insert(path.clone(), text);
+            crate::span::set_open_files(files);
+            crate::modules::set_also(vec![path.clone()]);
+            crate::driver::check_at_cursor(&entry, &graph)
+        };
+        let case = word.filter(|_| self.snippets);
+        let case = case.and_then(|i| complete::as_case(&toks, i, &text, &rest));
+        let cases = case.and_then(|text| check(text).cases);
+        let mut now = check(text);
         // The checks see the allocator of a pool only where it is used.
         let allocator = word.is_some_and(|i| complete::is_allocator(&toks, i));
-        if let Some(list) = now.cursor.take().filter(|_| !allocator) {
+        let structures = |list: &mut Vec<Item>| {
+            if let Some(i) = word.filter(|_| self.snippets) {
+                complete::structures(list, &toks, i, &rest, canonical(&entry) == path);
+                list.extend(cases.clone());
+            }
+        };
+        if let Some(mut list) = now.cursor.take().filter(|_| !allocator) {
+            structures(&mut list);
             return Some(list);
         }
         let i = word?;
@@ -1472,6 +1505,7 @@ impl Server {
                 list.push(old);
             }
         }
+        structures(&mut list);
         Some(list)
     }
 
@@ -1549,6 +1583,41 @@ impl Server {
         }
     }
 
+    /// After Enter: puts the new line, and the bracket that closes it when
+    /// the editor moved it to the next one, where `grizzly fmt` has them.
+    fn on_enter(&self, params: &Json) -> Option<Json> {
+        let uri = params.get("textDocument")?.get("uri")?.as_str()?;
+        let text = &self.open.get(&canonical(&uri_to_path(uri)?))?.text;
+        let line = params.get("position")?.get("line")?.as_usize()?;
+        if params.get("ch")?.as_str() != Some("\n") || line == 0 {
+            return None;
+        }
+        let start = offset(text, line, 0);
+        let style = crate::fmt::line_at(text, start)?;
+        let mut edits = Vec::new();
+        let mut put = |start: usize, rest: &str, want: usize| {
+            let spaces = rest.len() - rest.trim_start_matches([' ', '\t']).len();
+            if rest[..spaces] != " ".repeat(want) {
+                edits.push(Json::obj([
+                    ("range", range(text, start, start + spaces)),
+                    ("newText", Json::str(" ".repeat(want))),
+                ]));
+            }
+        };
+        let closes = |l: &str| l.trim_start().starts_with(['}', ')', ']']);
+        let mut lines = text[start..].split('\n');
+        let new = lines.next()?;
+        // In `f(a,|)` the rest of the arguments goes before the `)`.
+        let here = style.opened && closes(new);
+        put(start, new, if here { style.closing } else { style.inside });
+        if let Some(next) = lines.next() {
+            if style.opened && new.trim().is_empty() && closes(next) {
+                put(start + new.len() + 1, next, style.closing);
+            }
+        }
+        Some(Json::Arr(edits))
+    }
+
     /// Handles one message; `false` when the server ends.
     fn handle(&mut self, msg: &Json) -> bool {
         let method = msg.get("method").and_then(Json::as_str).unwrap_or("");
@@ -1556,6 +1625,15 @@ impl Server {
         let id = msg.get("id").cloned();
         match method {
             "initialize" => {
+                let to = [
+                    "capabilities",
+                    "textDocument",
+                    "completion",
+                    "completionItem",
+                ];
+                let item = to.iter().try_fold(&params, |at, key| at.get(key));
+                let snippets = item.and_then(|c| c.get("snippetSupport"));
+                self.snippets = snippets.and_then(Json::as_bool) == Some(true);
                 let caps = Json::obj([
                     (
                         "textDocumentSync",
@@ -1570,6 +1648,10 @@ impl Server {
                     ("renameProvider", Json::Bool(true)),
                     ("codeActionProvider", Json::Bool(true)),
                     ("documentFormattingProvider", Json::Bool(true)),
+                    (
+                        "documentOnTypeFormattingProvider",
+                        Json::obj([("firstTriggerCharacter", Json::str("\n"))]),
+                    ),
                 ]);
                 let result = Json::obj([
                     ("capabilities", caps),
@@ -1648,6 +1730,9 @@ impl Server {
                     "textDocument/rename" => self.rename(&params),
                     "textDocument/codeAction" => Ok(self.code_action(&params)),
                     "textDocument/formatting" => Ok(self.formatting(&params)),
+                    "textDocument/onTypeFormatting" => {
+                        Ok(self.on_enter(&params).unwrap_or(Json::Arr(vec![])))
+                    }
                     _ => {
                         self.error(&id, -32601, &format!("`{method}` is not handled"));
                         return true;
@@ -1704,6 +1789,7 @@ pub fn run() -> i32 {
         fixes: Vec::new(),
         published: BTreeSet::new(),
         dirty: false,
+        snippets: false,
         out: Box::new(std::io::stdout()),
     };
     loop {

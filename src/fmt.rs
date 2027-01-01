@@ -45,6 +45,53 @@ pub fn format(file: FileId, src: &str) -> Result<String, Diags> {
     Ok(printer.print())
 }
 
+/// What the style says of the line that starts at `at`, by the brackets open
+/// there, in a file that may not parse yet.
+pub struct Line {
+    /// The spaces before what goes inside the brackets.
+    pub inside: usize,
+    /// The spaces before the bracket that closes the last one.
+    pub closing: usize,
+    /// Whether the line before ends with the bracket it opens.
+    pub opened: bool,
+}
+
+/// [`Line`], or `None` inside a comment, whose text is the author's.
+pub fn line_at(src: &str, at: usize) -> Option<Line> {
+    let toks = lex_with_comments(FileId(0), src, &mut Diags::default());
+    let split = toks.partition_point(|t| (t.span.hi as usize) <= at && t.tok != Tok::Eof);
+    let (before, after) = toks.split_at(split);
+    if after.first().is_some_and(|t| (t.span.lo as usize) < at) {
+        return None;
+    }
+    let mut open: Vec<usize> = Vec::new();
+    for (i, t) in before.iter().enumerate() {
+        match t.tok {
+            Tok::LBrace | Tok::LParen | Tok::LBracket => open.push(i),
+            Tok::RBrace | Tok::RParen | Tok::RBracket => {
+                open.pop();
+            }
+            _ => {}
+        }
+    }
+    // As in [`Printer::holds_a_closure`], `spawn(() => {` is one step.
+    let body = |b: &usize| toks[*b].tok == Tok::LBrace && toks[*b - 1].tok == Tok::Arrow;
+    let holds = |(n, group): &(usize, &usize)| {
+        toks[**group].tok == Tok::LParen
+            && open[n + 1..].iter().filter(|b| body(b)).any(|b| {
+                let between = toks[**group].span.hi as usize..toks[*b].span.lo as usize;
+                !src[between].contains('\n')
+            })
+    };
+    let steps = open.len() - open.iter().enumerate().filter(holds).count();
+    let code = before.iter().rposition(|t| t.tok != Tok::Comment);
+    Some(Line {
+        inside: 4 * steps,
+        closing: 4 * steps.saturating_sub(1),
+        opened: code.is_some() && code == open.last().copied(),
+    })
+}
+
 /// What an opening bracket is.
 #[derive(Clone, Copy, PartialEq)]
 enum Open {
