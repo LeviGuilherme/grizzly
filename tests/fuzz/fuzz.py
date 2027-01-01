@@ -560,8 +560,14 @@ def book_programs():
                 with open(path, encoding="utf-8") as f:
                     text = f.read()
                 # Programs that read the input would wait for it.
-                if "read_line" not in text and "stdin" not in text:
-                    files.append(text)
+                if "read_line" in text or "stdin" in text:
+                    continue
+                # One for a chip may count on its single processor, as the
+                # order of two priorities does.
+                target = re.search(r"^// target: (.*)$", text, re.M)
+                if target and "host" not in target.group(1):
+                    continue
+                files.append(text)
     return files
 
 
@@ -598,6 +604,10 @@ def mutate(text, r):
 
 
 # ---------------------------------------------------------------- oracles
+
+# A program may ask for more memory than there is, as one whose text grows by
+# itself at each turn: it gets the error of the allocator, and no report.
+ASAN_OPTIONS = "detect_leaks=1:allocator_may_return_null=1"
 
 
 def run(cmd, limit, env=None, cwd=None):
@@ -644,7 +654,7 @@ def judged(text, grizzly, work, sanitizers=True):
                 ends.append(("hang", "", ""))
                 continue
             return ("c", err[-2000:]), True
-        code, out, err, hang = run([exe], RUN_LIMIT, env={"ASAN_OPTIONS": "detect_leaks=1"})
+        code, out, err, hang = run([exe], RUN_LIMIT, env={"ASAN_OPTIONS": ASAN_OPTIONS})
         if hang:
             ends.append(("hang", "", ""))
             continue
