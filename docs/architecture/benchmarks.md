@@ -43,4 +43,5 @@ Uses the `grizzly` binary (`--grizzly PATH`, or `target/release/grizzly`, built 
 - [ADR-0014](../adr/0014-performance-is-measured-against-c-rust-and-go-outside-the-cr.md): the suite lives outside the crate, measures against C, Rust and Go, runs per milestone locally and per release in CI, and never gates a pull request.
 - [ADR-0022](../adr/0022-every-stage-ends-with-an-evaluation-against-c-rust-c-and-go.md): every stage ends with an evaluation against C, Rust, C++ and Go before its release candidate, and its weak points go to the owner.
 - [ADR-0051](../adr/0051-blood-joins-the-performance-suite-and-the-safety-set-at-a-pi.md): Blood is a row of the suite and a column of the safety set, at a pinned version, measured on a hosted runner; a program it cannot express says why.
+- [ADR-0081](../adr/0081-a-vector-is-an-array-with-one-check-and-gives-the-same-digits.md): `vector_dot`, `vector_sum` and `quant_dot` measure the vectors, with the overflow of every sum checked in Grizzly.
 - [ADR-0064](../adr/0064-a-lock-goes-to-who-asks-first-and-to-who-has-waited-a-millis.md): a program of tasks is compared with Go.

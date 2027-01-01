@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 41a4ebcaffd7f192c19d26ff737e3282e58f31c6ea8fb62ba97d7507b4b083d4
-content-sha256: ebcd988abed474bfa0bf594876368d480f4551ccfd0575b15bd1c3bde7846bdd
+sources-sha256: 9e1567b5ab033f57b77b0570f2347be84f75358cb490b73d74f7032a94d816a9
+content-sha256: 278c352f211f6db00405a6b2cb6fc8305dc9c845445d89b7222e1bf5bd884aed
 -->
 # grizzly Constitution
 
@@ -249,6 +249,8 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0077: A package becomes a library for C that one thread uses at a time (`docs/adr/0077-a-package-becomes-a-library-for-c-that-one-thread-uses-at-a-t.md`)
 - ADR-0078: A package describes a chip, and the library asks it for a few functions (`docs/adr/0078-a-package-describes-a-chip-and-the-library-asks-it-for-a-few.md`)
 - ADR-0079: A mention of a chapter becomes a link when the book is built (`docs/adr/0079-a-mention-of-a-chapter-becomes-a-link-when-the-book-is-built.md`)
+- ADR-0080: A restriction is held by the place that still has a check in the C (`docs/adr/0080-a-restriction-is-held-by-the-place-that-still-has-a-check-in.md`)
+- ADR-0081: A vector is an array with one check, and gives the same digits in every processor (`docs/adr/0081-a-vector-is-an-array-with-one-check-and-gives-the-same-digits.md`)
 
 ## Governance
 
@@ -256,4 +258,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.47.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-31
+**Version**: 1.48.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2027-01-01
