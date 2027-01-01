@@ -1,5 +1,17 @@
 # Coleções e alocadores
 
+> **Onde estamos** · [Parte III: Programas maiores](parte-3.md) · Capítulo 16 de 35 · conceito
+>
+> **Explica a prática.** No [Capítulo 15](ch15-registry.md) você guardou o registro de ferramentas numa `List`, e o nome de cada uma num `Text`.
+>
+> **Você precisa de:** as referências do [Capítulo 6](ch06-dono-unico.md) e os erros do [Capítulo 12](ch12-erros.md).
+>
+> **Neste capítulo.** As coleções `List`, `Text` e `Map`, a capacidade fixa, os alocadores e a arena, e como escolher entre eles.
+>
+> **Depois.** O [Capítulo 17](ch17-generic-queue.md) escreve uma coleção nova, a fila do protocolo, e o [Capítulo 24](ch24-pools.md) apresenta os pools, para valores que apontam uns para os outros.
+>
+> **Termos.** O *protocolo* é a biblioteca `wire`, com o código que o aparelho e o condutor têm em comum. O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O *condutor* é o programa `ranger`, que manda comandos ao aparelho a pedido de um *modelo de linguagem*, um programa que lê um texto e escreve a continuação dele. A *placa* é a placa de desenvolvimento em que o aparelho vai rodar. Um *microcontrolador* é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Um *pool* é um conjunto de valores do mesmo tipo em que cada um tem um lugar que não muda. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte III](parte-3.md).
+
 No Capítulo 15 você guardou o registro de ferramentas numa `List` e o nome de cada uma num `Text`, e os dois foram declarados como um array. Este capítulo apresenta as coleções da biblioteca padrão, mostra o que há dentro delas, e explica de onde vem a memória quando a capacidade fixa não serve.
 
 Uma **coleção** é um tipo que guarda uma quantidade variável de valores. As três mais usadas são:

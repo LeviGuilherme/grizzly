@@ -38,8 +38,6 @@ O livro usa sempre estas três palavras: **aparelho**, **protocolo** e **conduto
 
 O aparelho não é a placa. A placa é o hardware: o chip, os pinos e o cabo. O aparelho é o programa que roda nela e a faz obedecer a comandos. Por isso ele é escrito e testado no computador muito antes de a placa aparecer.
 
-Alguns capítulos ainda chamam o aparelho de **instrumento**, o nome que a eletrônica dá a um aparelho de medida. As duas palavras falam da mesma peça, o `probe`.
-
 O projeto passa pelos três tipos de programa para os quais Grizzly foi feito. O aparelho é um programa num chip pequeno, sem sistema operacional. O condutor é um programa de computador que fala com a rede, roda outros programas e não pode confiar no que recebe. O protocolo é uma biblioteca, escrita para ser usada por programas que você nunca vai ver. É a mesma linguagem nos três.
 
 ## O caminho, prática a prática {#caminho}
