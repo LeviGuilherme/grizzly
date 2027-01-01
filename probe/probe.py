@@ -1,7 +1,7 @@
 import collections, os, socket, subprocess, sys, threading, time
 here = os.path.dirname(os.path.abspath(__file__)); end = time.time() + 420
 CMD = {"lm3s6965": ["qemu-system-arm", "-M", "lm3s6965evb", "-semihosting-config", "enable=on,target=native"],
-       "virt": ["qemu-system-riscv64", "-M", "virt", "-m", "128M", "-bios", "none"]}
+       "virt": ["qemu-system-riscv64", "-M", "virt", "-m", "128M", "-bios", "none", "-semihosting-config", "enable=on,target=native"]}
 count = collections.Counter(); lock = threading.Lock(); shown = collections.Counter()
 def ask(port):
     out = b""
