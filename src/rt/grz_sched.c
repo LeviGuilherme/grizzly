@@ -805,32 +805,133 @@ static void grz_unmake(grz_context_t *c, unsigned char *stack) {
     DeleteFiber(stack);
 }
 #else
+typedef void *grz_row_slot_t;
 static unsigned char *grz_stacks;
 static int grz_stacks_kept;
 static grz_lock_t grz_stacks_lock;
+#define GRZ_ONE (GRZ_GUARD + GRZ_STACK)
+/* The sanitizers see each stack as a mapping of its own. */
+#if !defined(GRZ_ASAN) && !defined(GRZ_TSAN)
+#define GRZ_ROWS 1
+#endif
+#if defined(GRZ_ROWS)
+/* A row of stacks whose addresses were asked from the system at once: asked
+ * one by one, the call that opens each stack waits, inside the system, for
+ * the threads that take the first page of theirs (IMP-126). `idle` has a bit
+ * for each stack that is opened and has no page; `out` counts the others.
+ * The first rows, up to `GRZ_KEPT` stacks, are the ones whose stacks are
+ * kept with their pages for the next tasks: kept from any row, a few stacks
+ * would hold the addresses of every row after a burst of tasks. */
+typedef struct grz_row {
+    unsigned char *base;
+    uint64_t idle;
+    int n, out;
+    bool keeps;
+    struct grz_row *next, *prev;
+} grz_row_t;
+#define GRZ_ROW_FIRST 4
+#define GRZ_ROW_MOST 64
+static grz_row_t *grz_rows_idle; /* the rows with an idle stack */
+static grz_lock_t grz_rows_lock; /* held by who asks the system for a row */
+static int grz_rows_kept; /* the stacks of the rows that keep theirs */
+static int grz_row_size = GRZ_ROW_FIRST;
+static void grz_row_list(grz_row_t *r) {
+    r->prev = NULL;
+    r->next = grz_rows_idle;
+    if (r->next) r->next->prev = r;
+    grz_rows_idle = r;
+}
+static void grz_row_unlist(grz_row_t *r) {
+    if (r->prev) r->prev->next = r->next;
+    else grz_rows_idle = r->next;
+    if (r->next) r->next->prev = r->prev;
+}
+static uint64_t grz_row_all(int n) { return n == 64 ? ~UINT64_C(0) : (UINT64_C(1) << n) - 1; }
+/* A new row, every stack of it opened before one is used, each with what is
+ * never given below it. A system that refuses it is asked for one stack. */
+static grz_row_t *grz_row_new(int n, int flags) {
+    grz_row_t *r = malloc(sizeof *r);
+    if (!r) return NULL;
+    r->base = mmap(NULL, (size_t)n * GRZ_ONE, PROT_NONE, flags, -1, 0);
+    if (r->base == MAP_FAILED) {
+        free(r);
+        return NULL;
+    }
+    for (int k = 0; k < n; k++) {
+        if (mprotect(r->base + (size_t)k * GRZ_ONE + GRZ_GUARD, GRZ_STACK, PROT_READ | PROT_WRITE) != 0) {
+            munmap(r->base, (size_t)n * GRZ_ONE);
+            free(r);
+            return NULL;
+        }
+    }
+    r->n = n;
+    r->out = 0;
+    r->idle = grz_row_all(n);
+    return r;
+}
+#endif
+/* Where a stack keeps its row, above everything a task writes; a stack asked
+ * alone has none. */
+static grz_row_slot_t *grz_row_of(unsigned char *s) { return (grz_row_slot_t *)(s + GRZ_STACK - 2 * sizeof(void *)); }
 /* The memory of a stack is given by the system page by page, as it is
  * touched. What is below it is never given: touching it is trap `stack`. A
  * function with a large array steps over a page, so it is as large as a
  * whole stack. */
 static unsigned char *grz_stack_new(void) {
+    int flags = MAP_PRIVATE | MAP_ANONYMOUS;
+#if defined(MAP_NORESERVE)
+    flags |= MAP_NORESERVE;
+#endif
     grz_lock(&grz_stacks_lock);
     unsigned char *s = grz_stacks;
     if (s) {
         memcpy(&grz_stacks, s + GRZ_STACK - sizeof(void *), sizeof(void *));
         grz_stacks_kept--;
     }
+#if defined(GRZ_ROWS)
+    if (!s && !grz_rows_idle) {
+        /* One thread asks for a row at a time: the others would each ask for
+         * one of their own, and find this one when they come back. */
+        grz_unlock(&grz_stacks_lock);
+        grz_lock(&grz_rows_lock);
+        grz_lock(&grz_stacks_lock);
+        grz_row_t *made = NULL;
+        int n = grz_row_size;
+        if (!grz_rows_idle) {
+            grz_unlock(&grz_stacks_lock);
+            made = grz_row_new(n, flags);
+            grz_lock(&grz_stacks_lock);
+        }
+        if (made) {
+            made->keeps = grz_rows_kept + n <= GRZ_KEPT;
+            if (made->keeps) grz_rows_kept += n;
+            grz_row_list(made);
+            if (n < GRZ_ROW_MOST) grz_row_size = n * 2;
+        }
+        grz_unlock(&grz_rows_lock);
+    }
+    if (!s && grz_rows_idle) {
+        grz_row_t *r = grz_rows_idle;
+        int k = 0;
+        while (!(r->idle >> k & 1)) k++;
+        r->idle &= ~(UINT64_C(1) << k);
+        r->out++;
+        if (!r->idle) grz_row_unlist(r);
+        s = r->base + (size_t)k * GRZ_ONE + GRZ_GUARD;
+        grz_unlock(&grz_stacks_lock);
+        *grz_row_of(s) = r;
+        return s;
+    }
+#endif
     grz_unlock(&grz_stacks_lock);
     if (s) return s;
-    int flags = MAP_PRIVATE | MAP_ANONYMOUS;
-#if defined(MAP_NORESERVE)
-    flags |= MAP_NORESERVE;
-#endif
-    s = mmap(NULL, GRZ_GUARD + GRZ_STACK, PROT_NONE, flags, -1, 0);
+    s = mmap(NULL, GRZ_ONE, PROT_NONE, flags, -1, 0);
     if (s == MAP_FAILED) return NULL;
     if (mprotect(s + GRZ_GUARD, GRZ_STACK, PROT_READ | PROT_WRITE) != 0) {
-        munmap(s, GRZ_GUARD + GRZ_STACK);
+        munmap(s, GRZ_ONE);
         return NULL;
     }
+    *grz_row_of(s + GRZ_GUARD) = NULL;
     return s + GRZ_GUARD;
 }
 static void grz_stack_free(unsigned char *s) {
@@ -838,15 +939,50 @@ static void grz_stack_free(unsigned char *s) {
     /* What the functions left marked in the stack is not for the next task. */
     __asan_unpoison_memory_region(s, GRZ_STACK);
 #endif
+#if defined(GRZ_ROWS)
+    grz_row_t *r = (grz_row_t *)*grz_row_of(s);
+#endif
     grz_lock(&grz_stacks_lock);
+#if defined(GRZ_ROWS)
+    bool keep = r ? r->keeps : grz_stacks_kept < GRZ_KEPT;
+#else
     bool keep = grz_stacks_kept < GRZ_KEPT;
+#endif
     if (keep) {
         memcpy(s + GRZ_STACK - sizeof(void *), &grz_stacks, sizeof(void *));
         grz_stacks = s;
         grz_stacks_kept++;
     }
     grz_unlock(&grz_stacks_lock);
-    if (!keep) munmap(s - GRZ_GUARD, GRZ_GUARD + GRZ_STACK);
+    if (keep) return;
+#if defined(GRZ_ROWS)
+    if (r) {
+        /* Its pages go back now and its addresses stay for the next task,
+         * marked in the row: nothing is written in the stack again. A row
+         * with no stack in use goes back whole when another has an idle
+         * stack, so one that is needed again and again is not asked each
+         * time. */
+#if defined(__APPLE__)
+        madvise(s, GRZ_STACK, MADV_FREE);
+#else
+        madvise(s, GRZ_STACK, MADV_DONTNEED);
+#endif
+        size_t k = (size_t)(s - GRZ_GUARD - r->base) / GRZ_ONE;
+        grz_lock(&grz_stacks_lock);
+        if (!r->idle) grz_row_list(r);
+        r->idle |= UINT64_C(1) << k;
+        r->out--;
+        bool whole = r->out == 0 && (r->next || r->prev);
+        if (whole) grz_row_unlist(r);
+        grz_unlock(&grz_stacks_lock);
+        if (whole) {
+            munmap(r->base, (size_t)r->n * GRZ_ONE);
+            free(r);
+        }
+        return;
+    }
+#endif
+    munmap(s - GRZ_GUARD, GRZ_ONE);
 }
 static bool grz_make(grz_context_t *c, unsigned char **stack) {
     unsigned char *s = grz_stack_new();

@@ -745,6 +745,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Chapter 30 says that the packages of the two chips do not have the deep sleep, which turns clocks and peripherals off and takes long to wake: power-down and its modes on the ATmega328P, light sleep and deep sleep on the ESP32-S3. It is a function of the module of each chip, with what wakes it as a parameter. The emulators do not measure it, so it needs a board.
 
+### IMP-126: The addresses of several stacks are asked from the system at once
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: planned
+- **Found**: 2027-01-01, 2026-12-31
+- **Plan**: grizzly_the_addresses_of_several_stacks_are_asked_at_once
+- **Description**: Part of IMP-100. Each stack of a task of task.group() is asked from the system alone, with one call for its addresses and one to open it; with thousands of tasks starting, the second call waits for the threads that take the first page of their stacks: about 0.2 s of 1.10 s for the 20,000 tasks of task_idle. A prototype that asks for 64 at once took task_idle from 0.74 s to 0.631 s on an AMD EPYC 9V74 (Go 0.542 s), with the same memory and executable. Proposal: rows of stacks that grow from 4 to 64, each stack with its closed part below, one stack alone when a row is refused, and a row with no stack in use returned whole.
+
 ## Adjustments
 
 ### ADJ-004: Remove the Rust compiler after the translation release
