@@ -1,5 +1,17 @@
 # Entendendo o dono único
 
+> **Onde estamos** · [Parte II: Memória e tipos](parte-2.md) · Capítulo 6 de 35 · conceito
+>
+> **Explica a prática.** No [Capítulo 5](ch05-palavras.md) o compilador recusou um programa em que a variável `last` apontava para um texto que ia ser reescrito.
+>
+> **Você precisa de:** as variáveis, os arrays e as funções do [Capítulo 4](ch04-conceitos-comuns.md).
+>
+> **Neste capítulo.** O dono único, a cópia e o move, os empréstimos com `ref` e `const ref`, os slices e as referências. É o capítulo mais importante do livro, e tudo o que vem depois se apoia nele.
+>
+> **Depois.** O [Capítulo 7](ch07-ring-buffer.md) usa `ref` e `const ref` para trabalhar com uma struct, e o [Capítulo 25](ch25-sensor-pipeline.md) mostra as mesmas regras entre tarefas.
+>
+> **Termos.** Um *microcontrolador* é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Uma *fila circular* guarda um número fixo de valores e os devolve na ordem em que chegaram. Um *generic* é um tipo ou uma função escritos uma vez para muitos tipos. Um *ponteiro* é um valor que guarda um endereço de memória. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte II](parte-2.md).
+
 No Capítulo 5 o compilador recusou um programa que parecia correto. A variável `last` apontava para dentro do `buffer`, o `buffer` ia ser reescrito, e o compilador percebeu antes de você. Este capítulo explica como ele sabe.
 
 A resposta é a ideia mais importante de Grizzly, e a que mais o separa do C. Ela cabe em três regras:

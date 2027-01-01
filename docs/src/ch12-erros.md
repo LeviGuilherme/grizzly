@@ -1,5 +1,17 @@
 # Tratando erros
 
+> **Onde estamos** · [Parte II: Memória e tipos](parte-2.md) · Capítulo 12 de 35 · conceito
+>
+> **Explica a prática.** No [Capítulo 11](ch11-config-reader.md) um número digitado errado virou um erro devolvido, e uma conta que não coube virou um trap.
+>
+> **Você precisa de:** os enums, o `switch` e os opcionais do [Capítulo 10](ch10-enums.md).
+>
+> **Neste capítulo.** Quando devolver um erro e quando parar num trap, o `try`, o `defer`, os contratos e a lista dos lugares em que um programa ainda pode parar.
+>
+> **Depois.** O [Capítulo 13](ch13-modulos-pratica.md) volta ao aparelho e o divide em módulos. O [Capítulo 26](ch26-concorrencia.md) mostra o que acontece com um trap numa tarefa.
+>
+> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. Um *microcontrolador* é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Um *pool* é um conjunto de valores do mesmo tipo em que cada um tem um lugar que não muda, e um *handle* é o que o pool entrega para chegar a um deles. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte II](parte-2.md).
+
 No Capítulo 11 o `config-reader` encontrou duas falhas de natureza diferente. Um número digitado errado virou um erro devolvido, e o programa seguiu. Uma conta que estourou virou um trap, e o programa parou. Este capítulo explica as duas ferramentas, quando usar cada uma, e por que Grizzly não tem exceções.
 
 ## Dois tipos de falha

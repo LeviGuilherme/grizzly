@@ -1,5 +1,15 @@
 # A sequência de granizo
 
+> **Onde estamos** · [Parte I: O começo](parte-1.md) · Capítulo 3 de 35 · prática
+>
+> **O projeto até aqui.** O projeto do livro ainda não começou. Você já sabe escrever, compilar e rodar um programa ([Capítulo 1](ch01-hello-world.md)).
+>
+> **Neste capítulo.** Você escreve o `hailstone`, que recebe um número e calcula uma sequência. Nele aparece o primeiro trap. É um programa solto, e fica para trás quando o capítulo termina.
+>
+> **Depois.** O [Capítulo 4](ch04-conceitos-comuns.md) explica as variáveis, os tipos, as contas e os laços que aparecem aqui. O projeto começa no [Capítulo 5](ch05-palavras.md).
+>
+> **Termos.** Um *trap* é a parada do programa no ponto em que ele detectou um defeito. Um *bit* vale 0 ou 1, e é a unidade em que se mede o tamanho de um número. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte I](parte-1.md).
+
 Nesta prática o programa começa a fazer contas. Você vai escrever o `hailstone`, que recebe um número e aplica a ele uma regra muito simples, repetidas vezes:
 
 - se o número é par, divide por 2;

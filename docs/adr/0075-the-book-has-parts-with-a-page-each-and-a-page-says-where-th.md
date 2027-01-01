@@ -8,7 +8,7 @@ subsystems: [book]
 supersedes: []
 superseded_by: []
 amends: []
-amended_by: []
+amended_by: [79]
 ---
 
 # ADR-0075: The book has parts with a page each, and a page says where the reader is

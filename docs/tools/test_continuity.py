@@ -30,7 +30,7 @@ PRACTICE = """# Um comando
 >
 > **Neste capítulo.** O aparelho passa a entender comandos.
 >
-> **Depois.** O [Capítulo 2](ch02-enums.md) explica o `enum`.
+> **Depois.** O [Capítulo 2](ch02-enums.md) explica o `enum`, e o [Capítulo 3](ch03-servidor.md) leva os comandos a um servidor.
 >
 > **Termos.** O *aparelho* é o programa `probe`.
 
@@ -95,10 +95,19 @@ trap: overflow at level.grz:5
 ```
 """
 
-# Not revised: nothing in it is a problem.
+# Not revised: it has its box, and its links, its programs and a retired word
+# the sheet says is waiting are no problem.
 OLDER = """# O servidor
 
-O instrumento do Capítulo 1 ganha um servidor, com um registrador e uma janela.
+> **Onde estamos** · [Parte I: O começo](parte-1.md) · Capítulo 3 de 3 · prática
+>
+> **O projeto até aqui.** O [Capítulo 1](ch01-comando.md) lê comandos.
+>
+> **Neste capítulo.** Um servidor. Ele é um estudo.
+>
+> **Depois.** O livro termina.
+
+O instrumento do Capítulo 1 ganha um servidor, com um registrador.
 
 ```c,grizzly
 void main() {
@@ -172,7 +181,7 @@ ordinary = ["comando"]
 
 [retired]
 janela = { now = "slice" }
-instrumento = { now = "aparelho", shown_in = ["glossario.md"] }
+instrumento = { now = "aparelho", shown_in = ["glossario.md"], waiting = ["ch03-servidor.md"] }
 
 [chapters.1]
 kind = "practice"
@@ -265,7 +274,7 @@ class GoodBook(Small):
         self.assertEqual(continuity.not_revised(book), [3])
         code, out = self.run_command("check")
         self.assertEqual(code, 0)
-        self.assertIn("2 of 3 chapters are revised; not revised yet, and not checked: 3", out)
+        self.assertIn("2 of 3 chapters are revised; not revised yet, and its links and programs not checked: 3", out)
 
     def test_the_command_fails_when_there_is_a_problem(self):
         self.swap("ch01-comando.md", "> **Depois.**", "> **Mais tarde.**")
@@ -388,6 +397,10 @@ class TheSheet(Small):
         self.swap_sheet('shown_in = ["glossario.md"]', 'shown_in = ["notas.md"]')
         self.assertProblem("[retired] instrumento: notas.md is not a page of the book", "docs/continuity.toml:6:")
 
+    def test_a_retired_word_waiting_in_a_page_that_is_missing(self):
+        self.swap_sheet('waiting = ["ch03-servidor.md"]', 'waiting = ["ch03-servidor.md", "ch09-fim.md"]')
+        self.assertProblem("[retired] instrumento: ch09-fim.md is not a page of the book", "docs/continuity.toml:6:")
+
     def test_a_key_that_is_not_of_a_retired_word(self):
         self.swap_sheet('janela = { now = "slice" }', 'janela = { now = "slice", since = 3 }')
         self.assertProblem("[retired] janela: since is not a key of a word the book retired", "docs/continuity.toml:5:")
@@ -407,7 +420,7 @@ class TheSheet(Small):
                            "docs/continuity.toml:")
 
 
-RETIRED = '[retired]\njanela = { now = "slice" }\ninstrumento = { now = "aparelho", shown_in = ["glossario.md"] }\n'
+RETIRED = '[retired]\njanela = { now = "slice" }\ninstrumento = { now = "aparelho", shown_in = ["glossario.md"], waiting = ["ch03-servidor.md"] }\n'
 PROMISES = 'promises = [{ chapter = 2, what = "explains the enum of the practice" }]'
 PROBE = 'programs = [{ name = "probe.grz", piece = "aparelho", goes_to = 3 }]'
 SERVER = 'programs = [{ name = "server", piece = "aparelho", study = true }]'
@@ -422,6 +435,7 @@ OTHER_FORMS = [
     ('janela = { now = "slice" }', "janela = { }", "[retired] janela: it does not say what the book says now (now)"),
     ('janela = { now = "slice" }', 'janela = "slice"', "[retired] janela: it does not say what the book says now (now)"),
     ('shown_in = ["glossario.md"]', 'shown_in = "glossario.md"', "[retired] instrumento: shown_in is not a list of names of pages"),
+    ('waiting = ["ch03-servidor.md"]', 'waiting = "ch03-servidor.md"', "[retired] instrumento: waiting is not a list of names of pages"),
     (None, "chapters = 3\n", "chapters is not a table of chapters"),
     (None, "[chapters]\n1 = 5\n", "[chapters.1] is not a table"),
     ('kind = "concept"', 'kind = ["concept"]', "[chapters.2]: kind is not a word"),
@@ -576,11 +590,34 @@ class TheBox(Small):
                   "> **Neste capítulo.** O aparelho passa a entender comandos.\n>\n> **O projeto até aqui.** Nada ainda.")
         self.assertProblem('the line "O projeto até aqui." comes after "Neste capítulo."', "docs/src/ch01-comando.md:")
 
+    def test_a_chapter_not_revised_without_the_box(self):
+        start, end = OLDER.index("> **Onde estamos**"), OLDER.index("O instrumento do")
+        self.pages["ch03-servidor.md"] = OLDER[:start] + OLDER[end:]
+        self.assertProblem('the page has no box "Onde estamos" under its title', "docs/src/ch03-servidor.md:1:")
+
+    def test_a_practice_that_does_not_say_its_program_is_a_study(self):
+        self.swap("ch03-servidor.md", " Ele é um estudo.", "")
+        self.assertEqual(self.check(), ["docs/src/ch03-servidor.md:3: the sheet has a program that is a study, "
+                                        'and the box does not say "é um estudo"'])
+
+    def test_a_practice_that_calls_a_study_a_program_that_goes_on(self):
+        self.swap("ch01-comando.md", "Nada ainda.", "O programa é um estudo.")
+        self.assertProblem('the box says "é um estudo", and the sheet has no program that is a study', "docs/src/ch01-comando.md:3:")
+
+    def test_a_practice_that_does_not_link_to_where_its_code_goes(self):
+        self.swap("ch01-comando.md", ", e o [Capítulo 3](ch03-servidor.md) leva os comandos a um servidor.", ".")
+        self.assertEqual(self.check(), ["docs/src/ch01-comando.md:3: the code of `probe.grz` goes to Chapter 3 in the sheet, "
+                                        "and the box does not link to it"])
+
 
 class Terms(Small):
     def test_a_term_used_before_its_chapter(self):
         self.swap("ch01-comando.md", "um pino que pulsa.", "um pino que pulsa. O valor fica num registrador.")
         self.assertProblem('"registrador" is used before Chapter 3, which presents it', "docs/src/ch01-comando.md:13:")
+
+    def test_a_chapter_not_revised_explains_the_words_it_uses(self):
+        self.swap("ch03-servidor.md", "com um registrador.", "com um registrador, e o aparelho responde.")
+        self.assertProblem('"aparelho" is a word of the project, and the box does not explain it', "docs/src/ch03-servidor.md:11:")
 
     def test_the_plural_of_a_term_is_the_term(self):
         self.swap("ch01-comando.md", "um pino que pulsa.", "um pino que pulsa. Os valores ficam em registradores.")
@@ -902,6 +939,19 @@ class RetiredWords(Small):
         self.swap("ch03-servidor.md", "O instrumento do Capítulo 1", "O programa do Capítulo 1")
         self.assertProblem('"instrumento" is still explained here, and no other page uses it any more', "docs/src/glossario.md:10:")
 
+    def test_a_retired_word_in_a_page_not_revised_that_is_not_waiting(self):
+        self.swap("ch03-servidor.md", "com um registrador.", "com um registrador e uma janela.")
+        self.assertProblem('"janela" is a word the book no longer uses', "docs/src/ch03-servidor.md:11:")
+
+    def test_a_page_waiting_for_a_word_it_does_not_have_any_more(self):
+        self.swap("ch03-servidor.md", "O instrumento do", "O programa do")
+        self.assertProblem('"instrumento" is not here any more: take the page out of the ones waiting', "docs/src/ch03-servidor.md:1:")
+
+    def test_a_revised_page_does_not_wait(self):
+        self.swap("ch02-enums.md", "se chama **variante**.", "se chama **variante**. O instrumento tem outras.")
+        self.swap_sheet('waiting = ["ch03-servidor.md"]', 'waiting = ["ch02-enums.md", "ch03-servidor.md"]')
+        self.assertProblem('"instrumento" is a word the book no longer uses', "docs/src/ch02-enums.md:13:")
+
     def test_another_sense_of_a_retired_word(self):
         self.swap("ch02-enums.md", "se chama **variante**.", "se chama **variante**. Abra outra janela do terminal.")
         self.swap_sheet('presents = ["variante"]', 'presents = ["variante"]\nother_senses = ["janela"]')
@@ -947,6 +997,7 @@ class PagesAgainstTheSheet(Small):
         self.assertProblem("the page of the project is missing, and the sheet has programs and commands", "docs/src/projeto.md:1:")
 
     def test_a_study_among_the_programs_of_a_chapter(self):
+        self.swap("ch01-comando.md", "Nada ainda.", "Um dos programas é um estudo.")
         self.swap_sheet(PROBE, PROBE[:-1] + ', { name = "sketch.grz", piece = "aparelho", study = true }]')
         self.swap("projeto.md", "`probe.grz`: os comandos", "`probe.grz`: os comandos, e `sketch.grz`")
         self.assertProblem("the row of Chapter 1 does not say which program is a study (`sketch.grz` in the sheet)",

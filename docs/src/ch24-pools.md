@@ -1,5 +1,17 @@
 # Pools, handles e recursos
 
+> **Onde estamos** · [Parte III: Programas maiores](parte-3.md) · Capítulo 24 de 35 · conceito
+>
+> **Explica a prática.** No [Capítulo 23](ch23-task-graph.md) você guardou tarefas num pool e chegou a elas por handles.
+>
+> **Você precisa de:** as referências do [Capítulo 6](ch06-dono-unico.md) e as coleções e os alocadores do [Capítulo 16](ch16-colecoes.md).
+>
+> **Neste capítulo.** Os pools, os handles, as estruturas ligadas, e o que acontece quando um valor deixa de existir, com `Drop` e `Linear`.
+>
+> **Depois.** O [Capítulo 25](ch25-sensor-pipeline.md) cria as primeiras tarefas que rodam ao mesmo tempo, com um grupo que declara `Linear`.
+>
+> **Termos.** Um *microcontrolador* é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Um *modelo de linguagem* é um programa que lê um texto e escreve a continuação dele. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte III](parte-3.md).
+
 No Capítulo 23 você declarou um pool, guardou tarefas nele e chegou a elas por handles. Este capítulo explica o que é cada peça, quanto custa, e que estruturas se constroem com elas. A segunda metade trata de um assunto vizinho: o que acontece quando um valor deixa de existir, e como um tipo participa disso.
 
 ## Pools

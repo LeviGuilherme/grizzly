@@ -1,5 +1,15 @@
 # Tarefas que dependem de tarefas
 
+> **Onde estamos** · [Parte III: Programas maiores](parte-3.md) · Capítulo 23 de 35 · prática
+>
+> **O projeto até aqui.** O condutor tem a primeira ferramenta, o `hex-dump` ([Capítulo 21](ch21-hex-dump.md)), e dois estudos ([Capítulo 11](ch11-config-reader.md) e [Capítulo 15](ch15-registry.md)). Falta saber como guardar os passos de um teste que um agente planeja.
+>
+> **Neste capítulo.** Você escreve o `task-graph.grz`, que guarda o plano de um teste de bancada e diz em que ordem fazer cada passo. Aqui uma tarefa é um passo do plano. O programa é um estudo: o código dele não segue para os outros capítulos.
+>
+> **Depois.** O [Capítulo 24](ch24-pools.md) explica os pools e os handles que aparecem aqui. A [Parte IV](parte-4.md) usa a palavra tarefa em outro sentido, o de um trecho do programa que roda ao mesmo tempo que os outros.
+>
+> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O *condutor* é o programa `ranger`, que manda comandos ao aparelho a pedido de um *modelo de linguagem*, um programa que lê um texto e escreve a continuação dele. Uma *bancada* é a mesa em que se monta e se testa um circuito. A *placa* é a placa de desenvolvimento em que o aparelho vai rodar. Um *pool* é um conjunto de valores do mesmo tipo em que cada um tem um lugar que não muda, e um *handle* é o que o pool entrega para chegar a um deles. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte III](parte-3.md).
+
 Até aqui, as estruturas de dados do livro foram filas e tabelas: valores lado a lado, cada um independente dos outros. Muitos problemas não têm essa forma. Numa lista de tarefas, uma tarefa espera por outras. Numa árvore, cada nó conhece os filhos. Num mapa de rede, cada equipamento conhece os vizinhos. São valores que **apontam uns para os outros**.
 
 Um teste de bancada tem essa forma. Antes de medir uma tensão é preciso ligar a fonte, e antes de anotar o resultado é preciso medir. Quando um agente planeja um teste, o condutor precisa guardar o plano e saber o que pode ser feito agora.

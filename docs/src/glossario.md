@@ -24,13 +24,12 @@ As palavras do sistema que as práticas constroem. A página [O projeto do livro
 | Termo | O que quer dizer | Onde é explicado |
 | --- | --- | --- |
 | **agente de IA** | Um modelo de linguagem que decide os passos, junto com o programa que os executa. No projeto, esse programa é o condutor. | [O projeto do livro](projeto.md#sistema) e [Capítulo 27](ch27-counter-server.md) |
-| **aparelho** | O aparelho de medida que o livro constrói: o programa `probe`, que recebe comandos de texto, lê e escreve pinos e responde. Alguns capítulos ainda o chamam de instrumento. | [O projeto do livro](projeto.md#pecas) e [Capítulo 5](ch05-palavras.md) |
+| **aparelho** | O aparelho de medida que o livro constrói: o programa `probe`, que recebe comandos de texto, lê e escreve pinos e responde. | [O projeto do livro](projeto.md#pecas) e [Capítulo 5](ch05-palavras.md) |
 | **bancada** | A mesa em que se monta e se testa um circuito. Um teste de bancada é feito ali, com aparelhos de medida. | [O projeto do livro](projeto.md#sistema) |
 | **comando** | Uma linha de texto que o aparelho recebe e executa, como `write 4 1`. | [O projeto do livro](projeto.md#comandos) |
 | **condutor** | O programa `ranger`, que fica entre um modelo de linguagem e o aparelho. Ele recebe o pedido do modelo, confere se é permitido e manda o comando. Roda no computador. | [O projeto do livro](projeto.md#pecas) e [Capítulo 27](ch27-counter-server.md) |
 | **ferramenta** | Uma ação que o modelo pode pedir ao condutor, como ler um pino. O condutor só executa as que estão na lista dele. | [Capítulo 15](ch15-registry.md) e [Capítulo 27](ch27-counter-server.md) |
 | **harness** | O nome em inglês de um programa como o condutor: a estrutura que conduz um agente de IA. | [Capítulo 27](ch27-counter-server.md) |
-| **instrumento** | O nome que alguns capítulos ainda dão ao aparelho. É a mesma peça, o programa `probe`. | [O projeto do livro](projeto.md#pecas) |
 | **microcontrolador** | Um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. | [Capítulo 29](ch29-uart-driver.md) |
 | **modelo de linguagem** | Um programa que recebe um texto e escreve a continuação dele. No projeto, é ele que decide o próximo comando. | [O projeto do livro](projeto.md#sistema) e [Capítulo 27](ch27-counter-server.md) |
 | **peça** | Cada um dos três programas do projeto do livro: o aparelho, o protocolo e o condutor. | [O projeto do livro](projeto.md#pecas) |
@@ -44,6 +43,8 @@ As palavras do sistema que as práticas constroem. A página [O projeto do livro
 </div>
 
 ## A linguagem {#linguagem}
+
+Três nomes ainda mudam de um capítulo para outro. Nos Capítulos [5](ch05-palavras.md), [6](ch06-dono-unico.md) e [22](ch22-closures-iteradores.md), uma *janela* é um slice, e no [Capítulo 8](ch08-structs.md) uma *fatia* também é. No [Capítulo 23](ch23-task-graph.md), uma *tarefa* é um passo do plano de um teste, e não um trecho do programa que roda ao mesmo tempo que os outros.
 
 <div class="glossary">
 
@@ -126,5 +127,36 @@ As palavras do sistema que as práticas constroem. A página [O projeto do livro
 | **`unsafe`** | A palavra que você escreve antes de uma expressão para assinar um fato que o compilador não pode conferir. Ela não desliga nenhuma conferência. | [Parte V](parte-5.md), [Capítulo 30](ch30-baixo-nivel.md) |
 | **variante** | Cada uma das possibilidades de um `enum`. Uma variante pode carregar dados, que só existem quando o valor é aquela variante. | [Parte II](parte-2.md), [Capítulo 10](ch10-enums.md) |
 | **variável** | Um lugar com nome onde o programa guarda um valor. | [Parte I](parte-1.md), [Capítulo 4](ch04-conceitos-comuns.md) |
+
+</div>
+
+## Palavras de computação {#computacao}
+
+As palavras que um livro de programação costuma dar por sabidas. Elas aparecem em muitos capítulos, e a terceira coluna aponta para um em que a palavra é usada de perto.
+
+<div class="glossary">
+
+| Termo | O que quer dizer | Onde aparece |
+| --- | --- | --- |
+| **bit** | A menor unidade de informação: vale 0 ou 1. | [Capítulo 4](ch04-conceitos-comuns.md) |
+| **bloco** | As linhas entre `{` e `}`. Uma variável existe até o fim do bloco em que foi declarada. Um bloco de memória, ou de um arquivo, é outra coisa: um pedaço de bytes seguidos. | [Capítulo 2](ch02-primeiros-passos.md) e [Capítulo 4](ch04-conceitos-comuns.md) |
+| **buffer** | Um lugar da memória em que os bytes esperam enquanto são lidos ou escritos. Nos programas do livro ele costuma ser um array de `u8`. | [Capítulo 6](ch06-dono-unico.md) e [Capítulo 21](ch21-hex-dump.md) |
+| **byte** | Um grupo de 8 bits, que guarda um número de 0 a 255. É a unidade em que se mede a memória. | [Capítulo 4](ch04-conceitos-comuns.md) |
+| **chip** | O circuito fechado numa peça só que executa o programa. Quando o livro diz o chip, ele fala do microcontrolador da placa. | [Capítulo 29](ch29-uart-driver.md) |
+| **emulador** | Um programa que imita a placa no computador. Com ele, os programas para a placa rodam sem ela. | [Capítulo 29](ch29-uart-driver.md) |
+| **endereço** | O número que diz em que lugar da memória está um valor. | [Capítulo 4](ch04-conceitos-comuns.md) e [Capítulo 6](ch06-dono-unico.md) |
+| **escalonador** | A parte que decide qual tarefa roda em cada momento. Num microcontrolador, é um pedaço pequeno da biblioteca. | [Capítulo 26](ch26-concorrencia.md) |
+| **hash** | Um resumo de tamanho fixo calculado a partir do conteúdo de um arquivo. Se o conteúdo muda, o resumo também muda. | [Capítulo 14](ch14-modulos.md) |
+| **hexadecimal** | A escrita dos números em base 16, com os algarismos de `0` a `9` e as letras de `a` a `f`. Dois algarismos bastam para um byte. | [Capítulo 21](ch21-hex-dump.md) |
+| **JSON** | Um formato de texto para trocar dados entre programas, com nomes e valores entre chaves. | [Capítulo 24](ch24-pools.md) e [Capítulo 27](ch27-counter-server.md) |
+| **memória** | O lugar em que os valores ficam enquanto o programa roda. Ela é medida em bytes, e cada byte tem um endereço. | [Capítulo 6](ch06-dono-unico.md) |
+| **núcleo** | Cada uma das partes de um processador que executam instruções ao mesmo tempo que as outras. | [Capítulo 26](ch26-concorrencia.md) |
+| **ponteiro** | Um valor que guarda um endereço de memória. É a forma de um programa em C chegar a um dado que está em outro lugar. | [Capítulo 6](ch06-dono-unico.md) |
+| **processador** | A parte do computador ou do chip que executa as instruções de um programa. | [Capítulo 2](ch02-primeiros-passos.md) |
+| **servidor** | Um programa que fica à espera de pedidos e responde a cada um. | [Capítulo 26](ch26-concorrencia.md) e [Capítulo 27](ch27-counter-server.md) |
+| **sistema operacional** | O programa que administra o computador, como o Linux, o macOS e o Windows. Ele cuida do teclado, da tela, dos arquivos e dos outros programas. Um microcontrolador não tem um. | [Capítulo 29](ch29-uart-driver.md) |
+| **terminal** | A tela de texto em que você digita comandos e lê as respostas. | [Capítulo 1](ch01-hello-world.md) |
+| **thread** | A linha de execução que o sistema operacional oferece a um programa. Num computador, as tarefas de Grizzly são distribuídas entre threads. | [Capítulo 26](ch26-concorrencia.md) |
+| **UTF-8** | A forma de guardar texto em bytes que Grizzly usa. Uma letra sem acento ocupa um byte, e uma letra com acento, dois. | [Capítulo 2](ch02-primeiros-passos.md) e [Capítulo 21](ch21-hex-dump.md) |
 
 </div>

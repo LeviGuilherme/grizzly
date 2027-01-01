@@ -129,6 +129,20 @@ class AHeadingWithAFixedId(SmallBook):
         self.assertEqual(str(raised.exception), "ch02-enums.md: no English for: Opcionais")
 
 
+class TheBoxUnderTheTitle(unittest.TestCase):
+    TEXT = ["", "Um texto.", "", "> Uma citação."]
+
+    def test_the_box_is_left_out(self):
+        box = ["> **Onde estamos** · Capítulo 1", ">", "> **Depois.** Nada."]
+        self.assertEqual(skill.without_box(["# Título", ""] + box + self.TEXT), ["# Título", ""] + self.TEXT[1:])
+
+    def test_a_page_with_no_box_stays_as_it_is(self):
+        self.assertEqual(skill.without_box(["# Título"] + self.TEXT), ["# Título"] + self.TEXT)
+
+    def test_another_quote_under_the_title_stays(self):
+        self.assertEqual(skill.without_box(["# Título", "", "> Uma citação."]), ["# Título", "", "> Uma citação."])
+
+
 class TheBookItself(unittest.TestCase):
     def test_every_chapter_with_a_summary_is_read(self):
         src = Path(skill.BOOK)

@@ -1,5 +1,17 @@
 # Pacotes e módulos
 
+> **Onde estamos** · [Parte III: Programas maiores](parte-3.md) · Capítulo 14 de 35 · conceito
+>
+> **Explica a prática.** No [Capítulo 13](ch13-modulos-pratica.md) você dividiu o aparelho em módulos, e a palavra `pub` separou o que cada um oferece do que ele guarda.
+>
+> **Você precisa de:** as structs e os métodos do [Capítulo 8](ch08-structs.md).
+>
+> **Neste capítulo.** Como um `import` encontra o que procura, o que pode ser público, como esconder o interior de um tipo, e como um pacote usa outro.
+>
+> **Depois.** O [Capítulo 15](ch15-registry.md) escreve o registro de ferramentas do condutor, e o [Capítulo 33](ch33-biblioteca.md) publica uma biblioteca.
+>
+> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O *condutor* é o programa `ranger`, que manda comandos ao aparelho a pedido de um *modelo de linguagem*, um programa que lê um texto e escreve a continuação dele. Um *microcontrolador* é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte III](parte-3.md).
+
 No Capítulo 13 você dividiu um programa em quatro arquivos e viu a palavra `pub` separar o que um módulo oferece do que ele guarda. Este capítulo dá as regras completas: como um `import` encontra o que procura, o que pode ser público, como esconder o interior de um tipo, e como um programa usa código escrito por outras pessoas.
 
 São três níveis de organização, do menor para o maior:

@@ -1,5 +1,15 @@
 # O registro de ferramentas
 
+> **Onde estamos** · [Parte III: Programas maiores](parte-3.md) · Capítulo 15 de 35 · prática
+>
+> **O projeto até aqui.** O aparelho atende a cinco comandos, e está dividido em módulos ([Capítulo 13](ch13-modulos-pratica.md)). Do condutor só existe um estudo, o leitor de configuração ([Capítulo 11](ch11-config-reader.md)).
+>
+> **Neste capítulo.** Você escreve o `registry.grz`, o registro das ferramentas que o modelo de linguagem pode pedir ao condutor, com o limite de chamadas de cada uma. O programa também é um estudo: o código dele não segue para os outros capítulos.
+>
+> **Depois.** O [Capítulo 16](ch16-colecoes.md) explica as listas, os textos e a arena que aparecem aqui. O condutor é escrito no [Capítulo 27](ch27-counter-server.md), com as ferramentas dele.
+>
+> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O *condutor* é o programa `ranger`, que manda comandos ao aparelho a pedido de um *modelo de linguagem*, um programa que lê um texto e escreve a continuação dele. Um *pino* é um contato de metal da placa, onde se liga um fio do circuito. A *placa* é a placa de desenvolvimento em que o aparelho vai rodar. Um *microcontrolador* é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Um *alocador* é um valor que entrega memória a quem pede, e a *arena* é o mais simples deles. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte III](parte-3.md).
+
 Todos os programas até aqui sabiam, na compilação, quantos valores iam guardar: a fila do Capítulo 7 tinha sempre 8 posições. Muitos programas não têm esse luxo, e o condutor é um deles. Ele oferece ao modelo de linguagem uma lista de **ferramentas**, que são as ações que o modelo pode pedir: ler um pino, escrever num pino, medir uma tensão. Quem decide quais ferramentas existem, e quantas vezes cada uma pode ser chamada numa conversa, é a pessoa que opera o sistema. O programa não sabe de antemão quantas serão, nem o tamanho do nome de cada uma.
 
 Nesta prática você vai escrever o `registry`, o registro de ferramentas do condutor. Ele lê nomes de ferramentas e o número de chamadas permitido a cada uma, até a pessoa terminar, e depois mostra o registro. O limite de chamadas é a primeira proteção de um condutor: um modelo que se perde e repete o mesmo pedido sem parar esbarra nele. Para isso vai usar duas peças da biblioteca padrão: uma **lista**, que guarda uma quantidade variável de valores, e um **texto**, que guarda uma quantidade variável de letras. As duas são declaradas com a simplicidade de um array. O Capítulo 16 explica o que há por trás delas.

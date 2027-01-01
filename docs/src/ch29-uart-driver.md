@@ -1,8 +1,18 @@
 # Um driver de UART
 
-Chegou a hora de o instrumento ir para a placa. Até aqui os seus programas rodaram sobre um sistema operacional, que cuidou do teclado, da tela e dos arquivos. Num microcontrolador não há nada disso. O programa é a única coisa rodando, e para escrever uma letra ele precisa conversar diretamente com o chip.
+> **Onde estamos** · [Parte V: Até o metal](parte-5.md) · Capítulo 29 de 35 · prática
+>
+> **O projeto até aqui.** No computador, o condutor já opera o aparelho a pedido de um modelo de linguagem ([Capítulo 27](ch27-counter-server.md)). Nada rodou ainda na placa.
+>
+> **Neste capítulo.** Você escreve o `uart-driver`, o código que põe para funcionar a porta serial da placa. É por ela que os comandos vão chegar ao aparelho. Sem a placa, o programa roda num emulador.
+>
+> **Depois.** O [Capítulo 30](ch30-baixo-nivel.md) explica o `unsafe`, os registradores e as interrupções. No [Capítulo 33](ch33-biblioteca.md) o aparelho parte deste driver para atender a comandos.
+>
+> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O *condutor* é o programa `ranger`, que manda comandos ao aparelho a pedido de um *modelo de linguagem*, um programa que lê um texto e escreve a continuação dele. Um *pino* é um contato de metal da placa, onde se liga um fio do circuito. Uma *interrupção* é o aviso com que o chip para o programa, chama uma função dele e depois devolve o controle. Um *emulador* é um programa que imita a placa no computador. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte V](parte-5.md).
 
-Nesta prática você vai escrever um **driver**: o código que controla um periférico. O periférico é a UART, a porta serial, que envia e recebe bytes por dois fios. É o `println` do mundo embarcado, e costuma ser a primeira coisa que se põe para funcionar numa placa nova. Para o instrumento ela é mais do que isso: é por esses dois fios que os comandos do condutor chegam e as respostas voltam.
+Chegou a hora de o aparelho ir para a placa. Até aqui os seus programas rodaram sobre um sistema operacional, que cuidou do teclado, da tela e dos arquivos. Num microcontrolador não há nada disso. O programa é a única coisa rodando, e para escrever uma letra ele precisa conversar diretamente com o chip.
+
+Nesta prática você vai escrever um **driver**: o código que controla um periférico. O periférico é a UART, a porta serial, que envia e recebe bytes por dois fios. É o `println` do mundo embarcado, e costuma ser a primeira coisa que se põe para funcionar numa placa nova. Para o aparelho ela é mais do que isso: é por esses dois fios que os comandos do condutor chegam e as respostas voltam.
 
 É também onde você encontra a palavra `unsafe` pela primeira vez. O Capítulo 30 explica tudo o que ela abrange.
 
@@ -383,7 +393,7 @@ Com um pacote assim, os `unsafe` ficam dentro dele, assinados por quem o mantém
 
 Neste capítulo você:
 
-- pôs para funcionar a porta serial por onde o instrumento vai receber os comandos;
+- pôs para funcionar a porta serial por onde o aparelho vai receber os comandos;
 - compilou um programa para um microcontrolador e o rodou na placa ou num emulador;
 - descreveu um periférico como uma struct de registradores, com os deslocamentos dados por `@at`;
 - obteve uma referência para um endereço com `unsafe hardware.at`, afirmando o que só o manual confirma;

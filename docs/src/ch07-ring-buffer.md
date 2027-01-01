@@ -1,8 +1,18 @@
 # Uma fila circular
 
-O `probe` do Capítulo 5 lia uma linha inteira de cada vez, porque o teclado e o sistema operacional a entregavam pronta. Na placa não vai ser assim. Os comandos chegam pela porta serial, um byte por vez, na hora em que o outro lado quiser, e precisam esperar em algum lugar até o instrumento ter tempo de tratá-los.
+> **Onde estamos** · [Parte II: Memória e tipos](parte-2.md) · Capítulo 7 de 35 · prática
+>
+> **O projeto até aqui.** O aparelho lê uma linha inteira e separa as palavras de um comando ([Capítulo 5](ch05-palavras.md)). Na placa os bytes vão chegar um a um, e ele ainda não tem onde guardá-los.
+>
+> **Neste capítulo.** Você escreve o `ring-buffer.grz`, a fila circular em que os bytes de um comando vão esperar.
+>
+> **Depois.** O [Capítulo 8](ch08-structs.md) explica as structs e os métodos que aparecem aqui. No [Capítulo 13](ch13-modulos-pratica.md) a fila entra na pasta do aparelho, e no [Capítulo 17](ch17-generic-queue.md) ela é o ponto de partida da fila do protocolo.
+>
+> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. A *placa* é a placa de desenvolvimento em que ele vai rodar. Uma *porta serial* é a ligação por onde a placa e o computador trocam um byte de cada vez. O *protocolo* é a biblioteca com o código que os dois lados do projeto têm em comum. Uma *interrupção* é o aviso com que o chip para o programa, chama uma função dele e depois devolve o controle. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte II](parte-2.md).
 
-Esse lugar é uma **fila circular**, conhecida em inglês como *ring buffer*, e nesta prática você vai construir a do instrumento. É uma das estruturas mais usadas em programas que conversam com o mundo de fora: bytes de uma porta serial, teclas apertadas e leituras de um sensor costumam esperar numa fila dessas.
+O `probe` do Capítulo 5 lia uma linha inteira de cada vez, porque o teclado e o sistema operacional a entregavam pronta. Na placa não vai ser assim. Os comandos chegam pela porta serial, um byte por vez, na hora em que o outro lado quiser, e precisam esperar em algum lugar até o aparelho ter tempo de tratá-los.
+
+Esse lugar é uma **fila circular**, conhecida em inglês como *ring buffer*, e nesta prática você vai construir a do aparelho. É uma das estruturas mais usadas em programas que conversam com o mundo de fora: bytes de uma porta serial, teclas apertadas e leituras de um sensor costumam esperar numa fila dessas.
 
 Uma fila circular guarda um número fixo de valores e os devolve na ordem em que chegaram. Ela nunca pede memória nova: quando chega ao fim do seu array, volta a usar o começo.
 
@@ -302,7 +312,7 @@ Quem usa `push`, `pop` e `show` não precisa saber nada disso. A struct e os seu
 
 ## Quando a fila enche
 
-Para terminar, uma simulação do que vai acontecer na placa. A porta serial entrega três bytes por rodada, e o instrumento só consegue tratar dois. A fila absorve a diferença enquanto pode.
+Para terminar, uma simulação do que vai acontecer na placa. A porta serial entrega três bytes por rodada, e o aparelho só consegue tratar dois. A fila absorve a diferença enquanto pode.
 
 Este é o programa completo:
 
@@ -382,7 +392,7 @@ Quantas rodadas? 8
 2 bytes perdidos
 ```
 
-A fila cresce um valor por rodada até a sexta. Na sétima, ela tem seis valores e chegam três: dois entram e o terceiro, o byte 21, é recusado. Veja que o 21 não aparece na última linha. Daí em diante a fila perde um byte por rodada. Num instrumento, um byte perdido é um comando estragado, e por isso o Capítulo 30 vai tratar a chegada de cada byte na hora, com uma interrupção.
+A fila cresce um valor por rodada até a sexta. Na sétima, ela tem seis valores e chegam três: dois entram e o terceiro, o byte 21, é recusado. Veja que o 21 não aparece na última linha. Daí em diante a fila perde um byte por rodada. Num aparelho, um byte perdido é um comando estragado, e por isso o Capítulo 30 vai tratar a chegada de cada byte na hora, com uma interrupção.
 
 O programa soube disso porque olhou a resposta de `push`. Na chamada de `pop` a resposta foi dispensada de propósito, com `_ =`, porque a fila nunca está vazia naquele ponto.
 

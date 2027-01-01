@@ -1,6 +1,16 @@
 # Dividindo o programa em módulos
 
-O instrumento está espalhado por arquivos soltos. O maior deles, o `command-parser` do Capítulo 9, cabe num arquivo, mas já mistura três assuntos: a saída de sinal, os comandos e a leitura de texto. Num programa de verdade cada um deles cresce, e um arquivo só vira um lugar em que tudo enxerga tudo e qualquer mudança pode quebrar qualquer coisa.
+> **Onde estamos** · [Parte III: Programas maiores](parte-3.md) · Capítulo 13 de 35 · prática
+>
+> **O projeto até aqui.** O aparelho está em arquivos soltos: a fila dos bytes ([Capítulo 7](ch07-ring-buffer.md)) e os cinco comandos da saída de sinal ([Capítulo 9](ch09-command-parser.md)).
+>
+> **Neste capítulo.** Você reúne os dois na pasta `probe` e divide o `command-parser.grz` em módulos, um para cada assunto. O programa faz o mesmo que antes. A pasta é um estudo: no [Capítulo 27](ch27-counter-server.md) o aparelho é escrito de novo, também em módulos.
+>
+> **Depois.** O [Capítulo 14](ch14-modulos.md) explica os módulos e os pacotes. No [Capítulo 17](ch17-generic-queue.md) a fila é escrita de novo, para qualquer tipo, e começa o protocolo.
+>
+> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. A *saída de sinal* é um pino que pulsa numa proporção que você escolhe, de 0 a 100%. Um *pino* é um contato de metal da placa, onde se liga um fio do circuito. A *placa* é a placa de desenvolvimento em que ele vai rodar. O *condutor* é o programa `ranger`, que manda comandos ao aparelho a pedido de um *modelo de linguagem*, um programa que lê um texto e escreve a continuação dele. O *protocolo* é a biblioteca `wire`, com o código que o aparelho e o condutor têm em comum. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte III](parte-3.md).
+
+O aparelho está espalhado por arquivos soltos. O maior deles, o `command-parser` do Capítulo 9, cabe num arquivo, mas já mistura três assuntos: a saída de sinal, os comandos e a leitura de texto. Num programa de verdade cada um deles cresce, e um arquivo só vira um lugar em que tudo enxerga tudo e qualquer mudança pode quebrar qualquer coisa.
 
 Nesta prática você não vai escrever nenhuma função nova. Vai pegar o programa que já funciona e dividi-lo em **módulos**, cada um com o seu assunto e com uma fronteira clara entre o que oferece aos outros e o que guarda para si. O Capítulo 14 explica as regras em detalhe.
 
@@ -8,7 +18,7 @@ Nesta prática você não vai escrever nenhuma função nova. Vai pegar o progra
 
 Até aqui cada programa era um arquivo. Um programa com vários módulos é uma pasta, e o arquivo por onde ele começa se chama `main.grz`.
 
-Crie a pasta `probe` na sua pasta de práticas, com o nome do instrumento, e mova para dentro dela o arquivo `command-parser.grz` do Capítulo 9, com o nome novo:
+Crie a pasta `probe` na sua pasta de práticas, com o nome do aparelho, e mova para dentro dela o arquivo `command-parser.grz` do Capítulo 9, com o nome novo:
 
 ```text
 probe/
@@ -293,7 +303,7 @@ Se você conhece C, compare com o que seria necessário lá: um arquivo de cabe�
 
 ## A fila entra na pasta
 
-Falta trazer a fila do Capítulo 7, que vai guardar os bytes dos comandos quando o instrumento for para a placa. Copie o `ring-buffer.grz` para dentro da pasta com o nome `ring.grz`, apague a `main` dele e marque o que é público:
+Falta trazer a fila do Capítulo 7, que vai guardar os bytes dos comandos quando o aparelho for para a placa. Copie o `ring-buffer.grz` para dentro da pasta com o nome `ring.grz`, apague a `main` dele e marque o que é público:
 
 ```c,grizzly
 import std.io;
@@ -329,7 +339,7 @@ probe/
     └── text.grz
 ```
 
-Olhe a pasta com os olhos do sistema inteiro. A saída de sinal e a fila são do instrumento. Já a forma dos comandos, em `command.grz` e `util/text.grz`, é o que o instrumento e o condutor precisam ter em comum. É o começo do protocolo, o `wire`, e mais adiante ele sai daqui para um pacote próprio, que os dois lados usam.
+Olhe a pasta com os olhos do sistema inteiro. A saída de sinal e a fila são do aparelho. Já a forma dos comandos, em `command.grz` e `util/text.grz`, é o que o aparelho e o condutor precisam ter em comum. É o começo do protocolo, o `wire`, e mais adiante ele sai daqui para um pacote próprio, que os dois lados usam.
 
 ## Para experimentar
 
@@ -343,7 +353,7 @@ Olhe a pasta com os olhos do sistema inteiro. A saída de sinal e a fila são do
 
 Neste capítulo você:
 
-- transformou o instrumento, de arquivos soltos, numa pasta com um `main.grz`;
+- transformou o aparelho, de arquivos soltos, numa pasta com um `main.grz`;
 - criou módulos, um por arquivo, e um deles dentro de uma subpasta;
 - importou um módulo inteiro e um item de um módulo;
 - separou o que é público, com `pub`, do que é privado;
