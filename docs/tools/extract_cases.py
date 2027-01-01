@@ -92,15 +92,20 @@ MARKS = {"Não compila": "fail", "Gera trap": "trap", "Comportamento indesejado"
 SOURCE_NAME = "docs/src"
 
 
-def use_language(lang, src):
-    """Read the book of another language: its chapters and its marks."""
-    global BOOK, OUT, MARKS, SOURCE_NAME
+def marks_of(lang):
+    """The marks as the book of a language writes them."""
     po = (ROOT / "docs" / "po" / f"{lang}.po").read_text(encoding="utf-8")
     marks = {}
     for mark, kind in MARKS.items():
         m = re.search(r'^msgid "' + re.escape(f"**{mark}**") + r'"\nmsgstr "(.*)"$', po, re.M)
         marks[m.group(1).strip("*") if m else mark] = kind
-    BOOK, OUT, MARKS = pathlib.Path(src), ROOT / "tests" / f"book-{lang}", marks
+    return marks
+
+
+def use_language(lang, src):
+    """Read the book of another language: its chapters and its marks."""
+    global BOOK, OUT, MARKS, SOURCE_NAME
+    BOOK, OUT, MARKS = pathlib.Path(src), ROOT / "tests" / f"book-{lang}", marks_of(lang)
     SOURCE_NAME = f"the {lang} book, docs/src"
 # Grizzly blocks are fenced as `c,grizzly`: the translation tools extract
 # their comments and strings as C, and the book colors them as Grizzly.
@@ -110,6 +115,13 @@ C_MARKS = ("#include", "#line", "typedef", "int32_t", "volatile", "->")
 
 def fenced_blocks(text):
     """Yields (lang, body, marker) for each fenced block, in order."""
+    for _, lang, body, marker in numbered_blocks(text, MARKS):
+        yield lang, body, marker
+
+
+def numbered_blocks(text, marks):
+    """Yields (line of the fence, lang, body, marker) for each fenced block,
+    in order; `marks` are the marks of the language of the page."""
     lines = text.split("\n")
     i = 0
     last_text = ""
@@ -122,12 +134,13 @@ def fenced_blocks(text):
             continue
         lang = m.group(1)
         body = []
+        start = i + 1
         i += 1
         while i < len(lines) and not lines[i].startswith("```"):
             body.append(lines[i])
             i += 1
         i += 1
-        yield lang, body, MARKS.get(last_text.strip("*"))
+        yield start, lang, body, marks.get(last_text.strip("*"))
         last_text = ""
 
 

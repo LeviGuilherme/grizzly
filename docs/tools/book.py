@@ -30,6 +30,7 @@ import argparse
 import json
 import os
 import re
+import shlex
 import shutil
 import string
 import subprocess
@@ -58,6 +59,7 @@ PAGES = DOCS / "pages.toml"
 FIXES = PO_DIR / "fixes.toml"
 # What has one translation in each language: labels and words of the project.
 TERMS = PO_DIR / "terms.toml"
+PAGE_LINKS = DOCS / "tools" / "page_links.py"
 
 SOURCE = "pt"
 # Directory name -> book metadata. The first entry is the source language.
@@ -919,6 +921,11 @@ def book_sources(lang: str, into: Path) -> Path:
     return copy
 
 
+def command(script: Path) -> str:
+    """The command that runs a tool of the book, as mdBook reads it."""
+    return shlex.join([Path(sys.executable).as_posix(), script.as_posix()])
+
+
 def build_one(lang: str, dest: Path, root: Path, output: str | None = None) -> None:
     meta = LANGUAGES[lang]
     env = {
@@ -928,6 +935,9 @@ def build_one(lang: str, dest: Path, root: Path, output: str | None = None) -> N
     }
     if output is not None:
         env["MDBOOK_OUTPUT"] = output
+    else:
+        # The published pages: each chapter, appendix or part they name is a link.
+        env["MDBOOK_PREPROCESSOR__PAGE_LINKS"] = json.dumps({"command": command(PAGE_LINKS), "after": ["gettext"]})
     run_mdbook(["build", "-d", str(dest)], env, cwd=root)
 
 

@@ -277,7 +277,9 @@ pip install -r docs/tools/requirements.txt
 | `python docs/tools/book.py all` | Does both |
 | `python docs/tools/spec.py check` | Holds the specification (`docs/spec/`) to its rules; `book.py build` builds it with the book |
 | `python docs/tools/check_grammar.py` | Parses every code block of the book with the grammar in `docs/grammar/grizzly.lark` |
-| `python docs/tools/continuity.py check` | Holds the revised pages to the continuity sheet (`docs/continuity.toml`): what each chapter assumes, presents and promises |
+| `python docs/tools/continuity.py check` | Holds the pages to the continuity sheet (`docs/continuity.toml`): the box of each chapter, and what it assumes, presents and promises |
+| `python docs/tools/page_links.py check` | Checks that each translation names the same chapters as the Portuguese; the build turns those mentions into links |
+| `python docs/tools/transcripts.py` | Runs the programs of the book in the four languages and compares the output with the one each page shows (after `cargo build`) |
 
 Edit only the Portuguese text. A translation can be corrected by hand in its `.po` file, and the correction is kept as long as the Portuguese sentence does not change. Terms listed in `docs/po/glossary.txt` are never translated, and what repeats in the book (the title of a page, a fixed label, a word of the book's project) has one translation in each language, in `docs/po/terms.toml`.
 

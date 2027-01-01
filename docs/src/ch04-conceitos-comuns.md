@@ -1,5 +1,17 @@
 # Conceitos comuns de programação
 
+> **Onde estamos** · [Parte I: O começo](parte-1.md) · Capítulo 4 de 35 · conceito
+>
+> **Explica a prática.** No [Capítulo 3](ch03-hailstone.md) você escreveu o `hailstone` com variáveis, tipos, funções, decisões e repetições.
+>
+> **Você precisa de:** o programa do [Capítulo 3](ch03-hailstone.md), e saber rodar um arquivo, como no [Capítulo 1](ch01-hello-world.md).
+>
+> **Neste capítulo.** As variáveis, os tipos, as contas, os arrays, as funções e as formas de decidir e de repetir. É um capítulo longo, para ler com calma e consultar depois.
+>
+> **Depois.** O [Capítulo 5](ch05-palavras.md) começa o projeto do livro e usa quase tudo o que está aqui. O [Capítulo 12](ch12-erros.md) explica os traps por inteiro.
+>
+> **Termos.** Um *microcontrolador* é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Uma *placa* de desenvolvimento é um chip pequeno já montado com a entrada do cabo, pronto para ser programado. Um *registrador* é um endereço fixo por onde o programa dá ordens ao chip. Uma *interrupção* é o aviso com que o chip para o programa, chama uma função dele e depois devolve o controle. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte I](parte-1.md).
+
 No Capítulo 3 você escreveu o `hailstone` usando variáveis, tipos, funções, um comentário, decisões e repetições, com uma frase de explicação para cada coisa. Este capítulo explica todas elas direito.
 
 Nada aqui é exclusivo de Grizzly. Quase toda linguagem tem esses conceitos, e se você já programa vai reconhecer a maioria. Leia mesmo assim, porque é nos detalhes que Grizzly se separa do C: o que acontece quando uma conta estoura, quando dois tipos se misturam, quando uma variável fica sem valor.

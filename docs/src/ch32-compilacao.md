@@ -1,5 +1,17 @@
 # Na compilação
 
+> **Onde estamos** · [Parte V: Até o metal](parte-5.md) · Capítulo 32 de 35 · conceito
+>
+> **Explica a prática.** No [Capítulo 31](ch31-heartbeat.md) um `if` sobre uma constante escolheu o que entra no programa do computador e no da placa.
+>
+> **Você precisa de:** as constantes e o `if` do [Capítulo 4](ch04-conceitos-comuns.md), os pacotes do [Capítulo 14](ch14-modulos.md) e os moldes do [Capítulo 18](ch18-generics.md).
+>
+> **Neste capítulo.** As constantes, as funções que rodam na compilação, o `if` com condição constante, as opções de um pacote e como percorrer os campos de um tipo.
+>
+> **Depois.** O [Capítulo 33](ch33-biblioteca.md) usa uma opção na biblioteca que publica.
+>
+> **Termos.** Uma *placa* de desenvolvimento é um chip pequeno já montado com a entrada do cabo, pronto para ser programado. Um *microcontrolador* é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte V](parte-5.md).
+
 No Capítulo 31, um `if` sobre uma constante decidiu o que entra no programa. Esse é um caso de uma ideia mais ampla: muita coisa pode ser resolvida antes de o programa rodar. O que é resolvido na compilação não custa tempo nem memória depois, e um erro encontrado ali nunca chega a quem usa o programa.
 
 Em C essa tarefa é do pré-processador, uma segunda linguagem que troca texto antes de o compilador olhar. Em outras linguagens há macros, com regras próprias. Grizzly não tem nenhum dos dois. Tudo neste capítulo é feito com o que você já conhece: constantes, funções, `if` e `assert`.

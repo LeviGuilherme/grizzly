@@ -99,7 +99,7 @@ class Book:
         """A page of the book (or some of its lines) in English."""
         if lines is None:
             with open(os.path.join(BOOK, name), encoding="utf-8") as f:
-                lines = f.read().split("\n")
+                lines = without_box(f.read().split("\n"))
         text = code_i18n.rewrite_markdown("\n".join(lines), self.strings, self.lines)
         out = []
         fence = None
@@ -132,6 +132,18 @@ class Book:
             else:
                 out.append(self.text(line, name))
         return "\n".join(out).strip() + "\n"
+
+
+def without_box(lines):
+    """The lines of a page without the box `Onde estamos` under its title,
+    which says where the reader is in the book."""
+    start = next((i for i, line in enumerate(lines) if line.strip() and not line.startswith("# ")), None)
+    if start is None or not lines[start].startswith("> **Onde estamos**"):
+        return lines
+    end = start
+    while end < len(lines) and lines[end].startswith(">"):
+        end += 1
+    return lines[:start] + lines[end + 1:]
 
 
 def chapters():

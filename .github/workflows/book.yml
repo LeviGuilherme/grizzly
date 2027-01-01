@@ -1,8 +1,9 @@
 name: Book
 
 # Checks every code block of the book against the grammar and the pages
-# against the continuity sheet, and builds the book in every language. On a
-# pull request it first translates the Portuguese text that is new or has
+# against the continuity sheet, compares what the revised chapters show with
+# what the compiler writes, and builds the book in every language. On a pull
+# request it first translates the Portuguese text that is new or has
 # changed and commits the updated catalogs (docs/po), with the book's
 # programs of every language (tests/book-<lang>), to the pull request branch.
 # A push to `main` or `dev` also publishes the book on GitHub Pages: `main`
@@ -59,7 +60,7 @@ jobs:
 
       - name: Check the pages against the continuity sheet
         run: |
-          python -m unittest docs/tools/test_book.py docs/tools/test_continuity.py
+          python -m unittest docs/tools/test_book.py docs/tools/test_continuity.py docs/tools/test_transcripts.py docs/tools/test_page_links.py
           python docs/tools/continuity.py check
 
       - name: Cache mdbook tools
@@ -102,8 +103,16 @@ jobs:
         if: github.event_name != 'pull_request'
         run: python docs/tools/book.py sync --check || echo "::warning::The book has text that is not translated yet."
 
+      - name: The translations name the pages the Portuguese does
+        run: python docs/tools/page_links.py check
+
       - name: The translated programs are the ones in tests/
         run: python docs/tools/book.py cases --check
+
+      - name: The programs write what the pages show
+        run: |
+          cargo build
+          python docs/tools/transcripts.py
 
       - name: Build every language
         run: python docs/tools/book.py build

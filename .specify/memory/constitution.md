@@ -1,7 +1,7 @@
 <!-- dev-cycle-constitution
 generated-by: dev-cycle-protocol/constitution.py (do not edit; change a source and regenerate)
-sources-sha256: 4f40a71c4c27934788a2fdabb4609a6e1872497a983754a6053ee46637273b3f
-content-sha256: 50ec48fa6dc74e37dab27508e06cacfd1da953bc58956e63421bb056aa0af1f1
+sources-sha256: 41a4ebcaffd7f192c19d26ff737e3282e58f31c6ea8fb62ba97d7507b4b083d4
+content-sha256: ebcd988abed474bfa0bf594876368d480f4551ccfd0575b15bd1c3bde7846bdd
 -->
 # grizzly Constitution
 
@@ -248,6 +248,7 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - ADR-0076: A header of C is read by Clang, and a file beside it says the rest (`docs/adr/0076-a-header-of-c-is-read-by-clang-and-a-file-beside-it-says-the.md`)
 - ADR-0077: A package becomes a library for C that one thread uses at a time (`docs/adr/0077-a-package-becomes-a-library-for-c-that-one-thread-uses-at-a-t.md`)
 - ADR-0078: A package describes a chip, and the library asks it for a few functions (`docs/adr/0078-a-package-describes-a-chip-and-the-library-asks-it-for-a-few.md`)
+- ADR-0079: A mention of a chapter becomes a link when the book is built (`docs/adr/0079-a-mention-of-a-chapter-becomes-a-link-when-the-book-is-built.md`)
 
 ## Governance
 
@@ -255,4 +256,4 @@ Accepted decisions; a plan that contradicts one needs a new ADR that supersedes 
 - Amendments change the source, not this file: an ADR for decisions, the technical specification for requirements and constraints, `.dev-cycle.json` for the architecture style, the skills for principles. Then run `constitution.py generate` and commit the result with the change.
 - Gate 3 of the development cycle blocks a plan while this file is stale or edited by hand.
 
-**Version**: 1.46.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-31
+**Version**: 1.47.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-31

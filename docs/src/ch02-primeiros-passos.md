@@ -1,5 +1,17 @@
 # Primeiros passos
 
+> **Onde estamos** · [Parte I: O começo](parte-1.md) · Capítulo 2 de 35 · conceito
+>
+> **Explica a prática.** No [Capítulo 1](ch01-hello-world.md) você instalou Grizzly e rodou o `hello-world`, sem parar para entender cada parte.
+>
+> **Você precisa de:** nada além do [Capítulo 1](ch01-hello-world.md).
+>
+> **Neste capítulo.** O que a instalação pôs no computador, cada linha do programa, o caminho do texto ao executável e o comando `grizzly`.
+>
+> **Depois.** O [Capítulo 3](ch03-hailstone.md) escreve um programa que faz contas, e o [Capítulo 14](ch14-modulos.md) volta aos módulos e apresenta os pacotes.
+>
+> **Termos.** Um *microcontrolador* é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. O *UTF-8* é a forma de guardar texto em bytes que Grizzly usa. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte I](parte-1.md).
+
 No Capítulo 1 você instalou Grizzly e rodou o `hello-world` sem parar para entender cada parte. Este capítulo volta ao mesmo caminho, agora devagar. Ele explica o que a instalação pôs no seu computador, o que significa cada linha do programa, o que acontece entre o texto que você digita e o programa que roda, e o que o comando `grizzly` sabe fazer.
 
 Ao final ficaram quatro perguntas. Vamos a elas, e a algumas outras.

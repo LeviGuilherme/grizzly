@@ -1,5 +1,17 @@
 # Desenhando um programa
 
+> **Onde estamos** · [Parte IV: Concorrência](parte-4.md) · Capítulo 28 de 35 · conceito
+>
+> **Explica a prática.** No [Capítulo 27](ch27-counter-server.md) você escreveu o servidor de comandos e o condutor, e escolheu quem era o dono de cada dado.
+>
+> **Você precisa de:** os erros do [Capítulo 12](ch12-erros.md), os módulos do [Capítulo 14](ch14-modulos.md), os pools do [Capítulo 24](ch24-pools.md) e as tarefas do [Capítulo 26](ch26-concorrencia.md).
+>
+> **Neste capítulo.** Nenhum recurso novo da linguagem. As escolhas feitas até aqui viram orientações: quem é dono de cada dado, onde tratar cada erro e o que deixar público.
+>
+> **Depois.** O [Capítulo 29](ch29-uart-driver.md) leva o aparelho para a placa, com o primeiro `unsafe` do livro.
+>
+> **Termos.** O *aparelho* é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. O *condutor* é o programa `ranger`, que manda comandos ao aparelho a pedido de um *modelo de linguagem*, um programa que lê um texto e escreve a continuação dele. A *placa* é a placa de desenvolvimento em que o aparelho vai rodar. Um *driver* é o código que controla um *periférico*, que é uma parte do chip com um trabalho próprio. Um *registrador* é um endereço fixo por onde o programa dá ordens ao chip. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte IV](parte-4.md).
+
 O compilador de Grizzly recusa muita coisa, e nos capítulos anteriores você viu cada recusa de perto. Com o tempo aparece um padrão: um programa bem desenhado quase não esbarra nessas recusas, e um programa mal desenhado esbarra em todas. As regras da linguagem empurram para certos desenhos, e conhecê-los de antemão poupa a briga.
 
 Este capítulo não traz recurso novo. Ele reúne as escolhas que você fez no `counter-server` e nos programas anteriores, e as transforma em orientações.

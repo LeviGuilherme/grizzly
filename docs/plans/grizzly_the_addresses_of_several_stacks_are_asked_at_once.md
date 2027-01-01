@@ -7,7 +7,7 @@ version: v0.8.0
 status: planned
 author: LeviGuilherme
 created_at: '2027-01-01T00:08:47'
-updated_at: '2027-01-01T00:08:47'
+updated_at: '2027-01-01T00:37:15'
 session_id: null
 tags: []
 supersedes: null
@@ -17,12 +17,17 @@ backlog_items:
 - IMP-126
 milestones:
 - name: A
-  done: false
+  done: true
+  done_at: '2027-01-01'
+  by: LeviGuilherme
 status_log:
 - at: '2027-01-01T00:08:47'
   by: LeviGuilherme
   status: planned
   note: Plan created
+- at: '2027-01-01T00:37:15'
+  by: LeviGuilherme
+  note: Milestone 'A' completed
 ---
 
 # Plan: the addresses of several stacks are asked at once
@@ -57,6 +62,28 @@ Each stack is asked from the system alone: one call for its addresses and one to
 4. **Memory goes back as today.** A stack over the number that is kept (`GRZ_KEPT`) gives its pages back to the system at once. Its addresses stay with its row for the next task, marked in the row and not written in the stack, so nothing touches the pages again.
 5. **Addresses go back too.** Each row counts its stacks in use. A row with none in use and all its pages given back is returned to the system whole, except the first, so a program that had a burst of tasks ends with the addresses it had before.
 6. **Not under the detectors.** With the address and thread sanitizers every stack is asked alone, as today, so what they see of a stack does not change. Windows does not change: its stacks are fibers of the system.
+
+## What was built, and where it left the plan
+
+- **Which stacks are kept with their pages** (point 4). The plan kept the first `GRZ_KEPT` stacks that ended, from any row. After a burst those few would hold the addresses of every row, so point 5 gave nothing back. The stacks that are kept are now the ones of the first rows, 252 in all (4, 8, 16, 32 and three rows of 64); a stack of a later row always gives its pages back and stays marked in its row.
+- **Which empty row stays** (point 5). Not the first: a row with no stack in use goes back when another row has an idle stack, so one row that is needed again and again is not asked each time.
+- **One thread asks for a row at a time.** Four threads that found no stack each asked for a row of their own, which doubled the addresses of a program with 130 tasks in one run out of three.
+
+Hosted runners, 10 runs, 2027-01-01, with Blood and Go. On the AMD EPYC 7763 the three runs of `dev` and the two of the branch:
+
+| Program | `dev` | Branch | Blood | Go |
+| --- | --- | --- | --- | --- |
+| task_idle, time | 0.842 to 0.854 s | 0.613 and 0.614 s | | 0.548 s |
+| task_idle, peak of memory | 92708 KiB | 92708 KiB | | 55972 KiB |
+| task_start, time | 0.160 to 0.164 s | 0.166 and 0.167 s | 0.296 to 0.308 s | 0.242 s |
+| task_start, peak of memory | 2210 KiB | 2210 KiB | 2370 KiB | 10146 KiB |
+| task_ping, time | 0.191 to 0.192 s | 0.193 and 0.194 s | 0.291 to 0.342 s | 0.351 s |
+| task_ping, peak of memory | 1572 KiB | 1572 KiB | 2270 KiB | 2020 KiB |
+| task_workers, time | 0.236 to 0.242 s | 0.237 and 0.244 s | 0.338 to 0.344 s | 0.372 s |
+| task_workers, peak of memory | 1704 KiB | 1704 KiB | 2272 KiB | 2084 KiB |
+| counter_server, time | 0.203 s | 0.198 s | 0.253 s | 0.328 s |
+
+The executable is 54 KiB before and after (58 KiB for counter_server); Blood's are 409 to 475 KiB and Go's 2202 to 2340 KiB. task_idle takes 27% less time, and 0.595 s on an AMD EPYC 9V74 where `dev` took 0.74 s. sensor_pipeline, on an Intel Xeon 8370C: 0.422 s before and 0.427 s after, Blood 0.731 s. task_start is 0.004 s slower, 3%, just past what the runs of `dev` differ by among themselves; it stays ahead of Blood and Go. After 3,000 tasks at once the program holds 709 MiB of addresses, where `dev` holds 768 MiB.
 
 ## Risks
 
