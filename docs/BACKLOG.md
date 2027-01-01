@@ -3096,3 +3096,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2027-01-01, this pull request
 - **Description**: Found by the owner on 2027-01-01: in VS Code, the @ of @test was white, like plain text, next to a teal test, and so was the @ of every other attribute. The TextMate grammar gave the @ only the scope punctuation.definition.attribute, which the default themes of VS Code do not color. The scope entity.name.type.attribute now covers the @ and the name, as the book already colored them.
+
+### IMP-126: The addresses of several stacks are asked from the system at once
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2027-01-01, 2026-12-31
+- **Plan**: grizzly_the_addresses_of_several_stacks_are_asked_at_once
+- **Closed**: 2027-01-01, plan grizzly_the_addresses_of_several_stacks_are_asked_at_once
+- **Description**: Part of IMP-100. Each stack of a task of task.group() is asked from the system alone, with one call for its addresses and one to open it; with thousands of tasks starting, the second call waits for the threads that take the first page of their stacks: about 0.2 s of 1.10 s for the 20,000 tasks of task_idle. A prototype that asks for 64 at once took task_idle from 0.74 s to 0.631 s on an AMD EPYC 9V74 (Go 0.542 s), with the same memory and executable. Proposal: rows of stacks that grow from 4 to 64, each stack with its closed part below, one stack alone when a row is refused, and a row with no stack in use returned whole.
