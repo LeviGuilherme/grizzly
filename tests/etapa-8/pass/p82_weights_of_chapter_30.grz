@@ -1,0 +1,19 @@
+// The program of Chapter 30.
+// expect-stdout: 0.0999756
+// expect-stdout: -8 0 7
+// expect-stdout: 3 bytes
+import std.io;
+import std.quant: F16, Packed;
+
+type Weight = i8 in -8..8;
+
+void main() {
+    F16 half = F16.of(0.1);
+    io.println("{}", half.f32());
+
+    Packed<Weight, 6> weights = {};
+    weights.set(0, -8);
+    weights.set(5, 7);
+    io.println("{} {} {}", weights.get(0), weights.get(1), weights.get(5));
+    io.println("{} bytes", Packed<Weight, 6>.size);
+}

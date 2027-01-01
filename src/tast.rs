@@ -392,6 +392,23 @@ pub enum Builtin {
     MemPointerWrite,
     /// A pointer, or one that may be missing, as a pointer that only reads.
     MemPointerAs,
+    /// `v.sum()` of a `Vector`: the lanes added by halves (Chapter 30).
+    LanesSum(ArithMode),
+    /// `a.mul_add(b, c)` of an `f32`, an `f64` or a `Vector` of them: `a * b
+    /// + c` with one rounding.
+    MulAdd,
+    /// `mem.dot_i8(a, b)` and `mem.dot_i16(a, b)`: the sum of the products of
+    /// two slices, trusted to have the same length, as an `i64`.
+    MemDot(IntTy),
+    /// `mem.short_of(x)`: the `F16` or the `Bf16` nearest to an `f32`, by the
+    /// type of the result, and `mem.short_value(x)`, the way back.
+    ShortOf,
+    ShortValue,
+    /// `mem.packed_get(bytes, i)` and `mem.packed_set(&bytes, i, value)`: a
+    /// value of a type with a range in the bits of some bytes, at a position
+    /// trusted to be there (`Packed<T, N>`). The second has how many bits.
+    PackedGet,
+    PackedSet(u32),
     /// A function of the runtime of tasks, for the library alone.
     Task(TaskFn),
 }

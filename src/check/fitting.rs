@@ -300,6 +300,9 @@ impl Checker<'_> {
     /// between two numbers.
     pub(super) fn say_the_type(&self, d: Diagnostic, e: &TExpr, target: &Ty) -> Diagnostic {
         let shown = self.tyname(target);
+        if self.sigs.short(target).is_some() && e.ty.is_numeric() {
+            return d.help(format!("round it with `{shown}.of(...)`"));
+        }
         let constant = e.cval.is_some()
             || matches!(
                 e.kind,
@@ -314,7 +317,21 @@ impl Checker<'_> {
         if e.ty.is_numeric() && target.is_numeric() {
             return d.help(format!("convert it with `{shown}(...)`"));
         }
+        if self.sigs.short(&e.ty).is_some() {
+            return d.help("convert it with `f32()`");
+        }
         d
+    }
+
+    /// The help for arithmetic with an `F16` or a `Bf16`, which only keep
+    /// numbers.
+    pub(super) fn not_in_halves(&self, d: Diagnostic, ty: &Ty) -> Diagnostic {
+        match self.sigs.short(ty) {
+            Some(_) => {
+                d.help("convert with `f32()`, do the arithmetic there, and go back with `of`")
+            }
+            None => d,
+        }
     }
 
     /// The common type of two operands (FR-023, FR-026).

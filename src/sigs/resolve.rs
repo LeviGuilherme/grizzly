@@ -617,6 +617,12 @@ pub fn value_arg(
                 unreachable!()
             };
             let Some(Target::Module(other)) = sigs.modules[module].imports.get(m).copied() else {
+                // The bits of a value in a `Packed`, for the library alone.
+                if let (Some((_, GenArg::Ty(t))), "bits") = (env.get(m), &**n) {
+                    if is_std(&sigs.modules[module].key) {
+                        return Some(sigs.packed_bits(t).map(|(bits, _)| i128::from(bits)));
+                    }
+                }
                 let size = matches!(&**n, "size" | "align");
                 let ty = env.get(m).is_some() || Ty::from_primitive(m).is_some();
                 if size && ty || !ty && sigs.lookup(module, m).is_some() {
@@ -928,6 +934,8 @@ pub fn resolve_instance(
             .or_else(|| sigs.atomic_arg(t, ty, at))
             .or_else(|| sigs.register_arg(t, ty, at))
             .or_else(|| sigs.pointer_arg(t, ty, at))
+            .or_else(|| sigs.lane_arg(t, ty, at))
+            .or_else(|| sigs.quant_arg(t, ty, at))
         {
             diags.push(d);
             return Ty::Error;

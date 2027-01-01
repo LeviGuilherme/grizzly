@@ -32,6 +32,20 @@ pub(super) fn only_the_library_marks(prog: &Program, diags: &mut Diags) {
     }
 }
 
+/// `@no_traps` is written once and alone (`E0217`).
+pub(super) fn no_traps_attr(attrs: &[ast::Attr], diags: &mut Diags) {
+    let all = attrs.iter().filter(|a| a.name == "no_traps");
+    for (i, a) in all.enumerate() {
+        let (what, label) = match (i, a.has_args) {
+            (0, false) => continue,
+            (0, true) => ("takes no arguments", "write `@no_traps` alone"),
+            _ => ("is written twice", "a second `@no_traps`"),
+        };
+        let msg = format!("`@no_traps` {what}");
+        diags.push(Diagnostic::new("E0217", a.span, msg).label(label));
+    }
+}
+
 /// The attributes of a function (Chapter 20, Appendix D): `@test`, with no
 /// parameters and `void` or `void!E`, and `@trap(kind)` with it. Every other
 /// attribute, and every misuse, is E0217.
@@ -44,8 +58,10 @@ pub(super) fn test_info(
 ) -> Option<TestInfo> {
     let mut test = None;
     let mut trap: Option<&ast::Attr> = None;
+    no_traps_attr(&f.attrs, diags);
     for a in &f.attrs {
         match a.name.as_str() {
+            "no_traps" => {}
             // The mark of the library for a function placed in its caller.
             "inline" if std && !a.has_args => {}
             // What the library says holds when the function returns: it is
@@ -153,6 +169,12 @@ pub(super) fn test_info(
         }
         return None;
     };
+    if let Some(a) = f.attrs.iter().find(|a| a.name == "no_traps") {
+        diags.push(
+            Diagnostic::new("E0217", a.span, "`@no_traps` is not allowed on a test")
+                .label("a test that fails ends with a trap"),
+        );
+    }
     let void = match ret {
         Ty::Void => true,
         Ty::Res(v, _) => **v == Ty::Void,
@@ -1102,6 +1124,7 @@ pub(super) struct StructAttrs {
     text: bool,
     walk_only: bool,
     holes: Option<(usize, usize)>,
+    lanes: bool,
     release: Option<String>,
 }
 
@@ -1111,6 +1134,7 @@ impl StructAttrs {
         info.text = self.text;
         info.walk_only = self.walk_only;
         info.holes = self.holes;
+        info.lanes = self.lanes;
         info.release = self.release;
     }
 }
@@ -1203,8 +1227,8 @@ pub(super) fn pool_places(fields: &[FieldInfo], s: &ast::StructDecl, diags: &mut
     }
 }
 
-/// The attributes of a struct: `@sequence(data, count)`, `@walk`, `@text`
-/// and `@release(f)` in the standard library, and `E0217` for any other, or
+/// The attributes of a struct: `@sequence(data, count)`, `@walk`, `@text`,
+/// `@lanes` and `@release(f)` in the standard library, and `E0217` for any other, or
 /// anywhere else.
 pub(super) fn struct_attrs(
     sigs: &Sigs,
@@ -1230,6 +1254,10 @@ pub(super) fn struct_attrs(
         }
         if a.name == "text" && std && !a.has_args {
             out.text = true;
+            continue;
+        }
+        if a.name == "lanes" && std && !a.has_args {
+            out.lanes = true;
             continue;
         }
         if a.name == "closure" && std && !a.has_args {

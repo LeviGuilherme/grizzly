@@ -1,0 +1,15 @@
+// The program of Chapter 30.
+// expect-stdout: 220 255
+// expect-stdout: 220 14
+import std.io;
+import std.vector: Vector;
+
+void main() {
+    u8[4] pixels = { 10, 100, 200, 250 };
+    Vector<u8, 4> light = Vector<u8, 4>.load(pixels);
+    Vector<u8, 4> step = Vector<u8, 4>.of(20);
+    Vector<u8, 4> brighter = sat(light + step);
+    Vector<u8, 4> around = wrap(light + step);
+    io.println("{} {}", brighter[2], brighter[3]);
+    io.println("{} {}", around[2], around[3]);
+}

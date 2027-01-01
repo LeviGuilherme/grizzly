@@ -1,0 +1,28 @@
+// expect-error: E0201 @ 20
+// expect-error: E0201 @ 21
+// expect-error: E0201 @ 23
+// expect-error: E0101 @ 24
+// expect-error: E0205 @ 25
+// expect-error: E0214 @ 26
+// expect-errors: 6
+import std.io;
+
+struct Pair : Add {
+    i32 a;
+    Self add(Self x, Self y) { return { .a = x.a + y.a }; }
+}
+
+struct Bare { i32 a; }
+struct Box<T, usize N> { T[N] items; }
+void say(u8? level) { io.println("{}", level is some _); }
+void main() {
+    Pair p = { .a = 1 };
+    p -= p;
+    p += 3;
+    Bare b = { .a = 1 };
+    b += b;
+    Box<u8, 4>.of(3);
+    say(true);
+    say(300);
+    p.a = 2;
+}

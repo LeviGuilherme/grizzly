@@ -81,6 +81,9 @@ pub struct IfaceFn {
     pub given: Option<usize>,
     /// The pools it may change, by `@pure` or `@changes(A, B)`.
     pub promise: Option<Vec<StructId>>,
+    /// `@no_traps`: each implementation is held to it, so a call through a
+    /// `dyn` is no place where a trap is possible.
+    pub no_traps: bool,
 }
 
 /// An interface a struct declares after `:`, with the condition of
@@ -126,6 +129,7 @@ pub fn core_ifaces() -> Vec<IfaceInfo> {
                 ret,
                 given: None,
                 promise: None,
+                no_traps: false,
             };
             let fns = match c {
                 Core::Eq => vec![two("eq", ParamMode::ConstRef, Ty::Bool)],
@@ -136,6 +140,7 @@ pub fn core_ifaces() -> Vec<IfaceInfo> {
                     ret: Ty::Int(IntTy::U64),
                     given: None,
                     promise: None,
+                    no_traps: false,
                 }],
                 Core::Add => vec![two("add", ParamMode::Value, me.clone())],
                 Core::Sub => vec![two("sub", ParamMode::Value, me.clone())],
@@ -156,6 +161,7 @@ pub fn core_ifaces() -> Vec<IfaceInfo> {
                     ret: Ty::Void,
                     given: None,
                     promise: None,
+                    no_traps: false,
                 }],
                 Core::Drop => vec![IfaceFn {
                     name: "drop".into(),
@@ -163,6 +169,7 @@ pub fn core_ifaces() -> Vec<IfaceInfo> {
                     ret: Ty::Void,
                     given: None,
                     promise: None,
+                    no_traps: false,
                 }],
                 Core::Copy | Core::Zero | Core::Linear => Vec::new(),
             };

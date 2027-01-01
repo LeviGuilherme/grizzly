@@ -1,0 +1,98 @@
+// expect-error: E0905 @ 21
+// expect-error: E0905 @ 38
+// expect-error: E0905 @ 47
+// expect-error: E0905 @ 52
+// expect-error: E0905 @ 59
+// expect-error: E0905 @ 67
+// expect-error: E0905 @ 73
+// expect-error: E0905 @ 85
+// expect-errors: 8
+import std.io;
+import std.list: List;
+
+interface Gauge {
+    @no_traps
+    u32 read(const ref Self self);
+}
+
+struct Tank : Gauge {
+    u32 level;
+    u32 read(const ref Self self) {
+        return self.level + 1;
+    }
+}
+
+interface Loose {
+    u32 look(const ref Self self);
+}
+
+struct Cup : Loose {
+    u32 level;
+    u32 look(const ref Self self) {
+        return self.level;
+    }
+}
+
+@no_traps
+u32 through(const ref dyn Loose gauge) {
+    return gauge.look();
+}
+
+u32 inner(u32 a) { return a + 1; }
+u32 middle(u32 a) { return inner(a); }
+@no_traps
+u32 outer(u32 a) {
+    // The place is the call, and the note has the way to the check.
+    u32 b = a / 2;
+    return middle(b);
+}
+
+@no_traps
+u32 first(const List<u32, 4> xs) {
+    return xs[0];
+}
+
+@no_traps
+u32 total(const u8[] samples) {
+    u32 sum = 0;
+    for (sample in samples) {
+        sum += sample;
+    }
+    return sum;
+}
+
+@no_traps
+T twice<T: Add + Copy>(T a) {
+    // Only the instance of `u32` may trap.
+    return a + a;
+}
+
+u32 half(u32 a) where a > 1 { return a / 2; }
+@no_traps
+u32 broken(u32 a) {
+    return half(a);
+}
+
+struct Counter {
+    u32 n;
+    @no_traps
+    u32 apply(const ref Self self, u32 fn(u32) f) {
+        // What a `fn` runs is not known.
+        u32 n = self.n;
+        if (n == 0) {
+            return 0;
+        }
+        return f(n);
+    }
+}
+
+void main() {
+    Tank tank = { .level = 1 };
+    Cup cup = { .level = 1 };
+    List<u32, 4> xs = {};
+    u8[2] samples = { 1, 2 };
+    Counter c = { .n = 1 };
+    io.println("{} {} {}", tank.read(), through(cup), outer(2));
+    io.println("{} {} {}", first(xs), total(samples), twice(u32(3)));
+    io.println("{} {} {}", twice(1.5), broken(4), c.apply(x => x));
+}

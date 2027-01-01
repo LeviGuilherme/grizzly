@@ -1,0 +1,19 @@
+// expect-error: E0905 @ 16
+// expect-errors: 1
+import c "back.h" as c;
+import std.sync: Atomic;
+
+Atomic<u8> total = {};
+
+// C calls this one, and the sum may not fit.
+@export("back")
+pub void back(u8 x) {
+    total.set(total.get() + x);
+}
+
+@no_traps
+void go(u8 x) {
+    unsafe c.call_back(x);
+}
+
+void main() { go(3); }

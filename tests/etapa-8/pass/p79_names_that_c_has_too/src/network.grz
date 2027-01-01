@@ -1,0 +1,9 @@
+pub const i32[3] TABLE = { 4, 5, 6 };
+
+pub i32 read(i32 x) {
+    return x * 2;
+}
+
+pub i32 hidden(i32 x) {
+    return x + TABLE[1] + 2;
+}

@@ -1019,6 +1019,20 @@ impl<'a> Evaluator<'a> {
                 };
                 Ok(Value::Float(round(ta, v)))
             }
+            (Value::Parts(x), Value::Parts(y), _) => {
+                let Some((t, _)) = self.sigs.lanes_of(ta) else {
+                    return self.unknown(span);
+                };
+                let (Some(Value::Parts(x)), Some(Value::Parts(y))) = (x.first(), y.first()) else {
+                    return self.unknown(span);
+                };
+                self.work(x.len() as u64, span)?;
+                let mut lanes = Vec::with_capacity(x.len());
+                for (x, y) in x.iter().zip(y) {
+                    lanes.push(self.binary_of(op, mode, (&t, x.clone()), (&t, y.clone()), span)?);
+                }
+                Ok(Value::Parts(vec![Value::Parts(lanes)]))
+            }
             (Value::Bool(x), Value::Bool(y), _) => Ok(Value::Bool(match op {
                 BinOp::BitAnd => x & y,
                 BinOp::BitOr => x | y,

@@ -19,7 +19,6 @@ impl Checker<'_> {
                 self.args_only(args);
                 return Some(error_expr(span));
             }
-            self.sigs.pointer(&ty)?;
             return Some(self.type_call(&ty, (name, nspan), None, args, span));
         }
         let item = match &base.kind {

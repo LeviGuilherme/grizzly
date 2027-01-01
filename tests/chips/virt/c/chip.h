@@ -5,3 +5,5 @@ uint64_t chip_ticks(void);
 void chip_alarm(uint64_t tick);
 /* Stops until an interrupt has something to do. */
 void chip_rest(void);
+/* Ends the emulator, which answers with the code. */
+void chip_end(uint8_t code);

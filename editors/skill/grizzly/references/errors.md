@@ -123,7 +123,7 @@ Each error message has a code. The first two digits tell the family. `grizzly he
 | `E0902` | A constant whose calculation ends in a trap, or goes past the limit of steps | 32 |
 | `E0903` | An `assert` outside functions that is false | 32 |
 | `E0904` | A package option that doesn't exist | 32 |
-| `E0905` | Something the package banned itself with `forbid` | 30 |
+| `E0905` | Something the package forbade itself with `forbid`, or a possible trap in a `@no_traps` function | 30 |
 
 ## Compiler warnings
 

@@ -1,0 +1,64 @@
+// expect-error: E0205 @ 29
+// expect-error: E0205 @ 30
+// expect-error: E0205 @ 31
+// expect-error: E0703 @ 32
+// expect-error: E0214 @ 34
+// expect-error: E0202 @ 36
+// expect-error: E0201 @ 42
+// expect-error: E0201 @ 43
+// expect-error: E0201 @ 44
+// expect-error: E0201 @ 45
+// expect-error: E0201 @ 46
+// expect-error: E0201 @ 47
+// expect-error: E0201 @ 48
+// expect-error: E0205 @ 51
+// expect-error: E0205 @ 53
+// expect-error: E0214 @ 57
+// expect-errors: 16
+import std.io;
+import std.quant: Bf16, F16, Packed, narrow, scale, widen;
+
+type Small = i8 in -8..8;
+type Wide = u16 in 0..1000;
+
+struct Point : Copy, Zero {
+    u8 x;
+}
+
+void packed() {
+    Packed<u8, 4> a = {};
+    Packed<Wide, 4> b = {};
+    Packed<Point, 4> c = {};
+    Packed<Small, 0> d = {};
+    Packed<Small, 4> e = {};
+    e.set(1, 3_000);
+    i8 loose = 3;
+    e.set(1, loose);
+}
+
+void halves() {
+    F16 a = F16.of(1.0);
+    F16 b = F16.of(2.0);
+    F16 sum = a + b;
+    F16 product = a * 2.0;
+    a += b;
+    bool less = a < b;
+    f32 wide = a;
+    F16 back = 1.5;
+    Bf16 other = a;
+    f32[2] out = {};
+    i32[2] whole = { 1, 2 };
+    widen(whole, &out);
+    F16[2] small = {};
+    narrow(whole, &small);
+}
+
+void scales() {
+    io.println("{}", scale(1, 1, 63));
+}
+
+void main() {
+    packed();
+    halves();
+    scales();
+}

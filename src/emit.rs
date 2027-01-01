@@ -55,6 +55,24 @@ pub const RUNTIME: &str = include_str!("rt/grz_rt.h");
 /// with a test that receives bytes (Chapter 20).
 pub const FUZZ: &str = include_str!("rt/grz_fuzz.h");
 
+/// The check of a program built with `--cpu`. It is compiled on its own.
+const CPU_SOURCE: &str = include_str!("rt/grz_cpu.c");
+const CPU_CHECK: &str = "grz_cpu.c";
+
+/// The conversions of `std.quant`, for a program that loads it.
+const QUANT: &str = include_str!("rt/grz_quant.h");
+
+fn uses_quant(sigs: &Sigs) -> bool {
+    sigs.modules.iter().any(|m| m.key == "std.quant")
+}
+
+/// The operators of `std.vector`, for a program that loads it.
+const LANES: &str = include_str!("rt/grz_lanes.h");
+
+fn uses_lanes(sigs: &Sigs) -> bool {
+    sigs.modules.iter().any(|m| m.key == "std.vector")
+}
+
 /// Where the file of the program is (`std.process`), for a program that loads
 /// the module. The C file is compiled on its own, as the scheduler.
 const EXE_HEADER: &str = include_str!("rt/grz_exe.h");
@@ -80,7 +98,11 @@ fn library_start(maps_start: bool) -> String {
 
 /// Whether the C file is one of the runtime, and no part of the program.
 pub fn of_the_runtime(name: &str) -> bool {
-    name == TASK_RUNTIME || name == STACK_RUNTIME || name == PROGRAM_FILE || name == BOARD
+    name == TASK_RUNTIME
+        || name == STACK_RUNTIME
+        || name == PROGRAM_FILE
+        || name == CPU_CHECK
+        || name == BOARD
 }
 
 pub const PROGRAM_HEADER: &str = "grz_program.h";
@@ -153,6 +175,27 @@ pub fn emit_program(
     if uses_tasks(sigs) && !target.is_board() {
         let called = sigs.exported().next().is_some();
         files.extend(runtime_files(packed, live, sigs.chip.get().traps, called));
+    }
+    if let (Some(cpu), true) = (
+        crate::target::cpu(),
+        !target.is_board() && !sigs.library.get(),
+    ) {
+        files.push(CFile {
+            name: CPU_CHECK.into(),
+            text: format!("#define GRZ_CPU \"{cpu}\"\n{CPU_SOURCE}"),
+        });
+    }
+    if uses_quant(sigs) {
+        files.push(CFile {
+            name: "grz_quant.h".into(),
+            text: QUANT.to_string(),
+        });
+    }
+    if uses_lanes(sigs) {
+        files.push(CFile {
+            name: "grz_lanes.h".into(),
+            text: LANES.to_string(),
+        });
     }
     if uses_process(sigs) {
         let texts = [("grz_exe.h", EXE_HEADER), (PROGRAM_FILE, EXE_SOURCE)];

@@ -1,0 +1,49 @@
+// expect-error: E0905 @ 9
+// expect-error: E0905 @ 16
+// expect-error: E0905 @ 20
+// expect-error: E0905 @ 25
+// expect-error: E0905 @ 48
+// expect-errors: 5
+import std.io;
+
+u32 down(u32 n) {
+    if (n == 0) {
+        return 0;
+    }
+    return down(wrap(n - 1));
+}
+
+bool even(u32 n) {
+    return n == 0 || odd(wrap(n - 1));
+}
+
+bool odd(u32 n) {
+    return n != 0 && even(wrap(n - 1));
+}
+
+// Through a function held as a value.
+u32 again(u32 n, u32 fn(u32) f) {
+    return f(n);
+}
+
+@test
+void a_test_may() {
+    assert(more(3) == 0);
+}
+
+@test
+void and_what_only_it_has() {
+    assert(even(2));
+}
+
+u32 more(u32 n) {
+    return again(n, x => if_zero(x));
+}
+
+u32 if_zero(u32 n) {
+    return n;
+}
+
+void main() {
+    io.println("{} {} {}", down(3), even(4), again(0, x => again(x, y => y)));
+}

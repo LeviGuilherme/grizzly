@@ -1,0 +1,80 @@
+// expect-stdout: 570 600 142 51 14 7\n
+// expect-stdout: 8 2 3\n
+// Sums with a limit of turns, blocks of a slice, contracts, a divisor, a
+// count, conversions, a template and a call through a `dyn` are all proved.
+import std.io;
+import std.list;
+
+@no_traps
+u32 total(const u8[] samples) where samples.len() <= 1024 {
+    u32 sum = 0;
+    for (sample in samples) { sum += sample; }
+    return sum;
+}
+
+@no_traps
+u32 eight(const u8[] a) where a.len() == 8 { return u32(a[0]) + a[7]; }
+@no_traps
+u32 blocks(const u8[] a, const u8[] b) where a.len() == b.len() {
+    u32 sum = 0;
+    usize i = 0;
+    while (i + 8 <= a.len()) {
+        sum = wrap(sum + eight(a[i..i + 8]) + eight(b[i..i + 8]));
+        i += 8;
+    }
+    for (k in i..a.len()) { sum = wrap(sum + a[k] + b[k]); }
+    return sum;
+}
+
+@no_traps
+u32 mean(const u8[] a, u32 n) where n > 0 { return 1000 / n + ((100 % n) >> 2); }
+@no_traps
+u8 digit(u32 x) { return u8(x % 10) + 48; }
+@no_traps
+i32 dots(const i8[] a, const i8[] b) where a.len() == b.len() && a.len() <= 256 {
+    i32 sum = 0;
+    for (k in 0..a.len()) { sum += i32(a[k]) * b[k]; }
+    return sum;
+}
+
+type Weight = i8 in -8..8;
+@no_traps
+Weight w(u8 x) { return Weight(i8(x & 7)); }
+@no_traps
+T second<T: Copy, usize N>(T[N] xs) where N > 1 {
+    return xs[1];
+}
+
+interface Gauge {
+    @no_traps
+    u32 read(const ref Self self);
+}
+
+struct Tank : Gauge {
+    u32 level;
+    u32 read(const ref Self self) {
+        return sat(self.level + 1);
+    }
+}
+
+@no_traps
+u32 through(const ref dyn Gauge gauge) {
+    return gauge.read();
+}
+
+@no_traps
+void!list.Error put(ref list.List<u32, 4> xs, u32 x) {
+    try xs.push(x);
+}
+
+void main() {
+    u8[20] a = {};
+    for (i in 0..20) { a[i] = u8(i * 3); }
+    i8[3] z = { 1, -2, 3 };
+    io.println("{} {} {} {} {} {}", total(a), blocks(a, a), mean(a, 7), digit(123), dots(z, z), w(255));
+    u8[3] few = { 7, 8, 9 };
+    Tank tank = { .level = 1 };
+    list.List<u32, 4> xs = {};
+    try put(&xs, 3) else { return; }
+    io.println("{} {} {}", second(few), through(tank), xs[0]);
+}

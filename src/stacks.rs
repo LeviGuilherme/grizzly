@@ -55,6 +55,15 @@ const UNKNOWN: &str = "? ";
 /// A call of a handler of interrupts, or of what ends one (`emit::tasks`).
 const HANDLER: &str = "handler ";
 
+/// Words of C that come after a type, or before a `(`, and call nobody:
+/// `__asm__ volatile("...")`, `register long a __asm__("a0")`.
+#[rustfmt::skip]
+const NO_VARIABLE: [&str; 17] = [
+    "volatile", "__volatile__", "goto", "inline", "asm", "__asm", "__asm__",
+    "__attribute", "__attribute__", "_Alignas", "alignas", "_Atomic", "typeof",
+    "__typeof", "__typeof__", "typeof_unqual", "__extension__",
+];
+
 /// Why a function has no size: it reaches itself, and this is its name in C.
 pub type Endless = String;
 
@@ -319,11 +328,7 @@ impl Program {
         for part in [&head[open..], body].iter().filter(|_| self.outside) {
             for (k, t) in part.iter().enumerate().skip(1) {
                 let Token::Word(var) = t else { continue };
-                // `__asm__ volatile("...")` calls nobody.
-                if matches!(
-                    var.as_str(),
-                    "volatile" | "__volatile__" | "goto" | "inline"
-                ) {
+                if NO_VARIABLE.contains(&var.as_str()) {
                     continue;
                 }
                 let before = &part[k - 1];
@@ -705,6 +710,22 @@ int asks(int n) { room(grz_need_asks); return low(n) + asks(n - 1); }
         assert!(s.of_all(&["again"]).is_err());
         assert_eq!(s.of_all(&["asks"]), Ok(48));
         assert_eq!(s.needs().unwrap()["asks"], 48 + 48 + super::BELOW);
+    }
+
+    #[test]
+    fn a_variable_of_c_in_a_register_calls_nobody() {
+        let mut p = Program::default();
+        p.read_outside(
+            r#"
+void end(int code) {
+    register long with __asm__("a0") = code;
+    int kept __attribute__((aligned(8))) = code;
+    __asm__ volatile("ebreak" : : "r"(with), "r"(kept));
+}
+"#,
+        );
+        p.report("a.c:1:end\t32\tstatic\n").unwrap();
+        assert_eq!(Sizes::new(&p).of_all(&["end"]), Ok(32 + 8));
     }
 
     #[test]

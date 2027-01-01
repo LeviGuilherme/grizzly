@@ -21,8 +21,8 @@ What Grizzly has no form for is `E0805` where it is used, and not where the head
 @ 30: etapa-8/fail/f117 etapa-8/pass/p59
 
 r[c.call]
-Every function of C is `unsafe` (`E0801`). An argument has the type of its parameter (`E0205`), and a `Ptr<T>` serves where a `Ptr<T>?` is asked. A variable of C is a `Ptr` to it.
-@ 30: etapa-8/fail/f115 etapa-8/fail/f116 etapa-8/fail/f118 etapa-8/pass/p59
+Every function of C is `unsafe` (`E0801`). An argument has the type of its parameter (`E0205`), and a `Ptr<T>` serves where a `Ptr<T>?` is asked. A variable of C is a `Ptr` to it. What C names is always the one of C: no function or constant of Grizzly takes its place, whatever its name is.
+@ 30: etapa-8/pass/p79 etapa-8/fail/f115 etapa-8/fail/f116 etapa-8/fail/f118 etapa-8/pass/p59
 
 r[c.more]
 A function with `...` takes, after its parameters, numbers, `bool`, `Ptr<T>` and `Ptr<T>?`, and nothing else (`E0805`).

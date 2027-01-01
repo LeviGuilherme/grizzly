@@ -896,7 +896,7 @@ msgstr "Un pas de la règle"
 msgid "Crie o arquivo `hailstone.grz` na sua pasta de práticas e comece por um único passo da regra:"
 msgstr "Créez le fichier `hailstone.grz` dans votre dossier de pratiques et commencez par une seule étape de règle :"
 
-#: src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch10-enums.md src/ch16-colecoes.md src/ch22-closures-iteradores.md src/ch23-task-graph.md
+#: src/ch04-conceitos-comuns.md src/ch06-dono-unico.md src/ch10-enums.md src/ch16-colecoes.md src/ch22-closures-iteradores.md src/ch23-task-graph.md src/ch30-baixo-nivel.md
 msgid "\"{}\""
 msgstr "\"{}\""
 
@@ -7258,7 +7258,7 @@ msgstr "Les deux idées proviennent de langages fonctionnels, où elles coûtent
 msgid "Funções como valores"
 msgstr "Fonctions comme valeurs"
 
-#: src/ch04-conceitos-comuns.md src/ch10-enums.md src/ch22-closures-iteradores.md src/ap-a-palavras.md
+#: src/ch04-conceitos-comuns.md src/ch10-enums.md src/ch22-closures-iteradores.md src/ch30-baixo-nivel.md src/ap-a-palavras.md
 msgid "Tipo"
 msgstr "Type"
 
@@ -8010,7 +8010,7 @@ msgstr "Handles"
 msgid "Parte"
 msgstr "Partie"
 
-#: src/ch24-pools.md src/ap-a-palavras.md
+#: src/ch24-pools.md src/ch30-baixo-nivel.md src/ap-a-palavras.md
 msgid "O que guarda"
 msgstr "Ce que tu gardes"
 
@@ -14324,14 +14324,6 @@ msgstr "Le dernier est le plus fort. Avec lui, le package ne compile que si la l
 msgid "Usar o que foi proibido é o erro `E0905`, e a mensagem diz qual restrição do arquivo de projeto foi quebrada."
 msgstr "L'utilisation de ce qui était interdit est l'erreur `E0905` et le message indique quelle restriction dans le fichier projet a été rompue."
 
-#: src/ch30-baixo-nivel.md
-msgid "As restrições valem para o código do pacote. `grizzly doc` mostra as que cada dependência declarou, e você escolhe as suas com esse dado."
-msgstr "Les restrictions s'appliquent au code du package. `grizzly doc` montre celles déclarées par chaque dépendance, et vous choisissez la vôtre avec ces données."
-
-#: src/ch30-baixo-nivel.md
-msgid "`forbid` no arquivo de projeto proíbe ao pacote recursão, alocador, `panic` ou qualquer trap, e o compilador confere."
-msgstr "`forbid` dans le fichier projet interdit la récursion du package, l'allocateur, `panic` ou tout trap, et le compilateur vérifie."
-
 #: src/ch34-comando.md
 msgid "`--traps`"
 msgstr "`--traps`"
@@ -14395,10 +14387,6 @@ msgstr "Une valeur qui ne correspond pas à un contrat ou à une plage"
 #: src/ap-c-erros.md
 msgid "`E0905`"
 msgstr "`E0905`"
-
-#: src/ap-c-erros.md
-msgid "Algo que o pacote proibiu a si mesmo com `forbid`"
-msgstr "Quelque chose que le paquet s'est interdit avec `forbid`"
 
 #: src/ch04-conceitos-comuns.md
 msgid "Cada elemento é alcançado pela sua posição, entre colchetes, contando a partir de zero. O tamanho do array é dado por `.len()`:"
@@ -14969,20 +14957,8 @@ msgid "Os processadores atuais fazem a mesma conta sobre vários números de uma
 msgstr "Les processeurs actuels font les mêmes calculs sur plusieurs nombres à la fois. En C, cela se fait avec des fonctions spécifiques à chaque processeur, et le code cesse de servir les autres. Le module `std.vector` propose l'idée de manière portable :"
 
 #: src/ch30-baixo-nivel.md
-msgid "Um `Vector<T, N>` são `N` números do tipo `T`, e as contas entre dois vetores são feitas posição a posição. Num processador com instruções de vetor, cada conta é uma instrução. Num que não as tem, é um laço comum. O resultado é o mesmo nos dois."
-msgstr "Un `Vector<T, N>` sont des nombres `N` de type `T`, et les calculs entre deux vecteurs se font position par position. Dans un processeur à instructions vectorielles, chaque compte est une instruction. Chez celui qui ne les a pas, c'est un lien commun. Le résultat est le même pour les deux."
-
-#: src/ch30-baixo-nivel.md
-msgid "As conferências continuam valendo dentro dos vetores, e `wrap` e `sat` servem a eles como servem aos números."
-msgstr "Les conférences continuent d'être valables au sein des vecteurs, et `wrap` et `sat` les servent comme ils servent les nombres."
-
-#: src/ch30-baixo-nivel.md
 msgid "Esses setores têm mais uma exigência: o compilador precisa ser certificado, e os certificados são compiladores C. É o que costuma manter linguagens novas fora deles. Grizzly entra pelo caminho que já existe. O C que ele gera é legível, segue um conjunto fixo e pequeno de construções, e pode ser compilado pelo compilador C certificado que a empresa já usa, escolhido com a variável `CC`."
 msgstr "Ces secteurs ont une exigence supplémentaire : le compilateur doit être certifié et les certificats sont des compilateurs C. C'est ce qui empêche généralement l'entrée de nouvelles langues. Grizzly entre par le chemin qui existe déjà. Le C qu'il génère est lisible, suit un ensemble fixe et réduit de constructions et peut être compilé par le compilateur C certifié que l'entreprise utilise déjà, choisi avec la variable `CC`."
-
-#: src/ch30-baixo-nivel.md
-msgid "`std.vector` faz a mesma conta sobre vários números de uma vez, de forma portátil."
-msgstr "`std.vector` fait le même calcul sur plusieurs nombres à la fois, de manière portable."
 
 #: src/ch34-comando.md
 msgid "`add`, `remove`, `update`, `vendor`"
@@ -19010,7 +18986,7 @@ msgstr "`io.println(\"{n}\")`"
 msgid "Para ver isso acontecer, crie um arquivo `exemplo.grz`, separado do `probe`:"
 msgstr "Pour le voir, créez un fichier `exemplo.grz`, séparé de `probe` :"
 
-#: src/ch06-dono-unico.md
+#: src/ch06-dono-unico.md src/ch30-baixo-nivel.md
 msgid "\"{} bytes\""
 msgstr "\"{} octets\""
 
@@ -27079,3 +27055,243 @@ msgstr "Quand le programme garde des milliers de tâches en même temps, préfé
 #: src/ch26-concorrencia.md
 msgid "Em troca, cada tarefa precisa caber no tamanho calculado, ou no que você declarar."
 msgstr "En échange, chaque tâche doit tenir dans la taille calculée, ou dans celle que vous déclarez."
+
+#: src/ch18-generics.md
+msgid "Uma função que não recebe a struct é chamada pelo nome do tipo, com os argumentos dele. Se `Pair` tivesse uma `of(T value)`, a chamada seria `Pair<u32>.of(7)`."
+msgstr "Une fonction qui ne reçoit pas la struct est appelée par le nom du type, avec ses arguments. Si `Pair` avait une `of(T value)`, l'appel serait `Pair<u32>.of(7)`."
+
+#: src/ch18-generics.md
+msgid "Com `Add`, `Sub` e `Mul` também valem `+=`, `-=` e `*=`: `a += b` é `a = a + b`."
+msgstr "Avec `Add`, `Sub` et `Mul`, `+=`, `-=` et `*=` sont valables aussi : `a += b` est `a = a + b`."
+
+#: src/ch30-baixo-nivel.md
+msgid "Um `Vector<T, N>` são `N` números do tipo `T`, e as contas entre dois vetores são feitas posição a posição. `T` é um inteiro ou um número com vírgula, e `N` é 2, 4, 8, 16, 32 ou 64. Num processador com instruções de vetor, cada conta é uma instrução, ou umas poucas. Num que não as tem, é um laço comum. O resultado é o mesmo nos dois."
+msgstr "Un `Vector<T, N>`, ce sont `N` nombres du type `T`, et les calculs entre deux vecteurs se font position par position. `T` est un entier ou un nombre à virgule, et `N` vaut 2, 4, 8, 16, 32 ou 64. Sur un processeur avec des instructions vectorielles, chaque calcul est une instruction, ou quelques-unes. Sur un processeur qui ne les a pas, c'est une boucle ordinaire. Le résultat est le même sur les deux."
+
+#: src/ch30-baixo-nivel.md
+msgid "`Vector<T, N>.load(slice)`"
+msgstr "`Vector<T, N>.load(slice)`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Lê os `N` elementos de um slice. Outro tamanho é um trap `contract`"
+msgstr "Lit les `N` éléments d'un slice. Une autre taille est un trap `contract`"
+
+#: src/ch30-baixo-nivel.md
+msgid "`Vector<T, N>.of(x)`"
+msgstr "`Vector<T, N>.of(x)`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Repete `x` em todas as posições"
+msgstr "Répète `x` dans toutes les positions"
+
+#: src/ch30-baixo-nivel.md
+msgid "`v.store(&slice)`"
+msgstr "`v.store(&slice)`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Escreve o vetor num slice de `N` elementos"
+msgstr "Écrit le vecteur dans un slice de `N` éléments"
+
+#: src/ch30-baixo-nivel.md
+msgid "`v[i]`"
+msgstr "`v[i]`"
+
+#: src/ch30-baixo-nivel.md
+msgid "O número de uma posição"
+msgstr "Le nombre d'une position"
+
+#: src/ch30-baixo-nivel.md
+msgid "`a + b`, `a - b`, `a * b`"
+msgstr "`a + b`, `a - b`, `a * b`"
+
+#: src/ch30-baixo-nivel.md
+msgid "A conta em cada posição"
+msgstr "Le calcul à chaque position"
+
+#: src/ch30-baixo-nivel.md
+msgid "`a.min(b)`, `a.max(b)`"
+msgstr "`a.min(b)`, `a.max(b)`"
+
+#: src/ch30-baixo-nivel.md
+msgid "O menor ou o maior de cada posição"
+msgstr "Le plus petit ou le plus grand à chaque position"
+
+#: src/ch30-baixo-nivel.md
+msgid "`a.mul_add(b, c)`"
+msgstr "`a.mul_add(b, c)`"
+
+#: src/ch30-baixo-nivel.md
+msgid "`a * b + c` em cada posição, com um arredondamento só. Só para `f32` e `f64`"
+msgstr "`a * b + c` à chaque position, avec un seul arrondi. Seulement pour `f32` et `f64`"
+
+#: src/ch30-baixo-nivel.md
+msgid "`a == b`"
+msgstr "`a == b`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Se todas as posições são iguais"
+msgstr "Si toutes les positions sont égales"
+
+#: src/ch30-baixo-nivel.md
+msgid "`v.sum()`"
+msgstr "`v.sum()`"
+
+#: src/ch30-baixo-nivel.md
+msgid "A soma das posições"
+msgstr "La somme des positions"
+
+#: src/ch30-baixo-nivel.md
+msgid "`a.dot(b)`"
+msgstr "`a.dot(b)`"
+
+#: src/ch30-baixo-nivel.md
+msgid "A soma dos produtos"
+msgstr "La somme des produits"
+
+#: src/ch30-baixo-nivel.md
+msgid "As conferências continuam valendo dentro dos vetores, e `wrap` e `sat` servem a eles como servem aos números:"
+msgstr "Les vérifications restent valables dans les vecteurs, et `wrap` et `sat` leur servent comme ils servent aux nombres :"
+
+#: src/ch30-baixo-nivel.md
+msgid "Sem o `sat` e sem o `wrap`, a última posição não cabe num `u8`, e a conta é um trap `overflow`, na linha dela."
+msgstr "Sans `sat` et sans `wrap`, la dernière position ne tient pas dans un `u8`, et le calcul est un trap `overflow`, à sa ligne."
+
+#: src/ch30-baixo-nivel.md
+msgid "Somar os produtos de dois slices é a conta mais comum de todas, e ela já vem pronta: `vector.dot(a, b)` aceita `const f32[]`, `const i8[]` e `const i16[]`. Para os inteiros o resultado é um `i64`, em que a soma sempre cabe. No ESP32-S3, a de `i8` usa as instruções de vetor do chip."
+msgstr "Additionner les produits de deux slices est le calcul le plus courant de tous, et il est déjà prêt : `vector.dot(a, b)` accepte `const f32[]`, `const i8[]` et `const i16[]`. Pour les entiers, le résultat est un `i64`, dans lequel la somme tient toujours. Sur l'ESP32-S3, celui de `i8` utilise les instructions vectorielles de la puce."
+
+#: src/ch30-baixo-nivel.md
+msgid "O mesmo resultado em todo processador"
+msgstr "Le même résultat sur tous les processeurs"
+
+#: src/ch30-baixo-nivel.md
+msgid "A soma de números com vírgula muda um pouco com a ordem, porque cada conta arredonda. Por isso a ordem é parte da regra. `sum` soma a primeira metade do vetor com a segunda, posição a posição, e repete até sobrar um número. É a ordem que um processador com vetores faz depressa, e um que não os tem faz a mesma."
+msgstr "La somme de nombres à virgule change un peu avec l'ordre, parce que chaque calcul arrondit. L'ordre fait donc partie de la règle. `sum` additionne la première moitié du vecteur à la seconde, position par position, et recommence jusqu'à ce qu'il reste un nombre. C'est l'ordre qu'un processeur avec des vecteurs fait vite, et un processeur qui n'en a pas fait le même."
+
+#: src/ch30-baixo-nivel.md
+msgid "Alguns processadores também têm uma instrução que faz `a * b + c` com um arredondamento só, no lugar de dois. Ela é mais precisa, e um compilador C pode escolhê-la sozinho. O último dígito passa então a depender do computador em que o programa foi compilado. Aqui isso não acontece: cada operação escrita arredonda uma vez. Quem quer a conta com um arredondamento só pede por ela, com `mul_add`, e a recebe em qualquer processador, mesmo num que precise fazê-la em vários passos."
+msgstr "Certains processeurs ont aussi une instruction qui fait `a * b + c` avec un seul arrondi, au lieu de deux. Elle est plus précise, et un compilateur C peut la choisir de lui-même. Le dernier chiffre dépend alors de l'ordinateur sur lequel le programme a été compilé. Ici, cela n'arrive pas : chaque opération écrite arrondit une fois. Qui veut le calcul avec un seul arrondi le demande, avec `mul_add`, et l'obtient sur tout processeur, même sur un processeur qui doit le faire en plusieurs étapes."
+
+#: src/ch30-baixo-nivel.md
+msgid "Um processador mais novo"
+msgstr "Un processeur plus récent"
+
+#: src/ch30-baixo-nivel.md
+msgid "Um programa compilado para x86_64 roda em qualquer computador dessa família, e por isso só usa as instruções que todos têm. As de vetor cresceram bastante depois. Quando você sabe onde o programa vai rodar, pode escolher:"
+msgstr "Un programme compilé pour x86_64 tourne sur n'importe quel ordinateur de cette famille, et n'utilise donc que les instructions que tous possèdent. Les instructions vectorielles ont beaucoup grandi depuis. Quand vous savez où le programme va tourner, vous pouvez choisir :"
+
+#: src/ch30-baixo-nivel.md
+msgid "Os nomes são os do compilador C, e `native` é o processador do computador em que você está. O programa confere o processador ao começar. Num que não serve, ele diz o que falta e termina, no lugar de parar no meio com uma instrução desconhecida."
+msgstr "Les noms sont ceux du compilateur C, et `native` est le processeur de l'ordinateur que vous utilisez. Le programme vérifie le processeur en démarrant. Sur un processeur qui ne convient pas, il dit ce qui manque et se termine, au lieu de s'arrêter au milieu sur une instruction inconnue."
+
+#: src/ch30-baixo-nivel.md
+msgid "Números compactos"
+msgstr "Des nombres compacts"
+
+#: src/ch30-baixo-nivel.md
+msgid "Uma rede neural pequena tem alguns milhares de números, e uma grande tem bilhões. O que os guarda em quatro bytes cada um gasta memória que não precisa: as contas dão quase o mesmo resultado com dois bytes, com um, ou com meio. O módulo `std.quant` tem os tipos para isso."
+msgstr "Un petit réseau de neurones a quelques milliers de nombres, et un grand en a des milliards. Garder chacun d'eux dans quatre octets dépense de la mémoire pour rien : les calculs donnent presque le même résultat avec deux octets, avec un, ou avec un demi. Le module `std.quant` a les types pour cela."
+
+#: src/ch30-baixo-nivel.md
+msgid "\"{} {} {}\""
+msgstr "\"{} {} {}\""
+
+#: src/ch30-baixo-nivel.md
+msgid "`F16`"
+msgstr "`F16`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Um número com vírgula em dois bytes, com uns três dígitos, até 65504"
+msgstr "Un nombre à virgule sur deux octets, avec environ trois chiffres, jusqu'à 65504"
+
+#: src/ch30-baixo-nivel.md
+msgid "`Bf16`"
+msgstr "`Bf16`"
+
+#: src/ch30-baixo-nivel.md
+msgid "Um número com vírgula em dois bytes, com uns dois dígitos e a faixa de um `f32`"
+msgstr "Un nombre à virgule sur deux octets, avec environ deux chiffres et l'étendue d'un `f32`"
+
+#: src/ch30-baixo-nivel.md
+msgid "`Packed<T, N>`"
+msgstr "`Packed<T, N>`"
+
+#: src/ch30-baixo-nivel.md
+msgid "`N` valores de um tipo com faixa, cada um em 1, 2, 4 ou 8 bits, os que a faixa pede"
+msgstr "`N` valeurs d'un type à plage, chacune sur 1, 2, 4 ou 8 bits, autant que la plage en demande"
+
+#: src/ch30-baixo-nivel.md
+msgid "`F16` e `Bf16` só guardam. Para fazer uma conta, converta para `f32` com `f32()`, que é exato, e volte com `of`, que arredonda para o mais próximo. Somar dois `F16` é o erro `E0201`. Assim fica escrito em que precisão a conta é feita."
+msgstr "`F16` et `Bf16` ne font que garder. Pour faire un calcul, convertissez en `f32` avec `f32()`, qui est exact, et revenez avec `of`, qui arrondit au plus proche. Additionner deux `F16` est l'erreur `E0201`. Ainsi, la précision dans laquelle le calcul est fait est écrite."
+
+#: src/ch30-baixo-nivel.md
+msgid "`quant.widen(from, &to)` e `quant.narrow(from, &to)` convertem um slice inteiro de uma vez, e `unpack` faz o mesmo com um `Packed`."
+msgstr "`quant.widen(from, &to)` et `quant.narrow(from, &to)` convertissent un slice entier d'un coup, et `unpack` fait de même avec un `Packed`."
+
+#: src/ch30-baixo-nivel.md
+msgid "Numa rede com pesos de 8 bits, a soma dos produtos cresce até um `i32`, e precisa voltar a 8 bits para entrar na camada seguinte. `quant.scale(sum, multiplier, shift)` multiplica, divide por `2` elevado a `shift` e arredonda, só com inteiros, e para no limite de um `i8`:"
+msgstr "Dans un réseau avec des poids de 8 bits, la somme des produits grandit jusqu'à un `i32`, et doit revenir à 8 bits pour entrer dans la couche suivante. `quant.scale(sum, multiplier, shift)` multiplie, divise par `2` à la puissance `shift` et arrondit, avec des entiers seulement, et s'arrête à la limite d'un `i8` :"
+
+#: src/ch30-baixo-nivel.md
+msgid "`trap` olha também para dentro do que é chamado. Uma função da biblioteca ou de uma dependência que possa parar conta como um trap possível, na linha em que o seu pacote a chama. Uma chamada por uma `fn` ou por um `dyn` também conta, porque ali o compilador não sabe qual função vai rodar. O fim da pilha é a exceção: quem cuida dele é `recursion`, com o tamanho da pilha calculado."
+msgstr "`trap` regarde aussi à l'intérieur de ce qui est appelé. Une fonction de la bibliothèque ou d'une dépendance qui peut s'arrêter compte comme un trap possible, à la ligne où votre paquet l'appelle. Un appel par une `fn` ou par un `dyn` compte aussi, parce que le compilateur ne sait pas quelle fonction va tourner. La fin de la pile est l'exception : c'est `recursion` qui s'en occupe, avec la taille calculée de la pile."
+
+#: src/ch30-baixo-nivel.md
+msgid "As restrições valem para o código do pacote, e não para os testes dele. `grizzly doc` mostra as que cada dependência declarou, e você escolhe as suas com esse dado."
+msgstr "Les restrictions valent pour le code du paquet, et non pour ses tests. `grizzly doc` montre celles que chaque dépendance a déclarées, et vous choisissez les vôtres avec cette information."
+
+#: src/ch30-baixo-nivel.md
+msgid "Uma função sem traps"
+msgstr "Une fonction sans traps"
+
+#: src/ch30-baixo-nivel.md
+msgid "Nem todo programa precisa de `trap` no pacote inteiro. Às vezes a exigência é de uma função só: um laço que roda milhões de vezes, ou o código que desliga um motor. Para ela existe o atributo `@no_traps`:"
+msgstr "Tous les programmes n'ont pas besoin de `trap` pour le paquet entier. Parfois, l'exigence porte sur une seule fonction : une boucle qui tourne des millions de fois, ou le code qui arrête un moteur. Pour elle, il existe l'attribut `@no_traps` :"
+
+#: src/ch30-baixo-nivel.md
+msgid "O slice pode ter bytes demais para a soma caber num `u32`. O conserto é escolher o que acontece nesse caso, com `sat` ou `wrap`, ou provar que ele não existe. Um contrato basta: com `where samples.len() <= 1024`, a função compila, e quem chama é que precisa cumprir o limite."
+msgstr "Le slice peut avoir trop d'octets pour que la somme tienne dans un `u32`. La correction est de choisir ce qui arrive dans ce cas, avec `sat` ou `wrap`, ou de prouver qu'il n'existe pas. Un contrat suffit : avec `where samples.len() <= 1024`, la fonction compile, et c'est à l'appelant de respecter la limite."
+
+#: src/ch30-baixo-nivel.md
+msgid "A regra é a mesma de `forbid = [\"trap\"]`, e vale para o que a função chama. Uma função de C não tem traps, mas pode chamar uma sua que tenha `@export`, e então contam os traps dessa. Se um dia alguém mudar uma dessas funções e uma conferência voltar, a compilação falha e mostra o caminho até ela. O programa gerado é o mesmo com e sem o atributo: ele só confere."
+msgstr "La règle est la même que celle de `forbid = [\"trap\"]`, et elle vaut pour ce que la fonction appelle. Une fonction de C n'a pas de traps, mais elle peut appeler une des vôtres qui a `@export`, et alors les traps de celle-ci comptent. Si un jour quelqu'un change une de ces fonctions et qu'une vérification revient, la compilation échoue et montre le chemin jusqu'à elle. Le programme généré est le même avec et sans l'attribut : il ne fait que vérifier."
+
+#: src/ch30-baixo-nivel.md
+msgid "Numa interface, `@no_traps` obriga cada implementação, e com isso a chamada por um `dyn` passa a ser aceita."
+msgstr "Dans une interface, `@no_traps` oblige chaque implémentation, et l'appel par un `dyn` est alors accepté."
+
+#: src/ch30-baixo-nivel.md
+msgid "`std.vector` faz a mesma conta sobre vários números de uma vez, com o mesmo resultado em todo processador. `--cpu` compila para um processador mais novo."
+msgstr "`std.vector` fait le même calcul sur plusieurs nombres à la fois, avec le même résultat sur tous les processeurs. `--cpu` compile pour un processeur plus récent."
+
+#: src/ch30-baixo-nivel.md
+msgid "`std.quant` guarda números em 16 bits ou menos, e as contas são feitas em tipos maiores."
+msgstr "`std.quant` garde des nombres sur 16 bits ou moins, et les calculs se font dans des types plus grands."
+
+#: src/ch30-baixo-nivel.md
+msgid "`forbid` no arquivo de projeto proíbe ao pacote recursão, alocador, números com vírgula, `panic` ou qualquer trap, e o compilador confere. `@no_traps` faz isso numa função."
+msgstr "`forbid` dans le fichier de projet interdit au paquet la récursion, les allocateurs, les nombres à virgule, `panic` ou tout trap, et le compilateur le vérifie. `@no_traps` fait cela pour une fonction."
+
+#: src/ch34-comando.md
+msgid "`--cpu nome`"
+msgstr "`--cpu nom`"
+
+#: src/ch34-comando.md
+msgid "Compila para um processador mais novo do que o mais antigo da família, como `x86-64-v3`, ou para o deste computador, com `native`. Vale para `build`, `run` e `test`, e só no computador. O programa confere o processador ao começar"
+msgstr "Compile pour un processeur plus récent que le plus ancien de la famille, comme `x86-64-v3`, ou pour celui de cet ordinateur, avec `native`. Vaut pour `build`, `run` et `test`, et seulement sur l'ordinateur. Le programme vérifie le processeur en démarrant"
+
+#: src/ap-c-erros.md
+msgid "Algo que o pacote proibiu a si mesmo com `forbid`, ou um trap possível numa função `@no_traps`"
+msgstr "Quelque chose que le paquet s'est interdit avec `forbid`, ou un trap possible dans une fonction `@no_traps`"
+
+#: src/ap-d-atributos.md
+msgid "`@no_traps`"
+msgstr "`@no_traps`"
+
+#: src/ap-d-atributos.md
+msgid "Numa função, ou numa função de interface"
+msgstr "Sur une fonction, ou sur une fonction d'interface"
+
+#: src/ap-d-atributos.md
+msgid "Só compila se nenhum trap for possível nela nem no que ela chama"
+msgstr "Ne compile que si aucun trap n'est possible ni en elle ni dans ce qu'elle appelle"

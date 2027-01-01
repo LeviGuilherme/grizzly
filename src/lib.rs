@@ -50,6 +50,7 @@ pub mod parser;
 pub mod patterns;
 pub mod pools;
 pub mod project;
+pub mod restrict;
 pub mod sha256;
 pub mod signed;
 pub mod sigs;

@@ -36,7 +36,7 @@ import tempfile
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from fuzz import COMPILE_LIMIT, RUN_LIMIT, SANITIZERS, WARNINGS, grizzly_path, kind_of, run  # noqa: E402
+from fuzz import ASAN_OPTIONS, COMPILE_LIMIT, RUN_LIMIT, SANITIZERS, WARNINGS, grizzly_path, kind_of, run  # noqa: E402
 
 FUNCTIONS = 6
 ROUNDS = 40  # how many times a program is given to the compiler to be refused
@@ -669,7 +669,7 @@ def judge(text, grizzly, work, functions=range(FUNCTIONS), only=None):
     for n in functions:
         ends = []
         for exe in builds:
-            code, out, err, hang = run([exe, str(n)], RUN_LIMIT, env={"ASAN_OPTIONS": "detect_leaks=1"})
+            code, out, err, hang = run([exe, str(n)], RUN_LIMIT, env={"ASAN_OPTIONS": ASAN_OPTIONS})
             if hang or "AddressSanitizer: stack-overflow" in err:
                 break
             trap = re.search(r"trap: \w+", err)

@@ -107,6 +107,40 @@ pub fn arith(
     })
 }
 
+/// The number in two bytes nearest to `x`, a tie to the one whose last bit is
+/// zero: a `Bf16`, or an `F16`. The same bits as in `grz_quant.h`.
+pub fn short_of(x: f32, brain: bool) -> u16 {
+    let bits = x.to_bits();
+    let sign = (bits >> 16 & 0x8000) as u16;
+    let m = bits & 0x7FFF_FFFF;
+    if x.is_nan() {
+        return if brain { 0x7FC0 } else { 0x7E00 };
+    }
+    if brain {
+        return sign | ((m + 0x7FFF + (m >> 16 & 1)) >> 16) as u16;
+    }
+    sign | match m {
+        0x4780_0000.. => 0x7C00,
+        // One with fewer bits: the sum rounds it.
+        0..0x3880_0000 => ((f32::from_bits(m) + 0.5).to_bits() - 0x3F00_0000) as u16,
+        _ => ((m - 0x3800_0000 + 0xFFF + (m >> 13 & 1)) >> 13) as u16,
+    }
+}
+
+pub fn short_value(h: u16, brain: bool) -> f32 {
+    if brain {
+        return f32::from_bits(u32::from(h) << 16);
+    }
+    let sign = u32::from(h & 0x8000) << 16;
+    let m = u32::from(h & 0x7FFF) << 13;
+    let v = match m {
+        0..0x0080_0000 => (f32::from(h & 0x3FF) / 16_777_216.0).to_bits(),
+        0x0F80_0000.. => m + 0x7000_0000,
+        _ => m + 0x3800_0000,
+    };
+    f32::from_bits(sign | v)
+}
+
 /// The bits of a value, as a number with no sign.
 fn wrap_bits(it: IntTy, v: i128) -> i128 {
     v & ((1i128 << it.bits()) - 1)

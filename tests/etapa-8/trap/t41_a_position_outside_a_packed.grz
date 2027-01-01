@@ -1,0 +1,14 @@
+// expect-trap: contract @ 13
+// expect-stdout: 0
+import std.io;
+import std.quant: Packed;
+
+type Bit = u8 in 0..2;
+
+void main() {
+    Packed<Bit, 9> bits = {};
+    usize at = 8;
+    io.println("{}", bits.get(at));
+    at += bits.len() - 8;
+    io.println("{}", bits.get(at));
+}

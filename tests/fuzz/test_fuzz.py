@@ -58,6 +58,13 @@ os.chmod(out, 0o755)
 '''
 
 
+class Programs(unittest.TestCase):
+    def test_a_program_for_a_chip_is_left_out(self):
+        targets = [line for text in fuzz.book_programs() for line in text.split("\n") if line.startswith("// target: ")]
+        self.assertTrue(targets)
+        self.assertEqual([t for t in targets if "host" not in t], [])
+
+
 @unittest.skipIf(os.name == "nt", "the stand-in compiler is a script with a shebang")
 class Oracles(unittest.TestCase):
     def setUp(self):

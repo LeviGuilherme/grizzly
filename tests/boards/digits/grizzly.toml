@@ -1,0 +1,9 @@
+[package]
+name = "digits"
+version = "1.0.0"
+unsafe = true
+
+[build]
+target = "esp32s3"
+c_sources = ["c/network.c"]
+c_include = ["c"]

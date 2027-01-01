@@ -194,6 +194,20 @@ fn the_driver_of_chapter_29_answers() {
     talks(&["--release", DRIVER], "abc", "Grizzly pronto\nabc");
 }
 
+/// The network that reads digits gives, for each image that did not train it,
+/// the answer of the same one in C, and its products are right at any address.
+/// The instructions of both are in `docs/architecture/benchmarks.md`.
+#[test]
+fn a_network_reads_digits_as_the_one_in_c() {
+    if !has_board("esp32s3") {
+        return;
+    }
+    let want = "images: 397 the same as in C, 362 right\n";
+    for mode in [&["--release"][..], &[]] {
+        talks(&[mode, &["tests/boards/digits"]].concat(), "", want);
+    }
+}
+
 /// Its files are the ones that the chapter builds.
 #[test]
 fn the_driver_is_the_one_of_the_book() {

@@ -1,0 +1,39 @@
+E0905: Something the package forbade itself with `forbid`, or a possible trap in a `@no_traps` function
+
+The Grizzly Language, Chapter 30, and Appendix C.
+
+An example of the error:
+
+    import std.io;
+
+    @no_traps
+    u32 total(const u16[] samples) {
+        u32 sum = 0;
+        for (sample in samples) {
+            sum += sample;
+        }
+        return sum;
+    }
+
+    void main() {
+        u16[3] samples = { 10, 20, 30 };
+        io.println("{}", total(samples));
+    }
+
+The same program, fixed:
+
+    import std.io;
+
+    @no_traps
+    u32 total(const u16[] samples) where samples.len() <= 1024 {
+        u32 sum = 0;
+        for (sample in samples) {
+            sum += sample;
+        }
+        return sum;
+    }
+
+    void main() {
+        u16[3] samples = { 10, 20, 30 };
+        io.println("{}", total(samples));
+    }

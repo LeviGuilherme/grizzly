@@ -1,0 +1,43 @@
+// expect-error: E0905 @ 11
+// expect-error: E0905 @ 15
+// expect-error: E0905 @ 19
+// expect-error: E0905 @ 23
+// expect-error: E0905 @ 29
+// expect-errors: 5
+import std.io;
+import std.list;
+import dep;
+
+void stop() { panic("no"); }
+
+u8 at(const u8[] xs, usize i) {
+    // An own function is told once, in it.
+    return xs[i];
+}
+
+u32 run(u32 fn(u32) f) {
+    return f(3);
+}
+
+u32 other() {
+    return dep.risky(4) + 0;
+}
+
+u32 taken() {
+    list.List<u32, 4> xs = {};
+    try xs.push(3) else { return 0; }
+    return xs.remove(0);
+}
+
+void main() {
+    u8[3] xs = { 1, 2, 3 };
+    io.println("{} {} {} {}", at(xs, 1), run(x => x), other(), taken());
+    io.println("{}", dep.safe(3));
+    stop();
+}
+
+@test
+void a_test_may() {
+    u8[3] xs = { 1, 2, 3 };
+    assert(at(xs, 1) + 1 == 3);
+}

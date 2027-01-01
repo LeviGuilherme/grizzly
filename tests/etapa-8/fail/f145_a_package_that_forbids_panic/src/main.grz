@@ -1,0 +1,16 @@
+// expect-error: E0905 @ 7
+// expect-errors: 1
+import std.io;
+
+void main() {
+    u32 n = 3;
+    if (n == 4) { panic("four"); }
+    io.println("{}", n + 1);
+}
+
+@test
+void a_test_may() {
+    if (false) {
+        panic("never");
+    }
+}

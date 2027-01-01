@@ -356,6 +356,11 @@ impl Depth {
         self.turns.contains_key(&f)
     }
 
+    /// The function through which one may reach itself, when it may.
+    pub fn next(&self, f: usize) -> Option<usize> {
+        self.turns.get(&f).copied()
+    }
+
     /// The first function that a task reaches and that may reach itself, and
     /// the one it does it through.
     pub fn endless(&self, f: usize) -> Option<(usize, usize)> {
@@ -449,7 +454,7 @@ pub fn name_of(sources: &SourceMap, at: Span) -> Span {
 }
 
 /// The name of a function in a message.
-fn shown(sigs: &Sigs, f: usize) -> String {
+pub fn shown(sigs: &Sigs, f: usize) -> String {
     if sigs
         .structs
         .iter()

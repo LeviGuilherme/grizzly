@@ -265,10 +265,14 @@ impl Walker<'_> {
     }
 
     fn import(&mut self, imp: &ast::Import) {
-        let parts: Vec<&str> = imp.path.iter().map(String::as_str).collect();
-        let path = self.path(imp.span, &parts);
-        if let (Some(first), Some(last)) = (path.first(), path.last()) {
-            self.module_name(first.to(*last), imp.name());
+        // A header has only the name after `as`: the `c` before it is a word of
+        // the language, also in `import c "crc.h" as c;`.
+        if imp.c.is_none() {
+            let parts: Vec<&str> = imp.path.iter().map(String::as_str).collect();
+            let path = self.path(imp.span, &parts);
+            if let (Some(first), Some(last)) = (path.first(), path.last()) {
+                self.module_name(first.to(*last), imp.name());
+            }
         }
         if let Some((alias, at)) = &imp.alias {
             self.module_name(*at, alias);

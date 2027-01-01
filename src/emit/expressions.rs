@@ -1,6 +1,7 @@
 //! The expressions of a body.
 
 use super::*;
+use crate::sigs::Met;
 
 /// Whether the expression names a place in memory.
 pub(super) fn is_place(e: &TExpr) -> bool {
@@ -412,7 +413,9 @@ impl FnEmitter<'_> {
                             (Some(a), Some(b), Some(k)) if a <= b && b <= k as i128
                         );
                         // The places of a pool that were ever used.
-                        let fine = fine || pool_field(self.sigs, base) == Some(USES);
+                        let fine = fine
+                            || pool_field(self.sigs, base) == Some(USES)
+                            || self.met(Met::Cut, e.span);
                         if !fine {
                             let loc = self.loc(e.span);
                             self.line(&format!(
@@ -634,7 +637,7 @@ impl FnEmitter<'_> {
                 let r = self.temp(&recv.ty, &v);
                 let mut vals = vec![format!("{r}.self")];
                 vals.extend(self.in_order(&args.iter().collect::<Vec<_>>()));
-                let name = c_ident(&self.sigs.table_fns(*i)[*k].name);
+                let name = self.in_table(*i, *k);
                 let call = format!("{r}.vt->{name}({})", vals.join(", "));
                 if e.ty == Ty::Void {
                     self.line(&format!("{call};"));
@@ -755,8 +758,35 @@ impl FnEmitter<'_> {
             }
             TExprKind::Builtin(b, args) => {
                 let vals = self.in_order(&args.iter().collect::<Vec<_>>());
+                if matches!(b, Builtin::LanesSum(_) | Builtin::MulAdd) {
+                    return self.lanes_builtin(b, args, &vals, e);
+                }
                 let loc = self.loc(e.span);
                 let call = match b {
+                    Builtin::LanesSum(_) | Builtin::MulAdd => unreachable!("written above"),
+                    Builtin::ShortOf => {
+                        let t = c_type(self.sigs, &e.ty);
+                        let f = short_name(self.sigs, &e.ty);
+                        format!("(({t}){{ .bits = grz_{f}_of({}) }})", vals[0])
+                    }
+                    Builtin::ShortValue => {
+                        let f = short_name(self.sigs, &args[0].ty);
+                        format!("grz_{f}_value(({}).bits)", vals[0])
+                    }
+                    Builtin::PackedGet => return self.packed_get(&vals, e),
+                    Builtin::PackedSet(bits) => {
+                        let bytes = self.temp(&args[0].ty, &vals[0]);
+                        self.line(&format!(
+                            "grz_packed_set({bytes}.ptr, {}, {bits}, (unsigned){});",
+                            vals[1], vals[2]
+                        ));
+                        return String::new();
+                    }
+                    Builtin::MemDot(it) => {
+                        let a = self.temp(&args[0].ty, &vals[0]);
+                        let b = self.temp(&args[1].ty, &vals[1]);
+                        format!("grz_dot_{}({a}.ptr, {b}.ptr, {a}.len)", it.name())
+                    }
                     Builtin::ReadLine => format!("grz_read_line_sl({})", vals[0]),
                     Builtin::AskStr => format!("grz_ask_str({}, {})", vals[0], vals[1]),
                     Builtin::FsOpen | Builtin::FsCreate => {
@@ -938,7 +968,7 @@ impl FnEmitter<'_> {
                 }
                 // The contract is tested at the call, where a broken one is
                 // the caller's defect (Chapter 12).
-                if !self.sigs.fns[*f].contract.is_empty() {
+                if !self.sigs.fns[*f].contract.is_empty() && !self.met(Met::Contract, e.span) {
                     let test = format!("{}_where({})", self.sigs.fns[*f].c_name, vals.join(", "));
                     let loc = self.loc(e.span);
                     self.line(&format!(
@@ -1478,11 +1508,19 @@ impl FnEmitter<'_> {
                 let s = self.expr(recv);
                 let r = self.temp(&recv.ty, &s);
                 let out = self.expr(&args[0]);
-                let name = c_ident(&self.sigs.table_fns(*i)[*k].name);
+                let name = self.in_table(*i, *k);
                 format!("{r}.vt->{name}({r}.self, {out})")
             }
             _ => unreachable!("a value with no type in a format is a `show`"),
         }
+    }
+
+    /// The name of a function in the table of an interface, with the mark of
+    /// one that is `@no_traps`.
+    fn in_table(&self, iface: usize, k: usize) -> String {
+        let f = &self.sigs.table_fns(iface)[k];
+        let held = if f.no_traps { crate::traps::HELD } else { "" };
+        format!("{held}{}", c_ident(&f.name))
     }
 
     /// `text.format(...)` on a text with an allocator: the text is written
@@ -1884,7 +1922,7 @@ impl FnEmitter<'_> {
             return self.temp(&e.ty, &r);
         }
         let tests: Vec<String> = below.into_iter().chain(above).collect();
-        if !tests.is_empty() {
+        if !tests.is_empty() && !self.met(Met::Range, e.span) {
             let loc = self.loc(e.span);
             self.line(&format!(
                 "if (__builtin_expect({}, 0)) grz_trap(\"convert\", {loc});",
@@ -1969,8 +2007,118 @@ impl FnEmitter<'_> {
             };
             return self.temp(&e.ty, &r);
         }
+        if let Some((elem, n)) = self.sigs.lanes_of(&a.ty) {
+            let base = match op {
+                BinOp::Add => "add",
+                BinOp::Sub => "sub",
+                _ => "mul",
+            };
+            let Ty::Int(it) = &elem else {
+                let t = self.fresh("v");
+                self.line(&format!("{} {t};", c_type(self.sigs, &a.ty)));
+                let name = lane_name(&elem);
+                self.line(&format!(
+                    "grz_v{base}_{name}({t}.lanes.data, ({av}).lanes.data, ({bv}).lanes.data, {n});"
+                ));
+                return t;
+            };
+            let t = self.fresh("v");
+            self.line(&format!("{} {t};", c_type(self.sigs, &a.ty)));
+            let s = if mode == ArithMode::Sat { "s" } else { "" };
+            let call = format!(
+                "grz_v{s}{base}_{}({t}.lanes.data, ({av}).lanes.data, ({bv}).lanes.data, {n})",
+                it.name()
+            );
+            self.lanes_checked(&call, mode, e.span);
+            return t;
+        }
         let r = self.arith(op, mode, &a.ty, &av, &b.ty, &bv, e.span);
         self.temp(&e.ty, &r)
+    }
+
+    /// A function of the lanes, which says whether one of them did not fit,
+    /// and what the program asked for then.
+    fn lanes_checked(&mut self, call: &str, mode: ArithMode, span: Span) {
+        match mode {
+            ArithMode::Checked if self.spec.is_some() => {
+                let flag = self.spec_flag(span);
+                self.line(&format!("{flag} = {call};"));
+            }
+            ArithMode::Checked => {
+                let loc = self.loc(span);
+                self.line(&format!("if ({call}) grz_trap(\"overflow\", {loc});"));
+            }
+            ArithMode::Wrap | ArithMode::Sat => self.line(&format!("(void){call};")),
+            ArithMode::Report => {
+                let flag = self.report.last().cloned().unwrap_or_default();
+                self.line(&format!("{flag} |= {call};"));
+            }
+        }
+    }
+
+    /// The bits of a value in a `Packed`. A template on its own gives no C.
+    fn packed(&self, ty: &Ty) -> (u32, bool) {
+        self.sigs.packed_bits(ty).unwrap_or((8, false))
+    }
+
+    /// `mem.packed_get(bytes, i)`, with a check where the bits hold more than
+    /// the range.
+    fn packed_get(&mut self, vals: &[String], e: &TExpr) -> String {
+        let (bits, signed) = self.packed(&e.ty);
+        let bytes = self.temp(&Ty::bytes(), &vals[0]);
+        let n = self.fresh("n");
+        self.line(&format!(
+            "int {n} = grz_packed_get({bytes}.ptr, {}, {bits}, {signed});",
+            vals[1]
+        ));
+        if let Ty::Ranged(r) = &e.ty {
+            let r = &self.sigs.ranges[r.0];
+            let (lo, hi) = match signed {
+                true => (-(1i128 << (bits - 1)), (1i128 << (bits - 1)) - 1),
+                false => (0, (1i128 << bits) - 1),
+            };
+            let (low, high) = (r.lo, r.max);
+            let below = (low > lo).then(|| format!("{n} < {low}"));
+            let above = (high < hi).then(|| format!("{n} > {high}"));
+            let out: Vec<String> = below.into_iter().chain(above).collect();
+            if !out.is_empty() {
+                let loc = self.loc(e.span);
+                let test = out.join(" || ");
+                self.line(&format!("if ({test}) grz_trap(\"convert\", {loc});"));
+            }
+        }
+        format!("(({}){n})", c_type(self.sigs, &e.ty))
+    }
+
+    /// `v.sum()` and `a.mul_add(b, c)`.
+    fn lanes_builtin(&mut self, b: &Builtin, args: &[TExpr], vals: &[String], e: &TExpr) -> String {
+        let lanes = self.sigs.lanes_of(&args[0].ty);
+        let (elem, n) = lanes.clone().unwrap_or((args[0].ty.clone(), 1));
+        let name = lane_name(&elem);
+        let Builtin::LanesSum(mode) = b else {
+            if lanes.is_none() {
+                let all = vals.join(", ");
+                return self.temp(&e.ty, &format!("grz_fma_{name}({all})"));
+            }
+            let t = self.fresh("v");
+            self.line(&format!("{} {t};", c_type(self.sigs, &e.ty)));
+            let all: Vec<String> = vals.iter().map(|v| format!("({v}).lanes.data")).collect();
+            self.line(&format!(
+                "grz_vfma_{name}({t}.lanes.data, {}, {n});",
+                all.join(", ")
+            ));
+            return t;
+        };
+        // The halves are added where they are.
+        let t = self.temp(&args[0].ty, &vals[0]);
+        let s = if *mode == ArithMode::Sat { "s" } else { "" };
+        let call = format!("grz_v{s}sum_{name}({t}.lanes.data, {n})");
+        if matches!(elem, Ty::Int(_)) {
+            self.lanes_checked(&call, *mode, e.span);
+        } else {
+            self.line(&format!("{call};"));
+        }
+        format!("{t}.lanes.data[0]")
     }
 
     /// A new flag for a checked operation of a choice's side, declared
@@ -1983,6 +2131,11 @@ impl FnEmitter<'_> {
             list.push((flag.clone(), loc));
         }
         flag
+    }
+
+    /// Whether `bounds` proved a check that is kept beside the tree.
+    fn met(&self, what: Met, at: Span) -> bool {
+        self.sigs.met.borrow().get(&(self.f.id, what, at)) == Some(&true)
     }
 
     /// The C expression of an arithmetic or bitwise operation.
@@ -2019,6 +2172,9 @@ impl FnEmitter<'_> {
                     }
                 }
             }
+            BinOp::Div | BinOp::Rem if self.met(Met::Divisor, span) => {
+                format!("(({})({av} {} {bv}))", c_type(self.sigs, ty), op.symbol())
+            }
             BinOp::Div => format!("grz_div_{n}({av}, {bv}, {loc})"),
             BinOp::Rem => format!("grz_rem_{n}({av}, {bv}, {loc})"),
             BinOp::BitAnd => format!("grz_and_{n}({av}, {bv})"),
@@ -2030,11 +2186,32 @@ impl FnEmitter<'_> {
                     _ => format!("(uint64_t){bv}"),
                 };
                 let f = if op == BinOp::Shl { "shl" } else { "shr" };
+                // A count that is always inside never needs the other way.
+                if self.met(Met::Count, span) {
+                    return format!("grz_i{f}_{n}({av}, {count})");
+                }
                 let wrap = i32::from(mode == ArithMode::Wrap);
                 format!("grz_{f}_{n}({av}, {count}, {wrap}, {loc})")
             }
             _ => format!("({av} {} {bv})", op.symbol()),
         }
+    }
+}
+
+/// A number with a fraction in two bytes, in the names of the runtime.
+fn short_name(sigs: &Sigs, ty: &Ty) -> &'static str {
+    match sigs.short(ty) {
+        Some("Bf16") => "bf16",
+        _ => "f16",
+    }
+}
+
+/// The type of a lane, in the names of the runtime.
+fn lane_name(t: &Ty) -> &'static str {
+    match t {
+        Ty::Int(it) => it.name(),
+        Ty::Float(FloatTy::F32) => "f32",
+        _ => "f64",
     }
 }
 

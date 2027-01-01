@@ -57,8 +57,11 @@ Each row reports the median time and its interquartile range, the ratio to C, th
 | `graph` | a graph in a pool that grows (Chapter 24): nodes that point to others by handle, walked, removed and walked again; the other languages write the handles by hand |
 | `c_calls` | a function of C, in a file of its own, called for each number: what the call costs |
 | `c_callbacks` | a function of the program that C calls for each number. Grizzly checks at each entry that the thread is the one of the program (Chapter 30) |
+| `vector_dot` | the product of two slices of `f32`, in 8 lanes with a fixed order of the sum |
+| `vector_sum` | the sum of vectors of `i32`: Grizzly and Blood check every lane, C does not |
+| `quant_dot` | the product of two slices of `i8`, the step of a quantized network |
 
-The last two have a folder `foreign` with the C that every version calls, compiled once for each with the same options, and `src/main.grz` in a package. They stay out of `places.py`, which builds each version by itself.
+`c_calls` and `c_callbacks` have a folder `foreign` with the C that every version calls, compiled once for each with the same options, and `src/main.grz` in a package. They stay out of `places.py`, which builds each version by itself.
 
 ### The programs of tasks
 

@@ -563,9 +563,123 @@ f32 dot(const f32[] a, const f32[] b) where a.len() == b.len() {
 }
 ```
 
-Um `Vector<T, N>` são `N` números do tipo `T`, e as contas entre dois vetores são feitas posição a posição. Num processador com instruções de vetor, cada conta é uma instrução. Num que não as tem, é um laço comum. O resultado é o mesmo nos dois.
+Um `Vector<T, N>` são `N` números do tipo `T`, e as contas entre dois vetores são feitas posição a posição. `T` é um inteiro ou um número com vírgula, e `N` é 2, 4, 8, 16, 32 ou 64. Num processador com instruções de vetor, cada conta é uma instrução, ou umas poucas. Num que não as tem, é um laço comum. O resultado é o mesmo nos dois.
 
-As conferências continuam valendo dentro dos vetores, e `wrap` e `sat` servem a eles como servem aos números.
+| Operação | O que faz |
+| --- | --- |
+| `Vector<T, N>.load(slice)` | Lê os `N` elementos de um slice. Outro tamanho é um trap `contract` |
+| `Vector<T, N>.of(x)` | Repete `x` em todas as posições |
+| `v.store(&slice)` | Escreve o vetor num slice de `N` elementos |
+| `v[i]` | O número de uma posição |
+| `a + b`, `a - b`, `a * b` | A conta em cada posição |
+| `a.min(b)`, `a.max(b)` | O menor ou o maior de cada posição |
+| `a.mul_add(b, c)` | `a * b + c` em cada posição, com um arredondamento só. Só para `f32` e `f64` |
+| `a == b` | Se todas as posições são iguais |
+| `v.sum()` | A soma das posições |
+| `a.dot(b)` | A soma dos produtos |
+
+As conferências continuam valendo dentro dos vetores, e `wrap` e `sat` servem a eles como servem aos números:
+
+```c,grizzly
+import std.io;
+import std.vector: Vector;
+
+void main() {
+    u8[4] pixels = { 10, 100, 200, 250 };
+    Vector<u8, 4> light = Vector<u8, 4>.load(pixels);
+    Vector<u8, 4> step = Vector<u8, 4>.of(20);
+    Vector<u8, 4> brighter = sat(light + step);
+    Vector<u8, 4> around = wrap(light + step);
+    io.println("{} {}", brighter[2], brighter[3]);
+    io.println("{} {}", around[2], around[3]);
+}
+```
+
+```console
+$ grizzly run light.grz
+220 255
+220 14
+```
+
+Sem o `sat` e sem o `wrap`, a última posição não cabe num `u8`, e a conta é um trap `overflow`, na linha dela.
+
+Somar os produtos de dois slices é a conta mais comum de todas, e ela já vem pronta: `vector.dot(a, b)` aceita `const f32[]`, `const i8[]` e `const i16[]`. Para os inteiros o resultado é um `i64`, em que a soma sempre cabe. No ESP32-S3, a de `i8` usa as instruções de vetor do chip.
+
+### O mesmo resultado em todo processador
+
+A soma de números com vírgula muda um pouco com a ordem, porque cada conta arredonda. Por isso a ordem é parte da regra. `sum` soma a primeira metade do vetor com a segunda, posição a posição, e repete até sobrar um número. É a ordem que um processador com vetores faz depressa, e um que não os tem faz a mesma.
+
+Alguns processadores também têm uma instrução que faz `a * b + c` com um arredondamento só, no lugar de dois. Ela é mais precisa, e um compilador C pode escolhê-la sozinho. O último dígito passa então a depender do computador em que o programa foi compilado. Aqui isso não acontece: cada operação escrita arredonda uma vez. Quem quer a conta com um arredondamento só pede por ela, com `mul_add`, e a recebe em qualquer processador, mesmo num que precise fazê-la em vários passos.
+
+### Um processador mais novo
+
+Um programa compilado para x86_64 roda em qualquer computador dessa família, e por isso só usa as instruções que todos têm. As de vetor cresceram bastante depois. Quando você sabe onde o programa vai rodar, pode escolher:
+
+```console
+$ grizzly build --release --cpu x86-64-v3
+```
+
+Os nomes são os do compilador C, e `native` é o processador do computador em que você está. O programa confere o processador ao começar. Num que não serve, ele diz o que falta e termina, no lugar de parar no meio com uma instrução desconhecida.
+
+## Números compactos
+
+Uma rede neural pequena tem alguns milhares de números, e uma grande tem bilhões. O que os guarda em quatro bytes cada um gasta memória que não precisa: as contas dão quase o mesmo resultado com dois bytes, com um, ou com meio. O módulo `std.quant` tem os tipos para isso.
+
+```c,grizzly
+import std.io;
+import std.quant: F16, Packed;
+
+type Weight = i8 in -8..8;
+
+void main() {
+    F16 half = F16.of(0.1);
+    io.println("{}", half.f32());
+
+    Packed<Weight, 6> weights = {};
+    weights.set(0, -8);
+    weights.set(5, 7);
+    io.println("{} {} {}", weights.get(0), weights.get(1), weights.get(5));
+    io.println("{} bytes", Packed<Weight, 6>.size);
+}
+```
+
+```console
+$ grizzly run weights.grz
+0.0999756
+-8 0 7
+3 bytes
+```
+
+| Tipo | O que guarda |
+| --- | --- |
+| `F16` | Um número com vírgula em dois bytes, com uns três dígitos, até 65504 |
+| `Bf16` | Um número com vírgula em dois bytes, com uns dois dígitos e a faixa de um `f32` |
+| `Packed<T, N>` | `N` valores de um tipo com faixa, cada um em 1, 2, 4 ou 8 bits, os que a faixa pede |
+
+`F16` e `Bf16` só guardam. Para fazer uma conta, converta para `f32` com `f32()`, que é exato, e volte com `of`, que arredonda para o mais próximo. Somar dois `F16` é o erro `E0201`. Assim fica escrito em que precisão a conta é feita.
+
+`quant.widen(from, &to)` e `quant.narrow(from, &to)` convertem um slice inteiro de uma vez, e `unpack` faz o mesmo com um `Packed`.
+
+Numa rede com pesos de 8 bits, a soma dos produtos cresce até um `i32`, e precisa voltar a 8 bits para entrar na camada seguinte. `quant.scale(sum, multiplier, shift)` multiplica, divide por `2` elevado a `shift` e arredonda, só com inteiros, e para no limite de um `i8`:
+
+```c,grizzly
+import std.io;
+import std.quant;
+import std.vector;
+
+const i8[8] WEIGHTS = { 12, -7, 33, 0, 5, -128, 64, 9 };
+
+void main() {
+    i8[8] input = { 100, 20, -3, 7, 0, 1, 50, 127 };
+    i32 sum = i32(vector.dot(WEIGHTS, input));
+    io.println("{} {}", sum, quant.scale(sum, 77, 12));
+}
+```
+
+```console
+$ grizzly run layer.grz
+5176 97
+```
 
 ## Pacotes com restrições
 
@@ -592,9 +706,50 @@ A última é a mais forte. Com ela, o pacote só compila se a lista de `grizzly 
 
 Usar o que foi proibido é o erro `E0905`, e a mensagem diz qual restrição do arquivo de projeto foi quebrada.
 
-As restrições valem para o código do pacote. `grizzly doc` mostra as que cada dependência declarou, e você escolhe as suas com esse dado.
+`trap` olha também para dentro do que é chamado. Uma função da biblioteca ou de uma dependência que possa parar conta como um trap possível, na linha em que o seu pacote a chama. Uma chamada por uma `fn` ou por um `dyn` também conta, porque ali o compilador não sabe qual função vai rodar. O fim da pilha é a exceção: quem cuida dele é `recursion`, com o tamanho da pilha calculado.
+
+As restrições valem para o código do pacote, e não para os testes dele. `grizzly doc` mostra as que cada dependência declarou, e você escolhe as suas com esse dado.
 
 Esses setores têm mais uma exigência: o compilador precisa ser certificado, e os certificados são compiladores C. É o que costuma manter linguagens novas fora deles. Grizzly entra pelo caminho que já existe. O C que ele gera é legível, segue um conjunto fixo e pequeno de construções, e pode ser compilado pelo compilador C certificado que a empresa já usa, escolhido com a variável `CC`.
+
+### Uma função sem traps
+
+Nem todo programa precisa de `trap` no pacote inteiro. Às vezes a exigência é de uma função só: um laço que roda milhões de vezes, ou o código que desliga um motor. Para ela existe o atributo `@no_traps`:
+
+```c,grizzly
+import std.io;
+
+@no_traps
+u32 total(const u8[] samples) {
+    u32 sum = 0;
+    for (sample in samples) {
+        sum += sample;
+    }
+    return sum;
+}
+
+void main() {
+    u8[4] samples = { 10, 20, 30, 40 };
+    io.println("{}", total(samples));
+}
+```
+
+**Não compila**
+
+```console
+$ grizzly check total.grz
+error[E0905]: `total` is `@no_traps`, and it may trap here
+ --> total.grz:7:9
+  |
+7 |         sum += sample;
+  |         ^^^^^^^^^^^^^^ the trap `overflow` is possible
+```
+
+O slice pode ter bytes demais para a soma caber num `u32`. O conserto é escolher o que acontece nesse caso, com `sat` ou `wrap`, ou provar que ele não existe. Um contrato basta: com `where samples.len() <= 1024`, a função compila, e quem chama é que precisa cumprir o limite.
+
+A regra é a mesma de `forbid = ["trap"]`, e vale para o que a função chama. Uma função de C não tem traps, mas pode chamar uma sua que tenha `@export`, e então contam os traps dessa. Se um dia alguém mudar uma dessas funções e uma conferência voltar, a compilação falha e mostra o caminho até ela. O programa gerado é o mesmo com e sem o atributo: ele só confere.
+
+Numa interface, `@no_traps` obriga cada implementação, e com isso a chamada por um `dyn` passa a ser aceita.
 
 ## Um pacote de alvo por dentro
 
@@ -998,8 +1153,9 @@ Uma biblioteca vive no processo de outro programa, e três regras vêm daí:
 - Uma espera por hardware tem limite, com `hardware.wait_until`, e o cão de guarda é a última defesa.
 - `hardware.Loan` empresta um buffer ao chip. Enquanto o empréstimo existe o buffer não pode ser usado, e ele precisa terminar em `wait` ou `cancel`.
 - Um pacote de alvo traz a partida, o mapa de memória, as interrupções e os periféricos de um chip, e cumpre as interfaces que a biblioteca pede a um chip, a começar por `hardware.Chip`.
-- `std.vector` faz a mesma conta sobre vários números de uma vez, de forma portátil.
-- `forbid` no arquivo de projeto proíbe ao pacote recursão, alocador, `panic` ou qualquer trap, e o compilador confere.
+- `std.vector` faz a mesma conta sobre vários números de uma vez, com o mesmo resultado em todo processador. `--cpu` compila para um processador mais novo.
+- `std.quant` guarda números em 16 bits ou menos, e as contas são feitas em tipos maiores.
+- `forbid` no arquivo de projeto proíbe ao pacote recursão, alocador, números com vírgula, `panic` ou qualquer trap, e o compilador confere. `@no_traps` faz isso numa função.
 - `import c "arquivo.h"` lê um cabeçalho C, e as funções dele são `unsafe`. Um arquivo `.bind.toml` descreve o que o cabeçalho não diz, e o compilador gera funções seguras.
 - `@export` oferece uma função ao C, também como a função que o C chama de volta. `grizzly build --lib` gera a biblioteca e o cabeçalho, para C e para as outras linguagens.
 

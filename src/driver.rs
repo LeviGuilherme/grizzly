@@ -25,7 +25,7 @@ use toolchain::{CCompiler, Origin};
 const USAGE: &str = "\
 usage: grizzly <command> [file.grz | folder] [-o <output>] [--release]
                          [--format json] [--watch] [--target <name>]
-                         [--option <name>=<value>]
+                         [--option <name>=<value>] [--cpu <name>]
        grizzly build [file.grz | folder] --stacks
        grizzly build [folder] --lib [--release]
        grizzly run [file.grz | folder] [argument]... [-- <argument>...]
@@ -119,6 +119,10 @@ the Arduino Uno, or a dependency that describes a chip. The tests always run on 
 
 --option gives a value to an option of the package, declared under [options]
 in grizzly.toml; it may be written many times, and goes with test too.
+
+--cpu makes build, run and test compile for a processor by the name that the C
+compiler gives it, as x86-64-v3, or for the one of this computer, with native.
+The program checks the processor when it starts.
 
 --release compiles the C with optimization; every check stays on. Without it,
 the C is not optimized, so a debugger stops on every Grizzly line.
@@ -334,10 +338,11 @@ impl Args {
 }
 
 /// The options followed by a value.
-const VALUED: [&str; 10] = [
+const VALUED: [&str; 11] = [
     "-o",
     "--option",
     "--target",
+    "--cpu",
     "--port",
     "--format",
     "--fuzz",
@@ -425,6 +430,7 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     let mut max_len: Option<usize> = None;
     let mut orders: Option<Orders> = None;
     let mut target_name: Option<&str> = None;
+    let mut cpu: Option<String> = None;
     let mut for_c = false;
     let mut port: Option<String> = None;
     let mut options: Vec<(&str, &str)> = Vec::new();
@@ -439,6 +445,10 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
             "--target" => match it.next() {
                 Some(t) => target_name = Some(t),
                 None => return usage_error("`--target` needs the name of a target"),
+            },
+            "--cpu" => match it.next() {
+                Some(c) => cpu = Some(c.clone()),
+                None => return usage_error("`--cpu` needs the name of a processor"),
             },
             "--option" => match it.next().and_then(|o| o.split_once('=')) {
                 Some(o) => options.push(o),
@@ -514,6 +524,9 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     }
     if target_name.is_some() && !matches!(command.as_str(), "build" | "run" | "check" | "emit-c") {
         return usage_error("`--target` goes with build, run, check and emit-c");
+    }
+    if cpu.is_some() && (!matches!(command.as_str(), "build" | "run" | "test") || for_c || list) {
+        return usage_error("`--cpu` goes with build, run and test, without `--lib` or `--list`");
     }
     if !options.is_empty()
         && !matches!(
@@ -660,6 +673,16 @@ fn run_command(args: &[String], program: &[OsString]) -> i32 {
     }
     if show && graph.target.is_board() {
         return usage_error("`--stacks` is for the target `host`: a board has only the stack of `main`, which every build shows");
+    }
+    if cpu.is_some() && graph.target.is_board() {
+        let name = graph.target.name();
+        return usage_error(&format!(
+            "`--cpu` is for a computer: the target `{name}` has its own processor"
+        ));
+    }
+    if let Err(msg) = use_cpu(cpu) {
+        error_line(&msg);
+        return 1;
     }
     if port.is_some() && !graph.target.is_board() {
         return usage_error("`--port` is for a board; the target is `host`");
@@ -1185,7 +1208,7 @@ fn doc_command(entry: &Path, graph: &Graph, for_tests: bool, what: DocWhat) -> i
     let notes = crate::changes::take_kept();
     match what {
         DocWhat::List => {
-            out!("{}", doc::list(&prog, &sources, &notes));
+            out!("{}", doc::list(&prog, graph, &sources, &notes));
             0
         }
         DocWhat::Check(deny) => {
@@ -1219,7 +1242,7 @@ fn doc_command(entry: &Path, graph: &Graph, for_tests: bool, what: DocWhat) -> i
             } else {
                 root.name.clone()
             };
-            let files = match doc::write_pages(&prog, &sources, &notes, &name, &dir) {
+            let files = match doc::write_pages(&prog, graph, &sources, &notes, &name, &dir) {
                 Ok(f) => f,
                 Err(e) => {
                     errln!("error: cannot write `{}`: {e}", dir.display());
@@ -1915,6 +1938,15 @@ fn compile_saving(
         diags.extend(rules);
         return Err(Failure::Diagnostics(diags));
     }
+    let forbids = |package: usize| {
+        let package = graph.packages.get(package)?;
+        package.project.as_ref().map(|p| p.forbid.as_slice())
+    };
+    let rules = crate::restrict::Rules::of(&table, &fns, &forbids);
+    let wrong = rules.check(&fns, sources);
+    if !wrong.is_empty() {
+        return Err(Failure::Diagnostics(wrong));
+    }
     let tests = table
         .tests()
         .into_iter()
@@ -1931,6 +1963,16 @@ fn compile_saving(
         .collect();
     if mode == Mode::Check {
         crate::changes::keep(crate::changes::notes(&table, &fns));
+        if rules.ask_for_the_c() {
+            fns.retain(|f| table.fns[f.id].test.is_none());
+            let ranges = fields::prove(&table, &fns);
+            bounds::prove(&table, &mut fns, &ranges);
+            let (files, _) = emit::emit_program(&table, &fns, &ranges, sources, false);
+            let wrong = rules.check_traps(&fns, &files, sources);
+            if !wrong.is_empty() {
+                return Err(Failure::Diagnostics(wrong));
+            }
+        }
         let stacks = Stacks {
             called: Vec::new(),
             packed: false,
@@ -1989,6 +2031,13 @@ fn compile_saving(
         header = library_c::header(&table, &program, sources, &graph.root().name);
     }
     let (files, stacks) = emit::emit_program(&table, &fns, &ranges, sources, mode == Mode::Test);
+    // Without the proofs, every check is there on purpose.
+    if rules.ask_for_the_c() && PROOFS.load(Ordering::Relaxed) {
+        let wrong = rules.check_traps(&fns, &files, sources);
+        if !wrong.is_empty() {
+            return Err(Failure::Diagnostics(wrong));
+        }
+    }
     let c = CSources::of(graph, &table, emit::outward(&table, &fns));
     Ok((
         Emitted {
@@ -2639,13 +2688,45 @@ fn uses_tasks(files: &[CFile]) -> bool {
     files.iter().any(|f| f.name == TASK_RUNTIME)
 }
 
+/// Each operation written rounds once: the C compiler does not make one
+/// instruction of `a * b + c` by itself, which would change the last digit on
+/// the processors that have it (Chapter 30).
+const NO_JOINING: &str = "-ffp-contract=off";
+
+/// Keeps the processor of `--cpu` for the build, when the C compiler has it.
+fn use_cpu(cpu: Option<String>) -> Result<(), String> {
+    crate::target::set_cpu(None);
+    let Some(name) = cpu else { return Ok(()) };
+    let fine = |c: char| c.is_ascii_alphanumeric() || "-_.+".contains(c);
+    let unknown = || format!("the C compiler has no processor named `{name}`");
+    if name.is_empty() || !name.chars().all(fine) {
+        return Err(unknown());
+    }
+    crate::target::set_cpu(Some(name.clone()));
+    // The build says what to do when there is none.
+    let Ok(cc) = toolchain::find() else {
+        return Ok(());
+    };
+    let mut cmd = Command::new(&cc.cmd[0]);
+    cmd.args(&cc.cmd[1..]).args(system_flags(&cc.origin));
+    cmd.args(crate::target::cpu_flag());
+    cmd.args(["-E", "-x", "c", "-"])
+        .stdin(std::process::Stdio::null());
+    let out = cmd.output().map_err(|e| e.to_string())?;
+    if !out.status.success() {
+        crate::target::set_cpu(None);
+        return Err(unknown());
+    }
+    Ok(())
+}
+
 /// The arguments of every call of the C compiler, before the files.
 fn c_flags(cc: &CCompiler, release: bool, files: &[CFile], extra: &[&str]) -> Vec<String> {
     let mut args: Vec<String> = cc.cmd[1..].to_vec();
     args.extend(system_flags(&cc.origin));
     let own: &[&str] = if release {
         // Optimized; the checks are in the C, so every one of them stays.
-        &["-std=c11", "-O2"]
+        &["-std=c11", "-O2", NO_JOINING]
     } else {
         // No optimization: at -O1 and -Og the C compiler inlines small
         // functions and a breakpoint on their lines lands in the caller
@@ -2654,7 +2735,14 @@ fn c_flags(cc: &CCompiler, release: bool, files: &[CFile], extra: &[&str]) -> Ve
         // `main` (research.md R10).
         // `GRZ_DEBUG` adds what the debugger's scripts read (research.md
         // R6 of `specs/020-diagnostics-and-tools`).
-        &["-std=c11", "-g", "-O0", "-DGRZ_ERROR_PATH", "-DGRZ_DEBUG"]
+        &[
+            "-std=c11",
+            "-g",
+            "-O0",
+            NO_JOINING,
+            "-DGRZ_ERROR_PATH",
+            "-DGRZ_DEBUG",
+        ]
     };
     // A task that ends its stack is found by touching what is below it: a
     // large array does not step over it (ADR-0052). So is `main`, where its
@@ -2670,6 +2758,7 @@ fn c_flags(cc: &CCompiler, release: bool, files: &[CFile], extra: &[&str]) -> Ve
     }
     let all = own.iter().chain(&of_stack).chain(extra);
     args.extend(all.map(|s| s.to_string()));
+    args.extend(crate::target::cpu_flag());
     if let Ok(extra) = std::env::var("GRIZZLY_CFLAGS") {
         args.extend(extra.split_whitespace().map(String::from));
     }
@@ -2754,8 +2843,9 @@ fn build_package(
     // Another C compiler builds again.
     let cc = toolchain::find().map_or(String::new(), |cc| cc.cmd.join(" "));
     let how = format!(
-        "release={release} cflags={} cc={cc} target={} options={}",
+        "release={release} cflags={} cc={cc} cpu={} target={} options={}",
         std::env::var("GRIZZLY_CFLAGS").unwrap_or_default(),
+        crate::target::cpu().unwrap_or_default(),
         target.name(),
         graph.options_text(),
     );
