@@ -444,6 +444,7 @@ int main(void) {
 
 /// A call that C makes below a call keeps the thread inside, and the call
 /// that came from outside gives the place back when it leaves (IMP-129).
+#[cfg(unix)]
 #[test]
 fn a_call_below_a_call_keeps_the_thread_inside() {
     if grizzly::toolchain::find_clang().is_none() {
