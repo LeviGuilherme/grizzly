@@ -1,0 +1,10 @@
+<h1>The same code, side by side</h1>
+<p class="lead">24 short programs, each one in Grizzly and in the language you choose. What is under each program is what happened when it was built and run, and the project runs all of them again when one changes.</p>
+<input type="radio" name="beside" id="beside-c" checked><input type="radio" name="beside" id="beside-cpp"><input type="radio" name="beside" id="beside-rust"><input type="radio" name="beside" id="beside-go"><input type="radio" name="beside" id="beside-blood">
+<div class="choose" role="group" aria-label="The language beside Grizzly"><span>Beside Grizzly:</span>
+<label for="beside-c">C</label><label for="beside-cpp">C++</label><label for="beside-rust">Rust</label><label for="beside-go">Go</label><label for="beside-blood">Blood</label></div>
+<nav class="index" aria-label="Pieces">{{index}}</nav>
+{{pieces}}
+<h2 class="group">How they were built</h2>
+<p>Each language is written as its users write it, and built for a release: C and C++ with <code>-O2 -Wall -Wextra</code>, Rust with the options of <code>cargo build --release</code>, Go with <code>go build</code>, Blood with <code>blood build</code>, and Grizzly with <code>grizzly build --release</code>. {{compilers}}.</p>
+<p>The programs are in <a href="{{repository}}/tree/main/bench/pairs">bench/pairs</a> and <a href="{{repository}}/tree/main/bench/safety">bench/safety</a>. If one of them is not how you would write it in your language, <a href="{{repository}}/issues">say so</a>.</p>

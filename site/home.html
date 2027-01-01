@@ -1,0 +1,65 @@
+<section class="top">
+<div>
+<h1>Grizzly is a C-like systems programming language, as fast and light as C and as safe and robust as Rust.</h1>
+<p>For system tools, services that run for months and firmware, by people who want the control of C without its undefined behavior.</p>
+<h2 class="small">Install on Linux and macOS</h2>
+<pre class="install" tabindex="0"><code>curl -fsSL https://grizzly-lang.org/install.sh | sh</code></pre>
+<p class="aside">On Windows, run the <a href="{{repository}}/releases/latest">installer of the latest release</a>. The script is <a href="{{root}}install.sh">here to read</a> first.</p>
+</div>
+<figure>
+{{program}}
+<figcaption>It prints</figcaption>
+<pre class="printed" tabindex="0"><samp>{{prints}}</samp></pre>
+</figure>
+</section>
+
+<section class="reasons">
+<div>
+<h2>You already read it</h2>
+<p>Declarations, operators, structs and functions are written as in C. There are no macros and no headers. The book has an appendix for people who come <a href="{{root}}en/appendix-f-coming-from-c.html">from C</a>, and one for people who come <a href="{{root}}en/appendix-g-coming-from-other-languages.html">from C++, C#, Java, Go or JavaScript</a>.</p>
+</div>
+<div>
+<h2>A mistake has a line</h2>
+<p>A value used after its end does not compile. A number past its limit, or a position past the end of an array, stops the program and names the file and the line. These checks are on in every build.</p>
+<p><samp>{{refusal}}</samp></p>
+</div>
+<div>
+<h2>The costs are written</h2>
+<p>There is no garbage collector. A list says in its type, or in the line that makes it, where its memory comes from. A check that the compiler proves is not needed is left out.</p>
+</div>
+<div>
+<h2>It works beside your C</h2>
+<p><code>import c "sqlite3.h"</code> reads the header, and a project in C moves one module at a time. Programs run on Linux, macOS and Windows, and on the ESP32-S3 and the Arduino Uno with no operating system.</p>
+</div>
+</section>
+
+<section>
+<h2>Measured, and in public</h2>
+<p>At the end of every stage the same programs are written in six languages, built and run the same way, and the report is published as it is. This is the one of {{version}}, of {{date}}. {{standing}}</p>
+{{speed}}
+{{tasks}}
+<details>
+<summary>Memory and size of each program</summary>
+{{memory}}
+{{size}}
+</details>
+<h3>And when the program is wrong</h3>
+{{safety}}
+<p>The <a href="{{report}}">whole report</a> has the machine, the versions, the programs where Grizzly is behind with the cause of each one, and how to run it again.</p>
+</section>
+
+<section class="next">
+<h2>Where to go</h2>
+<dl>
+<dt>The book</dt>
+<dd><cite>The Grizzly Language</cite> teaches the language from the first program to a driver for a chip. {{books}}</dd>
+<dt><a href="{{root}}compare.html">Side by side</a></dt>
+<dd>24 pieces of code beside C, C++, Rust, Go and Blood, with what each compiler does.</dd>
+<dt><a href="{{root}}spec/index.html">The specification</a></dt>
+<dd>The rules one by one, each with the tests that hold the compiler to it.</dd>
+<dt><a href="{{root}}blog/index.html">The blog</a></dt>
+<dd>What each release brings.</dd>
+<dt><a href="{{repository}}">The repository</a></dt>
+<dd>The source, the reports and the roadmap.</dd>
+</dl>
+</section>

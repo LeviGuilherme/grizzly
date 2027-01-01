@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'">
+<meta name="color-scheme" content="light dark">
+<title>{{title}}</title>
+<meta name="description" content="{{about}}">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{about}}">
+<meta property="og:url" content="{{address}}">
+<link rel="canonical" href="{{address}}">
+<link rel="icon" href="{{root}}icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{root}}style.css">
+<link rel="alternate" type="application/atom+xml" title="Grizzly" href="{{root}}blog/feed.xml">
+</head>
+<body>
+<a class="skip" href="#content">Skip to the content</a>
+<header>
+<a class="name" href="{{root}}index.html"><img src="{{root}}icon.svg" alt="" width="32" height="32">Grizzly</a>
+<nav aria-label="Site">
+<a href="{{root}}en/index.html">Book</a>
+<a href="{{root}}spec/index.html">Specification</a>
+<a data-page="compare.html" href="{{root}}compare.html">Side by side</a>
+<a data-page="blog/index.html" href="{{root}}blog/index.html">Blog</a>
+<a href="{{repository}}">GitHub</a>
+</nav>
+</header>
+<main id="content">
+{{body}}
+</main>
+<footer>
+<p>Grizzly is made by Levix Digital. Copyright 2026 Levi Silveira. “Grizzly” and its logo are trademarks of Levi Silveira.</p>
+<p>The source is available. The compiler, the tools, the book and the tests are under the <a href="{{repository}}/blob/main/LICENSE">Functional Source License</a> (FSL-1.1-ALv2): any use, except a commercial product or service that competes with it. Each version becomes Apache 2.0 two years after its release. The runtime that goes into your program is under <a href="{{repository}}/blob/main/LICENSE-RUNTIME">MIT-0</a>, and what you compile is yours.</p>
+</footer>
+</body>
+</html>

@@ -37,7 +37,9 @@ text = "The first two orders of 80 or more, printed and added."
 [[group.piece]]
 name = "swap"
 title = "Change what was received"
-text = "A function that changes the variables of who calls it. Look at the call: it may show the change or hide it."
+text = "A function that changes the variables of its caller. Look at the call: it may show the change or hide it."
+[group.piece.notes]
+cpp = "The call reads as one that changes nothing."
 
 [[group]]
 title = "Memory"
@@ -46,6 +48,8 @@ title = "Memory"
 name = "use_after_free"
 title = "Use after the end"
 text = "A value is used after its memory was given back."
+[group.piece.notes]
+go = "Memory is collected in Go, so the closest defect is a file written after it was closed. The write fails, and its error is ignored."
 
 [[group.piece]]
 name = "local_reference"
@@ -77,6 +81,10 @@ cpp = "`values.at(i)` checks the position. `values[i]`, the common form, does no
 name = "closes_itself"
 title = "Release on every way out"
 text = "A resource is released when the function ends, also when it leaves early."
+[group.piece.notes]
+c = "Each way out releases it by hand."
+go = "It is released if `defer` was written."
+blood = "The type is `linear`: without the `defer` the program does not compile."
 
 [[group]]
 title = "Errors"
@@ -113,7 +121,7 @@ name = "ignored_error"
 title = "An error nobody looked at"
 text = "A function answers that it failed, and the program goes on."
 [group.piece.notes]
-cpp = "`[[nodiscard]]` on the function gives a warning, for who remembers to write it."
+cpp = "`[[nodiscard]]` on the function gives a warning, when somebody remembers to write it."
 go = "The compiler accepts it. Tools such as `errcheck` find it."
 
 [[group.piece]]
@@ -125,6 +133,8 @@ text = "The program gains a third state, and one place still knows two."
 name = "error_passed_on"
 title = "Pass an error on"
 text = "A function calls two that may fail, stops at the first error and hands it to its caller."
+[group.piece.notes]
+cpp = "An exception, which the signatures do not show."
 
 [[group]]
 title = "Concurrency and hardware"
@@ -173,3 +183,5 @@ title = "Call a function in C"
 text = "`abs`, of the library of C."
 [group.piece.notes]
 grizzly = "The header is read by the compiler: nothing is declared again."
+rust = "The declaration is written by hand, or by `bindgen`."
+blood = "The declaration is written by hand, and the package lists the symbol."

@@ -1,0 +1,38 @@
+// The program of the first page of the site (docs/tools/website.py), which
+// shows it and what it prints. Its lines are short, to be read on a phone.
+// expect-exit: 0
+// expect-stdout:
+// at most 21 degrees
+// nothing measured
+
+import std.io;
+
+struct Reading {
+    str place;
+    i32 celsius;
+}
+
+i32? warmest(const Reading[] readings) {
+    i32? best = none;
+    for (r in readings) {
+        i32 known = best else r.celsius;
+        if (r.celsius >= known) {
+            best = r.celsius;
+        }
+    }
+    return best;
+}
+
+void main() {
+    Reading[3] today = {
+        { .place = "garden", .celsius = 4 },
+        { .place = "kitchen", .celsius = 21 },
+        { .place = "roof", .celsius = 9 },
+    };
+    if (warmest(today) is some celsius) {
+        io.println("at most {celsius} degrees");
+    }
+    if (warmest(today[0..0]) is none) {
+        io.println("nothing measured");
+    }
+}

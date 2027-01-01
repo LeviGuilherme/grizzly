@@ -24,3 +24,4 @@ stages = ["etapa-1", "etapa-2", "etapa-3", "etapa-4", "etapa-5", "etapa-6", "eta
 "etapa-8/build/b01" = "the whole program of Chapter 29"
 "etapa-8/build/b02" = "the whole program of Chapter 31"
 "etapa-8/build/b03" = "the whole program of Chapter 30"
+"etapa-8/pass/site-home" = "the program of the first page of the site"
