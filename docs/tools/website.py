@@ -303,7 +303,7 @@ def comparisons(kept: dict) -> dict[str, str]:
                 f'<section class="piece" id="{p["name"]}"><h3><a href="#{p["name"]}">{html.escape(p["title"])}</a></h3>'
                 f'<p>{ticks(p["text"])}</p><div class="pair">{version_block(p, "grizzly", kept["pieces"])}{others}</div>'
                 "</section>")
-    versions = ", ".join(f"{NAMES[k]}: {html.escape(v)}" for k, v in kept["versions"].items() if v)
+    versions = ", ".join(f"{NAMES[k]}: {html.escape(re.sub(r' .https?:.*', '', v))}" for k, v in kept["versions"].items() if v)
     return {"index": "".join(index), "pieces": "\n".join(body), "compilers": versions}
 
 
