@@ -3089,6 +3089,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Closed**: 2027-01-01, plan grizzly_book_where_we_are
 - **Description**: Batch 1 of the revision. The box at the top of the other 33 chapters, written from the continuity sheet, and each practice says whether it builds a piece of the project or is a study, and what of it goes on (the code of nine of the fifteen practices does not reach the system of Chapter 33, and Chapter 5 promises one thing that grows to the end of the book). The glossary complete, with the words the book takes as known and never presents (stack: 51 uses from Chapter 12 on; thread: 17 from Chapter 24 on; serial port, pin and microcontroller: 34, 28 and 36 uses) and the ones that change their name on the way (the slice is also janela in Chapters 5 and 22 and fatia in Chapter 8; the generic is molde 54 times and generic 24; tarefa is an item of a plan in Chapter 23 and a piece of the program that runs at the same time as others from Chapter 25 on). The 401 mentions of a chapter become links when the book is built, without changing a sentence or a translation. With its box, a chapter takes "aparelho" in the place of "instrumento" (owner's decision of 2026-12-30), so that a box and its page use one word: 57 uses in 11 pages, three of them in the program and the output of Chapter 27. Chapters 31 and 33, which stage 8 is changing, have the other 15 and take the word when their box is written. Two tasks open the batch (owner's decision of 2026-12-31). `struct` and `enum` enter `docs/po/glossary.txt`, so that the machine translation keeps them as in the code; the older sentences that translate them, and those with another word for the mold or the borrow, are corrected in the batch of their chapter. The check of the transcripts enters the repository and CI: it runs each program of a revised chapter and each change its text asks for, in the four languages, and compares what the compiler writes with what the page shows, while the suite covers only the whole programs.
 
+### BUG-092: The editor leaves the @ of an attribute without a color
+- **Severity**: low
+- **Status**: done
+- **Found**: 2027-01-01, VS Code, by the owner
+- **Plan**: -
+- **Closed**: 2027-01-01, this pull request
+- **Description**: Found by the owner on 2027-01-01: in VS Code, the @ of @test was white, like plain text, next to a teal test, and so was the @ of every other attribute. The TextMate grammar gave the @ only the scope punctuation.definition.attribute, which the default themes of VS Code do not color. The scope entity.name.type.attribute now covers the @ and the name, as the book already colored them.
+
 ### IMP-126: The addresses of several stacks are asked from the system at once
 - **Priority**: medium
 - **Epic**: EPIC-007
