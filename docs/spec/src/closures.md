@@ -74,7 +74,7 @@ Its body uses no variable of the function that is not between the brackets (`E05
 
 r[closure.kept.reference]
 A reference between the brackets shall last the whole program (`E0504`).
-@ 22: etapa-6/fail/f55 etapa-8/fail/f66
+@ 22: etapa-6/fail/f55
 
 r[closure.kept.read]
 What it carries does not change (`E0208`).
@@ -86,7 +86,7 @@ It is a resource: it is moved (`E0503`), has no zero value (`E0212`), and ends w
 
 r[closure.kept.size]
 What a closure carries shall fit in `N` bytes (`E0215`).
-@ 22: etapa-6/fail/f51
+@ 22: etapa-6/fail/f51 etapa-8/fail/f66
 
 r[closure.kept.auto]
 `auto` in place of `N` is the size of what it carries, in a variable that has its value and in the result of a function. In a field, a parameter and a `pub` item the number shall be written (`E0216`).

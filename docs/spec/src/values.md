@@ -160,7 +160,7 @@ r[value.array.index]
 
 r[value.array.index.proof]
 The compiler leaves the test of a position out only where it proves that no run fails it. What may change the position or the array between the proof and the use, by whatever way, brings the test back.
-@ 4: etapa-4/pass/p51 etapa-4/pass/p52 etapa-4/pass/p54 etapa-6/pass/p80 etapa-4/trap/t12 etapa-4/trap/t13 etapa-4/trap/t14 etapa-4/trap/t15 etapa-4/trap/t16 etapa-4/trap/t17 etapa-4/trap/t18 etapa-4/trap/t20 etapa-6/trap/t23 etapa-6/trap/t24 etapa-6/trap/t25 etapa-6/trap/t26
+@ 4: etapa-4/pass/p51 etapa-4/pass/p52 etapa-4/pass/p54 etapa-6/pass/p80 etapa-4/trap/t12 etapa-4/trap/t13 etapa-4/trap/t14 etapa-4/trap/t15 etapa-4/trap/t16 etapa-4/trap/t17 etapa-4/trap/t18 etapa-4/trap/t20 etapa-6/trap/t23 etapa-6/trap/t24 etapa-6/trap/t25 etapa-6/trap/t26 etapa-8/trap/t07
 
 r[value.array.copy]
 An array of plain data is copied when it is assigned, passed or returned.
@@ -178,4 +178,4 @@ A constant array is made by the compiler and is read at any position.
 
 r[value.zero]
 `{}` is the zero value of a type: `0`, `false`, an empty `str` or slice, `none`, and for an array or a struct the zero of each part. [`struct.zero`](structs.md#struct.zero) says which types have none.
-@ 4, 8: etapa-1/pass/p05 etapa-1/pass/p06 etapa-4/pass/p65 etapa-5/pass/p27 etapa-8/trap/t07
+@ 4, 8: etapa-1/pass/p05 etapa-1/pass/p06 etapa-4/pass/p65 etapa-5/pass/p27
