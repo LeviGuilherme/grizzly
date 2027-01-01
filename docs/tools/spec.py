@@ -73,7 +73,6 @@ class Spec:
         self.problems: list[str] = []
         self.pages = [self.read(p) for p in sorted((self.dir / "src").glob("*.md")) if p.name != "SUMMARY.md"]
         self.rules = [r for p in self.pages for r in p.rules]
-        self.pending = tomllib.loads((self.dir / "pending.toml").read_text(encoding="utf-8"))
         self.other = tomllib.loads((self.dir / "cases.toml").read_text(encoding="utf-8"))
         errors = (root / "docs" / "src" / "ap-c-erros.md").read_text(encoding="utf-8")
         self.errors = set(re.findall(r"^\| `(E\d{4})` \|", errors, re.M))
@@ -81,7 +80,7 @@ class Spec:
         lark = (root / "docs" / "grammar" / "grizzly.lark").read_text(encoding="utf-8")
         self.grammar = productions(lark.split("// ---- only for the checker")[0])
         self.suite = {p.relative_to(root / "tests").as_posix().removesuffix(".grz"): p
-                      for p in sorted((root / "tests").glob("*/*/*"))}
+                      for p in sorted((root / "tests").glob("*/*/*")) if p.suffix != ".fixed"}
 
     def say(self, where: Rule | str, what: str) -> None:
         at = f"{where.page}:{where.line}: {where.id}" if isinstance(where, Rule) else where
@@ -144,7 +143,7 @@ class Spec:
 
     def check_ids(self) -> None:
         kept = (self.dir / "ids.txt").read_text(encoding="utf-8").split()
-        retired = set(self.pending.get("retired", []))
+        retired = set(self.other.get("retired", []))
         seen: set[str] = set()
         for rule in self.rules:
             if not ID.fullmatch(rule.id):
@@ -157,7 +156,7 @@ class Spec:
                 self.say(rule, "is not in ids.txt: run `spec.py ids`")
             seen.add(rule.id)
         for gone in sorted(set(kept) - seen - retired):
-            self.say("ids.txt", f"{gone} has no rule any more: put it in `retired`, in pending.toml")
+            self.say("ids.txt", f"{gone} has no rule any more: put it in `retired`, in cases.toml")
 
     def check_rule(self, rule: Rule) -> None:
         if not rule.text:
@@ -176,7 +175,7 @@ class Spec:
                 self.say(rule, f"Appendix C has no trap `{trap}`")
 
     def check_coverage(self) -> None:
-        """Each item is written, or in the list of what is missing."""
+        """Each error code, trap and rule of the grammar is in a rule."""
         said = "\n".join(r.text for r in self.rules)
         shown = {name for p in self.pages for m in GRAMMAR.finditer(p.text) for name in m[1].split()}
         for name in sorted(shown - set(self.grammar)):
@@ -186,14 +185,8 @@ class Spec:
             ("traps", self.traps, traps_in(said)),
             ("grammar", set(self.grammar), shown),
         ):
-            missing = set(self.pending[kind]["missing"])
-            partial = set(self.pending[kind].get("partial", []))
-            for name in sorted((missing | partial) - every):
-                self.say("pending.toml", f"{kind}: there is no {name}")
-            for name in sorted(every - written - missing):
-                self.say(kind, f"{name} is in no rule: write its rule, or list it in pending.toml")
-            for name in sorted(every & written & missing):
-                self.say(kind, f"{name} is in a rule: take it out of `missing`, in pending.toml")
+            for name in sorted(every - written):
+                self.say(kind, f"{name} is in no rule: write its rule")
 
     def check_cases(self) -> None:
         """A stage that is written has every case in a rule or in the list."""
@@ -254,18 +247,6 @@ class Spec:
             parts.append(f'<a href="{REPOSITORY}/{kind}/{ref}/{path}" title="{title}">{case}</a>')
         return " · ".join(parts)
 
-    def missing_page(self) -> str:
-        out = ["# Not written yet", "",
-               "The specification is written stage by stage. The items below have no paragraph yet, and "
-               "[the book](../en/index.html) is the place to read them. An item marked with * has paragraphs, and not "
-               "all of them.", ""]
-        for title, kind in (("Error codes", "errors"), ("Traps", "traps"), ("Rules of the grammar", "grammar")):
-            names = [(n, "") for n in self.pending[kind]["missing"]]
-            names += [(n, "\\*") for n in self.pending[kind].get("partial", [])]
-            if names:
-                out += [f"## {title}", "", ", ".join(f"`{n}`{star}" for n, star in sorted(names)), ""]
-        return "\n".join(out)
-
     def unspecified_page(self) -> str:
         out = ["# What is not specified", "",
                "No behaviour of a program is undefined. What may change from one run, system or version to another is "
@@ -305,7 +286,7 @@ class Spec:
                     self.say(name, f"the book has no page {page}")
 
 
-GENERATED = {"unspecified.md": Spec.unspecified_page, "missing.md": Spec.missing_page, "rules.md": Spec.index_page}
+GENERATED = {"unspecified.md": Spec.unspecified_page, "rules.md": Spec.index_page}
 
 
 def traps_in(text: str) -> set[str]:

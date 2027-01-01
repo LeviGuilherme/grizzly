@@ -3,6 +3,10 @@
 # Só palavras inteiras são trocadas, respeitando maiúsculas e minúsculas.
 
 [en]
+"Conferences" = "Checks"
+"Conference" = "Check"
+"conferences" = "checks"
+"conference" = "check"
 "Competition" = "Concurrency"
 "competition" = "concurrency"
 "Memory security" = "Memory safety"
@@ -14,6 +18,10 @@
 "secure code" = "safe code"
 
 [fr]
+"Conférences" = "Vérifications"
+"Conférence" = "Vérification"
+"conférences" = "vérifications"
+"conférence" = "vérification"
 "Concours" = "Concurrence"
 "concours" = "concurrence"
 "La langue" = "Le langage"
@@ -25,6 +33,10 @@
 "annotation à vie" = "annotation de lifetime"
 
 [es]
+"Conferencias" = "Comprobaciones"
+"Conferencia" = "Comprobación"
+"conferencias" = "comprobaciones"
+"conferencia" = "comprobación"
 "Competencia" = "Concurrencia"
 "competencia" = "concurrencia"
 "el idioma" = "el lenguaje"

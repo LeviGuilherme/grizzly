@@ -2,6 +2,25 @@
 
 [How to read this specification](reading.md)
 
+# The language
+
+- [The text of a program](text.md)
+- [Values and types](values.md)
+- [Statements](statements.md)
+- [Functions](functions.md)
+- [Ownership and references](ownership.md)
+- [Structs](structs.md)
+- [Enums, `switch` and optionals](enums.md)
+- [Errors, traps and contracts](errors.md)
+- [Modules and packages](modules.md)
+- [Templates and interfaces](templates.md)
+- [Functions as values, and closures](closures.md)
+- [Iteration and letters](iteration.md)
+- [Collections](collections.md)
+- [Pools and resources](pools.md)
+- [Tests](tests.md)
+- [The command](command.md)
+
 # Concurrency
 
 - [Tasks and groups](tasks.md)
@@ -44,4 +63,3 @@
 
 - [What is not specified](unspecified.md)
 - [Every rule](rules.md)
-- [Not written yet](missing.md)

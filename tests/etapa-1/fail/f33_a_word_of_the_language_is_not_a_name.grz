@@ -1,0 +1,4 @@
+// expect-error: E0002 @ 3
+void main() {
+    u32 while = 1;
+}

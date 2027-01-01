@@ -1,0 +1,6 @@
+// expect-trap: convert @ 4
+void main() {
+    f64 big = 256.0;
+    u8 small = u8(big);
+    _ = small;
+}

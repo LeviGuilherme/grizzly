@@ -1,0 +1,6 @@
+// expect-error: E0002 @ 4
+// expect-error: E0002 @ 5
+void main() {
+    break;
+    continue;
+}

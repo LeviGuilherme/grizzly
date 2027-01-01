@@ -111,6 +111,8 @@ void main() {
 
 Dentro de um mesmo bloco, dois nomes iguais são um erro.
 
+Um bloco de dentro pode declarar de novo um nome do bloco de fora. Ali o nome é o da variável nova, e volta a ser o da outra quando o bloco acaba. Um parâmetro conta como declarado no bloco da função, que por isso não repete o nome dele.
+
 ## Tipos de dados
 
 Todo valor em Grizzly tem um **tipo**, e o compilador conhece o tipo de tudo antes de o programa rodar. O tipo diz duas coisas: quanto espaço o valor ocupa e o que se pode fazer com ele.
@@ -403,7 +405,11 @@ A diferença para o C é de intenção. Lá, dar a volta é o que acontece quand
 
 A divisão de um inteiro por zero é sempre um trap, mesmo dentro de `wrap` ou de `sat`, porque não existe resultado razoável para devolver.
 
+O menor valor de um tipo com sinal dividido por -1 também é sempre um trap: `i32.min / -1` seria 2147483648, um a mais do que o maior `i32`.
+
 Os deslocamentos de bits têm uma regra própria. Num deslocamento, os bits que saem pela ponta se perdem, e isso é o uso normal do operador, não um overflow: `0b1000_0001 << 1` num `u8` é `0b0000_0010`, sem trap. O que é conferido é a quantidade. Deslocar um `u32` em 32 posições ou mais é um trap, porque quase sempre é um defeito. Dentro de `wrap(...)` o resultado é zero, já que todos os bits saíram.
+
+Uma quantidade negativa é o mesmo trap, e dentro de `wrap(...)` também dá zero.
 
 Quando você quer que o bit que sai por um lado entre pelo outro, a operação é outra, a **rotação**. Todo tipo inteiro tem os métodos `rotl` e `rotr`, que giram os bits para a esquerda e para a direita e nunca falham: `x.rotl(1)` transforma `0b1000_0001` em `0b0000_0011`.
 
@@ -510,6 +516,20 @@ error[E0203]: cannot mix `u32` and `i32` in the same operation
 ```
 
 Em C essa conta compila, converte o −5 num número enorme e devolve um resultado que parece certo por acidente. Aqui você decide para que tipo converter, e a conversão aparece escrita.
+
+Entre um inteiro e um número com vírgula, e entre um `f32` e um `f64`, nenhuma conversão é automática, nem do menor para o maior. A média de três leituras pede as duas conversões:
+
+```c,grizzly
+u32 total = 50;
+u32 count = 3;
+f64 average = f64(total) / f64(count);
+```
+
+Um literal continua sem tipo próprio: em `average * 2`, o 2 é um `f64`.
+
+Na volta, `i32(x)` descarta a fração. `i32(3.7)` é 3, e `i32(-3.7)` é -3. Se o que sobra não cabe no tipo, é um trap, como nas outras conversões.
+
+Uma conta entre números com vírgula nunca é um trap. Um resultado maior que o maior valor do tipo vira infinito. Uma conta sem resultado, como `0.0 / 0.0`, dá um valor que não é um número, e que é diferente de todos os outros e até de si mesmo. Converter um desses dois valores para um inteiro é um trap.
 
 ### `usize`, o tipo das posições e dos tamanhos
 
@@ -852,6 +872,8 @@ for (i in rev 0..4) {
 O primeiro escreve 0, 3, 6 e 9. O segundo escreve 3, 2, 1 e 0.
 
 A variável do laço é criada pelo `for`, existe só dentro dele e não pode ser alterada no corpo. O tipo dela vem dos limites da faixa: se um deles é `u32`, como o `LAST` do Capítulo 3, ela é `u32`.
+
+Os limites são calculados uma vez só, antes da primeira volta. Uma faixa que termina onde começa, ou antes, não dá volta nenhuma: `for (i in 5..3)` não escreve nada.
 
 A mesma faixa serve numa condição. `hour in 0..24` é verdadeiro quando `hour` está na faixa, e diz o mesmo que `hour >= 0 && hour < 24` com menos chance de errar um dos lados.
 

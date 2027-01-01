@@ -133,6 +133,8 @@ Vale pensar em `pub` como uma promessa. Um item privado pode ser renomeado, rees
 
 Uma função pública não pode expor um tipo privado na assinatura. Se `parse` é pública e devolve um `Command?`, o `enum Command` precisa ser público também, ou quem chama receberia um valor de um tipo que não pode nomear.
 
+O compilador recusa o tipo escondido com o erro `E0302`. A regra vale para tudo o que é público: os campos `pub` de uma struct, os dados das variantes de um enum, as funções de uma interface e as constantes.
+
 ### Tipos com o interior escondido
 
 A regra dos campos é a mesma de todo o resto: um campo sem `pub` é privado, visível só para o módulo da struct. Para um tipo que é só um agrupamento de dados, como `Time` ou `Wave`, você marca os campos, e qualquer módulo os lê e altera.

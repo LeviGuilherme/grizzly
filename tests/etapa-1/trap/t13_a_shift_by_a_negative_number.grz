@@ -1,0 +1,7 @@
+// expect-trap: shift @ 5
+void main() {
+    u32 n = 1;
+    i32 count = -1;
+    u32 m = n >> count;
+    _ = m;
+}

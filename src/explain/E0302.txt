@@ -1,4 +1,4 @@
-E0302: A private item from another module
+E0302: A private item from another module, or a private type in what is public
 
 The Grizzly Language, Chapter 13, and Appendix C.
 

@@ -9,24 +9,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import spec  # noqa: E402
 
 FILES = {
-    "docs/src/ap-c-erros.md": "| `E0501` | a | 5 |\n| `E0511` | b | 26 |\n| `stack` | c | 26 |\n| `div` | d | 4 |\n",
+    "docs/src/ap-c-erros.md": "| `E0511` | b | 26 |\n| `stack` | c | 26 |\n",
     "docs/src/ch26-tasks.md": "# Tasks\n",
-    "docs/grammar/grizzly.lark": '?stmt: select_stmt\n    | block\nselect_stmt: "select" block\nblock: "{" "}"\n'
+    "docs/grammar/grizzly.lark": 'select_stmt: "select" block\nblock: "{" "}"\n'
                                  "// ---- only for the checker\nfragment: stmt\n",
     "tests/etapa-7/fail/f01_locks.grz": "",
     "tests/etapa-7/pass/p01_tasks.grz": "",
     "tests/etapa-7/pass/p10_other.grz": "",
     "tests/etapa-6/pass/p01_old.grz": "",
-    "docs/spec/src/SUMMARY.md": "[a](tasks.md) [b](unspecified.md) [c](missing.md) [d](rules.md)\n",
-    "docs/spec/src/tasks.md": "# Tasks\n\n{{grammar select_stmt}}\n\nr[task.lock]\nLocks shall have one order (`E0511`).\n"
+    "docs/spec/src/SUMMARY.md": "[a](tasks.md) [b](unspecified.md) [c](rules.md)\n",
+    "docs/spec/src/tasks.md": "# Tasks\n\n{{grammar select_stmt block}}\n\nr[task.lock]\nLocks shall have one order (`E0511`).\n"
                               "@ 26: etapa-7/fail/f01\n\nr[task.stack]\nA task that needs more traps with `stack`. How much\n"
                               "is not specified.\n@ 26: etapa-7/pass/p01\n",
     "docs/spec/ids.txt": "task.lock\ntask.stack\n",
-    "docs/spec/pending.toml": 'retired = ["task.old"]\n[errors]\nmissing = ["E0501"]\n[traps]\nmissing = ["div"]\n'
-                              '[grammar]\nmissing = ["stmt", "block"]\n',
-    "docs/spec/cases.toml": 'stages = ["etapa-7"]\n[other]\n"etapa-7/pass/p10" = "a defect"\n',
+    "docs/spec/cases.toml": 'retired = ["task.old"]\nstages = ["etapa-7"]\n[other]\n"etapa-7/pass/p10" = "a defect"\n',
 }
-PAGE, PENDING, CASES = "docs/spec/src/tasks.md", "docs/spec/pending.toml", "docs/spec/cases.toml"
+PAGE, CASES = "docs/spec/src/tasks.md", "docs/spec/cases.toml"
+ERRORS = "docs/src/ap-c-erros.md"
 
 
 class Small(unittest.TestCase):
@@ -76,24 +75,16 @@ class Check(Small):
         self.fails("no rule loop_stmt", (PAGE, "grammar select_stmt", "grammar select_stmt loop_stmt"))
 
     def test_nothing_is_left_out_in_silence(self):
-        self.fails("E0501 is in no rule", (PENDING, '"E0501"', ""))
-        self.fails("div is in no rule", (PENDING, '"div"', ""))
-        self.fails("block is in no rule", (PENDING, ', "block"', ""))
-
-    def test_what_is_written_is_not_missing(self):
-        self.fails("E0511 is in a rule", (PENDING, '"E0501"', '"E0501", "E0511"'))
-        self.fails("select_stmt is in a rule", (PENDING, '"block"', '"block", "select_stmt"'))
-        self.fails("there is no E0777", (PENDING, '"E0501"', '"E0501", "E0777"'))
-
-    def test_what_is_partial_may_be_written(self):
-        change = (PENDING, 'missing = ["E0501"]', 'missing = ["E0501"]\npartial = ["E0511"]')
-        self.assertEqual(self.spec(change).check(), [])
+        self.fails("E0501 is in no rule", (ERRORS, "| `E0511`", "| `E0501` | a | 5 |\n| `E0511`"))
+        self.fails("div is in no rule", (ERRORS, "| `stack`", "| `div` | d | 4 |\n| `stack`"))
+        self.fails("block is in no rule", (PAGE, "select_stmt block", "select_stmt"))
 
     def test_each_case_of_a_written_stage(self):
         self.fails("no rule names this case", add={"tests/etapa-7/pass/p11_new.grz": ""})
         self.fails("is named by a rule: take it out", (CASES, "[other]\n", '[other]\n"etapa-7/pass/p01" = "x"\n'))
         self.fails("no case etapa-7/pass/p77", (CASES, "[other]\n", '[other]\n"etapa-7/pass/p77" = "x"\n'))
         self.assertEqual(self.spec(add={"tests/etapa-6/pass/p02_new.grz": ""}).check(), [])
+        self.assertEqual(self.spec(add={"tests/etapa-7/pass/p01_tasks.fixed": ""}).check(), [])
 
     def test_each_page_is_listed(self):
         self.fails("extra.md is not listed", add={"docs/spec/src/extra.md": "# Extra\n"})
@@ -107,14 +98,13 @@ class Pages(Small):
         self.assertIn('<a class="rule-id" id="task.lock" href="#task.lock">task.lock</a>', text)
         self.assertIn(f'<a href="{spec.REPOSITORY}/blob/main/tests/etapa-7/fail/f01_locks.grz" title="locks">', text)
         self.assertIn('<a href="../en/ch26-tasks.html">Chapter 26</a>', text)
-        self.assertIn('```text\nselect_stmt: "select" block\n```', text)
+        self.assertIn('```text\nselect_stmt: "select" block\nblock: "{" "}"\n```', text)
         self.assertNotIn("r[task", text)
 
     def test_the_lists(self):
         small = self.spec()
         self.assertIn("(tasks.md#task.stack)", small.unspecified_page())
         self.assertNotIn("task.lock", small.unspecified_page())
-        self.assertIn("`E0501`", small.missing_page())
         self.assertIn("(tasks.md#task.lock)", small.index_page())
 
     def test_links_go_somewhere(self):

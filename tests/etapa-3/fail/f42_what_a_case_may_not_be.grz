@@ -1,0 +1,27 @@
+// A case after `default`, and a name in a case of several patterns
+// (Chapter 10).
+// expect-error: E0603 @ 14
+// expect-error: E0201 @ 20
+enum Event {
+    Tick,
+    Key(u8 code),
+    Move(i16 dx, i16 dy),
+}
+
+u8 after_default(u8 n) {
+    switch (n) {
+        default: return 0;
+        case 1: return 1;
+    }
+}
+
+u8 shared(Event event) {
+    switch (event) {
+        case Event.Key(code), Event.Tick: return 1;
+        case Event.Move(_, _): return 2;
+    }
+}
+
+void main() {
+    _ = after_default(1) + shared(Event.Tick);
+}

@@ -1051,7 +1051,7 @@ pub u32 checksum_for_c(Ptr<u8> data, usize len) {
 }
 ```
 
-O nome precisa ser um nome válido em C, e um só no programa inteiro.
+O nome precisa ser um nome válido em C, e um só no programa inteiro. Uma struct que só aparece ali pode ficar privada, porque quem a usa é o C.
 
 Uma função exportada só usa, nos parâmetros e no resultado, o que o C entende: números, `bool`, `Ptr<T>`, `Ptr<T>?` e structs feitas deles. Slices, opcionais de structs e erros não atravessam a fronteira, e o compilador avisa:
 

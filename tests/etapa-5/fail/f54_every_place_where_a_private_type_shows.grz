@@ -1,0 +1,40 @@
+// A private type in each part of a `pub` item, and not in the private ones
+// (Chapters 14 and 24).
+// expect-error: E0302 @ 18
+// expect-error: E0302 @ 21
+// expect-error: E0302 @ 25
+// expect-error: E0302 @ 29
+// expect-error: E0302 @ 32
+// expect-error: E0302 @ 34
+// expect-errors: 6
+struct Hidden {
+    u32 n;
+}
+
+interface Counted {
+    u32 count(const ref Self it);
+}
+
+pub const Hidden FIRST = { .n = 1 };
+
+pub struct Shown {
+    pub Hidden[2] pair;
+    Hidden inside;
+
+    // The type of a parameter, also inside an optional.
+    pub void take(ref Shown it, Hidden? value) {}
+}
+
+pub enum Event {
+    Key(Hidden hidden),
+}
+
+pub pool Kept : Hidden[4];
+
+pub u32 total<T: Counted>(T value) {
+    return value.count();
+}
+
+void main() {
+    _ = Kept.len();
+}

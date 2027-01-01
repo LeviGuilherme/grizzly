@@ -273,9 +273,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### FEAT-108: The specification paragraphs of stages 1 to 6
 - **Priority**: medium
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-26, 2026-12-26, owner's discussion of a formal specification of the language
-- **Plan**: -
+- **Plan**: grizzly_specification_of_stages_1_to_6
 - **Description**: The first batch of the language specification: the rules of the language already delivered in stages 1 to 6 (Chapters 1 to 24 of the book and Appendices A to E), written as numbered paragraphs in the format of the language specification, each naming its chapter and the acceptance cases that prove it. Where writing a paragraph shows that the book is silent or ambiguous, the book is fixed first, since the book wins (ADR-0004). The paragraphs of stage 7 onwards are written by each stage's own plan.
 
 ### FEAT-110: Study: services a function names and a test replaces
@@ -287,9 +287,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### FEAT-111: A guide in the book for people who come from C and the other C-like languages
 - **Priority**: medium
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
-- **Plan**: -
+- **Plan**: grizzly_public_site
 - **Description**: An appendix of the book, Grizzly for people who come from C, C++, C#, Java, Go and JavaScript: for each language, what is written the same, what is written differently and what does not exist, in tables with short examples, and the order of chapters each reader can skim. It is the proof of the short learning curve the message claims (ADR-0049). The book first, then its translations.
 
 ### FEAT-112: Study: grizzly port, a first translation of a C file into Grizzly
@@ -301,9 +301,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### FEAT-113: A public page of the same code in other languages and in Grizzly, side by side
 - **Priority**: high
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
-- **Plan**: -
+- **Plan**: grizzly_public_site
 - **Description**: A page of the site with some dozens of short pieces of code in C first, then C++, Rust, Go and Blood, each with the Grizzly version beside it and the differences marked, and under each pair what happens when it is built and run: the defect C lets through in silence, and the refusal or the located trap of Grizzly. Every piece is extracted and built in CI as the book's cases are, with the outcome checked, so the page is never wrong. It proves in public that Grizzly reads like C and what it adds (ADR-0049, ADR-0050), and it is the first step of the page where a visitor pastes code (FEAT-114, FEAT-112). It comes out with the guide for people who come from C (FEAT-111).
 
 ### FEAT-114: A playground: the compiler in the browser
@@ -316,9 +316,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### FEAT-115: The site of the language at grizzly-lang.org, with a home, the book and a blog
 - **Priority**: high
 - **Epic**: EPIC-015
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-27, owner's decisions on the public launch
-- **Plan**: -
+- **Plan**: grizzly_public_site
 - **Description**: The language has its own domain, grizzly-lang.org (owner's decision; the name was checked and the domain registered on 2026-12-26, and the organization grizzly-lang exists on GitHub). The site has a home with the sentence of the message, the table of the latest stage evaluation as it is, the install line and a first program; the book in its four languages; and a blog with a feed, where the articles of the launch and of each release are published. The addresses the book has today redirect to it, the company's subdomain redirects to it, and the footer names the company as the home of the project. The pages of FEAT-113, FEAT-114, FEAT-116 and FEAT-117 live in it. It is built and published by CI, as the book is today. The domain is registered by the owner, who sets its DNS when the site exists, the only step a session cannot take.
 
 ### FEAT-116: A page of what Grizzly guarantees and what it does not
@@ -695,6 +695,13 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: A loop that only adds vectors (v += Vector<i32, 8>.load(...)) has one check for each addition, and the checked sum takes 3.0 times the one of C with no check. Kept in a number until the end of a block of turns, as the sums of a loop are (ADR-0043), the check would leave the loop: 1.5 times faster with SSE2 and 2 times with x86-64-v3, measured by hand in the C. The trap still names the line of the addition.
 
+### IMP-130: The orders of a test cost much more on macOS than on Linux
+- **Priority**: medium
+- **Status**: in_progress
+- **Found**: 2027-01-01, pull request 223, CI on macOS
+- **Plan**: grizzly_specification_of_stages_1_to_6
+- **Description**: grizzly test --schedules 300 over the 11 tests of tests/schedules/orders.grz takes 3 seconds on Linux and from 50 to 83 on the macOS machines of GitHub, where tests/schedules.rs has a limit of 80: a slow machine fails a pull request that changed nothing there. Each order pays for a new process. Find what each one costs there and lower it, without changing the limit or the work of the test. Measured on 2027-01-01 on macos-latest: a process with the address sanitizer takes 60 ms to start and 54 ms to copy, almost all of it in the system, and one without it 1.3 and 0.2 ms, so several orders in one start gained nothing there. The first 17 orders of each test keep the address sanitizer, and the others run without it.
+
 ## Adjustments
 
 ### ADJ-004: Remove the Rust compiler after the translation release
@@ -783,9 +790,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### ADJ-028: Decide when the repository moves to the grizzly-lang organization
 - **Priority**: high
 - **Epic**: EPIC-015
-- **Status**: open
+- **Status**: planned
 - **Found**: 2026-12-27, owner's decisions on the public launch
-- **Plan**: -
+- **Plan**: grizzly_public_site
 - **Description**: The organization grizzly-lang exists on GitHub and is empty; the repository lives under the owner's account. Its address is written in install.sh, the installers, the README, the book, the workflows that publish the book and the releases, the VS Code extension and the agent instructions, whose section 3 names the only repository the project writes to. GitHub redirects a repository's old address after a transfer, but the address of the book published on GitHub Pages changes with the owner of the repository. Decide whether and when it moves, before the site (FEAT-115) and the closed beta (ADJ-029), so that no public link is born with an address that changes later, and list what changes with it. A decision record.
 
 ### ADJ-029: A closed beta before the launch
@@ -822,9 +829,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 ### ADJ-036: The translations say conference where the book says check
 - **Priority**: low
 - **Epic**: EPIC-008
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2026-12-30, v0.8.0, plan 2 of stage 8
-- **Plan**: -
+- **Plan**: grizzly_specification_of_stages_1_to_6
 - **Description**: The machine translation gives conference, conférence and conferencia for conferência, which in the book is a check of the compiler or of the program. It is in about 30 paragraphs of each language. Correct them, and add the word to docs/po/fixes.toml so that new text comes right.
 
 ## Epics
@@ -3164,6 +3171,24 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2027-01-01, feat/041-restrictions-and-vectors
 - **Description**: In the C of a package (`c_sources`), `register long a __asm__("a0")` and `int x __attribute__((aligned(8)))` were read as a call through a variable, so the function that has one, and every task that reaches it, had no size of stack: E0512 refused the program. The chip `virt` of the tests has such a function now, which ends the emulator by a call to it: by the register of the machine, QEMU 11.2 on Windows stopped for ever about once in a hundred ends.
+
+### BUG-096: A pub item may have a private type in its signature
+- **Severity**: medium
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2027-01-01, 2027-01-01, the specification of Chapter 14
+- **Plan**: -
+- **Closed**: 2027-01-01, feat/042-specification-of-stages-1-to-6
+- **Description**: Chapter 14 says that a public function does not expose a private type, and the compiler accepted it: who called it received a value of a type it could not name. It is E0302 now, for the pub functions, fields, variants, interfaces and constants. A function with @export may have one, because C reads it in the header. A package that has one stops compiling until the type is pub.
+
+### BUG-097: A slice that only reads is accepted with the mark of who writes
+- **Severity**: low
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2027-01-01, 2027-01-01, the specification of Chapter 6
+- **Plan**: -
+- **Closed**: 2027-01-01, feat/042-specification-of-stages-1-to-6
+- **Description**: const u32[] s = &a[1..3]; compiled, and Chapter 6 gives the & only to a slice that may write. It is E0502 now, as a reference with a mark it does not need already was.
 
 ### IMP-129: A function that C calls leaves without writing a mark that did not change
 - **Priority**: medium

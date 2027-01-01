@@ -1859,6 +1859,9 @@ static __attribute__((unused)) void grz_start(void) {
 #if defined(GRZ_EXPORTS) && !defined(GRZ_TASKS)
     atomic_store(&grz_inside, (const void *)&grz_thread);
 #endif
+#if defined(GRZ_CHOSEN) && !defined(_WIN32)
+    grz_sched_orders();
+#endif
 }
 /* The arguments of a `main` that takes them (Chapter 21): what was typed
  * after the name of the program, each a valid text. They live until the

@@ -48,7 +48,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | Código | O que aponta | Capítulo |
 | --- | --- | --- |
 | `E0301` | Um módulo que não foi encontrado | 14 |
-| `E0302` | Um item privado de outro módulo | 13 |
+| `E0302` | Um item privado de outro módulo, ou um tipo privado no que é público | 13 |
 | `E0303` | Um campo privado de outro módulo | 14 |
 | `E0304` | Uma struct de campos privados criada fora do módulo, sem `Zero` | 14 |
 | `E0305` | Um módulo, ou uma parte dele, que não existe para o alvo, ou que precisa de tarefas numa biblioteca para o C, ou do que o pacote de um chip não tem | 30 e 31 |

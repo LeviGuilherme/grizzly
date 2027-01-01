@@ -1,0 +1,6 @@
+// expect-trap: convert @ 4
+void main() {
+    f64 zero = 0.0;
+    i32 n = i32(zero / zero);
+    _ = n;
+}

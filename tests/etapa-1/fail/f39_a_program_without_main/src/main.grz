@@ -1,0 +1,4 @@
+// expect-error: E0101 @ 1
+u32 answer() {
+    return 42;
+}

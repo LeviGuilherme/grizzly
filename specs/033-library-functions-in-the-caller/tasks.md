@@ -3,7 +3,7 @@
 **Input**: `spec.md` and `plan.md`
 
 ## Phase 1: Map lookups (M1)
-- [X] T001 `tests/etapa-6/fail/f100_inline_is_the_library_s_mark.grz` (FR-003)
+- [X] T001 `tests/etapa-6/fail/f225_inline_is_the_library_s_mark.grz` (FR-003)
 - [X] T002 `src/sigs/`: `inline` in the record of a function, accepted only in the library (FR-001, FR-003)
 - [X] T003 `src/emit/header.rs` and `src/rt/grz_rt.h`: `GRZ_INLINE` on both forms of a function (FR-001, FR-002)
 - [X] T004 `src/std/map.grz`: `get`, `find`, `edit`, `has` and their search (FR-004)

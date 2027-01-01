@@ -1,0 +1,9 @@
+// A division by zero inside `checked` is still a defect (Chapter 12).
+// expect-trap: div @ 4
+u32? share(u32 total, u32 parts) {
+    return checked(total / parts);
+}
+
+void main() {
+    _ = share(10, 0);
+}

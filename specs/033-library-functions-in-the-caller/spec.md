@@ -44,7 +44,7 @@ A program that looks keys up in a map on the heap runs faster with no change to 
 
 Someone who writes `@inline` in a program gets the error of an unknown attribute, with the line.
 
-**Independent Test**: `tests/etapa-6/fail/f100_inline_is_the_library_s_mark.grz`.
+**Independent Test**: `tests/etapa-6/fail/f225_inline_is_the_library_s_mark.grz`.
 
 ### Edge Cases
 

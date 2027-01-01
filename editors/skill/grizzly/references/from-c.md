@@ -137,7 +137,7 @@ The translation, step by step:
 | No C | The decision | At Grizzly |
 | --- | --- | --- |
 | `samples` and `count` | Form a read-only buffer | `const u16[] samples` |
-| `samples == NULL` | A slice always exists | The conference disappears |
+| `samples == NULL` | A slice always exists | The check disappears |
 | The result by pointer, and `-1` when there are no reads | The average may be missing | Return `u16?` |
 | The loop with index |  | `for (sample in samples)` |
 

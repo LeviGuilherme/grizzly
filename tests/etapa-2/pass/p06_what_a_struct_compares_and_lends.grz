@@ -1,0 +1,50 @@
+// Equality goes field by field, an array inside by its elements, and two
+// fields are two places (Chapter 8).
+// expect-stdout:
+// true false true false
+// true false
+// 30:7
+import std.io;
+
+struct Reading {
+    u8 pin;
+    u8[2] raw;
+    str unit;
+}
+
+struct Time {
+    u8 hour;
+    u8 minute;
+}
+
+struct Alarm {
+    Time at;
+    bool on;
+}
+
+void swap(ref u8 a, ref u8 b) {
+    u8 old = a;
+    a = b;
+    b = old;
+}
+
+void main() {
+    Reading a = { .pin = 1, .raw = { 1, 2 }, .unit = "mV" };
+    Reading b = a;
+    bool same = a == b;
+    b.raw[1] = 3;
+    bool other = a == b;
+    Reading zero = {};
+    Reading empty = { .unit = "" };
+    io.println("{same} {other} {} {}", zero == empty, zero != empty);
+
+    Alarm one = { .at = { .hour = 7 }, .on = true };
+    Alarm two = { .on = true };
+    bool before = one == two;
+    two.at.hour = 7;
+    io.println("{} {before}", one == two);
+
+    Time t = { .hour = 7, .minute = 30 };
+    swap(&t.hour, &t.minute);
+    io.println("{t.hour}:{t.minute}");
+}
