@@ -1,0 +1,40 @@
+//! A network that reads a digit of 8 by 8 points, with weights of 8 bits
+//! (Chapter 30).
+
+import model;
+import std.quant;
+import std.vector;
+
+/// An image, each point from 0 to 16.
+@align(16)
+pub struct Image {
+    pub i8[64] points;
+}
+
+@align(16)
+struct Hidden {
+    i8[32] at;
+}
+
+/// The digit of an image.
+@no_traps
+pub u8 read(const ref Image image) {
+    Hidden hidden = {};
+    for (i in 0..24) {
+        i64 sum = sat(vector.dot(model.FIRST.rows[i], image.points) + model.FIRST_MORE[i]);
+        i8 level = quant.scale(i32.sat(sum), model.MULTIPLIER, model.SHIFT);
+        if (level > 0) {
+            hidden.at[i] = level;
+        }
+    }
+    u8 best = 0;
+    i64 most = i64.min;
+    for (i in 0..10) {
+        i64 sum = sat(vector.dot(model.SECOND.rows[i], hidden.at) + model.SECOND_MORE[i]);
+        if (sum > most) {
+            most = sum;
+            best = u8(i);
+        }
+    }
+    return best;
+}

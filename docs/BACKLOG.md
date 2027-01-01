@@ -21,6 +21,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: i32 f(i32 a, i32 b) { return a * b; } for the atmega328p, since v0.7.0, ends with undefined symbol: __mulosi4: Clang calls it to know whether the product fits, and its library for the AVR does not have it. The runtime gives it.
 
+### BUG-093: A function of C with the name of one of Grizzly is never called
+- **Severity**: critical
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2027-01-01, 2027-01-01, plan 041, the network of the ESP32-S3 beside the same one in C
+- **Plan**: -
+- **Description**: With the module network and its function read, and import c of a header with network_read, unsafe c.network_read(1) called the one of Grizzly with --release, without a message, and did not link without it. Both have the name network_read in the generated C. In a program with C, the ones of Grizzly now have a name for the linker that C cannot write, grz.network_read. No released version has it: import c is new in v0.8.0.
+
 ## Features
 
 ### FEAT-044: Build options, forbid and check --traps

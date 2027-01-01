@@ -1,0 +1,63 @@
+// The network of `network.grz` and the same one in C, for the 397 images that
+// did not train it (`tests/boards.rs`). `count.py` counts the instructions
+// between two calls of `mark`.
+import c "network.h" as c;
+import images;
+import network;
+import std.pointer: Ptr;
+import std.text: Text;
+import std.vector;
+
+@align(16)
+struct Row {
+    i8[1040] at;
+}
+
+void say(str text) {
+    for (i in 0..text.len()) {
+        unsafe c.put(text[i]);
+    }
+    unsafe c.put('\n');
+}
+
+void main() {
+    Row a = {};
+    Row b = {};
+    for (i in 0..1040) {
+        a.at[i] = i8.wrap(i * 7 + i / 5);
+        b.at[i] = i8.wrap(i * 13 + i / 3);
+    }
+    for (from in 0..2) {
+        usize at = usize(from) * 5;
+        unsafe c.mark();
+        i64 sum = vector.dot(a.at[at..at + 1024], b.at[0..1024]);
+        unsafe c.mark();
+        i32 in_c = unsafe c.plain_dot(Ptr.to(a.at[at]), Ptr.to(b.at[0]), 1024);
+        unsafe c.mark();
+        assert(sum == in_c);
+    }
+
+    u32 same = 0;
+    u32 right = 0;
+    for (line in images.IMAGES) {
+        network.Image image = {};
+        for (i in 0..64) {
+            image.points[i] = i8(line[i] - 'a');
+        }
+        unsafe c.mark();
+        u8 digit = network.read(image);
+        unsafe c.mark();
+        u8 in_c = unsafe c.network_read(Ptr.to(image.points[0]));
+        unsafe c.mark();
+        if (digit == in_c) {
+            same += 1;
+        }
+        if (digit == line[64] - '0') {
+            right += 1;
+        }
+    }
+    Text<80> text = {};
+    try text.format("images: {} the same as in C, {} right", same, right) else { panic("long"); }
+    say(text);
+    while (true) {}
+}

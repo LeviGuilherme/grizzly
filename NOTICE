@@ -24,5 +24,12 @@ Third-party software:
   MinGW-w64 runtime and headers: their own permissive licenses), which are in
   that folder.
 
+- tests/boards/digits/ has 397 images of the set "Optical Recognition of
+  Handwritten Digits", by E. Alpaydin and C. Kaynak, from the UCI Machine
+  Learning Repository (https://archive.ics.uci.edu/dataset/80), under the
+  Creative Commons Attribution 4.0 International license, each point written
+  as a letter, and a network trained with other 1,400 of them. They are a test
+  of this repository, and no part of Grizzly.
+
 "Grizzly" and the Grizzly logo are trademarks of Levi Silveira.
 See TRADEMARKS.md.

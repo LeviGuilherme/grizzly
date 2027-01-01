@@ -178,8 +178,7 @@ GRZ_LANES_FLOAT(f64, double)
 
 /* `vector.dot` of integers. A block is short enough for an `int32_t`: 16,384
  * products of two `i8` are at most 2 to the 28. */
-#if !defined(GRZ_OWN_DOT)
-static inline int64_t grz_dot_i8(const int8_t *a, const int8_t *b, size_t n) {
+static inline int64_t grz_dot_i8_plain(const int8_t *a, const int8_t *b, size_t n) {
     int64_t sum = 0;
     while (n > 0) {
         size_t k = n < 16384 ? n : 16384;
@@ -191,6 +190,85 @@ static inline int64_t grz_dot_i8(const int8_t *a, const int8_t *b, size_t n) {
         n -= k;
     }
     return sum;
+}
+
+#if defined(__XTENSA__) && defined(__XCHAL_MAX_INSTRUCTION_SIZE) && __XCHAL_MAX_INSTRUCTION_SIZE == 4
+/* The ESP32-S3: 16 products in one instruction. `a` is at a multiple of 16,
+ * and `b` anywhere: a load of 16 bytes ignores the low bits of its address,
+ * and `ee.src.q.qup` joins two of them. Nothing else of the program knows
+ * these registers, so each block keeps the ones it finds and runs with no
+ * interrupt: a handler, another task or a library in C may use them too. */
+typedef struct {
+    _Alignas(16) uint8_t q[4][16];
+    uint8_t sum[16];
+} grz_unit_t;
+static __attribute__((noinline, unused)) int32_t grz_dot_block(const int8_t *a, const int8_t *b, size_t blocks) {
+    grz_unit_t was;
+    uint32_t ps, units, shift, t;
+    int32_t sum;
+    uint8_t *at = was.q[0];
+    __asm__ volatile("rsil %[ps], 3\n"
+                     "rsr %[units], cpenable\n"
+                     "movi %[t], 8\n"
+                     "or %[t], %[t], %[units]\n"
+                     "wsr %[t], cpenable\n"
+                     "rsync\n"
+                     "ee.vst.128.ip q0, %[at], 16\n"
+                     "ee.vst.128.ip q1, %[at], 16\n"
+                     "ee.vst.128.ip q2, %[at], 16\n"
+                     "ee.vst.128.ip q3, %[at], 16\n"
+                     "ee.st.accx.ip %[at], -64\n"
+                     "rur.sar_byte %[shift]\n"
+                     "ee.zero.accx\n"
+                     "extui %[t], %[b], 0, 4\n"
+                     "beqz %[t], 2f\n"
+                     "ee.ld.128.usar.ip q2, %[b], 16\n"
+                     "loop %[n], 1f\n"
+                     "ee.vld.128.ip q0, %[a], 16\n"
+                     "ee.vld.128.ip q3, %[b], 16\n"
+                     "ee.src.q.qup q1, q2, q3\n"
+                     "ee.vmulas.s8.accx q0, q1\n"
+                     "1: j 3f\n"
+                     "2: loop %[n], 3f\n"
+                     "ee.vld.128.ip q0, %[a], 16\n"
+                     "ee.vld.128.ip q1, %[b], 16\n"
+                     "ee.vmulas.s8.accx q0, q1\n"
+                     "3: movi %[t], 0\n"
+                     "ee.srs.accx %[sum], %[t], 0\n"
+                     "wur.sar_byte %[shift]\n"
+                     "ee.vld.128.ip q0, %[at], 16\n"
+                     "ee.vld.128.ip q1, %[at], 16\n"
+                     "ee.vld.128.ip q2, %[at], 16\n"
+                     "ee.vld.128.ip q3, %[at], 16\n"
+                     "ee.ld.accx.ip %[at], 0\n"
+                     "wsr %[units], cpenable\n"
+                     "wsr %[ps], ps\n"
+                     "rsync\n"
+                     : [ps] "=&a"(ps), [units] "=&a"(units), [shift] "=&a"(shift), [t] "=&a"(t),
+                       [sum] "=&a"(sum), [at] "+a"(at), [a] "+a"(a), [b] "+a"(b), [n] "+a"(blocks)
+                     : : "memory");
+    return sum;
+}
+static __attribute__((unused)) int64_t grz_dot_i8(const int8_t *a, const int8_t *b, size_t n) {
+    if (n < 32) return grz_dot_i8_plain(a, b, n);
+    if (((uintptr_t)a & 15) != 0 && ((uintptr_t)b & 15) == 0) {
+        const int8_t *t = a;
+        a = b;
+        b = t;
+    }
+    int64_t sum = 0;
+    size_t k = (size_t)(0 - (uintptr_t)a) & 15;
+    if (k > 0) sum = grz_dot_i8_plain(a, b, k);
+    while (n - k >= 16) {
+        size_t blocks = (n - k) / 16 < 32 ? (n - k) / 16 : 32;
+        sum += grz_dot_block(a + k, b + k, blocks);
+        k += blocks * 16;
+    }
+    return k == n ? sum : sum + grz_dot_i8_plain(a + k, b + k, n - k);
+}
+#else
+static inline int64_t grz_dot_i8(const int8_t *a, const int8_t *b, size_t n) {
+    return grz_dot_i8_plain(a, b, n);
 }
 #endif
 static inline int64_t grz_dot_i16(const int16_t *a, const int16_t *b, size_t n) {

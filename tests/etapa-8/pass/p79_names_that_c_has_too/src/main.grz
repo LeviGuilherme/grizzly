@@ -1,0 +1,13 @@
+// A function, a constant and a helper of C with the names that the ones of a
+// module have in the C that Grizzly writes: each call reaches its own.
+// expect-stdout: 2 1001
+// expect-stdout: 12 7
+import c "network.h" as c;
+import network;
+import std.io;
+
+void main() {
+    io.println("{} {}", network.read(1), unsafe c.network_read(1));
+    usize at = 1;
+    io.println("{} {}", network.TABLE[at] + network.hidden(0), unsafe c.network_TABLE.read());
+}
