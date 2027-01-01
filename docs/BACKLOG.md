@@ -700,7 +700,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: in_progress
 - **Found**: 2027-01-01, pull request 223, CI on macOS
 - **Plan**: grizzly_specification_of_stages_1_to_6
-- **Description**: grizzly test --schedules 300 over the 11 tests of tests/schedules/orders.grz takes 3 seconds on Linux and from 50 to 83 on the macOS machines of GitHub, where tests/schedules.rs has a limit of 80: a slow machine fails a pull request that changed nothing there. Each order pays for a new process. Find what each one costs there and lower it, without changing the limit or the work of the test.
+- **Description**: grizzly test --schedules 300 over the 11 tests of tests/schedules/orders.grz takes 3 seconds on Linux and from 50 to 83 on the macOS machines of GitHub, where tests/schedules.rs has a limit of 80: a slow machine fails a pull request that changed nothing there. Each order pays for a new process. Find what each one costs there and lower it, without changing the limit or the work of the test. Measured on 2027-01-01 on macos-latest: a process with the address sanitizer takes 60 ms to start and 54 ms to copy, almost all of it in the system, and one without it 1.3 and 0.2 ms, so several orders in one start gained nothing there. The first 17 orders of each test keep the address sanitizer, and the others run without it.
 
 ## Adjustments
 
