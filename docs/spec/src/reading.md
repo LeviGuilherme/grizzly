@@ -4,7 +4,7 @@ This is the reference of the Grizzly language: its rules, one by one, ordered by
 
 **The book defines the language.** Where this text and the book differ, the book is right and the difference is a defect of this text: please [report it](https://github.com/LeviGuilherme/grizzly/issues).
 
-The specification is written stage by stage, from the most recent one back. [Not written yet](missing.md) lists what has no rule here, and until then the book is the place to read it.
+Every error code, every trap and every rule of the grammar is in a rule. What the modules of the library do is in [Chapter 33](../en/ch33-library.html) and in the documentation of each module: here is only what the compiler knows of them.
 
 ## The parts of a rule
 
