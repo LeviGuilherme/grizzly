@@ -557,6 +557,14 @@ Os números mudam com o sistema e com a versão do compilador C. Uma closure apa
 
 O número conta todas as funções do programa e da biblioteca de Grizzly, e não as da biblioteca C, que nenhum compilador informa. Uma tarefa cuja pilha não cresce chama a biblioteca C na pilha da thread, e por isso o tamanho dela é exato. Quando ela cresce, essas chamadas usam a própria pilha da tarefa, que aumenta o que for preciso.
 
+### Qual grupo usar
+
+Comece por `task.group()`. Ele aceita qualquer tarefa e não pede nenhum número.
+
+Quando o programa mantém milhares de tarefas ao mesmo tempo, prefira `task.group_in`. Cada tarefa parada ocupa só a pilha calculada, em vez de uma página inteira de memória, e o programa usa bem menos memória.
+
+Em troca, cada tarefa precisa caber no tamanho calculado, ou no que você declarar.
+
 ## Dados divididos
 
 Canais resolvem a maior parte dos casos. Para o resto há dois tipos em `std.sync`, feitos para serem alterados por várias tarefas. Os métodos deles recebem o valor para leitura, e por isso várias tarefas podem usá-los ao mesmo tempo.

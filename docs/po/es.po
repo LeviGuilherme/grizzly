@@ -27040,6 +27040,22 @@ msgstr "**En este capítulo.** El libro termina aquí, con el sistema listo: el 
 msgid "**Termos.** O _aparelho_ é o aparelho de medida que o livro constrói, o programa `probe`: ele recebe comandos de texto e responde. A _placa_ é a placa de desenvolvimento em que ele roda. O _condutor_ é o programa `ranger`, que manda comandos ao aparelho a pedido de um _modelo de linguagem_, um programa que lê um texto e escreve a continuação dele. O _protocolo_ é a biblioteca `wire`, com o código que o aparelho e o condutor têm em comum. Um _agente de IA_ é um modelo de linguagem que decide os passos, junto com o programa que os executa. Uma _bancada_ é a mesa em que se monta e se testa um circuito. Uma _porta serial_ é a ligação por onde a placa e o computador trocam um byte de cada vez. Um _microcontrolador_ é um computador inteiro num chip só, sem tela, sem teclado e sem sistema operacional. Os outros termos estão em [O projeto do livro](projeto.md) e na abertura da [Parte V](parte-5.md)."
 msgstr "**Términos.** El _aparato_ es el aparato de medición que construye el libro, el programa `probe`: recibe comandos de texto y responde. La _placa_ es la placa de desarrollo en la que se ejecuta. El _conductor_ es el programa `ranger`, que manda comandos al aparato a pedido de un _modelo de lenguaje_, un programa que lee un texto y escribe su continuación. El _protocolo_ es la biblioteca `wire`, con el código que el aparato y el conductor tienen en común. Un _agente de IA_ es un modelo de lenguaje que decide los pasos, junto con el programa que los ejecuta. Un _banco_ es la mesa en la que se arma y se prueba un circuito. Un _puerto serie_ es la conexión por la que la placa y la computadora intercambian un byte a la vez. Un _microcontrolador_ es una computadora entera en un solo chip, sin pantalla, sin teclado y sin sistema operativo. Los otros términos están en [El proyecto del libro](projeto.md) y en la apertura de la [Parte V](parte-5.md)."
 
+#: src/ch26-concorrencia.md
+msgid "Qual grupo usar"
+msgstr "Que grupo usar"
+
+#: src/ch26-concorrencia.md
+msgid "Comece por `task.group()`. Ele aceita qualquer tarefa e não pede nenhum número."
+msgstr "Empieza por `task.group()`. Acepta cualquier tarea y no pide ningún número."
+
+#: src/ch26-concorrencia.md
+msgid "Quando o programa mantém milhares de tarefas ao mesmo tempo, prefira `task.group_in`. Cada tarefa parada ocupa só a pilha calculada, em vez de uma página inteira de memória, e o programa usa bem menos memória."
+msgstr "Cuando el programa mantiene miles de tareas al mismo tiempo, prefiere `task.group_in`. Cada tarea detenida ocupa solo la pila calculada, en lugar de una página entera de memoria, y el programa usa mucha menos memoria."
+
+#: src/ch26-concorrencia.md
+msgid "Em troca, cada tarefa precisa caber no tamanho calculado, ou no que você declarar."
+msgstr "A cambio, cada tarea tiene que caber en el tamaño calculado, o en el que declares."
+
 #: src/ch18-generics.md
 msgid "Uma função que não recebe a struct é chamada pelo nome do tipo, com os argumentos dele. Se `Pair` tivesse uma `of(T value)`, a chamada seria `Pair<u32>.of(7)`."
 msgstr "Una función que no recibe la struct se llama por el nombre del tipo, con sus argumentos. Si `Pair` tuviera una `of(T value)`, la llamada sería `Pair<u32>.of(7)`."
