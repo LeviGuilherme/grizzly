@@ -1,5 +1,10 @@
 // Products of each width, with their check, on a chip of 8 bits.
 // target: esp32s3, atmega328p
+import std.sync: Atomic;
+
+// The compiler does not know what it holds.
+Atomic<i32> side = {};
+
 i16 of_16(i16 a, i16 b) {
     return a * b;
 }
@@ -32,4 +37,7 @@ void main() {
     assert(fits(i32.max, SIDES[5]) && !fits(i32.max, 2));
     assert(of_u32(65_537, 65_535) == u32.max);
     assert(of_64(-3_037_000_499, 3_037_000_499) == -9_223_372_030_926_249_001);
+    side.set(-46_340);
+    assert(of_32(side.get(), side.get()) == 2_147_395_600);
+    assert(!fits(side.get(), side.get() - 2));
 }
