@@ -739,6 +739,10 @@ void main() {
 ```console
 $ grizzly check total.grz
 error[E0905]: `total` is `@no_traps`, and it may trap here
+ --> total.grz:7:9
+  |
+7 |         sum += sample;
+  |         ^^^^^^^^^^^^^^ the trap `overflow` is possible
 ```
 
 O slice pode ter bytes demais para a soma caber num `u32`. O conserto é escolher o que acontece nesse caso, com `sat` ou `wrap`, ou provar que ele não existe. Um contrato basta: com `where samples.len() <= 1024`, a função compila, e quem chama é que precisa cumprir o limite.

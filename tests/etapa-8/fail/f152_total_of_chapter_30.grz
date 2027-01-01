@@ -1,0 +1,17 @@
+// expect-error: E0905 @ 9
+// expect-errors: 1
+import std.io;
+
+@no_traps
+u32 total(const u8[] samples) {
+    u32 sum = 0;
+    for (sample in samples) {
+        sum += sample;
+    }
+    return sum;
+}
+
+void main() {
+    u8[4] samples = { 10, 20, 30, 40 };
+    io.println("{}", total(samples));
+}

@@ -74,6 +74,8 @@ struct Pair<T> {
 }
 ```
 
+Uma função que não recebe a struct é chamada pelo nome do tipo, com os argumentos dele. Se `Pair` tivesse uma `of(T value)`, a chamada seria `Pair<u32>.of(7)`.
+
 Um método que exige do tipo mais do que a struct exige diz isso com `where`. Foi o caso de `contains` no Capítulo 17, que só existe nas filas cujo `T` pode ser comparado:
 
 ```c,grizzly
@@ -331,7 +333,9 @@ struct Task : Ord {
 }
 ```
 
-Agora `first < second` compila para duas tarefas, e uma lista de tarefas pode ser ordenada com `sort`, do Capítulo 16. Não há sintaxe especial para definir um operador: `a < b` é uma chamada a `a.less(b)`. Com `Add`, `Sub` e `Mul` também valem `+=`, `-=` e `*=`: `a += b` é `a = a + b`.
+Agora `first < second` compila para duas tarefas, e uma lista de tarefas pode ser ordenada com `sort`, do Capítulo 16. Não há sintaxe especial para definir um operador: `a < b` é uma chamada a `a.less(b)`.
+
+Com `Add`, `Sub` e `Mul` também valem `+=`, `-=` e `*=`: `a += b` é `a = a + b`.
 
 ### Funções para todos os tipos de uma interface
 
