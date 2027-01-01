@@ -1668,17 +1668,20 @@ static inline void grz_err_report(void) {}
 #include <stdatomic.h>
 GRZ_THERE _Atomic(const void *) grz_inside; /* the `grz_thread` of the one inside */
 GRZ_THERE _Thread_local char grz_thread;
-/* A thread that comes in from outside: rare beside the calls that C makes
- * below the program, so it stays out of the way of those (IMP-129). */
-static GRZ_COLD __attribute__((unused)) const void *grz_enter_outside(const char *file, int line) {
-    const void *was = NULL;
-    if (!atomic_compare_exchange_strong(&grz_inside, &was, (const void *)&grz_thread)) grz_trap("contract", file, line);
-    return NULL;
-}
+/* A call from the thread that is inside, which is every call that C makes
+ * below the program, is the usual one: it goes straight on, and the entry
+ * from outside is what the branch leaves for (IMP-129). */
+#if defined(__GNUC__) || defined(__clang__)
+#define GRZ_USUAL(x) __builtin_expect(!!(x), 1)
+#else
+#define GRZ_USUAL(x) (x)
+#endif
 static inline const void *grz_enter(const char *file, int line) {
     const void *was = atomic_load_explicit(&grz_inside, memory_order_acquire);
-    if (was != &grz_thread) return grz_enter_outside(file, line);
-    return was;
+    if (GRZ_USUAL(was == &grz_thread)) return was;
+    was = NULL;
+    if (!atomic_compare_exchange_strong(&grz_inside, &was, (const void *)&grz_thread)) grz_trap("contract", file, line);
+    return NULL;
 }
 #define GRZ_ENTER(file, line) const void *grz_was = grz_enter(file, line)
 /* A call from the thread that is already inside, which is every call that C
