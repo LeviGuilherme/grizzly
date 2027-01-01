@@ -1471,21 +1471,13 @@ impl Checker<'_> {
             return t;
         }
         if t.ty != p.ty {
-            // A number for a type with a range: `coerce` checks the range.
-            let ok = matches!(p.ty, Ty::Ranged(_))
-                || self.pointer_narrows(&t.ty, &p.ty)
-                || self.pointer_to_c(&t.ty, p)
-                || matches!((&t.ty, &p.ty), (Ty::Int(x), Ty::Int(y)) if x.widens_to(*y))
-                || matches!((&t.ty, &p.ty), (Ty::Array(a, _) | Ty::Slice(a, _), Ty::Slice(b, View::Const)) if a == b)
-                || (p.ty == Ty::str() && (self.is_text(&t.ty) || self.is_bytes(&t.ty)))
-                || matches!((self.seq_elem(&t.ty), &p.ty), (Some(a), Ty::Slice(b, View::Const)) if a == **b)
-                || (matches!(t.kind, TExprKind::Str(_)) && self.is_text(&p.ty))
-                || self.sigs.callable(&p.ty).is_some_and(|f| {
-                    let takes = matches!(p.ty, Ty::Fn(_)) || self.sigs.kept(&p.ty).is_some();
-                    let kept = self.sigs.kept(&p.ty).and(self.sigs.kept(&t.ty)).is_some();
-                    let lent = matches!(t.ty, Ty::Fn(_));
-                    takes && !kept && !lent && self.sigs.callable(&t.ty) == Some(f)
-                });
+            // A plain value for an optional parameter has a value (Chapter 10).
+            let ok = match &p.ty {
+                Ty::Opt(inner) if !matches!(t.ty, Ty::Opt(_)) => {
+                    self.pointer_to_c(&t.ty, p) || t.ty == **inner || self.accepted(&t, inner)
+                }
+                want => self.accepted(&t, want),
+            };
             if !ok {
                 let mut d = Diagnostic::new(
                     "E0205",
@@ -1510,6 +1502,25 @@ impl Checker<'_> {
             return texpr(TExprKind::Borrow(Box::new(t)), p.ty.clone(), span);
         }
         self.consume(t)
+    }
+
+    /// Whether a value of another type is an argument for a parameter of type
+    /// `want`; `coerce` then makes it one.
+    fn accepted(&self, t: &TExpr, want: &Ty) -> bool {
+        // A number for a type with a range: `coerce` checks the range.
+        matches!(want, Ty::Ranged(_))
+            || self.pointer_narrows(&t.ty, want)
+            || matches!((&t.ty, want), (Ty::Int(x), Ty::Int(y)) if x.widens_to(*y))
+            || matches!((&t.ty, want), (Ty::Array(a, _) | Ty::Slice(a, _), Ty::Slice(b, View::Const)) if a == b)
+            || (*want == Ty::str() && (self.is_text(&t.ty) || self.is_bytes(&t.ty)))
+            || matches!((self.seq_elem(&t.ty), want), (Some(a), Ty::Slice(b, View::Const)) if a == **b)
+            || (matches!(t.kind, TExprKind::Str(_)) && self.is_text(want))
+            || self.sigs.callable(want).is_some_and(|f| {
+                let takes = matches!(want, Ty::Fn(_)) || self.sigs.kept(want).is_some();
+                let kept = self.sigs.kept(want).and(self.sigs.kept(&t.ty)).is_some();
+                let lent = matches!(t.ty, Ty::Fn(_));
+                takes && !kept && !lent && self.sigs.callable(&t.ty) == Some(f)
+            })
     }
 
     /// A value given for a `ref dyn I` (`mutable`) or `const ref dyn I`: a

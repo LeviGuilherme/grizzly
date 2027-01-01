@@ -39,6 +39,8 @@ pub(super) fn unify(sigs: &Sigs, p: &Ty, a: &Ty, t: usize, found: &mut [Option<G
         | (Ty::Slice(x, _), Ty::Slice(y, _))
         | (Ty::Slice(x, _), Ty::Array(y, _))
         | (Ty::Opt(x), Ty::Opt(y)) => unify(sigs, x, y, t, found),
+        // A plain value for an optional.
+        (Ty::Opt(x), y) if !matches!(y, Ty::Opt(_)) => unify(sigs, x, y, t, found),
         (Ty::Res(x1, x2), Ty::Res(y1, y2)) => {
             unify(sigs, x1, y1, t, found);
             unify(sigs, x2, y2, t, found);
@@ -128,6 +130,7 @@ pub(super) fn deduce_values(
         }
         (TypeKind::Slice(x), Ty::Slice(y, _) | Ty::Array(y, _))
         | (TypeKind::Opt(x), Ty::Opt(y)) => deduce_values(sigs, x, y, t, found),
+        (TypeKind::Opt(x), _) => deduce_values(sigs, x, a, t, found),
         (TypeKind::Const(x), _) => deduce_values(sigs, x, a, t, found),
         (TypeKind::Res(x1, x2), Ty::Res(y1, y2)) => {
             deduce_values(sigs, x1, y1, t, found);

@@ -501,6 +501,7 @@ str? strip_suffix(str s, str x) from(s) {
 }
 
 // The text without the spaces of any language at both ends.
+@inline
 str trim(str s) {
     return trim_end(trim_start(s));
 }
@@ -529,15 +530,36 @@ str skip_spaces(str s) {
         }
         at += size;
     }
-    return s[at..s.len()];
+    // The cut is after whole letters, so the text is not looked at again.
+    const u8[] bytes = s;
+    return mem.as_text(bytes[at..s.len()]);
 }
 
+@inline
 str trim_end(str s) {
+    if (s.len() > 0 && s[s.len() - 1] > ' ' && s[s.len() - 1] < 0x80) {
+        return s;
+    }
+    return drop_spaces(s);
+}
+
+str drop_spaces(str s) {
     usize end = s.len();
     while (end > 0 && (s[end - 1] <= ' ' || s[end - 1] >= 0x80)) {
         if (s[end - 1] == ' ') {
             end -= 1;
             continue;
+        }
+        // A space of more than one byte has one of four bytes before its
+        // last one, and most letters do not.
+        if (s[end - 1] >= 0x80) {
+            if (end < 2) {
+                break;
+            }
+            u8 before = s[end - 2];
+            if (before != 0x80 && before != 0xc2 && before != 0x81 && before != 0x9a) {
+                break;
+            }
         }
         usize size = space_before(s, end);
         if (size == 0) {
@@ -545,7 +567,8 @@ str trim_end(str s) {
         }
         end -= size;
     }
-    return s[0..end];
+    const u8[] bytes = s;
+    return mem.as_text(bytes[0..end]);
 }
 
 // How many bytes the space that starts at `at` has, or 0 when none does. The
