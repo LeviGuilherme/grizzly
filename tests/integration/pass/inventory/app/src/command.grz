@@ -18,6 +18,7 @@ pub enum Command {
     Audit,
     Forecast(u32 most),
     Raise(u32 percent),
+    Label(u32 cheap),
 }
 
 pub enum Error {
@@ -142,6 +143,10 @@ pub Command!Error parse(str line) {
             try expect_words(words, 2);
             return Command.Raise(try cents_of(words.parts[1]));
         }
+        case "label" {
+            try expect_words(words, 2);
+            return Command.Label(try cents_of(words.parts[1]));
+        }
         default: return Error.UnknownVerb;
     }
 }
@@ -161,6 +166,7 @@ void parses_every_verb() {
     assert(parse("audit") is ok Command.Audit);
     assert(parse("forecast 60") is ok _);
     assert(parse("raise 10") is ok _);
+    assert(parse("label 30") is ok _);
 }
 
 @test
