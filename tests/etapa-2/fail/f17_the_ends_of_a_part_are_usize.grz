@@ -1,0 +1,11 @@
+// A position takes any integer, and the ends of a part are `usize` (Chapter 6).
+// expect-error: E0203 @ 9
+// expect-error: E0202 @ 10
+void main() {
+    u32[3] a = { 1, 2, 3 };
+    i32 i = 1;
+    u64 n = 2;
+    u32 one = a[i] + a[n];
+    const u32[] tail = a[i..3];
+    const u32[] head = a[0..n];
+}

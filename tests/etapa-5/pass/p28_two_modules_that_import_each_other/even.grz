@@ -1,0 +1,5 @@
+import odd;
+
+pub bool check(u32 n) {
+    return n == 0 || odd.check(n - 1);
+}

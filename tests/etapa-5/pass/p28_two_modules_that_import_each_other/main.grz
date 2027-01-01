@@ -1,0 +1,11 @@
+// Two modules may depend on each other (Chapter 14).
+// expect-stdout:
+// true
+// false
+import std.io;
+import even;
+
+void main() {
+    io.println("{}", even.check(10));
+    io.println("{}", even.check(7));
+}

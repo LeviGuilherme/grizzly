@@ -1,0 +1,22 @@
+// A struct keeps no reference to a field of itself, and one place is not lent
+// twice to be changed (Chapter 8).
+// expect-error: E0509 @ 16
+// expect-error: E0501 @ 21
+struct Parser {
+    u8[64] buffer;
+    const u8[] current;
+}
+
+void swap(ref u8 a, ref u8 b) {
+    a = b;
+}
+
+void main() {
+    Parser p = {};
+    p.current = p.buffer[0..4];
+}
+
+void twice() {
+    u8 a = 1;
+    swap(&a, &a);
+}

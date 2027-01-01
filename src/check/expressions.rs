@@ -204,7 +204,22 @@ impl Checker<'_> {
             ExprKind::Bool(b) => texpr(TExprKind::Bool(*b), Ty::Bool, e.span),
             ExprKind::Str(s) => texpr(TExprKind::Str(s.clone()), Ty::str(), e.span),
             ExprKind::Borrow(inner) => match &inner.kind {
-                // `&a[i..j]`: a slice that changes the elements.
+                // `&a[i..j]`: a slice that changes the elements, and never one
+                // that only reads them.
+                ExprKind::Slice(..)
+                    if matches!(expected, Some(Ty::Slice(_, View::Const | View::Text))) =>
+                {
+                    self.diags.push(
+                        Diagnostic::new(
+                            "E0502",
+                            e.span,
+                            "a slice that only reads the elements takes no `&`",
+                        )
+                        .label("write it without `&`"),
+                    );
+                    self.expr(inner, None);
+                    error_expr(e.span)
+                }
                 ExprKind::Slice(base, lo, hi) => self.slice(base, lo, hi, true, e.span),
                 // The type has an error of its own.
                 _ if matches!(expected, Some(Ty::Error)) => {

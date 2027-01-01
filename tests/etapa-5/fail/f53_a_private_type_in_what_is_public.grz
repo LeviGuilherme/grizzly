@@ -1,0 +1,13 @@
+// Who sees a `pub` item can name every type of it (Chapter 14).
+// expect-error: E0302 @ 7
+enum Command {
+    On,
+}
+
+pub Command? parse(str line) {
+    return none;
+}
+
+void main() {
+    _ = parse("on");
+}

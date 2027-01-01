@@ -1,0 +1,80 @@
+// expect-exit: 0
+// expect-stdout:
+// 2 1
+// 9 6 3 0 | 0 4 8 | 
+// 253 254 |
+// 0 1 2 |
+// 6 2 3
+// 12 13
+// 5
+// 00 10 20 |
+import std.io;
+
+/* A comment of
+   more than one line. */
+const u32 AFTER = BEFORE + 1; // a constant that uses a later one
+const u32 BEFORE = 4 * 3;
+
+u32 first_over(u32 limit) {
+    u32 n = 0;
+    while (true) {
+        n += 1;
+        if (n > limit) {
+            return n;
+        }
+    }
+}
+
+void main() {
+    // A block may declare a name of the one outside.
+    u32 a = 1;
+    if (a == 1) {
+        u32 a = 2;
+        io.print("{a} ");
+    }
+    io.println("{a}");
+
+    for (i in rev 0..10 by 3) {
+        io.print("{i} ");
+    }
+    io.print("| ");
+    for (i in 0..10 by 4) {
+        io.print("{i} ");
+    }
+    io.print("| ");
+    for (i in 5..2) {
+        io.print("{i} ");
+    }
+    io.println("");
+
+    u8 last = 255;
+    u8 start = 253;
+    for (i in start..last) {
+        io.print("{i} ");
+    }
+    io.println("|");
+
+    // The limits are read once.
+    u32 end = 3;
+    for (i in 0..end) {
+        end = 10;
+        io.print("{i} ");
+    }
+    io.println("|");
+
+    u8[3][2] table = { { 1, 2, 3 }, { 4, 5, 6 } };
+    io.println("{} {} {}", table[1][2], table.len(), table[0].len());
+
+    io.println("{} {}", BEFORE, AFTER);
+    io.println("{}", first_over(4));
+
+    for (i in 0..3) {
+        for (j in 0..3) {
+            if (j == 1) {
+                break;
+            }
+            io.print("{i}{j} ");
+        }
+    }
+    io.println("|");
+}

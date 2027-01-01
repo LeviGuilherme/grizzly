@@ -1,0 +1,18 @@
+// expect-error: E0208 @ 9
+// expect-error: E0201 @ 11
+// expect-error: E0201 @ 13
+// expect-error: E0208 @ 16
+void main() {
+    u8[2] values = { 1, 2 };
+    u32 step = 2;
+    for (i in 0..3) {
+        i = 2;
+    }
+    for (i in 0..3 by 0) {
+    }
+    for (i in 0..3 by step) {
+    }
+    for (value in values) {
+        value = 3;
+    }
+}

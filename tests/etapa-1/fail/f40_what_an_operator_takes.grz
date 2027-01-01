@@ -1,0 +1,15 @@
+// expect-error: E0201 @ 11
+// expect-error: E0201 @ 12
+// expect-error: E0201 @ 13
+// expect-error: E0201 @ 14
+import std.io;
+
+void main() {
+    u8[2] a = { 1, 2 };
+    bool yes = true;
+    u32 n = 5;
+    bool b = a == a;
+    bool c = yes < false;
+    bool d = n && yes;
+    bool e = !n;
+}

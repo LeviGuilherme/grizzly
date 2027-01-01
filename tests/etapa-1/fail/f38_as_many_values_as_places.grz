@@ -1,0 +1,9 @@
+// expect-error: E0205 @ 7
+// expect-error: E0205 @ 8
+import std.io;
+
+void main() {
+    u32 a = 1;
+    io.println("{a} {}", a, a);
+    io.println("{} {}", a);
+}

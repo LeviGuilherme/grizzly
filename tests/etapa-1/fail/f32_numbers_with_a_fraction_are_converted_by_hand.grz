@@ -1,0 +1,17 @@
+// expect-error: E0201 @ 11
+// expect-error: E0201 @ 12
+// expect-error: E0201 @ 13
+// expect-error: E0201 @ 14
+// expect-error: E0201 @ 15
+// expect-error: E0201 @ 16
+void main() {
+    f32 small = 1.5;
+    f64 large = 2.5;
+    i32 count = 3;
+    f64 a = small;
+    f32 b = large;
+    f64 c = count;
+    f64 d = large * count;
+    i32 e = large;
+    f64 f = large % 2.0;
+}

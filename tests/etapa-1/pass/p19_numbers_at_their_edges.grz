@@ -1,0 +1,48 @@
+// expect-exit: 0
+// expect-stdout:
+// -3 3 200 255 0
+// -1 -3 0
+// inf -inf false true
+// 3.5 0.5 -2
+// -4 0 128
+// 97 10 9 0 92 34 39
+// 1 0
+import std.io;
+
+void main() {
+    // From a number with a fraction to an integer: the fraction is dropped.
+    f64 down = -3.7;
+    f64 up = 3.7;
+    f64 zero = 0.0;
+    f64 none_at_all = zero / zero;
+    io.println("{} {} {} {} {}", i32(down), u8(up), u8(200.9), u8.sat(300.5), i32.sat(none_at_all));
+
+    // The remainder has the sign of the left side.
+    i32 left = -7;
+    i32 least = i32.min;
+    i32 minus_one = -1;
+    io.println("{} {} {}", left % 3, left / 2, least % minus_one);
+
+    // A number with a fraction never traps.
+    f64 one = 1.0;
+    io.println("{} {} {} {}", one / zero, -one / zero, none_at_all == none_at_all, none_at_all != none_at_all);
+
+    // From an integer, and between `f32` and `f64`, the conversion is written.
+    i32 three = 3;
+    f32 half = 0.5;
+    f64 wide = f64(three) + f64(half);
+    io.println("{} {} {}", wide, f32(0.5), f64(i8(-2)));
+
+    // A shift drops bits, keeps the sign to the right, and its count is checked.
+    i8 negative = -8;
+    u32 width = 32;
+    u32 bit = 1;
+    u8 high = 64;
+    io.println("{} {} {}", negative >> 1, wrap(bit << width), high << 1);
+
+    u8[7] codes = { 'a', '\n', '\t', '\0', '\\', '"', '\'' };
+    io.println("{} {} {} {} {} {} {}", codes[0], codes[1], codes[2], codes[3], codes[4], codes[5], codes[6]);
+
+    u32 bits = 0b101;
+    io.println("{} {}", bits & 1, bits >> 3);
+}

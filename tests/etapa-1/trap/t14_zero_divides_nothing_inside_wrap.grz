@@ -1,0 +1,7 @@
+// expect-trap: div @ 5
+void main() {
+    i32 n = i32.min;
+    i32 minus_one = -1;
+    i32 m = wrap(n / minus_one);
+    _ = m;
+}

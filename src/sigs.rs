@@ -7,6 +7,7 @@ mod chips;
 mod consts;
 mod declarations;
 mod exports;
+mod exposed;
 mod given;
 mod kept;
 mod layout;
@@ -1076,6 +1077,7 @@ pub fn collect(prog: &Program, known: &Known, diags: &mut Diags, for_tests: bool
     given::check_given(&sigs, diags);
     check_recursive_structs(&mut sigs, diags);
     check_ref_structs(&sigs, prog, diags);
+    exposed::check_exposed(&sigs, prog, diags);
     // The other constant values, now that every type is known.
     for (mi, c) in &decls {
         if let Some(ItemRef::Const(id)) = sigs.lookup(*mi, &c.name) {

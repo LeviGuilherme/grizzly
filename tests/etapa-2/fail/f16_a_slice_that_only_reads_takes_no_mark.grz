@@ -1,0 +1,20 @@
+// The `&` says who changes the elements, also outside a call (Chapter 6).
+// expect-error: E0502 @ 11
+// expect-error: E0502 @ 16
+// expect-error: E0502 @ 17
+// expect-error: E0502 @ 18
+struct Holder {
+    const u32[] view;
+}
+
+const u32[] head(ref u32[] values) {
+    return &values[0..1];
+}
+
+void main() {
+    u32[3] a = { 1, 2, 3 };
+    const u32[] first = &a[0..2];
+    Holder h = { .view = &a[0..1] };
+    h.view = &a[0..2];
+    _ = head(&a);
+}

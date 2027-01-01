@@ -1,0 +1,5 @@
+import even;
+
+pub bool check(u32 n) {
+    return n != 0 && even.check(n - 1);
+}

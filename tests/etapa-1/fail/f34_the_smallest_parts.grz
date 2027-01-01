@@ -1,0 +1,13 @@
+// expect-error: E0001 @ 9
+// expect-error: E0001 @ 10
+// expect-error: E0001 @ 11
+// expect-error: E0001 @ 12
+import std.io;
+
+void main() {
+    // A number, two letters in quotes, an escape and a text that does not end.
+    u32 a = 0b12;
+    u8 b = 'ab';
+    io.println("\q");
+    io.println("no end);
+}
