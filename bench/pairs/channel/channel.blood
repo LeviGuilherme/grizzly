@@ -1,0 +1,25 @@
+// A task that makes numbers, and another that adds them.
+namespace channel
+
+fn produce(output: std.sync.Channel<u32>) {
+    for n in 1..5u32 {
+        let _ = output.send(n * n)
+    }
+    output.close()
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        let squares = std.sync.Channel.new<u32>(4)
+        let total: u32 = 0
+        scope {
+            let producer: std.tasks.Task<(), std.tasks.NoError> = fork { produce(squares) }
+            while (try squares.recv()).ok() is .Some(square) { // here
+                total += square
+            }
+            producer.join_ok()
+        }
+        squares.release()
+        std.sys.Stdio.write_out("${total}\n")?
+    }
+}

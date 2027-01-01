@@ -1,0 +1,23 @@
+// Two locks, taken in one order here and in the other there.
+namespace lock_order
+
+fn move_one(from: Mutex<u32>, to: Mutex<u32>) {
+    from.with { mut f => to.with { mut t => { // defect
+        f += 1
+        t += 1
+    } } }
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        let savings = Mutex.new<u32>(0)
+        let checking = Mutex.new<u32>(0)
+        scope {
+            let first: std.tasks.Task<(), std.tasks.NoError> = fork { move_one(savings, checking) }
+            let second: std.tasks.Task<(), std.tasks.NoError> = fork { move_one(checking, savings) }
+            first.join_ok()
+            second.join_ok()
+        }
+        std.sys.Stdio.write_out("${Mutex.into_inner(move savings)} ${Mutex.into_inner(move checking)}\n")?
+    }
+}

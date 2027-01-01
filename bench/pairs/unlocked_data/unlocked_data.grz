@@ -1,0 +1,18 @@
+// A number with a lock, changed once without it.
+import std.io;
+import std.sync: Mutex;
+import std.task;
+
+Mutex<u64> total = {};
+
+void main() {
+    task.Group group = task.group();
+    for (_ in 0..2) {
+        group.spawn(() => {
+            total.lock(t => { t += 1; });
+        });
+    }
+    total += 1; // defect
+    group.join();
+    io.println("{}", total.lock(t => t));
+}

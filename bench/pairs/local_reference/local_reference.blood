@@ -1,0 +1,14 @@
+// A function that returns a view of its own array.
+namespace local_reference
+
+fn squares() -> view [u32] {
+    let values: Vec<u32> = [0, 1, 4, 9]
+    values.view_of() // defect
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let found = squares()
+        std.sys.Stdio.write_out("${found[3]}\n")?
+    }
+}

@@ -1,0 +1,27 @@
+// A function that stops at the first error and passes it on.
+import std.io;
+
+enum HalfError {
+    Odd(u32 value),
+}
+
+u32!HalfError half(u32 n) {
+    if (n % 2 == 1) {
+        return HalfError.Odd(n);
+    }
+    return n / 2;
+}
+
+u32!HalfError quarter(u32 n) {
+    return try half(try half(n)); // here
+}
+
+void main() {
+    u32[2] numbers = { 12, 6 };
+    for (n in numbers) {
+        switch (quarter(n)) {
+            case ok q: io.println("{q}");
+            case err HalfError.Odd(value): io.println("{value} is odd");
+        }
+    }
+}

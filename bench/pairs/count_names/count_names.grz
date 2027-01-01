@@ -1,0 +1,15 @@
+// How many times each name appears.
+import std.io;
+import std.map: Map;
+
+void!map.Error main() {
+    str[4] names = { "Ana", "Eva", "Ana", "Rui" };
+    Map<str, u32, 8> times = {};
+    for (name in names) {
+        u32 before = times.get(name) else 0; // here
+        try times.put(name, before + 1);
+    }
+    for (entry in times) {
+        io.println("{entry.key}: {entry.value}");
+    }
+}

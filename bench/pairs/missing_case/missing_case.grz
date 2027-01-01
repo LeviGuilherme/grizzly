@@ -1,0 +1,19 @@
+// A new state that one switch does not know.
+import std.io;
+
+enum State {
+    Waiting,
+    Running,
+    Stopped,
+}
+
+str name_of(State state) {
+    switch (state) { // defect
+        case State.Waiting: return "waiting";
+        case State.Running: return "running";
+    }
+}
+
+void main() {
+    io.println("{}", name_of(State.Stopped));
+}

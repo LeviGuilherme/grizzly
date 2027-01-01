@@ -1,0 +1,23 @@
+// A value that is one of several things, each with its own data.
+namespace shapes
+
+enum Shape {
+    Circle { radius: f64 }
+    Box { width: f64, height: f64 }
+}
+
+fn area(shape: Shape) -> f64 {
+    match shape {
+        .Circle(radius) => 3.14 * radius * radius // here
+        .Box { width, height } => width * height // here
+    }
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let shapes: [Shape; 2] = [.Circle(1.0), .Box { width: 2.5, height: 3.0 }]
+        for shape in shapes {
+            std.sys.Stdio.write_out("${area(shape)}\n")?
+        }
+    }
+}

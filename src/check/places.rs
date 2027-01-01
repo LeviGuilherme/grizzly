@@ -192,19 +192,29 @@ impl Checker<'_> {
         false
     }
 
+    /// The error of an assignment to a constant, or to a variable of the module.
+    fn not_assignable(&mut self, c: usize, span: Span) {
+        let info = &self.sigs.consts[c];
+        let n = info.name.clone();
+        let (why, label) = match info.global {
+            true => (
+                format!("cannot assign to `{n}`, which every task can reach"),
+                "changes only through its own functions".to_string(),
+            ),
+            false => (
+                format!("cannot assign to `{n}`, which is a constant"),
+                format!("`{n}` is declared with `const`"),
+            ),
+        };
+        self.diags.push(Diagnostic::new("E0208", span, why).label(label));
+    }
+
     /// An expression that can be assigned to.
     pub(super) fn place(&mut self, e: &Expr) -> TExpr {
         if let ExprKind::Name(n) = &e.kind {
             if self.find_local(n).is_none() {
-                if let Some(ItemRef::Const(_)) = self.sigs.lookup(self.module, n) {
-                    self.diags.push(
-                        Diagnostic::new(
-                            "E0208",
-                            e.span,
-                            format!("cannot assign to `{n}`, which is a constant"),
-                        )
-                        .label(format!("`{n}` is declared with `const`")),
-                    );
+                if let Some(ItemRef::Const(c)) = self.sigs.lookup(self.module, n) {
+                    self.not_assignable(c, e.span);
                     return error_expr(e.span);
                 }
             }
@@ -261,15 +271,7 @@ impl Checker<'_> {
                 true
             }
             TExprKind::Global(c) => {
-                let n = self.sigs.consts[*c].name.clone();
-                self.diags.push(
-                    Diagnostic::new(
-                        "E0208",
-                        t.span,
-                        format!("cannot assign to `{n}`, which is a constant"),
-                    )
-                    .label(format!("`{n}` is declared with `const`")),
-                );
+                self.not_assignable(*c, t.span);
                 false
             }
             TExprKind::Field(b, f) => match self.cell_field(&b.ty, *f) {

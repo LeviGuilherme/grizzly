@@ -1,0 +1,15 @@
+// A reference into a list that grows, and may move its elements.
+import std.io;
+import std.list: List;
+import std.mem;
+
+void main() {
+    List<u32> values = list.new(mem.heap);
+    for (i in 0..u32(4)) {
+        _ = values.push(i);
+    }
+    ref u32 first = &values[0];
+    _ = values.push(4); // defect
+    first = 10; // defect
+    io.println("{}", values[0]);
+}

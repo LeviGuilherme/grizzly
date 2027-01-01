@@ -1,0 +1,18 @@
+// A call that fails, and nobody looks at the answer.
+import std.io;
+
+enum SaveError {
+    TooBig,
+}
+
+void!SaveError save(u32 value) {
+    if (value > 100) {
+        return SaveError.TooBig;
+    }
+    io.println("saved {value}");
+}
+
+void main() {
+    save(300); // defect
+    io.println("done");
+}

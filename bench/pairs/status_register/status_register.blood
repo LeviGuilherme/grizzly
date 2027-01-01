@@ -1,0 +1,19 @@
+// Two counts inside one 32 bit value of the hardware: bits 0 to 9, and 16 to 25.
+namespace status_register
+
+const MASK: u32 = 0x3FF
+
+fn received(status: u32) -> u32 { status & MASK } // here
+fn waiting(status: u32) -> u32 { (status >> 16) & MASK } // here
+fn with_waiting(status: u32, value: u32) -> u32 {
+    (status & ~(MASK << 16)) | ((value & MASK) << 16) // here
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let status: u32 = 0x0005_0025
+        std.sys.Stdio.write_out("${received(status)} ${waiting(status)}\n")?
+        status = with_waiting(status, 6)
+        std.sys.Stdio.write_out("${received(status)} ${waiting(status)}\n")?
+    }
+}

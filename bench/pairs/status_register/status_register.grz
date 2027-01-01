@@ -1,0 +1,15 @@
+// Two counts inside one 32 bit value of the hardware.
+import std.io;
+
+@as(u32)
+struct Status {
+    @bits(0, 10) u16 received; // here
+    @bits(16, 10) u16 waiting; // here
+}
+
+void main() {
+    Status status = { .received = 37, .waiting = 5 };
+    io.println("{status.received} {status.waiting}");
+    status.waiting = 6;
+    io.println("{status.received} {status.waiting}");
+}

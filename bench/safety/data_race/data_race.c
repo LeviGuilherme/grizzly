@@ -10,9 +10,7 @@ struct work {
 
 static void *count(void *arg) {
     struct work *w = arg;
-    for (uint32_t i = 0; i < w->times; i++) {
-        *w->total += 1; // defect
-    }
+    for (uint32_t i = 0; i < w->times; i++) *w->total += 1; // defect
     return NULL;
 }
 

@@ -1,0 +1,17 @@
+// A function that changes what it receives.
+namespace swap
+
+fn swap(mut a: u32, mut b: u32) {
+    let old = a
+    a = b
+    b = old
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let left: u32 = 1
+        let right: u32 = 2
+        swap(mut left, mut right) // here
+        std.sys.Stdio.write_out("${left} ${right}\n")?
+    }
+}

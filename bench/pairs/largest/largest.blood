@@ -1,0 +1,20 @@
+// One function for every type that has an order.
+namespace largest
+
+fn largest<T: std.Ord + std.Copy>(values: [T]) -> T { // here
+    let best = values[0]
+    for value in values {
+        if value.cmp(best) is .Greater {
+            best = value
+        }
+    }
+    best
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let counts: [u32; 3] = [3, 9, 4]
+        let prices: [f64; 2] = [2.5, 1.5]
+        std.sys.Stdio.write_out("${largest(counts)} ${largest(prices)}\n")?
+    }
+}

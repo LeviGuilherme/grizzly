@@ -1,0 +1,23 @@
+// A function that stops at the first error and passes it on.
+namespace error_passed_on
+
+struct Odd { value: u32 }
+
+fn half(n: u32) -> u32 fails { Odd } {
+    if n % 2 == 1 { fail Odd { value: n } }
+    n / 2
+}
+
+fn quarter(n: u32) -> u32 fails { Odd } {
+    half(half(n)?)? // here
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let numbers: [u32; 2] = [12, 6]
+        for n in numbers {
+            let line = try { "${quarter(n)?}" } catch { Odd { value } => "${value} is odd" }
+            std.sys.Stdio.write_out("${line}\n")?
+        }
+    }
+}

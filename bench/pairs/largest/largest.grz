@@ -1,0 +1,18 @@
+// One function for every type that has an order.
+import std.io;
+
+T largest<T: Ord + Copy>(const T[] values) { // here
+    T best = values[0];
+    for (value in values) {
+        if (value > best) {
+            best = value;
+        }
+    }
+    return best;
+}
+
+void main() {
+    u32[3] counts = { 3, 9, 4 };
+    f64[2] prices = { 2.5, 1.5 };
+    io.println("{} {}", largest(counts), largest(prices));
+}

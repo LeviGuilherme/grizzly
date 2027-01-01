@@ -1,0 +1,5 @@
+Package {
+    name: "call_c"
+    entry: "call_c.main"
+    ffi: Ffi { symbols: ["abs"] }
+}

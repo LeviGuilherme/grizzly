@@ -1,0 +1,11 @@
+// A view into a list that grows, and may move its elements.
+namespace grow_while_reading
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let values: Vec<u32> = [0, 1, 2, 3]
+        let part = values.view_of()
+        values.push(4) // defect
+        std.sys.Stdio.write_out("${part[0]}\n")?
+    }
+}

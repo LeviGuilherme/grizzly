@@ -1,0 +1,16 @@
+// A number with a lock, changed once without it.
+namespace unlocked_data
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host, std.tasks.PoolTasks } {
+        let total = Mutex.new<u64>(0)
+        scope {
+            let first: std.tasks.Task<(), std.tasks.NoError> = fork { total.with { mut t => t += 1 } }
+            let second: std.tasks.Task<(), std.tasks.NoError> = fork { total.with { mut t => t += 1 } }
+            total += 1 // defect
+            first.join_ok()
+            second.join_ok()
+        }
+        std.sys.Stdio.write_out("${Mutex.into_inner(move total)}\n")?
+    }
+}

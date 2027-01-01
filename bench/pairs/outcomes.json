@@ -1,0 +1,649 @@
+{
+ "versions": {
+  "grizzly": "grizzly 0.7.0",
+  "c": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+  "cpp": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+  "rust": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "go": "go version go1.27.5 linux/amd64",
+  "blood": "blood 0.0.23 (#304e45c1, store vintage #ce5d0f30)"
+ },
+ "pieces": {
+  "count_names": {
+   "grizzly": {
+    "kind": "prints",
+    "stdout": "Ana: 2\nEva: 1\nRui: 1\n"
+   },
+   "c": {
+    "kind": "prints"
+   },
+   "cpp": {
+    "kind": "prints"
+   },
+   "rust": {
+    "kind": "prints"
+   },
+   "go": {
+    "kind": "prints"
+   },
+   "blood": {
+    "kind": "prints"
+   }
+  },
+  "shapes": {
+   "grizzly": {
+    "kind": "prints",
+    "stdout": "3.14\n7.5\n"
+   },
+   "c": {
+    "kind": "prints"
+   },
+   "cpp": {
+    "kind": "prints"
+   },
+   "rust": {
+    "kind": "prints"
+   },
+   "go": {
+    "kind": "prints"
+   },
+   "blood": {
+    "kind": "prints"
+   }
+  },
+  "largest": {
+   "grizzly": {
+    "kind": "prints",
+    "stdout": "9 2.5\n"
+   },
+   "c": {
+    "kind": "prints"
+   },
+   "cpp": {
+    "kind": "prints"
+   },
+   "rust": {
+    "kind": "prints"
+   },
+   "go": {
+    "kind": "prints"
+   },
+   "blood": {
+    "kind": "prints"
+   }
+  },
+  "query": {
+   "grizzly": {
+    "kind": "prints",
+    "stdout": "Ana: 120\nAna: 80\n200\n"
+   },
+   "c": {
+    "kind": "prints"
+   },
+   "cpp": {
+    "kind": "prints"
+   },
+   "rust": {
+    "kind": "prints"
+   },
+   "go": {
+    "kind": "prints"
+   },
+   "blood": {
+    "kind": "prints"
+   }
+  },
+  "swap": {
+   "grizzly": {
+    "kind": "prints",
+    "stdout": "2 1\n"
+   },
+   "c": {
+    "kind": "prints"
+   },
+   "cpp": {
+    "kind": "prints"
+   },
+   "rust": {
+    "kind": "prints"
+   },
+   "go": {
+    "kind": "prints"
+   },
+   "blood": {
+    "kind": "prints"
+   }
+  },
+  "use_after_free": {
+   "grizzly": {
+    "kind": "compile",
+    "code": "E0503",
+    "line": 10,
+    "says": "`log` was moved and can no longer be used"
+   },
+   "c": {
+    "kind": "run",
+    "line": null,
+    "says": null
+   },
+   "cpp": {
+    "kind": "run",
+    "line": null,
+    "says": null
+   },
+   "rust": {
+    "kind": "compile",
+    "code": "E0382",
+    "line": 11,
+    "says": "borrow of moved value: `log`"
+   },
+   "go": {
+    "kind": "silent"
+   },
+   "blood": {
+    "kind": "compile",
+    "code": "use_after_move",
+    "line": 14,
+    "says": "use of moved value `log` — `.clone()` `log` before moving it"
+   }
+  },
+  "local_reference": {
+   "grizzly": {
+    "kind": "compile",
+    "code": "E0504",
+    "line": 6,
+    "says": "the returned reference points to `values`, a variable of `squares` that ends when the function returns"
+   },
+   "c": {
+    "kind": "silent",
+    "warning": {
+     "code": "-Wreturn-stack-address",
+     "line": 6,
+     "says": "address of stack memory associated with local variable 'values' returned"
+    }
+   },
+   "cpp": {
+    "kind": "silent"
+   },
+   "rust": {
+    "kind": "compile",
+    "code": "E0515",
+    "line": 4,
+    "says": "cannot return reference to local variable `values`"
+   },
+   "go": {
+    "kind": "prints"
+   },
+   "blood": {
+    "kind": "compile",
+    "code": "view_escapes",
+    "line": 6,
+    "says": "borrowed view"
+   }
+  },
+  "grow_while_reading": {
+   "grizzly": {
+    "kind": "compile",
+    "code": "E0501",
+    "line": 12,
+    "says": "`values` is changed while a reference to it is still in use"
+   },
+   "c": {
+    "kind": "silent"
+   },
+   "cpp": {
+    "kind": "silent"
+   },
+   "rust": {
+    "kind": "compile",
+    "code": "E0499",
+    "line": 5,
+    "says": "cannot borrow `values` as mutable more than once at a time"
+   },
+   "go": {
+    "kind": "silent"
+   },
+   "blood": {
+    "kind": "compile",
+    "code": "live_view",
+    "line": 8,
+    "says": "cannot mutate or move `values` while a view of it is still live — finish the view or `.clone()` it"
+   }
+  },
+  "uninitialized": {
+   "grizzly": {
+    "kind": "compile",
+    "code": "E0209",
+    "line": 8,
+    "says": "variable `total` has no initial value"
+   },
+   "c": {
+    "kind": "silent"
+   },
+   "cpp": {
+    "kind": "silent"
+   },
+   "rust": {
+    "kind": "compile",
+    "code": "E0381",
+    "line": 12,
+    "says": "used binding `total` is possibly-uninitialized"
+   },
+   "go": {
+    "kind": "silent"
+   },
+   "blood": {
+    "kind": "compile",
+    "code": "syntax_error",
+    "line": 11,
+    "says": "expected `=`, found `if`"
+   }
+  },
+  "index": {
+   "grizzly": {
+    "kind": "run, line",
+    "line": 7,
+    "says": "bounds"
+   },
+   "c": {
+    "kind": "silent"
+   },
+   "cpp": {
+    "kind": "silent"
+   },
+   "rust": {
+    "kind": "run, line",
+    "line": 9,
+    "says": "index out of bounds: the len is 4 but the index is 4"
+   },
+   "go": {
+    "kind": "run, line",
+    "line": 14,
+    "says": "runtime error: index out of range [4] with length 4"
+   },
+   "blood": {
+    "kind": "run, line",
+    "line": 9,
+    "says": "bounds_check"
+   }
+  },
+  "closes_itself": {
+   "grizzly": {
+    "kind": "prints",
+    "stdout": "close 1\nvisit 2\nclose 2\n"
+   },
+   "c": {
+    "kind": "prints"
+   },
+   "cpp": {
+    "kind": "prints"
+   },
+   "rust": {
+    "kind": "prints"
+   },
+   "go": {
+    "kind": "prints"
+   },
+   "blood": {
+    "kind": "prints"
+   }
+  },
+  "overflow": {
+   "grizzly": {
+    "kind": "run, line",
+    "line": 8,
+    "says": "overflow"
+   },
+   "c": {
+    "kind": "silent"
+   },
+   "cpp": {
+    "kind": "silent"
+   },
+   "rust": {
+    "kind": "silent",
+    "checked": {
+     "kind": "run, line",
+     "line": 10,
+     "says": "attempt to add with overflow"
+    }
+   },
+   "go": {
+    "kind": "silent"
+   },
+   "blood": {
+    "kind": "run, line",
+    "line": 10,
+    "says": "integer_overflow"
+   }
+  },
+  "div_zero": {
+   "grizzly": {
+    "kind": "run, line",
+    "line": 6,
+    "says": "div"
+   },
+   "c": {
+    "kind": "run",
+    "line": null,
+    "says": null
+   },
+   "cpp": {
+    "kind": "run",
+    "line": null,
+    "says": null
+   },
+   "rust": {
+    "kind": "run, line",
+    "line": 8,
+    "says": "attempt to divide by zero"
+   },
+   "go": {
+    "kind": "run, line",
+    "line": 13,
+    "says": "runtime error: integer divide by zero"
+   },
+   "blood": {
+    "kind": "run, line",
+    "line": 8,
+    "says": "division_by_zero"
+   }
+  },
+  "narrowing": {
+   "grizzly": {
+    "kind": "compile",
+    "code": "E0202",
+    "line": 6,
+    "says": "expected `u8`, found `u32`: narrowing is never implicit"
+   },
+   "c": {
+    "kind": "silent"
+   },
+   "cpp": {
+    "kind": "silent"
+   },
+   "rust": {
+    "kind": "compile",
+    "code": "E0308",
+    "line": 8,
+    "says": "mismatched types"
+   },
+   "go": {
+    "kind": "compile",
+    "code": null,
+    "line": 13,
+    "says": "cannot use n (variable of type uint32) as uint8 value in variable declaration"
+   },
+   "blood": {
+    "kind": "compile",
+    "code": "type_mismatch",
+    "line": 8,
+    "says": "expected `u8`, found `u32`: convert it with `.to_u8()`"
+   }
+  },
+  "null": {
+   "grizzly": {
+    "kind": "compile",
+    "code": "E0602",
+    "line": 17,
+    "says": "`at` is a `usize?` and may be `none`"
+   },
+   "c": {
+    "kind": "silent"
+   },
+   "cpp": {
+    "kind": "silent"
+   },
+   "rust": {
+    "kind": "run, line",
+    "line": 19,
+    "says": "called `Option::unwrap()` on a `None` value"
+   },
+   "go": {
+    "kind": "run, line",
+    "line": 24,
+    "says": "runtime error: invalid memory address or nil pointer dereference"
+   },
+   "blood": {
+    "kind": "compile",
+    "code": "invalid_index_type",
+    "line": 19,
+    "says": ""
+   }
+  },
+  "ignored_error": {
+   "grizzly": {
+    "kind": "compile",
+    "code": "E0210",
+    "line": 16,
+    "says": "the result of `save` is not used"
+   },
+   "c": {
+    "kind": "silent"
+   },
+   "cpp": {
+    "kind": "silent"
+   },
+   "rust": {
+    "kind": "silent",
+    "warning": {
+     "code": null,
+     "line": 14,
+     "says": "unused `Result` that must be used"
+    }
+   },
+   "go": {
+    "kind": "silent"
+   },
+   "blood": {
+    "kind": "compile",
+    "code": "unhandled_failure",
+    "line": 13,
+    "says": "`ignored_error.save` raises `std.sys.IoError`, `ignored_error.TooBig`, which are not handled here — write `try ...`, or handle them with `catch`"
+   }
+  },
+  "missing_case": {
+   "grizzly": {
+    "kind": "compile",
+    "code": "E0601",
+    "line": 11,
+    "says": "this `switch` does not handle `State.Stopped`"
+   },
+   "c": {
+    "kind": "silent",
+    "warning": {
+     "code": "-Wswitch",
+     "line": 7,
+     "says": "enumeration value 'STOPPED' not handled in switch"
+    }
+   },
+   "cpp": {
+    "kind": "silent",
+    "warning": {
+     "code": "-Wswitch",
+     "line": 8,
+     "says": "enumeration value 'Stopped' not handled in switch"
+    }
+   },
+   "rust": {
+    "kind": "compile",
+    "code": "E0004",
+    "line": 9,
+    "says": "non-exhaustive patterns: `State::Stopped` not covered"
+   },
+   "go": {
+    "kind": "silent"
+   },
+   "blood": {
+    "kind": "compile",
+    "code": "non_exhaustive_match",
+    "line": 7,
+    "says": "no arm matches `Stopped`; add an arm for each, or a `_ =>` arm"
+   }
+  },
+  "error_passed_on": {
+   "grizzly": {
+    "kind": "prints",
+    "stdout": "3\n3 is odd\n"
+   },
+   "c": {
+    "kind": "prints"
+   },
+   "cpp": {
+    "kind": "prints"
+   },
+   "rust": {
+    "kind": "prints"
+   },
+   "go": {
+    "kind": "prints"
+   },
+   "blood": {
+    "kind": "prints"
+   }
+  },
+  "data_race": {
+   "grizzly": {
+    "kind": "compile",
+    "code": "E0501",
+    "line": 12,
+    "says": "`total` is changed by two tasks at the same time"
+   },
+   "c": {
+    "kind": "silent"
+   },
+   "cpp": {
+    "kind": "silent"
+   },
+   "rust": {
+    "kind": "compile",
+    "code": "E0499",
+    "line": 12,
+    "says": "cannot borrow `total` as mutable more than once at a time"
+   },
+   "go": {
+    "kind": "silent"
+   },
+   "blood": {
+    "kind": "compile",
+    "code": "worker_violation",
+    "line": 12,
+    "says": "parallel callbacks can only read captures: pass the data workers need and keep pinned state on the caller. Generic captures and direct fork views must be Shareable; values moved across threads must be Portable"
+   }
+  },
+  "unlocked_data": {
+   "grizzly": {
+    "kind": "compile",
+    "code": "E0208",
+    "line": 15,
+    "says": "cannot assign to `total`, which every task can reach"
+   },
+   "c": {
+    "kind": "silent"
+   },
+   "cpp": {
+    "kind": "silent"
+   },
+   "rust": {
+    "kind": "compile",
+    "code": "E0368",
+    "line": 11,
+    "says": "binary assignment operation `+=` cannot be applied to type `std::sync::Mutex<u64>`"
+   },
+   "go": {
+    "kind": "silent"
+   },
+   "blood": {
+    "kind": "compile",
+    "code": "type_mismatch",
+    "line": 10,
+    "says": "expected another type, found `u64`"
+   }
+  },
+  "lock_order": {
+   "grizzly": {
+    "kind": "compile",
+    "code": "E0511",
+    "line": 15,
+    "says": "`savings` is locked while `checking` is held, and elsewhere the order is the opposite"
+   },
+   "c": {
+    "kind": "silent"
+   },
+   "cpp": {
+    "kind": "silent"
+   },
+   "rust": {
+    "kind": "silent"
+   },
+   "go": {
+    "kind": "silent"
+   },
+   "blood": {
+    "kind": "silent"
+   }
+  },
+  "channel": {
+   "grizzly": {
+    "kind": "prints",
+    "stdout": "30\n"
+   },
+   "c": {
+    "kind": "prints"
+   },
+   "cpp": {
+    "kind": "prints"
+   },
+   "rust": {
+    "kind": "prints"
+   },
+   "go": {
+    "kind": "prints"
+   },
+   "blood": {
+    "kind": "prints"
+   }
+  },
+  "status_register": {
+   "grizzly": {
+    "kind": "prints",
+    "stdout": "37 5\n37 6\n"
+   },
+   "c": {
+    "kind": "prints"
+   },
+   "cpp": {
+    "kind": "prints"
+   },
+   "rust": {
+    "kind": "prints"
+   },
+   "go": {
+    "kind": "prints"
+   },
+   "blood": {
+    "kind": "prints"
+   }
+  },
+  "call_c": {
+   "grizzly": {
+    "kind": "prints",
+    "stdout": "7\n"
+   },
+   "c": {
+    "kind": "prints"
+   },
+   "cpp": {
+    "kind": "prints"
+   },
+   "rust": {
+    "kind": "prints"
+   },
+   "go": {
+    "kind": "prints"
+   },
+   "blood": {
+    "kind": "prints"
+   }
+  }
+ }
+}

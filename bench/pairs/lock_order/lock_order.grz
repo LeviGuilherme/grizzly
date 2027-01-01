@@ -1,0 +1,19 @@
+// Two locks, taken in one order here and in the other there.
+import std.io;
+import std.sync: Mutex;
+import std.task;
+
+Mutex<u32> savings = {};
+Mutex<u32> checking = {};
+
+void main() {
+    task.Group group = task.group();
+    group.spawn(() => {
+        savings.lock(s => { checking.lock(c => { s += 1; c += 1; }); }); // defect
+    });
+    group.spawn(() => {
+        checking.lock(c => { savings.lock(s => { s += 1; c += 1; }); }); // defect
+    });
+    group.join();
+    io.println("{}", savings.lock(s => s));
+}

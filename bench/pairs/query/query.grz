@@ -1,0 +1,22 @@
+// The first two orders of 80 or more, and their sum.
+import std.io;
+
+struct Order {
+    str client;
+    u32 total;
+}
+
+void main() {
+    Order[4] orders = {
+        { .client = "Ana", .total = 120 },
+        { .client = "Rui", .total = 40 },
+        { .client = "Ana", .total = 80 },
+        { .client = "Eva", .total = 300 },
+    };
+    u32 sum = 0;
+    for (order in orders.iter().filter(o => o.total >= 80).limit(2)) { // here
+        io.println("{order.client}: {order.total}");
+        sum += order.total;
+    }
+    io.println("{sum}");
+}

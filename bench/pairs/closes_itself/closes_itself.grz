@@ -1,0 +1,23 @@
+// A resource released on every way out of a function.
+import std.io;
+
+struct Door : Drop {
+    u32 id;
+
+    void drop(ref Self door) { // here
+        io.println("close {door.id}");
+    }
+}
+
+void visit(u32 id, bool leave_early) {
+    Door door = { .id = id };
+    if (leave_early) {
+        return;
+    }
+    io.println("visit {door.id}");
+}
+
+void main() {
+    visit(1, true);
+    visit(2, false);
+}
