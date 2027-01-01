@@ -34,6 +34,12 @@
 - [Looking at a type](types.md)
 - [Options of a package](options.md)
 
+# Restrictions and vectors
+
+- [Restrictions](restrictions.md)
+- [Vectors and compact numbers](vectors.md)
+- [Operators of a type, and arguments](operators.md)
+
 # Lists
 
 - [What is not specified](unspecified.md)

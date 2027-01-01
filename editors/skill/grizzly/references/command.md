@@ -48,6 +48,7 @@ These options apply to `check`, `build`, `run` and `test`:
 | `--target nome` | Chooses the target, in place of the first one in the list of the project file: `host`, which is the computer, `esp32s3` or `atmega328p`, the chip of the Arduino Uno. `test` always runs on the computer |
 | `--release` | Compiles with optimization. The checks stay on |
 | `--option nome=valor` | Gives a value to an option of the package. It may appear several times |
+| `--cpu name` | Compiles for a processor newer than the oldest of the family, such as `x86-64-v3`, or for the one of this computer, with `native`. It applies to `build`, `run` and `test`, and only on the computer. The program checks the processor when it starts |
 
 ### `grizzly new`
 

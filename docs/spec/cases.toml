@@ -41,3 +41,4 @@ stages = ["etapa-7", "etapa-8"]
 "etapa-8/pass/p53" = "the parts of a slice received, Chapter 6 (BUG-082)"
 "etapa-8/trap/t05" = "a conversion to the least number, Chapter 4 (BUG-079)"
 "etapa-8/trap/t07" = "a field that is a reference, Chapter 6 (BUG-086)"
+"etapa-8/pass/p78" = "the product of two `i32` on the Arduino Uno, Chapter 4 (BUG-093)"

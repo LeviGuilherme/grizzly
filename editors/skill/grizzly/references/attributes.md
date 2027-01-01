@@ -11,6 +11,7 @@ An attribute is written before a declaration, with `@`, and changes how the comp
 | `@bits(start, width)` | In a field of a struct `@as` | Put the field in a bitband | 30 |
 | `@named("texto")` | In a field | The name that `field.label` gives to whoever goes through the struct | 32 |
 | `@skip` | In a field | Tells whoever goes through the struct, with `field.skip`, that the field is left out | 32 |
+| `@no_traps` | On a function, or on a function of an interface | Compiles only if no trap is possible in it or in what it calls | 30 |
 | `@export("nome")` | In a function | Offers the function to C, with that name, and lets it be used where C asks for a pointer to a function | 30 |
 | `@pure` | On a field that stores an `fn` or on a function of an interface | Promises that the function does not change pools, does not take locks and does not wait | 24 and 26 |
 | `@changes(A, B)` | On a field that stores an `fn` or on a function of an interface | Promises that the function only changes the pools in the list | 24 |

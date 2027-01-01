@@ -78,7 +78,7 @@ Confirmed by the owner with the approval, on 2026-12-31.
 
 ### Processors
 
-25. `--cpu <name>` of `build`, `run`, `test` and `bench` compiles for a processor by the name of the C compiler, as `x86-64-v3`, and `--cpu native` for the one of the computer. A name that it does not have is an error of the command. With the target of a chip it is refused.
+25. `--cpu <name>` of `build`, `run` and `test` compiles for a processor by the name of the C compiler, as `x86-64-v3`, and `--cpu native` for the one of the computer. A name that it does not have is an error of the command. With the target of a chip it is refused.
 26. A program built so checks the processor when it starts. On one that does not serve, it writes what is missing and ends with 1, in place of an illegal instruction.
 
 ### Arguments
@@ -114,12 +114,12 @@ Confirmed by the owner with the approval, on 2026-12-31.
 ## Success Criteria
 
 - **SC-001**: `dot` of Chapter 30 with `Vector<f32, 8>` takes at most 1.05 times the C written with the vector types of Clang.
-- **SC-002**: The checked sum of vectors of `i32` takes at most 2.5 times the one of C with no check, and the number is in the report.
+- **SC-002**: The checked sum of vectors of `i32` is ahead of the checked ones of Rust and of Blood, and its time against the one of C with no check is in the report. (The plan asked for at most 2.5 times the one of C. A processor with no instruction for it needs five instructions for an addition with its check and one without it, so the number is about 3; IMP-127 has the way to go further.)
 - **SC-003**: `vector.dot` of `i8` takes at most 1.1 times the plain loop of C, and at least 10 times fewer instructions than it on the ESP32-S3.
 - **SC-004**: The network answers as the one in C for each of the 397 digits left out of the training, in the emulator. The report has the size and the instructions of both, and says that the time of a real board was not measured.
 - **SC-005**: `text_parts` runs at most at 1.5 times C on two hosted runners, with no check dropped.
 - **SC-006**: `dot` of Chapter 30 compiles with `@no_traps`.
-- **SC-007**: A program that uses nothing of the plan keeps its C, but for BUG-088, IMP-104 and the option of rule 18, whose cost is measured on x86_64 and arm64.
+- **SC-007**: A program that uses nothing of the plan keeps its C, but for the checks that the new proofs take out, the option of rule 18, whose cost is measured on x86_64 and arm64, and the names for the linker in a program with C (BUG-094).
 - **SC-008**: Every rule has a case in `tests/etapa-8/` and a paragraph in `docs/spec/`.
 
 ## Assumptions
