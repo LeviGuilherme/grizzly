@@ -845,13 +845,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: npm audit reports three moderate alerts in editors/vscode: minimatch 11.0.19 and @isaacs/nonrecursive-glob-match 1.1.9, shipped in the extension and fixed by npm audit fix, and minimatch 10.2.6, used only by @vscode/vsce to package, which waits for a compatible version of vsce.
 
-### ADJ-039: Branches take only the names the protocol defines
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2027-01-02, owner decision
-- **Plan**: -
-- **Description**: Owner's decision of 2027-01-01. AGENTS.md accepted levix/<slug> when no type fits, a name the Dev Cycle Protocol does not define. The branch rule of AGENTS.md becomes the protocol's table (feat, fix, docs, chore, refactor, test and ci), and a name assigned by a tool or a session environment is never used.
-
 ## Epics
 
 ### EPIC-001: Stage 1: Core
@@ -3275,3 +3268,10 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_specification_of_stages_1_to_6
 - **Closed**: 2027-01-01, plan grizzly_specification_of_stages_1_to_6
 - **Description**: The machine translation gives conference, conférence and conferencia for conferência, which in the book is a check of the compiler or of the program. It is in about 30 paragraphs of each language. Correct them, and add the word to docs/po/fixes.toml so that new text comes right.
+### ADJ-039: Branches take only the names the protocol defines
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2027-01-02, owner decision
+- **Plan**: -
+- **Closed**: 2027-01-02, #233
+- **Description**: Owner's decision of 2027-01-01. AGENTS.md accepted levix/<slug> when no type fits, a name the Dev Cycle Protocol does not define. The branch rule of AGENTS.md becomes the protocol's table (feat, fix, docs, chore, refactor, test and ci), and a name assigned by a tool or a session environment is never used.
