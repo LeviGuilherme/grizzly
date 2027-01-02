@@ -897,13 +897,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: npm audit reports three moderate alerts in editors/vscode: minimatch 11.0.19 and @isaacs/nonrecursive-glob-match 1.1.9, shipped in the extension and fixed by npm audit fix, and minimatch 10.2.6, used only by @vscode/vsce to package, which waits for a compatible version of vsce.
 
-### ADJ-039: Branches take only the names the protocol defines
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2027-01-02, owner decision
-- **Plan**: -
-- **Description**: Owner's decision of 2027-01-01. AGENTS.md accepted levix/<slug> when no type fits, a name the Dev Cycle Protocol does not define. The branch rule of AGENTS.md becomes the protocol's table (feat, fix, docs, chore, refactor, test and ci), and a name assigned by a tool or a session environment is never used.
-
 ## Epics
 
 ### EPIC-001: Stage 1: Core
@@ -3268,3 +3261,11 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_a_function_that_c_calls_leaves_without_writing
 - **Closed**: 2027-01-01, plan grizzly_a_function_that_c_calls_leaves_without_writing
 - **Description**: c_callbacks, where C calls a function of the program 100 million times, takes 0.188 s against 0.157 s of C, C++, Rust and Blood (evaluation of dev, 30 runs). In a program with no tasks, GRZ_LEAVE writes the mark of the thread that is inside again even when the call came from the thread that was already inside, and the next entry reads it: each call waits for the write of the one before. Writing only when the mark changes keeps the check of the entry as it is. Measured on a prototype: 152 ms to 89 ms, C at 88 ms.
+
+### ADJ-039: Branches take only the names the protocol defines
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2027-01-02, owner decision
+- **Plan**: -
+- **Closed**: 2027-01-02, #233
+- **Description**: Owner's decision of 2027-01-01. AGENTS.md accepted levix/<slug> when no type fits, a name the Dev Cycle Protocol does not define. The branch rule of AGENTS.md becomes the protocol's table (feat, fix, docs, chore, refactor, test and ci), and a name assigned by a tool or a session environment is never used.
