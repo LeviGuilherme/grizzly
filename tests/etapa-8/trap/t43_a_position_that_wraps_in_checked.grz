@@ -1,0 +1,20 @@
+// expect-trap: bounds @ 9
+// BUG-102: inside `checked(...)` a difference that does not fit goes on with
+// its low bits, and the compiler took it for a position inside the array.
+import std.io;
+
+u32 read(const ref u32[8] a, usize n, usize k) {
+    if (n < 8) {
+        // The sum reads both before it says that `n - k` does not fit.
+        u32 sum = checked(a[n - k] + a[n]) else {
+            return 99;
+        }
+        return sum;
+    }
+    return 0;
+}
+
+void main() {
+    u32[8] a = { 1, 2, 3, 4, 5, 6, 7, 8 };
+    io.println("{}", read(a, 1, 30000));
+}

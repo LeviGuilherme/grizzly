@@ -2303,9 +2303,10 @@ impl Prover<'_> {
                 TExprKind::Local(a) => self.elems.get(&a).copied(),
                 _ => None,
             },
-            // A checked result is in its type, or the program stopped.
+            // A checked result is in its type, or the program stopped. Inside
+            // `checked(...)` it goes on with the low bits, as in `wrap`.
             TExprKind::Binary(op @ (BinOp::Add | BinOp::Sub | BinOp::Mul), a, b, m)
-                if *m != ArithMode::Wrap || self.fits(e, facts) =>
+                if matches!(m, ArithMode::Checked | ArithMode::Sat) || self.fits(e, facts) =>
             {
                 let ((al, ah), (bl, bh)) = (self.interval(a, facts)?, self.interval(b, facts)?);
                 let ends: Vec<i128> = match op {
@@ -2320,7 +2321,13 @@ impl Prover<'_> {
                 };
                 let lo = ends.iter().copied().min()?;
                 let hi = ends.iter().copied().max()?;
-                Some((lo, hi))
+                // Below the type, `sat` gives the least value, and above it
+                // the largest.
+                let inside = |v: i128| match m {
+                    ArithMode::Sat => v.clamp(full.0, full.1),
+                    _ => v,
+                };
+                Some((inside(lo), inside(hi)))
             }
             // `a & b` of two values that are not negative is no more than
             // either.

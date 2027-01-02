@@ -1,0 +1,10 @@
+// expect-trap: div @ 9
+// BUG-102: the sum is 256, its low bits are 0, and the division comes before
+// the end of `checked(...)`.
+import std.io;
+
+void main() {
+    u8 x = 200;
+    u8 y = 56;
+    io.println("{}", checked(u8(7) / (x + y)) is none);
+}

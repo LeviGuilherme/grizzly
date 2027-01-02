@@ -163,8 +163,17 @@ class Gen:
             # What is inside words as these has no other of them.
             return f"{r.choice(['wrap', 'sat'])}({self.atom(t)} {r.choice('+-*')} {self.atom(t)})"
         if k == 7:
+            what = f"{self.atom(t)} {r.choice('+-*')} {self.atom(t)}"
+            if r.random() < 0.5:
+                # What comes after a part that does not fit still runs: a
+                # division by it, or a position in an array.
+                what = f"{self.atom(t)} {r.choice('/%+*')} ({what})"
+                if t == "usize":
+                    places = self.name()
+                    self.line(f"usize[8] {places} = {{ 1, 2, 3, 4, 5, 6, 7, 8 }};")
+                    what = f"{places}[{what}] + {self.atom(t)}"
             n = self.name()
-            self.line(f"{t} {n} = checked({self.atom(t)} {r.choice('+-*')} {self.atom(t)}) else {self.atom(t)};")
+            self.line(f"{t} {n} = checked({what}) else {self.atom(t)};")
             return n
         if k == 8:
             return f"({self.typed(t)} {r.choice(['<<', '>>'])} {r.choice(['1', '3', '7', '9'])})"

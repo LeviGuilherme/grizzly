@@ -897,6 +897,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: npm audit reports three moderate alerts in editors/vscode: minimatch 11.0.19 and @isaacs/nonrecursive-glob-match 1.1.9, shipped in the extension and fixed by npm audit fix, and minimatch 10.2.6, used only by @vscode/vsce to package, which waits for a compatible version of vsce.
 
+### ADJ-039: A part that does not fit in checked ends the calculation at once
+- **Priority**: low
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2027-01-02, the integration round of v0.8.0
+- **Plan**: -
+- **Description**: In checked(7 / (x + y)) with a sum that does not fit, the division runs with the low bits of the sum, and it is a trap when they are zero; the same for a position in an array. Chapter 12 says that a part that does not fit gives none, and that a division by zero inside checked is a trap, and does not say which comes first here. To end at the first part that does not fit gives none always.
+
 ## Epics
 
 ### EPIC-001: Stage 1: Core
@@ -3261,3 +3269,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_a_function_that_c_calls_leaves_without_writing
 - **Closed**: 2027-01-01, plan grizzly_a_function_that_c_calls_leaves_without_writing
 - **Description**: c_callbacks, where C calls a function of the program 100 million times, takes 0.188 s against 0.157 s of C, C++, Rust and Blood (evaluation of dev, 30 runs). In a program with no tasks, GRZ_LEAVE writes the mark of the thread that is inside again even when the call came from the thread that was already inside, and the next entry reads it: each call waits for the write of the one before. Writing only when the mark changes keeps the check of the entry as it is. Measured on a prototype: 152 ms to 89 ms, C at 88 ms.
+
+### BUG-102: A check is left out after a calculation in sat or checked
+- **Severity**: high
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2027-01-02, the integration round of v0.8.0
+- **Plan**: -
+- **Closed**: 2027-01-02, fix/first-round-of-v0.8.0
+- **Description**: With values the compiler knows a range for, 7 / sat(x - 60) with x below 50 divided by zero with no trap: the proof took the difference, which is below the type, for the divisor, and sat gives 0. Inside checked(...) the same proof took a part that does not fit for one in its type, while the calculation goes on with its low bits: checked(a[n - k] + a[n]) with k larger than n read outside the array, and a division could divide by zero. The division by sat came with stage 8; the two inside checked are in v0.7.0 too. The values of sat end at the limits of the type now, and the ones of checked are any of the type unless they are proved to fit. The generator of tests/fuzz/both_times.py writes these forms.
