@@ -94,7 +94,10 @@ _Noreturn void grz_board_stop(unsigned n) {
         grz_board_state = (uint16_t)n;
         grz_board_done = 1;
     }
-    for (;;) __asm__ volatile("sleep");
+    /* The jump keeps the `sleep` apart: QEMU, when it wakes, runs again all
+     * that came before it since the last jump, with the registers changed. */
+    __asm__ volatile("rjmp 1f\n1:  sleep\n    rjmp 1b");
+    __builtin_unreachable();
 }
 
 void *memcpy(void *to, const void *from, size_t n) {
