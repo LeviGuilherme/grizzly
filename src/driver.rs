@@ -3486,6 +3486,34 @@ mod tests {
         assert!(insert.contains("grz_index"), "{insert}");
     }
 
+    /// A loop that only adds to a local integer has the hint that splits its
+    /// sum in four chains, and a loop that does anything else has none
+    /// (IMP-134).
+    #[test]
+    fn only_a_loop_that_adds_to_a_variable_has_its_sum_in_chains() {
+        let hint = "#pragma clang loop interleave_count(4)";
+        let of = |inside: &str| {
+            let text = format!(
+                "struct Box {{\n    u64 n;\n}}\n\nu64 walk(const u32[] xs) {{\n    u64 sum = 0;\n    u64 other = 1;\n    u64[4] kept = {{}};\n    Box b = {{ .n = 0 }};\n    for (i in 0..xs.len()) {{\n{inside}    }}\n    return sum + other + kept[0] + b.n;\n}}\n\nvoid main() {{\n    u32[4] xs = {{}};\n    _ = walk(xs);\n}}\n"
+            );
+            body(&emitted("sum_in_chains", &text), "main_walk")
+                .matches(hint)
+                .count()
+        };
+        assert_eq!(of("        sum = wrap(sum + xs[i]);\n"), 1);
+        assert_eq!(of("        sum += xs[i];\n"), 1);
+        // Another statement beside the sum.
+        assert_eq!(
+            of("        sum = wrap(sum + xs[i]);\n        other = 2;\n"),
+            0
+        );
+        // What is stored does not read its variable.
+        assert_eq!(of("        other = xs[i];\n"), 0);
+        // An element of an array and a field are not a local integer.
+        assert_eq!(of("        kept[i % 4] = wrap(kept[i % 4] + xs[i]);\n"), 0);
+        assert_eq!(of("        b.n = wrap(b.n + xs[i]);\n"), 0);
+    }
+
     /// A position below the length of a slice that is a field needs no
     /// check, until the position, the slice or their owner may have changed.
     #[test]

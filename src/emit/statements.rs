@@ -294,7 +294,31 @@ impl FnEmitter<'_> {
             Some(_) => &body[1..],
             None => body,
         };
-        let turn = |me: &mut Self, head: String| {
+        // A loop that only adds to a local integer: the C compiler unrolls it
+        // and leaves most of the additions on one chain, each waiting for the
+        // one before. The hint has it keep four partial sums, which gives the
+        // same value (IMP-134). It is for Clang, and only for this shape:
+        // on a loop that does more it was measured to cost time. Of the two
+        // loops of a block of turns, it goes on the one with plain additions.
+        let only_adds = match body {
+            [TStmt::Assign(p, op, v, _)] => match (&p.kind, &p.ty) {
+                (TExprKind::Local(id), Ty::Int(_)) => {
+                    let mut reads = op.is_some();
+                    crate::tast::each_part(v, &mut |e| {
+                        reads |= matches!(&e.kind, TExprKind::Local(n) if n == id);
+                    });
+                    reads
+                }
+                _ => false,
+            },
+            _ => false,
+        };
+        let turn = |me: &mut Self, head: String, plain: bool| {
+            if only_adds && plain {
+                me.line("#if defined(__clang__)");
+                me.line("#pragma clang loop interleave_count(4)");
+                me.line("#endif");
+            }
             me.line(&head);
             me.indent += 1;
             item(me, &k);
@@ -304,7 +328,7 @@ impl FnEmitter<'_> {
         };
         if few || sums.is_empty() {
             let head = format!("for ({ty} {k} = {first}; {k} < {end}; {step}) {{");
-            return turn(self, head);
+            return turn(self, head, true);
         }
         // The turns from `k` to `to`, which can be further apart than a type
         // with a sign holds.
@@ -345,14 +369,14 @@ impl FnEmitter<'_> {
         self.indent += 1;
         let outer = self.roomy.clone();
         self.roomy.extend(sums.iter().map(|s| s.var));
-        turn(self, format!("for (; {k} < {stop}; {step}) {{"));
+        turn(self, format!("for (; {k} < {stop}; {step}) {{"), true);
         self.roomy = outer;
         self.indent -= 1;
         self.line("} else");
         self.out += "#endif\n";
         self.line("{");
         self.indent += 1;
-        turn(self, format!("for (; {k} < {stop}; {step}) {{"));
+        turn(self, format!("for (; {k} < {stop}; {step}) {{"), false);
         self.indent -= 1;
         self.line("}");
         // The body left the loop.
