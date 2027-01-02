@@ -4,7 +4,7 @@
 //! out into a folder of the cache. `git` is always called with a list of
 //! arguments, never through a shell, and never asks for a password.
 
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 use std::process::Command;
 
 use crate::project::Version;
@@ -165,10 +165,34 @@ pub fn extract(dir: &Path, commit: &str, dest: &Path) -> Result<(), GitError> {
     Ok(())
 }
 
-/// The files of a package that its hash covers, by their path from its
-/// root with `/`, in byte order: everything but `build/`, `vendor/` and
-/// `.git/` at the root.
-fn files(root: &Path) -> std::io::Result<Vec<(String, PathBuf)>> {
+/// What a package's folder has at a path.
+enum Entry {
+    File(PathBuf),
+    /// A link, by its target written with `/`.
+    Link(PathBuf, String),
+}
+
+/// Why a package's folder has no hash.
+#[derive(Debug)]
+pub enum TreeError {
+    /// A link, by its path from the root, whose target is not in the package.
+    LinkOut(String),
+    /// A file that cannot be read.
+    Failed(std::io::Error),
+}
+
+impl From<std::io::Error> for TreeError {
+    fn from(e: std::io::Error) -> TreeError {
+        TreeError::Failed(e)
+    }
+}
+
+/// Everything in a package's folder, by its path from the root with `/`, in
+/// byte order. Nothing is left out: what the compiler can read and the hash
+/// does not cover could change with the lock still valid. A link that leaves
+/// the package is refused, because no hash covers its target.
+fn files(root: &Path) -> Result<Vec<(String, Entry)>, TreeError> {
+    let whole = root.canonicalize()?;
     let mut out = Vec::new();
     let mut stack = vec![(String::new(), root.to_path_buf())];
     while let Some((rel, dir)) = stack.pop() {
@@ -177,31 +201,63 @@ fn files(root: &Path) -> std::io::Result<Vec<(String, PathBuf)>> {
             let name = entry.file_name().to_string_lossy().to_string();
             let path = entry.path();
             let r = if rel.is_empty() {
-                name.clone()
+                name
             } else {
                 format!("{rel}/{name}")
             };
             let kind = entry.file_type()?;
             if kind.is_dir() {
-                if rel.is_empty() && matches!(name.as_str(), "build" | "vendor" | ".git") {
-                    continue;
-                }
                 stack.push((r, path));
-            } else if kind.is_file() {
-                out.push((r, path));
+            } else if kind.is_symlink() {
+                let target = std::fs::read_link(&path)?.to_string_lossy().to_string();
+                let target = if cfg!(windows) {
+                    target.replace('\\', "/")
+                } else {
+                    target
+                };
+                let inside = match path.canonicalize() {
+                    Ok(to) => to.starts_with(&whole),
+                    Err(_) => stays_inside(&rel, &target),
+                };
+                if !inside {
+                    return Err(TreeError::LinkOut(r));
+                }
+                out.push((r, Entry::Link(path, target)));
+            } else {
+                out.push((r, Entry::File(path)));
             }
         }
     }
-    out.sort();
+    out.sort_by(|a, b| a.0.cmp(&b.0));
     Ok(out)
 }
 
+/// Whether the target of a link in the folder `rel` of a package, which leads
+/// to nothing now, is a path of the package.
+fn stays_inside(rel: &str, target: &str) -> bool {
+    let mut depth = rel.split('/').filter(|p| !p.is_empty()).count();
+    for c in Path::new(target).components() {
+        match c {
+            Component::CurDir => {}
+            Component::Normal(_) => depth += 1,
+            Component::ParentDir if depth > 0 => depth -= 1,
+            _ => return false,
+        }
+    }
+    true
+}
+
 /// The content hash of a package's folder, `sha256:<hex>`: each file as its
-/// path, a zero byte, its length, a zero byte and its bytes.
-pub fn hash_tree(root: &Path) -> std::io::Result<String> {
+/// path, a zero byte, its length, a zero byte and its bytes. A link is a file
+/// whose bytes are its target, which is what Git writes where the system has
+/// no links, so the hash is the same on every system.
+pub fn hash_tree(root: &Path) -> Result<String, TreeError> {
     let mut h = Sha256::default();
-    for (rel, path) in files(root)? {
-        let data = std::fs::read(&path)?;
+    for (rel, entry) in files(root)? {
+        let data = match entry {
+            Entry::File(path) => std::fs::read(&path)?,
+            Entry::Link(_, target) => target.into_bytes(),
+        };
         h.update(rel.as_bytes());
         h.update(&[0]);
         h.update(data.len().to_string().as_bytes());
@@ -211,16 +267,45 @@ pub fn hash_tree(root: &Path) -> std::io::Result<String> {
     Ok(format!("sha256:{}", sha256::to_hex(&h.finish())))
 }
 
-/// Copies the files a hash covers from `from` into `to`, made fresh.
-pub fn copy_tree(from: &Path, to: &Path) -> std::io::Result<()> {
+/// Copies what a hash covers from `from` into `to`, made fresh.
+pub fn copy_tree(from: &Path, to: &Path) -> Result<(), TreeError> {
     let _ = std::fs::remove_dir_all(to);
     std::fs::create_dir_all(to)?;
-    for (rel, path) in files(from)? {
+    for (rel, entry) in files(from)? {
         let dest = to.join(&rel);
         if let Some(d) = dest.parent() {
             std::fs::create_dir_all(d)?;
         }
-        std::fs::copy(&path, &dest)?;
+        match entry {
+            Entry::File(path) => {
+                std::fs::copy(&path, &dest)?;
+            }
+            Entry::Link(path, target) => link(&path, &target, &dest)?,
+        }
     }
     Ok(())
+}
+
+#[cfg(unix)]
+fn link(_: &Path, target: &str, dest: &Path) -> std::io::Result<()> {
+    std::os::unix::fs::symlink(target, dest)
+}
+
+/// The link again, or the file Git writes in its place when the system
+/// refuses links to who is not an administrator.
+#[cfg(windows)]
+fn link(from: &Path, target: &str, dest: &Path) -> std::io::Result<()> {
+    use std::os::windows::fs::{symlink_dir, symlink_file};
+    let native = target.replace('/', "\\");
+    let made = if from.is_dir() {
+        symlink_dir(native, dest)
+    } else {
+        symlink_file(native, dest)
+    };
+    made.or_else(|_| std::fs::write(dest, target))
+}
+
+/// Whether a text is the whole name of a commit, in SHA-1 or in SHA-256.
+pub fn is_commit(text: &str) -> bool {
+    matches!(text.len(), 40 | 64) && text.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
 }

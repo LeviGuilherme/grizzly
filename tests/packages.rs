@@ -537,6 +537,260 @@ fn git_dependencies_are_chosen_locked_updated_vendored_and_mirrored() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// A repository of the package `crc` and a program `app` that prints its
+/// `version()`, with a cache of their own.
+struct Locked {
+    dir: PathBuf,
+    repo: PathBuf,
+    app: PathBuf,
+    home: PathBuf,
+}
+
+impl Locked {
+    /// `more` adds to the repository what the package has besides `release`.
+    fn new(name: &str, more: impl FnOnce(&Path)) -> Option<Locked> {
+        if !has_git() {
+            return None;
+        }
+        let dir = scratch(name);
+        let (repo, app, home) = (dir.join("crc"), dir.join("app"), dir.join("home"));
+        std::fs::create_dir_all(&repo).unwrap();
+        git(&repo, &["init", "--quiet"]);
+        release(&repo, "1.0.0", 100, false);
+        more(&repo);
+        git(&repo, &["tag", "-f", "v1.0.0"]);
+        write(
+            &app.join("grizzly.toml"),
+            &format!(
+                "[package]\nname = \"app\"\nversion = \"0.1.0\"\nunsafe = true\n\n[dependencies]\ncrc = {{ git = \"{}\", version = \"1.0\" }}\n",
+                url(&repo)
+            ),
+        );
+        write(
+            &app.join("src/main.grz"),
+            "import std.io;\nimport crc;\n\nvoid main() {\n    u32 v = crc.version();\n    io.println(\"{v}\");\n}\n",
+        );
+        Some(Locked {
+            dir,
+            repo,
+            app,
+            home,
+        })
+    }
+
+    fn run(&self, args: &[&str]) -> Output {
+        grizzly_in(&self.app, &self.home, None, args)
+    }
+
+    /// The folder of the cache with the files of `crc`.
+    fn cached(&self) -> PathBuf {
+        let list = std::fs::read_dir(self.home.join("cache/src")).unwrap();
+        list.map(|e| e.unwrap().path()).next().unwrap()
+    }
+
+    fn refused(&self, code: &str) {
+        let out = self.run(&["run"]);
+        let err = String::from_utf8_lossy(&out.stderr).to_string();
+        assert!(says(&out, code), "{err}");
+    }
+}
+
+impl Drop for Locked {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.dir);
+    }
+}
+
+fn write(p: &Path, text: &str) {
+    std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+    std::fs::write(p, text).unwrap();
+}
+
+fn commit(repo: &Path) {
+    git(repo, &["add", "-A"]);
+    git(repo, &["commit", "--quiet", "-m", "more"]);
+}
+
+/// BUG-098 and BUG-099: the C that a dependency keeps in its own `vendor/`
+/// goes with it to the `vendor/` of the program, and the lock covers it in
+/// both places.
+#[test]
+fn the_lock_covers_the_c_a_dependency_keeps_in_vendor() {
+    let c = "#include \"one.h\"\nint one(void) { return 1; }\n";
+    let Some(p) = Locked::new("lock-c", |repo| {
+        write(
+            &repo.join("grizzly.toml"),
+            "[package]\nname = \"crc\"\nversion = \"1.0.0\"\nunsafe = true\n\n[build]\nc_sources = [\"vendor/one.c\"]\nc_include = [\"vendor\"]\n",
+        );
+        write(&repo.join("vendor/one.h"), "#pragma once\nint one(void);\n");
+        write(&repo.join("vendor/one.c"), c);
+        write(
+            &repo.join("src/lib.grz"),
+            "import c \"one.h\" as one;\n\npub u32 version() {\n    return u32(unsafe one.one());\n}\n",
+        );
+        commit(repo);
+    }) else {
+        return;
+    };
+    let changed = c.replace("return 1", "return 666");
+    assert_eq!(stdout(&p.run(&["run"])), "1\n");
+    let cached = p.cached().join("vendor/one.c");
+    write(&cached, &changed);
+    p.refused("E0309");
+    write(&cached, c);
+
+    stdout(&p.run(&["vendor"]));
+    assert_eq!(stdout(&p.run(&["run"])), "1\n");
+    write(&p.app.join("vendor/crc/vendor/one.c"), &changed);
+    p.refused("E0309");
+    stdout(&p.run(&["vendor"]));
+    assert_eq!(stdout(&p.run(&["run"])), "1\n");
+    // A folder that the package does not have is a change too.
+    write(&p.app.join("vendor/crc/build/more.grz"), "");
+    p.refused("E0309");
+}
+
+/// BUG-098: a link is a file of the package, by its target.
+#[cfg(unix)]
+#[test]
+fn a_link_added_to_a_dependency_is_refused() {
+    use std::os::unix::fs::symlink;
+    let Some(p) = Locked::new("lock-link", |_| {}) else {
+        return;
+    };
+    stdout(&p.run(&["vendor"]));
+    assert_eq!(stdout(&p.run(&["run"])), "100\n");
+    let lib = "pub u32 version() {\n    return 666;\n}\n";
+    let src = p.app.join("vendor/crc/src");
+    write(&p.app.join("vendor/crc/build/lib.grz"), lib);
+    write(&p.dir.join("out.grz"), lib);
+    for target in [
+        PathBuf::from("../build/lib.grz"),
+        PathBuf::from("lib.grz"),
+        PathBuf::from("../../../../out.grz"),
+        p.dir.join("out.grz"),
+        PathBuf::from("../../../nothing.grz"),
+    ] {
+        symlink(&target, src.join("more.grz")).unwrap();
+        p.refused("E0309");
+        std::fs::remove_file(src.join("more.grz")).unwrap();
+        p.refused("E0309"); // `build/lib.grz` is still there
+    }
+    std::fs::remove_dir_all(p.app.join("vendor/crc/build")).unwrap();
+    assert_eq!(stdout(&p.run(&["run"])), "100\n");
+    symlink("lib.grz", src.join("more.grz")).unwrap();
+    p.refused("E0309");
+}
+
+/// A link that a dependency has compiles when it stays in the package, from
+/// the cache and from `vendor/`, and is refused when it leaves, before there
+/// is a lock.
+#[cfg(unix)]
+#[test]
+fn a_link_of_a_dependency_stays_in_its_package() {
+    use std::os::unix::fs::symlink;
+    let lib = "import value;\n\npub u32 version() {\n    return value.it();\n}\n";
+    let value = "pub u32 it() {\n    return 7;\n}\n";
+    let inside = Locked::new("link-inside", |repo| {
+        write(&repo.join("src/lib.grz"), lib);
+        write(&repo.join("shared/value.grz"), value);
+        symlink("../shared/value.grz", repo.join("src/value.grz")).unwrap();
+        commit(repo);
+    });
+    let Some(p) = inside else {
+        return;
+    };
+    assert_eq!(stdout(&p.run(&["run"])), "7\n");
+    stdout(&p.run(&["vendor"]));
+    assert!(p.app.join("vendor/crc/src/value.grz").is_symlink());
+    assert_eq!(stdout(&p.run(&["run"])), "7\n");
+    write(
+        &p.app.join("vendor/crc/shared/value.grz"),
+        &value.replace('7', "8"),
+    );
+    p.refused("E0309");
+
+    let outside = Locked::new("link-outside", |repo| {
+        write(&repo.join("src/lib.grz"), lib);
+        write(&repo.parent().unwrap().join("value.grz"), value);
+        symlink(
+            repo.parent().unwrap().join("value.grz"),
+            repo.join("src/value.grz"),
+        )
+        .unwrap();
+        commit(repo);
+    });
+    let p = outside.unwrap();
+    p.refused("E0309");
+    assert!(!p.app.join("grizzly.lock").exists());
+}
+
+/// The hash of a package with no link and no `build/` or `vendor/` is the one
+/// v0.7.0 wrote, and a link has the hash of the file Git writes in its place
+/// where the system has none, so a lock is good on every system.
+#[test]
+fn the_hash_of_the_lock_is_the_same_on_every_system() {
+    let Some(p) = Locked::new("hash-plain", |_| {}) else {
+        return;
+    };
+    assert_eq!(stdout(&p.run(&["run"])), "100\n");
+    let lock = read(&p.app.join("grizzly.lock"));
+    assert!(
+        lock.contains("sha256:95d11f3dd18390cfb9af2a9c198d138760cfd691eda715d0753db40e1d99d154"),
+        "{lock}"
+    );
+
+    let p = Locked::new("hash-link", |repo| {
+        write(&repo.join("target"), "lib.grz");
+        let id = Command::new("git")
+            .args(["hash-object", "-w", "target"])
+            .current_dir(repo)
+            .output()
+            .unwrap();
+        let id = String::from_utf8(id.stdout).unwrap();
+        let link = format!("120000,{},src/other.grz", id.trim());
+        git(repo, &["update-index", "--add", "--cacheinfo", &link]);
+        git(repo, &["commit", "--quiet", "-m", "a link"]);
+    })
+    .unwrap();
+    stdout(&p.run(&["update"]));
+    let lock = read(&p.app.join("grizzly.lock"));
+    assert!(
+        lock.contains("sha256:6d09148f34d2c33c97e0326ca362ef66fdbd09f60098aecbe673213478cad779"),
+        "{lock}"
+    );
+}
+
+/// BUG-101: the lock says one commit, by its whole name.
+#[test]
+fn the_commit_of_the_lock_is_a_whole_name() {
+    let Some(p) = Locked::new("lock-commit", |_| {}) else {
+        return;
+    };
+    stdout(&p.run(&["run"]));
+    git(&p.repo, &["branch", "-f", "other"]);
+    let good = read(&p.app.join("grizzly.lock"));
+    let at = good.find("commit = \"").unwrap() + "commit = \"".len();
+    let (before, rest) = good.split_at(at);
+    let (name, after) = rest.split_at(rest.find('"').unwrap());
+    for text in [
+        "other",
+        "",
+        "v1.0.0",
+        &name[..12],
+        &name.to_uppercase(),
+        "../../../x",
+    ] {
+        write(
+            &p.app.join("grizzly.lock"),
+            &format!("{before}{text}{after}"),
+        );
+        p.refused("E0306");
+    }
+    write(&p.app.join("grizzly.lock"), &good);
+    assert_eq!(stdout(&p.run(&["run"])), "100\n");
+}
+
 fn modified(p: &Path) -> std::time::SystemTime {
     std::fs::metadata(p)
         .and_then(|m| m.modified())
