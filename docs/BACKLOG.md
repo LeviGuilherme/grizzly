@@ -34,14 +34,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: read_lock takes any text as commit, and a name of a branch is accepted and used, so the lock no longer says one exact commit. Only a full hexadecimal commit id is valid; anything else is E0306.
 
-### BUG-103: On Windows the editor refuses a header that includes the one beside it
-- **Severity**: medium
-- **Epic**: EPIC-008
-- **Status**: open
-- **Found**: 2027-01-02, 2027-01-02, the integration round of v0.8.0
-- **Plan**: -
-- **Description**: The language server names a file by its full path, which Windows gives with \\?\ before it, and no / is a separator in such a path. Clang puts a / between the folder of a header and the one it includes, so a header of C that includes another beside it gave E0805 in the editor, with the program right in the terminal. The message did not say what Clang had said either.
-
 ## Features
 
 ### FEAT-045: grizzly publish and @deprecated
@@ -905,7 +897,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: npm audit reports three moderate alerts in editors/vscode: minimatch 11.0.19 and @isaacs/nonrecursive-glob-match 1.1.9, shipped in the extension and fixed by npm audit fix, and minimatch 10.2.6, used only by @vscode/vsce to package, which waits for a compatible version of vsce.
 
-### ADJ-039: A part that does not fit in checked ends the calculation at once
+### ADJ-040: A part that does not fit in checked ends the calculation at once
 - **Priority**: low
 - **Epic**: EPIC-008
 - **Status**: open
@@ -3286,3 +3278,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2027-01-02, fix/first-round-of-v0.8.0
 - **Description**: With values the compiler knows a range for, 7 / sat(x - 60) with x below 50 divided by zero with no trap: the proof took the difference, which is below the type, for the divisor, and sat gives 0. Inside checked(...) the same proof took a part that does not fit for one in its type, while the calculation goes on with its low bits: checked(a[n - k] + a[n]) with k larger than n read outside the array, and a division could divide by zero. The division by sat came with stage 8; the two inside checked are in v0.7.0 too. The values of sat end at the limits of the type now, and the ones of checked are any of the type unless they are proved to fit. The generator of tests/fuzz/both_times.py writes these forms.
+
+### BUG-103: On Windows the editor refuses a header that includes the one beside it
+- **Severity**: medium
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2027-01-02, the integration round of v0.8.0
+- **Plan**: -
+- **Closed**: 2027-01-02, fix/first-round-of-v0.8.0
+- **Description**: The language server names a file by its full path, which Windows gives with \\?\ before it, and no / is a separator in such a path. Clang puts a / between the folder of a header and the one it includes, so a header of C that includes another beside it gave E0805 in the editor, with the program right in the terminal. The message did not say what Clang had said either.

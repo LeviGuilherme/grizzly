@@ -37,7 +37,7 @@ pub fn path(name: &str) -> PathBuf {
 /// Whether the file is one this module writes. It is read, not checked.
 pub fn is_ours(file: &Path) -> bool {
     let dir = dir();
-    file.starts_with(&dir) || std::fs::canonicalize(&dir).is_ok_and(|d| file.starts_with(d))
+    file.starts_with(&dir) || file.starts_with(crate::span::full_path(&dir))
 }
 
 /// Writes the file at `path`, one of [`path`], unless it is there already.

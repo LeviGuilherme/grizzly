@@ -163,9 +163,7 @@ fn full_path(display: &str) -> Option<PathBuf> {
     if !p.is_file() {
         return None;
     }
-    std::fs::canonicalize(p)
-        .or_else(|_| std::path::absolute(p))
-        .ok()
+    Some(crate::span::full_path(p))
 }
 
 /// What a name refers to, for the editor.
@@ -899,12 +897,6 @@ fn path_to_uri(p: &Path) -> String {
     out
 }
 
-fn canonical(p: &Path) -> PathBuf {
-    std::fs::canonicalize(p)
-        .or_else(|_| std::path::absolute(p))
-        .unwrap_or_else(|_| p.to_path_buf())
-}
-
 // ---------------------------------------------------------------------
 // The server.
 
@@ -962,7 +954,7 @@ fn target_of(path: &Path) -> Option<(PathBuf, PathBuf, crate::deps::Graph)> {
     }
     let folder = path.parent()?.to_path_buf();
     let main = folder.join("main.grz");
-    let entry = if main.is_file() || canonical(&main) == canonical(path) {
+    let entry = if main.is_file() || crate::span::full_path(&main) == crate::span::full_path(path) {
         main
     } else if let Some((main, graph)) = program_of(path) {
         return Some((main.clone(), main, graph));
@@ -1157,7 +1149,7 @@ impl Server {
             self.check();
         }
         let doc = params.get("textDocument")?;
-        let path = canonical(&uri_to_path(doc.get("uri")?.as_str()?)?);
+        let path = crate::span::full_path(&uri_to_path(doc.get("uri")?.as_str()?)?);
         let pos = params.get("position")?;
         let line = pos.get("line")?.as_usize()?;
         let col = pos.get("character")?.as_usize()?;
@@ -1253,7 +1245,7 @@ impl Server {
         // may be a copy in the cache.
         let uri = params.get("textDocument").and_then(|d| d.get("uri"));
         let here = uri
-            .and_then(|u| target_of(&canonical(&uri_to_path(u.as_str()?)?)))
+            .and_then(|u| target_of(&crate::span::full_path(&uri_to_path(u.as_str()?)?)))
             .map(|(root, _, graph)| (root, graph));
         let options = here.iter().flat_map(|(_, graph)| &graph.root().options);
         if ix.paths[df]
@@ -1270,7 +1262,7 @@ impl Server {
                 let root = graph.root();
                 p.starts_with(&root.src)
                     || p.starts_with(root.root.join("tests"))
-                    || *p == canonical(&root.root.join(crate::project::PROJECT_FILE))
+                    || *p == crate::span::full_path(&root.root.join(crate::project::PROJECT_FILE))
             });
         if !own {
             return Err("this name is declared in a dependency: rename it in its package".into());
@@ -1339,7 +1331,7 @@ impl Server {
     /// errors than now.
     fn breaks(&self, params: &Json, files: HashMap<PathBuf, String>) -> Option<String> {
         let uri = params.get("textDocument")?.get("uri")?.as_str()?;
-        let path = canonical(&uri_to_path(uri)?);
+        let path = crate::span::full_path(&uri_to_path(uri)?);
         let errors = |files: HashMap<PathBuf, String>| -> Option<Vec<String>> {
             crate::span::set_open_files(files);
             crate::modules::set_also(vec![path.clone()]);
@@ -1405,7 +1397,7 @@ impl Server {
     /// type of a field, the names of the last checks answer.
     fn complete(&mut self, params: &Json) -> Option<Vec<Item>> {
         let uri = params.get("textDocument")?.get("uri")?.as_str()?;
-        let path = canonical(&uri_to_path(uri)?);
+        let path = crate::span::full_path(&uri_to_path(uri)?);
         let pos = params.get("position")?;
         let line = pos.get("line")?.as_usize()?;
         let col = pos.get("character")?.as_usize()?;
@@ -1482,7 +1474,13 @@ impl Server {
         let allocator = word.is_some_and(|i| complete::is_allocator(&toks, i));
         let structures = |list: &mut Vec<Item>| {
             if let Some(i) = word.filter(|_| self.snippets) {
-                complete::structures(list, &toks, i, &rest, canonical(&entry) == path);
+                complete::structures(
+                    list,
+                    &toks,
+                    i,
+                    &rest,
+                    crate::span::full_path(&entry) == path,
+                );
                 list.extend(cases.clone());
             }
         };
@@ -1567,7 +1565,7 @@ impl Server {
             .and_then(|d| d.get("uri"))
             .and_then(Json::as_str)
             .and_then(uri_to_path)
-            .map(|p| canonical(&p))
+            .map(|p| crate::span::full_path(&p))
         else {
             return Json::Null;
         };
@@ -1587,7 +1585,10 @@ impl Server {
     /// the editor moved it to the next one, where `grizzly fmt` has them.
     fn on_enter(&self, params: &Json) -> Option<Json> {
         let uri = params.get("textDocument")?.get("uri")?.as_str()?;
-        let text = &self.open.get(&canonical(&uri_to_path(uri)?))?.text;
+        let text = &self
+            .open
+            .get(&crate::span::full_path(&uri_to_path(uri)?))?
+            .text;
         let line = params.get("position")?.get("line")?.as_usize()?;
         if params.get("ch")?.as_str() != Some("\n") || line == 0 {
             return None;
@@ -1686,7 +1687,8 @@ impl Server {
                         .unwrap_or("")
                         .to_string();
                     if let Some(p) = uri_to_path(&uri) {
-                        self.open.insert(canonical(&p), Open { uri, text });
+                        self.open
+                            .insert(crate::span::full_path(&p), Open { uri, text });
                         self.dirty = true;
                     }
                 }
@@ -1706,7 +1708,8 @@ impl Server {
                     .and_then(Json::as_str)
                     .map(str::to_string);
                 if let (Some(p), Some(text)) = (uri_to_path(&uri), text) {
-                    self.open.insert(canonical(&p), Open { uri, text });
+                    self.open
+                        .insert(crate::span::full_path(&p), Open { uri, text });
                     self.dirty = true;
                 }
             }
@@ -1717,7 +1720,7 @@ impl Server {
                     .and_then(Json::as_str)
                     .and_then(uri_to_path)
                 {
-                    self.open.remove(&canonical(&p));
+                    self.open.remove(&crate::span::full_path(&p));
                     self.dirty = true;
                 }
             }
