@@ -294,10 +294,13 @@ impl FnEmitter<'_> {
             Some(_) => &body[1..],
             None => body,
         };
+        let only_sum = matches!(body, [TStmt::Assign(..)]);
         let turn = |me: &mut Self, head: String| {
-            me.line("#if defined(__clang__)");
-            me.line("#pragma clang loop interleave_count(4)");
-            me.line("#endif");
+            if only_sum {
+                me.line("#if defined(__clang__)");
+                me.line("#pragma clang loop interleave_count(4)");
+                me.line("#endif");
+            }
             me.line(&head);
             me.indent += 1;
             item(me, &k);
