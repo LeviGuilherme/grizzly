@@ -34,6 +34,7 @@
 // raise 10
 // list
 // audit
+// label 30
 // expect-stdout:
 // LOJA s.j.
 // parafuso x120 a 25
@@ -92,17 +93,23 @@
 // letras: p=2 a=1 á=1
 // conferidos 4 de 4: 4 com estoque, o maior é parafuso
 // a conferência dá 69,05, 12 itens até aqui
-// 33 linhas
+//   arruela x50 a 5 promoção, 5 bytes e 9455ab4a
+//   porca-m6 x270 a 11 promoção, 5 bytes e 80121604
+//   parafuso x100 a 33 comum, 5 bytes e 9363af07
+//   água x1 a 385 comum, 5 bytes e b8251aae
+// 4 etiquetas de 421 unidades
+// 34 linhas
 // fim do pedido de 500 porca
 // fim do pedido de 50 arruela
 // fim do pedido de 1 prego
 
 // The integration program (ADR-0030): one program that uses what every stage
-// delivered, together, and grows with each stage. At v0.7.0, an inventory
-// read from standard input: this program package in five modules, one of them
-// with tasks, and the library package `stock` it depends on, with its
-// documentation and the tests of its tests folder. tests/integration/round.py runs it with its tests, the
-// formatter, the scenario that traps and the tools of packages.
+// delivered, together, and grows with each stage. At v0.8.0, an inventory
+// read from standard input: this program package in six modules, one of them
+// with tasks and one with a library of C that it compiles and that calls it
+// back, and the library package `stock` it depends on, with its
+// documentation and the tests of its tests folder.
+// tests/integration/round.py runs it with its tests, the formatter, the scenario that traps and the tools of packages.
 
 import std.io;
 import std.process;
@@ -112,6 +119,7 @@ import orders: Line;
 import stock: Count, Item, Shelf;
 import report;
 import audit;
+import label;
 
 void main(const str[] args) {
     if (args.len() > 0) {
@@ -229,6 +237,10 @@ void run(ref Shelf<Item, 8> shelf, ref Line waiting, Command c) {
         case Command.Raise(percent) {
             u32 raised = audit.raise(&shelf.items, percent);
             io.println("{raised} preços, {percent}% a mais");
+        }
+        case Command.Label(cheap) {
+            usize printed = label.print(shelf.items, cheap);
+            io.println("{printed} etiquetas de {} unidades", label.units(shelf.items));
         }
     }
 }

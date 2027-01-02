@@ -9,6 +9,7 @@ editors/vscode/LICENSE
 /tests/etapa-*/**/build/cache/
 /tests/etapa-*/**/build/esp32s3/
 /tests/etapa-*/**/build/atmega328p/
+/tests/integration/pass/inventory/app/build/
 /bench/programs/*/build/
 /tests/boards/digits/build/
 /tests/etapa-*/**/build/heartbeat

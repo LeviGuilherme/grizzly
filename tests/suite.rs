@@ -459,8 +459,16 @@ fn has_board(target: &str) -> bool {
         || std::env::var_os("GRIZZLY_BOARDS").is_some_and(|d| Path::new(&d).join(target).is_dir())
 }
 
+/// Whether any file of the case imports a header of C.
 fn asks_for_a_header(case: &Case) -> bool {
-    std::fs::read_to_string(&case.entry).is_ok_and(|t| t.contains("\nimport c \""))
+    fn asks(at: &Path) -> bool {
+        if let Ok(files) = std::fs::read_dir(at) {
+            return files.flatten().any(|f| asks(&f.path()));
+        }
+        at.extension().is_some_and(|e| e == "grz")
+            && std::fs::read_to_string(at).is_ok_and(|t| t.contains("\nimport c \""))
+    }
+    asks(&case.entry) || (case.path.is_dir() && asks(&case.path))
 }
 
 /// A case with `target`: a `fail/` one is refused for each chip, and the

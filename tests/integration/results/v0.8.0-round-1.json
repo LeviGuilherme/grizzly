@@ -1,0 +1,603 @@
+{
+  "version": "v0.8.0",
+  "commit": "847daf014bbf90b8f0ef929f650701516cc9c5a0",
+  "date": "2027-01-02",
+  "chapters": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    15,
+    16,
+    17,
+    21,
+    22,
+    23,
+    24,
+    25,
+    32
+  ],
+  "skipped": [],
+  "fixed": [],
+  "rows": [
+    {
+      "front": "program",
+      "check": "the suite case, development and release builds, with the sanitizers",
+      "result": "pass",
+      "evidence": "$ cargo test --test suite -- integration/pass\n   Compiling grizzly v0.7.0 (/tmp/p4y)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.66s\n     Running tests/suite.rs (target/debug/build/grizzly/10348cae25a208a1/out/suite-10348cae25a208a1)\nok    integration/pass/inventory/app\n\nsuite: 1 cases, 1 passed, 0 failed"
+    },
+    {
+      "front": "program",
+      "check": "`grizzly test` runs the tests of `app`, its tests folder included",
+      "result": "pass",
+      "evidence": "$ /tmp/p4y/target/debug/grizzly test\nrunning 11 tests\n  session.an_added_item_is_found ... ok\n  command.parses_every_verb ... ok\n  command.refuses_what_is_wrong ... ok\n  orders.the_middle_of_the_line_is_served_first ... ok\n  orders.a_full_line_refuses_an_order ... ok\n  report.money_has_two_places ... ok\n  audit.every_order_of_the_tasks_gives_the_same_audit ... ok\n  audit.two_tasks_raise_the_two_halves ... ok\n  audit.an_item_that_never_goes_out_has_no_forecast ... ok\n  label.the_bits_come_back ... ok\n  label.the_checksum_is_the_known_one ... ok\n11 passed, 0 failed"
+    },
+    {
+      "front": "program",
+      "check": "`grizzly test` runs the tests of `stock`, its tests folder included",
+      "result": "pass",
+      "evidence": "$ /tmp/p4y/target/debug/grizzly test\nrunning 5 tests\n  stock.worth_adds_every_item ... ok\n  stock.left_takes_away ... ok\n  stock.Item (doc) ... ok\n  shelf.a_full_shelf_refuses_the_next_item ... ok\n  shelf.worth_is_the_sum_of_what_was_put ... ok\n5 passed, 0 failed"
+    },
+    {
+      "front": "program",
+      "check": "`grizzly fmt --check` leaves it as it is",
+      "result": "pass",
+      "evidence": "$ /tmp/p4y/target/debug/grizzly fmt --check /tmp/p4y/tests/integration/pass/inventory/app/src/audit.grz /tmp/p4y/tests/integration/pass/inventory/app/src/command.grz /tmp/p4y/tests/integration/pass/inventory/app/src/label.grz /tmp/p4y/tests/integration/pass/inventory/app/src/main.grz /tmp/p4y/tests/integration/pass/inventory/app/src/orders.grz /tmp/p4y/tests/integration/pass/inventory/app/src/report.grz /tmp/p4y/tests/integration/pass/inventory/app/tests/session.grz /tmp/p4y/tests/integration/pass/inventory/stock/src/lib.grz /tmp/p4y/tests/integration/pass/inventory/stock/tests/shelf.grz"
+    },
+    {
+      "front": "program",
+      "check": "more than the range holds traps with `convert` at its line",
+      "result": "pass",
+      "evidence": "$ /tmp/p4y/target/debug/grizzly run\nparafuso x120 a 25\ntrap: convert at src/main.grz:154\n\nexpected exit 101 and `trap: convert at ...main.grz:154`"
+    },
+    {
+      "front": "tools",
+      "check": "`grizzly fmt --check` on the 81 programs of the book changes none",
+      "result": "pass",
+      "evidence": "$ /tmp/p4y/target/debug/grizzly fmt --check /tmp/p4y/tests/book/pass/ap-g-01.grz /tmp/p4y/tests/book/pass/ap-g-02.grz /tmp/p4y/tests/book/pass/ap-g-03.grz /tmp/p4y/tests/book/pass/ap-g-04.grz /tmp/p4y/tests/book/pass/ap-g-05.grz /tmp/p4y/tests/book/pass/ch01-01.grz /tmp/p4y/tests/book/pass/ch03-01.grz /tmp/p4y/tests/book/pass/ch03-02.grz /tmp/p4y/tests/book/pass/ch03-09.grz /tmp/p4y/tests/book/pass/ch04-30.grz /tmp/p4y/tests/book/pass/ch05-01.grz /tmp/p4y/tests/book/pass/ch05-02.grz /tmp/p4y/tests/book/pass/ch05-05.grz /tmp/p4y/tests/book/pass/ch06-18.grz /tmp/p4y/tests/book/pass/ch06-22.grz /tmp/p4y/tests/book/pass/ch06-24.grz /tmp/p4y/tests/book/pass/ch07-02.grz /tmp/p4y/tests/book/pass/ch07-05.grz /tmp/p4y/tests/book/pass/ch07-07.grz /tmp/p4y/tests/book/pass/ch07-12.grz /tmp/p4y/tests/book/pass/ch08-23.grz /tmp/p4y/tests/book/pass/ch09-01.grz /tmp/p4y/tests/book/pass/ch09-05.grz /tmp/p4y/tests/book/pass/ch09-10.grz /tmp/p4y/tests/book/pass/ch10-01.grz /tmp/p4y/tests/book/pass/ch10-03.grz /tmp/p4y/tests/book/pass/ch10-05.grz /tmp/p4y/tests/book/pass/ch10-09.grz /tmp/p4y/tests/book/pass/ch10-10.grz /tmp/p4y/tests/book/pass/ch10-11.grz /tmp/p4y/tests/book/pass/ch10-12.grz /tmp/p4y/tests/book/pass/ch10-14.grz /tmp/p4y/tests/book/pass/ch10-16.grz /tmp/p4y/tests/book/pass/ch10-17.grz /tmp/p4y/tests/book/pass/ch10-19.grz /tmp/p4y/tests/book/pass/ch10-20.grz /tmp/p4y/tests/book/pass/ch10-22.grz /tmp/p4y/tests/book/pass/ch10-23.grz /tmp/p4y/tests/book/pass/ch10-24.grz /tmp/p4y/tests/book/pass/ch10-25.grz /tmp/p4y/tests/book/pass/ch11-01.grz /tmp/p4y/tests/book/pass/ch11-06.grz /tmp/p4y/tests/book/pass/ch12-15.grz /tmp/p4y/tests/book/pass/ch12-24.grz /tmp/p4y/tests/book/pass/ch15-09.grz /tmp/p4y/tests/book/pass/ch16-08.grz /tmp/p4y/tests/book/pass/ch16-09.grz /tmp/p4y/tests/book/pass/ch16-10.grz /tmp/p4y/tests/book/pass/ch16-13.grz /tmp/p4y/tests/book/pass/ch17-06/main.grz /tmp/p4y/tests/book/pass/ch17-06/queue.grz /tmp/p4y/tests/book/pass/ch17-14/main.grz /tmp/p4y/tests/book/pass/ch17-14/queue.grz /tmp/p4y/tests/book/pass/ch21-01.grz /tmp/p4y/tests/book/pass/ch21-12.grz /tmp/p4y/tests/book/pass/ch22-26.grz /tmp/p4y/tests/book/pass/ch22-29.grz /tmp/p4y/tests/book/pass/ch23-01.grz /tmp/p4y/tests/book/pass/ch23-14.grz /tmp/p4y/tests/book/pass/ch24-14.grz /tmp/p4y/tests/book/pass/ch25-01.grz /tmp/p4y/tests/book/pass/ch32-11.grz /tmp/p4y/tests/book/pass/ch32-13.grz /tmp/p4y/tests/book/pass/ch32-14.grz /tmp/p4y/tests/book/build/ch02-01.grz /tmp/p4y/tests/book/build/ch02-03.grz /tmp/p4y/tests/book/build/ch03-05.grz /tmp/p4y/tests/book/build/ch03-08.grz /tmp/p4y/tests/book/build/ch04-06.grz /tmp/p4y/tests/book/build/ch04-12.grz /tmp/p4y/tests/book/build/ch04-37.grz /tmp/p4y/tests/book/build/ch06-01.grz /tmp/p4y/tests/book/build/ch06-12.grz /tmp/p4y/tests/book/build/ch08-15.grz /tmp/p4y/tests/book/build/ch08-21.grz /tmp/p4y/tests/book/build/ch16-12.grz /tmp/p4y/tests/book/build/ch22-10.grz /tmp/p4y/tests/book/build/ch23-08.grz /tmp/p4y/tests/book/build/ch25-11.grz /tmp/p4y/tests/book/trap/ch03-03.grz /tmp/p4y/tests/book/trap/ch04-31.grz"
+    },
+    {
+      "front": "tools",
+      "check": "the formatter's style is the book's, in the four languages",
+      "result": "pass",
+      "evidence": "$ cargo test --test fmt_corpus\n   Compiling grizzly v0.7.0 (/tmp/p4y)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.32s\n     Running tests/fmt_corpus.rs (target/debug/build/grizzly/3278c46d549143dc/out/fmt_corpus-3278c46d549143dc)\n\nrunning 2 tests\ntest every_program_of_the_suite_and_the_book_is_in_style ... ok\ntest enter_goes_where_the_style_has_the_line ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.61s"
+    },
+    {
+      "front": "tools",
+      "check": "the debugger stops on a Grizzly line",
+      "result": "pass",
+      "evidence": "$ cargo test --test debugger -- --nocapture\n   Compiling grizzly v0.7.0 (/tmp/p4y)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s\n     Running tests/debugger.rs (target/debug/build/grizzly/2c6bcb873e7e8fab/out/debugger-2c6bcb873e7e8fab)\n\nrunning 4 tests\ntest a_reference_shows_its_value ... ok\ntest breakpoint_on_a_grizzly_line ... ok\ntest values_are_shown_as_grizzly ... ok\ntest functions_and_letters_are_shown_as_grizzly ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s"
+    },
+    {
+      "front": "tools",
+      "check": "the language server answers for every name of every program",
+      "result": "pass",
+      "evidence": "$ cargo test --release --test editor\n   Compiling grizzly v0.7.0 (/tmp/p4y)\n    Finished `release` profile [optimized] target(s) in 41.03s\n     Running tests/editor.rs (target/release/build/grizzly/e744814c488cbaac/out/editor-e744814c488cbaac)\n\nrunning 6 tests\ntest a_name_bound_in_a_tried_argument_is_forgotten ... ok\ntest every_name_says_what_it_is ... ok\ntest the_editor_and_the_terminal_show_the_same_errors ... ok\ntest a_broken_program_is_answered has been running for over 60 seconds\ntest every_name_is_offered_where_it_is_written has been running for over 60 seconds\ntest every_rename_keeps_the_program_right has been running for over 60 seconds\ntest a_broken_program_is_answered ... ok\ntest every_rename_keeps_the_program_right ... ok\ntest every_name_is_offered_where_it_is_written ... ok\n\ntest result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 707.66s"
+    },
+    {
+      "front": "tools",
+      "check": "the editor grammar colors every program of the book",
+      "result": "pass",
+      "evidence": "$ /usr/local/bin/python3 docs/tools/check_highlighting.py\nhighlighters match the language: 41 keywords, 15 basic types, 5 built-in functions"
+    },
+    {
+      "front": "tools",
+      "check": "the book's cases are the book's programs",
+      "result": "pass",
+      "evidence": "$ /usr/local/bin/python3 docs/tools/extract_cases.py --check\ntests/book/ is up to date: 122 cases"
+    },
+    {
+      "front": "packages",
+      "check": "`grizzly build` builds the program and its path dependency into `build/`",
+      "result": "pass",
+      "evidence": "$ /tmp/p4y/target/debug/grizzly build"
+    },
+    {
+      "front": "packages",
+      "check": "a second `grizzly build` with nothing changed leaves the program as it is",
+      "result": "pass",
+      "evidence": "$ /tmp/p4y/target/debug/grizzly build"
+    },
+    {
+      "front": "packages",
+      "check": "a change in the dependency builds the program again",
+      "result": "pass",
+      "evidence": "$ /tmp/p4y/target/debug/grizzly build"
+    },
+    {
+      "front": "packages",
+      "check": "`stock` as a Git dependency with a version: `add`, the lock and the same answers",
+      "result": "fail",
+      "evidence": "$ git -c user.name=Round -c user.email=round@example.com -c init.defaultBranch=main -c core.autocrlf=false init --quiet\n$ git -c user.name=Round -c user.email=round@example.com -c init.defaultBranch=main -c core.autocrlf=false add -A\n$ git -c user.name=Round -c user.email=round@example.com -c init.defaultBranch=main -c core.autocrlf=false commit --quiet -m stock 0.1.0\n$ git -c user.name=Round -c user.email=round@example.com -c init.defaultBranch=main -c core.autocrlf=false tag v0.1.0\n$ /tmp/p4y/target/debug/grizzly add stock --git file:///tmp/grz-round-1hdla8k9/stock-repo --version 0.1\nerror[E0307]: `stock` is not in `vendor`: run `grizzly vendor` again\n --> grizzly.toml:7:1\n  |\n7 | stock = { git = \"file:///tmp/grz-round-1hdla8k9/stock-repo\", version = \"0.1\" }\n  | ^^^^^\n\nerror: `grizzly.toml` was left as it was\n\n# Written by grizzly. Do not edit.\nversion = 1\n\n[lock.stock]\nsource = \"path:../stock\"\nversion = \"0.1.0\""
+    },
+    {
+      "front": "packages",
+      "check": "`grizzly vendor`, then the program builds and runs without the repository, the cache or git",
+      "result": "fail",
+      "evidence": "$ /tmp/p4y/target/debug/grizzly vendor\n$ /tmp/p4y/target/debug/grizzly run\nerror[E0306]: the package has no file `vendor/seal.c`\n --> grizzly.toml:10:14\n   |\n10 | c_sources = [\"vendor/seal.c\"]\n   |              ^^^^^^^^^^^^^^^\n\nerror[E0306]: the package has no folder `vendor`\n --> grizzly.toml:11:14\n   |\n11 | c_include = [\"vendor\"]\n   |              ^^^^^^^^\n\nerror: could not compile `.` due to 2 errors"
+    },
+    {
+      "front": "packages",
+      "check": "`grizzly check --docs --deny-warnings`: every public item of `stock` is documented",
+      "result": "pass",
+      "evidence": "$ /tmp/p4y/target/debug/grizzly check --docs --deny-warnings"
+    },
+    {
+      "front": "packages",
+      "check": "`grizzly doc` writes the pages of `stock` with its public items",
+      "result": "pass",
+      "evidence": "$ /tmp/p4y/target/debug/grizzly doc\nwrote 2 pages in build/doc\n\n<section>\n<h2 id=\"left\"><code>Count left(Count, Count) where count &lt;= have</code></h2>\n<p>What is left after taking <code>count</code> of <code>have</code>; the caller has checked there is enough, and the contract says so.</p>\n</section>\n<section>\n<h2 id=\"worth\"><code>u64 worth&lt;T: Priced&gt;(const T[])</code></h2>\n<p>The value of every item, in cents.</p>\n</section>\n</body>\n</html>"
+    },
+    {
+      "front": "packages",
+      "check": "`grizzly doc --list` prints the public interface",
+      "result": "pass",
+      "evidence": "$ /tmp/p4y/target/debug/grizzly doc --list\nstock\n  type Count = u32 in 0..1001\n  interface Priced\n    u64 value(const ref Self)\n  struct Item : Priced, Show\n    Text<16> name\n    Count count\n    u32 cents\n  enum Error { Full, Unknown, NotEnough(u32) }\n  struct Shelf<T, usize N> : Zero where N > 0\n    List<T, N> items\n    void!Error put(ref Self, T)\n    usize len(const ref Self)\n  usize? find<N>(const ref Shelf<Item, N>, str)\n  Count left(Count, Count) where count <= have\n  u64 worth<T: Priced>(const T[])"
+    },
+    {
+      "front": "packages",
+      "check": "`grizzly fix` puts back a semicolon taken from the program, and it checks again",
+      "result": "pass",
+      "evidence": "$ /tmp/p4y/target/debug/grizzly fix\nsrc/main.grz:146  E0002  added `;`\n1 fix applied, 0 errors left"
+    },
+    {
+      "front": "packages",
+      "check": "the language server: the program as it is has no diagnostic, a mistake gets its code at its line, and fixing it clears it",
+      "result": "pass",
+      "evidence": "initialize: answered\nopen: []\nchange: [('E0101', 130)]\nchange back: []\ndefinition: {'uri': 'file:///tmp/grz-round-1ge0inst/inventory/stock/src/lib.grz', 'range': {'start': {'line': 65, 'character': 11}, 'end': {'line': 65, 'character': 15}}}"
+    },
+    {
+      "front": "packages",
+      "check": "the language server: the definition of a function of the dependency is in `stock`",
+      "result": "pass",
+      "evidence": "initialize: answered\nopen: []\nchange: [('E0101', 130)]\nchange back: []\ndefinition: {'uri': 'file:///tmp/grz-round-1ge0inst/inventory/stock/src/lib.grz', 'range': {'start': {'line': 65, 'character': 11}, 'end': {'line': 65, 'character': 15}}}"
+    },
+    {
+      "front": "packages",
+      "check": "`grizzly test --fuzz` on the bytes test of `stock` for 30 s finds nothing",
+      "result": "pass",
+      "evidence": "$ /tmp/p4y/target/debug/grizzly test --fuzz worth_is_the_sum_of_what_was_put --seconds 30\nfuzzing shelf.worth_is_the_sum_of_what_was_put for 30 s\n  10 s: 880139 inputs, 7 in the corpus\n  20 s: 1906672 inputs, 7 in the corpus\n  30 s: 3065532 inputs, 7 in the corpus\nno input made it fail: 3065532 inputs in 30 s, 7 in the corpus"
+    },
+    {
+      "front": "boards",
+      "check": "the driver of Chapter 29, the heartbeat of Chapter 31 and the echoes by interrupt answer in the emulators, and the programs of the Uno are near the size of C",
+      "result": "fail",
+      "evidence": "thread 'a_sleep_never_ends_early' (12481) panicked at tests/boards.rs:328:5:\nassertion `left == right` failed: error: `/usr/bin/qemu-system-xtensa` stopped: exit status: 1\nqemu-system-xtensa: unsupported machine type\nUse -machine help to list supported machines\n\n  left: Some(1)\n right: Some(0)\n\n---- a_network_reads_digits_as_the_one_in_c stdout ----\n\nthread 'a_network_reads_digits_as_the_one_in_c' (12479) panicked at tests/boards.rs:182:5:\n[\"--release\", \"tests/boards/digits\"] sent \"\"\n\n---- the_driver_of_chapter_29_answers stdout ----\n\nthread 'the_driver_of_chapter_29_answers' (12577) panicked at tests/boards.rs:182:5:\n[\"tests/etapa-8/build/b01_uart_driver\"] sent \"\"\n\n---- the_echo_by_interrupt_of_chapter_30_answers stdout ----\n\nthread 'the_echo_by_interrupt_of_chapter_30_answers' (12638) panicked at tests/boards.rs:182:5:\n[\"tests/etapa-8/build/b03_echo_by_interrupt\"] sent \"\"\n\n---- the_heartbeat_of_chapter_31_beats_on_both stdout ----\n\nthread 'the_heartbeat_of_chapter_31_beats_on_both' (12647) panicked at tests/boards.rs:182:5:\n[\"--target\", \"esp32s3\", \"tests/etapa-8/build/b02_heartbeat\"] sent \"\"\n\n\nfailures:\n    a_network_reads_digits_as_the_one_in_c\n    a_sleep_never_ends_early\n    nothing_is_lost_before_a_trap\n    the_driver_of_chapter_29_answers\n    the_echo_by_interrupt_of_chapter_30_answers\n    the_heartbeat_of_chapter_31_beats_on_both\n\ntest result: FAILED. 12 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.00s\n\nerror: test failed, to rerun pass `--test boards`"
+    },
+    {
+      "front": "boards",
+      "check": "the programs for a chip give their output in the emulators",
+      "result": "fail",
+      "evidence": "---- etapa-8/trap/t12_nobody_to_wake_who_waits.grz\n[esp32s3, run ] expected trap `deadlock @ 31` (exit 101), got exit 1\nstderr: error: `/usr/bin/qemu-system-xtensa` stopped: exit status: 1\nqemu-system-xtensa: unsupported machine type\nUse -machine help to list supported machines\n\n\n---- etapa-8/trap/t13_a_copy_of_a_constant.grz\n[esp32s3, run ] expected trap `contract @ 17` (exit 101), got exit 1\nstderr: error: `/usr/bin/qemu-system-xtensa` stopped: exit status: 1\nqemu-system-xtensa: unsupported machine type\nUse -machine help to list supported machines\n\n\n---- etapa-8/trap/t14_a_copy_that_does_not_fit.grz\n[esp32s3, run ] expected trap `contract @ 10` (exit 101), got exit 1\nstderr: error: `/usr/bin/qemu-system-xtensa` stopped: exit status: 1\nqemu-system-xtensa: unsupported machine type\nUse -machine help to list supported machines\n\n\n---- etapa-8/trap/t19_on_trap_of_the_esp32s3.grz\n[esp32s3, run ] expected trap `div @ 20` (exit 101), got exit 1\nstderr: error: `/usr/bin/qemu-system-xtensa` stopped: exit status: 1\nqemu-system-xtensa: unsupported machine type\nUse -machine help to list supported machines\n\n\n---- etapa-8/trap/t22_on_trap_that_never_ends.grz\n[esp32s3, run ] expected trap `bounds @ 15` (exit 101), got exit 1\nstderr: error: `/usr/bin/qemu-system-xtensa` stopped: exit status: 1\nqemu-system-xtensa: unsupported machine type\nUse -machine help to list supported machines\n\n\nsuite: 280 cases, 249 passed, 31 failed (detectors off)\nerror: test failed, to rerun pass `--test suite`\n\nCaused by:\n  process didn't exit successfully: `/tmp/p4y/target/debug/build/grizzly/10348cae25a208a1/out/suite-10348cae25a208a1 etapa-8` (exit status: 1)"
+    },
+    {
+      "front": "boards",
+      "check": "the programs of the computer give the same output on the ESP32-S3",
+      "result": "fail",
+      "evidence": "[run ] expected trap `overflow @ 9` (exit 101), got exit 1\nstderr: error: `/usr/bin/qemu-system-xtensa` stopped: exit status: 1\nqemu-system-xtensa: unsupported machine type\nUse -machine help to list supported machines\n\n\n---- etapa-8/trap/t39_a_slice_of_another_length.grz\n[run ] expected trap `contract @ 7` (exit 101), got exit 1\nstderr: error: `/usr/bin/qemu-system-xtensa` stopped: exit status: 1\nqemu-system-xtensa: unsupported machine type\nUse -machine help to list supported machines\n\n\n---- etapa-8/trap/t33_a_length_that_c_cannot_hold\n[run ] expected trap `convert @ 7` (exit 101), got exit 1\nstderr: error: `/usr/bin/qemu-system-xtensa` stopped: exit status: 1\nqemu-system-xtensa: unsupported machine type\nUse -machine help to list supported machines\n\n\n---- etapa-8/trap/t41_a_position_outside_a_packed.grz\n[run ] expected trap `contract @ 13` (exit 101), got exit 1\nstderr: error: `/usr/bin/qemu-system-xtensa` stopped: exit status: 1\nqemu-system-xtensa: unsupported machine type\nUse -machine help to list supported machines\n\n\n---- etapa-8/trap/t40_a_packed_value_outside_the_range.grz\n[run ] expected trap `convert @ 11` (exit 101), got exit 1\nstderr: error: `/usr/bin/qemu-system-xtensa` stopped: exit status: 1\nqemu-system-xtensa: unsupported machine type\nUse -machine help to list supported machines\n\n\nsuite: 807 cases, 269 passed, 538 failed\n213 of them are not for the target `esp32s3`\nerror: test failed, to rerun pass `--test suite`\n\nCaused by:\n  process didn't exit successfully: `/tmp/p4y/target/debug/build/grizzly/10348cae25a208a1/out/suite-10348cae25a208a1` (exit status: 1)"
+    },
+    {
+      "front": "boards",
+      "check": "the programs of the computer compile for the Uno",
+      "result": "pass",
+      "evidence": "ok    etapa-8/trap/t12_nobody_to_wake_who_waits.grz\nok    etapa-8/trap/t13_a_copy_of_a_constant.grz\nok    etapa-8/trap/t14_a_copy_that_does_not_fit.grz\nok    etapa-8/trap/t05_below_the_least_number.grz\nok    etapa-8/trap/t16_a_trap_inside_on_trap.grz\nok    etapa-8/trap/t15_on_trap_tells_the_trap.grz\nok    etapa-8/trap/t07_a_change_through_a_field.grz\nok    etapa-8/trap/t19_on_trap_of_the_esp32s3.grz\nok    etapa-8/trap/t20_on_trap_of_the_uno.grz\nok    etapa-8/trap/t21_a_trap_inside_on_trap_of_the_uno.grz\nok    etapa-8/trap/t22_on_trap_that_never_ends.grz\nok    etapa-8/trap/t23_main_calls_itself_with_no_end.grz\nok    etapa-8/trap/t24_a_list_larger_than_the_stack.grz\nok    etapa-8/trap/t18_on_trap_after_a_deadlock.grz\nok    etapa-8/trap/t17_on_trap_with_tasks.grz\nok    etapa-8/trap/t26_a_pointer_writes_a_position.grz\nok    etapa-8/trap/t25_a_pointer_changes_a_position.grz\nok    etapa-8/trap/t27_a_private_field_read_by_a_pointer.grz\nok    etapa-8/trap/t28_a_pointer_to_zero.grz\nok    etapa-8/trap/t29_two_lengths_for_one_number\nok    etapa-8/trap/t30_a_null_that_was_promised\nok    etapa-8/trap/t31_a_text_of_c_that_is_not_utf8\nok    etapa-8/trap/t34_a_null_for_a_function_that_c_calls\nok    etapa-8/trap/t35_a_function_called_from_another_thread\nok    etapa-8/trap/t36_a_trap_below_c_ends_the_program\nok    etapa-8/trap/t32_a_text_with_a_zero_for_c\nok    etapa-8/trap/t37_a_lane_that_does_not_fit.grz\nok    etapa-8/trap/t33_a_length_that_c_cannot_hold\nok    etapa-8/trap/t38_a_sum_of_lanes_that_does_not_fit.grz\nok    etapa-8/trap/t39_a_slice_of_another_length.grz\nok    etapa-8/build/b01_uart_driver\nok    etapa-8/build/b02_heartbeat\nok    etapa-8/build/b03_echo_by_interrupt\nok    integration/pass/inventory/app\nok    etapa-8/pass/p74_every_lane_is_what_a_number_is.grz\nok    etapa-8/trap/t40_a_packed_value_outside_the_range.grz\nok    etapa-8/trap/t41_a_position_outside_a_packed.grz\n\nsuite: 807 cases, 807 passed, 0 failed\n229 of them are not for the target `atmega328p`"
+    },
+    {
+      "front": "boards",
+      "check": "ten minutes of tasks that calculate, talk and are interrupted end right on both chips",
+      "result": "fail",
+      "evidence": "$ /usr/local/bin/python3 tests/boards/long.py --grizzly /tmp/p4y/target/debug/grizzly\natmega328p: reached its end\n........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................\nesp32s3: exit 1\nerror: `/usr/bin/qemu-system-xtensa` stopped: exit status: 1\nqemu-system-xtensa: unsupported machine type\nUse -machine help to list supported machines"
+    },
+    {
+      "front": "c",
+      "check": "the C of a program that calls every function of ggml, OpenCL and HIP agrees with their headers",
+      "result": "pass",
+      "evidence": "$ /usr/local/bin/python3 tests/c/others.py --only headers\n$ cargo test --test headers -- --nocapture\n   Compiling grizzly v0.7.0 (/tmp/p4y)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.21s\n     Running tests/headers.rs (target/debug/build/grizzly/cb34e3317c10bb27/out/headers-cb34e3317c10bb27)\n\nrunning 1 test\nggml.h: 459 functions, 0 linked\nggml-cpu.h: 663 functions, 0 linked\nggml-backend.h: 598 functions, 0 linked\ngguf.h: 520 functions, 0 linked\ntest every_function_of_a_header ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.72s\n\n$ cargo test --test headers -- --nocapture\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running tests/headers.rs (target/debug/build/grizzly/cb34e3317c10bb27/out/headers-cb34e3317c10bb27)\n\nrunning 1 test\nCL/cl.h: 227 functions, 0 linked\nCL/cl_ext.h: 310 functions, 0 linked\ntest every_function_of_a_header ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.66s\n\n$ cargo test --test headers -- --nocapture\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s\n     Running tests/headers.rs (target/debug/build/grizzly/cb34e3317c10bb27/out/headers-cb34e3317c10bb27)\n\nrunning 1 test\nhip/hip_runtime_api.h: 653 functions, 0 linked\ntest every_function_of_a_header ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.87s"
+    },
+    {
+      "front": "c",
+      "check": "a layer calculated by ggml has the same bits from Grizzly and from C",
+      "result": "pass",
+      "evidence": "$ /usr/local/bin/python3 tests/c/others.py --only ggml\n$ cmake -S /tmp/p4y/target/others/ggml -B /tmp/p4y/target/others/ggml-build -DGGML_BUILD_TESTS=OFF -DGGML_BUILD_EXAMPLES=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DGGML_BLAS=OFF -DGGML_METAL=OFF -DGGML_ACCELERATE=OFF -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DCMAKE_LIBRARY_OUTPUT_DIRECTORY=/tmp/p4y/target/others/ggml-libraries -DCMAKE_ARCHIVE_OUTPUT_DIRECTORY=/tmp/p4y/target/others/ggml-libraries -DCMAKE_RUNTIME_OUTPUT_DIRECTORY=/tmp/p4y/target/others/ggml-libraries\n$ clang -std=c11 -O2 /tmp/p4y/target/others/layer/same.c -I/tmp/p4y/target/others/layer/include -L/tmp/p4y/target/others/ggml-libraries -lggml-cpu -lggml-base -o /tmp/p4y/target/others/layer/same\n$ /tmp/p4y/target/others/layer/same\n$ cargo run --quiet --bin grizzly -- run /tmp/p4y/target/others/layer\n$ cargo run --quiet --bin grizzly -- run --release /tmp/p4y/target/others/layer\nggml: 16 numbers, the same bits from C and from Grizzly"
+    },
+    {
+      "front": "fuzzing",
+      "check": "the compiler fuzzer for 600 s: no crash, no C warning, no sanitizer report, the same output in both builds",
+      "result": "fail",
+      "evidence": "658 programs generated and 259 mutated from the book's in 601 s (budget 600 s, seed 1798849595); 420 accepted by the compiler"
+    },
+    {
+      "front": "fuzzing",
+      "check": "finding of the `sanitizer` oracle: runtime error: division by zero",
+      "result": "fail",
+      "evidence": "    }\n}\nstruct Down : Iterator<u32> {\n    u32 left;\n    u32? next(ref Self it) {\n        if (it.left == 0) {\n        }\n        return it.left;\n    }\n}\nvoid main() {\n    Item[4] arr1 = { { .a = 1, .b = 3 }, { .a = 0, .b = 4294967295 }, { .a = 3, .b = 4294967295 }, { .a = 1, .b = 1 } };\n    List<u32, 4> l2 = {};\n    for (v4 in l2) {\n    }\n    ref Item r5 = &arr1[2];\n    u32 x6 = 100;\n    ref Item r7 = &arr1[3];\n    r7.b = (((x6 * x6) % sat(x6 - 4024762904)) ^ x6);\n    if (x6 > x6) {\n        Closure<u32 fn(u32), 8> c8 = [x6] x => wrap(x + x6);\n        auto it9 = arr1.iter().map<u32>(it => it.a);\n        for (v10 in it9.filter(x => (x % 41) != 0).limit(2)) {\n        }\n        u32 fn(u32) f11 = x => wrap((x ^ 65535) + x6);\n    }\n    if (x6 > x6) {\n        Closure<u32 fn(u32), 8> c12 = [x6] x => wrap(sat(wrap(x + 584308996) * 5) + x6);\n        try l2.push(((x6 - x6) | (arr1[2].b / (arr1[2].b * x6)))) else {\n        }\n        ref? Item o13 = find(&arr1, x6);\n        switch (o13) {\n            case some t14: t14.a = x6;\n            case none: io.println(\"none\");\n        }\n    }\n}\n--- what went wrong\n/tmp/grizzly-fuzz-ln6jkq8t/case.grz:77:44: runtime error: division by zero\nSUMMARY: UndefinedBehaviorSanitizer: undefined-behavior /tmp/grizzly-fuzz-ln6jkq8t/case.grz:77:44 "
+    },
+    {
+      "front": "fuzzing",
+      "check": "programs that mix owners and references for 600 s: no crash, no C warning, no sanitizer report, the same output in both builds and in the order written",
+      "result": "pass",
+      "evidence": "952 programs, 166223 lines, in 603 s (budget 600 s, seed 1798849595)"
+    },
+    {
+      "front": "fuzzing",
+      "check": "10000 functions give the same in the compiler and in the program, or end in the same trap",
+      "result": "fail",
+      "evidence": "10095 functions, 2020 traps, 5 refused, 62.0 seconds (seed 1798849595)\n\nseed 1798849595000005, run66: div at line 2313 in the compiler, and  in the program \nu64 run66() {\n    u64 h = 14695981039346656037;\n    u64 v1 = 63;\n    h = mix(h, v1);\n    List<u32, 6> v2 = {};\n    _ = v2.push(4294967295);\n    _ = v2.push(127);\n    _ = v2.push(1);\n    _ = v2.push(0);\n    if (v2.pop() is some v3) { h = mix(h, u64(v3)); }\n    for (v4 in v2) { h = mix(h, u64(v4)); }\n    u32 v5 = positive(5) else 3;\n    switch (half(3)) {\n        case ok v6: h = mix(h, u64(v6));\n        case err NumberError.Odd: h = mix(h, 3);\n        case err NumberError.Large(v6): h = mix(h, u64(v6));\n    }\n    i16 v7 = 31;\n    h = mix(h, u64.wrap(v7));\n    v1 = ((v1 << 9) / (u64(v5) / sat(v1 - 100)));\n    h = mix(h, v1);\n    f64 v8 = 123456.789;\n    f64 v9 = v8 / 98765432.5;\n    v9 *= 0.0;\n    Text<96> v10 = {};\n    _ = v10.format(\"{v8} {v9}\");\n    h = mix_text(h, v10);\n    if (v8 > v9) { h = mix(h, 9); }\n    h = mix(h, u64.wrap(i64.sat(v9)));\n    i8 v11 = 100;\n    h = mix(h, u64.wrap(v11));\n    return h;\n}"
+    },
+    {
+      "front": "fuzzing",
+      "check": "the functions of the suite with no parameters give the same in the compiler and in the program, or end in the same trap",
+      "result": "pass",
+      "evidence": "23 functions (seed 1798849595)"
+    },
+    {
+      "front": "fuzzing",
+      "check": "10000 programs of moves, `take` and early exits end each value once, in the order of the model",
+      "result": "pass",
+      "evidence": "$ /usr/local/bin/python3 /tmp/p4y/tests/fuzz/drops.py --programs 10000 --seed 1798849595\n10000 programs of seed 1798849595, 8 inputs each: 0 wrong"
+    },
+    {
+      "front": "service",
+      "check": "`grizzly fmt --check` leaves the service as it is",
+      "result": "pass",
+      "evidence": "$ /tmp/p4y/target/debug/grizzly fmt --check /tmp/p4y/tests/integration/service/service.grz"
+    },
+    {
+      "front": "service",
+      "check": "the release build under load: 7872171 requests, 157109 of them traps, in 120 s (seed 1798851279); memory at most 3576 KB, 3576 KB at the end; at most 7 threads",
+      "result": "pass",
+      "evidence": "7872171 requests, 157109 of them traps, in 120 s (seed 1798851279); memory at most 3576 KB, 3576 KB at the end; at most 7 threads"
+    },
+    {
+      "front": "service",
+      "check": "the development build under load: 1091574 requests, 21865 of them traps, in 60 s (seed 1798851280); memory at most 3688 KB, 3688 KB at the end; at most 7 threads",
+      "result": "pass",
+      "evidence": "1091574 requests, 21865 of them traps, in 60 s (seed 1798851280); memory at most 3688 KB, 3688 KB at the end; at most 7 threads"
+    },
+    {
+      "front": "service",
+      "check": "the address sanitizer build under load: 396743 requests, 7886 of them traps, in 60 s (seed 1798851281); memory at most 400380 KB, 397016 KB at the end; at most 7 threads",
+      "result": "pass",
+      "evidence": "396743 requests, 7886 of them traps, in 60 s (seed 1798851281); memory at most 400380 KB, 397016 KB at the end; at most 7 threads"
+    },
+    {
+      "front": "service",
+      "check": "the thread sanitizer build under load: not run",
+      "result": "fail",
+      "evidence": "it does not build:\nerror: the C compiler failed; this is a defect of the Grizzly compiler\nld.lld: error: cannot open /tmp/clang23/c/lib/clang/23/lib/x86_64-unknown-linux-gnu/libclang_rt.tsan.a: No such file or directory\nclang: error: linker command failed with exit code 1 (use -v to see invocation)"
+    },
+    {
+      "front": "installation",
+      "check": "assets (linux)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ cd candidate-assets && ls -l && for f in install.sh SHA256SUMS grizzly-v0.7.0-rc.0-x86_64-linux.tar.gz grizzly-v0.7.0-rc.0-aarch64-macos.tar.gz grizzly-v0.7.0-rc.0-x86_64-windows.zip grizzly-v0.7.0-rc.0-x86_64-windows-setup.exe grizzly-v0.7.0-rc.0.vsix; do test -f \"$f\" || { echo \"missing: $f\"; exit 1; }; done && sha256sum -c SHA256SUMS\ntotal 383816\n-rw-r--r-- 1 runner runner      1687 Jan  2 01:19 SHA256SUMS\n-rw-r--r-- 1 runner runner     33902 Jan  2 01:19 grizzly-skill-v0.7.0-rc.0.zip\n-rw-r--r-- 1 runner runner  67703468 Jan  2 01:19 grizzly-toolchain-23.1.5-aarch64-macos.tar.xz\n-rw-r--r-- 1 runner runner 105510608 Jan  2 01:19 grizzly-toolchain-23.1.5-x86_64-linux.tar.xz\n-rw-r--r-- 1 runner runner     26164 Jan  2 01:19 grizzly-toolchain-atmega328p-1-aarch64-macos.tar.xz\n-rw-r--r-- 1 runner runner     26176 Jan  2 01:19 grizzly-toolchain-atmega328p-1-x86_64-linux.tar.xz\n-rw-r--r-- 1 runner runner  38374445 Jan  2 01:19 grizzly-toolchain-atmega328p-1-x86_64-windows.zip\n-rw-r--r-- 1 runner runner  34617992 Jan  2 01:19 grizzly-toolchain-esp32s3-1-aarch64-macos.tar.xz\n-rw-r--r-- 1 runner runner  56056540 Jan  2 01:19 grizzly-toolchain-esp32s3-1-x86_64-linux.tar.xz\n-rw-r--r-- 1 runner runner  62966540 Jan  2 01:19 grizzly-toolchain-esp32s3-1-x86_64-windows.zip\n-rw-r--r-- 1 runner runner   6374952 Jan  2 01:19 grizzly-v0.7.0-rc.0-aarch64-macos.tar.gz\n-rw-r--r-- 1 runner runner   7045264 Jan  2 01:19 grizzly-v0.7.0-rc.0-x86_64-linux.tar.gz\n-rw-r--r-- 1 runner runner   6759865 Jan  2 01:19 grizzly-v0.7.0-rc.0-x86_64-windows-setup.exe\n-rw-r--r-- 1 runner runner   6566129 Jan  2 01:19 grizzly-v0.7.0-rc.0-x86_64-windows.zip\n-rw-r--r-- 1 runner runner    893271 Jan  2 01:19 grizzly-v0.7.0-rc.0.vsix\n-rw-r--r-- 1 runner runner     25142 Jan  2 01:19 install.sh\n-rw-r--r-- 1 runner runner       420 Jan  2 01:19 rules.jsonl\ngrizzly-skill-v0.7.0-rc.0.zip: OK\ngrizzly-toolchain-23.1.5-aarch64-macos.tar.xz: OK\ngrizzly-toolchain-23.1.5-x86_64-linux.tar.xz: OK\ngrizzly-toolchain-atmega328p-1-aarch64-macos.tar.xz: OK\ngrizzly-toolchain-atmega328p-1-x86_64-linux.tar.xz: OK\ngrizzly-toolchain-atmega328p-1-x86_64-windows.zip: OK\ngrizzly-toolchain-esp32s3-1-aarch64-macos.tar.xz: OK\ngrizzly-toolchain-esp32s3-1-x86_64-linux.tar.xz: OK\ngrizzly-toolchain-esp32s3-1-x86_64-windows.zip: OK\ngrizzly-v0.7.0-rc.0-aarch64-macos.tar.gz: OK\ngrizzly-v0.7.0-rc.0-x86_64-linux.tar.gz: OK\ngrizzly-v0.7.0-rc.0-x86_64-windows-setup.exe: OK\ngrizzly-v0.7.0-rc.0-x86_64-windows.zip: OK\ngrizzly-v0.7.0-rc.0.vsix: OK\ninstall.sh: OK\nrules.jsonl: OK"
+    },
+    {
+      "front": "installation",
+      "check": "MT-INST-001 (windows)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ pwsh -NoProfile -File installer\\test\\setup-exe.ps1 -Setup D:\\a\\grizzly\\grizzly\\candidate-assets\\grizzly-v0.7.0-rc.0-x86_64-windows-setup.exe -Version 0.7.0 -DisplayVersion 0.7.0-rc.0\n\n== install for the current user\n\n== install again: upgrade in place, no duplicate PATH entry\n\n== uninstall\n\n== install without the PATH and Clang tasks\n\n== install on a machine without a C compiler: Clang is downloaded\n\n== install again: the same Clang is not downloaded again\n\n== the Clang PATH task adds the toolchain at the end of the PATH\n\n== uninstall removes the toolchain and its PATH entry\n\n== grizzly toolchain downloads the Clang that was left out\nerror: no C compiler found: looked for `CC`, `C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\toolchain\\bin\\clang.exe`, and `clang`, `gcc` and `cc` on the PATH; run: grizzly toolchain\ndownloading `D:\\a\\_temp\\installer-logs\\wrong/20261202/llvm-mingw-20261202-ucrt-x86_64.zip` (182 MB)\nerror: `llvm-mingw-20261202-ucrt-x86_64.zip` does not match its SHA-256 (expected 89853ceeae5863c9e69b13576d0da910b586aff5b250a3a4c2951cd71b497158, got 852ceb0e2a77f3e691502d0d4611ca9930e5d8e73a524a2df06bc9964e1ba3d0); nothing was installed\ndownloading `https://github.com/mstorsjo/llvm-mingw/releases/download/20261202/llvm-mingw-20261202-ucrt-x86_64.zip` (182 MB)\n\n#=#=#                                                                          \n##O#-#                                                                         \n#######                                                                   10.7%\n###########################                                               37.8%\n###############################################                           65.6%\n###################################################################       93.6%\n######################################################################## 100.0%\nunpacking\ninstalled Clang in `C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\toolchain`\n\n== install for all users\n\n== uninstall for all users\n\nall setup.exe tests passed"
+    },
+    {
+      "front": "installation",
+      "check": "MT-INST-002 (windows)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ pwsh -NoProfile -File installer\\test\\setup-exe.ps1 -Setup D:\\a\\grizzly\\grizzly\\candidate-assets\\grizzly-v0.7.0-rc.0-x86_64-windows-setup.exe -Version 0.7.0 -DisplayVersion 0.7.0-rc.0\n\n== install for the current user\n\n== install again: upgrade in place, no duplicate PATH entry\n\n== uninstall\n\n== install without the PATH and Clang tasks\n\n== install on a machine without a C compiler: Clang is downloaded\n\n== install again: the same Clang is not downloaded again\n\n== the Clang PATH task adds the toolchain at the end of the PATH\n\n== uninstall removes the toolchain and its PATH entry\n\n== grizzly toolchain downloads the Clang that was left out\nerror: no C compiler found: looked for `CC`, `C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\toolchain\\bin\\clang.exe`, and `clang`, `gcc` and `cc` on the PATH; run: grizzly toolchain\ndownloading `D:\\a\\_temp\\installer-logs\\wrong/20261202/llvm-mingw-20261202-ucrt-x86_64.zip` (182 MB)\nerror: `llvm-mingw-20261202-ucrt-x86_64.zip` does not match its SHA-256 (expected 89853ceeae5863c9e69b13576d0da910b586aff5b250a3a4c2951cd71b497158, got 852ceb0e2a77f3e691502d0d4611ca9930e5d8e73a524a2df06bc9964e1ba3d0); nothing was installed\ndownloading `https://github.com/mstorsjo/llvm-mingw/releases/download/20261202/llvm-mingw-20261202-ucrt-x86_64.zip` (182 MB)\n\n#=#=#                                                                          \n##O#-#                                                                         \n#######                                                                   10.7%\n###########################                                               37.8%\n###############################################                           65.6%\n###################################################################       93.6%\n######################################################################## 100.0%\nunpacking\ninstalled Clang in `C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\toolchain`\n\n== install for all users\n\n== uninstall for all users\n\nall setup.exe tests passed"
+    },
+    {
+      "front": "installation",
+      "check": "MT-INST-004 (windows)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ pwsh -NoProfile -File installer\\test\\setup-exe.ps1 -Setup D:\\a\\grizzly\\grizzly\\candidate-assets\\grizzly-v0.7.0-rc.0-x86_64-windows-setup.exe -Version 0.7.0 -DisplayVersion 0.7.0-rc.0\n\n== install for the current user\n\n== install again: upgrade in place, no duplicate PATH entry\n\n== uninstall\n\n== install without the PATH and Clang tasks\n\n== install on a machine without a C compiler: Clang is downloaded\n\n== install again: the same Clang is not downloaded again\n\n== the Clang PATH task adds the toolchain at the end of the PATH\n\n== uninstall removes the toolchain and its PATH entry\n\n== grizzly toolchain downloads the Clang that was left out\nerror: no C compiler found: looked for `CC`, `C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\toolchain\\bin\\clang.exe`, and `clang`, `gcc` and `cc` on the PATH; run: grizzly toolchain\ndownloading `D:\\a\\_temp\\installer-logs\\wrong/20261202/llvm-mingw-20261202-ucrt-x86_64.zip` (182 MB)\nerror: `llvm-mingw-20261202-ucrt-x86_64.zip` does not match its SHA-256 (expected 89853ceeae5863c9e69b13576d0da910b586aff5b250a3a4c2951cd71b497158, got 852ceb0e2a77f3e691502d0d4611ca9930e5d8e73a524a2df06bc9964e1ba3d0); nothing was installed\ndownloading `https://github.com/mstorsjo/llvm-mingw/releases/download/20261202/llvm-mingw-20261202-ucrt-x86_64.zip` (182 MB)\n\n#=#=#                                                                          \n##O#-#                                                                         \n#######                                                                   10.7%\n###########################                                               37.8%\n###############################################                           65.6%\n###################################################################       93.6%\n######################################################################## 100.0%\nunpacking\ninstalled Clang in `C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\toolchain`\n\n== install for all users\n\n== uninstall for all users\n\nall setup.exe tests passed"
+    },
+    {
+      "front": "installation",
+      "check": "MT-INST-005 (windows)",
+      "result": "pass",
+      "evidence": "  pressed: Avançar\npage 04: Pane: Selecionar Tarefas Adicionais / Pane: Quais tarefas adicionais devem ser executadas? / Pane: Selecione as tarefas adicionais que você gostaria que o instalador executasse enquanto instala o Grizzly, então clique em Avançar. / Pane: Voltar / Pane: Avançar / Pane: Cancelar\n  pressed: Avançar\npage 05: Pane: Pronto pra Instalar / Pane: O instalador está agora pronto pra começar a instalar o Grizzly no seu computador. / Pane: Clique em Instalar pra continuar com a instalação ou clique em Voltar se você quer revisar ou mudar quaisquer configurações. / Pane: Local de destino:\n      C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\n\nTarefas adicionais:\n      Adicionar o Grizzly ao PATH (recomendado)\n / Pane: Voltar / Pane: Instalar / Pane: Cancelar\n  pressed: Instalar\npage 06: Pane: Baixar e instalar o compilador C Clang agora (recomendado) / Pane: Completando o Assistente do Instalador do Grizzly\n / Pane: O instalador terminou de instalar o Grizzly no seu computador.\n\nClique em Concluir pra sair do Instalador.\n\n\nAbra um novo terminal e rode: grizzly --version\n\nO Grizzly precisa de um compilador C para gerar os programas, e nenhum foi encontrado. Deixe a caixa abaixo marcada e clique em Concluir para baixar e instalar o Clang (182 MB). Ou instale um compilador você mesmo pelo terminal:\n    winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT / Pane: Concluir\n  pressed: Concluir\npage 07: Pane: Preparando pra Instalar / Pane: Baixando o compilador C Clang... / Pane: Descompactando o compilador C Clang... / Pane: Parar download\npage 08: Window: Instalador / Pane: OK / Pane: O compilador C Clang foi instalado com o Grizzly, que o usa automaticamente. / Pane: Baixar e instalar o compilador C Clang agora (recomendado) / Pane: Completando o Assistente do Instalador do Grizzly\n / Pane: O instalador terminou de instalar o Grizzly no seu computador.\n\nClique em Concluir pra sair do Instalador.\n\n\nAbra um novo terminal e rode: grizzly --version\n\nO Grizzly precisa de um compilador C para gerar os programas, e nenhum foi encontrado. Deixe a caixa abaixo marcada e clique em Concluir para baixar e instalar o Clang (182 MB). Ou instale um compilador você mesmo pelo terminal:\n    winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT\n\nAbra um novo terminal e rode: grizzly --version\n\nO Grizzly precisa de um compilador C para gerar os programas, e nenhum foi encontrado. Deixe a caixa abaixo marcada e clique em Concluir para baixar e instalar o Clang (182 MB). Ou instale um compilador você mesmo pelo terminal:\n    winget install -e --id MartinStorsjo.LLVM-MinGW.UCRT / Pane: Concluir\n  pressed: OK\nthe program printed: Olá, mundo!\nok: 8 pages"
+    },
+    {
+      "front": "installation",
+      "check": "wizard-screenshots (windows)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ powershell -NoProfile -ExecutionPolicy Bypass -File tests\\candidate\\wizard.ps1 -Setup D:\\a\\grizzly\\grizzly\\candidate-assets\\grizzly-v0.7.0-rc.0-x86_64-windows-setup.exe -Version 0.7.0 -Round compiler -Out wizard\n== compiler: D:\\a\\grizzly\\grizzly\\candidate-assets\\grizzly-v0.7.0-rc.0-x86_64-windows-setup.exe /LANG=brazilianportuguese /LOG=wizard\\compiler-setup.log\npage 01: Image: MainInstructionIcon / Text: Selecione o modo de instalação / Text: O Grizzly pode ser instalado só pra você ou pra todos os usuários (requer privilégios administrativos). / Pane: Instalar só pra mim (recomendado) / Pane: Instalar pra todos os usuários / Pane: Cancel\n  pressed: privileges\npage 02: Pane: Acordo de Licença / Pane: Por favor leia as seguintes informações importantes antes de continuar. / Pane: Por favor leia o seguinte Acordo de Licença. Você deve aceitar os termos deste acordo antes de continuar com a instalação. / Document: Por favor leia o seguinte Acordo de Licença. Você deve aceitar os termos deste acordo antes de continuar com a instalação. / Hyperlink: http://www.apache.org/licenses/LICENSE-2.0 / Pane: Eu aceito o acordo / Pane: Eu não aceito o acordo / Pane: Avançar / Pane: Cancelar\n  pressed: Avançar\npage 03: Pane: Selecione o Local de Destino / Pane: Aonde o Grizzly deve ser instalado? / Pane: O instalador instalará o Grizzly na seguinte pasta. / Pane: Pra continuar clique em Avançar. Se você gostaria de selecionar uma pasta diferente, clique em Procurar. / Pane: C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly / Pane: Procurar... / Pane: Pelo menos 22.4 MB de espaço livre em disco são requeridos. / Pane: Voltar / Pane: Avançar / Pane: Cancelar\n  pressed: Avançar\npage 04: Pane: Selecionar Tarefas Adicionais / Pane: Quais tarefas adicionais devem ser executadas? / Pane: Selecione as tarefas adicionais que você gostaria que o instalador executasse enquanto instala o Grizzly, então clique em Avançar. / Pane: Voltar / Pane: Avançar / Pane: Cancelar\n  pressed: Avançar\npage 05: Pane: Pronto pra Instalar / Pane: O instalador está agora pronto pra começar a instalar o Grizzly no seu computador. / Pane: Clique em Instalar pra continuar com a instalação ou clique em Voltar se você quer revisar ou mudar quaisquer configurações. / Pane: Local de destino:\n      C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\n\nTarefas adicionais:\n      Adicionar o Grizzly ao PATH (recomendado)\n      Compilador C Clang (LLVM-MinGW 20261202: baixa 182 MB, ocupa 720 MB)\n / Pane: Voltar / Pane: Instalar / Pane: Cancelar\n  pressed: Instalar\npage 06: Pane: Instalando / Pane: Por favor espere enquanto o instalador instala o Grizzly no seu computador. / Pane: Descompactando o compilador C Clang... / Pane: Cancelar\npage 07: Pane: Instalando / Pane: Por favor espere enquanto o instalador instala o Grizzly no seu computador. / Pane: Descompactando o compilador C Clang... / Pane: Cancelar\npage 08: Pane: Completando o Assistente do Instalador do Grizzly\n / Pane: O instalador terminou de instalar o Grizzly no seu computador.\n\nClique em Concluir pra sair do Instalador.\n\n\nAbra um novo terminal e rode: grizzly --version\n\nO compilador C Clang foi instalado com o Grizzly, que o usa automaticamente. / Pane: Concluir\n  pressed: Concluir\ngrizzly 0.7.0\nC compiler: C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\toolchain\\bin\\clang.exe: clang version 23.1.7 (https://github.com/llvm/llvm-project.git 6532c21545b74e8dbc62183785d397da73e2442e)\nthe program printed: Olá, mundo!\nok: 8 pages"
+    },
+    {
+      "front": "installation",
+      "check": "MT-INST-003 (macos)",
+      "result": "pass",
+      "evidence": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\ngrizzly: downloading Grizzly v0.7.0-rc.0 for aarch64-macos\ngrizzly: checksum verified\ngrizzly: downloading Clang 23.1.5 for aarch64-macos\ngrizzly: installed Clang 23.1.5 in /Users/runner/work/_temp/home/.grizzly/toolchain\ngrizzly: installed grizzly 0.7.0 in /Users/runner/work/_temp/home/.grizzly/bin\ngrizzly: added Grizzly to the PATH in /Users/runner/work/_temp/home/.profile\ngrizzly: added Grizzly to the PATH in /Users/runner/work/_temp/home/.bashrc\ngrizzly: open a new terminal, or run this in the current one:\ngrizzly:   . \"/Users/runner/work/_temp/home/.grizzly/env\"\ngrizzly: done. Try: grizzly --version\nscript: write master: Input/output error\n$ grizzly --version\ngrizzly 0.7.0\nC compiler: /Users/runner/work/_temp/home/.grizzly/toolchain/bin/clang: clang version 23.1.5 (https://github.com/llvm/llvm-project 392dfff97d29b59d77e5cac6d4b6ef2585fe7117)\n$ grz --version\n$ grizzly run hello.grz\nOlá, mundo!\n$ CC=clang-none grizzly run hello.grz\nwarning: CC is set; only the C compiler of the installation is supported\nerror: could not run the C compiler `clang-none`, the one of `CC`: No such file or directory (os error 2)\nok"
+    },
+    {
+      "front": "installation",
+      "check": "MT-INST-006 (macos)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ sh tests/candidate/install-unix.sh v0.7.0-rc.0 --with-c-compiler --assets /Users/runner/work/grizzly/grizzly/candidate-assets\ncurl: (7) Failed to connect to 127.0.0.1 port 8765 after 0 ms: Couldn't connect to server\n$ curl -fsSL http://127.0.0.1:8765/v0.7.0-rc.0/install.sh | sh -s -- --version v0.7.0-rc.0 --with-c-compiler\ngrizzly: downloading Grizzly v0.7.0-rc.0 for aarch64-macos\ngrizzly: checksum verified\ngrizzly: downloading Clang 23.1.5 for aarch64-macos\ngrizzly: installed Clang 23.1.5 in /Users/runner/work/_temp/home/.grizzly/toolchain\ngrizzly: installed grizzly 0.7.0 in /Users/runner/work/_temp/home/.grizzly/bin\ngrizzly: added Grizzly to the PATH in /Users/runner/work/_temp/home/.profile\ngrizzly: added Grizzly to the PATH in /Users/runner/work/_temp/home/.bashrc\ngrizzly: open a new terminal, or run this in the current one:\ngrizzly:   . \"/Users/runner/work/_temp/home/.grizzly/env\"\ngrizzly: warning: Apple's command line tools are not installed. Grizzly's Clang needs the C library and the SDK they hold.\ngrizzly: installing Command Line Tools for Xcode 26.6-26.6 (this can take several minutes)\nSoftware Update Tool\n\nFinding available software\n\nDownloading Command Line Tools for Xcode 26.6\nDownloaded Command Line Tools for Xcode 26.6\nInstalling Command Line Tools for Xcode 26.6\nDone with Command Line Tools for Xcode 26.6\nDone.\ngrizzly: done. Try: grizzly --version\n$ grizzly --version\ngrizzly 0.7.0\nC compiler: /Users/runner/work/_temp/home/.grizzly/toolchain/bin/clang: clang version 23.1.5 (https://github.com/llvm/llvm-project 392dfff97d29b59d77e5cac6d4b6ef2585fe7117)\n$ grz --version\n$ grizzly run hello.grz\nOlá, mundo!\n$ CC=clang-none grizzly run hello.grz\nwarning: CC is set; only the C compiler of the installation is supported\nerror: could not run the C compiler `clang-none`, the one of `CC`: No such file or directory (os error 2)\nok"
+    },
+    {
+      "front": "installation",
+      "check": "MT-INST-006 (macos)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ xcode-select -p && test -e \"$(xcrun --show-sdk-path)/usr/include/errno.h\"\n/Library/Developer/CommandLineTools"
+    },
+    {
+      "front": "installation",
+      "check": "MT-INST-007 Git Bash (windows)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ sh tests/candidate/install-unix.sh v0.7.0-rc.0 --no-toolchain --uninstall\n$ curl -fsSL http://127.0.0.1:8765/v0.7.0-rc.0/install.sh | sh -s -- --version v0.7.0-rc.0 \ngrizzly: downloading Grizzly v0.7.0-rc.0 for x86_64-windows\ngrizzly: checksum verified\ngrizzly: installed grizzly 0.7.0 in /d/a/_temp/gitbash-home/.grizzly/bin\ngrizzly: added Grizzly to the PATH in /d/a/_temp/gitbash-home/.profile\ngrizzly: added Grizzly to the PATH in /d/a/_temp/gitbash-home/.bashrc\ngrizzly: open a new terminal, or run this in the current one:\ngrizzly:   . \"/d/a/_temp/gitbash-home/.grizzly/env\"\ngrizzly: this PATH change reaches this kind of shell only; for cmd and PowerShell, use the setup.exe of the release\ngrizzly: C compiler: /c/Program Files/LLVM/bin/clang\ngrizzly: done. Try: grizzly --version\n$ grizzly --version\ngrizzly 0.7.0\nC compiler: C:\\Program Files\\LLVM\\bin\\clang.exe: clang version 20.1.8\n$ grz --version\n$ grizzly run hello.grz\nOlá, mundo!\n$ curl -fsSL http://127.0.0.1:8765/v0.7.0-rc.0/install.sh | sh -s -- --uninstall\ngrizzly: removed the Grizzly line from /d/a/_temp/gitbash-home/.profile\ngrizzly: removed the Grizzly line from /d/a/_temp/gitbash-home/.bashrc\ngrizzly: Grizzly was removed from /d/a/_temp/gitbash-home/.grizzly\nok"
+    },
+    {
+      "front": "installation",
+      "check": "MT-INST-007 MSYS2 (windows)",
+      "result": "pass",
+      "evidence": "installing mingw-w64-ucrt-x86_64-libffi...\ninstalling mingw-w64-ucrt-x86_64-libiconv...\ninstalling mingw-w64-ucrt-x86_64-zlib...\ninstalling mingw-w64-ucrt-x86_64-libxml2...\nOptional dependencies for mingw-w64-ucrt-x86_64-libxml2\n    mingw-w64-ucrt-x86_64-python: Python bindings\ninstalling mingw-w64-ucrt-x86_64-zstd...\ninstalling mingw-w64-ucrt-x86_64-llvm-libs...\ninstalling mingw-w64-ucrt-x86_64-clang-libs...\ninstalling mingw-w64-ucrt-x86_64-gettext-runtime...\ninstalling mingw-w64-ucrt-x86_64-binutils...\ninstalling mingw-w64-ucrt-x86_64-headers...\ninstalling mingw-w64-ucrt-x86_64-crt...\ninstalling mingw-w64-ucrt-x86_64-gmp...\ninstalling mingw-w64-ucrt-x86_64-isl...\ninstalling mingw-w64-ucrt-x86_64-mpfr...\ninstalling mingw-w64-ucrt-x86_64-mpc...\ninstalling mingw-w64-ucrt-x86_64-windows-default-manifest...\ninstalling mingw-w64-ucrt-x86_64-winpthreads...\ninstalling mingw-w64-ucrt-x86_64-gcc...\nOptional dependencies for mingw-w64-ucrt-x86_64-gcc\n    mingw-w64-ucrt-x86_64-libatomic\n    mingw-w64-ucrt-x86_64-libgomp: OpenMP\n    mingw-w64-ucrt-x86_64-libquadmath: Quad Math\ninstalling mingw-w64-ucrt-x86_64-clang...\nOptional dependencies for mingw-w64-ucrt-x86_64-clang\n    mingw-w64-ucrt-x86_64-llvm=23.1.7\ngrizzly: C compiler: /ucrt64/bin/clang\ngrizzly: done. Try: grizzly --version\n$ grizzly --version\ngrizzly 0.7.0\nC compiler: D:\\a\\_temp\\msys64\\ucrt64\\bin\\clang.exe: clang version 23.1.7 (https://github.com/msys2/MINGW-packages 253c93ee2d549c2a3d50317fad8abb09541a8985)\n$ grz --version\n$ grizzly run hello.grz\nOlá, mundo!\n$ curl -fsSL http://127.0.0.1:8765/v0.7.0-rc.0/install.sh | sh -s -- --uninstall\ngrizzly: removed the Grizzly line from /tmp/msys2-home/.profile\ngrizzly: removed the Grizzly line from /tmp/msys2-home/.bashrc\ngrizzly: Grizzly was removed from /tmp/msys2-home/.grizzly\nok"
+    },
+    {
+      "front": "installation",
+      "check": "MT-INST-008 (linux)",
+      "result": "pass",
+      "evidence": "Selecting previously unselected package manpages.\n(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 6990 files and directories currently installed.)\nPreparing to unpack .../0-manpages_6.9.1-1_all.deb ...\nUnpacking manpages (6.9.1-1) ...\nSelecting previously unselected package libc-dev-bin.\nPreparing to unpack .../1-libc-dev-bin_2.41-12+deb13u6_amd64.deb ...\nUnpacking libc-dev-bin (2.41-12+deb13u6) ...\nSelecting previously unselected package linux-libc-dev.\nPreparing to unpack .../2-linux-libc-dev_6.12.124-1_all.deb ...\nUnpacking linux-libc-dev (6.12.124-1) ...\nSelecting previously unselected package libcrypt-dev:amd64.\nPreparing to unpack .../3-libcrypt-dev_1%3a4.4.38-1_amd64.deb ...\nUnpacking libcrypt-dev:amd64 (1:4.4.38-1) ...\nSelecting previously unselected package rpcsvc-proto.\nPreparing to unpack .../4-rpcsvc-proto_1.4.3-1_amd64.deb ...\nUnpacking rpcsvc-proto (1.4.3-1) ...\nSelecting previously unselected package libc6-dev:amd64.\nPreparing to unpack .../5-libc6-dev_2.41-12+deb13u6_amd64.deb ...\nUnpacking libc6-dev:amd64 (2.41-12+deb13u6) ...\nSelecting previously unselected package manpages-dev.\nPreparing to unpack .../6-manpages-dev_6.9.1-1_all.deb ...\nUnpacking manpages-dev (6.9.1-1) ...\nSetting up manpages (6.9.1-1) ...\nSetting up linux-libc-dev (6.12.124-1) ...\nSetting up rpcsvc-proto (1.4.3-1) ...\nSetting up libcrypt-dev:amd64 (1:4.4.38-1) ...\nSetting up libc-dev-bin (2.41-12+deb13u6) ...\nSetting up manpages-dev (6.9.1-1) ...\nSetting up libc6-dev:amd64 (2.41-12+deb13u6) ...\ngrizzly: done. Try: grizzly --version\n$ grizzly --version\ngrizzly 0.7.0\nC compiler: /tmp/home/.grizzly/toolchain/bin/clang: clang version 23.1.5 (https://github.com/llvm/llvm-project 392dfff97d29b59d77e5cac6d4b6ef2585fe7117)\n$ grz --version\n$ grizzly run hello.grz\nOlá, mundo!\n$ CC=clang-none grizzly run hello.grz\nwarning: CC is set; only the C compiler of the installation is supported\nerror: could not run the C compiler `clang-none`, the one of `CC`: No such file or directory (os error 2)\nok"
+    },
+    {
+      "front": "installation",
+      "check": "MT-REL-001 (linux)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ sh tests/candidate/archive.sh v0.7.0-rc.0 x86_64-linux candidate-assets\n$ sha256sum -c SHA256SUMS --ignore-missing\ngrizzly-skill-v0.7.0-rc.0.zip: OK\ngrizzly-toolchain-23.1.5-aarch64-macos.tar.xz: OK\ngrizzly-toolchain-23.1.5-x86_64-linux.tar.xz: OK\ngrizzly-toolchain-atmega328p-1-aarch64-macos.tar.xz: OK\ngrizzly-toolchain-atmega328p-1-x86_64-linux.tar.xz: OK\ngrizzly-toolchain-atmega328p-1-x86_64-windows.zip: OK\ngrizzly-toolchain-esp32s3-1-aarch64-macos.tar.xz: OK\ngrizzly-toolchain-esp32s3-1-x86_64-linux.tar.xz: OK\ngrizzly-toolchain-esp32s3-1-x86_64-windows.zip: OK\ngrizzly-v0.7.0-rc.0-aarch64-macos.tar.gz: OK\ngrizzly-v0.7.0-rc.0-x86_64-linux.tar.gz: OK\ngrizzly-v0.7.0-rc.0-x86_64-windows-setup.exe: OK\ngrizzly-v0.7.0-rc.0-x86_64-windows.zip: OK\ngrizzly-v0.7.0-rc.0.vsix: OK\ninstall.sh: OK\nrules.jsonl: OK\n$ ls\nLICENSE\nLICENSE-RUNTIME\nNOTICE\nREADME.md\ngrizzly\ngrz\nshare\n$ ./grizzly --version\ngrizzly 0.7.0\n$ ./grz --version\ngrizzly 0.7.0\nok"
+    },
+    {
+      "front": "installation",
+      "check": "MT-REL-001 (macos)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ sh tests/candidate/archive.sh v0.7.0-rc.0 aarch64-macos candidate-assets\n$ sha256sum -c SHA256SUMS --ignore-missing\ngrizzly-skill-v0.7.0-rc.0.zip: OK\ngrizzly-toolchain-23.1.5-aarch64-macos.tar.xz: OK\ngrizzly-toolchain-23.1.5-x86_64-linux.tar.xz: OK\ngrizzly-toolchain-atmega328p-1-aarch64-macos.tar.xz: OK\ngrizzly-toolchain-atmega328p-1-x86_64-linux.tar.xz: OK\ngrizzly-toolchain-atmega328p-1-x86_64-windows.zip: OK\ngrizzly-toolchain-esp32s3-1-aarch64-macos.tar.xz: OK\ngrizzly-toolchain-esp32s3-1-x86_64-linux.tar.xz: OK\ngrizzly-toolchain-esp32s3-1-x86_64-windows.zip: OK\ngrizzly-v0.7.0-rc.0-aarch64-macos.tar.gz: OK\ngrizzly-v0.7.0-rc.0-x86_64-linux.tar.gz: OK\ngrizzly-v0.7.0-rc.0-x86_64-windows-setup.exe: OK\ngrizzly-v0.7.0-rc.0-x86_64-windows.zip: OK\ngrizzly-v0.7.0-rc.0.vsix: OK\ninstall.sh: OK\nrules.jsonl: OK\n$ ls\ngrizzly\ngrz\nLICENSE\nLICENSE-RUNTIME\nNOTICE\nREADME.md\nshare\n$ ./grizzly --version\ngrizzly 0.7.0\n$ ./grz --version\ngrizzly 0.7.0\nok"
+    },
+    {
+      "front": "installation",
+      "check": "MT-REL-001 (windows)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ sh tests/candidate/archive.sh v0.7.0-rc.0 x86_64-windows candidate-assets\n$ sha256sum -c SHA256SUMS --ignore-missing\ngrizzly-skill-v0.7.0-rc.0.zip: OK\ngrizzly-toolchain-23.1.5-aarch64-macos.tar.xz: OK\ngrizzly-toolchain-23.1.5-x86_64-linux.tar.xz: OK\ngrizzly-toolchain-atmega328p-1-aarch64-macos.tar.xz: OK\ngrizzly-toolchain-atmega328p-1-x86_64-linux.tar.xz: OK\ngrizzly-toolchain-atmega328p-1-x86_64-windows.zip: OK\ngrizzly-toolchain-esp32s3-1-aarch64-macos.tar.xz: OK\ngrizzly-toolchain-esp32s3-1-x86_64-linux.tar.xz: OK\ngrizzly-toolchain-esp32s3-1-x86_64-windows.zip: OK\ngrizzly-v0.7.0-rc.0-aarch64-macos.tar.gz: OK\ngrizzly-v0.7.0-rc.0-x86_64-linux.tar.gz: OK\ngrizzly-v0.7.0-rc.0-x86_64-windows-setup.exe: OK\ngrizzly-v0.7.0-rc.0-x86_64-windows.zip: OK\ngrizzly-v0.7.0-rc.0.vsix: OK\ninstall.sh: OK\nrules.jsonl: OK\n$ ls\nLICENSE\nLICENSE-RUNTIME\nNOTICE\nREADME.md\ngrizzly.exe\ngrz.exe\nshare\n$ ./grizzly.exe --version\ngrizzly 0.7.0\n$ ./grz.exe --version\ngrizzly 0.7.0\nok"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN suite (linux)",
+      "result": "pass",
+      "evidence": "ok    etapa-8/fail/f69_names_for_the_outside.grz\nok    etapa-8/fail/f70_names_in_a_template_that_waits.grz\nok    etapa-8/fail/f72_printing_after_a_format_that_fails.grz\nok    etapa-8/fail/f73_an_option_with_a_word_of_the_language\nok    etapa-8/fail/f74_bits_that_overlap.grz\nok    etapa-8/fail/f75_what_the_bits_do_not_hold.grz\nok    etapa-8/fail/f76_a_type_that_does_not_fit.grz\nok    etapa-8/fail/f77_a_reference_with_no_address.grz\nok    etapa-8/fail/f78_forms_that_say_nothing.grz\nok    etapa-8/fail/f79_one_byte_has_no_order.grz\nok    etapa-8/fail/f80_groups_with_no_memory_of_a_system.grz\nok    etapa-8/fail/f81_a_stack_that_cannot_be_calculated.grz\nok    etapa-8/fail/f82_what_a_reference_field_keeps.grz\nok    etapa-8/fail/f83_what_a_reference_field_holds.grz\nok    etapa-8/fail/f84_a_handler_that_waits.grz\nok    etapa-8/fail/f85_waits_far_from_the_handler.grz\nok    etapa-8/fail/f86_a_critical_that_waits.grz\nok    etapa-8/fail/f87_interrupts_of_a_computer.grz\nok    etapa-8/fail/f88_the_module_of_another_chip.grz\nok    etapa-8/fail/f89_a_module_with_the_name_of_a_chip\nok    etapa-8/fail/f90_what_the_handler_has.grz\nok    etapa-8/fail/f91_a_buffer_that_is_lent.grz\nok    etapa-8/fail/f92_a_wait_with_a_limit_in_a_handler.grz\nok    etapa-8/fail/f93_a_loan_without_unsafe.grz\nok    etapa-8/fail/f94_a_struct_that_lends_a_buffer.grz\nok    etapa-8/fail/f95_the_elements_of_a_slice_received.grz\nok    etapa-8/fail/f96_on_trap_with_other_parameters.grz\nok    etapa-8/fail/f97_on_trap_that_returns_a_value.grz\nok    etapa-8/fail/f98_on_trap_that_ends.grz\nok    etapa-8/fail/f99_on_trap_that_returns.grz\nok    etapa-8/build/b01_uart_driver\nok    etapa-8/build/b02_heartbeat\nok    etapa-8/build/b03_echo_by_interrupt\nok    etapa-8/fail/f71_too_much_copied.grz\nok    etapa-8/trap/t36_a_trap_below_c_ends_the_program\nok    etapa-8/test/t01_on_trap_is_not_called.grz\nok    etapa-8/fail/f52_too_much_work.grz\nok    integration/pass/inventory/app\n\nsuite: 1694 cases, 1694 passed, 0 failed (detectors off)"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN suite (macos)",
+      "result": "pass",
+      "evidence": "ok    etapa-8/fail/f68_what_a_field_is_not.grz\nok    etapa-8/fail/f69_names_for_the_outside.grz\nok    etapa-8/fail/f70_names_in_a_template_that_waits.grz\nok    etapa-8/fail/f72_printing_after_a_format_that_fails.grz\nok    etapa-8/fail/f73_an_option_with_a_word_of_the_language\nok    etapa-8/fail/f74_bits_that_overlap.grz\nok    etapa-8/fail/f75_what_the_bits_do_not_hold.grz\nok    etapa-8/fail/f76_a_type_that_does_not_fit.grz\nok    etapa-8/fail/f77_a_reference_with_no_address.grz\nok    etapa-8/fail/f78_forms_that_say_nothing.grz\nok    etapa-8/fail/f79_one_byte_has_no_order.grz\nok    etapa-8/fail/f80_groups_with_no_memory_of_a_system.grz\nok    etapa-8/fail/f81_a_stack_that_cannot_be_calculated.grz\nok    etapa-8/fail/f71_too_much_copied.grz\nok    etapa-8/fail/f82_what_a_reference_field_keeps.grz\nok    etapa-8/fail/f83_what_a_reference_field_holds.grz\nok    etapa-8/fail/f84_a_handler_that_waits.grz\nok    etapa-8/fail/f85_waits_far_from_the_handler.grz\nok    etapa-8/fail/f87_interrupts_of_a_computer.grz\nok    etapa-8/fail/f88_the_module_of_another_chip.grz\nok    etapa-8/fail/f86_a_critical_that_waits.grz\nok    etapa-8/fail/f89_a_module_with_the_name_of_a_chip\nok    etapa-8/fail/f90_what_the_handler_has.grz\nok    etapa-8/fail/f91_a_buffer_that_is_lent.grz\nok    etapa-8/fail/f93_a_loan_without_unsafe.grz\nok    etapa-8/fail/f94_a_struct_that_lends_a_buffer.grz\nok    etapa-8/fail/f95_the_elements_of_a_slice_received.grz\nok    etapa-8/fail/f92_a_wait_with_a_limit_in_a_handler.grz\nok    etapa-8/fail/f96_on_trap_with_other_parameters.grz\nok    etapa-8/fail/f97_on_trap_that_returns_a_value.grz\nok    etapa-8/fail/f98_on_trap_that_ends.grz\nok    etapa-8/fail/f99_on_trap_that_returns.grz\nok    etapa-8/build/b01_uart_driver\nok    etapa-8/build/b02_heartbeat\nok    etapa-8/build/b03_echo_by_interrupt\nok    etapa-8/fail/f52_too_much_work.grz\nok    etapa-8/test/t01_on_trap_is_not_called.grz\nok    integration/pass/inventory/app\n\nsuite: 1694 cases, 1694 passed, 0 failed (detectors off)"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN suite (windows)",
+      "result": "pass",
+      "evidence": "ok    etapa-8\\fail\\f69_names_for_the_outside.grz\nok    etapa-8\\fail\\f70_names_in_a_template_that_waits.grz\nok    etapa-8\\fail\\f72_printing_after_a_format_that_fails.grz\nok    etapa-8\\fail\\f73_an_option_with_a_word_of_the_language\nok    etapa-8\\fail\\f74_bits_that_overlap.grz\nok    etapa-8\\fail\\f75_what_the_bits_do_not_hold.grz\nok    etapa-8\\fail\\f76_a_type_that_does_not_fit.grz\nok    etapa-8\\fail\\f77_a_reference_with_no_address.grz\nok    etapa-8\\fail\\f78_forms_that_say_nothing.grz\nok    etapa-8\\fail\\f79_one_byte_has_no_order.grz\nok    etapa-8\\fail\\f80_groups_with_no_memory_of_a_system.grz\nok    etapa-8\\fail\\f81_a_stack_that_cannot_be_calculated.grz\nok    etapa-8\\fail\\f82_what_a_reference_field_keeps.grz\nok    etapa-8\\fail\\f83_what_a_reference_field_holds.grz\nok    etapa-8\\trap\\t36_a_trap_below_c_ends_the_program\nok    etapa-8\\fail\\f85_waits_far_from_the_handler.grz\nok    etapa-8\\fail\\f52_too_much_work.grz\nok    etapa-8\\fail\\f84_a_handler_that_waits.grz\nok    etapa-8\\fail\\f88_the_module_of_another_chip.grz\nok    etapa-8\\fail\\f87_interrupts_of_a_computer.grz\nok    etapa-8\\fail\\f89_a_module_with_the_name_of_a_chip\nok    etapa-8\\fail\\f86_a_critical_that_waits.grz\nok    etapa-8\\fail\\f90_what_the_handler_has.grz\nok    etapa-8\\fail\\f91_a_buffer_that_is_lent.grz\nok    etapa-8\\fail\\f93_a_loan_without_unsafe.grz\nok    etapa-8\\fail\\f94_a_struct_that_lends_a_buffer.grz\nok    etapa-8\\fail\\f95_the_elements_of_a_slice_received.grz\nok    etapa-8\\fail\\f96_on_trap_with_other_parameters.grz\nok    etapa-8\\fail\\f97_on_trap_that_returns_a_value.grz\nok    etapa-8\\fail\\f98_on_trap_that_ends.grz\nok    etapa-8\\fail\\f71_too_much_copied.grz\nok    etapa-8\\fail\\f99_on_trap_that_returns.grz\nok    etapa-8\\fail\\f92_a_wait_with_a_limit_in_a_handler.grz\nok    etapa-8\\build\\b01_uart_driver\nok    etapa-8\\build\\b02_heartbeat\nok    etapa-8\\build\\b03_echo_by_interrupt\nok    etapa-8\\test\\t01_on_trap_is_not_called.grz\nok    integration\\pass\\inventory\\app\n\nsuite: 1694 cases, 1694 passed, 0 failed (detectors off)"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-002 (linux)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ python tests/candidate/cli_checks.py trap\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly run trap.grz\ntrap: overflow at trap.grz:4\nok"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-002 (macos)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ python tests/candidate/cli_checks.py trap\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly run trap.grz\ntrap: overflow at trap.grz:4\nok"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-002 (windows)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ python tests/candidate/cli_checks.py trap\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe run trap.grz\ntrap: overflow at trap.grz:4\nok"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-009 (linux)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ python tests/candidate/cli_checks.py fmt\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly fmt --check /tmp/tmpwgufohw3/hello-world.grz\n/tmp/tmpwgufohw3/hello-world.grz\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly fmt /tmp/tmpwgufohw3/hello-world.grz\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly fmt --check /tmp/tmpwgufohw3/hello-world.grz\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly fmt /tmp/tmpwgufohw3/hello-world.grz\nerror[E0003]: the body of `if` must be between braces\n --> /tmp/tmpwgufohw3/hello-world.grz:4:15\n  |\n4 |     if (true) return;\n  |               ^^^^^^ expected `{`\n\nerror: `/tmp/tmpwgufohw3/hello-world.grz` does not parse; it was not formatted\nok"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-009 (macos)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ python tests/candidate/cli_checks.py fmt\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly fmt --check /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp5gapi8yp/hello-world.grz\n/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp5gapi8yp/hello-world.grz\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly fmt /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp5gapi8yp/hello-world.grz\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly fmt --check /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp5gapi8yp/hello-world.grz\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly fmt /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp5gapi8yp/hello-world.grz\nerror[E0003]: the body of `if` must be between braces\n --> /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp5gapi8yp/hello-world.grz:4:15\n  |\n4 |     if (true) return;\n  |               ^^^^^^ expected `{`\n\nerror: `/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp5gapi8yp/hello-world.grz` does not parse; it was not formatted\nok"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-009 (windows)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ python tests/candidate/cli_checks.py fmt\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe fmt --check C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\tmpdcno01vc\\hello-world.grz\nC:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\tmpdcno01vc\\hello-world.grz\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe fmt C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\tmpdcno01vc\\hello-world.grz\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe fmt --check C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\tmpdcno01vc\\hello-world.grz\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe fmt C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\tmpdcno01vc\\hello-world.grz\nerror[E0003]: the body of `if` must be between braces\n --> C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\tmpdcno01vc\\hello-world.grz:4:15\n  |\n4 |     if (true) return;\n  |               ^^^^^^ expected `{`\n\nerror: `C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\tmpdcno01vc\\hello-world.grz` does not parse; it was not formatted\nok"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-010 (linux)",
+      "result": "pass",
+      "evidence": "#line 611 \"std/text.grz\"\n            bool grz_t6 = grz_ge_u8(grz_t4.ptr[grz_t5], ((uint8_t)128));\n#line 611 \"std/text.grz\"\n            grz_t3 = grz_t6;\n#line 611 \"std/text.grz\"\n        }\n#line 611 \"std/text.grz\"\n        bool grz_t7 = grz_t3;\n#line 611 \"std/text.grz\"\n        if (grz_t7) {\n#line 611 \"std/text.grz\"\n            grz_sl_u8 grz_t8 = s;\n#line 611 \"std/text.grz\"\n            size_t grz_t9 = grz_index_u((uint64_t)at, (uint64_t)grz_t8.len, grz_here.file, grz_here.line);\n#line 611 \"std/text.grz\"\n            bool grz_t10 = grz_lt_u8(grz_t8.ptr[grz_t9], ((uint8_t)192));\n#line 611 \"std/text.grz\"\n            grz_t7 = grz_t10;\n#line 611 \"std/text.grz\"\n        }\n#line 611 \"std/text.grz\"\n        if (!(grz_t7)) break;\n#line 612 \"std/text.grz\"\n        at = grz_wsub_usize(at, ((size_t)1));\n#line 612 \"std/text.grz\"\n    }\n#line 614 \"std/text.grz\"\n    size_t grz_t11 = grz_text_space_at_at(grz_here, s, at);\n#line 614 \"std/text.grz\"\n    size_t grz_t12 = grz_t11;\n#line 614 \"std/text.grz\"\n    return grz_t12;\n}\nGRZ_FN size_t grz_text_space_before(grz_sl_u8 s, size_t end) { return grz_text_space_before_at(grz_site, s, end); }\n/* ==== grz_mem.c ==== */\n/* Generated from std/mem.grz */\n#include \"grz_program.h\"\n\nGRZ_HERE const grz_mem_Heap grz_mem_heap = {0};\nok"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-010 (macos)",
+      "result": "pass",
+      "evidence": "#line 611 \"std/text.grz\"\n            bool grz_t6 = grz_ge_u8(grz_t4.ptr[grz_t5], ((uint8_t)128));\n#line 611 \"std/text.grz\"\n            grz_t3 = grz_t6;\n#line 611 \"std/text.grz\"\n        }\n#line 611 \"std/text.grz\"\n        bool grz_t7 = grz_t3;\n#line 611 \"std/text.grz\"\n        if (grz_t7) {\n#line 611 \"std/text.grz\"\n            grz_sl_u8 grz_t8 = s;\n#line 611 \"std/text.grz\"\n            size_t grz_t9 = grz_index_u((uint64_t)at, (uint64_t)grz_t8.len, grz_here.file, grz_here.line);\n#line 611 \"std/text.grz\"\n            bool grz_t10 = grz_lt_u8(grz_t8.ptr[grz_t9], ((uint8_t)192));\n#line 611 \"std/text.grz\"\n            grz_t7 = grz_t10;\n#line 611 \"std/text.grz\"\n        }\n#line 611 \"std/text.grz\"\n        if (!(grz_t7)) break;\n#line 612 \"std/text.grz\"\n        at = grz_wsub_usize(at, ((size_t)1));\n#line 612 \"std/text.grz\"\n    }\n#line 614 \"std/text.grz\"\n    size_t grz_t11 = grz_text_space_at_at(grz_here, s, at);\n#line 614 \"std/text.grz\"\n    size_t grz_t12 = grz_t11;\n#line 614 \"std/text.grz\"\n    return grz_t12;\n}\nGRZ_FN size_t grz_text_space_before(grz_sl_u8 s, size_t end) { return grz_text_space_before_at(grz_site, s, end); }\n/* ==== grz_mem.c ==== */\n/* Generated from std/mem.grz */\n#include \"grz_program.h\"\n\nGRZ_HERE const grz_mem_Heap grz_mem_heap = {0};\nok"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-010 (windows)",
+      "result": "pass",
+      "evidence": "#line 611 \"std/text.grz\"\n            bool grz_t6 = grz_ge_u8(grz_t4.ptr[grz_t5], ((uint8_t)128));\n#line 611 \"std/text.grz\"\n            grz_t3 = grz_t6;\n#line 611 \"std/text.grz\"\n        }\n#line 611 \"std/text.grz\"\n        bool grz_t7 = grz_t3;\n#line 611 \"std/text.grz\"\n        if (grz_t7) {\n#line 611 \"std/text.grz\"\n            grz_sl_u8 grz_t8 = s;\n#line 611 \"std/text.grz\"\n            size_t grz_t9 = grz_index_u((uint64_t)at, (uint64_t)grz_t8.len, grz_here.file, grz_here.line);\n#line 611 \"std/text.grz\"\n            bool grz_t10 = grz_lt_u8(grz_t8.ptr[grz_t9], ((uint8_t)192));\n#line 611 \"std/text.grz\"\n            grz_t7 = grz_t10;\n#line 611 \"std/text.grz\"\n        }\n#line 611 \"std/text.grz\"\n        if (!(grz_t7)) break;\n#line 612 \"std/text.grz\"\n        at = grz_wsub_usize(at, ((size_t)1));\n#line 612 \"std/text.grz\"\n    }\n#line 614 \"std/text.grz\"\n    size_t grz_t11 = grz_text_space_at_at(grz_here, s, at);\n#line 614 \"std/text.grz\"\n    size_t grz_t12 = grz_t11;\n#line 614 \"std/text.grz\"\n    return grz_t12;\n}\nGRZ_FN size_t grz_text_space_before(grz_sl_u8 s, size_t end) { return grz_text_space_before_at(grz_site, s, end); }\n/* ==== grz_mem.c ==== */\n/* Generated from std/mem.grz */\n#include \"grz_program.h\"\n\nGRZ_HERE const grz_mem_Heap grz_mem_heap = {0};\nok"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-011 (linux)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ python tests/candidate/cli_checks.py package\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly new hello\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly run\nHello from hello!\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly test\nrunning 1 test\n  example.example ... ok\n1 passed, 0 failed\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly build\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly build\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly new tools --lib\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly add tools --path ../tools\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly run\n5\nok"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-011 (macos)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ python tests/candidate/cli_checks.py package\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly new hello\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly run\nHello from hello!\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly test\nrunning 1 test\n  example.example ... ok\n1 passed, 0 failed\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly build\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly build\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly new tools --lib\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly add tools --path ../tools\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly run\n5\nok"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-011 (windows)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ python tests/candidate/cli_checks.py package\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe new hello\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe run\nHello from hello!\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe test\nrunning 1 test\n  example.example ... ok\n1 passed, 0 failed\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe build\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe build\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe new tools --lib\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe add tools --path ../tools\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe run\n5\nok"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-012 (linux)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ cargo test --test packages\n\u001b[1m\u001b[92m    Finished\u001b[0m `test` profile [unoptimized + debuginfo] target(s) in 0.00s\n\u001b[1m\u001b[92m     Running\u001b[0m tests/packages.rs (target/debug/build/grizzly/0ae955c44459ebf1/out/packages-0ae955c44459ebf1)\n\nrunning 15 tests\ntest a_build_after_a_release_build_makes_its_own_program ... ok\ntest a_folder_without_a_project_file_works_as_before ... ok\ntest a_package_asks_for_a_version_of_grizzly ... ok\ntest a_command_gives_values_to_the_options ... ok\ntest add_and_remove_edit_the_project_file_and_the_lock ... ok\ntest check_goes_over_the_targets_and_the_options ... ok\ntest a_package_with_a_hyphen_is_imported_with_an_underscore ... ok\ntest new_inside_a_repository_makes_no_other ... ok\ntest new_makes_a_library_and_a_container ... ok\ntest a_build_lists_the_stacks_and_refuses_a_small_one_every_time ... ok\ntest new_refuses_a_folder_that_is_not_empty_and_a_name_import_cannot_write ... ok\ntest new_makes_a_program_that_runs_tests_and_builds ... ok\ntest git_dependencies_are_chosen_locked_updated_vendored_and_mirrored ... ok\ntest the_pools_a_function_changes_are_in_the_interface ... ok\ntest a_build_compiles_again_only_what_a_change_reaches ... ok\n\ntest result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.05s"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-012 (macos)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ cargo test --test packages\n\u001b[1m\u001b[92m    Finished\u001b[0m `test` profile [unoptimized + debuginfo] target(s) in 0.02s\n\u001b[1m\u001b[92m     Running\u001b[0m tests/packages.rs (target/debug/build/grizzly/41ca1d99bdcf580b/out/packages-41ca1d99bdcf580b)\n\nrunning 15 tests\ntest a_build_after_a_release_build_makes_its_own_program ... ok\ntest a_command_gives_values_to_the_options ... ok\ntest a_build_lists_the_stacks_and_refuses_a_small_one_every_time ... ok\ntest a_folder_without_a_project_file_works_as_before ... ok\ntest a_package_asks_for_a_version_of_grizzly ... ok\ntest add_and_remove_edit_the_project_file_and_the_lock ... ok\ntest check_goes_over_the_targets_and_the_options ... ok\ntest a_package_with_a_hyphen_is_imported_with_an_underscore ... ok\ntest new_inside_a_repository_makes_no_other ... ok\ntest new_makes_a_library_and_a_container ... ok\ntest a_build_compiles_again_only_what_a_change_reaches ... ok\ntest new_refuses_a_folder_that_is_not_empty_and_a_name_import_cannot_write ... ok\ntest new_makes_a_program_that_runs_tests_and_builds ... ok\ntest git_dependencies_are_chosen_locked_updated_vendored_and_mirrored ... ok\ntest the_pools_a_function_changes_are_in_the_interface ... ok\n\ntest result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.49s"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-012 (windows)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ cargo test --test packages\n\u001b[1m\u001b[92m    Finished\u001b[0m `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n\u001b[1m\u001b[92m     Running\u001b[0m tests\\packages.rs (target\\debug\\build\\grizzly/3247d78ecb37e2e1\\out\\packages-3247d78ecb37e2e1.exe)\n\nrunning 15 tests\ntest a_build_after_a_release_build_makes_its_own_program ... ok\ntest a_folder_without_a_project_file_works_as_before ... ok\ntest a_package_asks_for_a_version_of_grizzly ... ok\ntest a_command_gives_values_to_the_options ... ok\ntest add_and_remove_edit_the_project_file_and_the_lock ... ok\ntest check_goes_over_the_targets_and_the_options ... ok\ntest a_package_with_a_hyphen_is_imported_with_an_underscore ... ok\ntest new_inside_a_repository_makes_no_other ... ok\ntest new_makes_a_library_and_a_container ... ok\ntest a_build_lists_the_stacks_and_refuses_a_small_one_every_time ... ok\ntest new_refuses_a_folder_that_is_not_empty_and_a_name_import_cannot_write ... ok\ntest new_makes_a_program_that_runs_tests_and_builds ... ok\ntest the_pools_a_function_changes_are_in_the_interface ... ok\ntest git_dependencies_are_chosen_locked_updated_vendored_and_mirrored ... ok\ntest a_build_compiles_again_only_what_a_change_reaches ... ok\n\ntest result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.09s"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-013 (linux)",
+      "result": "pass",
+      "evidence": "test every_failing_case_gives_the_same_codes_and_lines_in_json ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.69s\n\n\u001b[1m\u001b[92m     Running\u001b[0m tests/lsp.rs (target/debug/build/grizzly/bd1b62ced5953e84/out/lsp-bd1b62ced5953e84)\n\nrunning 13 tests\ntest a_structure_is_written_with_tab ... ok\ntest a_pool_in_the_editor ... ok\ntest a_pool_of_a_struct_in_the_editor ... ok\ntest completion_across_modules ... ok\ntest enter_puts_the_cursor_in_its_place ... ok\ntest completion_after_a_module_of_the_language ... ok\ntest hover_on_the_functions_of_a_text ... ok\ntest a_file_the_program_does_not_import_is_answered ... ok\ntest the_cases_of_an_enum_are_written_with_tab ... ok\ntest the_server_keeps_answering ... ok\ntest rename_in_a_text_with_escapes ... ok\ntest every_request_the_book_names ... ok\ntest completion_in_every_place ... ok\n\ntest result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.59s\n\n\u001b[1m\u001b[92m     Running\u001b[0m tests/traps.rs (target/debug/build/grizzly/eeb82c79f4e6006e/out/traps-eeb82c79f4e6006e)\n\nrunning 4 tests\ntest a_folder_without_a_main_points_to_its_file ... ok\ntest each_place_has_its_kind_and_line_and_a_proven_program_has_none ... ok\ntest a_file_the_program_does_not_import_is_named ... ok\ntest the_counts_equal_those_of_the_evaluation ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.96s\n\n\u001b[1m\u001b[92m     Running\u001b[0m tests/watch.rs (target/debug/build/grizzly/f8e77db2eeaf7eb5/out/watch-f8e77db2eeaf7eb5)\n\nrunning 2 tests\ntest watch_goes_with_check_run_and_test ... ok\ntest a_write_runs_the_check_again ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-013 (macos)",
+      "result": "pass",
+      "evidence": "test every_failing_case_gives_the_same_codes_and_lines_in_json ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.71s\n\n\u001b[1m\u001b[92m     Running\u001b[0m tests/lsp.rs (target/debug/build/grizzly/085ddbf2a6975e73/out/lsp-085ddbf2a6975e73)\n\nrunning 13 tests\ntest a_pool_of_a_struct_in_the_editor ... ok\ntest a_structure_is_written_with_tab ... ok\ntest a_pool_in_the_editor ... ok\ntest completion_after_a_module_of_the_language ... ok\ntest completion_across_modules ... ok\ntest enter_puts_the_cursor_in_its_place ... ok\ntest a_file_the_program_does_not_import_is_answered ... ok\ntest hover_on_the_functions_of_a_text ... ok\ntest rename_in_a_text_with_escapes ... ok\ntest the_cases_of_an_enum_are_written_with_tab ... ok\ntest the_server_keeps_answering ... ok\ntest every_request_the_book_names ... ok\ntest completion_in_every_place ... ok\n\ntest result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.87s\n\n\u001b[1m\u001b[92m     Running\u001b[0m tests/traps.rs (target/debug/build/grizzly/0686dc7d99e0a08c/out/traps-0686dc7d99e0a08c)\n\nrunning 4 tests\ntest a_folder_without_a_main_points_to_its_file ... ok\ntest each_place_has_its_kind_and_line_and_a_proven_program_has_none ... ok\ntest a_file_the_program_does_not_import_is_named ... ok\ntest the_counts_equal_those_of_the_evaluation ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.65s\n\n\u001b[1m\u001b[92m     Running\u001b[0m tests/watch.rs (target/debug/build/grizzly/f9b668ee2a0f88bc/out/watch-f9b668ee2a0f88bc)\n\nrunning 2 tests\ntest watch_goes_with_check_run_and_test ... ok\ntest a_write_runs_the_check_again ... ok\n\ntest result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-013 (windows)",
+      "result": "fail",
+      "evidence": "\u001b[1m\u001b[92m     Running\u001b[0m tests\\editor.rs (target\\debug\\build\\grizzly/b0468f6ba4ec75fd\\out\\editor-b0468f6ba4ec75fd.exe)\n\nrunning 6 tests\ntest a_name_bound_in_a_tried_argument_is_forgotten ... ok\ntest every_name_says_what_it_is ... FAILED\ntest a_broken_program_is_answered has been running for over 60 seconds\ntest every_name_is_offered_where_it_is_written has been running for over 60 seconds\ntest every_rename_keeps_the_program_right has been running for over 60 seconds\ntest a_broken_program_is_answered ... ok\ntest the_editor_and_the_terminal_show_the_same_errors has been running for over 60 seconds\ntest every_rename_keeps_the_program_right ... ok\ntest the_editor_and_the_terminal_show_the_same_errors ... ok\ntest every_name_is_offered_where_it_is_written ... ok\n\nfailures:\n\n---- every_name_says_what_it_is stdout ----\n\nthread 'every_name_says_what_it_is' (9428) panicked at tests\\editor.rs:141:5:\n8 failures:\ntests\\etapa-8\\pass\\p60_c_of_two_packages\\app\\src\\main.grz: E0101 cannot find `u` in this scope\nhelp: import the module that declares it\ntests\\etapa-8\\pass\\p60_c_of_two_packages\\app\\src\\main.grz: E0101 cannot find function `scale_by` in this scope\ntests\\etapa-8\\pass\\p60_c_of_two_packages\\app\\src\\main.grz: E0103 unknown type `u.unit`\ntests\\etapa-8\\pass\\p60_c_of_two_packages\\app\\src\\main.grz: E0805 Clang cannot read `scale.h`\ntests\\etapa-8\\pass\\p60_c_of_two_packages\\app\\src\\other.grz: E0101 cannot find `u` in this scope\nhelp: import the module that declares it\ntests\\etapa-8\\pass\\p60_c_of_two_packages\\app\\src\\other.grz: E0101 cannot find function `scale_by` in this scope\ntests\\etapa-8\\pass\\p60_c_of_two_packages\\app\\src\\other.grz: E0103 unknown type `u.unit`\ntests\\etapa-8\\pass\\p60_c_of_two_packages\\app\\src\\other.grz: E0805 Clang cannot read `scale.h`\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    every_name_says_what_it_is\n\ntest result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 126.74s\n\n\u001b[1m\u001b[91merror\u001b[0m: test failed, to rerun pass `--test editor`\n(exit code 101)"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-014 (linux)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ python tests/candidate/cli_checks.py tools\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly check --format json fixme.grz\n{\"kind\":\"start\",\"version\":1}\n{\"kind\":\"diagnostic\",\"severity\":\"error\",\"code\":\"E0002\",\"file\":\"fixme.grz\",\"line\":5,\"column\":21,\"end_line\":6,\"end_column\":1,\"message\":\"expected `;` after this statement\",\"label\":\"add `;` here\",\"notes\":[],\"helps\":[],\"fixes\":[{\"file\":\"fixme.grz\",\"line\":5,\"column\":21,\"end_line\":5,\"end_column\":21,\"text\":\";\"}]}\n{\"kind\":\"end\",\"errors\":1,\"warnings\":0}\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly help E0002\nE0002: A missing or unexpected symbol\n\nThe Grizzly Language, Chapter 1, and Appendix C.\n\nAn example of the error:\n\n    void main() {\n        u32 primes[5] = { 2, 3, 5, 7, 11 };\n    }\n\nThe same program, fixed:\n\n    void main() {\n        u32[5] primes = { 2, 3, 5, 7, 11 };\n        _ = primes;\n    }\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly fix fixme.grz\nfixme.grz:5  E0002  added `;`\n1 fix applied, 0 errors left\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly run fixme.grz\nok\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly check --traps fixme.grz\n0 places can trap, 0 were proven safe\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly new pages --lib\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly doc\nwrote 2 pages in build/doc\nok"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-014 (macos)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ python tests/candidate/cli_checks.py tools\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly check --format json fixme.grz\n{\"kind\":\"start\",\"version\":1}\n{\"kind\":\"diagnostic\",\"severity\":\"error\",\"code\":\"E0002\",\"file\":\"fixme.grz\",\"line\":5,\"column\":21,\"end_line\":6,\"end_column\":1,\"message\":\"expected `;` after this statement\",\"label\":\"add `;` here\",\"notes\":[],\"helps\":[],\"fixes\":[{\"file\":\"fixme.grz\",\"line\":5,\"column\":21,\"end_line\":5,\"end_column\":21,\"text\":\";\"}]}\n{\"kind\":\"end\",\"errors\":1,\"warnings\":0}\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly help E0002\nE0002: A missing or unexpected symbol\n\nThe Grizzly Language, Chapter 1, and Appendix C.\n\nAn example of the error:\n\n    void main() {\n        u32 primes[5] = { 2, 3, 5, 7, 11 };\n    }\n\nThe same program, fixed:\n\n    void main() {\n        u32[5] primes = { 2, 3, 5, 7, 11 };\n        _ = primes;\n    }\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly fix fixme.grz\nfixme.grz:5  E0002  added `;`\n1 fix applied, 0 errors left\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly run fixme.grz\nok\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly check --traps fixme.grz\n0 places can trap, 0 were proven safe\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly new pages --lib\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly doc\nwrote 2 pages in build/doc\nok"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-014 (windows)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ python tests/candidate/cli_checks.py tools\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe check --format json fixme.grz\n{\"kind\":\"start\",\"version\":1}\n{\"kind\":\"diagnostic\",\"severity\":\"error\",\"code\":\"E0002\",\"file\":\"fixme.grz\",\"line\":5,\"column\":21,\"end_line\":6,\"end_column\":1,\"message\":\"expected `;` after this statement\",\"label\":\"add `;` here\",\"notes\":[],\"helps\":[],\"fixes\":[{\"file\":\"fixme.grz\",\"line\":5,\"column\":21,\"end_line\":5,\"end_column\":21,\"text\":\";\"}]}\n{\"kind\":\"end\",\"errors\":1,\"warnings\":0}\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe help E0002\nE0002: A missing or unexpected symbol\n\nThe Grizzly Language, Chapter 1, and Appendix C.\n\nAn example of the error:\n\n    void main() {\n        u32 primes[5] = { 2, 3, 5, 7, 11 };\n    }\n\nThe same program, fixed:\n\n    void main() {\n        u32[5] primes = { 2, 3, 5, 7, 11 };\n        _ = primes;\n    }\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe fix fixme.grz\nfixme.grz:5  E0002  added `;`\n1 fix applied, 0 errors left\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe run fixme.grz\nok\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe check --traps fixme.grz\n0 places can trap, 0 were proven safe\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe new pages --lib\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe doc\nwrote 2 pages in build\\doc\nok"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-015 (linux)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ cargo test --test fuzz\n\u001b[1m\u001b[92m    Finished\u001b[0m `test` profile [unoptimized + debuginfo] target(s) in 0.00s\n\u001b[1m\u001b[92m     Running\u001b[0m tests/fuzz.rs (target/debug/build/grizzly/43154d11f21350ef/out/fuzz-43154d11f21350ef)\n\nrunning 4 tests\ntest what_the_search_cannot_do_is_a_usage_error ... ok\ntest the_search_finds_the_defect_of_the_book_and_reduces_it ... ok\ntest the_search_ends_at_its_seconds_when_nothing_fails ... ok\ntest an_input_that_never_ends_is_saved_as_a_hang ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.46s"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-015 (macos)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ cargo test --test fuzz\n\u001b[1m\u001b[92m    Finished\u001b[0m `test` profile [unoptimized + debuginfo] target(s) in 0.03s\n\u001b[1m\u001b[92m     Running\u001b[0m tests/fuzz.rs (target/debug/build/grizzly/ef888c2ca9610566/out/fuzz-ef888c2ca9610566)\n\nrunning 4 tests\ntest the_search_ends_at_its_seconds_when_nothing_fails ... ok\ntest the_search_finds_the_defect_of_the_book_and_reduces_it ... ok\ntest what_the_search_cannot_do_is_a_usage_error ... ok\ntest an_input_that_never_ends_is_saved_as_a_hang ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.29s"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-015 (windows)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ cargo test --test fuzz\n\u001b[1m\u001b[92m    Finished\u001b[0m `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n\u001b[1m\u001b[92m     Running\u001b[0m tests\\fuzz.rs (target\\debug\\build\\grizzly/44862f45ca6f4201\\out\\fuzz-44862f45ca6f4201.exe)\n\nrunning 4 tests\ntest what_the_search_cannot_do_is_a_usage_error ... ok\ntest the_search_ends_at_its_seconds_when_nothing_fails ... ok\ntest the_search_finds_the_defect_of_the_book_and_reduces_it ... ok\ntest an_input_that_never_ends_is_saved_as_a_hang ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.50s"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-016 (windows)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ cargo test --test console -- --nocapture\n\u001b[1m\u001b[92m    Finished\u001b[0m `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n\u001b[1m\u001b[92m     Running\u001b[0m tests\\console.rs (target\\debug\\build\\grizzly/8bc5c696ba72f6a5\\out\\console-8bc5c696ba72f6a5.exe)\n\nrunning 1 test\nscreen:\nDigite um número: 7\nSeu nome: João\nOlá, João! O número é 7.\n\n\ncode page after the program: Active code page: 437\nok\n\nscreen:\nDigite um número: 7\nSeu nome: João\nOlá, João! O número é 7.\n\n\ncode page after the program: Active code page: 437\nok\n\ntest accented_text_in_the_windows_console ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.14s"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-017 (linux)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ cargo test --test args --test lines --test pipe\n\u001b[1m\u001b[92m    Finished\u001b[0m `test` profile [unoptimized + debuginfo] target(s) in 0.00s\n\u001b[1m\u001b[92m     Running\u001b[0m tests/args.rs (target/debug/build/grizzly/75bb845b4caf5efb/out/args-75bb845b4caf5efb)\n\nrunning 8 tests\ntest an_unknown_option_is_a_usage_error ... ok\ntest a_package_receives_them_too ... ok\ntest a_path_with_accents_names_the_file ... ok\ntest many_and_long_arguments_arrive_whole ... ok\ntest the_command_refuses_an_argument_that_is_not_text ... ok\ntest an_argument_that_is_not_text_stops_the_program_before_main ... ok\ntest run_hands_over_the_arguments_of_the_program ... ok\ntest each_run_of_watch_receives_them ... ok\n\ntest result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.74s\n\n\u001b[1m\u001b[92m     Running\u001b[0m tests/lines.rs (target/debug/build/grizzly/c18331e0b39e3b1d/out/lines-c18331e0b39e3b1d)\n\nrunning 3 tests\ntest a_typed_line_shows_a_mark_for_each_wrong_byte ... ok\ntest a_file_in_latin_1_is_read_line_by_line ... ok\ntest a_line_longer_than_the_buffer_ends_at_a_whole_letter ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s\n\n\u001b[1m\u001b[92m     Running\u001b[0m tests/pipe.rs (target/debug/build/grizzly/d8ff618d88d8f193/out/pipe-d8ff618d88d8f193)\n\nrunning 3 tests\ntest a_standard_error_nobody_reads_is_ignored ... ok\ntest the_exit_code_stays_when_nothing_is_written ... ok\ntest a_command_nobody_reads_ends_in_silence ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-017 (macos)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ cargo test --test args --test lines --test pipe\n\u001b[1m\u001b[92m    Finished\u001b[0m `test` profile [unoptimized + debuginfo] target(s) in 0.00s\n\u001b[1m\u001b[92m     Running\u001b[0m tests/args.rs (target/debug/build/grizzly/1ea55ae40dc7884b/out/args-1ea55ae40dc7884b)\n\nrunning 8 tests\ntest a_package_receives_them_too ... ok\ntest a_path_with_accents_names_the_file ... ok\ntest an_unknown_option_is_a_usage_error ... ok\ntest many_and_long_arguments_arrive_whole ... ok\ntest an_argument_that_is_not_text_stops_the_program_before_main ... ok\ntest the_command_refuses_an_argument_that_is_not_text ... ok\ntest run_hands_over_the_arguments_of_the_program ... ok\ntest each_run_of_watch_receives_them ... ok\n\ntest result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.75s\n\n\u001b[1m\u001b[92m     Running\u001b[0m tests/lines.rs (target/debug/build/grizzly/a094ca271d09d08e/out/lines-a094ca271d09d08e)\n\nrunning 3 tests\ntest a_typed_line_shows_a_mark_for_each_wrong_byte ... ok\ntest a_file_in_latin_1_is_read_line_by_line ... ok\ntest a_line_longer_than_the_buffer_ends_at_a_whole_letter ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s\n\n\u001b[1m\u001b[92m     Running\u001b[0m tests/pipe.rs (target/debug/build/grizzly/9149d2f1c4f3c19e/out/pipe-9149d2f1c4f3c19e)\n\nrunning 3 tests\ntest a_standard_error_nobody_reads_is_ignored ... ok\ntest the_exit_code_stays_when_nothing_is_written ... ok\ntest a_command_nobody_reads_ends_in_silence ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-017 (windows)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ cargo test --test args --test lines --test pipe\n\u001b[1m\u001b[92m    Finished\u001b[0m `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n\u001b[1m\u001b[92m     Running\u001b[0m tests\\args.rs (target\\debug\\build\\grizzly/97567bcd7cdbb235\\out\\args-97567bcd7cdbb235.exe)\n\nrunning 8 tests\ntest an_unknown_option_is_a_usage_error ... ok\ntest a_path_with_accents_names_the_file ... ok\ntest a_package_receives_them_too ... ok\ntest many_and_long_arguments_arrive_whole ... ok\ntest the_command_refuses_an_argument_that_is_not_text ... ok\ntest an_argument_that_is_not_text_stops_the_program_before_main ... ok\ntest run_hands_over_the_arguments_of_the_program ... ok\ntest each_run_of_watch_receives_them ... ok\n\ntest result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.01s\n\n\u001b[1m\u001b[92m     Running\u001b[0m tests\\lines.rs (target\\debug\\build\\grizzly/274f5f6cb1ba98f1\\out\\lines-274f5f6cb1ba98f1.exe)\n\nrunning 3 tests\ntest a_typed_line_shows_a_mark_for_each_wrong_byte ... ok\ntest a_file_in_latin_1_is_read_line_by_line ... ok\ntest a_line_longer_than_the_buffer_ends_at_a_whole_letter ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s\n\n\u001b[1m\u001b[92m     Running\u001b[0m tests\\pipe.rs (target\\debug\\build\\grizzly/66895800a2768346\\out\\pipe-66895800a2768346.exe)\n\nrunning 3 tests\ntest a_standard_error_nobody_reads_is_ignored ... ok\ntest the_exit_code_stays_when_nothing_is_written ... ok\ntest a_command_nobody_reads_ends_in_silence ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-018 (linux)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ python tests/candidate/cli_checks.py board\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly toolchain esp32s3\ndownloading `http://127.0.0.1:8766/v0.7.0-rc.0/grizzly-toolchain-esp32s3-1-x86_64-linux.tar.xz` (72 MB)\n\n######################################################################## 100.0%\nunpacking\ndownloading the emulator, `http://127.0.0.1:8766/esp-develop-9.2.2-20260417/qemu-xtensa-softmmu-esp_develop_9.2.2_20260417-x86_64-linux-gnu.tar.xz`\n\n######################################################################## 100.0%\nunpacking\ninstalled what the target `esp32s3` needs in `/home/runner/work/_temp/home/.grizzly/toolchain-esp32s3`\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly toolchain esp32s3\nwhat the target `esp32s3` needs, version 1, is already installed in `/home/runner/work/_temp/home/.grizzly/toolchain-esp32s3`\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly toolchain atmega328p\ndownloading `http://127.0.0.1:8766/v0.7.0-rc.0/grizzly-toolchain-atmega328p-1-x86_64-linux.tar.xz` (1 MB)\n\n######################################################################## 100.0%\nunpacking\ninstalled what the target `atmega328p` needs in `/home/runner/work/_temp/home/.grizzly/toolchain-atmega328p`\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly toolchain atmega328p\nwhat the target `atmega328p` needs, version 1, is already installed in `/home/runner/work/_temp/home/.grizzly/toolchain-atmega328p`\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly build /tmp/tmpm04kje11/uart-driver\nprogram memory: 694 of 4128768 bytes\nworking memory: 4 of 386048 bytes, and up to 464 for the stack\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly run /tmp/tmpm04kje11/uart-driver\nGrizzly pronto\nolá\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly check --unsafe /tmp/tmpm04kje11/uart-driver\nboard.grz:20   unsafe hardware.at(0x600C_0000)\nboard.grz:21   unsafe hardware.at(0x6000_9000)\nmain.grz:9     unsafe hardware.at(board.UART0)\n\n3 unsafe expressions in 1 package\n$ /home/runner/work/_temp/home/.grizzly/bin/grizzly build --release --target atmega328p /home/runner/work/grizzly/grizzly/tests/boards/uno/blink.grz -o /tmp/tmpm04kje11/blink.elf\nprogram memory: 206 of 32768 bytes\nworking memory: 2 of 2048 bytes, and up to 102 for the stack\nok"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-018 (macos)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ python tests/candidate/cli_checks.py board\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly toolchain esp32s3\ndownloading `http://127.0.0.1:8766/v0.7.0-rc.0/grizzly-toolchain-esp32s3-1-aarch64-macos.tar.xz` (39 MB)\n\n######################################################################## 100.0%\nunpacking\ndownloading the emulator, `http://127.0.0.1:8766/esp-develop-9.2.2-20260417/qemu-xtensa-softmmu-esp_develop_9.2.2_20260417-aarch64-apple-darwin.tar.xz`\n\n######################################################################## 100.0%\nunpacking\ninstalled what the target `esp32s3` needs in `/Users/runner/work/_temp/home/.grizzly/toolchain-esp32s3`\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly toolchain esp32s3\nwhat the target `esp32s3` needs, version 1, is already installed in `/Users/runner/work/_temp/home/.grizzly/toolchain-esp32s3`\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly toolchain atmega328p\ndownloading `http://127.0.0.1:8766/v0.7.0-rc.0/grizzly-toolchain-atmega328p-1-aarch64-macos.tar.xz` (1 MB)\n\n######################################################################## 100.0%\nunpacking\ninstalled what the target `atmega328p` needs in `/Users/runner/work/_temp/home/.grizzly/toolchain-atmega328p`\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly toolchain atmega328p\nwhat the target `atmega328p` needs, version 1, is already installed in `/Users/runner/work/_temp/home/.grizzly/toolchain-atmega328p`\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly build /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmpl7e7ican/uart-driver\nprogram memory: 694 of 4128768 bytes\nworking memory: 4 of 386048 bytes, and up to 464 for the stack\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly run /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmpl7e7ican/uart-driver\nGrizzly pronto\nolá\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly check --unsafe /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmpl7e7ican/uart-driver\nboard.grz:20   unsafe hardware.at(0x600C_0000)\nboard.grz:21   unsafe hardware.at(0x6000_9000)\nmain.grz:9     unsafe hardware.at(board.UART0)\n\n3 unsafe expressions in 1 package\n$ /Users/runner/work/_temp/home/.grizzly/bin/grizzly build --release --target atmega328p /Users/runner/work/grizzly/grizzly/tests/boards/uno/blink.grz -o /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmpl7e7ican/blink.elf\nprogram memory: 206 of 32768 bytes\nworking memory: 2 of 2048 bytes, and up to 102 for the stack\nok"
+    },
+    {
+      "front": "installation",
+      "check": "MT-RUN-018 (windows)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ python tests/candidate/cli_checks.py board\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe toolchain esp32s3\ndownloading `http://127.0.0.1:8766/v0.7.0/grizzly-toolchain-esp32s3-1-x86_64-windows.zip` (99 MB)\n\n######################################################################## 100.0%\nunpacking\ndownloading the emulator, `http://127.0.0.1:8766/esp-develop-9.2.2-20260417/qemu-xtensa-softmmu-esp_develop_9.2.2_20260417-x86_64-w64-mingw32.tar.xz`\n\n######################################################################## 100.0%\nunpacking\ninstalled what the target `esp32s3` needs in `C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\toolchain-esp32s3`\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe toolchain esp32s3\nwhat the target `esp32s3` needs, version 1, is already installed in `C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\toolchain-esp32s3`\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe toolchain atmega328p\ndownloading `http://127.0.0.1:8766/v0.7.0/grizzly-toolchain-atmega328p-1-x86_64-windows.zip` (38 MB)\n\n######################################################################## 100.0%\nunpacking\ninstalled what the target `atmega328p` needs in `C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\toolchain-atmega328p`\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe toolchain atmega328p\nwhat the target `atmega328p` needs, version 1, is already installed in `C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\toolchain-atmega328p`\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe build C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\tmpltk29kya\\uart-driver\nprogram memory: 694 of 4128768 bytes\nworking memory: 4 of 386048 bytes, and up to 464 for the stack\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe run C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\tmpltk29kya\\uart-driver\nGrizzly pronto\nolá\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe check --unsafe C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\tmpltk29kya\\uart-driver\nboard.grz:20   unsafe hardware.at(0x600C_0000)\nboard.grz:21   unsafe hardware.at(0x6000_9000)\nmain.grz:9     unsafe hardware.at(board.UART0)\n\n3 unsafe expressions in 1 package\n$ C:\\Users\\runneradmin\\AppData\\Local\\Programs\\Grizzly\\bin\\grizzly.exe build --release --target atmega328p D:\\a\\grizzly\\grizzly\\tests\\boards\\uno\\blink.grz -o C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\tmpltk29kya\\blink.elf\nprogram memory: 206 of 32768 bytes\nworking memory: 2 of 2048 bytes, and up to 102 for the stack\nok"
+    },
+    {
+      "front": "installation",
+      "check": "MT-DBG-001 (linux)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ cargo test --test debugger -- --nocapture\n\u001b[1m\u001b[92m    Finished\u001b[0m `test` profile [unoptimized + debuginfo] target(s) in 0.00s\n\u001b[1m\u001b[92m     Running\u001b[0m tests/debugger.rs (target/debug/build/grizzly/e17683e7d1f4addb/out/debugger-e17683e7d1f4addb)\n\nrunning 4 tests\ntest a_reference_shows_its_value ... ok\ntest breakpoint_on_a_grizzly_line ... ok\ntest values_are_shown_as_grizzly ... ok\ntest functions_and_letters_are_shown_as_grizzly ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s"
+    },
+    {
+      "front": "installation",
+      "check": "MT-DBG-001 (macos)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ cargo test --test debugger -- --nocapture\n\u001b[1m\u001b[92m    Finished\u001b[0m `test` profile [unoptimized + debuginfo] target(s) in 0.13s\n\u001b[1m\u001b[92m     Running\u001b[0m tests/debugger.rs (target/debug/build/grizzly/a49d5085796197ba/out/debugger-a49d5085796197ba)\n\nrunning 4 tests\ntest a_reference_shows_its_value ... ok\ntest breakpoint_on_a_grizzly_line ... ok\ntest functions_and_letters_are_shown_as_grizzly ... ok\ntest values_are_shown_as_grizzly ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.52s"
+    },
+    {
+      "front": "installation",
+      "check": "MT-DBG-001 (windows)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ cargo test --test debugger -- --nocapture\n\u001b[1m\u001b[92m    Finished\u001b[0m `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n\u001b[1m\u001b[92m     Running\u001b[0m tests\\debugger.rs (target\\debug\\build\\grizzly/d39c30985f45dd28\\out\\debugger-d39c30985f45dd28.exe)\n\nrunning 4 tests\ntest a_reference_shows_its_value ... ok\ntest functions_and_letters_are_shown_as_grizzly ... ok\ntest values_are_shown_as_grizzly ... ok\ntest breakpoint_on_a_grizzly_line ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.42s"
+    },
+    {
+      "front": "installation",
+      "check": "MT-EDIT-001 (linux)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ python3 tests/candidate/vsix_checks.py candidate-assets/grizzly-v0.7.0-rc.0.vsix --version 0.7.0\nok   basics.grz\nok   errors.grz\nok   generics.grz\nok   members.grz\nok   types.grz\nok"
+    },
+    {
+      "front": "installation",
+      "check": "MT-GOV-001 (linux)",
+      "result": "pass",
+      "evidence": "https://github.com/LeviGuilherme/grizzly/actions/runs/53226325865\n$ python3 tests/candidate/rules_check.py\n`Protect main and dev: history`: the bypass list is not visible to this token; not compared\n`Protect main and dev: history`: active, 2 rules\n`Reviewed pull requests - main and dev`: the bypass list is not visible to this token; not compared\n`Reviewed pull requests - main and dev`: active, 2 rules\nok"
+    }
+  ],
+  "round": 1
+}

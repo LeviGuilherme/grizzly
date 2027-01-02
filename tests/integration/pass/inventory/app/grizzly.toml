@@ -1,6 +1,11 @@
 [package]
 name = "inventory"
 version = "0.5.0"
+unsafe = true
 
 [dependencies]
 stock = { path = "../stock" }
+
+[build]
+c_sources = ["vendor/seal.c"]
+c_include = ["vendor"]

@@ -1,0 +1,100 @@
+// The labels of the shelf: each item becomes a code of 32 bits, which a
+// library of C orders, by a comparison written here, and keeps on a roll.
+
+import std.c;
+import std.io;
+import std.pointer: Ptr;
+import std.vector: Vector;
+import c "seal.h" as seal: seal_sum, seal_open, seal_sort;
+import stock: Item;
+
+type Place = u32 in 0..8;
+type Units = u16 in 0..1024;
+type Price = u16 in 0..1024;
+
+/// What is printed on a label, in the bits the machine reads.
+@as(u32)
+struct Code {
+    @bits(0, 1) bool cheap;
+    @bits(1, 3) Place place;
+    @bits(4, 10) Units count;
+    @bits(14, 10) Price cents;
+}
+
+/// The start of each roll, as the machine receives it: no space between the
+/// fields, and the number in the order of the network.
+@packed
+struct Start {
+    u8 kind;
+    u32 sum;
+}
+
+/// Prints the labels from the cheapest item to the most expensive one, and
+/// says how many are on the roll.
+pub usize print(const Item[] items, u32 cheap) where items.len() <= 8 {
+    seal.seal_roll_owned roll = seal_open("etiquetas") else {
+        io.println("sem rolo");
+        return 0;
+    }
+    u32[8] codes = {};
+    for (i in 0..items.len()) {
+        codes[i] = bits_of(code_of(items[i], i, cheap));
+    }
+    unsafe seal_sort(Ptr.to(&codes), items.len(), cheaper);
+    for (bits in codes[0..items.len()]) {
+        Code code = from_bits(bits);
+        Start start = { .kind = 1, .sum = seal_sum(items[code.place].name).to_be() };
+        io.print("  {} x{} a {}", items[code.place].name, code.count, code.cents);
+        io.println(" {}, {} bytes e {:08x}", seal.seal_kind(bits), Start.size, u32.from_be(start.sum));
+        seal.seal_add(&roll, bits);
+    }
+    return seal.seal_count(roll);
+}
+
+Code code_of(const ref Item item, usize place, u32 cheap) {
+    return {
+        .cheap = item.cents <= cheap,
+        .place = Place(place),
+        .count = Units(item.count),
+        .cents = Price.sat(item.cents),
+    };
+}
+
+u32 bits_of(Code code) {
+    return unsafe Ptr.to(code).cast<const u32>().read();
+}
+
+Code from_bits(u32 bits) {
+    return unsafe Ptr.to(bits).cast<const Code>().read();
+}
+
+/// Called by the library of C: 1 when the first label comes before the second.
+@export("label_cheaper")
+pub c.int cheaper(u32 a, u32 b) {
+    if (from_bits(a).cents < from_bits(b).cents) {
+        return 1;
+    }
+    return 0;
+}
+
+/// The units on the shelf, added eight at a time.
+pub u32 units(const Item[] items) where items.len() <= 8 {
+    u32[8] counts = {};
+    for (i in 0..items.len()) {
+        counts[i] = items[i].count;
+    }
+    return Vector<u32, 8>.load(counts).sum();
+}
+
+@test
+void the_bits_come_back() {
+    Code code = { .cheap = true, .place = 5, .count = 1000, .cents = 385 };
+    Code back = from_bits(bits_of(code));
+    assert(back.cheap && back.place == 5 && back.count == 1000 && back.cents == 385);
+    assert(bits_of(code) == 1 | (5 << 1) | (1000 << 4) | (385 << 14));
+}
+
+@test
+void the_checksum_is_the_known_one() {
+    assert(seal_sum("123456789") == 0xCBF43926);
+}

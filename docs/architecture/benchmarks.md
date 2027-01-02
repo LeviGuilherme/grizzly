@@ -24,7 +24,7 @@ Measures the programs Grizzly builds against the same programs written in C, C++
 - `bench/evaluate.py`: the evaluation of a stage, on top of both.
 - `bench/test_*.py`: unit tests of the statistics, the regression rule, the sources of each language, the line counter, the launcher, the safety classification, the count of checks, the weak point rule and the report.
 - `bench/results/<version>.{md,json}` and `<version>-evaluation.{md,json}`: saved reports.
-- `.github/workflows/bench.yml`: the measurement in CI, run by hand (with `evaluate` for the whole evaluation, with `installed` for the suite with the Clang of the installer, with `flags` for `bench/flags.py` on Linux, macOS and Windows, and with `places` for `bench/places.py` on x86_64, with the runner's Clang and with the installer's, and on arm64) and called by `release.yml`.
+- `.github/workflows/bench.yml`: the measurement in CI, run by hand (with `evaluate` for the whole evaluation, with the Clang of the installer and Blood, with `installed` for the suite with the Clang of the installer, with `flags` for `bench/flags.py` on Linux, macOS and Windows, and with `places` for `bench/places.py` on x86_64, with the runner's Clang and with the installer's, and on arm64) and called by `release.yml`.
 
 ## Behavior
 

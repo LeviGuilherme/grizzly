@@ -1,0 +1,17 @@
+# What the header does not say.
+
+[seal_sum]
+data = "slice(len)"
+
+[seal_open]
+title = "text"
+return = "owned(seal_close)"
+
+[seal_add]
+roll = "not_null"
+
+[seal_count]
+roll = "not_null"
+
+[seal_kind]
+return = "text, not_null"

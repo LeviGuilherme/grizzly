@@ -299,26 +299,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: Each project uses the version its grizzly.toml names (FEAT-105) with nothing installed or removed by hand, as Go does with its toolchain line. grizzly becomes a small and stable launcher that reads the project's version and runs the grizzly of that version; the versions stay side by side under the installation (as versions/<version>), and the exact version used is recorded in grizzly.lock. A version that is missing is downloaded by the system's curl, as dependencies are fetched by the installed git (ADR-0031), because ADR-0002 leaves the compiler without an HTTP client, and it is refused unless its SHA-256 matches; a setting turns the download off. The Clang is shared by the versions that pin the same LLVM, since each copy takes 100 to 720 MB. Both installers install the launcher and one version. Needs a decision record that amends ADR-0008, ADR-0009 and ADR-0021. Planned with grizzly publish (FEAT-045).
 
-### FEAT-108: The specification paragraphs of stages 1 to 6
-- **Priority**: medium
-- **Status**: in_progress
-- **Found**: 2026-12-26, 2026-12-26, owner's discussion of a formal specification of the language
-- **Plan**: grizzly_specification_of_stages_1_to_6
-- **Description**: The first batch of the language specification: the rules of the language already delivered in stages 1 to 6 (Chapters 1 to 24 of the book and Appendices A to E), written as numbered paragraphs in the format of the language specification, each naming its chapter and the acceptance cases that prove it. Where writing a paragraph shows that the book is silent or ambiguous, the book is fixed first, since the book wins (ADR-0004). The paragraphs of stage 7 onwards are written by each stage's own plan.
-
 ### FEAT-110: Study: services a function names and a test replaces
 - **Priority**: medium
 - **Status**: open
 - **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
 - **Plan**: -
 - **Description**: A function names the services it uses (the file system, the clock, a hardware register) and a test gives it another one, resolved at compile time with no cost at run time, so board logic is tested on the computer. Blood does it with needs and provide. A change to the language: a study with a proposal for the book (ADR-0004) before any plan, weighed against passing the service as an argument, which Grizzly already allows.
-
-### FEAT-111: A guide in the book for people who come from C and the other C-like languages
-- **Priority**: medium
-- **Status**: in_progress
-- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
-- **Plan**: grizzly_public_site
-- **Description**: An appendix of the book, Grizzly for people who come from C, C++, C#, Java, Go and JavaScript: for each language, what is written the same, what is written differently and what does not exist, in tables with short examples, and the order of chapters each reader can skim. It is the proof of the short learning curve the message claims (ADR-0049). The book first, then its translations.
 
 ### FEAT-112: Study: grizzly port, a first translation of a C file into Grizzly
 - **Priority**: medium
@@ -327,27 +313,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: A command that reads a C file and writes the Grizzly module closest to it, with a mark at each place a person must decide (who owns a pointer, the length of an array received as a pointer), as a starting point for a migration. A study with a proposal before any plan: what part of C can be translated without guessing, and whether it belongs in the compiler or in a separate tool, given ADR-0002. Its public face is the playground (FEAT-114): the visitor pastes C and gets Grizzly beside it, deterministic, with the marks as part of the argument.
 
-### FEAT-113: A public page of the same code in other languages and in Grizzly, side by side
-- **Priority**: high
-- **Status**: in_progress
-- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
-- **Plan**: grizzly_public_site
-- **Description**: A page of the site with some dozens of short pieces of code in C first, then C++, Rust, Go and Blood, each with the Grizzly version beside it and the differences marked, and under each pair what happens when it is built and run: the defect C lets through in silence, and the refusal or the located trap of Grizzly. Every piece is extracted and built in CI as the book's cases are, with the outcome checked, so the page is never wrong. It proves in public that Grizzly reads like C and what it adds (ADR-0049, ADR-0050), and it is the first step of the page where a visitor pastes code (FEAT-114, FEAT-112). It comes out with the guide for people who come from C (FEAT-111).
-
 ### FEAT-114: A playground: the compiler in the browser
 - **Priority**: medium
 - **Status**: open
 - **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
 - **Plan**: -
 - **Description**: The compiler, a single Rust crate with no dependencies (ADR-0002), built for WebAssembly and run in a page of the site with no server: the visitor edits Grizzly and sees the errors, with code and line, and the C11 the compiler emits, as they type. It also proves the readable C the message claims. Running the program needs a C compiler in the browser or a server and is studied apart. The pairs of the side-by-side page (FEAT-113) open in it, and grizzly port (FEAT-112) later runs in it, so a visitor pastes C and gets Grizzly with a mark at each place C did not say who owns a pointer or how long an array is.
-
-### FEAT-115: The site of the language at grizzly-lang.org, with a home, the book and a blog
-- **Priority**: high
-- **Epic**: EPIC-015
-- **Status**: in_progress
-- **Found**: 2026-12-27, owner's decisions on the public launch
-- **Plan**: grizzly_public_site
-- **Description**: The language has its own domain, grizzly-lang.org (owner's decision; the name was checked and the domain registered on 2026-12-26, and the organization grizzly-lang exists on GitHub). The site has a home with the sentence of the message, the table of the latest stage evaluation as it is, the install line and a first program; the book in its four languages; and a blog with a feed, where the articles of the launch and of each release are published. The addresses the book has today redirect to it, the company's subdomain redirects to it, and the footer names the company as the home of the project. The pages of FEAT-113, FEAT-114, FEAT-116 and FEAT-117 live in it. It is built and published by CI, as the book is today. The domain is registered by the owner, who sets its DNS when the site exists, the only step a session cannot take.
 
 ### FEAT-116: A page of what Grizzly guarantees and what it does not
 - **Priority**: medium
@@ -723,13 +694,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: A loop that only adds vectors (v += Vector<i32, 8>.load(...)) has one check for each addition, and the checked sum takes 3.0 times the one of C with no check. Kept in a number until the end of a block of turns, as the sums of a loop are (ADR-0043), the check would leave the loop: 1.5 times faster with SSE2 and 2 times with x86-64-v3, measured by hand in the C. The trap still names the line of the addition.
 
-### IMP-130: The orders of a test cost much more on macOS than on Linux
-- **Priority**: medium
-- **Status**: in_progress
-- **Found**: 2027-01-01, pull request 223, CI on macOS
-- **Plan**: grizzly_specification_of_stages_1_to_6
-- **Description**: grizzly test --schedules 300 over the 11 tests of tests/schedules/orders.grz takes 3 seconds on Linux and from 50 to 83 on the macOS machines of GitHub, where tests/schedules.rs has a limit of 80: a slow machine fails a pull request that changed nothing there. Each order pays for a new process. Find what each one costs there and lower it, without changing the limit or the work of the test. Measured on 2027-01-01 on macos-latest: a process with the address sanitizer takes 60 ms to start and 54 ms to copy, almost all of it in the system, and one without it 1.3 and 0.2 ms, so several orders in one start gained nothing there. The first 17 orders of each test keep the address sanitizer, and the others run without it.
-
 ### IMP-131: The actions that build and publish a release are pinned by commit
 - **Priority**: high
 - **Status**: open
@@ -836,14 +800,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: The repository page is where most visitors of a launch land. The README opens with the sentence of the message, one program with its trap, the install line, the table of the evaluation and the links to the site, the playground and the book; the reference of the commands goes below them or to the book. The repository's description becomes the sentence of the message (today it says Programming Language), its topics are filled (today there are none), its site is grizzly-lang.org (FEAT-115) and its social preview image uses the logo.
 
-### ADJ-028: Decide when the repository moves to the grizzly-lang organization
-- **Priority**: high
-- **Epic**: EPIC-015
-- **Status**: in_progress
-- **Found**: 2026-12-27, owner's decisions on the public launch
-- **Plan**: grizzly_public_site
-- **Description**: The organization grizzly-lang exists on GitHub and is empty; the repository lives under the owner's account. Its address is written in install.sh, the installers, the README, the book, the workflows that publish the book and the releases, the VS Code extension and the agent instructions, whose section 3 names the only repository the project writes to. GitHub redirects a repository's old address after a transfer, but the address of the book published on GitHub Pages changes with the owner of the repository. Decide whether and when it moves, before the site (FEAT-115) and the closed beta (ADJ-029), so that no public link is born with an address that changes later, and list what changes with it. A decision record.
-
 ### ADJ-029: A closed beta before the launch
 - **Priority**: high
 - **Epic**: EPIC-015
@@ -874,14 +830,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-30, writing the section on checked of Chapter 12 (ADJ-034)
 - **Plan**: -
 - **Description**: i32.min / -1 does not fit in an i32, and it is trap div everywhere, also inside checked, wrap and sat (seen running the three). specs/001-nucleo decided it for wrap and sat, before checked was specified; tests/etapa-1/trap/t03_div_overflow keeps the plain case. The book says otherwise: Chapter 4 says that a calculation that does not fit is a trap except inside wrap or sat, Chapter 12 that checked gives none when the result does not fit, and the tables of Chapter 12 and Appendix C say that trap div is a division by zero. The owner decides between two ways. (a) The operation follows its word: checked gives none, wrap gives the smallest value and sat the largest, only a zero divisor stays trap div inside them, and outside them the case stays a trap, div or overflow, to be chosen too. (b) The behaviour stays, and the book states the exception in Chapters 4 and 12 and Appendix C. Recommended: (a), because the result exists and only does not fit, which is what the three words are for; it changes the language, so it starts in the book, with cases in pass/ and trap/.
-
-### ADJ-036: The translations say conference where the book says check
-- **Priority**: low
-- **Epic**: EPIC-008
-- **Status**: in_progress
-- **Found**: 2026-12-30, v0.8.0, plan 2 of stage 8
-- **Plan**: grizzly_specification_of_stages_1_to_6
-- **Description**: The machine translation gives conference, conférence and conferencia for conferência, which in the book is a check of the compiler or of the program. It is in about 30 paragraphs of each language. Correct them, and add the word to docs/po/fixes.toml so that new text comes right.
 
 ### ADJ-037: A private way to report a vulnerability, and Dependabot alerts
 - **Priority**: high
@@ -3262,6 +3210,64 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Closed**: 2027-01-01, plan grizzly_a_function_that_c_calls_leaves_without_writing
 - **Description**: c_callbacks, where C calls a function of the program 100 million times, takes 0.188 s against 0.157 s of C, C++, Rust and Blood (evaluation of dev, 30 runs). In a program with no tasks, GRZ_LEAVE writes the mark of the thread that is inside again even when the call came from the thread that was already inside, and the next entry reads it: each call waits for the write of the one before. Writing only when the mark changes keeps the check of the entry as it is. Measured on a prototype: 152 ms to 89 ms, C at 88 ms.
 
+### FEAT-113: A public page of the same code in other languages and in Grizzly, side by side
+- **Priority**: high
+- **Status**: done
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: grizzly_public_site
+- **Closed**: 2027-01-01, plan grizzly_public_site
+- **Description**: A page of the site with some dozens of short pieces of code in C first, then C++, Rust, Go and Blood, each with the Grizzly version beside it and the differences marked, and under each pair what happens when it is built and run: the defect C lets through in silence, and the refusal or the located trap of Grizzly. Every piece is extracted and built in CI as the book's cases are, with the outcome checked, so the page is never wrong. It proves in public that Grizzly reads like C and what it adds (ADR-0049, ADR-0050), and it is the first step of the page where a visitor pastes code (FEAT-114, FEAT-112). It comes out with the guide for people who come from C (FEAT-111).
+
+### FEAT-115: The site of the language at grizzly-lang.org, with a home, the book and a blog
+- **Priority**: high
+- **Epic**: EPIC-015
+- **Status**: done
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: grizzly_public_site
+- **Closed**: 2027-01-01, plan grizzly_public_site
+- **Description**: The language has its own domain, grizzly-lang.org (owner's decision; the name was checked and the domain registered on 2026-12-26, and the organization grizzly-lang exists on GitHub). The site has a home with the sentence of the message, the table of the latest stage evaluation as it is, the install line and a first program; the book in its four languages; and a blog with a feed, where the articles of the launch and of each release are published. The addresses the book has today redirect to it, the company's subdomain redirects to it, and the footer names the company as the home of the project. The pages of FEAT-113, FEAT-114, FEAT-116 and FEAT-117 live in it. It is built and published by CI, as the book is today. The domain is registered by the owner, who sets its DNS when the site exists, the only step a session cannot take.
+
+### FEAT-108: The specification paragraphs of stages 1 to 6
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-26, 2026-12-26, owner's discussion of a formal specification of the language
+- **Plan**: grizzly_specification_of_stages_1_to_6
+- **Closed**: 2027-01-01, plan grizzly_specification_of_stages_1_to_6
+- **Description**: The first batch of the language specification: the rules of the language already delivered in stages 1 to 6 (Chapters 1 to 24 of the book and Appendices A to E), written as numbered paragraphs in the format of the language specification, each naming its chapter and the acceptance cases that prove it. Where writing a paragraph shows that the book is silent or ambiguous, the book is fixed first, since the book wins (ADR-0004). The paragraphs of stage 7 onwards are written by each stage's own plan.
+
+### FEAT-111: A guide in the book for people who come from C and the other C-like languages
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2026-12-27, 2026-12-26, owner's decision to compete head-on with C, C++, Rust, Blood and Rattle
+- **Plan**: grizzly_public_site
+- **Closed**: 2027-01-01, plan grizzly_public_site
+- **Description**: An appendix of the book, Grizzly for people who come from C, C++, C#, Java, Go and JavaScript: for each language, what is written the same, what is written differently and what does not exist, in tables with short examples, and the order of chapters each reader can skim. It is the proof of the short learning curve the message claims (ADR-0049). The book first, then its translations.
+
+### IMP-130: The orders of a test cost much more on macOS than on Linux
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2027-01-01, pull request 223, CI on macOS
+- **Plan**: grizzly_specification_of_stages_1_to_6
+- **Closed**: 2027-01-01, plan grizzly_specification_of_stages_1_to_6
+- **Description**: grizzly test --schedules 300 over the 11 tests of tests/schedules/orders.grz takes 3 seconds on Linux and from 50 to 83 on the macOS machines of GitHub, where tests/schedules.rs has a limit of 80: a slow machine fails a pull request that changed nothing there. Each order pays for a new process. Find what each one costs there and lower it, without changing the limit or the work of the test. Measured on 2027-01-01 on macos-latest: a process with the address sanitizer takes 60 ms to start and 54 ms to copy, almost all of it in the system, and one without it 1.3 and 0.2 ms, so several orders in one start gained nothing there. The first 17 orders of each test keep the address sanitizer, and the others run without it.
+
+### ADJ-028: Decide when the repository moves to the grizzly-lang organization
+- **Priority**: high
+- **Epic**: EPIC-015
+- **Status**: done
+- **Found**: 2026-12-27, owner's decisions on the public launch
+- **Plan**: grizzly_public_site
+- **Closed**: 2027-01-01, plan grizzly_public_site
+- **Description**: The organization grizzly-lang exists on GitHub and is empty; the repository lives under the owner's account. Its address is written in install.sh, the installers, the README, the book, the workflows that publish the book and the releases, the VS Code extension and the agent instructions, whose section 3 names the only repository the project writes to. GitHub redirects a repository's old address after a transfer, but the address of the book published on GitHub Pages changes with the owner of the repository. Decide whether and when it moves, before the site (FEAT-115) and the closed beta (ADJ-029), so that no public link is born with an address that changes later, and list what changes with it. A decision record.
+
+### ADJ-036: The translations say conference where the book says check
+- **Priority**: low
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2026-12-30, v0.8.0, plan 2 of stage 8
+- **Plan**: grizzly_specification_of_stages_1_to_6
+- **Closed**: 2027-01-01, plan grizzly_specification_of_stages_1_to_6
+- **Description**: The machine translation gives conference, conférence and conferencia for conferência, which in the book is a check of the compiler or of the program. It is in about 30 paragraphs of each language. Correct them, and add the word to docs/po/fixes.toml so that new text comes right.
 ### ADJ-039: Branches take only the names the protocol defines
 - **Priority**: medium
 - **Status**: done
