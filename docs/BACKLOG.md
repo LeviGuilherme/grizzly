@@ -34,6 +34,14 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: read_lock takes any text as commit, and a name of a branch is accepted and used, so the lock no longer says one exact commit. Only a full hexadecimal commit id is valid; anything else is E0306.
 
+### BUG-103: On Windows the editor refuses a header that includes the one beside it
+- **Severity**: medium
+- **Epic**: EPIC-008
+- **Status**: open
+- **Found**: 2027-01-02, 2027-01-02, the integration round of v0.8.0
+- **Plan**: -
+- **Description**: The language server names a file by its full path, which Windows gives with \\?\ before it, and no / is a separator in such a path. Clang puts a / between the folder of a header and the one it includes, so a header of C that includes another beside it gave E0805 in the editor, with the program right in the terminal. The message did not say what Clang had said either.
+
 ## Features
 
 ### FEAT-045: grizzly publish and @deprecated
