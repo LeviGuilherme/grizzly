@@ -308,7 +308,7 @@ Commits and pull requests carry no tool attribution: a change is signed by the p
 
 ## Contributing
 
-Until v1.2.0 is released, when the compiler is written in Grizzly, the project takes from outside reports of defects, failing cases for the acceptance suite and programs for the performance suite and the safety set, and no change to the compiler or the language; after it, code and proposals for the language are welcome too. <!-- readme-ok --> Read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+Until v1.2.0 is released, when the compiler is written in Grizzly, the project takes from outside reports of defects, failing cases for the acceptance suite and programs for the performance suite and the safety set, and no change to the compiler or the language; after it, code and proposals for the language are welcome too. <!-- readme-ok --> Read [CONTRIBUTING.md](CONTRIBUTING.md) first. A vulnerability is reported in private: see [SECURITY.md](SECURITY.md).
 
 | Command | What it does |
 | --- | --- |

@@ -129,3 +129,4 @@ Record every update to project knowledge only in the repository's agent files (A
 | Editors | `python docs/tools/check_highlighting.py`, with its tests in `python -m unittest docs/tools/test_check_highlighting.py`; in `editors/vscode`, `npm ci && npm test` |
 | Skill for writing Grizzly | `python docs/tools/skill.py` writes `editors/skill/grizzly/` again from the book in English, after a change to the summary of a chapter, Chapter 34, an appendix or their English; `--check` is what CI runs; its tests: `python -m unittest docs/tools/test_skill.py` |
 | Installers | `shellcheck install.sh installer/test/*.sh`; the install tests run in the `installer` workflow |
+| Actions of the release | `python docs/tools/check_actions.py` refuses an action not named by a full commit in the workflows that build and publish a release; its tests: `python -m unittest docs/tools/test_check_actions.py` |

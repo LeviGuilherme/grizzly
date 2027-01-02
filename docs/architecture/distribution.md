@@ -35,6 +35,8 @@ Turning the compiler built by the release workflow into something a person insta
 
 **The Git cache** of packages ([ADR-0031](../adr/0031-packages-are-folders-with-a-project-file-git-dependencies-ar.md)) is not part of the installation: the compiler creates it on first use at `$GRIZZLY_HOME/cache` (default `~/.grizzly/cache`, `%LOCALAPPDATA%\grizzly\cache` on Windows), and neither installer writes or removes it. Git dependencies need the `git` the user already has; neither installer brings one.
 
+**The actions of the release** are code of others that builds and publishes what people install. `release.yml`, `tag-on-merge.yml` and the workflows they call name each action by its full commit, with the version in a comment, because a tag or a branch can move to other code; `docs/tools/check_actions.py` refuses another form in CI. `release.yml` reads the repository, and only its job `publish` writes. The commits are updated once per stage, before the evaluation: `git ls-remote https://github.com/<owner>/<action> <tag>` gives the commit of a version, and its changes are read first. Dependabot only sends alerts, since its pull requests would be signed by a tool ([ADR-0054](../adr/0054-a-change-is-signed-by-the-person-who-answers-for-it-and-the.md)).
+
 ## Interfaces
 
 Reads what the release workflow publishes. Installs the [compiler](compiler.md) binaries; the [runtime](runtime.md) is embedded in them and needs no file of its own.
