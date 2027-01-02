@@ -1,0 +1,14 @@
+// Rule 14: a struct is one type, also when two headers name its file in two
+// ways.
+// target: host
+// expect-stdout:
+// 14
+import std.io;
+import c "far/scale.h" as far;
+import c "unit.h" as u;
+
+void main() {
+    u.unit seven = { .n = 7 };
+    // SAFETY: it only multiplies.
+    io.println("{}", unsafe far.scale_by(seven));
+}

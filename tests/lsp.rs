@@ -879,13 +879,17 @@ fn a_header_finds_the_one_beside_it() {
     }
     let dir = std::env::temp_dir().join(format!("grizzly-lsp-beside-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("unit.h"), "typedef int unit;\n").unwrap();
+    // A package, whose folder the server finds by itself.
+    let src = dir.join("src");
+    std::fs::create_dir_all(&src).unwrap();
+    let project = "[package]\nname = \"beside\"\nversion = \"0.1.0\"\nunsafe = true\n";
+    std::fs::write(dir.join("grizzly.toml"), project).unwrap();
+    std::fs::write(src.join("unit.h"), "typedef int unit;\n").unwrap();
     let scale = "#include \"unit.h\"\nstatic inline unit twice(unit u) { return u * 2; }\n";
-    std::fs::write(dir.join("scale.h"), scale).unwrap();
+    std::fs::write(src.join("scale.h"), scale).unwrap();
     let text = "import std.io;\nimport c \"scale.h\" as scale;\n\nvoid main() {\n    \
                 // SAFETY: it only calculates.\n    io.println(\"{}\", unsafe scale.twice(2));\n}\n";
-    let main = dir.join("main.grz");
+    let main = src.join("main.grz");
     std::fs::write(&main, text).unwrap();
     let uri = uri_of(&main);
 

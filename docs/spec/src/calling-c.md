@@ -10,7 +10,7 @@ Its functions, variables, structs, `typedef`, constants of `enum`, and macros wh
 
 r[c.types]
 A type of C is the one of Grizzly with its size in the target. `T *` is `Ptr<T>?`, `const T *` is `Ptr<const T>?`, `void *` is `Ptr<void>?` and `char` is `u8`. A struct of C has its fields, its size and its alignment, and two headers of a package that reach one struct give one type. `c.int`, `c.uint`, `c.long` and `c.ulong` of `std.c` are other names of the types that have the sizes of those of C.
-@ 30: etapa-8/pass/p59 etapa-8/pass/p60 etapa-8/pass/p61
+@ 30: etapa-8/pass/p59 etapa-8/pass/p60 etapa-8/pass/p61 etapa-8/pass/p86
 
 r[c.blind]
 A struct whose fields the header does not have is a type that exists only behind a pointer: a value of it, and a `read` or a `write` of it, are `E0805`. A `union` has its size and alignment, and is read with `cast`.

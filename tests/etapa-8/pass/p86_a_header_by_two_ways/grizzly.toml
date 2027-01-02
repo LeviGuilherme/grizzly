@@ -1,0 +1,7 @@
+[package]
+name = "ways"
+version = "0.1.0"
+unsafe = true
+
+[build]
+c_sources = ["c/scale.c"]

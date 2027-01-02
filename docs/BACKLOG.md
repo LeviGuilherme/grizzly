@@ -3286,7 +3286,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2027-01-02, the integration round of v0.8.0
 - **Plan**: -
 - **Closed**: 2027-01-02, fix/first-round-of-v0.8.0
-- **Description**: The language server names a file by its full path, which Windows gives with \\?\ before it, and no / is a separator in such a path. Clang puts a / between the folder of a header and the one it includes, so a header of C that includes another beside it gave E0805 in the editor, with the program right in the terminal. The message did not say what Clang had said either.
+- **Description**: The language server names a file by its full path, which Windows gives with \\?\ before it, and no / is a separator in such a path. Clang puts a / between the folder of a header and the one it includes, so a header of C that includes another beside it gave E0805 in the editor, with the program right in the terminal. The message did not say what Clang had said either. Behind it was another, on every system: a struct that two headers reach by two ways of writing one path (`../unit.h` and `unit.h`, or with / and \\ on Windows) gave two types, and E0205 where one goes to a function of the other. A file now has one name.
 
 ### BUG-104: A busy machine reads half of the number of a trap of the Uno
 - **Severity**: low
