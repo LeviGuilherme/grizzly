@@ -86,6 +86,7 @@ pub fn header(tree: &Json, widths: Widths) -> Header {
         file: String::new(),
         line: 0,
         found: Default::default(),
+        full: HashMap::new(),
         nameless: HashMap::new(),
         last: None,
     };
@@ -117,6 +118,8 @@ struct Reader {
     file: String,
     line: usize,
     found: (String, usize),
+    /// The one name of each file that has a record.
+    full: HashMap<String, String>,
     /// The keys of the ones with no name, by the number Clang gives.
     nameless: HashMap<String, String>,
     last: Option<String>,
@@ -241,7 +244,15 @@ impl Reader {
     /// Reads a `struct`. Its key.
     fn record(&mut self, d: &Json) -> String {
         self.place(d);
-        let place = format!("{}:{}", self.found.0, self.found.1);
+        let (file, line) = &self.found;
+        let full = self.full.entry(file.clone());
+        // Clang names a file by the way that reached it: `a/../b.h`, or with
+        // `/` and `\\` in one name on Windows.
+        let full = full.or_insert_with(|| {
+            let full = crate::span::full_path(std::path::Path::new(file));
+            full.display().to_string()
+        });
+        let place = format!("{full}:{line}");
         let word = text(d, "tagUsed");
         let name = text(d, "name");
         let key = match name {

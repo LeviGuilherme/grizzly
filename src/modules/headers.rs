@@ -275,9 +275,14 @@ fn unread(w: &Wanted, why: &Unread) -> Diagnostic {
         Unread::Wrong(said) => Diagnostic::new(
             "E0805",
             w.at,
-            format!("Clang cannot read `{}`", w.file),
+            format!("Clang cannot read `{}`: {}", w.file, in_short(said)),
         )
         .label(said.clone()),
         Unread::Failed(said) => Diagnostic::new("E0805", w.at, said.clone()),
     }
+}
+
+/// What Clang said, without the place, for who sees only the message.
+fn in_short(said: &str) -> &str {
+    said.split_once("error: ").map_or(said, |(_, what)| what)
 }

@@ -46,7 +46,7 @@ An operation on constants whose result does not fit is refused (`E0214`).
 
 r[value.wrap]
 In `wrap(...)` the operators written between the parentheses give the low bits of the result, and do not trap. In `sat(...)` they give the limit of the type that was passed. A function called there keeps its own rules.
-@ 4: etapa-1/pass/p11 etapa-1/trap/t06
+@ 4: etapa-1/pass/p11 etapa-1/trap/t06 etapa-8/pass/p85 etapa-8/trap/t42
 
 r[value.wrap.type]
 A number inside `wrap(...)` or `sat(...)` takes its type from where the result goes, as it does without them.

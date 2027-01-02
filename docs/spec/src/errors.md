@@ -84,7 +84,7 @@ r[checked.result]
 
 r[checked.scope]
 Only what is written there counts: a function called there traps as it would, and so does a division by zero or a position out of an array.
-@ 12: etapa-3/trap/t08
+@ 12: etapa-3/trap/t08 etapa-8/trap/t43 etapa-8/trap/t44
 
 r[checked.constant]
 It may be in a constant, and a part of it that always fails is `none`, not an error.

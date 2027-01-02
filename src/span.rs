@@ -64,11 +64,34 @@ pub fn set_open_files(files: HashMap<std::path::PathBuf, String>) {
     OPEN.with(|o| *o.borrow_mut() = files);
 }
 
+/// The one name of a file, with no link in it. Windows gives it with `\\?\`
+/// before it, and no `/` is a separator after that: a header that Clang finds
+/// by such a name cannot include the one beside it (BUG-103).
+pub fn full_path(path: &Path) -> std::path::PathBuf {
+    std::fs::canonicalize(path)
+        .map(plain)
+        .or_else(|_| std::path::absolute(path))
+        .unwrap_or_else(|_| path.to_path_buf())
+}
+
+fn plain(path: std::path::PathBuf) -> std::path::PathBuf {
+    let Some(text) = path.to_str() else {
+        return path;
+    };
+    match text.strip_prefix(r"\\?\") {
+        Some(rest) => match rest.strip_prefix(r"UNC\") {
+            Some(shared) => format!(r"\\{shared}").into(),
+            // Only the long form may have more than this.
+            None if rest.len() < 260 => rest.into(),
+            None => path,
+        },
+        None => path,
+    }
+}
+
 /// The text of a source file: the one open in the editor, if any.
 pub fn read_source(path: &Path) -> std::io::Result<String> {
-    let full = std::fs::canonicalize(path)
-        .or_else(|_| std::path::absolute(path))
-        .unwrap_or_else(|_| path.to_path_buf());
+    let full = full_path(path);
     if let Some(text) = OPEN.with(|o| o.borrow().get(&full).cloned()) {
         return Ok(text);
     }
@@ -172,5 +195,21 @@ impl SourceMap {
         let start = f.line_starts[line - 1];
         let end = f.line_starts.get(line).copied().unwrap_or(f.text.len());
         f.text[start..end].trim_end_matches(['\n', '\r'])
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_name_of_a_file_has_no_prefix_of_windows() {
+        let same = |a: &str, b: &str| assert_eq!(plain(a.into()), Path::new(b));
+        same(r"\\?\C:\a\b.h", r"C:\a\b.h");
+        same(r"\\?\UNC\host\a\b.h", r"\\host\a\b.h");
+        same("/a/b.h", "/a/b.h");
+        // One that only the long form can have.
+        let long = format!(r"\\?\C:\{}", "a".repeat(300));
+        same(&long, &long);
     }
 }
