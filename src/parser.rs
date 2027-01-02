@@ -55,7 +55,20 @@ struct Parser<'d> {
     inner: Option<(String, Vec<String>)>,
     /// The module is made of a header of C.
     header: bool,
+    /// How much code is around what is being read: statements, expressions
+    /// and types.
+    inside: usize,
+    /// How deep the tree of the expression or the type read so far goes,
+    /// counted from the file.
+    deepest: usize,
+    /// How many errors there were when the item being read passed a limit. Its
+    /// reading ended there, as if the file did, so what is said after it is
+    /// not of the program.
+    ended: Option<usize>,
 }
+
+/// How many pieces of code may be inside one another (Appendix C, `E0005`).
+const NESTED: usize = 256;
 
 impl<'d> Parser<'d> {
     fn new(toks: Vec<Token>, diags: &'d mut Diags) -> Self {
@@ -70,6 +83,9 @@ impl<'d> Parser<'d> {
             no_fn_type: false,
             inner: None,
             header: false,
+            inside: 0,
+            deepest: 0,
+            ended: None,
             marks: Unsafes::default(),
             word: None,
         }
@@ -392,13 +408,75 @@ impl Parser<'_> {
                 }
                 continue;
             }
+            let start = self.pos;
             match self.item() {
                 Ok(it) => m.items.push(it),
                 Err(Bail) => self.recover_item(),
             }
+            if let Some(errors) = self.ended.take() {
+                self.diags.list.truncate(errors);
+                self.pos = start;
+                self.deepest = 0;
+                self.recover_item();
+            }
             self.forgive = false;
         }
         m
+    }
+
+    /// Reads with `read` what is inside the code being read.
+    fn within<T>(&mut self, read: impl FnOnce(&mut Self) -> PResult<T>) -> PResult<T> {
+        if self.inside == NESTED {
+            return Err(self.too_deep(format!(
+                "more than {NESTED} levels of code, one inside the other"
+            )));
+        }
+        self.inside += 1;
+        self.deepest = self.deepest.max(self.inside);
+        let out = match crate::room::fits(self.deepest) {
+            true => read(self),
+            false => Err(self.too_long()),
+        };
+        self.inside -= 1;
+        out
+    }
+
+    /// Reads with `read` an expression or a type that goes on to the right:
+    /// each step puts what was read inside the next one.
+    fn chain<T>(&mut self, read: impl FnOnce(&mut Self) -> PResult<T>) -> PResult<T> {
+        let around = std::mem::replace(&mut self.deepest, self.inside);
+        let out = read(self);
+        self.deepest = self.deepest.max(around);
+        out
+    }
+
+    /// One more step of a [`Self::chain`].
+    fn step(&mut self) -> PResult<()> {
+        self.deepest += 1;
+        match crate::room::fits(self.deepest) {
+            true => Ok(()),
+            false => Err(self.too_long()),
+        }
+    }
+
+    fn too_long(&mut self) -> Bail {
+        self.too_deep(format!(
+            "more than {} operations in a row",
+            crate::room::MOST
+        ))
+    }
+
+    /// The code passed a limit: its item is read no further.
+    fn too_deep(&mut self, what: String) -> Bail {
+        if self.ended.is_none() {
+            self.diags.push(
+                Diagnostic::new("E0005", self.span(), what)
+                    .label("give a part of it a name, or a function of its own"),
+            );
+            self.ended = Some(self.diags.list.len());
+            self.pos = self.toks.len() - 1;
+        }
+        Bail
     }
 
     /// `pub type int = i32;`, at the `pub`.
@@ -1565,6 +1643,10 @@ impl Parser<'_> {
     }
 
     fn type_expr(&mut self) -> PResult<TypeExpr> {
+        self.within(|p| p.chain(Self::type_inside))
+    }
+
+    fn type_inside(&mut self) -> PResult<TypeExpr> {
         let start = self.span();
         // `ref T`, `const ref T`, `ref? T` and `const ref? T`: the `?` comes
         // right after `ref`, since `ref T?` is a reference to an optional.
@@ -1644,7 +1726,15 @@ impl Parser<'_> {
                 }
             }
         };
+        let mut steps = 0;
         loop {
+            if steps > 0 {
+                self.step()?;
+            }
+            if steps == NESTED {
+                return Err(self.too_deep(format!("a type of more than {NESTED} levels")));
+            }
+            steps += 1;
             if self.peek() == &Tok::Fn && !self.no_fn_type {
                 ty = self.fn_type(ty)?;
                 continue;
@@ -1963,6 +2053,10 @@ impl Parser<'_> {
     }
 
     fn stmt(&mut self) -> PResult<Stmt> {
+        self.within(Self::stmt_inside)
+    }
+
+    fn stmt_inside(&mut self) -> PResult<Stmt> {
         let start = self.span();
         match self.peek() {
             Tok::LBrace => Ok(Stmt::Block(self.block())),
@@ -2324,6 +2418,10 @@ impl Parser<'_> {
     /// A pattern (Appendix E): `_`, a name, a number, a character, a text,
     /// `Type.Variant(p, ...)`, `some p` or `none`.
     fn pattern(&mut self) -> PResult<Pattern> {
+        self.within(Self::pattern_inside)
+    }
+
+    fn pattern_inside(&mut self) -> PResult<Pattern> {
         let start = self.span();
         let kind = match self.peek().clone() {
             Tok::None => {
@@ -2465,7 +2563,7 @@ impl Parser<'_> {
         let mut span = start.to(then.span);
         let els = if self.eat(&Tok::Else) {
             if self.peek() == &Tok::If {
-                let s = self.if_stmt()?;
+                let s = self.within(Self::if_stmt)?;
                 Some(Box::new(s))
             } else {
                 let b = self.body("else")?;
@@ -2484,10 +2582,10 @@ impl Parser<'_> {
     }
 
     pub fn expr(&mut self) -> PResult<Expr> {
-        if self.starts_closure() {
-            return self.closure();
-        }
-        self.binary(1)
+        self.within(|p| match p.starts_closure() {
+            true => p.closure(),
+            false => p.binary(1),
+        })
     }
 
     /// Whether the tokens are `b =>`, `(a, b) =>`, `() =>` or `[n]` before
@@ -2574,11 +2672,16 @@ impl Parser<'_> {
     }
 
     fn binary(&mut self, min_prec: u8) -> PResult<Expr> {
+        self.chain(|p| p.binary_inside(min_prec))
+    }
+
+    fn binary_inside(&mut self, min_prec: u8) -> PResult<Expr> {
         let mut lhs = self.unary()?;
         loop {
             if self.peek() == &Tok::Is && min_prec <= 3 {
                 self.bump();
                 let pat = self.pattern()?;
+                self.step()?;
                 let span = lhs.span.to(pat.span);
                 lhs = Expr {
                     kind: ExprKind::Is(Box::new(lhs), Box::new(pat)),
@@ -2597,6 +2700,7 @@ impl Parser<'_> {
             let rhs = self.binary(prec + 1)?;
             self.check_mix(op, op_span, &lhs)?;
             self.check_mix(op, op_span, &rhs)?;
+            self.step()?;
             let span = lhs.span.to(rhs.span);
             lhs = Expr {
                 kind: ExprKind::Binary(op, Box::new(lhs), Box::new(rhs), op_span),
@@ -2655,13 +2759,13 @@ impl Parser<'_> {
         // word is kept apart, for `signed` (Chapter 30).
         if self.peek() == &Tok::Unsafe {
             let word = self.bump().span;
-            let e = self.unary()?;
+            let e = self.within(Self::unary)?;
             self.marks.signed.push((word, e.span));
             return Ok(e);
         }
         if self.peek() == &Tok::Try {
             self.bump();
-            let e = self.unary()?;
+            let e = self.within(Self::unary)?;
             let span = start.to(e.span);
             return Ok(Expr {
                 kind: ExprKind::Try(Box::new(e)),
@@ -2671,7 +2775,7 @@ impl Parser<'_> {
         }
         if self.peek() == &Tok::Amp {
             self.bump();
-            let e = self.unary()?;
+            let e = self.within(Self::unary)?;
             let span = start.to(e.span);
             return Ok(Expr {
                 kind: ExprKind::Borrow(Box::new(e)),
@@ -2687,7 +2791,7 @@ impl Parser<'_> {
         };
         if let Some(op) = op {
             self.bump();
-            let e = self.unary()?;
+            let e = self.within(Self::unary)?;
             let span = start.to(e.span);
             return Ok(Expr {
                 kind: ExprKind::Unary(op, Box::new(e)),
@@ -2699,8 +2803,16 @@ impl Parser<'_> {
     }
 
     fn postfix(&mut self) -> PResult<Expr> {
+        self.chain(Self::postfix_inside)
+    }
+
+    fn postfix_inside(&mut self) -> PResult<Expr> {
         let mut e = self.primary()?;
+        let mut more = false;
         loop {
+            if std::mem::replace(&mut more, true) {
+                self.step()?;
+            }
             match self.peek() {
                 Tok::Lt
                     if matches!(e.kind, ExprKind::Name(_) | ExprKind::Field(..))

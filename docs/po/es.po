@@ -28253,3 +28253,15 @@ msgstr ""
 #: src/ch01-hello-world.md
 msgid "No Windows, baixe o instalador na página [grizzly-lang.org](https://grizzly-lang.org/) e abra-o. Ele instala Grizzly só para o seu usuário, sem pedir a senha de administrador."
 msgstr "En Windows, descarga el instalador desde [grizzly-lang.org](https://grizzly-lang.org/) y ábrelo. Instala Grizzly solo para tu usuario, sin pedir la contraseña de administrador."
+
+#: src/ch04-conceitos-comuns.md
+msgid "O limite está longe do que alguém escreve à mão: 256 níveis de código, um dentro do outro, contando parênteses, chamadas, blocos e cada `else if`, e 10.000 operações em sequência, como numa soma. Um programa gerado por outro programa pode passar dele, e o erro é o `E0005`. A saída é dar um nome a uma parte da conta, ou levar parte do código para uma função."
+msgstr "El límite está lejos de lo que alguien escribe a mano: 256 niveles de código, uno dentro del otro, contando paréntesis, llamadas, bloques y cada `else if`, y 10.000 operaciones seguidas, como en una suma. Un programa generado por otro programa puede pasarlo, y el error es `E0005`. La salida es dar un nombre a una parte de la cuenta, o llevar parte del código a una función."
+
+#: src/ap-c-erros.md
+msgid "`E0005`"
+msgstr "`E0005`"
+
+#: src/ap-c-erros.md
+msgid "Código dentro de código além do limite: 256 níveis, ou 10.000 operações em sequência"
+msgstr "Código dentro de código más allá del límite: 256 niveles, o 10.000 operaciones seguidas"

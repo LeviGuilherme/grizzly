@@ -13,7 +13,6 @@ mod answers;
 mod asserts;
 mod numbers;
 mod places;
-mod room;
 mod text;
 mod value;
 
@@ -30,7 +29,6 @@ use crate::types::{FloatTy, IntTy, Ty, View};
 pub use allowed::contracts;
 pub use answers::{answer, Answers, Question};
 pub use asserts::check as asserts;
-pub use room::{unless_deep, with_room};
 use value::*;
 pub use value::{from_const, Value};
 
@@ -618,7 +616,7 @@ impl<'a> Evaluator<'a> {
 
     fn expr(&mut self, e: &'a TExpr) -> Eval<Value> {
         let inside = self.bodies.inside.get();
-        if !room::fits(inside) {
+        if !crate::room::fits(inside) {
             let what = format!("{inside} expressions were waiting for another");
             return self.stop(Why::Deep, e.span, what);
         }

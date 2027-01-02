@@ -22,10 +22,10 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### BUG-100: Long or deeply nested code ends the compiler with a stack overflow
 - **Severity**: medium
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2027-01-02, security scan of dev, 2027-01-01
-- **Plan**: -
-- **Description**: With a stack of 8 MB, grizzly check aborts (exit 134) on a sum of about 2,200 terms or about 6,900 nested parentheses, and on 12,000 nested blocks, else if, ! or calls. With 1 MB, the usual size of the main thread on Windows, about 280 terms or 830 parentheses are enough, measured on Linux with a limited stack. The compiler needs room of its own on every system, and a limit of depth with its own error in place of the abort.
+- **Plan**: grizzly_nesting_limit
+- **Description**: With a stack of 8 MB, grizzly check aborts (exit 134) on a sum of about 2,200 terms or about 6,900 nested parentheses, and on 12,000 nested blocks, else if, ! or calls. Windows holds more, since the command already runs there in the thread with a large stack. The compiler needs that room on every system when the code is deep, and a limit of depth with its own error in place of the abort.
 
 ### BUG-101: The commit field of grizzly.lock accepts any text
 - **Severity**: low

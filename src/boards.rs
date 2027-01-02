@@ -136,6 +136,9 @@ pub fn build(
     let unit = emit::single_unit(files);
     crate::cache::write(&c.join(&unit.name), &unit.text)?;
     let mut flags = flags(target, release);
+    if emit::is_nested(files) {
+        flags.push(emit::NESTED_FLAG.into());
+    }
     if let Ok(more) = std::env::var("GRIZZLY_CFLAGS") {
         flags.extend(more.split_whitespace().map(String::from));
     }

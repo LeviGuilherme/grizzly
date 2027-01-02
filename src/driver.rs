@@ -265,24 +265,24 @@ pub fn main() -> i32 {
         }
     };
     // A thread of its own makes every request of memory slower on Linux, so
-    // only a program with calls deep inside one another pays for it. The ones
+    // only a program with code or calls deep inside one another pays for it. The ones
     // that go on for long, or change files, do not start again, and Windows
     // gives the first thread a small stack.
     let first = args.own.first().map(String::as_str);
     let long = matches!(first, Some("lsp" | "fix")) || args.own.iter().any(|a| a == "--watch");
     let code = match cfg!(windows) || long {
         true => None,
-        false => crate::evaluate::unless_deep(|| run(&args)),
+        false => crate::room::unless_deep(|| run(&args)),
     };
-    crate::out::finish(code.unwrap_or_else(|| {
-        match crate::evaluate::with_room(move || run(&args)) {
+    crate::out::finish(
+        code.unwrap_or_else(|| match crate::room::with_room(move || run(&args)) {
             Ok(code) => code,
             Err(why) => {
                 errln!("error: {why}");
                 101
             }
-        }
-    }))
+        }),
+    )
 }
 
 /// The arguments of the command, apart from those of the program that
@@ -2851,6 +2851,9 @@ fn c_flags(cc: &CCompiler, release: bool, files: &[CFile], extra: &[&str]) -> Ve
     let all = own.iter().chain(&of_stack).chain(extra);
     args.extend(all.map(|s| s.to_string()));
     args.extend(crate::target::cpu_flag());
+    if emit::is_nested(files) && is_clang(cc) {
+        args.push(emit::NESTED_FLAG.into());
+    }
     if let Ok(extra) = std::env::var("GRIZZLY_CFLAGS") {
         args.extend(extra.split_whitespace().map(String::from));
     }

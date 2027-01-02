@@ -113,6 +113,28 @@ pub struct CFile {
     pub text: String,
 }
 
+/// The option that lets Clang read what [`is_nested`] finds. Without it, it
+/// stops at 256 brackets of a kind, one inside the other, and the C has a few
+/// for each level of the program, which are 256 at most (`E0005`).
+pub const NESTED_FLAG: &str = "-fbracket-depth=8192";
+
+/// Whether the C may have more brackets inside one another than Clang takes.
+/// The ones in a text count too, which at worst gives the option for nothing.
+pub fn is_nested(files: &[CFile]) -> bool {
+    files.iter().any(|f| {
+        let (mut depth, mut most) = (0i32, 0);
+        for b in f.text.bytes() {
+            match b {
+                b'(' | b'[' | b'{' => depth += 1,
+                b')' | b']' | b'}' => depth -= 1,
+                _ => {}
+            }
+            most = most.max(depth);
+        }
+        most > 200
+    })
+}
+
 /// One unit that includes every module, with the program's functions
 /// internal, so the C compiler can inline across modules.
 pub fn single_unit(files: &[CFile]) -> CFile {

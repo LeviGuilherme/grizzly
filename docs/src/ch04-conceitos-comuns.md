@@ -352,6 +352,8 @@ error[E0004]: `<<` and `+` cannot be mixed without parentheses
 
 Na dúvida, use parênteses mesmo onde não são exigidos. Eles não custam nada.
 
+O limite está longe do que alguém escreve à mão: 256 níveis de código, um dentro do outro, contando parênteses, chamadas, blocos e cada `else if`, e 10.000 operações em sequência, como numa soma. Um programa gerado por outro programa pode passar dele, e o erro é o `E0005`. A saída é dar um nome a uma parte da conta, ou levar parte do código para uma função.
+
 ### Overflow
 
 Uma conta cujo resultado não cabe no tipo é um **overflow**, e em Grizzly um overflow é um trap. Você viu isso com o 27 no `hailstone`. A regra vale para os dois lados da faixa: num tipo sem sinal, subtrair além do zero também é overflow.

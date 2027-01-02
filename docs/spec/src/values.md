@@ -68,6 +68,10 @@ r[value.parentheses]
 Two different bit operators, a bit operator with an arithmetic one, `&&` with `||`, and two comparisons in a row shall be separated by parentheses (`E0004`).
 @ 4, B: etapa-1/pass/p12 etapa-1/fail/f18 etapa-1/fail/f20
 
+r[value.depth]
+At most 256 pieces of code shall be inside one another, where each statement, expression, type and pattern, each operator before a value and each `else if` counts as one. At most 10,000 operations shall follow one another, counted with what is around them (`E0005`).
+@ 4, C: etapa-8/pass/p85 etapa-8/fail/f154
+
 r[value.order]
 The parts of an expression are computed from left to right, and the arguments of a call before the call.
 @ 4, 6: etapa-1/pass/p09 etapa-6/pass/p27 etapa-4/pass/p59 etapa-4/pass/p20

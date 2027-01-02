@@ -1,0 +1,24 @@
+E0005: Code inside code past the limit: 256 levels, or 10,000 operations in a row
+
+The Grizzly Language, Chapter 4, and Appendix C.
+
+An example of the error:
+
+    i32 f(i32 a) {
+        return (((a + 1) + 2) + 3); // and so on, with more than 256 parentheses
+    }
+
+    void main() {
+        _ = f(1);
+    }
+
+The same program, fixed:
+
+    i32 f(i32 a) {
+        i32 first = ((a + 1) + 2);
+        return ((first + 3) + 4); // and so on, a part in each line
+    }
+
+    void main() {
+        _ = f(1);
+    }

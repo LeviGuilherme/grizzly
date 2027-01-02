@@ -1,0 +1,8 @@
+i32 f(i32 a) {
+    i32 first = ((a + 1) + 2);
+    return ((first + 3) + 4); // and so on, a part in each line
+}
+
+void main() {
+    _ = f(1);
+}

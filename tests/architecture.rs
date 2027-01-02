@@ -10,7 +10,7 @@ const PHASES: &[(&str, &[&str])] = &[
     (
         "foundation",
         &[
-            "span", "json", "diag", "types", "target", "sha256", "names", "out",
+            "span", "json", "diag", "types", "target", "sha256", "names", "out", "room",
         ],
     ),
     ("packages", &["toml", "project", "git", "deps"]),
