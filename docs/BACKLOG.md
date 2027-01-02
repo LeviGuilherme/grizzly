@@ -6,6 +6,34 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
+### BUG-098: The lock does not cover every file the compiler reads from a dependency
+- **Severity**: high
+- **Status**: open
+- **Found**: 2027-01-02, security scan of dev, 2027-01-01
+- **Plan**: -
+- **Description**: The hash of grizzly.lock must cover every file of a dependency that reaches the compilation, on every system, and what it does not cover must not be read. The cases and the reproduction come with the fix.
+
+### BUG-099: grizzly vendor leaves out the C a package keeps in its vendor folder
+- **Severity**: medium
+- **Status**: open
+- **Found**: 2027-01-02, security scan of dev, 2027-01-01
+- **Plan**: -
+- **Description**: A package whose c_sources or c_include name its own vendor folder, the layout of Chapter 30, compiles from the Git cache and stops compiling after grizzly vendor: E0306, the package has no file. The copy must bring those files.
+
+### BUG-100: Long or deeply nested code ends the compiler with a stack overflow
+- **Severity**: medium
+- **Status**: open
+- **Found**: 2027-01-02, security scan of dev, 2027-01-01
+- **Plan**: -
+- **Description**: With a stack of 8 MB, grizzly check aborts (exit 134) on a sum of about 2,200 terms or about 6,900 nested parentheses, and on 12,000 nested blocks, else if, ! or calls. With 1 MB, the usual size of the main thread on Windows, about 280 terms or 830 parentheses are enough, measured on Linux with a limited stack. The compiler needs room of its own on every system, and a limit of depth with its own error in place of the abort.
+
+### BUG-101: The commit field of grizzly.lock accepts any text
+- **Severity**: low
+- **Status**: open
+- **Found**: 2027-01-02, security scan of dev, 2027-01-01
+- **Plan**: -
+- **Description**: read_lock takes any text as commit, and a name of a branch is accepted and used, so the lock no longer says one exact commit. Only a full hexadecimal commit id is valid; anything else is E0306.
+
 ## Features
 
 ### FEAT-045: grizzly publish and @deprecated
@@ -702,6 +730,27 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: grizzly_specification_of_stages_1_to_6
 - **Description**: grizzly test --schedules 300 over the 11 tests of tests/schedules/orders.grz takes 3 seconds on Linux and from 50 to 83 on the macOS machines of GitHub, where tests/schedules.rs has a limit of 80: a slow machine fails a pull request that changed nothing there. Each order pays for a new process. Find what each one costs there and lower it, without changing the limit or the work of the test. Measured on 2027-01-01 on macos-latest: a process with the address sanitizer takes 60 ms to start and 54 ms to copy, almost all of it in the system, and one without it 1.3 and 0.2 ms, so several orders in one start gained nothing there. The first 17 orders of each test keep the address sanitizer, and the others run without it.
 
+### IMP-131: The actions that build and publish a release are pinned by commit
+- **Priority**: high
+- **Status**: open
+- **Found**: 2027-01-02, security scan of dev, 2027-01-01
+- **Plan**: -
+- **Description**: release.yml, package.yml and the workflows they call use actions by a tag or branch that can move, softprops/action-gh-release and dtolnay/rust-toolchain among them. Pin each one to a full commit with its version in a comment, give write access only to the job that publishes, and let Dependabot propose the updates.
+
+### IMP-132: Releases that cannot change, with proof of where the binaries come from
+- **Priority**: low
+- **Status**: open
+- **Found**: 2027-01-02, security scan of dev, 2027-01-01
+- **Plan**: -
+- **Description**: SHA256SUMS comes from the same release as the binaries it checks, the releases are not immutable and no rule protects the v* tags. Turn on immutable releases, attest the origin of the binaries, and add a rule that refuses to move or delete a v* tag and still lets the workflow create it.
+
+### IMP-133: The other workflows pinned by commit, with the least access
+- **Priority**: low
+- **Status**: open
+- **Found**: 2027-01-02, security scan of dev, 2027-01-01
+- **Plan**: -
+- **Description**: After the release workflows, pin the actions of the remaining ones by commit. In book.yml, give contents: write only to the job that pushes the translations, and install the Python packages with hashes.
+
 ## Adjustments
 
 ### ADJ-004: Remove the Rust compiler after the translation release
@@ -833,6 +882,20 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-30, v0.8.0, plan 2 of stage 8
 - **Plan**: grizzly_specification_of_stages_1_to_6
 - **Description**: The machine translation gives conference, conférence and conferencia for conferência, which in the book is a check of the compiler or of the program. It is in about 30 paragraphs of each language. Correct them, and add the word to docs/po/fixes.toml so that new text comes right.
+
+### ADJ-037: A private way to report a vulnerability, and Dependabot alerts
+- **Priority**: high
+- **Status**: open
+- **Found**: 2027-01-02, security scan of dev, 2027-01-01
+- **Plan**: -
+- **Description**: The repository has no SECURITY.md, private vulnerability reporting is off and Dependabot alerts are off, so who finds a flaw has only the public issues. Write SECURITY.md and turn on the two settings.
+
+### ADJ-038: The npm packages of the extension without known alerts
+- **Priority**: low
+- **Status**: open
+- **Found**: 2027-01-02, security scan of dev, 2027-01-01
+- **Plan**: -
+- **Description**: npm audit reports three moderate alerts in editors/vscode: minimatch 11.0.19 and @isaacs/nonrecursive-glob-match 1.1.9, shipped in the extension and fixed by npm audit fix, and minimatch 10.2.6, used only by @vscode/vsce to package, which waits for a compatible version of vsce.
 
 ## Epics
 
