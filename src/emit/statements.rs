@@ -294,7 +294,19 @@ impl FnEmitter<'_> {
             Some(_) => &body[1..],
             None => body,
         };
-        let only_sum = matches!(body, [TStmt::Assign(..)]);
+        let only_sum = match body {
+            [TStmt::Assign(p, op, v, _)] => match (&p.kind, &p.ty) {
+                (TExprKind::Local(id), Ty::Int(_)) => {
+                    let mut reads = op.is_some();
+                    crate::tast::each_part(v, &mut |e| {
+                        reads |= matches!(&e.kind, TExprKind::Local(n) if n == id);
+                    });
+                    reads
+                }
+                _ => false,
+            },
+            _ => false,
+        };
         let turn = |me: &mut Self, head: String| {
             if only_sum {
                 me.line("#if defined(__clang__)");
