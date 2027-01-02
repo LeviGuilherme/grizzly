@@ -8,6 +8,7 @@ use std::process::Command;
 
 use crate::deps::{self, Graph, Options};
 use crate::diag::Diags;
+use crate::git::{self, TreeError};
 use crate::project::{self, LOCK_FILE, PROJECT_FILE};
 use crate::span::SourceMap;
 use crate::toml;
@@ -367,7 +368,11 @@ fn vendor(args: &[String]) -> i32 {
         if !from_git {
             continue;
         }
-        if let Err(e) = crate::git::copy_tree(&p.root, &dir.join(&p.name)) {
+        if let Err(e) = git::copy_tree(&p.root, &dir.join(&p.name)) {
+            let e = match e {
+                TreeError::LinkOut(link) => format!("the link `{link}` leaves the package"),
+                TreeError::Failed(e) => e.to_string(),
+            };
             return fail(format!("cannot copy `{}` into `vendor`: {e}", p.name));
         }
     }

@@ -95,5 +95,5 @@ A dependency in Git is taken from its tags `vX.Y.Z`. `version = "2.1"` accepts t
 @ 14: none, `tests/packages.rs` shows it with repositories of Git
 
 r[package.lock]
-`grizzly.lock` records the version, the commit and a hash of each dependency, and a build uses what it records. A file that cannot be read is `E0306`, and files that do not match the hash are `E0309`.
+`grizzly.lock` records the version, the commit and a hash of each dependency, and a build uses what it records. A file that cannot be read is `E0306`, and files that do not match the hash are `E0309`. The hash covers every file of the package, a link by the path it leads to, and a link that leaves the package is `E0309` too. The commit is its whole name, in hexadecimal, and another text is `E0306`.
 @ 14: etapa-5/fail/f19
