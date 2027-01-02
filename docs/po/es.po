@@ -28253,3 +28253,7 @@ msgstr ""
 #: src/ch01-hello-world.md
 msgid "No Windows, baixe o instalador na página [grizzly-lang.org](https://grizzly-lang.org/) e abra-o. Ele instala Grizzly só para o seu usuário, sem pedir a senha de administrador."
 msgstr "En Windows, descarga el instalador desde [grizzly-lang.org](https://grizzly-lang.org/) y ábrelo. Instala Grizzly solo para tu usuario, sin pedir la contraseña de administrador."
+
+#: src/ch14-modulos.md
+msgid "O hash cobre todos os arquivos da dependência, também o C que ela guarda na sua própria pasta `vendor`. Um link simbólico entra nele pelo caminho para onde aponta, e um link que aponta para fora do pacote é recusado com o mesmo erro, porque nenhum hash cobre o que está lá."
+msgstr "El hash cubre todos los archivos de la dependencia, también el C que guarda en su propia carpeta `vendor`. Un enlace simbólico entra en él por la ruta a la que apunta, y un enlace que apunta fuera del paquete se rechaza con el mismo error, porque ningún hash cubre lo que hay allí."

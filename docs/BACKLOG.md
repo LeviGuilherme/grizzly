@@ -8,16 +8,16 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### BUG-098: The lock does not cover every file the compiler reads from a dependency
 - **Severity**: high
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2027-01-02, security scan of dev, 2027-01-01
-- **Plan**: -
+- **Plan**: grizzly_the_lock_covers_every_file
 - **Description**: The hash of grizzly.lock must cover every file of a dependency that reaches the compilation, on every system, and what it does not cover must not be read. The cases and the reproduction come with the fix.
 
 ### BUG-099: grizzly vendor leaves out the C a package keeps in its vendor folder
 - **Severity**: medium
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2027-01-02, security scan of dev, 2027-01-01
-- **Plan**: -
+- **Plan**: grizzly_the_lock_covers_every_file
 - **Description**: A package whose c_sources or c_include name its own vendor folder, the layout of Chapter 30, compiles from the Git cache and stops compiling after grizzly vendor: E0306, the package has no file. The copy must bring those files.
 
 ### BUG-100: Long or deeply nested code ends the compiler with a stack overflow
@@ -29,9 +29,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### BUG-101: The commit field of grizzly.lock accepts any text
 - **Severity**: low
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2027-01-02, security scan of dev, 2027-01-01
-- **Plan**: -
+- **Plan**: grizzly_the_lock_covers_every_file
 - **Description**: read_lock takes any text as commit, and a name of a branch is accepted and used, so the lock no longer says one exact commit. Only a full hexadecimal commit id is valid; anything else is E0306.
 
 ## Features
@@ -904,6 +904,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2027-01-02, the integration round of v0.8.0
 - **Plan**: -
 - **Description**: In checked(7 / (x + y)) with a sum that does not fit, the division runs with the low bits of the sum, and it is a trap when they are zero; the same for a position in an array. Chapter 12 says that a part that does not fit gives none, and that a division by zero inside checked is a trap, and does not say which comes first here. To end at the first part that does not fit gives none always.
+### ADJ-039: Branches take only the names the protocol defines
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2027-01-02, owner decision
+- **Plan**: -
+- **Description**: Owner's decision of 2027-01-01. AGENTS.md accepted levix/<slug> when no type fits, a name the Dev Cycle Protocol does not define. The branch rule of AGENTS.md becomes the protocol's table (feat, fix, docs, chore, refactor, test and ci), and a name assigned by a tool or a session environment is never used.
 
 ## Epics
 

@@ -407,6 +407,8 @@ error[E0309]: the files of `crc` from `vendor` are not the ones `grizzly.lock` r
   | ^^^^^^^^^^ the hash differs
 ```
 
+O hash cobre todos os arquivos da dependência, também o C que ela guarda na sua própria pasta `vendor`. Um link simbólico entra nele pelo caminho para onde aponta, e um link que aponta para fora do pacote é recusado com o mesmo erro, porque nenhum hash cobre o que está lá.
+
 Um repositório pode sair do ar, e um programa não deveria deixar de compilar por isso. Há duas proteções. `grizzly vendor` copia o código das dependências para a pasta `vendor` do projeto, e dali em diante a compilação não precisa da rede. E um espelho, declarado no arquivo de projeto, é um segundo lugar de onde baixar:
 
 ```toml

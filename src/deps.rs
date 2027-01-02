@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::path::{Component, Path, PathBuf};
 
 use crate::diag::{Diagnostic, Diags};
-use crate::git::{self, GitError};
+use crate::git::{self, GitError, TreeError};
 use crate::project::{self, PackageOption, Project, Req, Source, Version, LOCK_FILE, PROJECT_FILE};
 use crate::span::{SourceMap, Span};
 use crate::target::Target;
@@ -731,6 +731,29 @@ impl Resolver<'_> {
         );
     }
 
+    /// The hash of a dependency's files, or the error that says why it has
+    /// none.
+    fn hash(&mut self, dep: &project::Dep, from: &str, root: &Path) -> Option<String> {
+        let (msg, label) = match git::hash_tree(root) {
+            Ok(h) => return Some(h),
+            Err(TreeError::LinkOut(link)) => (
+                format!(
+                    "`{}` from {from} has the link `{link}` to a file outside the package",
+                    dep.name
+                ),
+                "no hash covers what the link leads to",
+            ),
+            Err(TreeError::Failed(e)) => (
+                format!("cannot read the files of `{}` from {from}: {e}", dep.name),
+                "no hash without them",
+            ),
+        };
+        let span = self.lock_spans.get(&dep.name).copied().unwrap_or(dep.span);
+        self.diags
+            .push(Diagnostic::new("E0309", span, msg).label(label));
+        None
+    }
+
     /// A Git dependency: from `vendor/`, from the cache, or fetched.
     fn git_dependency(&mut self, dep: &project::Dep, url: &str, req: Option<Req>) -> Option<Found> {
         let source = format!("git:{url}");
@@ -747,8 +770,8 @@ impl Resolver<'_> {
                 );
                 return None;
             };
-            let ok = git::hash_tree(&root).ok() == locked.hash;
-            if !ok {
+            let hash = self.hash(dep, "`vendor`", &root)?;
+            if Some(hash) != locked.hash {
                 self.hash_error(dep, "`vendor`");
                 return None;
             }
@@ -798,16 +821,19 @@ impl Resolver<'_> {
                 return None;
             }
         }
-        let hash = git::hash_tree(&root).ok();
+        let hash = self.hash(dep, &format!("`{url}`"), &root)?;
         match &locked.hash {
-            Some(h) if Some(h) != hash.as_ref() => {
+            Some(h) if *h != hash => {
                 self.hash_error(dep, &format!("`{url}`"));
                 None
             }
             Some(_) => Some(Found { root, locked }),
             None => Some(Found {
                 root,
-                locked: Locked { hash, ..locked },
+                locked: Locked {
+                    hash: Some(hash),
+                    ..locked
+                },
             }),
         }
     }
@@ -957,7 +983,12 @@ pub fn read_lock(
         for e in &t.entries {
             match (e.key.as_str(), &e.value.kind) {
                 ("source", Kind::Str(s)) => source = Some(s.clone()),
-                ("commit", Kind::Str(s)) => commit = Some(s.clone()),
+                ("commit", Kind::Str(s)) if git::is_commit(s) => commit = Some(s.clone()),
+                ("commit", Kind::Str(s)) => {
+                    commit = Some(s.clone());
+                    let msg = "not the whole name of a commit, 40 or 64 digits of 0-9 and a-f";
+                    bad(diags, e.value.span, msg);
+                }
                 ("hash", Kind::Str(s)) if s.starts_with("sha256:") => hash = Some(s.clone()),
                 ("version", Kind::Str(s)) => match Version::parse(s) {
                     Some(v) => version = Some(v),
