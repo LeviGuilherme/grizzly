@@ -89,7 +89,7 @@ Time of each program as a ratio to C (lower is faster; every check of Grizzly is
 | `vector_dot` | 1.00 | 1.12 | 1.01 | 1.24 | 1.24 | 7.46 | 1.01 |
 | `vector_sum` | 1.00 | 1.63 | 0.67 | 0.54 | 1.65 | 4.45 | 1.46 |
 
-Grizzly is within 2% of C's time or under it in 19 of the 21 programs and behind in `vector_sum` and `vector_dot`. Its executables are 3 to 11 KB larger than C's. The goal is equality with C and Rust on every program.
+Grizzly is within 2% of C's time or under it in 19 of the 21 programs and behind in `vector_sum` and `vector_dot`. Its executables are 4 to 12 KB larger than C's. The goal is equality with C and Rust on every program.
 
 Time of the programs with tasks as a ratio to Go; a program that Blood cannot express has no number:
 

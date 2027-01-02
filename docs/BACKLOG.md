@@ -6,6 +6,34 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ## Bugs
 
+### BUG-098: The lock does not cover every file the compiler reads from a dependency
+- **Severity**: high
+- **Status**: open
+- **Found**: 2027-01-02, security scan of dev, 2027-01-01
+- **Plan**: -
+- **Description**: The hash of grizzly.lock must cover every file of a dependency that reaches the compilation, on every system, and what it does not cover must not be read. The cases and the reproduction come with the fix.
+
+### BUG-099: grizzly vendor leaves out the C a package keeps in its vendor folder
+- **Severity**: medium
+- **Status**: open
+- **Found**: 2027-01-02, security scan of dev, 2027-01-01
+- **Plan**: -
+- **Description**: A package whose c_sources or c_include name its own vendor folder, the layout of Chapter 30, compiles from the Git cache and stops compiling after grizzly vendor: E0306, the package has no file. The copy must bring those files.
+
+### BUG-100: Long or deeply nested code ends the compiler with a stack overflow
+- **Severity**: medium
+- **Status**: open
+- **Found**: 2027-01-02, security scan of dev, 2027-01-01
+- **Plan**: -
+- **Description**: With a stack of 8 MB, grizzly check aborts (exit 134) on a sum of about 2,200 terms or about 6,900 nested parentheses, and on 12,000 nested blocks, else if, ! or calls. With 1 MB, the usual size of the main thread on Windows, about 280 terms or 830 parentheses are enough, measured on Linux with a limited stack. The compiler needs room of its own on every system, and a limit of depth with its own error in place of the abort.
+
+### BUG-101: The commit field of grizzly.lock accepts any text
+- **Severity**: low
+- **Status**: open
+- **Found**: 2027-01-02, security scan of dev, 2027-01-01
+- **Plan**: -
+- **Description**: read_lock takes any text as commit, and a name of a branch is accepted and used, so the lock no longer says one exact commit. Only a full hexadecimal commit id is valid; anything else is E0306.
+
 ## Features
 
 ### FEAT-045: grizzly publish and @deprecated
@@ -517,7 +545,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Status**: open
 - **Found**: 2026-12-25, bench/places.py on GitHub runners, v0.6.0
 - **Plan**: -
-- **Description**: With the code at four places, ring_buffer takes 1.15 times Rust on one AMD EPYC processor with the Clang of the installer and 1.14 to 1.33 on arm64, while it is ahead on Intel. Its version in C, which has no checks, is behind Rust too, and one check for all its sums does not change it: compare the machine code of Rust with that of the C compiler on those processors. hailstone and modules take 1.14 on one of the two arm64 machines, and print_heavy 1.07 or 1.08 on arm64, where the cost is the check of the sums. In the v0.6.0 evaluation, on an Intel Ice Lake server, hailstone takes 1.24 times C and Rust with the code at four places, the same as with v0.5.1, and modules 1.24 times Rust; on the Intel and AMD machines of GitHub they tie or win. Two compares with a jump are left in each turn: the one of 3 * n + 1 and the one of total += 1.
+- **Description**: With the code at four places, ring_buffer takes 1.15 times Rust on one AMD EPYC processor with the Clang of the installer and 1.14 to 1.33 on arm64, while it is ahead on Intel. Its version in C, which has no checks, is behind Rust too, and one check for all its sums does not change it: compare the machine code of Rust with that of the C compiler on those processors. hailstone and modules take 1.14 on one of the two arm64 machines, and print_heavy 1.07 or 1.08 on arm64, where the cost is the check of the sums. In the v0.6.0 evaluation, on an Intel Ice Lake server, hailstone takes 1.24 times C and Rust with the code at four places, the same as with v0.5.1, and modules 1.24 times Rust; on the Intel and AMD machines of GitHub they tie or win. Two compares with a jump are left in each turn: the one of 3 * n + 1 and the one of total += 1. Measured again on 2027-01-01 with Clang 21.1.8 and rustc 1.101.0, 20 runs: the checks are not the cost. A version of the program whose two sums wrap takes 0.114 s on a Xeon 6975P-C, level with Rust (0.114 s), where the program with its checks takes 0.105 s; on an EPYC 9V45 the version that wraps takes 0.108 s against 0.111 s of Rust. The program with its checks takes 0.182 s against 0.161 s of Rust on an EPYC 9V74, ahead of C (0.197 s) and of Blood (0.192 s), and 0.274 s against 0.216 s on an EPYC 7763, behind C (0.251 s) and level with Blood (0.274 s). The loops that Clang and rustc write have the same stores and loads in another order, so what is left is the shape of the code on those two AMD processors, not a check to prove away. letters is 1.08 times Rust on the EPYC 7763 only (0.211 s against 0.195 s, with C at 0.214 s and Blood at 0.678 s).
 
 ### IMP-079: The compiler in Grizzly is split into packages with their own versions, released as one
 - **Priority**: low
@@ -666,6 +694,27 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: A loop that only adds vectors (v += Vector<i32, 8>.load(...)) has one check for each addition, and the checked sum takes 3.0 times the one of C with no check. Kept in a number until the end of a block of turns, as the sums of a loop are (ADR-0043), the check would leave the loop: 1.5 times faster with SSE2 and 2 times with x86-64-v3, measured by hand in the C. The trap still names the line of the addition.
 
+### IMP-131: The actions that build and publish a release are pinned by commit
+- **Priority**: high
+- **Status**: open
+- **Found**: 2027-01-02, security scan of dev, 2027-01-01
+- **Plan**: -
+- **Description**: release.yml, package.yml and the workflows they call use actions by a tag or branch that can move, softprops/action-gh-release and dtolnay/rust-toolchain among them. Pin each one to a full commit with its version in a comment, give write access only to the job that publishes, and let Dependabot propose the updates.
+
+### IMP-132: Releases that cannot change, with proof of where the binaries come from
+- **Priority**: low
+- **Status**: open
+- **Found**: 2027-01-02, security scan of dev, 2027-01-01
+- **Plan**: -
+- **Description**: SHA256SUMS comes from the same release as the binaries it checks, the releases are not immutable and no rule protects the v* tags. Turn on immutable releases, attest the origin of the binaries, and add a rule that refuses to move or delete a v* tag and still lets the workflow create it.
+
+### IMP-133: The other workflows pinned by commit, with the least access
+- **Priority**: low
+- **Status**: open
+- **Found**: 2027-01-02, security scan of dev, 2027-01-01
+- **Plan**: -
+- **Description**: After the release workflows, pin the actions of the remaining ones by commit. In book.yml, give contents: write only to the job that pushes the translations, and install the Python packages with hashes.
+
 ## Adjustments
 
 ### ADJ-004: Remove the Rust compiler after the translation release
@@ -781,6 +830,27 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2026-12-30, writing the section on checked of Chapter 12 (ADJ-034)
 - **Plan**: -
 - **Description**: i32.min / -1 does not fit in an i32, and it is trap div everywhere, also inside checked, wrap and sat (seen running the three). specs/001-nucleo decided it for wrap and sat, before checked was specified; tests/etapa-1/trap/t03_div_overflow keeps the plain case. The book says otherwise: Chapter 4 says that a calculation that does not fit is a trap except inside wrap or sat, Chapter 12 that checked gives none when the result does not fit, and the tables of Chapter 12 and Appendix C say that trap div is a division by zero. The owner decides between two ways. (a) The operation follows its word: checked gives none, wrap gives the smallest value and sat the largest, only a zero divisor stays trap div inside them, and outside them the case stays a trap, div or overflow, to be chosen too. (b) The behaviour stays, and the book states the exception in Chapters 4 and 12 and Appendix C. Recommended: (a), because the result exists and only does not fit, which is what the three words are for; it changes the language, so it starts in the book, with cases in pass/ and trap/.
+
+### ADJ-037: A private way to report a vulnerability, and Dependabot alerts
+- **Priority**: high
+- **Status**: open
+- **Found**: 2027-01-02, security scan of dev, 2027-01-01
+- **Plan**: -
+- **Description**: The repository has no SECURITY.md, private vulnerability reporting is off and Dependabot alerts are off, so who finds a flaw has only the public issues. Write SECURITY.md and turn on the two settings.
+
+### ADJ-038: The npm packages of the extension without known alerts
+- **Priority**: low
+- **Status**: open
+- **Found**: 2027-01-02, security scan of dev, 2027-01-01
+- **Plan**: -
+- **Description**: npm audit reports three moderate alerts in editors/vscode: minimatch 11.0.19 and @isaacs/nonrecursive-glob-match 1.1.9, shipped in the extension and fixed by npm audit fix, and minimatch 10.2.6, used only by @vscode/vsce to package, which waits for a compatible version of vsce.
+
+### ADJ-039: Branches take only the names the protocol defines
+- **Priority**: medium
+- **Status**: open
+- **Found**: 2027-01-02, owner decision
+- **Plan**: -
+- **Description**: Owner's decision of 2027-01-01. AGENTS.md accepted levix/<slug> when no type fits, a name the Dev Cycle Protocol does not define. The branch rule of AGENTS.md becomes the protocol's table (feat, fix, docs, chore, refactor, test and ci), and a name assigned by a tool or a session environment is never used.
 
 ## Epics
 
