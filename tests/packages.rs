@@ -616,6 +616,10 @@ fn commit(repo: &Path) {
 /// both places.
 #[test]
 fn the_lock_covers_the_c_a_dependency_keeps_in_vendor() {
+    if grizzly::toolchain::find_clang().is_none() {
+        println!("no Clang to read a header");
+        return;
+    }
     let c = "#include \"one.h\"\nint one(void) { return 1; }\n";
     let Some(p) = Locked::new("lock-c", |repo| {
         write(
