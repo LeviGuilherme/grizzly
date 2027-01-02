@@ -24,11 +24,11 @@ jobs:
         chip: [esp32s3, atmega328p]
         target: [x86_64-linux, aarch64-macos, x86_64-windows]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ inputs.ref }}
           sparse-checkout: installer/toolchain
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         id: cache
         with:
           path: dist
@@ -39,7 +39,7 @@ jobs:
           command -v llvm-ar || export BOARDS_AR="$(ls /usr/bin/llvm-ar-* | sort -V | tail -1)"
           command -v ninja || { sudo apt-get update -qq; sudo apt-get install -y -qq ninja-build; }
           installer/toolchain/boards/build.sh ${{ matrix.chip }} ${{ matrix.target }} dist
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: board-${{ matrix.chip }}-${{ matrix.target }}
           path: dist/*
