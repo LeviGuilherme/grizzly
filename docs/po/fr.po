@@ -28265,3 +28265,7 @@ msgstr "`E0005`"
 #: src/ap-c-erros.md
 msgid "Código dentro de código além do limite: 256 níveis, ou 10.000 operações em sequência"
 msgstr "Du code dans du code au-delà de la limite : 256 niveaux, ou 10 000 opérations à la suite"
+
+#: src/ch14-modulos.md
+msgid "O hash cobre todos os arquivos da dependência, também o C que ela guarda na sua própria pasta `vendor`. Um link simbólico entra nele pelo caminho para onde aponta, e um link que aponta para fora do pacote é recusado com o mesmo erro, porque nenhum hash cobre o que está lá."
+msgstr "Le hash couvre tous les fichiers de la dépendance, y compris le C qu'elle garde dans son propre dossier `vendor`. Un lien symbolique y entre par le chemin vers lequel il pointe, et un lien qui pointe hors du package est refusé avec la même erreur, car aucun hash ne couvre ce qui s'y trouve."
