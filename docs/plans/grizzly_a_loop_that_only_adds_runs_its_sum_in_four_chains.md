@@ -7,7 +7,7 @@ version: v0.8.0
 status: planned
 author: LeviGuilherme
 created_at: '2027-01-02T02:49:36'
-updated_at: '2027-01-02T02:49:36'
+updated_at: '2027-01-02T03:09:14'
 session_id: null
 tags: []
 supersedes: null
@@ -17,12 +17,17 @@ backlog_items:
 - IMP-134
 milestones:
 - name: A
-  done: false
+  done: true
+  done_at: '2027-01-02'
+  by: LeviGuilherme
 status_log:
 - at: '2027-01-02T02:49:36'
   by: LeviGuilherme
   status: planned
   note: Plan created
+- at: '2027-01-02T03:09:14'
+  by: LeviGuilherme
+  note: Milestone 'A' completed
 ---
 
 # A loop that only adds to a variable runs its sum in four chains
@@ -72,6 +77,31 @@ Branch `test/prototype-interleave-sums`, measurement only. Whole suite on the Be
 Against C in the same run, `loop_runtime` is 0.89 on a Xeon 8573C and 0.96 on an EPYC 9V74 (1.00 on `dev`). Executables grow 1 KiB in `list_ops` and `loop_proven`; the peak memory does not change.
 
 Written on every range loop, and then on every loop of one assignment, the hint cost `text_parts` 7 to 8% on the Xeon 6975P-C. With the rule above the generated C of every program of the suite is the same as on `dev` except `loop_runtime`, `loop_proven`, `list_ops` and `c_calls`, compared file by file.
+
+## What the change measured
+
+Branch `feat/sum-loops-in-chains` and `dev`, Bench workflow with the installed Clang and Blood, 20 runs. Time, then executable and peak memory in KiB:
+
+| Program | Processor | `dev` | This change | C | C++ | Rust | Go | Blood |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| loop_runtime | EPYC 9V74 | 0.435 s | 0.419 s | 0.433 s | 0.435 s | 0.561 s | 1.135 s | 0.423 s |
+| loop_runtime | EPYC 7763 | not run | 0.557 s | 0.578 s | 0.579 s | 0.648 s | 1.294 s | 0.579 s |
+| loop_proven | EPYC 9V74 | 0.190 s | 0.178 s | 0.190 s | 0.177 s | 0.189 s | 1.133 s | 0.173 s |
+| loop_proven | EPYC 7763 | not run | 0.210 s | 0.252 s | 0.219 s | 0.253 s | 1.294 s | 0.223 s |
+| list_ops | EPYC 7763 | not run | 0.160 s | 0.206 s | 0.218 s | 0.207 s | 0.448 s | 1.066 s |
+| c_calls | Xeon 6975P-C | not run | 0.079 s | 0.079 s | 0.080 s | 0.105 s | 2.520 s | 0.105 s |
+
+| Program | Grizzly | C | C++ | Rust | Go | Blood |
+| --- | --- | --- | --- | --- | --- | --- |
+| loop_runtime, executable / peak | 10 / 1416 | 6 / 1712 | 16 / 3708 | 4511 / 2178 | 2440 / 2148 | 129 / 1708 |
+| loop_proven, executable / peak | 10 / 1416 | 6 / 1712 | 16 / 3616 | 4511 / 2204 | 2440 / 2212 | 129 / 1706 |
+| list_ops, executable / peak | 13 / 1416 | 7 / 1712 | 17 / 3504 | 4512 / 2152 | 2440 / 2148 | 133 / 1700 |
+| c_calls, executable / peak | 10 / 1416 | 6 / 1712 | 16 / 3506 | 4511 / 2216 | 2433 / 3796 | 128 / 1702 |
+
+- `loop_runtime` passes Blood and C on both AMD processors: 1% ahead of Blood on the EPYC 9V74, where `dev` was 3% behind it, and 4% ahead on the EPYC 7763. The gain is 4%, smaller than the 8 to 11% of the prototype on the Intel processors; no run of the change landed on one of them, nor on the processor of the evaluation. The second run of `dev` landed on a Xeon 8573C, where `dev` already is ahead of Blood (0.520 against 0.534 s).
+- `loop_proven` gains 6% on the EPYC 9V74 and is still 3% behind Blood there (level with C++); on the EPYC 7763 it is 6% ahead of Blood.
+- Executables and peak memory are the ones of `dev` in these runs.
+- `text_parts` has the same generated C as on `dev`, so the change cannot move it. Its run landed on an EPYC 7763: 0.258 s against 0.215 s of C, ahead of C++ (0.272), Rust (0.433), Go (0.438) and Blood (0.782).
 
 ## Risks
 

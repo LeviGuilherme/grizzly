@@ -751,14 +751,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: After the release workflows, pin the actions of the remaining ones by commit. In book.yml, give contents: write only to the job that pushes the translations, and install the Python packages with hashes.
 
-### IMP-134: A loop that only adds to a variable runs its sum in four chains
-- **Priority**: medium
-- **Epic**: EPIC-007
-- **Status**: planned
-- **Found**: 2027-01-02, evaluation of dev with Clang 23, 2027-01-02
-- **Plan**: grizzly_a_loop_that_only_adds_runs_its_sum_in_four_chains
-- **Description**: loop_runtime takes 0.468 s against 0.346 s of Blood in the evaluation of dev with the Clang that Grizzly installs, level with C, C++ and Rust. Clang unrolls the loop four times and leaves three of each four additions on one chain, so each turn waits for the one before. With the hint that splits the sum in four chains on that loop of the generated C, the program takes 0.359 to 0.369 s against 0.401 s of dev, C and Blood on a Xeon 6975P-C (Rust 0.538 s), with the same executable and memory. No check is touched. Written on every range loop the hint costs text_parts 7 to 8%, so it goes only on a loop whose one statement adds to a local integer.
-
 ## Adjustments
 
 ### ADJ-004: Remove the Rust compiler after the translation release
@@ -3277,3 +3269,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2027-01-02, #233
 - **Description**: Owner's decision of 2027-01-01. AGENTS.md accepted levix/<slug> when no type fits, a name the Dev Cycle Protocol does not define. The branch rule of AGENTS.md becomes the protocol's table (feat, fix, docs, chore, refactor, test and ci), and a name assigned by a tool or a session environment is never used.
+
+### IMP-134: A loop that only adds to a variable runs its sum in four chains
+- **Priority**: medium
+- **Epic**: EPIC-007
+- **Status**: done
+- **Found**: 2027-01-02, evaluation of dev with Clang 23, 2027-01-02
+- **Plan**: grizzly_a_loop_that_only_adds_runs_its_sum_in_four_chains
+- **Closed**: 2027-01-02, feat/sum-loops-in-chains: the emitter writes the hint before a loop that only adds to a local integer; measured in the plan
+- **Description**: loop_runtime takes 0.468 s against 0.346 s of Blood in the evaluation of dev with the Clang that Grizzly installs, level with C, C++ and Rust. Clang unrolls the loop four times and leaves three of each four additions on one chain, so each turn waits for the one before. With the hint that splits the sum in four chains on that loop of the generated C, the program takes 0.359 to 0.369 s against 0.401 s of dev, C and Blood on a Xeon 6975P-C (Rust 0.538 s), with the same executable and memory. No check is touched. Written on every range loop the hint costs text_parts 7 to 8%, so it goes only on a loop whose one statement adds to a local integer.
