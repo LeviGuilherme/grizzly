@@ -905,13 +905,6 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Description**: In checked(7 / (x + y)) with a sum that does not fit, the division runs with the low bits of the sum, and it is a trap when they are zero; the same for a position in an array. Chapter 12 says that a part that does not fit gives none, and that a division by zero inside checked is a trap, and does not say which comes first here. To end at the first part that does not fit gives none always.
 
-### ADJ-039: Branches take only the names the protocol defines
-- **Priority**: medium
-- **Status**: open
-- **Found**: 2027-01-02, owner decision
-- **Plan**: -
-- **Description**: Owner's decision of 2027-01-01. AGENTS.md accepted levix/<slug> when no type fits, a name the Dev Cycle Protocol does not define. The branch rule of AGENTS.md becomes the protocol's table (feat, fix, docs, chore, refactor, test and ci), and a name assigned by a tool or a session environment is never used.
-
 ## Epics
 
 ### EPIC-001: Stage 1: Core
@@ -3303,3 +3296,10 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2027-01-02, fix/first-round-of-v0.8.0
 - **Description**: BUG-087 again: etapa-8/trap/t20 gave a trap at an unknown line once. Two readings that agree prove nothing when the machine stops the emulator between the two bytes of the number: both read the same half. For the end of a test, the half would look like the code 0. The chip now says in a byte of its own how many numbers are whole, after writing each, and the emulator is asked for that first. A test answers as an emulator stopped there.
+### ADJ-039: Branches take only the names the protocol defines
+- **Priority**: medium
+- **Status**: done
+- **Found**: 2027-01-02, owner decision
+- **Plan**: -
+- **Closed**: 2027-01-02, #233
+- **Description**: Owner's decision of 2027-01-01. AGENTS.md accepted levix/<slug> when no type fits, a name the Dev Cycle Protocol does not define. The branch rule of AGENTS.md becomes the protocol's table (feat, fix, docs, chore, refactor, test and ci), and a name assigned by a tool or a session environment is never used.
