@@ -8,16 +8,16 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### BUG-098: The lock does not cover every file the compiler reads from a dependency
 - **Severity**: high
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2027-01-02, security scan of dev, 2027-01-01
-- **Plan**: -
+- **Plan**: grizzly_the_lock_covers_every_file
 - **Description**: The hash of grizzly.lock must cover every file of a dependency that reaches the compilation, on every system, and what it does not cover must not be read. The cases and the reproduction come with the fix.
 
 ### BUG-099: grizzly vendor leaves out the C a package keeps in its vendor folder
 - **Severity**: medium
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2027-01-02, security scan of dev, 2027-01-01
-- **Plan**: -
+- **Plan**: grizzly_the_lock_covers_every_file
 - **Description**: A package whose c_sources or c_include name its own vendor folder, the layout of Chapter 30, compiles from the Git cache and stops compiling after grizzly vendor: E0306, the package has no file. The copy must bring those files.
 
 ### BUG-100: Long or deeply nested code ends the compiler with a stack overflow
@@ -29,9 +29,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### BUG-101: The commit field of grizzly.lock accepts any text
 - **Severity**: low
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2027-01-02, security scan of dev, 2027-01-01
-- **Plan**: -
+- **Plan**: grizzly_the_lock_covers_every_file
 - **Description**: read_lock takes any text as commit, and a name of a branch is accepted and used, so the lock no longer says one exact commit. Only a full hexadecimal commit id is valid; anything else is E0306.
 
 ## Features
