@@ -133,7 +133,8 @@ pub fn run(target: Target, elf: &Path, dir: &Path, port: Option<&str>) -> Result
         });
         let place = State {
             at: state,
-            small: is_small(target),
+            size: if is_small(target) { 'h' } else { 'w' },
+            done: program.symbols.get("grz_board_done").copied(),
             then: program.symbols.get("grz_board_then").copied(),
         };
         let end = watch(&mut child, &listener, &place);
@@ -181,7 +182,10 @@ pub fn run(target: Target, elf: &Path, dir: &Path, port: Option<&str>) -> Result
 /// Where the number of the end of a program is.
 struct State {
     at: u32,
-    small: bool,
+    size: char,
+    /// Where a chip that writes a number in two steps says how many are
+    /// whole, in one (BUG-104).
+    done: Option<u32>,
     /// The same for the end after `on_trap`, which runs after a trap.
     then: Option<u32>,
 }
@@ -281,8 +285,8 @@ fn connected(child: &mut Child, listener: &TcpListener) -> Result<TcpStream, Str
     Ok(stream)
 }
 
-/// Waits for the number that is not zero and, when `on_trap` runs, for its
-/// end: the number that comes after, if one does.
+/// Waits for the number of the end and, when `on_trap` runs, for its end: the
+/// number that comes after, if one does.
 fn watch(
     child: &mut Child,
     listener: &TcpListener,
@@ -296,50 +300,36 @@ fn watch(
     };
     talk.line()?;
     talk.ask(r#"{"execute":"qmp_capabilities"}"#)?;
-    let size = if state.small { "h" } else { "w" };
-    let question = |at: u32| {
-        format!(
-            r#"{{"execute":"human-monitor-command","arguments":{{"command-line":"xp /1x{size} {at:#x}"}}}}"#
-        )
-    };
-    let mut asks = question(state.at);
-    let mut last = 0;
-    let mut first: Option<(u32, Instant)> = None;
-    loop {
-        // `{"return": "3fc8c004: 0x00000000\r\n"}`
-        let Ok(answer) = talk.ask(&asks) else {
-            // The person closed it, or it failed.
-            std::thread::sleep(Duration::from_millis(50));
-            gone(child)?;
-            return Err("it closed the connection".into());
+    // The number at `at`, when it is whole: the `n`th that the program writes.
+    let mut number = |at: u32, n: u32| {
+        let there = match state.done {
+            Some(done) => talk.memory(child, done, 'b')? >= n,
+            None => true,
         };
-        let number = answer.rsplit_once("0x").map(|(_, n)| {
-            let n: String = n.chars().take_while(char::is_ascii_hexdigit).collect();
-            u32::from_str_radix(&n, 16).unwrap_or_default()
-        });
-        // The Uno writes the number in two steps, and the question may come
-        // between them: it is read until it stays (BUG-087).
-        if let Some(n) = number.filter(|n| *n != std::mem::replace(&mut last, *n)) {
-            if n != 0 {
-                continue;
-            }
+        match there {
+            true => talk.memory(child, at, state.size),
+            false => Ok(0),
         }
-        match (number, first) {
-            (Some(n), Some((trap, _))) if n != 0 => return Ok((trap, Some(n))),
-            (Some(_), Some((trap, since))) if since.elapsed() >= AFTER => return Ok((trap, None)),
-            (Some(0), None) | (Some(_), Some(_)) => std::thread::sleep(Duration::from_millis(10)),
-            // The end of a case of the suite is no trap.
-            (Some(n), None) => match state.then {
-                Some(then) if n & 0xFF00 != 0x100 => {
-                    first = Some((n, Instant::now()));
-                    asks = question(then);
-                    last = 0;
-                }
-                _ => return Ok((n, None)),
-            },
-            (None, _) => return Err(format!("it answered {}", answer.trim_end())),
+    };
+    let pause = || std::thread::sleep(Duration::from_millis(10));
+    let first = loop {
+        match number(state.at, 1)? {
+            0 => pause(),
+            n => break n,
+        }
+    };
+    // The end of a case of the suite is no trap.
+    let Some(then) = state.then.filter(|_| first & 0xFF00 != 0x100) else {
+        return Ok((first, None));
+    };
+    let since = Instant::now();
+    while since.elapsed() < AFTER {
+        match number(then, 2)? {
+            0 => pause(),
+            n => return Ok((first, Some(n))),
         }
     }
+    Ok((first, None))
 }
 
 /// The control protocol of QEMU: a line of JSON for each question and each
@@ -357,6 +347,26 @@ impl Talk {
             Ok(_) => Err("it closed the connection".into()),
             Err(e) => Err(e.to_string()),
         }
+    }
+
+    /// What is at a place of the memory of the chip: a byte (`b`), two (`h`)
+    /// or four (`w`).
+    fn memory(&mut self, child: &mut Child, at: u32, size: char) -> Result<u32, String> {
+        let question = format!(
+            r#"{{"execute":"human-monitor-command","arguments":{{"command-line":"xp /1x{size} {at:#x}"}}}}"#
+        );
+        // `{"return": "3fc8c004: 0x00000000\r\n"}`
+        let Ok(answer) = self.ask(&question) else {
+            // The person closed it, or it failed.
+            std::thread::sleep(Duration::from_millis(50));
+            gone(child)?;
+            return Err("it closed the connection".into());
+        };
+        let Some((_, n)) = answer.rsplit_once("0x") else {
+            return Err(format!("it answered {}", answer.trim_end()));
+        };
+        let n: String = n.chars().take_while(char::is_ascii_hexdigit).collect();
+        Ok(u32::from_str_radix(&n, 16).unwrap_or_default())
     }
 
     fn ask(&mut self, question: &str) -> Result<String, String> {
@@ -433,4 +443,52 @@ fn on_the_board(target: Target, elf: &Path, dir: &Path, port: &str) -> Result<En
     // The board began when it was written, so what the ROM says may be gone.
     show(from, false, ready);
     Err(format!("the serial port `{port}` closed"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// An emulator that answers with these, one for each question, and the
+    /// last one from there on.
+    fn watched(answers: &'static [u32], then: Option<u32>) -> (u32, Option<u32>) {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let mut to = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+        std::thread::spawn(move || {
+            let mut asked = BufReader::new(to.try_clone().unwrap()).lines();
+            let _ = to.write_all(b"{\"QMP\": {}}\n");
+            asked.next();
+            let _ = to.write_all(b"{\"return\": {}}\n");
+            let mut left = answers.iter().copied();
+            let mut last = 0;
+            while let Some(Ok(_)) = asked.next() {
+                last = left.next().unwrap_or(last);
+                let _ = writeln!(to, "{{\"return\": \"00800100: {last:#x}\\r\\n\"}}");
+            }
+        });
+        let this = std::env::current_exe().unwrap();
+        let mut child = Command::new(this)
+            .arg("--list")
+            .stdout(Stdio::null())
+            .spawn()
+            .unwrap();
+        let state = State {
+            at: 0x800100,
+            size: 'h',
+            done: Some(0x800102),
+            then,
+        };
+        let end = watch(&mut child, &listener, &state).unwrap();
+        let _ = child.wait();
+        end
+    }
+
+    #[test]
+    fn half_of_a_number_is_no_end() {
+        // The byte that says how many are whole, and then the number. One
+        // that is not whole is not read, however long the chip stops there.
+        assert_eq!(watched(&[0, 0, 0, 1, 0x101c], None), (0x101c, None));
+        let both = &[0, 1, 0x101c, 1, 1, 2, 0x2003];
+        assert_eq!(watched(both, Some(0x800104)), (0x101c, Some(0x2003)));
+    }
 }

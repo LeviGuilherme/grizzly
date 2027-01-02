@@ -904,6 +904,7 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Found**: 2027-01-02, the integration round of v0.8.0
 - **Plan**: -
 - **Description**: In checked(7 / (x + y)) with a sum that does not fit, the division runs with the low bits of the sum, and it is a trap when they are zero; the same for a position in an array. Chapter 12 says that a part that does not fit gives none, and that a division by zero inside checked is a trap, and does not say which comes first here. To end at the first part that does not fit gives none always.
+
 ### ADJ-039: Branches take only the names the protocol defines
 - **Priority**: medium
 - **Status**: open
@@ -3293,3 +3294,12 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 - **Plan**: -
 - **Closed**: 2027-01-02, fix/first-round-of-v0.8.0
 - **Description**: The language server names a file by its full path, which Windows gives with \\?\ before it, and no / is a separator in such a path. Clang puts a / between the folder of a header and the one it includes, so a header of C that includes another beside it gave E0805 in the editor, with the program right in the terminal. The message did not say what Clang had said either.
+
+### BUG-104: A busy machine reads half of the number of a trap of the Uno
+- **Severity**: low
+- **Epic**: EPIC-008
+- **Status**: done
+- **Found**: 2027-01-02, the Boards workflow on Linux
+- **Plan**: -
+- **Closed**: 2027-01-02, fix/first-round-of-v0.8.0
+- **Description**: BUG-087 again: etapa-8/trap/t20 gave a trap at an unknown line once. Two readings that agree prove nothing when the machine stops the emulator between the two bytes of the number: both read the same half. For the end of a test, the half would look like the code 0. The chip now says in a byte of its own how many numbers are whole, after writing each, and the emulator is asked for that first. A test answers as an emulator stopped there.

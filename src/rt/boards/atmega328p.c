@@ -10,6 +10,9 @@
 
 /* What the emulator reads: 0 while the program runs. */
 volatile uint16_t grz_board_state __attribute__((section(".noinit")));
+/* How many numbers are whole: the chip writes each in two steps, and the
+ * emulator may look between them. */
+volatile uint8_t grz_board_done;
 
 /* The table of interrupts, and the start: the stack, the variables that begin
  * with a value, copied from the program memory, and the ones that begin with
@@ -77,14 +80,20 @@ _Noreturn void grz_board_stop(unsigned n) {
     if (!grz_trapped && n >= 0x1000) {
         grz_trapped = true;
         grz_board_state = (uint16_t)n;
+        grz_board_done = 1;
         __asm__ volatile("ldi r28, lo8(grz_stack_top - 1)\n    ldi r29, hi8(grz_stack_top - 1)\n"
                          "    out 0x3e, r29\n    out 0x3d, r28\n    clr r1\n    jmp grz_on_trap");
         __builtin_unreachable();
     }
-    if (grz_trapped) grz_board_then = (uint16_t)n;
-    else
+    if (grz_trapped) {
+        grz_board_then = (uint16_t)n;
+        grz_board_done = 2;
+    } else
 #endif
-    grz_board_state = (uint16_t)n;
+    {
+        grz_board_state = (uint16_t)n;
+        grz_board_done = 1;
+    }
     for (;;) __asm__ volatile("sleep");
 }
 
