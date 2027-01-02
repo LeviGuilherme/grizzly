@@ -635,6 +635,7 @@ value.bits
 value.compare
 value.convert
 value.convert.float
+value.depth
 value.division
 value.float.written
 value.floats

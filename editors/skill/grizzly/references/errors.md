@@ -12,6 +12,7 @@ Each error message has a code. The first two digits tell the family. `grizzly he
 | `E0002` | A missing or unexpected symbol | 1 |
 | `E0003` | The body of an `if`, `while` or `for` outside braces | 2 |
 | `E0004` | A mixture of operators that calls for parentheses | 4 |
+| `E0005` | Code inside code past the limit: 256 levels, or 10,000 operations in a row | 4 |
 
 ### E01: names
 

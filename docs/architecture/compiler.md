@@ -34,6 +34,7 @@ flowchart LR
 | `driver` | Command line, runs the phases in order and calls the C compiler |
 | `toolchain` | The search of the C compiler and `grizzly toolchain`, which downloads, checks and installs the Clang of this version, [ADR-0063](../adr/0063-the-command-finds-or-downloads-its-c-compiler-and-a-package.md) |
 | `span`, `diag` | Source positions and diagnostics; a diagnostic may carry the edits that fix it (`diag::Edit`), and a code starting with `W` is a warning |
+| `room` | The thread with a large stack, for a program with code or calls deep inside one another, and the most there may be, [ADR-0069](../adr/0069-a-constant-is-computed-by-walking-the-typed-tree-and-the-c.md) |
 | `json`, `names` | The JSON of `--format json` and the language server, and the index of names the server reads ([tools](tools.md)) |
 | `sha256` | SHA-256 (FIPS 180-4), for the lock's content hashes and the build cache |
 | `out` | What the command writes: `out!` and `err!` in the place of `print!` and `eprint!`, which clippy refuses in `src/`. A closed standard output ends the command in silence with 141, after its temporary folders are removed; a closed standard error is ignored (BUG-030) |
@@ -66,7 +67,7 @@ flowchart LR
 | `check/lanes` | Phase 3: the functions of `std.vector` and `std.quant` that the compiler gives the library: an operator of a vector, its sum, the product of two slices (`dot`) and the bits of a compact number, [ADR-0081](../adr/0081-a-vector-is-an-array-with-one-check-and-gives-the-same-digits.md) |
 | `check/pools` | Phase 3: the name of a pool as the one value of its struct, `Tasks[id]` and the operations that take only a part of the pool |
 | `check/tasks`, `check/select` | Phase 3: the functions of `std.mem` that the library of tasks and channels calls, and `select`, written as one wait of the runtime and a choice between its cases, [ADR-0053](../adr/0053-a-channel-lives-where-it-was-made-and-what-crosses-to-a-task.md) |
-| `evaluate` | Phase 3, after the bodies: runs functions while the program is compiled, over the typed tree. `numbers` has what each operation gives, `places` the references, the ends of values and the functions the compiler gives the library, `text` the formats, `answers` the questions of a round, `asserts` the `assert` outside functions (`E0903`), `allowed` whether every path of a function may run there, and `room` the thread for deep calls, [ADR-0069](../adr/0069-a-constant-is-computed-by-walking-the-typed-tree-and-the-c.md) |
+| `evaluate` | Phase 3, after the bodies: runs functions while the program is compiled, over the typed tree. `numbers` has what each operation gives, `places` the references, the ends of values and the functions the compiler gives the library, `text` the formats, `answers` the questions of a round, `asserts` the `assert` outside functions (`E0903`), and `allowed` whether every path of a function may run there, [ADR-0069](../adr/0069-a-constant-is-computed-by-walking-the-typed-tree-and-the-c.md) |
 | `uses` | After phase 3, only for the language server: the names of declarations, types, patterns and bounds, for the index of names ([tools](tools.md)) |
 | `absent` | After phase 3: `E0305` for each name of a module that the target does not have, from the names the checks recorded, and the modules that only a side left out used, which do not enter the program |
 | `patterns` | Phase 3: whether a `switch` handles every value (`E0601`) and whether a `case` can be reached (`E0603`), by the usefulness algorithm over the typed patterns; the missing value is written as the book writes it (`Command.Level(_)`, `none`) |
@@ -103,7 +104,7 @@ flowchart LR
 | `rt/grz_out.h` | The calls of the C library made on the stack of the thread, for the tasks whose stack has an exact size ([runtime](runtime.md)) |
 | `rt/grz_lanes.h`, `rt/grz_quant.h`, `rt/grz_cpu.c` | The lanes of a vector, the conversions of the compact numbers and the check of the processor of `--cpu`, each built only into the programs that use it ([runtime](runtime.md)) |
 
-A module uses only modules of its own phase or of an earlier one (`span`, `diag`, `types`, `sha256` and `out` are the foundation every phase may use, the packages phase comes before reading, and the driver phase, `driver`, `manage`, `cache` and the [tools](tools.md), uses them all). `tests/architecture.rs` holds this phase table and fails on a module that breaks it or has no phase; a new module gets its phase there, with an ADR or an update of this page ([ADR-0013](../adr/0013-contributions-through-reviewed-pull-requests-and-the-protocol.md)).
+A module uses only modules of its own phase or of an earlier one (`span`, `diag`, `types`, `sha256`, `room` and `out` are the foundation every phase may use, the packages phase comes before reading, and the driver phase, `driver`, `manage`, `cache` and the [tools](tools.md), uses them all). `tests/architecture.rs` holds this phase table and fails on a module that breaks it or has no phase; a new module gets its phase there, with an ADR or an update of this page ([ADR-0013](../adr/0013-contributions-through-reviewed-pull-requests-and-the-protocol.md)).
 
 ## Behavior
 

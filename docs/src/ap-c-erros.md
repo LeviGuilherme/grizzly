@@ -12,6 +12,7 @@ Cada mensagem de erro tem um código. Os dois primeiros dígitos dizem a famíli
 | `E0002` | Um símbolo que falta ou que não era esperado | 1 |
 | `E0003` | O corpo de um `if`, `while` ou `for` fora de chaves | 2 |
 | `E0004` | Uma mistura de operadores que pede parênteses | 4 |
+| `E0005` | Código dentro de código além do limite: 256 níveis, ou 10.000 operações em sequência | 4 |
 
 ### E01: nomes
 

@@ -571,6 +571,11 @@ def book_programs():
     return files
 
 
+# How deep the code gets where a number was: inside the limits of Chapter 4
+# and past them.
+DEPTHS = [3, 100, 240, 300, 5_000, 20_000]
+
+
 def mutate(text, r):
     lines = text.split("\n")
     for _ in range(r.randrange(1, 4)):
@@ -578,7 +583,7 @@ def mutate(text, r):
         if not body:
             break
         i = r.choice(body)
-        k = r.randrange(6)
+        k = r.randrange(7)
         if k == 0:
             del lines[i]
         elif k == 1:
@@ -595,6 +600,13 @@ def mutate(text, r):
             if nums:
                 m = r.choice(nums)
                 lines[i] = lines[i][: m.start()] + r.choice(LIMITS) + lines[i][m.end():]
+        elif k == 5:
+            nums = list(re.finditer(r"\b\d+\b", lines[i]))
+            if nums:
+                m = r.choice(nums)
+                n = r.choice(DEPTHS)
+                deep = r.choice(["(" * n + m.group(0) + ")" * n, m.group(0) + " + 0" * n])
+                lines[i] = lines[i][: m.start()] + deep + lines[i][m.end():]
         else:
             names = [t for t in TOKEN.findall(lines[i]) if re.match(r"[a-z_]\w*$", t)]
             others = [t for t in TOKEN.findall(text) if re.match(r"[a-z_]\w*$", t)]

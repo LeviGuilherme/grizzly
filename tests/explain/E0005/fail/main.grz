@@ -1,0 +1,7 @@
+i32 f(i32 a) {
+    return (((a + 1) + 2) + 3); // and so on, with more than 256 parentheses
+}
+
+void main() {
+    _ = f(1);
+}

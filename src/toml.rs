@@ -73,6 +73,7 @@ pub fn parse(file: FileId, text: &str, diags: &mut Diags) -> Doc {
         src: text.as_bytes(),
         text,
         pos: 0,
+        inside: 0,
         diags,
     };
     p.doc()
@@ -83,11 +84,16 @@ struct Reader<'a> {
     src: &'a [u8],
     text: &'a str,
     pos: usize,
+    /// How many values are around the one being read.
+    inside: usize,
     diags: &'a mut Diags,
 }
 
 /// Stops the line being read; the reader goes on at the next one.
 struct Stop;
+
+/// How many values may be inside one another.
+const NESTED: usize = 20;
 
 impl Reader<'_> {
     fn span(&self, lo: usize, hi: usize) -> Span {
@@ -289,7 +295,21 @@ impl Reader<'_> {
         })
     }
 
+    /// A value. One inside another is counted: a dependency's file is read
+    /// before anything else of it is known.
     fn value(&mut self) -> Result<Value, Stop> {
+        if self.inside == NESTED {
+            let at = self.pos;
+            let msg = format!("more than {NESTED} values, one inside the other");
+            return Err(self.error(at, at + 1, &msg));
+        }
+        self.inside += 1;
+        let value = self.value_inside();
+        self.inside -= 1;
+        value
+    }
+
+    fn value_inside(&mut self) -> Result<Value, Stop> {
         let lo = self.pos;
         match self.peek() {
             Some(b'"') => {
@@ -540,6 +560,15 @@ mod tests {
         match &v.kind {
             Kind::Str(s) => s,
             k => panic!("not a string: {k:?}"),
+        }
+    }
+
+    #[test]
+    fn values_inside_one_another_have_a_limit() {
+        let arrays = |n: usize| format!("a = {}1{}\n", "[".repeat(n), "]".repeat(n));
+        assert!(read(&arrays(19)).1.is_empty());
+        for n in [20, 100_000] {
+            assert_eq!(read(&arrays(n)).1, [(1, "E0306")]);
         }
     }
 

@@ -922,7 +922,9 @@ fn check_fn(sigs: &Sigs, f: &TFn, sources: &SourceMap, given: &Given) -> (Diags,
     let mut changed = true;
     while changed {
         changed = false;
-        for i in (0..n).rev() {
+        // A step is added after the ones it goes to, so this order has what
+        // comes after each step first, and only loops need more turns.
+        for i in 0..n {
             let mut out = Live::new();
             for &s in g.succ[i].iter().chain(&g.fails[i]) {
                 for (k, v) in &live_in[s] {
