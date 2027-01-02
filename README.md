@@ -61,41 +61,46 @@ The language is being built stage by stage, following the book; today the compil
 
 The [same code in six languages](https://grizzly-lang.org/compare.html), side by side, shows what each compiler does with 24 short programs.
 
-Grizzly aims to be as fast and light as C and as safe and robust as Rust, and it is measured in public. At the end of every stage the same programs and the same classic defects are written in Grizzly, C, C++, Rust, Go and Blood, built and run the same way, and the report is committed as it is. These are the tables of the latest one, [v0.7.0](bench/results/v0.7.0-evaluation.md), on Linux; <!-- readme-ok --> the report also has memory, executable size, start-up, build time and the list of weak points with their causes.
+Grizzly aims to be as fast and light as C and as safe and robust as Rust, and it is measured in public. At the end of every stage the same programs and the same classic defects are written in Grizzly, C, C++, Rust, Go and Blood, built and run the same way, and the report is committed as it is. These are the tables of the latest one, [v0.8.0](bench/results/v0.8.0-evaluation.md), on Linux; <!-- readme-ok --> the report also has memory, executable size, start-up, build time and the list of weak points with their causes.
 
 Time of each program as a ratio to C (lower is faster; every check of Grizzly is on):
 
 | Program | C | Grizzly | C++ | Rust | Rust, overflow checked | Go | Blood |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `generic_queue` | 1.00 | 0.96 | 0.97 | 1.03 | 0.96 | 3.07 | 1.38 |
-| `graph` | 1.00 | 0.95 | 1.35 | 1.07 | 1.08 | 1.12 | 0.96 |
-| `hailstone` | 1.00 | 1.00 | 1.01 | 1.00 | 1.62 | 1.42 | 1.57 |
-| `iter_chain` | 1.00 | 0.27 | 0.53 | 0.61 | 0.70 | 1.06 | 1.00 |
-| `letters` | 1.00 | 1.00 | 1.28 | 0.85 | 1.08 | 1.72 | 2.88 |
-| `list_ops` | 1.00 | 1.42 | 1.51 | 1.42 | 1.71 | 1.75 | 7.26 |
-| `loop_proven` | 1.00 | 1.00 | 1.00 | 1.07 | 1.07 | 6.42 | 0.97 |
-| `loop_runtime` | 1.00 | 1.00 | 1.00 | 1.29 | 1.30 | 2.62 | 0.98 |
-| `map_lookup` | 1.00 | 0.15 | 0.83 | 0.77 | 0.76 | 1.30 | 0.18 |
-| `modules` | 1.00 | 0.61 | 1.20 | 0.61 | 0.95 | 0.85 | 0.96 |
-| `print_heavy` | 1.00 | 0.86 | 1.02 | 0.88 | 1.25 | 1.43 | 1.13 |
-| `probe` | 1.00 | 0.68 | 1.32 | 0.71 | 0.77 | 0.74 | 0.74 |
-| `registry` | 1.00 | 0.64 | 1.40 | 0.96 | 0.98 | 1.08 | 1.00 |
-| `ring_buffer` | 1.00 | 0.93 | 1.00 | 0.82 | 0.98 | 2.68 | 0.97 |
-| `text_build` | 1.00 | 0.45 | 0.77 | 0.61 | 0.61 | 0.50 | 0.34 |
-| `text_parts` | 1.00 | 1.43 | 1.18 | 1.65 | 1.70 | 1.80 | 3.27 |
+| `c_callbacks` | 1.00 | 1.01 | 1.02 | 1.01 | 1.01 | 30.19 | 1.00 |
+| `c_calls` | 1.00 | 0.99 | 1.00 | 1.46 | 1.46 | 21.50 | 1.44 |
+| `generic_queue` | 1.00 | 0.89 | 0.98 | 1.03 | 0.97 | 2.16 | 1.14 |
+| `graph` | 1.00 | 0.90 | 1.19 | 0.93 | 0.94 | 1.03 | 0.84 |
+| `hailstone` | 1.00 | 1.02 | 1.01 | 1.00 | 1.68 | 1.57 | 1.66 |
+| `iter_chain` | 1.00 | 0.46 | 1.05 | 0.79 | 0.69 | 1.16 | 0.77 |
+| `letters` | 1.00 | 0.88 | 1.20 | 0.89 | 0.90 | 1.51 | 2.73 |
+| `list_ops` | 1.00 | 0.95 | 1.19 | 1.12 | 1.35 | 1.72 | 4.37 |
+| `loop_proven` | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 2.21 | 1.00 |
+| `loop_runtime` | 1.00 | 1.00 | 1.00 | 0.98 | 0.98 | 1.16 | 0.74 |
+| `map_lookup` | 1.00 | 0.13 | 0.72 | 0.67 | 0.67 | 1.11 | 0.13 |
+| `modules` | 1.00 | 0.76 | 1.01 | 0.75 | 1.26 | 1.17 | 1.23 |
+| `print_heavy` | 1.00 | 0.86 | 1.00 | 0.88 | 1.33 | 1.55 | 1.18 |
+| `probe` | 1.00 | 0.45 | 0.96 | 0.63 | 0.56 | 0.56 | 0.61 |
+| `quant_dot` | 1.00 | 0.30 | 0.62 | 0.62 | 1.52 | 2.66 | 0.78 |
+| `registry` | 1.00 | 0.69 | 1.47 | 1.06 | 1.02 | 1.26 | 1.13 |
+| `ring_buffer` | 1.00 | 0.60 | 1.00 | 0.67 | 0.77 | 1.96 | 0.70 |
+| `text_build` | 1.00 | 0.21 | 0.67 | 0.55 | 0.56 | 0.45 | 0.30 |
+| `text_parts` | 1.00 | 0.91 | 1.05 | 1.39 | 1.40 | 1.66 | 2.91 |
+| `vector_dot` | 1.00 | 1.12 | 1.01 | 1.24 | 1.24 | 7.46 | 1.01 |
+| `vector_sum` | 1.00 | 1.63 | 0.67 | 0.54 | 1.65 | 4.45 | 1.46 |
 
-Grizzly is at C's time or under it in 14 of the 16 programs and behind in `text_parts` and `list_ops`. Its executables are 1 to 10 KB larger than C's. The goal is equality with C and Rust on every program.
+Grizzly is within 2% of C's time or under it in 19 of the 21 programs and behind in `vector_sum` and `vector_dot`. Its executables are 3 to 11 KB larger than C's. The goal is equality with C and Rust on every program.
 
 Time of the programs with tasks as a ratio to Go; a program that Blood cannot express has no number:
 
 | Program | Go | Grizzly | Blood |
 | --- | --- | --- | --- |
-| `counter_server` | 1.00 | 0.76 | 0.65 |
-| `sensor_pipeline` | 1.00 | 0.86 | 1.33 |
-| `task_idle` | 1.00 | 1.37 | - |
-| `task_ping` | 1.00 | 0.70 | 1.29 |
-| `task_start` | 1.00 | 0.67 | 1.26 |
-| `task_workers` | 1.00 | 0.72 | 1.16 |
+| `counter_server` | 1.00 | 0.79 | 0.64 |
+| `sensor_pipeline` | 1.00 | 0.62 | 1.23 |
+| `task_idle` | 1.00 | 1.09 | - |
+| `task_ping` | 1.00 | 0.93 | 2.32 |
+| `task_start` | 1.00 | 1.20 | 1.27 |
+| `task_workers` | 1.00 | 0.58 | 0.93 |
 
 What happens to a program with a classic defect (`compile`: refused by the compiler; `run, line`: stopped at run time, naming the line; `run`: stopped without naming it; `silent`: the program went on):
 
