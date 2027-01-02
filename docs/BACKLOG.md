@@ -732,10 +732,10 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### IMP-131: The actions that build and publish a release are pinned by commit
 - **Priority**: high
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2027-01-02, security scan of dev, 2027-01-01
-- **Plan**: -
-- **Description**: release.yml, package.yml and the workflows they call use actions by a tag or branch that can move, softprops/action-gh-release and dtolnay/rust-toolchain among them. Pin each one to a full commit with its version in a comment, give write access only to the job that publishes, and let Dependabot propose the updates.
+- **Plan**: grizzly_pinned_release_and_security_policy
+- **Description**: release.yml, package.yml and the workflows they call use actions by a tag or branch that can move, softprops/action-gh-release and dtolnay/rust-toolchain among them. Pin each one to a full commit with its version in a comment, give write access only to the job that publishes, and update the commits once per stage; Dependabot only sends alerts, since its pull requests would be signed by a tool (ADR-0054).
 
 ### IMP-132: Releases that cannot change, with proof of where the binaries come from
 - **Priority**: low
@@ -885,9 +885,9 @@ Each item: `### <ID>: <title>` with the fields `Severity` (bugs: critical, high,
 
 ### ADJ-037: A private way to report a vulnerability, and Dependabot alerts
 - **Priority**: high
-- **Status**: open
+- **Status**: in_progress
 - **Found**: 2027-01-02, security scan of dev, 2027-01-01
-- **Plan**: -
+- **Plan**: grizzly_pinned_release_and_security_policy
 - **Description**: The repository has no SECURITY.md, private vulnerability reporting is off and Dependabot alerts are off, so who finds a flaw has only the public issues. Write SECURITY.md and turn on the two settings.
 
 ### ADJ-038: The npm packages of the extension without known alerts

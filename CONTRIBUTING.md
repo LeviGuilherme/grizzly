@@ -13,6 +13,8 @@ Grizzly opens to contributions in two phases ([ADR-0055](docs/adr/0055-contribut
 | A failing case for the acceptance suite | A pull request on the short path, following `tests/README.md` |
 | A program for the performance suite or the safety set, or a better version of one in C, C++, Rust or Go | A pull request on the short path, following `bench/README.md`; the result is published even when Grizzly loses |
 
+A vulnerability is the exception: it is reported in private, as [SECURITY.md](SECURITY.md) says, and never in a public issue.
+
 Pull requests that change the compiler, the runtime, the tools, the installers, the book or the language are not accepted from outside in this phase. An idea for any of them is welcome as an issue.
 
 **Phase 2, from v1.2.0.** Code and proposals for the language are welcome through reviewed pull requests, by the process below.

@@ -43,6 +43,10 @@ jobs:
         run: |
           python -m unittest docs/tools/test_skill.py
           python docs/tools/skill.py --check
+      - name: The release runs only actions named by commit
+        run: |
+          python -m unittest docs/tools/test_check_actions.py
+          python docs/tools/check_actions.py
       - name: The specification names what exists, and nothing is left out in silence
         run: python docs/tools/spec.py check
       - name: The programs of the revised chapters write what the pages show
